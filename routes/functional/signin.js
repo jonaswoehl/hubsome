@@ -89,7 +89,7 @@ app.get("/:target", async function(req, res) {
     // mainly for getting the uuid
     let tokenData = await database.token.verify(resource, token);
     // create a record in the history table
-    await database.history.register(resource, tokenData.resource_uuid, "signin");
+    await database.history.data.create(resource, tokenData.resource_uuid, "signin");
     // write the data of the member or user into the session
     let resourceData = await database[resource].data.get(tokenData.resource_uuid);
     req.session[resource] = resourceData;

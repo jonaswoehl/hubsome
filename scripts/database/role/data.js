@@ -3,6 +3,7 @@ needs to be defined as object in order to be able to call the scripts the same w
 e.g. database.setup.connection
 */
 const database = {
+  history: require("../history"),
   setup: require("../setup")
 }
 const shared = require("../../shared");
@@ -12,11 +13,12 @@ function create(uuid, code, name, userUuid) {
     database.setup.connection.query({
       sql: "INSERT INTO role (uuid, code, name, created_by) VALUES (?, ?, ?, ?)",
       values: [uuid, code, name, userUuid]
-    }, function(error, results, fields) {
+    }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
-        resolve()
+        await database.history.data.create("role", uuid, "create");
+        resolve();
       }
     })
   })

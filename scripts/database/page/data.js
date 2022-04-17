@@ -3,6 +3,7 @@
 // e.g. database.setup.connection
 // --------------------------------------------------
 const database = {
+  history: require("../history"),
   setup: require("../setup")
 }
 const shared = require("../../shared");
@@ -12,11 +13,12 @@ function create(pageUuid, slug, title, html, css, js, active, userUuid) {
     database.setup.connection.query({
       sql: "INSERT INTO page (uuid, slug, title, html, css, js, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
       values: [pageUuid, slug, title, html, css, js, active, userUuid]
-    }, function(error, results, fields) {
+    }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
-        resolve()
+        await database.history.data.create("page", pageUuid, "create");
+        resolve();
       }
     })
   })

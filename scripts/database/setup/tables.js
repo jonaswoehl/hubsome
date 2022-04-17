@@ -278,7 +278,7 @@ const tables = {
   history: {
     createQuery: `CREATE TABLE IF NOT EXISTS history (
       id BIGINT(10) UNSIGNED AUTO_INCREMENT,
-      resource_group VARCHAR(50) NOT NULL,
+      resource VARCHAR(50) NOT NULL,
       resource_uuid VARCHAR(36) NOT NULL,
       event VARCHAR(50) NOT NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

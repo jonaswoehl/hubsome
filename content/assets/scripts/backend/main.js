@@ -1,3 +1,19 @@
+// --------------------------------------------------
+// get css styles
+// --------------------------------------------------
+const css = {
+  variable: {
+    color: {
+      dark_shade_1: getComputedStyle(document.documentElement).getPropertyValue("--color-elaskon-generic-dark-shade-1"),
+      dark_shade_2: getComputedStyle(document.documentElement).getPropertyValue("--color-elaskon-generic-dark-shade-2"),
+      dark_shade_3: getComputedStyle(document.documentElement).getPropertyValue("--color-elaskon-generic-dark-shade-3"),
+      hyperlink: getComputedStyle(document.documentElement).getPropertyValue("--color-elaskon-generic-hyperlink"),
+      green: getComputedStyle(document.documentElement).getPropertyValue("--color-elaskon-product-accent-green"),
+      web_darkgrey: getComputedStyle(document.documentElement).getPropertyValue("--color-elaskon-web-darkgrey")
+    }
+  }
+}
+
 
 const siteContent = document.querySelector("#site-content");
 let userUuid = siteContent.dataset.userUuid;
@@ -180,8 +196,6 @@ try {
             let end = editorCodeInput.selectionEnd;
             let inputUntilStart = inputValue.substring(start, 0);
             let inputFromStart = inputValue.substring(end)
-            console.log("input until start: " + inputUntilStart);
-            console.log("input from start: " + inputFromStart)
             let lastTagBeforeCursor = inputUntilStart.substring(inputUntilStart.lastIndexOf("<"), inputUntilStart.lastIndexOf(">") + 1);
             let lastTagNameBeforeCursor = lastTagBeforeCursor.replace(/<|>/g, "");
             let firstTagAfterCursor = inputFromStart.substring(inputFromStart.indexOf("<"), inputFromStart.indexOf(">") + 1);
@@ -191,16 +205,8 @@ try {
               editorCodeInput.value = editorCodeInput.value.substring(0, start) + generateClosingTag(lastTagBeforeCursor) + editorCodeInput.value.substring(end);
               editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start;
             }
-            // if (directMatch.includes("/") == false) {
-            //   console.log(directMatch)
-            //
-            //   if (editorCodeInput.value.slice(start, start + 2) !== "</") {
-            //     editorCodeInput.value = editorCodeInput.value.substring(0, start) + generateClosingTag(directMatch) + editorCodeInput.value.substring(end);
-            //     editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start;
-            //   }
-            // }
             // define the regex rules for all tags
-            regex = /(?<space>[^\S\t\n\r])|(?<linebreak>\r\n|\r|\n)|(?<tab>(\t))|(?<tag><(?<tagname>.*?)>|<\/.*?>)|(?<handlebars>\{\{.*?\}\})|(?<regular>[a-zA-Z,\.;-]|\d)/g;
+            regex = /(?<space>[^\S\t\n\r])|(?<linebreak>\r\n|\r|\n)|(?<tab>(\t))|(?<comment>\{\{!--.*?--\}\}|<!--.*?-->)|(?<tag><(?<tagname>.*?)>|<\/.*?>)|(?<handlebars>\{\{|\}\})|(?<regular>[a-zA-Z,\.;-]|\d)/g;
             matches = inputValue.matchAll(regex);
             Array.from(matches).forEach(function(match, matchIndex) {
               let lastChild = editorCodePreview.lastChild;
@@ -220,6 +226,11 @@ try {
                   span.appendChild(content)
                   editorCodePreview.appendChild(span)
                 }
+              } else if (match.groups.comment) {
+                span.classList.add("editor-code_html-comment");
+                content = document.createTextNode(directMatch);
+                span.appendChild(content);
+                editorCodePreview.appendChild(span);
               } else if (match.groups.handlebars) {
                 span.classList.add("editor-code_html-handlebars");
                 content = document.createTextNode(directMatch);

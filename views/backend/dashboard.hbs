@@ -1,15 +1,125 @@
-<div class="dashboard-salutation font_strong">
+<div class="dashboard-salutation">
   Guten Tag, {{session.user.first_name}}
 </div>
-<div class="">
-  {{#each history}}
-    <li class="backend_account-history-list-row">
-      <div class="backend_account-history-list-column-main">
-        {{this.event}}
-      </div>
-      <div class="backend_account-history-list-column">
-        {{date this.created_at "dd.mm.yyyy hh.mm"}}
-      </div>
-    </li>
-  {{/each}}
+<h1>Event-Historie im laufenden Monat</h1>
+<div class="chart_events">
+  <canvas id="chart_events"></canvas>
+  <div class="chart_tooltip" data-visible="false">{{!-- placeholder --}}</div>
 </div>
+
+
+
+{{#insert "scripts"}}
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.1/chart.min.js"></script>
+<script type="text/javascript">
+  let currentDate = new Date();
+  const labels = [{{#each history.user.signin}}"{{@key}}"{{#unless @last}},{{/unless}}{{/each}}];
+  let lineWidth = 2;
+  const data = {
+      labels: labels,
+      datasets: [{
+        label: "Backend-Anmeldungen",
+        backgroundColor: css.variable.color.green,
+        borderColor: css.variable.color.green,
+        borderWidth: lineWidth,
+        pointStyle: "circle",
+        cubicInterpolationMode: "monotone",
+        spanGaps: true,
+        data: [{{#each history.user.signin}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
+      }, {
+        label: "Freigaben",
+        backgroundColor: css.variable.color.hyperlink,
+        borderColor: css.variable.color.hyperlink,
+        borderWidth: lineWidth,
+        pointStyle: "circle",
+        cubicInterpolationMode: "monotone",
+        data: [{{#each history.share}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}]
+      },
+      {
+        label: "Datei-Uploads",
+        backgroundColor: "#ededed",
+        borderColor: "#ededed",
+        borderWidth: lineWidth,
+        pointStyle: "circle",
+        cubicInterpolationMode: "monotone",
+        data: [{{#each history.file.upload}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}]
+      }, {
+        label: "Erstellte {{terminology type="resource" term="member"}}",
+        backgroundColor: "#ededed",
+        borderColor: "#ededed",
+        borderWidth: lineWidth,
+        pointStyle: "circle",
+        cubicInterpolationMode: "monotone",
+        data: [{{#each history.member.create}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}]
+      }]
+    };
+
+  const config = {
+    type: 'line',
+    data: data,
+    options: {
+      maintainAspectRatio: false,
+      responsive: true,
+      plugins: {
+        legend: {
+          display: false
+        },
+        tooltip: {
+          enabled: false,
+          external: externalTooltip
+        }
+      },
+      scales: {
+        x: {
+          display: true,
+          grid: {
+            // mark the current day
+            color: Array(labels.length).fill(css.variable.color.dark_shade_1, currentDate.getDate() - 1, currentDate.getDate()),
+            borderWidth: 20
+          }
+        }
+      }
+    }
+  };
+
+
+  function externalTooltip(context) {
+    console.log(context)
+    let chartTooltip = document.querySelector(".chart_tooltip");
+    if (context.tooltip.opacity == 1) {
+      chartTooltip.innerHTML = "";
+      let heading = document.createElement("h3");
+      heading.classList.add("chart-tooltip_title");
+      heading.textContent = context.tooltip.title;
+      chartTooltip.appendChild(heading);
+      context.tooltip.dataPoints.forEach(function(item) {
+        let divItem = document.createElement("div");
+        divItem.classList.add("chart-tooltip_item");
+        let divPreview = document.createElement("div");
+        divPreview.classList.add("chart-tooltip-item_preview");
+        divPreview.style.backgroundColor = item.dataset.backgroundColor;
+        divItem.appendChild(divPreview)
+        let divLabel = document.createElement("div");
+        divLabel.textContent = item.dataset.label;
+        divLabel.classList.add("chart-tooltip-item_label");
+        divItem.appendChild(divLabel);
+        let divValue = document.createElement("div");
+        divValue.textContent = item.raw;
+        divValue.classList.add("chart-tooltip-item_value");
+        divItem.appendChild(divValue)
+        chartTooltip.appendChild(divItem)
+      })
+      chartTooltip.dataset.visible = "true";
+    } else {
+      chartTooltip.dataset.visible = "false";
+    }
+  }
+
+  const chartEvents = new Chart(document.querySelector('#chart_events'), config);
+
+
+</script>
+
+
+
+{{/insert}}

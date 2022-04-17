@@ -62,7 +62,6 @@ try {
     let membershipUuid = formMemberAdd.querySelector("#select_membership").dataset.resourceGroupUuid;
     let active = (formMemberAdd.querySelector("#member_active").dataset.active === "true");
     let emailUpdate = (formMemberAdd.querySelector("#member_email_update").dataset.active === "true");
-    let createdBy = formMemberAdd.querySelector('input[name="userUuid"]').value;
     // structure the data for submitting
     let formData = {
       userUuid: userUuid,
@@ -74,7 +73,7 @@ try {
       membershipUuid: membershipUuid,
       active: active,
       emailUpdate: emailUpdate,
-      createdBy: createdBy
+      createdBy: userUuid
     };
     // emit the socket to the server
     socket.emit("backend/member/add", formData);
