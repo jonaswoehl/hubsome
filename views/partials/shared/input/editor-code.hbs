@@ -1,0 +1,6 @@
+{{!-- has to be used with ~ in order to prevent whitespaces --}}
+{{!-- usage: {{~> shared/input/editor-code language="[e.g. html] resourceGroup=[e.g. post]"}} --}}
+<div class="editor" data-language="{{language}}">
+  <textarea name="editor-code_input" class="editor-item editor-input" id="editor-code_{{resourceGroup}}-{{language}}_input" placeholder="{{language}} hinzufügen">{{input}}</textarea>
+  <div class="editor-item editor-preview" id="editor-code_{{resourceGroup}}-{{language}}_preview"></div>
+</div>

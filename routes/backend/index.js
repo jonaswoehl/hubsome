@@ -1,0 +1,100 @@
+// --------------------------------------------------
+// built in modules
+// --------------------------------------------------
+const express = require("express");
+var app = express.Router();
+// --------------------------------------------------
+// custom modules
+// --------------------------------------------------
+const database = require("../../scripts/database");
+const shared = require("../../scripts/shared");
+
+// --------------------------------------------------
+// data defined in res.locals is available in every route from here
+// --------------------------------------------------
+app.use(async function(req, res, next) {
+  res.locals.terminology = await database.setting.core.terminology.get();
+  next();
+})
+
+// --------------------------------------------------
+// check if the user has an active and signed in session
+// executes on every call of https://partner.elaskon.de/backend/[...]
+// --------------------------------------------------
+app.use(async function(req, res, next) {
+  // if the user is already signed
+  if (req.session.user) {
+    // update the role of a user on every call to make sure that changed roles take effect immediately
+    let userData = await database.user.data.get(req.session.user.uuid);
+    if (userData.role_uuid !== null) {
+      req.session.user.role = await database.role.data.get(userData.role_uuid);
+      req.session.user.component = await database.roleHasResource.component.getComponent(userData.role_uuid);
+      req.session.user.hasComponent = await database.roleHasResource.component.hasComponent(userData.role_uuid);
+      req.session.user.config = await database.user.config.get(req.session.user.uuid);
+    };
+    // get the business that runs the plattform and write it to the session for displaying purpose
+    let coreBusinessUuid = await database.setting.core.brand.getBusiness();
+    req.session.core = {};
+    req.session.core.brand = {};
+    req.session.core.brand.business = await database.business.data.get(coreBusinessUuid);
+    // exit this middleware of app.use() and proceed to the next one
+    next();
+  } else {
+    // ignore special cases to prevent infinite loops
+    // case "/" is when the user filled out the sign in form and was redirected to the email confirmation
+    // case "/signin/backend" is when the user comes from the signin email with the signin link
+    if (req.path === "/" || req.path === "/signin/backend") {
+      // exit this middleware of app.use() and proceed to the next one
+      next();
+    } else {
+      // redirect to the landing page to enforce the sign in
+      res.redirect("/backend");
+    }
+  }
+})
+
+// --------------------------------------------------
+// handling of requests via https://partner.elaskon.de/backend
+// --------------------------------------------------
+app.get("/", async function(req, res) {
+  if (req.session.user) {
+    // if the user is signed in already the landingpage is skipped and the dashboard is rendered
+    res.redirect("/backend/dashboard");
+  } else {
+    // get the business that runs the plattform and write it to the session for displaying purpose
+    let coreBusinessUuid = await database.setting.core.brand.getBusiness();
+    res.render("backend/index", {
+      layout: "site",
+      setting: {
+        core: {
+          brand: {
+            business: await database.business.data.get(coreBusinessUuid)
+          },
+          link: {
+            root: await database.setting.core.link.getRoot()
+          }
+        }
+      }
+    });
+  }
+})
+
+
+app.use("/advisor", require("./advisor.js"));
+app.use("/business", require("./business.js"));
+app.use("/dashboard", require("./dashboard.js"));
+app.use("/code-snippet", require("./code_snippet.js"));
+app.use("/division", require("./division.js"));
+app.use("/email", require("./email.js"));
+app.use("/file", require("./file.js"));
+app.use("/member", require("./member.js"));
+app.use("/membership", require("./membership.js"));
+app.use("/navigation", require("./navigation.js"));
+app.use("/page", require("./page.js"));
+app.use("/post", require("./post.js"));
+app.use("/role", require("./role.js"));
+app.use("/tag", require("./tag.js"));
+app.use("/user", require("./user.js"));
+app.use("/setting", require("./setting.js"));
+
+module.exports = app;

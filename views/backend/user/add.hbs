@@ -1,0 +1,87 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_user-add">Speichern</button>
+{{/insert}}
+
+{{!-- main content --}}
+<div class="content-item">
+  <form class="content-form content-profile-form backend_content-add-item" id="form_user-add" method="post">
+    {{!-- form data --}}
+    {{!-- section --}}
+    {{!-- contact data --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Kontaktdaten</h1>
+      <div class="form_section-element form_section-row">
+        {{!-- gender select --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="gender">Geschlecht</label>
+          {{> shared/input/select this targetGroup=user resourceGroup="gender" selectOption=gender}}
+        </div>
+      </div>
+      <div class="form_section-element form_section-row">
+        {{!-- first name --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="firstName">Vorname</label>
+          <input type="text" name="firstName" value="">
+        </div>
+        {{!-- last name --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="lastName">Nachname</label>
+          <input type="text" name="lastName" value="">
+        </div>
+        {{!-- email --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="email">E-Mail</label>
+          <input type="text" name="email" value="">
+        </div>
+      </div>
+    </section>
+    {{!-- section --}}
+    {{!-- access rights --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Zugriffsberechtigungen</h1>
+      {{!-- row --}}
+      <div class="form_section-element form_section-row">
+        {{!-- role select --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="role">{{terminology type="resource" term="role"}}</label>
+          {{> shared/input/select this targetGroup=user resourceGroup="role" selectOption=role}}
+        </div>
+        <div class="form_section-element form_section-row-item">
+          {{!-- active --}}
+          <div class="form_section-item-toggle-information">
+            <div class="form_section-item-toggle-header">Status</div>
+            <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der {{terminology type="resource" term="user"}} nicht einloggen.</div>
+          </div>
+          {{> shared/input/toggle attribute="active" targetGroup=user resourceGroup="user"}}
+        </div>
+      </div>
+    </section>
+    {{!-- section --}}
+    {{!-- communication preferences --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Kommunikationseinstellungen</h1>
+      <div class="form_section-element form_section-row">
+        {{!-- email updates --}}
+        <div class="form_section-row-item form_section-item-toggle">
+          <div class="form_section-item-toggle-information">
+            <div class="form_section-item-toggle-header">E-Mail-Updates</div>
+            <div class="form_section-item-toggle-description">Ist die Option deaktiviert, erhält der {{terminology type="resource" term="user"}} keinerlei E-Mails, außer im Zuge des Login-Prozesses.</div>
+          </div>
+          {{> shared/input/toggle attribute="email_update" targetGroup=user.data resourceGroup="user"}}
+        </div>
+      </div>
+    </section>
+  </form>
+</div>
+
+{{!-- custom inserts into layout --}}
+{{!-- overlays --}}
+{{#insert "overlay"}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
+{{/insert}}
+{{!-- scripts --}}
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/backend/user.js"}}"></script>
+{{/insert}}

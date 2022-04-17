@@ -1,0 +1,146 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+  <div class="content-header_item content-header_icons">
+    <div class="content-header_icon-section">
+      <a class="content-header_icon" href="/backend/member/delete?uuid={{member.data.uuid}}">{{{svg "images/icons/bin.svg"}}}</a>
+    </div>
+  </div>
+  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_member-edit">Speichern</button>
+{{/insert}}
+
+{{!-- main content --}}
+<div class="content-item content-profile-header">
+  {{{avatar first_initial=member.data.first_name last_initial=member.data.last_name update=true resource_group="member" resource_uuid=member.data.uuid size="s"}}}
+  <div class="">
+    <div class="content-profile-header-primary font_strong">{{member.data.first_name}} {{member.data.last_name}}</div>
+    <div class="content-profile-header-secondary font_light">
+      Erstellt: {{date member.data.created_at "dd.mm.yyyy hh.mm"}}
+      {{#if member.createdBy}} von
+        {{#if member.createdBy.placeholder}}
+          {{member.createdBy.placeholder}}{{else}}{{member.createdBy.first_name}} {{member.createdBy.last_name}}
+        {{/if}}
+      {{/if}}<br>
+      Zuletzt geändert: {{date member.data.updated_at "dd.mm.yyyy hh.mm"}}
+      {{#if member.updatedBy}} von
+        {{#if member.updatedBy.placeholder}}{{member.updatedBy.placeholder}}{{else}}{{member.updatedBy.first_name}} {{member.updatedBy.last_name}}
+        {{/if}}
+      {{/if}}
+    </div>
+  </div>
+</div>
+
+<div class="content-item content-profile-body">
+  {{!-- main section --}}
+  {{!-- member edit form --}}
+  <form class="content-form content-profile-form content-profile-item" id="form_member-edit" method="post">
+    {{!-- form data --}}
+    <input type="hidden" name="memberUuid" value="{{member.data.uuid}}">
+    {{!-- section --}}
+    {{!-- contact data --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Kontaktdaten</h1>
+      {{!-- row --}}
+      <div class="form_section-element form_section-row">
+        {{!-- gender select --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="gender">Geschlecht</label>
+          {{> shared/input/select this targetGroup=member resourceGroup="gender" selectOption=gender}}
+        </div>
+      </div>
+      {{!-- row --}}
+      <div class="form_section-element form_section-row">
+        {{!-- first name --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="firstName">Vorname</label>
+          <input type="text" name="firstName" value="{{member.data.first_name}}">
+        </div>
+        {{!-- last name --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="lastName">Nachname</label>
+          <input type="text" name="lastName" value="{{member.data.last_name}}">
+        </div>
+      </div>
+      {{!-- email --}}
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="email">E-mail</label>
+        <input type="text" name="email" value="{{member.data.email}}">
+      </div>
+    </section>
+    {{!-- section --}}
+    {{!-- business --}}
+    <section class="form_section">
+      <h1 class="form_section-title">{{terminology type="resource" term="business"}}</h1>
+      {{!-- business select --}}
+      <div class="form_input-container">
+        <label class="form_input-label" for="business">{{terminology type="resource" term="business"}}</label>
+        {{> shared/input/select this targetGroup=member resourceGroup="business" selectOption=business}}
+      </div>
+    </section>
+    {{!-- section --}}
+    {{!-- access rights --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Zugriffsberechtigungen</h1>
+      {{!-- membership select --}}
+      <div class="form_input-container">
+        <label class="form_input-label" for="business">{{terminology type="resource" term="membership"}}</label>
+        {{> shared/input/select this targetGroup=member resourceGroup="membership" selectOption=membership}}
+      </div>
+      {{!-- active --}}
+      <div class="form_section-element">
+        <div class="form_section-item-toggle-information">
+          <div class="form_section-item-toggle-header">Status</div>
+          <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der {{terminology type="resource" term="member"}} nicht einloggen.</div>
+        </div>
+        {{> shared/input/toggle attribute="active" targetGroup=member.data resourceGroup="member"}}
+      </div>
+    </section>
+    {{!-- section --}}
+    {{!-- communication preferences --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Kommunikationseinstellungen</h1>
+      <div class="form_section-element">
+        <div class="form_section-item-toggle-information">
+          <div class="form_section-item-toggle-header">E-Mail-Updates</div>
+          <div class="form_section-item-toggle-description">Ist die Option deaktiviert, erhält der {{terminology type="resource" term="member"}} keinerlei E-Mails, außer im Zuge des Login-Prozesses.</div>
+        </div>
+        {{> shared/input/toggle attribute="email_update" targetGroup=member.data resourceGroup="member"}}
+      </div>
+    </section>
+  </form>
+  {{!-- main section --}}
+  {{!-- history of the member --}}
+  <div class="backend_content-account-history content-profile-item">
+    <h1 class="form_section-title">Historie</h1>
+    {{#if member.history}}
+    <ul class="backend_account-history-list">
+      <li class="backend_account-history-list-row backend_account-history-list-header">
+        <div class="backend_account-history-list-column-main">Ereignis</div>
+        <div class="backend_account-history-list-column">Zeitpunkt</div>
+      </li>
+      {{#each member.history}}
+      <li class="backend_account-history-list-row">
+        <div class="backend_account-history-list-column-main">
+          {{this.event}}
+        </div>
+        <div class="backend_account-history-list-column">
+          {{date this.created_at}}
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+        Es sind noch keine Einträge vorhanden.
+    {{/if}}
+  </div>
+</div>
+
+{{!-- custom inserts into layout --}}
+{{!-- overlays --}}
+{{#insert "overlay"}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
+{{/insert}}
+{{!-- scripts --}}
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/backend/member.js"}}"></script>
+{{/insert}}

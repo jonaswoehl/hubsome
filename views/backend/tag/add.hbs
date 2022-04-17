@@ -1,0 +1,77 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+  <div class="content-header_item">
+    <button class="button button_main-action" type="submit" name="button" form="form_tag-add">Speichern</button>
+  </div>
+{{/insert}}
+
+<div class="content-item content-profile-body">
+  {{!-- main section --}}
+  {{!-- tag edit form --}}
+  <form class="content-form content-profile-form content-profile-item backend_content-add-item" id="form_tag-add" method="post">
+    {{!-- form data --}}
+    <input type="hidden" name="tag-uuid" value="{{tag.data.uuid}}">
+    {{!-- section --}}
+    {{!-- basic data --}}
+    <section class="form_section">
+      {{!-- row --}}
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="name">Bezeichnung</label>
+        <input type="text" name="name" value="{{tag.data.name}}">
+      </div>
+      {{!-- row --}}
+      <div class="form_section-element">
+        <div class="form_section-item-toggle-information">
+          <div class="form_section-item-toggle-header">Interner Tag</div>
+          <div class="form_section-item-toggle-description">Ist die Option aktiviert, ist der Tag nicht öffentlich sichtbar. Er kann dann zur Kategorisierung von Inhalten und zur Steuerung des Themes verwendet werden.</div>
+        </div>
+        {{> shared/input/toggle attribute="internal" resourceGroup="tag"}}
+      </div>
+      {{!-- row --}}
+      <div class="form_section-element form_input-container" id="section-element_slug">
+        <label class="form_input-label" for="slug">Slug</label>
+        <input type="text" name="slug" value="{{tag.data.slug}}">
+        <div class="content-editor-slug-preview">https://partner.elaskon.de/tag/<span class="font_strong" id="slug-preview-value">{{tag.data.slug}}</span></div>
+      </div>
+    </section>
+    {{!-- section --}}
+    {{!-- description --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Individuelle Beschreibung</h1>
+      {{!-- external description --}}
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="description-external">Beschreibung Extern</label>
+        <textarea name="description-external" rows="8" cols="80">{{tag.data.description_external}}</textarea>
+      </div>
+      {{!-- internal description --}}
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="description-internal">Beschreibung Intern</label>
+        <textarea name="description-internal" rows="8" cols="80">{{tag.data.description_internal}}</textarea>
+      </div>
+    </section>
+    {{!-- section --}}
+    {{!-- visibility --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Sichtbarkeit</h1>
+      {{!-- active --}}
+      <div class="form_section-element">
+        <div class="form_section-item-toggle-information">
+          <div class="form_section-item-toggle-header">Status</div>
+          <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der Partner nicht einloggen.</div>
+        </div>
+        {{> shared/input/toggle attribute="active" resourceGroup="tag"}}
+      </div>
+    </section>
+  </form>
+</div>
+
+{{!-- custom inserts into layout --}}
+{{!-- overlays --}}
+{{#insert "overlay"}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
+{{/insert}}
+{{!-- scripts --}}
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/backend/tag.js"}}"></script>
+{{/insert}}

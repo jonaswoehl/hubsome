@@ -1,0 +1,257 @@
+try {
+  let formSettingCoreEdit = document.querySelector("#form_setting-core-edit");
+  // --------------------------------------------------
+  // core settings
+  // --------------------------------------------------
+  let imageSizeDeleteIcon = formSettingCoreEdit.querySelectorAll('.image-size_item-action[data-action="remove"]');
+  imageSizeDeleteIcon.forEach(function(imageSizeDeleteIconItem) {
+    imageSizeDeleteIconItem.addEventListener("click", function() {
+      this.parentNode.remove();
+    })
+  })
+  let settingRowAddIcon = formSettingCoreEdit.querySelectorAll('.image-size_item-action[data-action="add"]');
+  settingRowAddIcon.forEach(function(settingRowAddIconItem) {
+    settingRowAddIconItem.addEventListener("click", function() {
+      let collectionItemCopy = this.parentNode.cloneNode(true);
+      // remove the data attribute that marks the row as a template so it is caught when submitting the form
+      delete collectionItemCopy.dataset.template;
+      this.closest(".form_section").insertBefore(collectionItemCopy, this.closest(".form-setting-core_item-row"));
+      this.parentNode.querySelector("input").value = "";
+      if (this.closest(".form_section").dataset.type && this.closest(".form_section").dataset.type == "collection") {
+        addCollectionSlugPreviewEventListener(collectionItemCopy);
+      }
+    })
+  })
+
+  // --------------------
+  // individual tracking for changes on setting category level
+  // --------------------
+  let expandBodyInner = formSettingCoreEdit.querySelectorAll(".expand-body > *");
+  expandBodyInner.forEach(function(expandBodyInnerItem) {
+    // ----------
+    // input elements
+    // ----------
+    // get all input elements per category
+    let input = expandBodyInnerItem.querySelectorAll("input, textarea");
+    // make sure there is at least one element before adding the event listener
+    if (input.length > 0) {
+      // listen for changes in the input values
+      input.forEach(function(inputItem) {
+        inputItem.addEventListener("keydown", function() {
+          // mark the parent expand element as updated
+          inputItem.closest(".expand").dataset.update = "true";
+        })
+      })
+    }
+    // ----------
+    // attributes, character data, child nodes
+    // ----------
+    let observer = new MutationObserver(function(mutationList) {
+      // iterate over all detected changes
+      mutationList.forEach(function(mutationItem) {
+        // filter out certain changes to prevent infinite loops or interpret the expanding animation as change
+        let regex = /data-expand|data-visible|data-update|class/g;
+        // if any other change was detected, mark the parent expand element as updated
+        if (regex.test(mutationItem.attributeName) == false) {
+          mutationItem.target.closest(".expand").dataset.update = "true";
+        }
+      })
+    });
+    // start observing the changes
+    observer.observe(formSettingCoreEdit, {
+      attributes: true,
+      characterData: true,
+      childList: true,
+      subtree: true
+    })
+  })
+
+  // --------------------
+  // setting category: link
+  // --------------------
+  let linkSetting = formSettingCoreEdit.querySelector('.expand[data-type="link"]');
+  let root = linkSetting.querySelector('.form_section[data-type="root"]');
+  let collection = linkSetting.querySelectorAll('.form_section[data-type="collection"] .form-setting-core_item-row');
+  collection.forEach(function(collectionItem) {
+    let collectionSlug = collectionItem.querySelector('input[name="slug"]');
+    let collectionSlugPreview = collectionItem.querySelector(".collection-preview_slug");
+    let collectionPreviewPlaceholder = collectionItem.querySelector(".collection-preview_placeholder");
+    addCollectionSlugPreviewEventListener(collectionItem);
+    updateCollectionSlugPreview(collectionItem);
+    function addCollectionSlugPreviewEventListener(collectionItem) {
+      collectionSlug.addEventListener("input", function() {
+        updateCollectionSlugPreview(collectionItem);
+      })
+    }
+    function updateCollectionSlugPreview(collectionItem) {
+      collectionSlugPreview.textContent = collectionSlug.value;
+      if (collectionSlug.value !== "") {
+        collectionPreviewPlaceholder.textContent = "/[ressource-slug]";
+      } else {
+        collectionPreviewPlaceholder.textContent = "";
+      }
+    }
+  });
+  let rootURL = root.querySelector('input[name="root-url"]');
+  rootURL.addEventListener("input", function() {
+    let collectionPreviewRoot = linkSetting.querySelectorAll(".collection-preview_root");
+    collectionPreviewRoot.forEach(function(collectionPreviewRootItem) {
+      collectionPreviewRootItem.textContent = rootURL.value;
+    })
+  })
+
+  // --------------------
+  // form submit
+  // --------------------
+  formSettingCoreEdit.addEventListener("submit", function(event) {
+    event.preventDefault();
+    // get all updated categories to handle only the updated ones
+    let updateCategory = formSettingCoreEdit.querySelectorAll('.expand[data-update="true"]');
+    updateCategory.forEach(async function(updateCategoryItem) {
+      switch (updateCategoryItem.dataset.type) {
+        case "brand":
+          // ----------
+          // setting - core - brand
+          // ----------
+          // favicon
+          let faviconRow = updateCategoryItem.querySelector('.form-setting_row[data-media-resource-group="favicon"]');
+          let faviconDropzone = faviconRow.querySelector('.file-dropzone[data-drop-media-resource-group="favicon"]');
+          if (faviconDropzone.dataset.update == "true") {
+            await uploadFile(faviconRow, {
+              progress: {
+                overlay: true
+              }
+            })
+          }
+          // signin background
+          let signinBackgroundRow = updateCategoryItem.querySelector('.form-setting_row[data-media-resource-group="signin-background"]');
+          let signinBackgroundDropzone = signinBackgroundRow.querySelector('.file-dropzone[data-drop-media-resource-group="signin-background"]');
+          if (signinBackgroundDropzone.dataset.update == "true") {
+            await uploadFile(signinBackgroundRow, {
+              progress: {
+                overlay: true
+              }
+            })
+          }
+          console.log("uuid: " + updateCategoryItem.querySelector("#select_business").dataset.resourceGroupUuid.trim())
+          socket.emit("backend/setting/core/update", {
+            user: userUuid,
+            business: {
+              uuid: updateCategoryItem.querySelector("#select_business").dataset.resourceGroupUuid.trim()
+            },
+            type: "brand"
+          })
+          break;
+        case "image":
+          // ----------
+          // setting - core - image
+          // ----------
+          let imageSize = [];
+          let imageSizeRow = updateCategoryItem.querySelectorAll('.form_section[data-type="image-size"] .form-setting-core_item-row:not([data-template="true"])');
+          imageSizeRow.forEach(function(imageSizeRowItem) {
+            imageSize.push({
+              name: imageSizeRowItem.querySelector('input[name="name"]').value,
+              width: imageSizeRowItem.querySelector('input[name="width"]').value,
+              height: imageSizeRowItem.querySelector('input[name="height"]').value
+            })
+          })
+          socket.emit("backend/setting/core/update", {
+            user: userUuid,
+            size: imageSize,
+            type: "image"
+          })
+          break;
+        case "language":
+          // ----------
+          // setting - core - language
+          // ----------
+          // get the selected uuids of all selected countries
+          let language = [];
+          updateCategoryItem.querySelectorAll('#multi-select_language .multi-select_result').forEach(function(languageItem) {
+            language.push(languageItem.dataset.uuid);
+          });
+          socket.emit("backend/setting/core/update", {
+            user: userUuid,
+            language: {
+              available: language
+            },
+            type: "language"
+          })
+          break;
+        case "terminology":
+          // ----------
+          // setting - core - terminology
+          // ----------
+          // get all terminologies
+          let terminology = updateCategoryItem.querySelectorAll('input[type="text"]');
+          // initialize the object that will hold the resource names and their according terminologies
+          let result = {};
+          // iterate over the terminologies
+          terminology.forEach(function(terminologyItem) {
+            result[terminologyItem.name] = terminologyItem.value
+          })
+          socket.emit("backend/setting/core/update", {
+            user: userUuid,
+            resource: result,
+            type: "terminology"
+          })
+          break;
+        case "link":
+          // ----------
+          // setting - core - link
+          // ----------
+          let rootURL = updateCategoryItem.querySelector('input[name="root-url"]').value;
+          let collection = updateCategoryItem.querySelectorAll('.form_section[data-type="collection"] .form-setting-core_item-row:not([data-template="true"])');
+          let collectionArray = [];
+          collection.forEach(function(collectionItem) {
+            let collectionObject = {};
+            let tagInternalUuid = collectionItem.querySelector("#select_tag").dataset.resourceGroupUuid;
+            let slug = collectionItem.querySelector('input[name="slug"]').value;
+            collectionObject.tag_uuid = tagInternalUuid;
+            collectionObject.slug = slug;
+            collectionArray.push(collectionObject);
+          });
+          socket.emit("backend/setting/core/update", {
+            user: userUuid,
+            collection: collectionArray,
+            root: {
+              url: rootURL
+            },
+            type: "link"
+          })
+          break;
+      }
+    })
+  })
+  socket.on("backend/setting/core/update", function(data) {
+    socketStatusOverlay(data);
+    hideOverlay(overlayProgress);
+  })
+} catch(error) {
+  // to do
+}
+
+
+// --------------------------------------------------
+// theme settings
+// --------------------------------------------------
+try {
+  let formSettingThemeEdit = document.querySelector("#form_setting-theme-edit");
+  let themeDropzone = formSettingThemeEdit.querySelector('.file-dropzone[data-drop-resource="file"][data-file-resource-group="theme"]');
+  themeDropzone.addEventListener("drop", async function() {
+    let inputFile = themeDropzone.querySelector('input[name="import_file"]');
+    let inputFileExtension = getFileExtension(inputFile.files[0].name);
+    let regex = /.zip/gm;
+    if (regex.test(inputFileExtension.toLowerCase()) == true) {
+      await uploadFile(themeDropzone, {
+        progress: {
+          overlay: true
+        }
+      })
+    } else {
+      console.log("wrong format")
+    }
+  })
+} catch(error) {
+
+}

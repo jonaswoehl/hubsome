@@ -1,0 +1,152 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+  <div class="content-header_item content-header_icons">
+    <div class="content-header_icon-section">
+      <a class="content-header_icon" href="/backend/user/delete?uuid={{user.data.uuid}}">{{{svg "images/icons/bin.svg"}}}</a>
+    </div>
+  </div>
+  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_user-edit">Speichern</button>
+{{/insert}}
+
+{{!-- basic user information --}}
+<div class="content-item content-profile-header">
+  {{{avatar first_initial=user.data.first_name last_initial=user.data.last_name update=true resource_group="user" resource_uuid=user.data.uuid size="s"}}}
+  <div class="">
+    <div class="content-profile-header-primary font_strong">{{user.data.first_name}} {{user.data.last_name}}</div>
+    <div class="content-profile-header-secondary font_light">
+      Erstellt: {{date user.data.created_at "dd.mm.yyyy hh.mm"}}
+      {{#if user.createdBy}} von
+        {{#if user.createdBy.placeholder}}
+          {{user.createdBy.placeholder}}{{else}}{{user.createdBy.first_name}} {{user.createdBy.last_name}}
+        {{/if}}
+      {{/if}}<br>
+      Zuletzt geändert: {{date user.data.updated_at "dd.mm.yyyy hh.mm"}}
+      {{#if user.updatedBy}} von
+        {{#if user.updatedBy.placeholder}}{{user.updatedBy.placeholder}}{{else}}{{user.updatedBy.first_name}} {{user.updatedBy.last_name}}
+        {{/if}}
+      {{/if}}
+    </div>
+  </div>
+</div>
+{{!-- main content --}}
+<div class="content-item content-profile-body">
+  {{!-- main section --}}
+  <form class="content-form content-profile-form content-profile-item" id="form_user-edit" method="post">
+    {{!-- form data --}}
+    <input type="hidden" name="userEditUuid" value="{{user.data.uuid}}">
+    {{!-- section --}}
+    {{!-- contact data --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Kontaktdaten</h1>
+      <div class="form_section-element form_section-row">
+        {{!-- gender select --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="gender">Geschlecht</label>
+          <div class="form_section-element select">
+            <div class="select_option-active" id="select_gender" data-resource-group-uuid="{{#if user.data.gender_uuid}}{{user.data.gender_uuid}}{{/if}}"><span class="select_option-item-active">{{#if user.data.gender_uuid}}{{user.gender.name_de}}{{else}}-{{/if}}</span><span class="select_toggle">{{{svg "images/icons/arrow.svg"}}}</span></div>
+            <div class="select_option-container">
+              {{#each gender}}
+                <div class="select_option-item" data-resource-group-uuid="{{this.uuid}}">
+                  {{this.name_de}}
+                </div>
+              {{/each}}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form_section-element form_section-row">
+        {{!-- first name --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="firstName">Vorname</label>
+          <input type="text" name="firstName" value="{{user.data.first_name}}">
+        </div>
+        {{!-- last name --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="lastName">Nachname</label>
+          <input type="text" name="lastName" value="{{user.data.last_name}}">
+        </div>
+      </div>
+      {{!-- email --}}
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="email">E-Mail</label>
+        <input type="text" name="email" value="{{user.data.email}}">
+      </div>
+    </section>
+    {{!-- section --}}
+    {{!-- access rights --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Zugriffsberechtigungen</h1>
+      <div class="form_section-element form_section-row">
+        {{!-- role select --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="gender">{{terminology type="resource" term="role"}}</label>
+          <div class="form_section-element select">
+            <div class="select_option-active" id="select_role" data-resource-group-uuid="{{#if user.data.role_uuid}}{{user.data.role_uuid}}{{/if}}"><span class="select_option-item-active">{{#if user.data.role_uuid}}{{user.role.name}}{{else}}-{{/if}}</span><span class="select_toggle">{{{svg "images/icons/arrow.svg"}}}</span></div>
+            <div class="select_option-container">
+              {{#each role}}
+                <div class="select_option-item" data-resource-group-uuid="{{this.uuid}}">
+                  {{this.name}}
+                </div>
+              {{/each}}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form_section-element">
+        {{!-- active --}}
+        <div class="form_section-item-toggle-information">
+          <div class="form_section-item-toggle-header">Status</div>
+          <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der {{terminology type="resource" term="user"}} nicht einloggen.</div>
+        </div>
+        {{> shared/input/toggle attribute="active" targetGroup=user.data resourceGroup="user"}}
+    </section>
+    {{!-- section --}}
+    {{!-- communication preferences --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Kommunikationseinstellungen</h1>
+      <div class="form_section-element">
+        <div class="form_section-item-toggle-information">
+          <div class="form_section-item-toggle-header">E-Mail-Updates</div>
+          <div class="form_section-item-toggle-description">Ist die Option deaktiviert, erhält der {{terminology type="resource" term="user"}} keinerlei E-Mails, außer im Zuge des Login-Prozesses.</div>
+        </div>
+        {{> shared/input/toggle attribute="email_update" targetGroup=user.data resourceGroup="user"}}
+      </div>
+    </section>
+  </form>
+  {{!-- main section --}}
+  {{!-- history of the user --}}
+  <div class="backend_content-account-history content-profile-item">
+    <h1 class="form_section-title">Historie</h1>
+    {{#if user.history}}
+    <ul class="backend_account-history-list">
+      <li class="backend_account-history-list-row backend_account-history-list-header">
+        <div class="backend_account-history-list-column-main">Ereignis</div>
+        <div class="backend_account-history-list-column">Zeitpunkt</div>
+      </li>
+      {{#each user.history}}
+      <li class="backend_account-history-list-row">
+        <div class="backend_account-history-list-column-main">
+          {{this.event}}
+        </div>
+        <div class="backend_account-history-list-column">
+          {{date this.created_at}}
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+        Es sind noch keine Einträge vorhanden.
+    {{/if}}
+  </div>
+</div>
+
+{{!-- custom inserts into layout --}}
+{{!-- overlays --}}
+{{#insert "overlay"}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
+{{/insert}}
+{{!-- scripts --}}
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/backend/user.js"}}"></script>
+{{/insert}}

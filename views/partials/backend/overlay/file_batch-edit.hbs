@@ -1,0 +1,41 @@
+<div class="overlay-static overlay-file_batch-edit hidden">
+  <form class="content-form form-file_batch-edit" id="form-file_batch-edit" method="post" data-type="{{type}}">
+    <h1 class="overlay-title">Elemente bearbeiten</h1>
+    <div class="overlay-description">
+      <p>Die Änderungen beziehen sich gleichermaßen auf alle ausgewählten Elemente. <span class="font_strong">Zuvor definierte Werte werden überschrieben.</span><br>
+        Die folgenden Elemente sind von den Änderungen betroffen.
+      </p>
+      {{!-- list of the selected elements --}}
+      <div class="overlay-file_resource-list">{{!-- filled by socket.io --}}</div>
+    </div>
+    <section class="form_section">
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="membership">Partnergruppe</label>
+        {{> shared/input/multi-select resourceGroup="membership" selectOption=membership}}
+      </div>
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="tag">Tag</label>
+        {{> shared/input/multi-select resourceGroup="tag" selectOption=tag}}
+      </div>
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="user">Ansprechpartner</label>
+        {{> shared/input/multi-select resourceGroup="advisor" selectOption=advisor}}
+      </div>
+      <div class="form_section-element">
+        <div class="form_section-item-toggle-information">
+          <div class="form_section-item-toggle-header">Aktiv</div>
+          <div class="form_section-item-toggle-description">Das Element wird den Berechtigten Mitgliedern im Frontend dargestellt.</div>
+        </div>
+        {{> shared/input/toggle attribute="active" resourceGroup="file"}}
+      </div>
+      <div class="form_section-element">
+        <div class="form_section-item-toggle-information">
+          <div class="form_section-item-toggle-header">Rekursiv</div>
+          <div class="form_section-item-toggle-description">Wenn eines der Elemente ein Ordner ist, werden die Änderungen auch auf alle diesem untergeordneten Elemente angewandt.</div>
+        </div>
+        {{> shared/input/toggle attribute="recursive" resourceGroup="file"}}
+      </div>
+    </section>
+    <button class="button button_main-action" type="submit" name="button">Änderungen speichern</button>
+  </form>
+</div>

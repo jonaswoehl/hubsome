@@ -1,0 +1,39 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+  <div class="content-header_item content-header_icons">
+    <div class="content-header_icon-section">
+      <div class="content-header_icon search_toggle search_toggle-list">{{{svg "images/icons/search.svg"}}}</div>
+    </div>
+  </div>
+  <a class="content-header_item" href="/backend/division/add">
+    <div class="button button_main-action">Navigation hinzufügen</div>
+  </a>
+{{/insert}}
+
+{{!-- main content --}}
+<ul class="content-item list" data-search="true">
+  {{!-- header row --}}
+  <li class="list-header list-item">
+    <div class="list-column_main">Bezeichnung</div>
+  </li>
+  {{!-- entry rows --}}
+  {{#each navigation.data}}
+    <li class="list-row list-item">
+      <a class="list-column_anchor" href="/backend/navigation/edit?uuid={{this.uuid}}">
+        <div class="list-column_main">
+          <div class="list-row_title">
+            {{this.name}}
+          </div>
+          <div class="list-row_information">
+            <span class="list-row_information-item">{{this.code}}</span>
+          </div>
+        </div>
+      </a>
+    </li>
+  {{/each}}
+</ul>
+
+{{#insert "overlay"}}
+  {{!-- pass the data to dynamically create the search overlay --}}
+  {{> shared/overlay/search-list target="Navigation" resourceGroup="navigation" searchOption=navigation.data}}
+{{/insert}}

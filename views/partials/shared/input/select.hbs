@@ -1,0 +1,41 @@
+<div class="form_section-element select" {{#if style}}data-style="{{style}}"{{/if}}>
+  <div class="select_option-active" id="select_{{resourceGroup}}" data-resource-group-uuid="
+    {{~#if (lookup targetGroup.data (concat resourceGroup "_uuid"))}}
+      {{~lookup targetGroup.data (concat resourceGroup "_uuid")}}
+    {{else if (lookup targetGroup (concat resourceGroup "_uuid"))}}
+      {{~lookup targetGroup (concat resourceGroup "_uuid")}}
+    {{else if (lookup targetGroup resourceGroup)}}
+      {{#with (lookup targetGroup resourceGroup)}}{{this.uuid}}{{/with}}
+    {{~/if}}">
+    <span class="select_option-item-active">
+      {{#with (lookup targetGroup resourceGroup)}}
+        {{#if this.name}}
+          {{this.name}}
+        {{else if this.name_de}}
+          {{this.name_de}}
+        {{else if this.title}}
+          {{this.title}}
+        {{/if}}
+        {{!-- if there is no uuid defined yet --}}
+        {{else}}
+        -
+      {{/with}}
+    </span>
+    <span class="select_toggle">{{{svg "images/icons/arrow.svg"}}}</span>
+  </div>
+  <div class="select_option-container">
+    {{#each selectOption}}
+        <div class="select_option-item" data-resource-group-uuid="{{this.uuid}}">
+          {{!-- business, division --}}
+          {{#if this.name}}
+            {{this.name}}
+          {{!-- country, gender --}}
+          {{else if this.name_de}}
+            {{this.name_de}}
+          {{else if this.title}}
+            {{this.title}}
+          {{/if}}
+        </div>
+    {{/each}}
+  </div>
+</div>

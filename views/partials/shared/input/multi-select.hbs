@@ -1,0 +1,32 @@
+<div class="multi-select multi-select_{{resourceGroup}}" id="multi-select_{{resourceGroup}}" {{#if limit}}data-limit="{{limit}}"{{/if}}>
+  <ul class="multi-select_options hidden">
+    {{#each selectOption}}
+      <li class="multi-select_option" data-uuid="{{this.uuid}}">
+        {{#if this.name}}
+          <span>{{this.name}}</span>
+        {{else if this.first_name}}
+          <span>{{this.first_name}} {{this.last_name}}</span>
+        {{else if this.title}}
+          <span>{{this.title}}</span> <span class="font_secondary multi-select_option-description">/{{this.slug}}</span>
+        {{/if}}
+      </li>
+    {{/each}}
+  </ul>
+  <ul class="multi-select_results" id="multi-select_results-{{resourceGroup}}">
+    {{#each selectResult}}
+      <li class="multi-select_result" data-uuid="{{this.uuid}}" data-visible="true">
+        <span class="multi-select_result-value">
+          {{#if this.name}}
+            {{this.name}}
+          {{else if this.first_name}}
+            {{this.first_name}} {{this.last_name}}
+          {{else if this.title}}
+            <span>{{this.title}}</span> <span class="font_secondary multi-select_option-description">/{{this.slug}}</span>
+          {{/if}}
+        </span>
+        <span class="multi-select_result-toggle">x</span>
+      </li>
+    {{/each}}
+  </ul>
+  <input class="multi-select_input" type="text" name="multi-select_input" value="" placeholder="Suchbegriff eingeben">
+</div>

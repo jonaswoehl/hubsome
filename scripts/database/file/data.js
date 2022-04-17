@@ -1,0 +1,271 @@
+// --------------------------------------------------
+// needs to be defined as object in order to be able to call the scripts the same way as inside the routes
+// e.g. database.setup.connection
+// --------------------------------------------------
+const database = {
+  setup: require("../setup")
+};
+const shared = require("../../shared");
+
+function create(name, displayName, description, kind, type, path, extension, size, active, createdAt, userUuid) {
+  return new Promise(function(resolve, reject) {
+    let uuid = shared.uuid.create();
+    database.setup.connection.query({
+      sql: "INSERT INTO file (uuid, name, display_name, description, kind, type, path, extension, size, active, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      values: [uuid, name, displayName, description, kind, type, path, extension, size, active, createdAt, userUuid]
+    }, function(error, results, fields) {
+      if (error) {
+        shared.debug("create error", error)
+        reject(error)
+      } else {
+        resolve()
+      }
+    })
+  })
+}
+
+function get(fileUuid) {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "SELECT * FROM file WHERE uuid=?",
+      values: [fileUuid]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve(results[0])
+      }
+    })
+  })
+}
+
+function getPathLevel(pathName) {
+  return new Promise(function(resolve, reject) {
+    // get all individual items of the path
+    let pathLevel = pathName.split("/");
+    // cut off the first element since it is always ""
+    pathLevel.shift();
+    let result = [];
+    pathLevel.forEach(async function(pathLevelItem, index) {
+      let pathLevelItemPath = pathLevel.slice(0, index);
+      let pathLevelItemData = await getByNameAndPath(pathLevelItem, "/" + pathLevelItemPath.join("/"));
+      result.push(pathLevelItemData);
+      if (index == pathLevel.length - 1) {
+        resolve(result)
+      }
+    })
+  })
+}
+
+function getByPath(pathName) {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "SELECT * FROM file WHERE path=?",
+      values: [pathName]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve(results)
+      }
+    })
+  })
+}
+
+function getByNameAndPath(name, pathName) {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "SELECT * FROM file WHERE name=? AND path=?",
+      values: [name, pathName]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        if (results.length > 0) {
+          resolve(results[0])
+        } else {
+          resolve(null)
+        }
+      }
+    })
+  })
+}
+
+function remove(fileUuid) {
+  return new Promise(async function(resolve, reject) {
+    let fileDataBefore = await get(fileUuid);
+    database.setup.connection.query({
+      sql: "DELETE FROM file WHERE uuid=?",
+      values: [fileUuid]
+    }, async function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        if (fileDataBefore.type == "directory") {
+          if (fileDataBefore.path == "/") {
+            await removeNestedFilePath(fileDataBefore.path + fileDataBefore.name)
+          } else {
+            await removeNestedFilePath(fileDataBefore.path + "/" + fileDataBefore.name)
+          }
+          resolve()
+        } else {
+          resolve()
+        }
+      }
+    })
+  })
+}
+
+function removeNestedFilePath(parrentPath) {
+  return new Promise(async function(resolve, reject) {
+    let nestedFile = await getByPath(parrentPath);
+    if (nestedFile.length > 0) {
+      nestedFile.forEach(async function(nestedFileItem, index) {
+        await remove(nestedFileItem.uuid);
+        if (index == nestedFile.length - 1) {
+          resolve();
+        }
+      })
+    } else {
+      resolve()
+    }
+  })
+}
+
+function replace(fileUuid, name, displayName, description, size, active, userUuid) {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "UPDATE file SET name=?, display_name=?, description=?, size=?, active=?, updated_by=? WHERE uuid=?",
+      values: [name, displayName, description, size, active, userUuid, fileUuid]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        if (typeof results == "object" && results.affectedRows == 1 && results.changedRows == 0) {
+          // a row was matched, but all data is the same (e.g. avatar replacement with exact same file sizes)
+          database.setup.connection.query({
+            sql: "UPDATE file SET updated_at=NOW(), updated_by=? WHERE uuid=?",
+            values: [userUuid, fileUuid]
+          }, function(error, results, fields) {
+            if (error) {
+              reject(error)
+            } else {
+              resolve()
+            }
+          })
+        }
+        resolve()
+      }
+    })
+  })
+}
+
+function update(fileUuid, name, displayName, description, active, userUuid) {
+  return new Promise(async function(resolve, reject) {
+    let fileDataBefore = await get(fileUuid);
+    database.setup.connection.query({
+      sql: "UPDATE file SET name=?, display_name=?, description=?, active=?, updated_by=? WHERE uuid=?",
+      values: [name, displayName, description, active, userUuid, fileUuid]
+    }, async function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        if (fileDataBefore.kind == "file" && fileDataBefore.name !== name && fileDataBefore.type == "directory") {
+          if (fileDataBefore.path == "/") {
+            await updateNestedFilePath("rename", fileDataBefore.path + fileDataBefore.name, fileDataBefore.path + name)
+          } else {
+            await updateNestedFilePath("rename", fileDataBefore.path + "/" + fileDataBefore.name, fileDataBefore.path + "/" + name)
+          }
+          resolve()
+        } else {
+          resolve()
+        }
+      }
+    })
+  })
+}
+
+function updatePath(fileUuid, pathNew) {
+  return new Promise(async function(resolve, reject) {
+    let fileDataBefore = await get(fileUuid);
+    // update the path of the moved file item
+    database.setup.connection.query({
+      sql: "UPDATE file SET path=? WHERE uuid=?",
+      values: [pathNew, fileUuid]
+    }, async function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        if (fileDataBefore.type == "directory") {
+          // if the moved file item is a directory all nested files need to be updated
+          if (fileDataBefore.path == "/") {
+            await updateNestedFilePath("move", fileDataBefore.path + fileDataBefore.name, pathNew, fileDataBefore.name);
+          } else {
+            await updateNestedFilePath("move", fileDataBefore.path + "/" + fileDataBefore.name, pathNew, fileDataBefore.name);
+          }
+          resolve();
+        } else {
+          // moved file is of type "file"
+          resolve()
+        }
+      }
+    })
+  })
+}
+
+// ----------
+// generic function for updating the paths of all nested items of a moved directory
+// ----------
+function updateNestedFilePath(method, parrentPathOld, parrentPathNew, parrentFileName) {
+  return new Promise(async function(resolve, reject) {
+    // get all files that are directly nested under the  moved file item
+    let nestedFile = await getByPath(parrentPathOld);
+    // make sure there is at least one nested file, else resolve()
+    if (nestedFile.length > 0) {
+      // iterate over the directly nested files
+      nestedFile.forEach(async function(nestedFileItem, index) {
+        switch(method) {
+          // ----------
+          // paths need to be updated after a parrent was moved (name stays the same)
+          // update the path of each nested file by recalling the parent function
+          // ----------
+          case "move":
+            if (parrentPathNew == "/") {
+              await updatePath(nestedFileItem.uuid, parrentPathNew + parrentFileName)
+            } else {
+              await updatePath(nestedFileItem.uuid, parrentPathNew + "/" + parrentFileName)
+            }
+            break;
+          // ----------
+          // paths need to be updated after a parrent was renamed (location stays the same)
+          // ----------
+          case "rename":
+            if (parrentPathNew == "/") {
+              await updatePath(nestedFileItem.uuid, parrentPathNew)
+            } else {
+              await updatePath(nestedFileItem.uuid, parrentPathNew)
+            }
+            break;
+        }
+        // if all nested files where processed, resolve the child function and hence the parent function as well
+        if (index == nestedFile.length - 1) {
+          resolve()
+        }
+      })
+    } else {
+      resolve()
+    }
+  })
+}
+
+module.exports = {
+  create: create,
+  get: get,
+  getByNameAndPath: getByNameAndPath,
+  getPathLevel: getPathLevel,
+  remove: remove,
+  replace: replace,
+  update: update,
+  updateNestedFilePath: updateNestedFilePath,
+  updatePath: updatePath
+}

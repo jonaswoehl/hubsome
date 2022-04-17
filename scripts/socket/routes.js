@@ -1,0 +1,940 @@
+const database = require("../database");
+const file = require("../file");
+const helper = require("../helper");
+const shared = require("../shared");
+const path = require("path");
+
+module.exports = function(app, socket) {
+  // --------------------------------------------------
+  // shared
+  // --------------------------------------------------
+  // generic function for creating a table template for batch importing resource data
+  socket.on("backend/import-template", async function(resourceGroup) {
+    try {
+      // initialize the arrays
+      let worksheetColumn = [];
+      // get all columns of the resource table
+      let columnData = await database.setup.utility.getColumn(resourceGroup);
+      columnData.forEach(function(item) {
+        worksheetColumn.push({
+          header: item.Field,
+          id: item.Field
+        })
+      });
+      // create the file buffer of the table
+      let buffer = await file.table.create(resourceGroup, "xlsx", worksheetColumn);
+      // prepare the data to be emitted to the client
+      let fileData = {
+        buffer: buffer,
+        name: resourceGroup + "_import-template",
+        type: "xlsx"
+      }
+      // emit the file data to the client
+      socket.emit("backend/import-template", fileData)
+    } catch(error) {
+      socket.emit("backend/import-template", error)
+    }
+  })
+
+  // --------------------------------------------------
+  // shared
+  // --------------------------------------------------
+  socket.on("backend/user/config/navigation/visibility", async function(requestData) {
+    try {
+      await database.user.config.updateNavigationVisibility(requestData.user_uuid, requestData.visible);
+    } catch(error) {
+      shared.debug("backend/navigation/toggle error", error)
+    }
+  })
+
+  socket.on("backend/user/config/file/list", async function(data) {
+    try {
+      await database.user.config.updateFileListLayout(data.user_uuid, data.layout);
+    } catch(error) {
+
+    }
+  })
+
+  // --------------------------------------------------
+  // advisor
+  // --------------------------------------------------
+  // adding of an advisor
+  socket.on("backend/advisor/add", async function(formData) {
+    try {
+      await database.advisor.data.create(formData.genderUuid, formData.firstName, formData.lastName, formData.email, formData.phoneMobile, formData.phoneLandline, formData.businessUuid, formData.divisionUuid, formData.emailUpdate, formData.active, formData.userUuid);
+      socket.emit("backend/advisor/add", {
+        status: "success"
+      });
+    } catch(error) {
+      socket.emit("backend/advisor/add", error);
+    }
+  })
+  // editing of an advisor
+  socket.on("backend/advisor/edit", async function(formData) {
+    try {
+      await database.advisor.data.update(formData.advisorUuid, formData.genderUuid, formData.firstName, formData.lastName, formData.email, formData.phoneMobile, formData.phoneLandline, formData.businessUuid, formData.divisionUuid, formData.emailUpdate, formData.active, formData.userUuid);
+      socket.emit("backend/advisor/edit", {
+        status: "success"
+      });
+    } catch(error) {
+      socket.emit("backend/advisor/edit", error);
+    }
+  })
+
+  // --------------------------------------------------
+  // business
+  // --------------------------------------------------
+  // editing of a business
+  socket.on("backend/business/edit", async function(formData) {
+    try {
+      await database.business.data.update(formData.businessUuid, formData.name, formData.alias, formData.street, formData.streetNumber, formData.postalCode, formData.city, formData.countryUuid, formData.referenceNumber, formData.membershipUuid, formData.emailUpdate, formData.active, formData.userUuid);
+      await database.businessHasResource.advisor.update(formData.businessUuid, formData.advisor);
+      socket.emit("backend/business/edit", {
+        status: "success"
+      });
+    } catch(error) {
+      socket.emit("backend/business/edit", {
+        status: "error",
+        error: error
+      })
+    }
+  });
+  // adding of a business
+  socket.on("backend/business/add", async function(formData) {
+    try {
+      await database.business.data.create(formData.name, formData.alias, formData.street, formData.streetNumber, formData.postalCode, formData.city, formData.countryUuid, formData.referenceNumber, formData.membershipUuid, formData.emailUpdate, formData.active, formData.userUuid);
+      socket.emit("backend/business/edit", {
+        status: "success"
+      });
+    } catch(error) {
+      socket.emit("backend/business/edit", {
+        status: "error",
+        error: error
+      })
+    }
+  });
+  // import
+  socket.on("backend/business/import", async function(fileData) {
+    try {
+      await database.business.data.migrate(fileData.buffer, fileData.type);
+      socket.emit("backend/business/import", {
+        status: "success"
+      });
+    } catch(error) {
+      socket.emit("backend/business/import", {
+        status: "error",
+        error: error
+      })
+    }
+  });
+  // export
+  socket.on("backend/business/export", async function(fileType) {
+    try {
+      // get the file buffer of the table
+      let buffer = await database.business.all.toTable("businesses", fileType);
+      // construct the data to be emitted to the client
+      let fileData = {
+        buffer: buffer,
+        type: fileType,
+        name: helper.date(new Date().toISOString(), "yy-mm-dd_hh-mm-ss") + "_business-export"
+      }
+      socket.emit("backend/business/export", fileData);
+    } catch(error) {
+      socket.emit("backend/business/export", {
+        status: "error",
+        error: error
+      })
+    }
+  });
+
+  // --------------------------------------------------
+  // code snippet
+  // --------------------------------------------------
+  // editing of a divsion
+  socket.on("backend/code-snippet/edit", async function(formData) {
+    try {
+      await database.codeSnippet.data.update(formData.code_snippet_uuid, formData.code, formData.name, formData.description, formData.html, formData.css, formData.js, formData.active, formData.user_uuid);
+      socket.emit("backend/code-snippet/edit", {
+        status: "success"
+      });
+    } catch(error) {
+      socket.emit("backend/code-snippet/edit", {
+        status: "error",
+        error: error
+      })
+    }
+  });
+  // adding of a member
+  socket.on("backend/code-snippet/add", async function(formData) {
+    try {
+      await database.codeSnippet.data.create(formData.code, formData.name, formData.description, formData.html, formData.css, formData.js, formData.active, formData.user_uuid);
+      socket.emit("backend/code-snippet/add", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/code-snippet/add", {
+        status: "error",
+        error: error
+      })
+    }
+  });
+
+  // --------------------------------------------------
+  // division
+  // --------------------------------------------------
+  // editing of a divsion
+  socket.on("backend/division/edit", async function(formData) {
+    try {
+      await database.division.data.update(formData.division_uuid, formData.code, formData.name, formData.user_uuid);
+      socket.emit("backend/division/edit", {
+        status: "success"
+      });
+    } catch(error) {
+      socket.emit("backend/division/edit", {
+        status: "error",
+        error: error
+      })
+    }
+  });
+  // adding of a member
+  socket.on("backend/division/add", async function(formData) {
+    try {
+      await database.division.data.create(formData.code, formData.name, formData.user_uuid);
+      socket.emit("backend/division/add", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/division/add", {
+        status: "error",
+        error: error
+      })
+    }
+  });
+
+  // --------------------------------------------------
+  // email
+  // --------------------------------------------------
+
+  // --------------------------------------------------
+  socket.on("backend/email/add", async function(data) {
+    try {
+      let uuid = shared.uuid.create();
+      await database.email.data.create(uuid, data.subject, data.html, null, data.text, "draft", data.user_uuid);
+      if (data.recipient.length > 0) {
+        data.recipient.forEach(async function(recipientItem, recipientItemIndex) {
+          await database.emailHasResource[recipientItem.resource].update(uuid, recipientItem.uuid);
+          if (recipientItemIndex == data.recipient.length - 1) {
+            socket.emit("backend/email/add", {
+              status: "success"
+            })
+          }
+        })
+      } else {
+        socket.emit("backend/email/add", {
+          status: "success"
+        })
+      }
+    } catch(error) {
+      socket.emit("backend/email/add", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+  // --------------------------------------------------
+  // file
+  // --------------------------------------------------
+  // updating of a file
+  socket.on("backend/file/update", async function(data) {
+    try {
+      if (data.batch == true) {
+        // editing of multiple files
+        data.file_uuid.forEach(async function(fileUuid, index) {
+          await database.fileHasResource.advisor.update(fileUuid, data.advisor);
+          await database.fileHasResource.membership.update(fileUuid, data.membership);
+          await database.fileHasResource.tag.update(fileUuid, data.tag);
+          if (index == data.file_uuid.length - 1) {
+            socket.emit("backend/file/update", {
+              status: "success"
+            })
+          }
+        })
+      } else {
+        // editing of a singular file
+        await file.system.rename(data.file_uuid, data.name);
+        await database.file.data.update(data.file_uuid, data.name, data.display_name, data.description, data.active, data.user_uuid);
+        await database.fileHasResource.advisor.update(data.file_uuid, data.advisor);
+        await database.fileHasResource.membership.update(data.file_uuid, data.membership);
+        await database.fileHasResource.tag.update(data.file_uuid, data.tag);
+        socket.emit("backend/file/update", {
+          status: "success"
+        })
+      }
+    } catch(error) {
+      socket.emit("backend/file/update", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+  // moving of a file
+  socket.on("backend/file/move", async function(fileData) {
+    try {
+      await file.system.move(fileData.item_uuid, fileData.target_uuid, "file");
+      socket.emit("backend/file/move", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/file/move", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+
+  // removing of a file
+  socket.on("backend/file/remove", async function(data) {
+    try {
+      if (data.batch == true) {
+        data.file_uuid.forEach(async function(fileUuid, index) {
+          await file.system.remove(fileUuid)
+          if (index == data.file_uuid.length - 1) {
+            socket.emit("backend/file/remove", {
+              status: "success",
+              file_uuid: data.file_uuid
+            })
+          }
+        })
+      } else {
+        await file.system.remove(data.file_uuid);
+        socket.emit("backend/file/remove", {
+          status: "success",
+          batch: false,
+          file_uuid: data.file_uuid
+        })
+      }
+    } catch(error) {
+      socket.emit("backend/file/remove", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+  // creating of a file
+  socket.on("backend/file/create", async function(fileData) {
+    try {
+      await file.system.create(fileData.name, fileData.resource_group, fileData.type, fileData.path, fileData.user_uuid);
+      socket.emit("backend/file/create", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/file/create", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+  var bufferArray = [];
+  // upload of a file
+  socket.on("backend/file/upload", async function(data) {
+    try {
+      if (data.chunk == true) {
+        // data is sent in chunks to allow tracking of the upload progress
+        if (bufferArray.length < 100) {
+          bufferArray.push(data.buffer);
+          socket.emit("backend/file/upload/progress", {
+            progress: bufferArray.length,
+            resource_group: data.resource_group
+          })
+        } else {
+          socket.emit("backend/file/process/progress", {
+            status: "pending"
+          })
+          // convert the received buffer chunks to an actual buffer
+          // the array must be flattened since it is nested
+          let buffer = Buffer.from(bufferArray.flat());
+          // write the buffer to the server and the database
+          await file.system.upload(buffer, data);
+          // reset the buffer array for the next upload
+          bufferArray = [];
+          socket.emit("backend/file/process/progress", {
+            status: "success"
+          })
+          socket.emit("backend/file/upload", {
+            status: "success"
+          })
+        }
+      } else {
+        // data is sent as a whole which does not allow upload progress tracking
+        await file.system.upload(data.buffer, data);
+        socket.emit("backend/file/upload", {
+          status: "success"
+        })
+      }
+
+    } catch(error) {
+      socket.emit("backend/file/upload", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+  // download of file(s) as archive
+  socket.on("backend/file/download", async function(data) {
+    try {
+      if (data.batch == true) {
+        // download of multiple files at once
+        if (data.archive == true) {
+          // create a .zip containing all files in the original folder structure
+          // file uuids are expected as an array
+          let buffer = await file.archive.create(data.resource, "buffer");
+          socket.emit("backend/file/download", {
+            status: "success",
+            buffer: buffer
+          })
+        } else {
+          // TO DO, e.g. all files independently
+        }
+      } else {
+        // file uuid is expected as string
+        if (data.type == "directory") {
+          // if the requested file item is a directory, a .zip archive is compiled recursively
+          // get the data of the requested directory
+          let fileData = await database.file.data.get(data.file_uuid);
+          // create the zip
+          let buffer = await file.archive.create([{uuid: fileData.uuid, type: fileData.type}], "buffer");
+          socket.emit("backend/file/download", {
+            status: "success",
+            buffer: buffer,
+            name: fileData.name,
+            extension: ".zip"
+          })
+        } else {
+          // returns a raw buffer for the requested file uuid
+          let fileReadData = await file.system.read(data.file_uuid);
+          socket.emit("backend/file/download", {
+            status: "success",
+            buffer: fileReadData.buffer,
+            name: fileReadData.name,
+            extension: fileReadData.extension
+          })
+        }
+      }
+    } catch(error) {
+      socket.emit("backend/file/download", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+  // sharing
+  socket.on("backend/file/share", async function(data) {
+    try {
+      await database.share.data.create(data.name, "file", data.file.uuid, data.message, data.user_uuid);
+      socket.emit("backend/file/share", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/file/share", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+
+  // --------------------------------------------------
+  // member
+  // --------------------------------------------------
+  // editing of a member
+  socket.on("backend/member/edit", async function(formData) {
+    try {
+      await database.member.data.update(formData.memberUuid, formData.genderUuid, formData.firstName, formData.lastName, formData.email, formData.businessUuid, formData.membershipUuid, formData.active, formData.emailUpdate, formData.userUuid);
+      socket.emit("backend/member/edit", {
+        status: "success"
+      });
+    } catch(error) {
+      socket.emit("backend/member/edit", {
+        status: "error",
+        error: error
+      })
+    }
+  });
+  // adding of a member
+  socket.on("backend/member/add", async function(formData) {
+    try {
+      await database.member.data.create(formData.businessUuid, formData.genderUuid, formData.firstName, formData.lastName, formData.email, formData.emailUpdate, formData.membershipUuid, formData.active, formData.createdBy);
+      socket.emit("backend/member/add", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/member/add", {
+        status: "error",
+        error: error
+      })
+    }
+  });
+
+  // --------------------------------------------------
+  // membership
+  // --------------------------------------------------
+  // editing of a membership
+  socket.on("backend/membership/edit", async function(formData) {
+    try {
+      await database.membership.data.update(formData.membership_uuid, formData.name, formData.description_external, formData.description_internal, formData.user_uuid);
+      socket.emit("backend/membership/edit", {
+        status: "success"
+      });
+    } catch(error) {
+      socket.emit("backend/membership/edit", {
+        status: "error",
+        error: error
+      })
+    }
+  });
+  // adding of a membership
+  socket.on("backend/membership/add", async function(formData) {
+    try {
+      await database.membership.data.create(formData.name, formData.description_external, formData.description_internal, formData.user_uuid);
+      socket.emit("backend/membership/add", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/membership/add", {
+        status: "error",
+        error: error
+      })
+    }
+  });
+
+  // --------------------------------------------------
+  // role
+  // --------------------------------------------------
+  // update of role
+  socket.on("backend/role/edit", async function(formData) {
+    try {
+      await database.role.data.update(formData.role_uuid, formData.code, formData.name, formData.user_uuid);
+      await database.roleHasResource.component.update(formData.role_uuid, formData.component);
+      socket.emit("backend/role/edit", {
+        status: "success"
+      });
+    } catch(error) {
+      socket.emit("backend/role/edit", {
+        status: "error",
+        error: error
+      })
+    }
+  });
+  // adding of a role
+  socket.on("backend/role/add", async function(formData) {
+    try {
+      let uuid = shared.uuid.create();
+      await database.role.data.create(uuid, formData.code, formData.name, formData.user_uuid);
+      await database.roleHasResource.component.update(uuid, formData.component);
+      socket.emit("backend/role/add", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/role/add", {
+        status: "error",
+        error: error
+      })
+    }
+  });
+
+  // --------------------------------------------------
+  // setting
+  // --------------------------------------------------
+  // update of navigation
+  socket.on("backend/navigation/edit", async function(formData) {
+    try {
+      // ----------
+      // updating of existing navigation
+      // ----------
+      await database.navigation.data.update(formData.navigation.uuid, "frontend", formData.navigation.code, formData.navigation.name, formData.navigation.section, formData.userUuid);
+      socket.emit("backend/navigation/edit", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/navigation/edit", {
+        status: "error",
+        error: error
+      })
+    }
+  });
+  // socket.on("backend/navigation/add", async function(formData) {
+  //   try {
+  //     // ----------
+  //     // newly created navigation
+  //     // ----------
+  //     let newNavigationuuid = shared.uuid.create();
+  //     await database.navigation.data.create("frontend", navigationItem.code, navigationItem.name, newNavigationuuid);
+  //     await database.navigationSection.update(newNavigationuuid, navigationItem, "page");
+  //   } catch(error) {
+  //     socket.emit("backend/navigation/add", error)
+  //   }
+  //
+  // })
+  // socket.on("backend/navigation/delete", async function(formData) {
+  //   try {
+  //     // ----------
+  //     // deleting an existing navigation
+  //     // ----------
+  //     await database.navigation.data.remove(navigationItem.uuid);
+  //     let navigationSection = await database.navigationSection.getByNavigation(navigationItem.uuid);
+  //     if (navigationSection.length > 0) {
+  //       navigationSection.forEach(async function(navigationSectionItem, index) {
+  //         if (navigationSectionItem.subsection === "true") {
+  //           await database.navigationSubsection.removeByNavigationSection(navigationSection.uuid);
+  //         };
+  //         await database.navigationSection.removeByNavigation(navigationItem.uuid);
+  //       })
+  //     }
+  //   } catch(error) {
+  //     socket.emit("backend/navigation/delete", error)
+  //   }
+  // }
+
+  socket.on("backend/setting/core/update", async function(data) {
+    try {
+      switch (data.type) {
+        case "brand":
+          await database.setting.core.brand.updateBusiness(data.business.uuid);
+          break;
+        case "image":
+          await database.setting.core.image.updateSize(data.size);
+          break;
+        case "language":
+          await database.setting.core.language.updateAvailable(data.language.available);
+          break;
+        case "link":
+          await database.setting.core.link.updateRoot(data.root.url);
+          await database.setting.core.link.updateCollection(data.collection);
+          break;
+        case "terminology":
+          await database.setting.core.terminology.updateResource(data.resource)
+          break;
+      }
+      socket.emit("backend/setting/core/update", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/setting/core/update", {
+        status: "error",
+        message: error
+      })
+    }
+  })
+
+  // --------------------------------------------------
+  // share
+  // --------------------------------------------------
+  // removing of a share
+  socket.on("backend/share/remove", async function(data) {
+    try {
+      await database.share.data.remove(data.share.uuid);
+      socket.emit("backend/share/remove", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/share/remove", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+
+  // --------------------------------------------------
+  // tag
+  // --------------------------------------------------
+  // editing of a tag
+  socket.on("backend/tag/edit", async function(formData) {
+    try {
+      await database.tag.data.update(formData.tag_uuid, formData.name, formData.slug, formData.description_external, formData.description_internal, formData.internal, formData.active, formData.user_uuid);
+      socket.emit("backend/tag/edit", {
+        status: "success"
+      });
+    } catch(error) {
+      socket.emit("backend/tag/edit", {
+        status: "error",
+        error: error
+      })
+    }
+  });
+  // adding of a tag
+  socket.on("backend/tag/add", async function(formData) {
+    try {
+      await database.tag.data.create(formData.name, formData.slug, formData.description_external, formData.description_internal, formData.internal, formData.active, formData.user_uuid);
+      socket.emit("backend/tag/add", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/tag/add", {
+        status: "error",
+        error: error
+      })
+    }
+  });
+
+  // --------------------------------------------------
+  // user
+  // --------------------------------------------------
+  // adding of a user
+  socket.on("backend/user/add", async function(formData) {
+    try {
+      await database.user.data.create(formData.genderUuid, formData.firstName, formData.lastName, formData.email, formData.roleUuid, formData.emailUpdate, formData.active, formData.userUuid);
+      socket.emit("backend/user/add", {
+        status: "success"
+      });
+    } catch(error) {
+      socket.emit("backend/user/add", {
+        status: "error",
+        error: error
+      });
+    }
+  });
+  // editing of a user
+  socket.on("backend/user/edit", async function(formData) {
+    try {
+      await database.user.data.update(formData.userEditUuid, formData.genderUuid, formData.firstName, formData.lastName, formData.email, formData.roleUuid, formData.emailUpdate, formData.active, formData.userUuid);
+
+      socket.emit("backend/user/edit", {
+        status: "success"
+      });
+    } catch(error) {
+      socket.emit("backend/user/edit", {
+        status: "error",
+        error: error
+      });
+    }
+  });
+
+  // --------------------------------------------------
+  // page
+  // --------------------------------------------------
+  // adding of a page
+  socket.on("backend/page/add", async function(formData) {
+    try {
+      let uuid = shared.uuid.create();
+      await database.page.data.create(uuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.active, formData.userUuid);
+      await database.pageHasResource.membership.update(uuid, formData.membership);
+      socket.emit("backend/page/edit", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/page/edit", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+  // editing of a page
+  socket.on("backend/page/edit", async function(formData) {
+    try {
+      await database.page.data.update(formData.pageUuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.active, formData.userUuid);
+      await database.pageHasResource.membership.update(formData.pageUuid, formData.membership);
+      socket.emit("backend/page/edit", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/page/edit", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+
+  // --------------------------------------------------
+  // post
+  // --------------------------------------------------
+  // adding of a post
+  socket.on("backend/post/add", async function(formData) {
+    try {
+      let uuid = shared.uuid.create();
+      await database.post.data.create(uuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.excerpt, formData.active, formData.featured, formData.userUuid);
+      await database.postHasResource.membership.update(uuid, formData.membership);
+      await database.postHasResource.tag.update(uuid, formData.tag);
+      await database.postHasResource.user.update(uuid, formData.user);
+      socket.emit("backend/post/add", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/post/add", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+  // editing of a post
+  socket.on("backend/post/edit", async function(formData) {
+    try {
+      await database.post.data.update(formData.postUuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.excerpt, formData.active, formData.featured, formData.userUuid);
+      await database.postHasResource.membership.update(formData.postUuid, formData.membership);
+      await database.postHasResource.tag.update(formData.postUuid, formData.tag);
+      await database.postHasResource.user.update(formData.postUuid, formData.user);
+      socket.emit("backend/post/edit", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/post/edit", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+
+  // --------------------------------------------------
+  // rendering of views and partials
+  // --------------------------------------------------
+  // ----------
+  // file list
+  // ----------
+  // returns the html of a file list containing the given uuids
+  // the list is shortened and read only
+  socket.on("backend/render/file/list", function(data) {
+    try {
+      let pathData = [];
+      data.forEach(async function(fileUuid, index) {
+        pathData.push(await database.file.data.get(fileUuid));
+        if (index == data.length - 1) {
+          app.render("partials/backend/file_list", {
+            layout: false,
+            hidden: {
+              select: true,
+              size: true,
+              created_at: true,
+              updated_at: true,
+              sidebar: true
+            },
+            path: {
+              data: pathData
+            }
+          }, function(error, html) {
+            if (error) {
+              // TO DO
+            } else {
+              socket.emit("backend/render/file/list", {
+                status: "success",
+                html: html
+              })
+            }
+          })
+        }
+      })
+    } catch(error) {
+      socket.emit("backend/render/file/list", {
+        status: "error",
+        error: error
+      })
+    }
+  });
+  // ----------
+  // file shares
+  // ----------
+  socket.on("backend/render/file/share-list", async function(data) {
+    try {
+      let fileData = await database.file.data.get(data.file.uuid);
+      app.render("partials/backend/file_share-list", {
+        layout: false,
+        file: {
+          share: {
+            data: await database.share.all.getByFile(data.file.uuid)
+          }
+        },
+        core: {
+          link: {
+            root: await database.setting.core.link.getRoot()
+          }
+        }
+      }, function(error, html) {
+        if (error) {
+          reject(error)
+        } else {
+          socket.emit("backend/render/file/share-list", {
+            status: "success",
+            html: html
+          })
+        }
+      })
+    } catch(error) {
+      socket.emit("backend/render/file/share-list", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+  // ----------
+  // file sidebar
+  // ----------
+  // returns the html for the sidebar of a given uuid inside the file browser
+  socket.on("backend/render/file/sidebar", async function(resourceData) {
+    try {
+      let fileData = await database.file.data.get(resourceData.uuid);
+      let membershipData = await database.membership.all.get();
+      let advisorData = await database.advisor.all.get();
+      let tagData = await database.tag.all.get();
+      let fileAdvisor = await database.fileHasResource.advisor.getAdvisor(resourceData.uuid);
+      let fileMembership = await database.fileHasResource.membership.getMembership(resourceData.uuid);
+      let fileTag = await database.fileHasResource.tag.getTag(resourceData.uuid);
+      app.render("partials/backend/file_sidebar", {
+        layout: false,
+        advisor: advisorData,
+        file: {
+          advisor: fileAdvisor,
+          data: fileData,
+          membership: fileMembership,
+          tag: fileTag
+        },
+        membership: membershipData,
+        tag: tagData
+      }, function(error, html) {
+        if (error) {
+          // TO DO
+        } else {
+          socket.emit("backend/render/file/sidebar", {
+            status: "success",
+            html: html,
+            file_uuid: resourceData.uuid
+          })
+        }
+      })
+    } catch(error) {
+      socket.emit("backend/render/file/sidebar", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+  // returns the html for a multi select container for a resource group as a recipient for an email
+  socket.on("backend/render/email/recipient-input", function(data) {
+    try {
+      if (data.resource.length > 0) {
+        data.resource.forEach(async function(resourceItem) {
+          let resourceData = await database[resourceItem].all.get();
+          app.render("partials/backend/email_recipient-input", {
+            layout: false,
+            resource_name: resourceItem,
+            resource_data: resourceData
+          }, function(error, html) {
+            if (error) {
+              socket.emit("backend/render/email/recipient-input", {
+                status: "error",
+                error: error
+              })
+              // to do
+            } else {
+              socket.emit("backend/render/email/recipient-input", {
+                status: "success",
+                html: html
+              })
+            }
+          })
+        })
+      }
+    } catch(error) {
+      socket.emit("backend/render/email/recipient-input", {
+        status: "error try catch",
+        error: error
+      })
+    }
+  })
+}

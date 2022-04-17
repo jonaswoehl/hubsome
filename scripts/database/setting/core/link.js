@@ -1,0 +1,94 @@
+// --------------------------------------------------
+// needs to be defined as object in order to be able to call the scripts the same way as inside the routes
+// e.g. database.setup.connection
+// --------------------------------------------------
+const database = {
+  setup: require("../../setup")
+}
+const shared = require("../../../shared");
+
+function get() {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "SELECT * FROM setting WHERE kind=? AND type=?",
+      values: ["core", "link"]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve(JSON.parse(results[0].data))
+      }
+    })
+  })
+}
+
+function getRoot() {
+  return new Promise(async function(resolve, reject) {
+    try {
+      let linkData = await get();
+      resolve(linkData.root);
+    } catch(error) {
+      reject(error)
+    }
+  })
+}
+
+function getCollectionAll() {
+  return new Promise(async function(resolve, reject) {
+    try {
+      let linkData = await get();
+      resolve(linkData.collection);
+    } catch(error) {
+      reject(error);
+    }
+  })
+}
+
+function update(linkData) {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "UPDATE setting SET data=? WHERE kind=? AND type=?",
+      values: [JSON.stringify(linkData), "core", "link"]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve()
+      }
+    })
+  })
+}
+
+function updateRoot(rootData) {
+  return new Promise(async function(resolve, reject) {
+    try {
+      let linkData = await get();
+      linkData.root = rootData;
+      await update(linkData);
+      resolve();
+    } catch(error) {
+      reject(error)
+    }
+  })
+}
+
+function updateCollection(collectionData) {
+  return new Promise(async function(resolve, reject) {
+    try {
+      let linkData = await get();
+      linkData.collection = collectionData;
+      await update(linkData);
+      resolve();
+    } catch(error) {
+      reject(error)
+    }
+  })
+}
+
+module.exports = {
+  get: get,
+  getRoot: getRoot,
+  getCollectionAll: getCollectionAll,
+  updateRoot: updateRoot,
+  updateCollection: updateCollection
+}

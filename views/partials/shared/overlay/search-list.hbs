@@ -1,0 +1,55 @@
+<div class="overlay-search hidden" data-autofocus="true">
+  {{!-- main section --}}
+  <div class="overlay-search-item overlay-search-input-container content-form">
+    <h1 class="overlay-title">{{target}} durchsuchen</h1>
+    <div class="form_section-element form_input-container">
+      <label class="form_input-label" for=""></label>
+      <input type="text" name="search-input" value="" placeholder="Suchbegriff eingeben">
+    </div>
+  </div>
+  {{!-- main section --}}
+  <div class="overlay-search-item overlay-search-result-container hidden">
+    {{!-- header row --}}
+    {{!-- resourcegroup "file" --}}
+    {{#ifCondition resourceGroup "==" "file"}}
+      <div class="search-options-header">
+        <div class="search-option-item_icon">{{!-- placeholder --}}</div>
+        <div class="search-option-item search-option-item_name">Name</div>
+        <div class="search-option-item search-option-item_path">Pfad</div>
+      </div>
+    {{/ifCondition}}
+    <ul class="search-options">
+      {{#each searchOption}}
+        {{!-- resourcegroup "file" --}}
+        {{#ifCondition ../resourceGroup "==" "file"}}
+          <a href="/backend/file?path={{#ifCondition this.type "==" "directory"}}{{#ifCondition this.path "==" "/"}}{{this.path}}{{this.name}}{{else}}{{this.path}}/{{this.name}}{{/ifCondition}}{{/ifCondition}}">
+            <li class="search-option">
+              <div class="search-option-item_icon file-list-icon_{{this.type}}">{{#ifCondition this.type "==" "directory"}}{{{svg "images/icons/directory.svg"}}}{{else}}{{{svg "images/icons/file.svg"}}}{{/ifCondition}}</div>
+              <div class="search-option-item search-option-item_name">{{this.name}}</div>
+              <div class="search-option-item search-option-item_path font_secondary">{{this.path}}{{#ifCondition this.path "==" "/"}}{{else}}/{{/ifCondition}}{{this.name}}</div>
+            </li>
+          </a>
+        {{!-- all other resourcegroups --}}
+        {{else}}
+          {{!-- create the url to edit the appropriate item --}}
+          <a href="/backend/{{../resourceGroup}}/edit?uuid={{this.uuid}}">
+            <li class="search-option">
+              {{!-- businesses, ... --}}
+              {{#if this.name}}
+                {{this.name}}
+              {{/if}}
+              {{!-- advisor, member, user, ... --}}
+              {{#if this.first_name}}
+                {{this.first_name}} {{this.last_name}}
+              {{/if}}
+              {{!-- post, page --}}
+              {{#if this.title}}
+                {{this.title}}
+              {{/if}}
+            </li>
+          </a>
+        {{/ifCondition}}
+      {{/each}}
+    </ul>
+  </div>
+</div>

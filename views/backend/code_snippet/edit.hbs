@@ -1,0 +1,69 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+  <div class="content-header_item content-header_icons">
+    <div class="content-header_icon-section">
+      <a class="content-header_icon" href="/backend/user/delete?uuid={{user.data.uuid}}">{{{svg "images/icons/bin.svg"}}}</a>
+    </div>
+  </div>
+  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_code-snippet-edit">Speichern</button>
+{{/insert}}
+
+<form class="content-item content-editor" id="form_code-snippet-edit" method="post">
+  {{!-- data for server --}}
+  <input type="hidden" name="code-snippet-uuid" value="{{code_snippet.data.uuid}}">
+  <div class="content-editor-item content-editor-main">
+    {{~> shared/input/editor-code input=code_snippet.data.html title=code_snippet.data.name language="html" resourceGroup="code-snippet"}}
+    {{~> shared/input/editor-code input=code_snippet.data.js title=code_snippet.data.name language="js" resourceGroup="code-snippet"}}
+    {{~> shared/input/editor-code input=code_snippet.data.css title=code_snippet.data.name language="css" resourceGroup="code-snippet"}}
+  </div>
+  {{!-- main section --}}
+  {{!-- sidebar --}}
+  <div class="content-editor-item content-form content-editor-sidebar hidden" id="editor_sidebar">
+    {{!-- main section --}}
+    <div class="content-editor-sidebar-slide">
+      {{!-- section --}}
+      <section class="form_section">
+        <h1 class="form_section-title">Sichtbarkeit</h1>
+        {{!-- name --}}
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="name">Name</label>
+          <input type="text" name="name" value="{{code_snippet.data.name}}">
+        </div>
+        {{!-- code --}}
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="code">ID</label>
+          <input class="input-uuid" type="text" name="code" value="{{code_snippet.data.code}}">
+        </div>
+        {{!-- active --}}
+        <div class="form_section-element">
+          <div class="form_section-item-toggle-information">
+            <div class="form_section-item-toggle-header">Aktiv</div>
+          </div>
+          {{> shared/input/toggle attribute="active" targetGroup=code_snippet.data resourceGroup="code-snippet"}}
+        </div>
+        {{!-- excerpt --}}
+        <div class="form_section-element">
+          <div class="form_input-container">
+            <label class="form_input-label" for="description">Beschreibung</label>
+            <textarea rows="5" name="description">{{code_snippet.data.description}}</textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+  {{!-- sidebar toggle --}}
+  <div class="content-editor-item content-editor-icon" id="editor_sidebar-toggle">
+    {{{svg "images/icons/sidebar.svg"}}}
+  </div>
+</form>
+
+{{!-- custom inserts into layout --}}
+{{!-- overlays --}}
+{{#insert "overlay"}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
+{{/insert}}
+{{!-- scripts --}}
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/backend/code-snippet.js"}}"></script>
+{{/insert}}

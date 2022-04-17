@@ -1,0 +1,1075 @@
+
+const siteContent = document.querySelector("#site-content");
+let userUuid = siteContent.dataset.userUuid;
+
+// --------------------------------------------------
+// overlays
+// --------------------------------------------------
+let overlayProgress = document.querySelector(".overlay-progress");
+
+window.addEventListener("load", function() {
+  siteContent.classList.remove("preload");
+})
+
+function toggleAllOtherOverlays(displayOverlay) {
+  let siteOverlay = document.querySelector("#site-overlay");
+  Array.from(siteOverlay.children).forEach(function(siteOverlayItem) {
+    if (siteOverlayItem !== displayOverlay) {
+      siteOverlayItem.classList.toggle("defocus");
+    }
+  })
+}
+
+// --------------------------------------------------
+// backend main navigation
+// --------------------------------------------------
+let navigationContainer = document.querySelector(".navigation-container");
+let navigation = navigationContainer.querySelector(".navigation");
+let backendNavigationGroupTitle = navigationContainer.querySelectorAll(".navigation-group-title");
+
+// ----------
+// handling of navigation toggle
+// ----------
+let navigationToggle = document.querySelector("#navigation-toggle");
+// get the user id to automatically store the navigation state (visible/hidden)
+
+
+// set the navgation visibility on site load after the last state was fetched from the database
+if (navigation.dataset.visible == "false") {
+  navigation.classList.toggle("transparent");
+  navigationContainer.classList.toggle("navigation-container-hidden");
+}
+
+// handle clicking on the toggle
+navigationToggle.addEventListener("click", function() {
+  if (navigation.dataset.visible == "false") {
+    // when navigation was closed
+    navigationContainer.classList.toggle("navigation-container-hidden");
+    navigationContainer.addEventListener("transitionend", showNavigation);
+  } else {
+    // when navigation was opened
+    navigation.classList.toggle("transparent");
+    navigation.addEventListener("transitionend", hideNavigation)
+  }
+})
+
+// shows the navigation after the transition of the navigation container was completed
+// needs to be a named function so the event listener can be removed again
+function showNavigation() {
+  navigation.dataset.visible = "true"
+  navigation.classList.toggle("transparent");
+  navigationContainer.removeEventListener("transitionend", showNavigation);
+  socket.emit("backend/user/config/navigation/visibility", {
+    user_uuid: userUuid,
+    visible: true
+  });
+
+}
+// hides the navigation after the transition of the navigation was completed
+// needs to be a named function so the event listener can be removed again
+function hideNavigation() {
+  navigation.dataset.visible = "false"
+  navigationContainer.classList.toggle("navigation-container-hidden");
+  navigation.removeEventListener("transitionend", hideNavigation);
+  socket.emit("backend/user/config/navigation/visibility", {
+    user_uuid: userUuid,
+    visible: false
+  });
+}
+
+backendNavigationGroupTitle.forEach(function(item) {
+  item.addEventListener("click", function() {
+    let navigationToggle = item.querySelector(".navigation_toggle");
+    let subNavigation = item.nextElementSibling;
+    if (subNavigation.classList.contains("block")) {
+      navigationToggle.classList.remove("navigation_toggle-active");
+      subNavigation.classList.remove("block")
+    } else {
+      navigationToggle.classList.add("navigation_toggle-active");
+      subNavigation.classList.add("block")
+    }
+  })
+})
+
+let navigationUserToggle = document.querySelector("#navigation-user_toggle");
+let navigationUser = document.querySelector("#navigation-user");
+navigationUserToggle.addEventListener("click", function() {
+  displayOverlay(navigationUser)
+})
+
+// --------------------------------------------------
+// post, page editor
+// --------------------------------------------------
+try {
+  var editor = document.querySelectorAll(".editor");
+  editor.forEach(function(editorItem) {
+    let editorCodeInput = editorItem.querySelector(".editor-input");
+    let editorCodePreview = editorItem.querySelector(".editor-preview");
+    // display and format the html available on site load
+    updateEditorPreview();
+    // prevent default key behavior for individual control
+    editorCodeInput.addEventListener("keydown", function(event) {
+      // prevent tab behaviour
+      if (event.keyCode == 9) {
+        event.preventDefault();
+        let start = this.selectionStart;
+        let end = this.selectionEnd;
+        // place caret in the correct location
+        this.value = this.value.substring(0, start) + "\t" + this.value.substring(end);
+        this.selectionStart = this.selectionEnd = start + 1;
+        // handle tab by regex rules
+        updateEditorPreview();
+      }
+      // enter key
+      if (event.keyCode == 13) {
+        // prevent the default adding of a linebreak
+        event.preventDefault();
+        // get the cursor position
+        let start = this.selectionStart;
+        let end = this.selectionEnd;
+        // get the text before the cursor position for further processing
+        let textBefore = editorCodeInput.value.substring(0, start);
+        if (textBefore.slice(-1) == ">") {
+          // get the index of the last occurence of the "<" indicating a a tag (opening or closing)
+          let lastIndex = textBefore.lastIndexOf("<");
+          // extract the actual string of the tag
+          let lastTagBeforeCursor = textBefore.substring(lastIndex, start);
+          // check if the tag is an opening tag
+          if (lastTagBeforeCursor.includes("/") == true) {
+            addRegularLinebreak();
+          } else {
+            // insert a linebreak and a tab for nicer code formatting
+            this.value = this.value.substring(0, start) + "\r\t\r" + this.value.substring(end);
+            // re-position the cursor
+            this.selectionStart = this.selectionEnd = start + 2;
+          }
+        } else {
+          addRegularLinebreak();
+        }
+        function addRegularLinebreak() {
+          // only insert a regular line break
+          editorCodeInput.value = editorCodeInput.value.substring(0, start) + "\r" + editorCodeInput.value.substring(end);
+          // re-position the cursor
+          editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start + 1;
+        }
+        updateEditorPreview();
+      }
+      // toggle code snippet importer
+      if (event.altKey && event.keyCode == 32) {
+        event.preventDefault();
+        let editorInsert = document.querySelector("#editor-insert");
+        displayOverlay(editorInsert);
+      }
+    })
+    editorCodeInput.addEventListener("input", updateEditorPreview);
+    // update the HTML preview container by calling this function
+    function updateEditorPreview() {
+      try {
+        let regex;
+        let matches;
+        // get the input of the editor field
+        let inputValue = editorCodeInput.value;
+        editorCodePreview.innerHTML = "";
+        switch (editorItem.dataset.language) {
+          case "html":
+            // ----------
+            // HTML
+            // ----------
+            // auto complete
+            let start = editorCodeInput.selectionStart;
+            let end = editorCodeInput.selectionEnd;
+            let inputUntilStart = inputValue.substring(start, 0);
+            let inputFromStart = inputValue.substring(end)
+            console.log("input until start: " + inputUntilStart);
+            console.log("input from start: " + inputFromStart)
+            let lastTagBeforeCursor = inputUntilStart.substring(inputUntilStart.lastIndexOf("<"), inputUntilStart.lastIndexOf(">") + 1);
+            let lastTagNameBeforeCursor = lastTagBeforeCursor.replace(/<|>/g, "");
+            let firstTagAfterCursor = inputFromStart.substring(inputFromStart.indexOf("<"), inputFromStart.indexOf(">") + 1);
+            let firstTagNameAfterCursor = firstTagAfterCursor.replace(/<|>|\//g, "");
+            let regexTag = /<.*?>/g;
+            if (inputValue !== "" && lastTagBeforeCursor && regexTag.test(lastTagBeforeCursor) && lastTagBeforeCursor.includes("/") == false && inputValue.slice(start, start + lastTagBeforeCursor.length + 1) !== generateClosingTag(lastTagBeforeCursor) && firstTagAfterCursor !== generateClosingTag(lastTagBeforeCursor)) {
+              editorCodeInput.value = editorCodeInput.value.substring(0, start) + generateClosingTag(lastTagBeforeCursor) + editorCodeInput.value.substring(end);
+              editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start;
+            }
+            // if (directMatch.includes("/") == false) {
+            //   console.log(directMatch)
+            //
+            //   if (editorCodeInput.value.slice(start, start + 2) !== "</") {
+            //     editorCodeInput.value = editorCodeInput.value.substring(0, start) + generateClosingTag(directMatch) + editorCodeInput.value.substring(end);
+            //     editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start;
+            //   }
+            // }
+            // define the regex rules for all tags
+            regex = /(?<space>[^\S\t\n\r])|(?<linebreak>\r\n|\r|\n)|(?<tab>(\t))|(?<tag><(?<tagname>.*?)>|<\/.*?>)|(?<handlebars>\{\{.*?\}\})|(?<regular>[a-zA-Z,\.;-]|\d)/g;
+            matches = inputValue.matchAll(regex);
+            Array.from(matches).forEach(function(match, matchIndex) {
+              let lastChild = editorCodePreview.lastChild;
+              let span = document.createElement("span");
+              let directMatch = match[0];
+              let content = document.createTextNode(directMatch);
+              if (match.groups.regular) {
+                // ----------
+                // regular text
+                // ----------
+                if (lastChild && lastChild.classList.contains("editor-code_html-regular")) {
+                  // if the last node was a text element, expand it for a nicer DOM-structure
+                  lastChild.innerHTML += directMatch
+                } else {
+                  span.classList.add("editor-code_html-regular");
+                  content = document.createTextNode(directMatch);
+                  span.appendChild(content)
+                  editorCodePreview.appendChild(span)
+                }
+              } else if (match.groups.handlebars) {
+                span.classList.add("editor-code_html-handlebars");
+                content = document.createTextNode(directMatch);
+                span.appendChild(content);
+                editorCodePreview.appendChild(span);
+              } else if (match.groups.space) {
+                // ----------
+                // spaces
+                // ----------
+                if (lastChild && lastChild.classList.contains("editor-code_html-regular")) {
+                  // if the last node was a text element, expand it for a nicer DOM-structure
+                  lastChild.innerHTML += "&nbsp;"
+                } else {
+                  span.classList.add("editor-code_html-space");
+                  span.innerHTML = "<pre>&nbsp;</pre>"
+                  editorCodePreview.appendChild(span)
+                }
+              } else if (match.groups.linebreak) {
+                // ----------
+                // line linebreaks
+                // ----------
+                let linebreak = document.createElement("br");
+                span.classList.add("editor-code_html-linebreak");
+                span.appendChild(linebreak);
+                editorCodePreview.appendChild(span);
+              } else if (match.groups.tab) {
+                // ----------
+                // tabs
+                // ----------
+                span.classList.add("editor-code_html-tab");
+                span.innerHTML = "<pre>&#9;</pre>";
+                editorCodePreview.appendChild(span)
+              } else if (match.groups.tag) {
+                // ----------
+                // tags
+                // ----------
+                let tagName = directMatch.replace(/<|>|\//g, "").split(" ");
+                // prepare the parent <span>
+                span.classList.add("editor-code_html-tag");
+                if (tagName.length > 0) {
+                  span.classList.add("editor-code_html-tag-" + tagName[0]);
+                }
+                content = document.createTextNode(directMatch);
+                // ----------
+                // extract the attributes from the tag, if available
+                // ----------
+                // get an array of all attributes in the tag block
+                let attributeBlock = directMatch.split(" ");
+                if (attributeBlock.length > 1) {
+                  // get the actual tag name
+                  let tagStart = document.createTextNode(attributeBlock[0]);
+                  // start constructing the span
+                  span.appendChild(tagStart);
+                  // remove the first element which is the tag name
+                  attributeBlock.shift();
+                  // construct an own span group for each attribute
+                  attributeBlock.forEach(function(attributeItem) {
+                    // initialize the <span> objects per attribute
+                    let spanAttribute = document.createElement("span");
+                    let spanValue = document.createElement("span");
+                    // cut off the quotation marks of the definitions to be able to style them differently
+                    attributeItem.replace(/\"/g, " ");
+                    // split the attribute definitions into an array containing the attribute and its value
+                    let tmp = attributeItem.replace(/\"|<|>/g, "").split("=");
+                    // create the span for the name of the attribute
+                    let spanAttributeContent = document.createTextNode(" " + tmp[0]);
+                    spanAttribute.classList.add("editor-code_html-attribute");
+                    spanAttribute.appendChild(spanAttributeContent);
+                    // create the span for the value of the attribute
+                    let spanValueContent = document.createTextNode(tmp[1]);
+                    spanValue.classList.add("editor-code_html-attribute-value");
+                    spanValue.appendChild(spanValueContent);
+                    // append the attribute and its value as separate <span>s to the actual <span>
+                    span.appendChild(spanAttribute);
+                    span.appendChild(document.createTextNode('="'))
+                    span.appendChild(spanValue)
+                    span.appendChild(document.createTextNode('"'))
+                  });
+                  // close the tag again
+                  span.appendChild(document.createTextNode(">"));
+                } else {
+                  // if no attributes where found just append the <tag>
+                  span.appendChild(content)
+                }
+                // apend the span for the whole match
+                editorCodePreview.appendChild(span);
+              }
+            })
+            break;
+          case "text":
+            // ----------
+            // regular text
+            // ----------
+            regex = /(?<space>[^\S\t\n\r])|(?<linebreak>\r\n|\r|\n)|(?<tab>(\t))|(?<regular>[a-zA-Z,\.;-]|\d)/g;
+            matches = inputValue.matchAll(regex);
+            Array.from(matches).forEach(function(match, matchIndex) {
+              let lastChild = editorCodePreview.lastChild;
+              let span = document.createElement("span");
+              let directMatch = match[0];
+              let content = document.createTextNode(directMatch);
+              if (match.groups.regular) {
+                // ----------
+                // regular text
+                // ----------
+                if (lastChild && lastChild.classList.contains("editor-code_html-regular")) {
+                  // if the last node was a text element, expand it for a nicer DOM-structure
+                  lastChild.innerHTML += directMatch
+                } else {
+                  span.classList.add("editor-code_html-regular");
+                  content = document.createTextNode(directMatch);
+                  span.appendChild(content)
+                  editorCodePreview.appendChild(span)
+                }
+              } else if (match.groups.space) {
+                // ----------
+                // spaces
+                // ----------
+                if (lastChild && lastChild.classList.contains("editor-code_html-regular")) {
+                  // if the last node was a text element, expand it for a nicer DOM-structure
+                  lastChild.innerHTML += "&nbsp;"
+                } else {
+                  span.classList.add("editor-code_html-space");
+                  span.innerHTML = "<pre>&nbsp;</pre>"
+                  editorCodePreview.appendChild(span)
+                }
+              } else if (match.groups.linebreak) {
+                // ----------
+                // line linebreaks
+                // ----------
+                let linebreak = document.createElement("br");
+                span.classList.add("editor-code_html-linebreak");
+                span.appendChild(linebreak);
+                editorCodePreview.appendChild(span);
+              };
+            });
+            break;
+        }
+        // sort to rows
+        let currentNodes = editorCodePreview.childNodes;
+        let rowArray = [];
+        let lineDiv = document.createElement("div");
+        let divRowNumber = document.createElement("div");
+        divRowNumber.classList.add("editor-code_html-line_number");
+        let divRowContent = document.createElement("div");
+        divRowContent.classList.add("editor-code_html-line_content");
+        lineDiv.classList.add("editor-code_html-line");
+        lineDiv.appendChild(divRowNumber);
+        lineDiv.appendChild(divRowContent);
+        let lineNumber = 1;
+        divRowNumber.textContent = lineNumber;
+        if (currentNodes.length > 0) {
+          currentNodes.forEach(function(nodeItem, index) {
+            divRowNumber.textContent = lineNumber;
+            divRowContent.appendChild(nodeItem.cloneNode(true));
+            if (nodeItem.classList.contains("editor-code_html-linebreak")) {
+              lineNumber++;
+              rowArray.push(lineDiv.cloneNode(true));
+              divRowNumber.textContent = lineNumber;
+              divRowContent.innerHTML = "";
+            }
+            if (index == currentNodes.length - 1) {
+              rowArray.push(lineDiv.cloneNode(true));
+            }
+          })
+        } else {
+          divRowNumber.textContent = lineNumber;
+          rowArray.push(lineDiv.cloneNode(true));
+        }
+        editorCodePreview.innerHTML = "";
+        rowArray.forEach(function(item) {
+          editorCodePreview.appendChild(item);
+        });
+        if (editorCodePreview.offsetHeight > 0) {
+          editorCodeInput.style.height = editorCodePreview.offsetHeight + "px";
+        }
+      } catch(error) {
+        console.log(error)
+        editorCodePreview.textContent = inputValue;
+      }
+    }
+  })
+} catch(error) {
+  console.log(error)
+}
+
+function generateClosingTag(openingTag) {
+  // generate the respective closing tag for auto-completion
+  // make sure that additional attributes are not copied into the closing tag
+  let closingTag = openingTag.split(" ")[0].replace("<", "</");
+  // if attributes where in the opening tag, the generated closing tag does not end with ">" by default
+  if (closingTag.slice(-1) !== ">") {
+    closingTag += ">"
+  };
+  return closingTag;
+}
+
+// --------------------------------------------------
+// editor sidebar
+// --------------------------------------------------
+try {
+  let editorSidebarToggle = document.querySelector("#editor_sidebar-toggle");
+  let editorSidebar = document.querySelector("#editor_sidebar");
+  let editorMain = editorSidebar.parentElement.querySelector(".content-editor-main");
+  let editorSidebarSlideWidth;
+  // ----------
+  // sidebar toggle
+  // ----------
+  editorSidebarToggle.addEventListener("click", function(event) {
+    // check if the sidebar is already opened
+    if (editorSidebar.classList.contains("hidden")) {
+      // sidebar is not open yet
+      editorMain.classList.add("defocus");
+      editorSidebar.classList.replace("hidden", "visible");
+      navigationContainer.classList.toggle("defocus");
+      // get the width of the first sidebar slide now it is not display: none; anymore
+      editorSidebarSlideWidth = editorSidebar.querySelector(".content-editor-sidebar-slide").offsetWidth;
+    } else {
+      // sidebar is already open
+      editorMain.classList.remove("defocus");
+      editorSidebar.classList.replace("visible", "hidden");
+      navigationContainer.classList.toggle("defocus");
+    }
+  })
+  // ----------
+  // slug preview
+  // ----------
+  let editorSlug = document.querySelector('input[name="slug"]');
+  editorSlug.addEventListener("input", updateSlugPreview);
+  // ----------
+  // jumping to different slides
+  // ----------
+  let editorSidebarButtonSectionCode = editorSidebar.querySelectorAll(".editor_sidebar-button-section-code");
+  editorSidebarButtonSectionCode.forEach(function(item) {
+    // when a slide marker is clicked
+    item.addEventListener("click", function() {
+      // set the scroll to the appropriate position
+      editorSidebar.scrollLeft = editorSidebarSlideWidth * 1;
+    })
+  })
+  // ----------
+  // jumping back to the root slide
+  // ----------
+  // allows multiple back buttons (e.g. on each slide besides the root slide)
+  let editorSidebarSectionBack = editorSidebar.querySelectorAll(".form_section-editor-back");
+  editorSidebarSectionBack.forEach(function(item) {
+    item.addEventListener("click", function() {
+      editorSidebar.scrollLeft = 0;
+    })
+  })
+} catch(error) {
+  console.log(error)
+}
+
+// --------------------------------------------------
+// shortcut
+// submit forms with cmd + s or ctrl + s shortcut
+// --------------------------------------------------
+try {
+  // get all forms of the document
+  let form = document.querySelectorAll("form");
+  // iterate over the forms
+  form.forEach(function(formItem) {
+    // attach an event listener for when a key is pressed
+    // the event listener must be attached to the document so it works also when no input of the form is highlighted at the moment of the keypress
+    document.addEventListener("keydown", function() {
+      // evaluate if the key combinations were cmd + s or ctrl + s
+      if (event.altKey && event.keyCode == 83) {
+        // prevent the default behaviour which would be the file save dialog
+        event.preventDefault();
+        // get all buttons in the current document
+        let button = document.querySelectorAll("button");
+        // iterate over the buttons
+        button.forEach(function(buttonItem) {
+          // if the button is the submit button for the particular form
+          if (buttonItem.getAttribute("form") == formItem.getAttribute("id")) {
+            // trigger a button click to fire the "submit" event listener
+            buttonItem.click();
+          };
+        })
+      }
+    })
+  })
+} catch(error) {
+  console.log(error)
+}
+
+// --------------------------------------------------
+// shortcut
+// search list with search functionality by shortcut ctrl + f or cmd + f
+// --------------------------------------------------
+try {
+  let searchList = document.querySelectorAll('[data-search="true"]');
+  searchList.forEach(function(searchListItem) {
+    document.addEventListener("keydown", function() {
+      if (event.altKey && event.keyCode == 70) {
+        event.preventDefault();
+        let searchToggle = document.querySelector(".search_toggle");
+        searchToggle.click();
+      }
+    })
+  })
+} catch(error) {
+  console.log(error)
+}
+
+// --------------------------------------------------
+// file import overlay
+// --------------------------------------------------
+try {
+  // generic behavior of dropzones, independtend of file type
+  let fileDropzone = document.querySelectorAll('*[data-drop-resource="file"]');
+  fileDropzone.forEach(function(fileDropzoneItem) {
+    // get the file input element
+    let importFile = fileDropzoneItem.querySelector('input[name="import_file"]');
+    // open the system file select dialog when clicking on the dropzone
+    fileDropzoneItem.addEventListener("click", function() {
+      importFile.click();
+    })
+    fileDropzoneItem.addEventListener("dragover", function(event) {
+      event.preventDefault();
+    });
+    // when drag hovers the dropzone
+    fileDropzoneItem.addEventListener("dragenter", toggleDropIndicator);
+    fileDropzoneItem.addEventListener("dragleave", toggleDropIndicator);
+    function toggleDropIndicator() {
+      fileDropzoneItem.classList.toggle("upload_file-dropzone-hover")
+    }
+    fileDropzoneItem.addEventListener("drop", function(event) {
+      // prevent the default behaviour
+      event.preventDefault();
+      // write the dropped files into the input element
+      importFile.files = event.dataTransfer.files;
+      updateImportFile();
+    });
+    // catch file updates that where done via the file picker and not drag and drop
+    importFile.addEventListener("change", function() {
+      updateImportFile();
+    });
+    // generic function that updates the file preview
+    function updateImportFile() {
+      fileDropzoneItem.dataset.update = "true";
+      let importFilePreview = fileDropzoneItem.querySelector(".import_file-preview");
+      if (importFilePreview) {
+        const reader = new FileReader();
+        reader.addEventListener("loadend", function(event) {
+          importFilePreview.src = reader.result;
+          let importFileIcon = fileDropzoneItem.querySelector(".import_file-icon");
+          importFileIcon.classList.add("transparent");
+        }, false);
+        reader.readAsDataURL(importFile.files[0]);
+      }
+    }
+  })
+  // import overlays
+  let overlayImport = document.querySelectorAll('.overlay-file_upload');
+  overlayImport.forEach(function(overlayImportItem, index) {
+    let importForm = overlayImportItem.querySelector(".form-file_upload");
+    let submitButton = overlayImportItem.querySelector('button[type="submit"]');
+    // if the upload form allows for renaming files (e.g. uploads in the file browser), disable the input until a file was selected
+    let nameInput;
+    if (importForm.querySelector('input[name="name"]')) {
+      nameInput = importForm.querySelector('input[name="name"]');
+      nameInput.disabled = true;
+    }
+    // setup drag and drop file upload
+    let importFileDropzone = overlayImportItem.querySelector('*[data-drop-resource="file"]');
+    let importFile = importFileDropzone.querySelector('input[name="import_file"]');
+    function toggleDropIndicatorInvalid() {
+      importFileDropzone.classList.toggle("file-dropzone_invalid");
+      window.clearTimeout(toggleDropIndicatorInvalid)
+    }
+    importFileDropzone.addEventListener("drop", function(event) {
+      // handle different file types individually
+      switch (importFileDropzone.dataset.dropResourceGroup) {
+        case "file":
+          // ----------
+          // file type "file"
+          // ----------
+          let importFileName = this.querySelector(".import_file-name");
+          // hide the initial call to action
+          let importFileStatus = this.querySelector(".import_file-status");
+          importFileStatus.classList.add("hidden");
+          // get the name of the dropped file and display it as preview
+          let fileName = importFile.files[0].name;
+          importFileName.textContent = fileName;
+          // if an input is present to edit the name of the file before upload, make it editable and fill it with the original file name
+          if (nameInput !== null) {
+            nameInput.disabled = false;
+            nameInput.value = getActualFileName(fileName);
+          }
+          break;
+        case "media":
+          // ----------
+          // file type "media"
+          // ----------
+          // validate that the file type is correct for the purpose
+          if (validateImportFileFormat(event.dataTransfer.files[0], "media") == false) {
+            importFileDropzone.classList.toggle("upload_file-dropzone-hover");
+            // display an error indicator
+            importFileDropzone.classList.toggle("file-dropzone_invalid");
+            // remove the indicator automatically after one second
+            window.setTimeout(toggleDropIndicatorInvalid, 1000);
+            importFile.files = null;
+            // exit the event listener function
+            return;
+          }
+          submitButton.classList.remove("button_disabled");
+          break;
+      }
+    });
+  })
+} catch(error) {
+  console.log(error)
+}
+
+function getActualFileName(fileName) {
+  // split the array at all appearences of a dot
+  let fileNameWithoutExtension = fileName.split(".");
+  // cut the extension from the file Name
+  fileNameWithoutExtension.pop();
+  return fileNameWithoutExtension;
+}
+
+function getFileExtension(fileName) {
+  // split the array at all appearences of a dot
+  let fileNameWithoutExtension = fileName.split(".");
+  // cut the extension from the file Name
+  return "." + fileNameWithoutExtension.pop();
+}
+
+function validateImportFileFormat(file, fileType) {
+  switch (fileType) {
+    case "image":
+      break;
+    case "media":
+      // all valid file extensions for the file type "media"
+      let valid = [".jpg", ".jpeg", ".png", ".svg"];
+      // check if the file to be validated matches on of the valid file types
+      if (valid.includes(getFileExtension(file.name).toLowerCase())) {
+        return true
+      } else {
+       return false
+      }
+      break;
+  }
+}
+
+// generic function for submitting a form and its containing files to the server
+// {uploadForm} is an element which contains  file input, a progress bar, etc.
+function uploadFile(uploadForm, displayData) {
+  return new Promise(async function(resolve, reject) {
+    // get the data of the uploaded file
+    let uploadFile = uploadForm.querySelector('input[name="import_file"]').files;
+    // split the uploaded data into chunks that are sent individually to the server
+    // allows tracking of the upload progress
+    let chunk = await chunkArray(uploadFile[0], 100);
+    switch (uploadForm.dataset.fileResourceGroup) {
+      case "file":
+        // ----------
+        // file type "file"
+        // ----------
+        // get the relevant data for a file upload of type "file"
+        let path = uploadForm.querySelector('input[name="path"]').value;
+        let name = uploadForm.querySelector('input[name="name"]').value;
+        // start emitting the first chunk
+        uploadFileChunk(chunk[0], uploadFile, path, name);
+        socket.on("backend/file/upload/progress", function(data) {
+          updateProgressBar(data);
+          if (data.progress < 100) {
+            uploadFileChunk(chunk[data.progress], uploadFile, path, name);
+          } else {
+            // the last emit to the server triggering the actual writing of the file
+            uploadFileChunk(null, uploadFile, path, name);
+            socket.off("backend/file/upload/progress")
+          }
+        })
+        break;
+      case "media":
+        // ----------
+        // file type "media"
+        // ----------
+        // get the relevant data for a file upload of type "media"
+        let resourceGroup = uploadForm.dataset.resourceGroup;
+        let resourceUuid;
+        if (uploadForm.dataset.resourceUuid) {
+          resourceUuid = uploadForm.dataset.resourceUuid;
+        };
+        let mediaResourceGroup = uploadForm.dataset.mediaResourceGroup;
+        // start emitting the first chunk
+        uploadMediaChunk(chunk[0], uploadFile, resourceGroup, resourceUuid, mediaResourceGroup);
+        socket.on("backend/file/upload/progress", function(data) {
+          updateProgressBar(data);
+          if (data.progress < 100) {
+            uploadMediaChunk(chunk[data.progress], uploadFile, resourceGroup, resourceUuid, mediaResourceGroup)
+          } else {
+            // the last emit to the server triggering the actual writing of the file
+            uploadMediaChunk(null, uploadFile, resourceGroup, resourceUuid, mediaResourceGroup);
+            socket.off("backend/file/upload/progress");
+            resolve();
+          }
+        })
+        break;
+      case "theme":
+        // ----------
+        // file type "media"
+        // ----------
+        uploadThemeChunk(chunk[0], uploadFile);
+        socket.on("backend/file/upload/progress", function(data) {
+          updateProgressBar(data);
+          if (data.progress < 100) {
+            uploadThemeChunk(chunk[data.progress], uploadFile)
+          } else {
+            // the last emit to the server triggering the actual writing of the file
+            uploadThemeChunk(null, uploadFile);
+            socket.off("backend/file/upload/progress");
+            resolve();
+          }
+        })
+        break;
+    }
+    function updateProgressBar(data) {
+      // information about the upload progress from the server
+      let uploadProgressBar;
+      let uploadProgressPercentage;
+      let uploadProgressSizeCurrent;
+      let uploadProgressSizeSeparator;
+      let uploadProgressSizeTotal;
+      if (typeof displayData == "object" && displayData.progress.overlay == true) {
+        displayOverlay(overlayProgress);
+        // information about the upload progress from the server
+        uploadProgressBar = overlayProgress.querySelector(".upload_progress-bar");
+        uploadProgressPercentage = overlayProgress.querySelector(".upload_progress-percentage");
+        uploadProgressSizeCurrent = overlayProgress.querySelector(".upload_progress-size-current");
+        uploadProgressSizeSeparator = overlayProgress.querySelector(".upload_progress-size-separator");
+        uploadProgressSizeTotal = overlayProgress.querySelector(".upload_progress-size-total");
+      } else {
+        // information about the upload progress from the server
+        uploadProgressBar = uploadForm.querySelector(".upload_progress-bar");
+        uploadProgressPercentage = uploadForm.querySelector(".upload_progress-percentage");
+        uploadProgressSizeCurrent = uploadForm.querySelector(".upload_progress-size-current");
+        uploadProgressSizeSeparator = uploadForm.querySelector(".upload_progress-size-separator");
+        uploadProgressSizeTotal = uploadForm.querySelector(".upload_progress-size-total");
+      }
+      // print the total file size of the file to upload
+      uploadProgressSizeTotal.textContent = convertFileSize(uploadFile[0].size);
+      // update the progress bar
+      uploadProgressBar.style.width = data.progress + "%";
+      uploadProgressPercentage.textContent = data.progress + "%";
+      uploadProgressSizeSeparator.classList.remove("transparent");
+      uploadProgressSizeCurrent.textContent = convertFileSize(uploadFile[0].size / 100 * data.progress)
+    }
+  })
+}
+
+let formFileUpload = document.querySelectorAll(".form-file_upload");
+formFileUpload.forEach(function(formFileUploadItem) {
+  formFileUploadItem.addEventListener("submit", async function() {
+    // prevent the default behavior which is reloading the site
+    event.preventDefault();
+    await uploadFile(formFileUploadItem);
+  })
+})
+// generic function for uploading chunks (1/100) to the server to await feedback on the upload progress
+function uploadFileChunk(chunkItem, uploadFile, path, name) {
+  socket.emit("backend/file/upload", {
+    // nth chunk
+    buffer: chunkItem,
+    // indicates the server that the data is sent in chunks
+    chunk: true,
+    kind: "file",
+    user_uuid: userUuid,
+    name: name,
+    extension: getFileExtension(uploadFile[0].name),
+    type: "file",
+    path: path
+  })
+};
+function uploadMediaChunk(chunkItem, uploadFile, resourceGroup, resourceUuid, mediaResourceGroup) {
+  socket.emit("backend/file/upload", {
+    // nth chunk
+    buffer: chunkItem,
+    // indicates the server that the data is sent in chunks
+    chunk: true,
+    kind: "media",
+    user_uuid: userUuid,
+    media_resource_group: mediaResourceGroup,
+    resource_group: resourceGroup,
+    resource_uuid: resourceUuid,
+    extension: getFileExtension(uploadFile[0].name),
+    type: "file"
+  })
+};
+function uploadThemeChunk(chunkItem, uploadFile) {
+  socket.emit("backend/file/upload", {
+    // nth chunk
+    buffer: chunkItem,
+    // indicates the server that the data is sent in chunks
+    chunk: true,
+    kind: "theme",
+    user_uuid: userUuid,
+    extension: getFileExtension(uploadFile[0].name),
+    type: "file"
+  })
+}
+
+// generic function that splits a buffer array into a defined number of pieces
+// usefull for progress calculation of uploads
+function chunkArray(fileBuffer, steps) {
+  return new Promise(function(resolve, reject) {
+    let chunkSize = fileBuffer.size / steps;
+    const reader = new FileReader();
+    reader.readAsArrayBuffer(fileBuffer);
+    reader.addEventListener("loadend", function(event) {
+      let fileByteArray = [];
+      if (event.target.readyState === FileReader.DONE) {
+        let arrayBuffer = event.target.result;
+        let array = new Uint8Array(arrayBuffer)
+        for (const a of array) {
+          fileByteArray.push(a)
+        }
+        let tmpArray = [];
+        for (let index = 0; index < fileByteArray.length; index += chunkSize) {
+          let chunk = fileByteArray.slice(index, index + chunkSize);
+          tmpArray.push(chunk)
+        };
+        resolve(tmpArray);
+      }
+    })
+  })
+}
+
+function convertFileSize(byteSize) {
+  let megaByte = byteSize / (1024 * 1024);
+  // default
+  let fileSizeConverted = megaByte;
+  let unit = "mb";
+  if (megaByte > 1024) {
+    fileSizeConverted = megaByte / 1024;
+    unit = "gb";
+  } else if (megaByte < 1 ) {
+    fileSizeConverted = megaByte * 1024;
+    unit = "kb";
+  }
+  return fileSizeConverted.toFixed(2) + " " + unit;
+}
+
+// --------------------------------------------------
+// avatar upload overlay
+// --------------------------------------------------
+let avatarUploadToggle = document.querySelectorAll('.avatar[data-update="true"]');
+let avatarUploadOverlay = document.querySelector('.overlay-file_upload[data-media-resource-group="avatar"]');
+avatarUploadToggle.forEach(function(avatarItem) {
+  avatarItem.addEventListener("click", function() {
+    let formFileUpload = avatarUploadOverlay.querySelector(".form-file_upload");
+    // transfer the data from the avatar overlay toggle to the avatar overlay
+    formFileUpload.dataset.resourceUuid = avatarItem.dataset.uuid;
+    formFileUpload.dataset.resourceGroup = avatarItem.dataset.resourceGroup;
+    // display the overlay
+    displayOverlay(avatarUploadOverlay);
+  })
+})
+
+socket.on("backend/file/process/progress", function(data) {
+  let processOverlay = document.querySelector(".overlay-process");
+  let siteOverlay = document.querySelector("#site-overlay");
+  switch (data.status) {
+    case "pending":
+      toggleAllOtherOverlays(processOverlay);
+      processOverlay.classList.toggle("hidden");
+      break;
+    case "success":
+      toggleAllOtherOverlays(processOverlay);
+      processOverlay.classList.toggle("hidden");
+      break;
+  }
+})
+try {
+  let editorEmail = document.querySelectorAll(".editor-email");
+  editorEmail.forEach(function(editorEmailItem) {
+    let editorEmailHeaderVersion = editorEmailItem.querySelectorAll(".editor-email-header_version");
+    editorEmailHeaderVersion.forEach(function(editorEmailHeaderVersionItem, editorEmailHeaderVersionIndex) {
+      editorEmailHeaderVersionItem.addEventListener("click", function() {
+        editorEmailHeaderVersion.forEach(function(item) {
+          if (item == editorEmailHeaderVersionItem) {
+            item.dataset.active = "true"
+          } else {
+            item.dataset.active = "false"
+          }
+        })
+        let editorEmailContent = editorEmailItem.querySelector(".editor-email_content");
+        editorEmailContent.scrollLeft = editorEmailContent.offsetWidth * editorEmailHeaderVersionIndex;
+      })
+    })
+  })
+} catch(error) {
+  console.log(error)
+}
+
+// --------------------------------------------------
+// list export
+// --------------------------------------------------
+try {
+  let exportToggle = document.querySelectorAll(".export_toggle");
+  let overlayExport = document.querySelectorAll(".overlay-export");
+  overlayExport.forEach(function(overlayExportItem, index) {
+    let exportForm = overlayExportItem.querySelector(".form-export");
+    // display the overlay when the icon was clicked
+    exportToggle[index].addEventListener("click", function() {
+      displayOverlay(overlayExportItem);
+      let selectOptionContainer = exportForm.querySelectorAll(".select_option-container");
+      selectOptionContainer.forEach(function(selectOptionContainerItem) {
+        setSelectOptionContainerHeight(selectOptionContainerItem);
+      })
+    });
+  })
+} catch(error) {
+  console.log(error)
+}
+
+// --------------------------------------------------
+// list import
+// --------------------------------------------------
+try {
+  let importToggle = document.querySelectorAll(".import_toggle");
+  let importOverlay = document.querySelectorAll('.overlay-file_upload[data-action="import"]');
+  importOverlay.forEach(function(importOverlayItem, index) {
+    // display the overlay when the icon was clicked
+    importToggle[index].addEventListener("click", function() {
+      displayOverlay(importOverlayItem);
+    });
+  })
+} catch(error) {
+  console.log(error)
+}
+
+// --------------------------------------------------
+// list select
+// --------------------------------------------------
+try {
+  // get all lists in the current document
+  let list = document.querySelectorAll(".list");
+  // iterate over all lists
+  list.forEach(function(item) {
+    // check if the current list is marked to have selectable rows
+    if (item.dataset.listSelect == "true") {
+      // get all rows beside the list header row
+      let row = item.querySelectorAll(".list-row");
+      // set them to not selected as default
+      row.forEach(function(rowItem) {
+        rowItem.dataset.select = "false";
+      })
+    }
+  });
+  // placed outside the list.forEach() loop since the icons can also be placed in the header bar
+  // get the toggle that enables the selection of rows
+  let listSelectToggle = document.querySelector(".list-select_toggle");
+  // get the select toggles of each individual row
+  let listRowSelect = document.querySelectorAll(".list-row-select");
+  // check if a select toggle is present before hiding the individual row selects; allows list with all select toggles visible on site load
+  if (listSelectToggle) {
+    // iterate over the row select toggles
+    listRowSelect.forEach(function(listRowSelectItem) {
+      // set the default visibility which is hidden
+      listRowSelectItem.classList.add("transparent");
+      listRowSelectItem.classList.add("list-row-select_hidden");
+      listRowSelectItem.dataset.visible = "false";
+      // add the event listener for the selection of a row
+      listRowSelectItem.addEventListener("click", function() {
+        // the row element needs to be the direct parent of the toggle
+        if (this.parentNode.dataset.select == "false") {
+          this.parentNode.dataset.select = "true"
+        } else {
+          this.parentNode.dataset.select = "false"
+        }
+      })
+    });
+    // show the individual row select toggles after the selecting mode is entered
+    listSelectToggle.addEventListener("click", function() {
+      // show the row select toggles
+      listRowSelect.forEach(function(listRowSelectItem) {
+        if (listRowSelectItem.dataset.visible == "false") {
+          listRowSelectItem.classList.toggle("list-row-select_hidden");
+          listRowSelectItem.addEventListener("transitionend", showListRowSelect)
+        } else {
+          listRowSelectItem.classList.toggle("transparent");
+          listRowSelectItem.addEventListener("transitionend", hideListRowSelect)
+        }
+      })
+    })
+  }
+  // function for showing the row select toggles
+  // must not be anonymous so the event listener can be removed again to avoid unwanted fireing
+  function showListRowSelect() {
+    this.classList.toggle("transparent");
+    this.dataset.visible = "true";
+    this.removeEventListener("transitionend", showListRowSelect)
+  }
+  // function for hiding the row select toggles
+  function hideListRowSelect() {
+    this.classList.toggle("list-row-select_hidden");
+    this.dataset.visible = "false";
+    this.removeEventListener("transitionend", hideListRowSelect)
+  }
+  // ----------
+  // keyboard shortcuts
+  // ----------
+  document.addEventListener("keydown", function(event) {
+    // select all items of the list
+    if (event.altKey && event.keyCode == 65) {
+      event.preventDefault();
+      listSelectToggle.click();
+      let row = document.querySelectorAll(".list-row");
+      row.forEach(function(rowItem) {
+        if (rowItem.dataset.select == "false" && rowItem.dataset.status !== "remove") {
+          rowItem.dataset.select = "true";
+        } else {
+          rowItem.dataset.select = "false";
+        }
+      })
+    }
+  })
+} catch(error) {
+  console.log(error)
+}
+
+// --------------------------------------------------
+// expand element
+// --------------------------------------------------
+let expand = document.querySelectorAll(".expand");
+expand.forEach(function(expandItem) {
+  let expandToggle = expandItem.querySelector(".expand-header_toggle");
+  let expandBody = expandItem.querySelector(".expand-body");
+  expandToggle.addEventListener("click", function() {
+    if (expandItem.dataset.expand == "false") {
+      expandItem.dataset.expand = "true";
+      expandBody.dataset.visible = "true";
+      expandBody.addEventListener("transitionend", displayExpandBody)
+    } else {
+      expandBody.classList.toggle("transparent");
+      expandBody.addEventListener("transitionend", hideExpandBody)
+
+    }
+  })
+  function hideExpandBody() {
+    expandBody.dataset.visible = "false";
+    expandItem.dataset.expand = "false";
+    expandBody.removeEventListener("transitionend", hideExpandBody)
+  }
+  function displayExpandBody() {
+    expandBody.classList.toggle("transparent");
+    expandBody.removeEventListener("transitionend", displayExpandBody)
+  }
+})

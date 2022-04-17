@@ -1,0 +1,10 @@
+<div class="overlay-static overlay-export hidden">
+  <form class="form-export" id="form-export_business" method="post">
+    <h1 class="overlay-title">Datensätze exportieren</h1>
+    <div class="form_input-container">
+      <label class="form_input-label" for="file-type">Dateiformat</label>
+      {{> shared/input/select resourceGroup="file-type" selectOption=fileType}}
+    </div>
+    <button class="button button_main-action" type="submit" name="button">Exportieren</button>
+  </form>
+</div>

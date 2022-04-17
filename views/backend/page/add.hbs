@@ -1,0 +1,88 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_page-add">Speichern</button>
+{{/insert}}
+
+<form class="content-item content-editor" id="form_page-add" method="post">
+  <div class="content-editor-item content-editor-main">
+    <input class="editor-title" type="text" name="title" value="" placeholder="Titel hinzufügen">
+    {{!-- editor html --}}
+    {{~> shared/input/editor-code language="html" resourceGroup="page"}}
+  </div>
+  {{!-- main section --}}
+  {{!-- sidebar --}}
+  <div class="content-editor-item content-form content-editor-sidebar hidden" id="editor_sidebar">
+    {{!-- main section --}}
+    {{!-- slide 1 --}}
+    <div class="content-editor-sidebar-slide">
+      {{!-- section --}}
+      <section class="form_section">
+        <h1 class="form_section-title">Sichtbarkeit</h1>
+        {{!-- row --}}
+        <div class="form_section-element">
+          {{!-- slug --}}
+          <div class="form_input-container">
+            <label class="form_input-label" for="slug">page-URL</label>
+            <input type="text" name="slug" value="" placeholder="Slug hinzufügen">
+            <div class="content-editor-slug-preview">https://partner.elaskon.de/<span class="font_strong" id="slug-preview-value"></span></div>
+          </div>
+        </div>
+        {{!-- active --}}
+        <div class="form_section-element">
+          <div class="form_section-item-toggle-information">
+            <div class="form_section-item-toggle-header">Aktiv</div>
+          </div>
+          {{> shared/input/toggle attribute="active" targetGroup=page.data resourceGroup="page"}}
+        </div>
+        {{!-- membership multi select --}}
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="referenceNumber">Zielgruppe(n)</label>
+          {{> shared/input/multi-select resourceGroup="membership" selectOption=membership}}
+        </div>
+      </section>
+      {{!-- section --}}
+      <section class="form_section">
+        <h1 class="form_section-title">Inhaltsspezifischer Code</h1>
+        {{> shared/button/section class="editor_sidebar-button-section-code" title="CSS" description="Hinzufügen spezifischer CSS-Regeln für diesen Beitrag"}}
+        {{> shared/button/section class="editor_sidebar-button-section-code" title="Javascript" description="Hinzufügen von spezifischem Javascript-Code für diesen Beitrag"}}
+      </section>
+    </div>
+    {{!-- main section --}}
+    {{!-- slide 2 --}}
+    <div class="content-editor-sidebar-slide">
+      <section class="form_section form_section-editor-code">
+        <h1 class="form_section-title">CSS</h1>
+        {{!-- editor css --}}
+        <div class="form_section-element">
+          {{~> shared/input/editor-code input=page.data.css language="css" resourceGroup="page"}}
+        </div>
+      </section>
+      <section class="form_section form_section-editor-code">
+        <h1 class="form_section-title">Javascript</h1>
+        {{!-- editor js --}}
+        <div class="form_section-element">
+          {{~> shared/input/editor-code input=page.data.js language="js" resourceGroup="page"}}
+        </div>
+      </section>
+      <section class="form_section form_section-editor-back">
+        {{{svg "images/icons/arrow.svg"}}}
+        <span>zurück</span>
+      </section>
+    </div>
+  </div>
+  {{!-- sidebar toggle --}}
+  <div class="content-editor-item content-editor-icon sidebar-toggle" id="editor_sidebar-toggle">
+    {{{svg "images/icons/sidebar.svg"}}}
+  </div>
+</form>
+
+{{!-- custom inserts into layout --}}
+{{!-- overlays --}}
+{{#insert "overlay"}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
+{{/insert}}
+{{!-- scripts --}}
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/backend/page.js"}}"></script>
+{{/insert}}

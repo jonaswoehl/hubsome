@@ -1,0 +1,115 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_business-add">Speichern</button>
+{{/insert}}
+
+{{!-- main content --}}
+<div class="content-item">
+  {{!-- main section --}}
+  {{!-- business add --}}
+  <form class="content-form content-profile-form backend_content-add-item" id="form_business-add" method="post">
+    {{!-- section --}}
+    {{!-- contact data --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Anschrift</h1>
+      {{!-- row --}}
+      <div class="form_section-element form_section-row">
+        {{!-- name --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="name">Firmierung</label>
+          <input type="text" name="name" value="">
+        </div>
+      </div>
+      {{!-- row --}}
+      <div class="form_section-element form_section-row">
+        {{!-- street --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="street">Straße</label>
+          <input type="text" name="street" value="">
+        </div>
+        {{!-- street number --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="streetNumber">Hausnummer</label>
+          <input type="text" name="streetNumber" value="">
+        </div>
+        {{!-- postal code --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="postalCode">Postleitzahl</label>
+          <input type="text" name="postalCode" value="">
+        </div>
+        {{!-- city --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="city">Stadt</label>
+          <input type="text" name="city" value="">
+        </div>
+        {{!-- country --}}
+        <div class="form_input-container form_section-row-item">
+          <label class="form_input-label" for="country">Land</label>
+          {{> shared/input/select this targetGroup=business resourceGroup="country" selectOption=country}}
+        </div>
+      </div>
+    </section>
+    {{!-- section --}}
+    {{!-- factura --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Faktura</h1>
+      {{!-- row --}}
+      <div class="form_section-element form_section-row">
+        {{!-- reference number --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="referenceNumber">Kundennummer</label>
+          <input type="text" name="referenceNumber" value="">
+        </div>
+      </div>
+    </section>
+    {{!-- section --}}
+    {{!-- access rights --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Zugriffsberechtigungen</h1>
+      {{!-- row --}}
+      <div class="form_section-element form_section-row">
+        {{!-- membership select --}}
+        <div class="form_input-container form_section-row-item">
+          <label class="form_input-label" for="business">Gruppe</label>
+          {{> shared/input/select this targetGroup=business resourceGroup="membership" selectOption=membership}}
+        </div>
+        {{!-- active --}}
+        <div class="form_section-element form_section-row-item">
+          <div class="form_section-item-toggle-information">
+            <div class="form_section-item-toggle-header">Status</div>
+            <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der Partner nicht einloggen.</div>
+          </div>
+          {{> shared/input/toggle attribute="active" targetGroup=business.data resourceGroup="business"}}
+        </div>
+      </div>
+    </section>
+    {{!-- section --}}
+    {{!-- communication preferences --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Kommunikationseinstellungen</h1>
+      {{!-- row --}}
+      <div class="form_section-element form_section-row">
+        {{!-- email updates --}}
+        <div class="form_section-row-item form_section-item-toggle">
+          <div class="form_section-item-toggle-information">
+            <div class="form_section-item-toggle-header">E-Mail-Updates</div>
+            <div class="form_section-item-toggle-description">Ist die Option deaktiviert, erhält der Partner keinerlei E-Mails, außer im Zuge des Login-Prozesses.</div>
+          </div>
+          {{> shared/input/toggle attribute="email_update" targetGroup=business.data resourceGroup="business"}}
+        </div>
+      </div>
+    </section>
+
+  </form>
+</div>
+
+{{!-- custom inserts into layout --}}
+{{!-- overlays --}}
+{{#insert "overlay"}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
+{{/insert}}
+{{!-- scripts --}}
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/backend/business.js"}}"></script>
+{{/insert}}

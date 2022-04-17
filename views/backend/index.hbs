@@ -1,0 +1,37 @@
+<form class="signin_form" action="/signin/backend" method="post">
+  <div class="signin-header">
+    <div class="signin-header_brand">
+      {{#if setting.core.brand.business}}
+        {{{avatar first_initial=setting.core.brand.business.name update=false resource_group="business" resource_uuid=setting.core.brand.business.uuid size="s" style="square"}}}
+        <div class="signin-header_brand-name">
+          {{#if setting.core.brand.business.alias}}
+            {{setting.core.brand.business.alias}}
+          {{else}}
+            {{setting.core.brand.business.name}}
+          {{/if}}
+        </div>
+      {{else}}
+        {{!-- to do --}}
+      {{/if}}
+    </div>
+    <div class="signin-header_site">
+      Backend-Zugang für <a href="{{setting.core.link.root}}">{{setting.core.link.root}}</a>
+    </div>
+  </div>
+    <label class="signin_form-title" for="email">Login-Link anfordern</label>
+    <div class="signin_information-container">
+      <div class="signin_input-container">
+        <input type="text" class="email" name="email" value="" placeholder="Ihre E-Mail-Adresse" autofocus>
+        <label class="icon_submit">
+          <input type="submit" >
+          {{{svg "images/icons/arrow.svg"}}}
+        </label>
+      </div>
+    </div>
+</form>
+
+
+{{!-- inserts the block below the style tags in the head of the main template --}}
+{{#insert "styles"}}
+  <link rel="stylesheet" href="{{asset "stylesheets/backend/landingpage.css"}}">
+{{/insert}}

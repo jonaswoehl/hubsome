@@ -1,0 +1,123 @@
+{{!-- header --}}
+<div class="navigation-header">
+  {{#if session.core.brand.business}}
+    {{{avatar first_initial=session.core.brand.business.name update=false resource_group="business" resource_uuid=session.core.brand.business.uuid size="s"}}}
+  {{else}}
+    {{!-- to do --}}
+  {{/if}}
+  <div class="navigation-header_name">
+    {{#if session.core.brand.business.alias}}
+      {{session.core.brand.business.alias}}
+    {{else}}
+      {{session.core.brand.business.name}}
+    {{/if}}
+  </div>
+</div>
+
+{{!-- navigation --}}
+<ul class="navigation-list">
+  {{#if session.user.hasComponent.dashboard}}
+    <li class="navigation-item navigation-item_first-level">
+      <a href="/backend/dashboard">
+        <div class="navigation-item_icon">{{{svg "images/icons/graph.svg"}}}</div>
+        <div class="navigation-item_name">Dashboard</div>
+      </a>
+    </li>
+    <span class="navigation_separator"></span>
+  {{/if}}
+  {{#if session.user.hasComponent.site}}
+    <li class="navigation-item_first-level">
+      <div class="navigation-group-title">
+        <span class="navigation_toggle navigation_toggle-active">{{{svg "images/icons/arrow.svg"}}}</span>
+        <span>Inhalte</span>
+      </div>
+      <ul class="navigation sub-navigation block">
+        <li class="navigation-item navigation-item_second-level">
+          <a href="/backend/post">
+            <div class="navigation-item_icon">{{{svg "images/icons/post.svg"}}}</div>
+            <div class="navigation-item_name">Beiträge</div>
+          </a>
+        </li>
+        <li class="navigation-item navigation-item_second-level">
+          <a href="/backend/page">
+            <div class="navigation-item_icon">{{{svg "images/icons/page.svg"}}}</div>
+            <div class="navigation-item_name">Seiten</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+    <span class="navigation_separator"></span>
+  {{/if}}
+  {{#if session.user.hasComponent.profile}}
+    <li class="navigation-item_first-level">
+      <div class="navigation-group-title">
+        <span class="navigation_toggle navigation_toggle-active">{{{svg "images/icons/arrow.svg"}}}</span>
+        <span>Profile</span>
+      </div>
+      <ul class="navigation sub-navigation block">
+        <li class="navigation-item navigation-item_second-level">
+          <a href="/backend/business">
+            <div class="navigation-item_icon">{{{svg "images/icons/business.svg"}}}</div>
+            <div class="navigation-item_name">{{#if terminology.resource.business}}{{terminology.resource.business}}{{else}}Unternehmen{{/if}}</div>
+          </a>
+        </li>
+        <li class="navigation-item navigation-item_second-level">
+          <a href="/backend/member">
+            <div class="navigation-item_icon">{{{svg "images/icons/user.svg"}}}</div>
+            <div class="navigation-item_name">{{#if terminology.resource.member}}{{terminology.resource.member}}{{else}}Kunden{{/if}}</div>
+          </a>
+        </li>
+        <li class="navigation-item navigation-item_second-level">
+          <a href="/backend/advisor">
+            <div class="navigation-item_icon">{{{svg "images/icons/user.svg"}}}</div>
+            <div class="navigation-item_name">{{#if terminology.resource.advisor}}{{terminology.resource.advisor}}{{else}}Berater{{/if}}</div>
+          </a>
+        </li>
+        {{#ifCondition session.user.role.code "===" "admin"}}
+          <li class="navigation-item navigation-item_second-level">
+            <a href="/backend/user">
+              <div class="navigation-item_icon">{{{svg "images/icons/user.svg"}}}</div>
+              <div class="navigation-item_name">{{#if terminology.resource.user}}{{terminology.resource.user}}{{else}}Benutzer{{/if}}</div>
+            </a>
+          </li>
+        {{/ifCondition}}
+      </ul>
+    </li>
+    <span class="navigation_separator"></span>
+  {{/if}}
+  {{#if session.user.hasComponent.email}}
+    <li class="navigation-item navigation-item_first-level">
+      <a href="/backend/email">
+        <div class="navigation-item_icon">{{{svg "images/icons/mail.svg"}}}</div>
+        <div class="navigation-item_name">E-Mail</div>
+      </a>
+    </li>
+    <span class="navigation_separator"></span>
+  {{/if}}
+  {{#if session.user.hasComponent.file}}
+    <li class="navigation-item navigation-item_first-level">
+      <a href="/backend/file?path=/">
+        <div class="navigation-item_icon">{{{svg "images/icons/directory.svg"}}}</div>
+        <div class="navigation-item_name">Dateien</div>
+      </a>
+    </li>
+    <span class="navigation_separator"></span>
+  {{/if}}
+  {{!-- only visible for the role "admin" --}}
+  {{#if session.user.hasComponent.setting}}
+    <li class="navigation-item navigation-item_first-level">
+      <a href="/backend/setting">
+        <div class="navigation-item_icon">{{{svg "images/icons/configuration.svg"}}}</div>
+        <div class="navigation-item_name">Einstellungen</div>
+      </a>
+    </li>
+  {{/if}}
+</ul>
+
+
+{{!-- user profile --}}
+<div class="navigation-footer">
+  <div class="navigation-user_toggle" id="navigation-user_toggle">
+    {{{avatar first_initial=session.user.first_name last_initial=session.user.last_name update=false resource_group="user" resource_uuid=session.user.uuid size="s"}}}
+  </div>
+</div>

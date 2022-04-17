@@ -1,0 +1,590 @@
+const shared = require("../../shared");
+
+// uuid setup
+let uuidRoleAdministrator = shared.uuid.create();
+let uuidUserMain = shared.uuid.create();
+let uuidComponentSite = shared.uuid.create();
+let uuidComponentSetting = shared.uuid.create();
+let userConfig = {
+  file: {
+    list: {
+      layout: "list"
+    }
+  },
+  navigation: {
+    visible: false
+  }
+}
+
+const tables = {
+  addon: {
+    createQuery: `CREATE TABLE IF NOT EXISTS addon (
+      id SMALLINT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      code VARCHAR(50) NOT NULL UNIQUE,
+      name VARCHAR(255) NOT NULL,
+      version VARCHAR(50) NOT NULL,
+      author VARCHAR(50),
+      data LONGTEXT,
+      active BOOLEAN NOT NULL DEFAULT false,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, code)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS addon"
+  },
+  advisor: {
+    createQuery: `CREATE TABLE IF NOT EXISTS advisor (
+      id SMALLINT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      gender_uuid VARCHAR(36) NOT NULL,
+      first_name VARCHAR(50) NOT NULL,
+      last_name VARCHAR(50) NOT NULL,
+      email VARCHAR(255) NOT NULL UNIQUE,
+      phone_mobile VARCHAR(50) NOT NULL,
+      phone_landline VARCHAR(50) NOT NULL,
+      business_uuid VARCHAR(36) NOT NULL,
+      division_uuid VARCHAR(36) NOT NULL,
+      email_update BOOLEAN NOT NULL DEFAULT true,
+      active BOOLEAN NOT NULL DEFAULT false,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, email)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS advisor",
+    defaultInsertQuery: `INSERT INTO advisor (uuid, first_name, last_name, email, phone_mobile, phone_landline, email_update, active, created_by) VALUES
+      ('` + shared.uuid.create() + `', 'Michael', 'Kronschnabl', 'michael.kronschnabl@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup'),
+      ('` + shared.uuid.create() + `', 'Lars', 'Mohrholz', 'lars.mohrholz@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup'),
+      ('` + shared.uuid.create() + `', 'Olaf', 'Pötzsch', 'olaf.poetzsch@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup'),
+      ('` + shared.uuid.create() + `', 'Mandy', 'Behnke', 'mandy.behnke@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup'),
+      ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup')
+    `
+  },
+  business: {
+    createQuery: `CREATE TABLE IF NOT EXISTS business (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      name VARCHAR(255) NOT NULL UNIQUE,
+      alias VARCHAR(50),
+      street VARCHAR(255) NOT NULL,
+      street_number VARCHAR(36) NOT NULL,
+      postal_code VARCHAR(36) NOT NULL,
+      city VARCHAR(255) NOT NULL,
+      country_uuid VARCHAR(255) NOT NULL,
+      reference_number VARCHAR(255),
+      membership_uuid VARCHAR(36),
+      email_update BOOLEAN NOT NULL DEFAULT true,
+      active BOOLEAN NOT NULL DEFAULT false,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, name, reference_number)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS business",
+    defaultInsertQuery: `INSERT INTO business (uuid, name, street, street_number, postal_code, city, email_update, active, created_by) VALUES
+      ('` + shared.uuid.create() + `', 'ELASKON Sachsen GmbH & Co. KG für Spezialschmierstoffe', 'Lohrmannstr.', '10', '01237', 'Dresden', true, true, 'setup'),
+      ('` + shared.uuid.create() + `', 'Musterfirma GmbH & Co. KG', 'Musterstr.', '1c', '01234', 'Musterstadt', true, false, 'setup')
+    `
+  },
+  business_has_resource: {
+    createQuery: `CREATE TABLE IF NOT EXISTS business_has_resource (
+      business_uuid VARCHAR(36) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL,
+      resource VARCHAR(50) NOT NULL
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS business_has_resource"
+  },
+  country: {
+    createQuery: `CREATE TABLE IF NOT EXISTS country (
+      id TINYINT(2) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      name VARCHAR(255) NOT NULL UNIQUE,
+      language VARCHAR(5) NOT NULL,
+      iso_code VARCHAR(2) NOT NULL UNIQUE,
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, name, iso_code)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS country",
+    defaultInsertQuery: `INSERT INTO country (uuid, name, language, iso_code) VALUES
+    ('` + shared.uuid.create() + `', 'Deutschland', 'de', 'de'),
+    ('` + shared.uuid.create() + `', 'Österreich', 'de', 'at'),
+    ('` + shared.uuid.create() + `', 'Schweiz', 'de', 'ch')
+    `
+  },
+  code_snippet: {
+    createQuery: `CREATE TABLE IF NOT EXISTS code_snippet (
+      id TINYINT(2) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      code VARCHAR(50) NOT NULL UNIQUE,
+      name VARCHAR(255) NOT NULL UNIQUE,
+      description VARCHAR(255),
+      html LONGTEXT,
+      css LONGTEXT,
+      js LONGTEXT,
+      active BOOLEAN NOT NULL DEFAULT false,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, name)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS code_snippet",
+    defaultInsertQuery: `INSERT INTO code_snippet (uuid, code, name, description, html, active, created_by) VALUES
+    ('` + shared.uuid.create() + `', 'basic <div> snippet', 'div_test', 'first description', '<div class="test-class">first snippet</div>', true, 'setup'),
+    ('` + shared.uuid.create() + `', 'basic <span> snippet', 'span_test', 'second description', '<span class="another-class">second snippet</span>', true, 'setup'),
+    ('` + shared.uuid.create() + `', 'basic list', 'third description', 'list_test', '<ul class="snippet-list"><li>first bullet</li><li>second bullet</li></ul>', false, 'setup')
+    `
+  },
+  component: {
+    createQuery: `CREATE TABLE IF NOT EXISTS component (
+      id SMALLINT(2) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      code VARCHAR(50) NOT NULL UNIQUE,
+      name VARCHAR(50) NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, code)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS component",
+    defaultInsertQuery: `INSERT INTO component (uuid, code, name, created_by) VALUES
+    ('` + shared.uuid.create() + `', 'dashboard', 'Dashboard', 'setup'),
+      ('` + shared.uuid.create() + `', 'email', 'E-Mail', 'setup'),
+      ('` + shared.uuid.create() + `', 'file', 'Dateien', 'setup'),
+      ('` + shared.uuid.create() + `', 'profile', 'Profile', 'setup'),
+      ('` + uuidComponentSetting + `', 'setting', 'Einstellungen', 'setup'),
+      ('` + uuidComponentSite + `', 'site', 'Seiten', 'setup')
+    `
+  },
+  division: {
+    createQuery: `CREATE TABLE IF NOT EXISTS division (
+      id SMALLINT(2) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      code VARCHAR(50) NOT NULL UNIQUE,
+      name VARCHAR(255) NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, code, name)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS division",
+    defaultInsertQuery: `INSERT INTO division (uuid, code, name, created_by) VALUES
+    ('` + shared.uuid.create() + `', 'sales_internal', 'Vertriebsinnendienst', 'setup'),
+    ('` + shared.uuid.create() + `', 'sales_external', 'Vertriebsaußendienst', 'setup'),
+    ('` + shared.uuid.create() + `', 'marketing', 'Marketing', 'setup'),
+    ('` + shared.uuid.create() + `', 'purchasing', 'Einkauf', 'setup')
+    `
+  },
+  email: {
+    createQuery: `CREATE TABLE IF NOT EXISTS email (
+      id SMALLINT(2) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      subject VARCHAR(50) NOT NULL UNIQUE,
+      html LONGTEXT,
+      css LONGTEXT,
+      text LONGTEXT,
+      status VARCHAR(50) NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      sent_at DATETIME,
+      sent_by VARCHAR(36) NOT NULL,
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS email"
+  },
+  email_has_resource: {
+    createQuery: `CREATE TABLE IF NOT EXISTS email_has_resource (
+      email_uuid VARCHAR(36) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL,
+      resource VARCHAR(50) NOT NULL
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS email_has_resource"
+  },
+  file: {
+    createQuery: `CREATE TABLE IF NOT EXISTS file (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      name VARCHAR(255) NOT NULL,
+      display_name VARCHAR(255),
+      description VARCHAR(255),
+      kind VARCHAR(50) NOT NULL,
+      type VARCHAR(50) NOT NULL,
+      path VARCHAR(255) NOT NULL,
+      extension VARCHAR(36),
+      size BIGINT UNSIGNED NOT NULL,
+      active BOOLEAN NOT NULL DEFAULT false,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS file"
+  },
+  file_has_resource: {
+    createQuery: `CREATE TABLE IF NOT EXISTS file_has_resource (
+      file_uuid VARCHAR(36) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL,
+      resource VARCHAR(50) NOT NULL
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS file_has_resource"
+  },
+  gender: {
+    createQuery: `CREATE TABLE IF NOT EXISTS gender (
+      id TINYINT(2) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      name_de VARCHAR(50) NOT NULL UNIQUE,
+      name_en VARCHAR(50) NOT NULL UNIQUE,
+      code VARCHAR(5) NOT NULL UNIQUE,
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, name_de, name_en, code)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS gender",
+    defaultInsertQuery: `INSERT INTO gender (uuid, name_de, name_en, code) VALUES
+      ('` + shared.uuid.create() + `', 'Männlich', 'male', 'm'),
+      ('` + shared.uuid.create() + `', 'Weiblich', 'female', 'f'),
+      ('` + shared.uuid.create() + `', 'Divers', 'non binary', 'd')
+    `
+  },
+  history: {
+    createQuery: `CREATE TABLE IF NOT EXISTS history (
+      id BIGINT(10) UNSIGNED AUTO_INCREMENT,
+      resource_group VARCHAR(50) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL,
+      event VARCHAR(50) NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (id)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS history"
+  },
+  member: {
+    createQuery: `CREATE TABLE IF NOT EXISTS member (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      business_uuid VARCHAR(36),
+      gender_uuid VARCHAR(36),
+      first_name VARCHAR(50) NOT NULL,
+      last_name VARCHAR(50) NOT NULL,
+      email VARCHAR(255) NOT NULL UNIQUE,
+      email_update BOOLEAN DEFAULT true,
+      membership_uuid VARCHAR(36),
+      active BOOLEAN NOT NULL DEFAULT false,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, email)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS member",
+    defaultInsertQuery: `INSERT INTO member (uuid, first_name, last_name, email, active, created_by) VALUES
+      ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@elaskon.de', true, 'setup'),
+      ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@me.com', true, 'setup')
+    `
+  },
+  membership: {
+    createQuery: `CREATE TABLE IF NOT EXISTS membership (
+      id SMALLINT(2) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      name VARCHAR(50) NOT NULL UNIQUE,
+      description_external VARCHAR(255),
+      description_internal VARCHAR(255),
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, name)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS membership",
+    defaultInsertQuery: `INSERT INTO membership (uuid, name, created_by) VALUES
+      ('` + shared.uuid.create() + `', 'Pflegestation', 'setup'),
+      ('` + shared.uuid.create() + `', 'Distributor', 'setup'),
+      ('` + shared.uuid.create() + `', 'Exklusiver Distributor', 'setup')
+    `
+  },
+  navigation: {
+    createQuery: `CREATE TABLE IF NOT EXISTS navigation (
+      id SMALLINT(2) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      resource_group VARCHAR(50) NOT NULL,
+      code VARCHAR(50) NOT NULL UNIQUE,
+      name VARCHAR(50) NOT NULL,
+      section LONGTEXT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, code)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS navigation",
+    defaultInsertQuery: `INSERT INTO navigation (uuid, resource_group, code, name, created_by) VALUES
+      ('` + shared.uuid.create() + `', 'backend', 'backend_main', 'Backend Primär', 'setup'),
+      ('` + shared.uuid.create() + `', 'frontend', 'frontend_main', 'Frontend Primär', 'setup'),
+      ('` + shared.uuid.create() + `', 'frontend', 'frontend_footer', 'Frontend Footer', 'setup')
+    `
+  },
+  page: {
+    createQuery: `CREATE TABLE IF NOT EXISTS page (
+      id SMALLINT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      slug VARCHAR(50) NOT NULL UNIQUE,
+      title TEXT,
+      html LONGTEXT,
+      css LONGTEXT,
+      js LONGTEXT,
+      active BOOLEAN NOT NULL DEFAULT false,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      published_at TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, slug)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS page",
+    defaultInsertQuery: `INSERT INTO page (uuid, slug, title, active, created_by) VALUES
+      ('` + shared.uuid.create() + `', 'testpage1', 'Seitentitel 1', true, 'setup'),
+      ('` + shared.uuid.create() + `', 'testpage2', 'Seitentitel 2', true, 'setup')
+    `
+  },
+  page_has_resource: {
+    createQuery: `CREATE TABLE IF NOT EXISTS page_has_resource (
+      page_uuid VARCHAR(36) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL,
+      resource VARCHAR(50) NOT NULL
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS page_has_resource"
+  },
+  post: {
+    createQuery: `CREATE TABLE IF NOT EXISTS post (
+      id SMALLINT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      slug VARCHAR(50) NOT NULL UNIQUE,
+      title TEXT,
+      html LONGTEXT,
+      css LONGTEXT,
+      js LONGTEXT,
+      excerpt TEXT,
+      active BOOLEAN NOT NULL DEFAULT false,
+      featured BOOLEAN NOT NULL DEFAULT false,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      published_at TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, slug)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS post",
+    defaultInsertQuery: `INSERT INTO post (uuid, slug, title, html, css, js, active, featured, created_by) VALUES
+      ('` + shared.uuid.create() + `', 'testpost1', 'Erster Testtitel', '<div><h1>Heading 1</h1><p>Paragraph 1</p></div>', '.test-red {color: red}', 'function test() {console.log("hallo")}', true, true, 'setup'),
+      ('` + shared.uuid.create() + `', 'testpost2', 'Zweiter Testtitel', '<div><h1>Heading 2</h1><p>Paragraph 2</p></div>', '.test-green {color: green}', 'function test2() {console.log("hallo2")}', true, true, 'setup')
+    `
+  },
+  post_has_resource: {
+    createQuery: `CREATE TABLE IF NOT EXISTS post_has_resource (
+      post_uuid VARCHAR(36) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL,
+      resource VARCHAR(50) NOT NULL
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS post_has_resource"
+  },
+  role: {
+    createQuery: `CREATE TABLE IF NOT EXISTS role (
+      id TINYINT(2) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      code VARCHAR(50) NOT NULL UNIQUE,
+      name VARCHAR(255) NOT NULL UNIQUE,
+      description VARCHAR(255),
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, code, name)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS role",
+    defaultInsertQuery: `INSERT INTO role (uuid, code, name, created_by) VALUES
+      ('` + uuidRoleAdministrator + `', 'admin', 'Administrator', 'setup'),
+      ('` + shared.uuid.create() + `', 'author', 'Author', 'setup')
+    `
+  },
+  role_has_resource: {
+      createQuery: `CREATE TABLE IF NOT EXISTS role_has_resource (
+        role_uuid VARCHAR(36) NOT NULL,
+        resource_uuid VARCHAR(36) NOT NULL,
+        resource VARCHAR(50) NOT NULL
+      )
+      `,
+      dropQuery: "DROP TABLE IF EXISTS role_has_resource",
+      defaultInsertQuery: `INSERT INTO role_has_resource (role_uuid, resource_uuid, resource) VALUES
+        ('` + uuidRoleAdministrator + `', '` + uuidComponentSetting + `', 'component'),
+        ('` + uuidRoleAdministrator + `', '` + uuidComponentSite + `', 'component')
+      `
+  },
+  session: {
+    createQuery: `CREATE TABLE IF NOT EXISTS session (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      session_id VARCHAR(255) NOT NULL,
+      data TEXT NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      expires_at INT(11) UNSIGNED,
+      PRIMARY KEY (id),
+      UNIQUE KEY (session_id)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS session"
+  },
+  setting: {
+    createQuery: `CREATE TABLE IF NOT EXISTS setting (
+      id SMALLINT(4) UNSIGNED AUTO_INCREMENT,
+      kind VARCHAR(50) NOT NULL,
+      type VARCHAR(50) NOT NULL,
+      data TEXT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS setting",
+    defaultInsertQuery: `INSERT INTO setting (kind, type, data, created_by) VALUES
+      ('core', 'brand', '{"business": {"uuid": null}}', 'setup'),
+      ('core', 'language', '{"available": []}', 'setup'),
+      ('core', 'link', '{"root": "https://example.de", "collection": {}}', 'setup'),
+      ('core', 'image', '{"size": [{"name": "s", "width": 200, "height": null}, {"name": "m", "width": 800, "height": null}, {"name": "l", "width": 2000, "height": null}]}', 'setup'),
+      ('core', 'terminology', '{"resource": {"advisor": "Mitarbeiter", "member": "Ansprechpartner", "membership": "Kundengruppe", "user": "Backend-Nutzer"}, "action": {"add": "Hinzufügen"}}', 'setup'),
+      ('site', 'email', '[{"address": "partner@elaskon.de", "name": "ELASKON Partner", description": "some description", "connection": {"server": "elaskon.de.cloud7-vm356.de-nserver.de", "user": "partner@elaskon.de", "password": "QNiLa*a9w?CsQ1v?p9h1lFsx"}}, {"address": "info@jonaswoehl.de", "name": "Jonas Woehl", description": "another description", "connection": {"server": "to do", "user": "info@jonaswoehl.de", "password": "to do"}}]', 'setup'),
+      ('theme', 'image', '{"size": [{"name": "s", "description": "some text", "width": 200, "height": null}, {"name": "m", "description": "some other text", "width": 800, "height": null}, {"name": "l", "description": "last text", "width": 2000, "height": null}]}', 'setup')
+    `
+  },
+  share: {
+    createQuery: `CREATE TABLE IF NOT EXISTS share (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      name VARCHAR(50) NOT NULL,
+      resource VARCHAR(50) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL,
+      message TEXT,
+      token_uuid VARCHAR(255) NOT NULL UNIQUE,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      expires_at DATETIME,
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, token_uuid)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS share"
+  },
+  tag: {
+    createQuery: `CREATE TABLE IF NOT EXISTS tag (
+      id SMALLINT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      name VARCHAR(50) NOT NULL,
+      slug VARCHAR(50) NOT NULL,
+      description_external VARCHAR(255),
+      description_internal VARCHAR(255),
+      internal BOOLEAN NOT NULL DEFAULT false,
+      active BOOLEAN NOT NULL DEFAULT false,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, name, slug)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS tag",
+    defaultInsertQuery: `INSERT INTO tag (uuid, name, slug, internal, active, created_by) VALUES
+      ('` + shared.uuid.create() + `', 'Produkte', 'products', false, true, 'setup'),
+      ('` + shared.uuid.create() + `', 'Nachhaltigkeit', 'sustainability', false, true, 'setup'),
+      ('` + shared.uuid.create() + `', 'Landingpage', 'landingpage', true, true, 'setup')
+    `
+  },
+  token: {
+    createQuery: `CREATE TABLE IF NOT EXISTS token (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      resource VARCHAR(50) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL,
+      token VARCHAR(255) NOT NULL UNIQUE,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      expires_at DATETIME,
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, resource_uuid, token)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS token"
+  },
+  user: {
+    createQuery: `CREATE TABLE IF NOT EXISTS user (
+      id SMALLINT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      gender_uuid VARCHAR(36),
+      first_name VARCHAR(50) NOT NULL,
+      last_name VARCHAR(50) NOT NULL,
+      email VARCHAR(255) NOT NULL UNIQUE,
+      business_uuid VARCHAR(36),
+      role_uuid VARCHAR(36) NOT NULL,
+      email_update BOOLEAN NOT NULL DEFAULT true,
+      active BOOLEAN NOT NULL DEFAULT false,
+      config TEXT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, email),
+      CHECK (JSON_VALID(config))
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS user",
+    defaultInsertQuery: `INSERT INTO user (uuid, first_name, last_name, email, role_uuid, email_update, active, config, created_by) VALUES
+      ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@elaskon.de', '` + uuidRoleAdministrator + `', true, true, '` + JSON.stringify(userConfig) + `', 'setup'),
+      ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@me.com', '` + uuidRoleAdministrator + `', true, null, '` + JSON.stringify(userConfig) + `', 'setup')
+    `
+  },
+}
+
+module.exports = tables;

@@ -1,0 +1,44 @@
+<div class="landingpage_container">
+
+  <div class="landingpage_container-item landingpage_header">
+
+    <div class="landingpage_header-item landingpage_header-title font_uppercase">
+      <span class="font_strong">partner</span>.<br>elaskon.de
+    </div>
+
+    <form class="landingpage_header-item landingpage_header-signin-container signin_form" action="/signin/frontend" method="post" >
+      <label class="signin_form-title" for="signin_email-address">
+        <span class="font_strong">Login-Link</span> anfordern
+      </label>
+      <div class="signin_information-container">
+        <div class="signin_input-container">
+          <input type="text" class="signin_email-address" name="email" value="" placeholder="Ihre E-Mail-Adresse" autofocus>
+          <label class="icon_submit">
+            <input type="submit" >
+            {{{svg "images/icons/arrow.svg"}}}
+          </label>
+        </div>
+        <label class="icon_help" id="icon_help-signin">
+          {{{svg "images/icons/help.svg"}}}
+        </label>
+      </div>
+    </form>
+
+  </div>
+
+  <div class="landingpage_container-item landingpage_banner">
+    <img src="{{asset "images/elaskon/wave_structure.svg"}}" alt="">
+  </div>
+
+</div>
+
+
+{{!-- inserts the block below the style tags in the head of the main template --}}
+{{#insert "styles"}}
+  <link rel="stylesheet" href="{{asset "stylesheets/frontend/landingpage.css"}}">
+{{/insert}}
+
+{{!-- inserts the block into the <aside> tag in the layout after the site_footer --}}
+{{#insert "overlays"}}
+  {{> shared/overlay/signin-help}}
+{{/insert}}

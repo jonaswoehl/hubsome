@@ -1,0 +1,14 @@
+/* --------------------------------------------------
+basic layout adjustments
+-------------------------------------------------- */
+.site-header, .site-body, .site-footer {
+  background-color: var(--color-elaskon-generic-white);
+  color: var(--color-elaskon-generic-dark);
+}
+.site-header {
+  height: var(--site-header-height);
+  border-bottom: 1px solid var(--color-elaskon-generic-lightgrey);
+}
+.site-body {
+  min-height: calc(100vh - var(--site-footer-height) - var(--site-header-height));
+}

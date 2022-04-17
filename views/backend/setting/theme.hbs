@@ -1,0 +1,31 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_setting-theme-edit">Speichern</button>
+{{/insert}}
+
+<form class="form_setting-theme-edit" id="form_setting-theme-edit" method="post">
+  {{!-- theme upload --}}
+  <div class="file-dropzone" data-drop-resource="file" data-file-resource-group="theme">
+    <div class="import_file-icon">
+      {{{svg "images/icons/upload.svg"}}}
+    </div>
+    <input type="file" name="import_file" value="">
+  </div>
+  {{!-- theme settings --}}
+  <h1 class="form_section-title">Seite</h1>
+  {{#expand title="Branding" description="Anpassung des Erscheinungsbilds des Backends" button="Erweitern" type="brand"}}
+
+  {{/expand}}
+</form>
+
+{{!-- custom inserts into layout --}}
+{{!-- overlays --}}
+{{#insert "overlay"}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
+  {{> backend/overlay/progress}}
+{{/insert}}
+{{!-- scripts --}}
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/backend/setting.js"}}"></script>
+{{/insert}}

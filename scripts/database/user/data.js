@@ -1,0 +1,114 @@
+/*
+needs to be defined as object in order to be able to call the scripts the same way as inside the routes
+e.g. database.setup.connection
+*/
+const database = {
+  setup: require("../setup")
+}
+const shared = require("../../shared");
+
+
+/*
+creates a new user record in the database
+usage:
+  database.user.data.create([data])
+*/
+function create(genderUuid, firstName, lastName, email, roleUuid, emailUpdate, active, userUuid) {
+  return new Promise(function(resolve, reject) {
+    let uuid = shared.uuid.create();
+    database.setup.connection.query({
+      sql: "INSERT INTO user (uuid, gender_uuid, first_name, last_name, email, role_uuid, email_update, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      values: [uuid, genderUuid, firstName, lastName, email, roleUuid, emailUpdate, active, userUuid]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve()
+      }
+    })
+  })
+}
+
+/*
+gets all data from a user record
+Usage:
+  database.user.data.get([user_uuid])
+*/
+function get(userUuid) {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "SELECT * FROM user WHERE uuid=?",
+      values: [userUuid]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        // since the uuid is unique, there can only be one result, which is why the first object of the array is returned
+        resolve(results[0])
+      }
+    })
+  })
+}
+
+/*
+gets the uuid of a user by its email email address
+Usage:
+  database.user.data.getUuid([user_email])
+*/
+function getUuid(userEmail) {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "SELECT uuid FROM user WHERE email=?",
+      values: [userEmail]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error);
+      } else {
+        resolve(results[0].uuid);
+      }
+    })
+  })
+}
+
+function remove(userUuid) {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "DELETE FROM user WHERE uuid=?",
+      values: [userUuid]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve()
+      }
+    })
+  })
+}
+
+/*
+updates the user data by a given user uuid
+usage:
+  database.user.data.update([data])
+*/
+function update(userEditUuid, genderUuid, firstName, lastName, email, roleUuid, emailUpdate, active, userUuid) {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "UPDATE user SET gender_uuid=?, first_name=?, last_name=?, email=?, role_uuid=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
+      values: [genderUuid, firstName, lastName, email, roleUuid, emailUpdate, active, userUuid, userEditUuid]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve()
+      }
+    })
+  })
+}
+
+module.exports = {
+  create: create,
+  get: get,
+  getUuid: getUuid,
+  remove: remove,
+  update: update
+}

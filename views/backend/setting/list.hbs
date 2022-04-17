@@ -1,0 +1,166 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+  <div class="content-header_item">
+    <div class="content-header_icons">
+      <div class="content-header_icon search_toggle search_toggle-list">
+        {{{svg "images/icons/search.svg"}}}
+      </div>
+    </div>
+  </div>
+{{/insert}}
+
+<div class="content-item content-setting-list" data-search="true">
+  {{!-- section --}}
+  {{!-- content --}}
+  <div class="content-setting-list-section">
+    <h1 class="content-setting-list-section_title">Inhaltsverwaltung</h1>
+    <div class="content-setting-list-item">
+      <a class="content-setting-item" href="/backend/navigation">
+        <div class="content-setting-icon">
+          {{{svg "images/icons/sidebar.svg"}}}
+        </div>
+        <div class="content-setting-text">
+          <h1 class="content-setting-title">Navigation</h1>
+          <div class="content-setting-description">Verwaltung von Navigationen und Navigationselementen</div>
+        </div>
+      </a>
+    </div>
+    <div class="content-setting-list-item">
+      <a class="content-setting-item" href="/backend/tag">
+        <div class="content-setting-icon">
+          {{{svg "images/icons/tag.svg"}}}
+        </div>
+        <div class="content-setting-text">
+          <h1 class="content-setting-title">Tags</h1>
+          <div class="content-setting-description">Verwaltung von Tags</div>
+        </div>
+      </a>
+    </div>
+  </div>
+  {{!-- section --}}
+  {{!-- profiles --}}
+  <div class="content-setting-list-section">
+    <h1 class="content-setting-list-section_title">Profilverwaltung</h1>
+    {{!-- membership --}}
+    <div class="content-setting-list-item">
+      <a class="content-setting-item" href="/backend/membership">
+        <div class="content-setting-icon">
+          {{{svg "images/icons/user-group.svg"}}}
+        </div>
+        <div class="content-setting-text">
+          <h1 class="content-setting-title">{{terminology type="resource" term="membership"}}</h1>
+          <div class="content-setting-description">Verwaltung von Zugriffsberechtigungen für {{terminology type="resource" term="member"}}</div>
+        </div>
+      </a>
+    </div>
+    {{!-- division --}}
+    <div class="content-setting-list-item">
+      <a class="content-setting-item" href="/backend/division">
+        <div class="content-setting-icon">
+          {{{svg "images/icons/division.svg"}}}
+        </div>
+        <div class="content-setting-text">
+          <h1 class="content-setting-title">{{terminology type="resource" term="division"}}</h1>
+          <div class="content-setting-description">Verwaltung der unternehmensinternen {{terminology type="resource" term="division"}}-Struktur für {{terminology type="resource" term="advisor"}}</div>
+        </div>
+      </a>
+    </div>
+    {{!-- roles --}}
+    <div class="content-setting-list-item">
+      <a class="content-setting-item" href="/backend/role">
+        <div class="content-setting-icon">
+          {{{svg "images/icons/access.svg"}}}
+        </div>
+        <div class="content-setting-text">
+          <h1 class="content-setting-title">{{terminology type="resource" term="role"}}</h1>
+          <div class="content-setting-description">Definition von Rollen und Zugriffsberechtigungen für das Backend</div>
+        </div>
+      </a>
+    </div>
+  </div>
+  {{!-- section --}}
+  {{!-- coding --}}
+  <div class="content-setting-list-section">
+    <h1 class="content-setting-list-section_title">Editor</h1>
+    <div class="content-setting-list-item">
+      <a class="content-setting-item" href="/backend/navigation">
+        <div class="content-setting-icon">
+          {{{svg "images/icons/code.svg"}}}
+        </div>
+        <div class="content-setting-text">
+          <h1 class="content-setting-title">Globaler Code</h1>
+          <div class="content-setting-description">Einbindung von globalem zusätzlichem Javascript/CSS</div>
+        </div>
+      </a>
+    </div>
+    <div class="content-setting-list-item">
+      <a class="content-setting-item" href="/backend/code-snippet">
+        <div class="content-setting-icon">
+          {{{svg "images/icons/template.svg"}}}
+        </div>
+        <div class="content-setting-text">
+          <h1 class="content-setting-title">Code-Fragmente</h1>
+          <div class="content-setting-description">Verwaltung von wiederverwendbaren Code-Snippets</div>
+        </div>
+      </a>
+    </div>
+  </div>
+  {{!-- section --}}
+  {{!-- theming --}}
+  <div class="content-setting-list-section">
+    <h1 class="content-setting-list-section_title">Plattform</h1>
+    {{!-- theme --}}
+    <div class="content-setting-list-item">
+      <a class="content-setting-item" href="/backend/setting/theme">
+        <div class="content-setting-icon">
+          {{{svg "images/icons/theme.svg"}}}
+        </div>
+        <div class="content-setting-text">
+          <h1 class="content-setting-title">Theme</h1>
+          <div class="content-setting-description">Anpassung von Theme-Einstellungen für das Frontend</div>
+        </div>
+      </a>
+    </div>
+    {{!-- api --}}
+    <div class="content-setting-list-item">
+      <a class="content-setting-item" href="/backend/setting/api">
+        <div class="content-setting-icon">
+          {{{svg "images/icons/api.svg"}}}
+        </div>
+        <div class="content-setting-text">
+          <h1 class="content-setting-title">API</h1>
+          <div class="content-setting-description">Verwaltung der Zugriffsrechte und verfügbaren Daten für API-Zugriffe</div>
+        </div>
+      </a>
+    </div>
+    {{!-- configuration --}}
+    <div class="content-setting-list-item">
+      <a class="content-setting-item" href="/backend/setting/core">
+        <div class="content-setting-icon">
+          {{{svg "images/icons/configuration.svg"}}}
+        </div>
+        <div class="content-setting-text">
+          <h1 class="content-setting-title">Konfiguration</h1>
+          <div class="content-setting-description">Anpassung grundlegender App-Einstellungen</div>
+        </div>
+      </a>
+    </div>
+    {{!-- backup --}}
+    <div class="content-setting-list-item">
+      <a class="content-setting-item" href="/backend/navigation">
+        <div class="content-setting-icon">
+          {{{svg "images/icons/download.svg"}}}
+        </div>
+        <div class="content-setting-text">
+          <h1 class="content-setting-title">Datensicherung</h1>
+          <div class="content-setting-description">Import und Export von Plattform-Daten</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+
+{{#insert "overlay"}}
+  {{!-- pass the data to dynamically create the search overlay --}}
+  {{> shared/overlay/search-list target="Einstellung" resourceGroup="setting" searchOption=code_snippet.data}}
+{{/insert}}

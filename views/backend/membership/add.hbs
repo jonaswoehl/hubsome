@@ -1,0 +1,60 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_membership-add">Speichern</button>
+{{/insert}}
+
+<div class="content-item content-profile-body">
+  {{!-- main section --}}
+  {{!-- member edit form --}}
+  <form class="content-form content-profile-form backend_content-add-item" id="form_membership-add" method="post">
+    {{!-- form data --}}
+    {{!-- section --}}
+    {{!-- contact data --}}
+    <section class="form_section">
+      {{!-- row --}}
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="name">Bezeichnung</label>
+        <input type="text" name="name" value="">
+      </div>
+    </section>
+    {{!-- section --}}
+    {{!-- business --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Individuelle Beschreibung</h1>
+      {{!-- external description --}}
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="description-external">Beschreibung Extern</label>
+        <textarea name="description-external" rows="8" cols="80"></textarea>
+      </div>
+      {{!-- internal description --}}
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="description-internal">Beschreibung Intern</label>
+        <textarea name="description-internal" rows="8" cols="80"></textarea>
+      </div>
+    </section>
+    {{!-- section --}}
+    {{!-- visibility of modules --}}
+    <section class="form_section">
+      <h1 class="form_section-title">TO DO: Module</h1>
+      {{!-- certificates --}}
+      <div class="form_section-element">
+        <div class="form_section-item-toggle-information">
+          <div class="form_section-item-toggle-header">[Module Name]</div>
+          <div class="form_section-item-toggle-description">[Module Beschreibung]</div>
+        </div>
+        {{> shared/input/toggle attribute="active" resourceGroup="membership"}}
+      </div>
+    </section>
+  </form>
+</div>
+
+{{!-- custom inserts into layout --}}
+{{!-- overlays --}}
+{{#insert "overlay"}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
+{{/insert}}
+{{!-- scripts --}}
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/backend/membership.js"}}"></script>
+{{/insert}}

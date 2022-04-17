@@ -1,0 +1,295 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_setting-core-edit">Speichern</button>
+{{/insert}}
+
+<form class="form_setting-core-edit" id="form_setting-core-edit" method="post">
+  <h1 class="form_section-title">Seite</h1>
+  {{#expand title="Branding" description="Anpassung des Erscheinungsbilds des Backends" button="Erweitern" type="brand"}}
+    <section class="form_section">
+      <h2 class="form_section-title">Unternehmensdaten</h2>
+      <div class="form_section-element form_input-container">
+        {{!-- business select --}}
+        <label class="form_input-label" for="business">Unternehmen</label>
+        {{> shared/input/select targetGroup=brand resourceGroup="business" selectOption=business}}
+      </div>
+    </section>
+    <section class="form_section">
+      <h2 class="form_section-title">Grafiken</h2>
+      {{!-- branding favicon --}}
+      {{!-- upload row, is treated analogous to upload form --}}
+      <div class="form-setting_row" data-file-resource-group="media" data-media-resource-group="favicon" data-resource-group="core">
+        <div class="form-setting-item_information">
+          <div class="form_section-item-header">Favicon</div>
+          <div class="">Vorschaugrafik, welche von Web-Browsern als Icon in Tabs oder für Desktopverknüpfungen verwendet wird.</div>
+        </div>
+        <div class="file-dropzone" data-drop-resource="file" data-drop-resource-group="media" data-drop-media-resource-group="favicon">
+          <div class="import_file-icon">
+            {{{svg "images/icons/upload.svg"}}}
+          </div>
+          <img class="import_file-preview" src="/media/core/favicon/favicon.png">{{!-- placeholder --}}
+          <input type="file" name="import_file" value="">
+        </div>
+      </div>
+      {{!-- branding signin background --}}
+      {{!-- upload row, is treated analogous to upload form --}}
+      <div class="form-setting_row" data-file-resource-group="media" data-media-resource-group="signin-background" data-resource-group="core">
+        <div class="form-setting-item_information">
+          <div class="form_section-item-header">Hintergrundbild der Login-Seite des Backends</div>
+          <div class="">Grafik, die für den Hintergrund der Login-Seite des Backends verwendet wird. Die Auflösungen werden nach dem Upload automatisch angepasst.</div>
+        </div>
+        <div class="file-dropzone" data-drop-resource="file" data-drop-resource-group="media" data-drop-media-resource-group="signin-background">
+          <div class="import_file-icon">
+            {{{svg "images/icons/upload.svg"}}}
+          </div>
+          <img class="import_file-preview" src="/media/core/signin/background_s.png">{{!-- placeholder --}}
+          <input type="file" name="import_file" value="">
+        </div>
+      </div>
+    </section>
+  {{/expand}}
+  {{!-- url --}}
+  {{#expand title="Linkstruktur" description="Zusammensetzung der URLs für Backend und Frontend" button="Erweitern" type="link"}}
+    <section class="form_section" data-type="root">
+      <h2 class="form_section-title">Domain</h2>
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="root-url">Stamm-URL</label>
+        <input type="text" name="root-url" value="{{link.root}}">
+      </div>
+    </section>
+    <section class="form_section" data-type="collection">
+      <h2 class="form_section-title">Kollektionen</h2>
+      <p>
+        Kollektionen ermöglichen es, die URL-Struktur der Plattform zu erweitern und somit eine thematische und semantische Gliederung der Seiten vorzunehmen.<br>
+        Seiten können einer zuvor definierten Kollektion durch die Zuweisung eines internen Tags zugeordnet werden.
+      </p>
+      {{!-- all defined collections --}}
+      {{#each link.collection}}
+        <div class="form-setting-core_item-row">
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="referenceNumber">Interner Tag</label>
+            {{> shared/input/select targetGroup=this resourceGroup="tag" selectOption=../tag_internal style="dark"}}
+          </div>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="slug">Slug</label>
+            <input class="input-uuid" type="text" name="slug" value="{{this.slug}}">
+            <div class="collection-preview">
+              <span class="collection-preview_root">{{../link.root}}</span>/<span class="collection-preview_slug">{{!-- placeholder --}}</span><span class="collection-preview_placeholder"></span>
+            </div>
+          </div>
+          <div class="image-size_item-action" data-action="remove">
+            {{{svg "images/icons/bin.svg"}}}
+          </div>
+        </div>
+      {{/each}}
+      {{!-- new line placeholder --}}
+      <div class="form-setting-core_item-row" data-template="true">
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="referenceNumber">Interner Tag</label>
+          {{> shared/input/select targetGroup=collection resourceGroup="tag" selectOption=tag_internal style="dark"}}
+        </div>
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="slug">Slug</label>
+          <input class="input-uuid" type="text" name="slug" value="">
+          <div class="collection-preview">
+            <span class="collection-preview_root">{{link.root}}</span>/<span class="collection-preview_slug">{{!-- placeholder --}}</span><span class="collection-preview_placeholder"></span>
+          </div>
+        </div>
+        <div class="image-size_item-action" data-action="add">
+          {{{svg "images/icons/add.svg"}}}
+        </div>
+      </div>
+    </section>
+  {{/expand}}
+  {{!-- language --}}
+  <h1 class="form_section-title">Sprache</h1>
+  {{!-- languages --}}
+  {{#expand title="Sprachen" description="Auswahl der verfügbaren Sprachen für Seiten und Benutzeroberflächen des Backends" button="Erweitern" type="language"}}
+    <section class="form_section">
+      {{!-- language multi select --}}
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="referenceNumber">Verfügbare Sprachen</label>
+        {{> shared/input/multi-select resourceGroup="language" selectOption=country selectResult=language.available}}
+      </div>
+    </section>
+  {{/expand}}
+  {{!-- terminology --}}
+  {{#expand title="Terminologie" description="Definition alternativer Bezeichnungen für die Kern-Benutzergruppen der Plattform" button="Erweitern" type="terminology"}}
+    <section class="form_section">
+      {{!-- advisor --}}
+      <div class="form_section-row">
+        <div class="form-setting-item_information">
+          <div class="form_section-item-header">Berater (<span class="patch_resource">advisor</span>)</div>
+          <div class="">
+            Mitarbeiter des Unternehmens, von dem diese Plattform betrieben wird.<br>
+            Sie können Unternehmen (<span class="patch_resource">business</span>) oder Mitgliedern (<span class="patch_resource">member</span>) zugewiesen werden - beispielsweise als persönlicher Ansprechpartner.
+          </div>
+        </div>
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="advisor">Synonym</label>
+          <input type="text" name="advisor" value="{{terminology type="resource" term="advisor"}}">
+        </div>
+      </div>
+      {{!-- business --}}
+      <div class="form_section-row">
+        <div class="form-setting-item_information">
+          <div class="form_section-item-header">Unternehmen (<span class="patch_resource">business</span>)</div>
+          <div class="">
+            Wirtschaftlich eigenständige Subjekte, bei welchen die Mitglieder (<span class="patch_resource">member</span>) und Benutzer (<span class="patch_resource">user</span>) beschäftigt sind.
+          </div>
+        </div>
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="business">Synonym</label>
+          <input type="text" name="business" value="{{terminology type="resource" term="business"}}">
+        </div>
+      </div>
+      {{!-- division --}}
+      <div class="form_section-row">
+        <div class="form-setting-item_information">
+          <div class="form_section-item-header">Abteilung (<span class="patch_resource">division</span>)</div>
+          <div class="">
+            Organisationseinheiten des Unternehmens, welches diese Publikation betreibt. Sie können Beratern (<span class="patch_resource">advisor</span>) zugeordnet werden und können im Theme beispielsweise zur Kategorisierung von diesen verwendet werden.
+          </div>
+        </div>
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="division">Synonym</label>
+          <input type="text" name="division" value="{{terminology type="resource" term="division"}}">
+        </div>
+      </div>
+      {{!-- member --}}
+      <div class="form_section-row">
+        <div class="form-setting-item_information">
+          <div class="form_section-item-header">Mitglied (<span class="patch_resource">member</span>)</div>
+          <div class="">
+            Die primäre Zielgruppe der Plattform. Hierbei handelt es sich um Mitarbeiter von Unternehmen (<span class="patch_resource">business</span>), typischerweise als "Kunden" bezeichnet.
+          </div>
+        </div>
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="member">Synonym</label>
+          <input type="text" name="member" value="{{terminology type="resource" term="member"}}">
+        </div>
+      </div>
+      {{!-- membership --}}
+      <div class="form_section-row">
+        <div class="form-setting-item_information">
+          <div class="form_section-item-header">Mitgliedschaft (<span class="patch_resource">membership</span>)</div>
+          <div class="">
+            Dienen der Kategorisierung von Mitgliedern (<span class="patch_resource">member</span>) und/oder von Unternehmen (<span class="patch_resource">business</span>), um zielgruppenspezifische Inhalte zu ermöglichen.
+          </div>
+        </div>
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="membership">Synonym</label>
+          <input type="text" name="membership" value="{{terminology type="resource" term="membership"}}">
+        </div>
+      </div>
+      {{!-- role --}}
+      <div class="form_section-row">
+        <div class="form-setting-item_information">
+          <div class="form_section-item-header">Rolle (<span class="patch_resource">role</span>)</div>
+          <div class="">
+            Zugriffsberechtigungen der Nutzer (<span class="patch_resource">user</span>) für das Backend. Analog zu dem Prinzip von Mitgliedschaften (<span class="patch_resource">membership</span>).
+          </div>
+        </div>
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="role">Synonym</label>
+          <input type="text" name="role" value="{{terminology type="resource" term="role"}}">
+        </div>
+      </div>
+      {{!-- user --}}
+      <div class="form_section-row">
+        <div class="form-setting-item_information">
+          <div class="form_section-item-header">Benutzer (<span class="patch_resource">user</span>)</div>
+          <div class="">
+            Personen mit Zugriff für das Backend. Die Sicht- und Zugriffsrechte werden über die Rollen (<span class="patch_resource">role</span>) definiert.
+          </div>
+        </div>
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="user">Synonym</label>
+          <input type="text" name="user" value="{{terminology type="resource" term="user"}}">
+        </div>
+      </div>
+    </section>
+  {{/expand}}
+  {{!-- files --}}
+  <h1 class="form_section-title">Dateisystem</h1>
+  {{#expand title="Bildgrößen" description="Verwalten der verschiedenen Skalierungen, welche im Zuge des Medienuploads automatisch erstellt werden" button="Erweitern" type="image"}}
+    <section class="form_section" data-type="image-size">
+      {{#each image.size}}
+        <div class="form-setting-core_item-row">
+          <div class="form-setting-item_information">
+            <div class="form_section-element form_input-container image-size_name">
+              <label class="form_input-label" for="name">ID</label>
+              <input class="input-uuid" type="text" name="name" value="{{this.name}}">
+            </div>
+          </div>
+          <div class="image-size_value">
+            <div class="image-size_width">
+              <div class="form_section-element form_input-container image-size_description">
+                <label class="form_input-label" for="description">Breite (px)</label>
+                <input type="text" name="width" value="{{this.width}}"></input>
+              </div>
+            </div>
+            <div class="image-size_height">
+              <div class="form_section-element form_input-container image-size_description">
+                <label class="form_input-label" for="description">Höhe (px)</label>
+                <input type="text" name="height" value="{{this.height}}"></input>
+              </div>
+            </div>
+          </div>
+          <div class="image-size_item-action" data-action="remove">
+            {{{svg "images/icons/bin.svg"}}}
+          </div>
+        </div>
+      {{/each}}
+      {{!-- new line --}}
+      <div class="form-setting-core_item-row" data-template="true">
+        <div class="form-setting-item_information">
+          <div class="form_section-element form_input-container image-size_name">
+            <label class="form_input-label" for="name">ID</label>
+            <input class="input-uuid" type="text" name="name" value="{{this.name}}">
+          </div>
+        </div>
+        <div class="image-size_value">
+          <div class="image-size_width">
+            <div class="form_section-element form_input-container image-size_description">
+              <label class="form_input-label" for="description">Breite (px)</label>
+              <input type="text" name="width" value="{{this.width}}"></input>
+            </div>
+          </div>
+          <div class="image-size_height">
+            <div class="form_section-element form_input-container image-size_description">
+              <label class="form_input-label" for="description">Höhe (px)</label>
+              <input type="text" name="height" value="{{this.height}}"></input>
+            </div>
+          </div>
+        </div>
+        <div class="image-size_item-action" data-action="add">
+          {{{svg "images/icons/add.svg"}}}
+        </div>
+      </div>
+    </section>
+  {{/expand}}
+  <h1 class="form_section-title">E-Mail</h1>
+  {{#expand title="Accounts" description="another description" button="Erweitern" type="email-account"}}
+    <ul>
+      <li>inside expand</li>
+      <li>inside expand</li>
+      <li>inside expand</li>
+      <li>inside expand</li>
+      <li>inside expand</li>
+      <li>inside expand</li>
+    </ul>
+  {{/expand}}
+</form>
+
+{{!-- custom inserts into layout --}}
+{{!-- overlays --}}
+{{#insert "overlay"}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
+  {{> backend/overlay/progress}}
+{{/insert}}
+{{!-- scripts --}}
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/backend/setting.js"}}"></script>
+{{/insert}}

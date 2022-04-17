@@ -1,0 +1,37 @@
+{{#if file.share.data}}
+  <p>
+    Die folgenden Freigaben wurden bereits erstellt.<br>
+    Wird eine Freigabe aufgehoben, funktioniert die URL fortan nicht mehr.
+  </p>
+  <div class="list-header list-item">
+    <div class="list-column file-share-list-column_name">Bezeichnung</div>
+    {{!-- <div class="list-column file-share-list-column_message">Kommentar</div> --}}
+    <div class="list-column file-share-list-column_url">URL</div>
+    <div class="list-column file-share-list-column_created-at">Erstellt</div>
+    <div class="list-column file-share-list-column_action">{{!-- placeholder --}}</div>
+  </div>
+  {{#each file.share.data}}
+    <div class="list-row list-item file-share-list_item" data-uuid="{{this.uuid}}" data-url="{{../core.link.root}}/share?token={{this.token_data.token}}">
+      <div class="list-column file-share-list-column_name">{{this.name}}</div>
+      {{!-- <div class="list-column file-share-list-column_message">{{this.message}}</div> --}}
+      <a class="list-column file-share-list-column_url" href="{{../core.link.root}}/share?token={{this.token_data.token}}">/share?token={{this.token_data.token}}</a>
+      <div class="list-column file-share-list-column_created-at">{{date this.created_at}}</div>
+      <div class="list-column file-share-list-column_action">
+        <div class="file-share-list-column_action-icon icon-toggle" data-action="information">
+          {{{svg "images/icons/information.svg"}}}
+        </div>
+        <div class="file-share-list-column_action-icon icon-toggle" data-action="email">
+          {{{svg "images/icons/send.svg"}}}
+        </div>
+        <div class="file-share-list-column_action-icon icon-toggle" data-action="clipboard">
+          {{{svg "images/icons/copy.svg"}}}
+        </div>
+        <div class="file-share-list-column_action-icon icon-toggle" data-action="remove">
+          {{{svg "images/icons/bin.svg"}}}
+        </div>
+      </div>
+    </div>
+  {{/each}}
+{{else}}
+  Es wurden bisher noch keine Freigabe-Links erstellt.
+{{/if}}

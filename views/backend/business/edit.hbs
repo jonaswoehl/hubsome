@@ -1,0 +1,175 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+  <div class="content-header_item">
+    <div class="content-header_icons">
+      <div class="content-header_icon-section">
+        <a class="content-header_icon" href="/backend/business/delete?uuid={{business.data.uuid}}">
+          {{{svg "images/icons/bin.svg"}}}
+        </a>
+      </div>
+    </div>
+  </div>
+  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_business-edit">Speichern</button>
+{{/insert}}
+
+{{!-- main content --}}
+<div class="content-item content-profile-header">
+  {{{avatar first_initial=business.data.name update=true resource_group="business" resource_uuid=business.data.uuid size="s"}}}
+  <div class="">
+    <div class="content-profile-header-primary font_strong">{{business.data.name}}</div>
+    <div class="content-profile-header-secondary font_light">
+      Erstellt: {{date business.data.created_at "dd.mm.yyyy hh.mm"}}
+      {{#if business.createdBy}} von
+        {{#if business.createdBy.placeholder}}
+          {{business.createdBy.placeholder}}{{else}}{{business.createdBy.first_name}} {{business.createdBy.last_name}}
+        {{/if}}
+      {{/if}}<br>
+      Zuletzt geändert: {{date business.data.updated_at "dd.mm.yyyy hh.mm"}}
+      {{#if business.updatedBy}} von
+        {{#if business.updatedBy.placeholder}}{{business.updatedBy.placeholder}}{{else}}{{business.updatedBy.first_name}} {{business.updatedBy.last_name}}
+        {{/if}}
+      {{/if}}
+    </div>
+  </div>
+</div>
+
+<div class="content-item content-profile-body">
+  {{!-- main section --}}
+  {{!-- business edit --}}
+  <form class="content-form content-profile-form content-profile-item" id="form_business-edit" method="post" data-uuid={{business.data.uuid}}>
+    {{!-- section --}}
+    {{!-- contact data --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Anschrift</h1>
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="name">Firmierung</label>
+        <input type="text" name="name" value="{{business.data.name}}">
+      </div>
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="alias">Alias</label>
+        <input type="text" name="alias" value="{{business.data.alias}}">
+      </div>
+      {{!-- row --}}
+      <div class="form_section-element form_section-row">
+        {{!-- street --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="street">Straße</label>
+          <input type="text" name="street" value="{{business.data.street}}">
+        </div>
+        {{!-- street number --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="streetNumber">Hausnummer</label>
+          <input type="text" name="streetNumber" value="{{business.data.street_number}}">
+        </div>
+      </div>
+      {{!-- row --}}
+      <div class="form_section-element form_section-row">
+        {{!-- postal code --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="postalCode">Postleitzahl</label>
+          <input type="text" name="postalCode" value="{{business.data.postal_code}}">
+        </div>
+        {{!-- city --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="city">Stadt</label>
+          <input type="text" name="city" value="{{business.data.city}}">
+        </div>
+      </div>
+      {{!-- row --}}
+      <div class="form_section-element form_section-row">
+        {{!-- country --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="country">Land</label>
+          {{> shared/input/select this targetGroup=business resourceGroup="country" selectOption=country}}
+        </div>
+      </div>
+    </section>
+    {{!-- section --}}
+    {{!-- factura --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Kundendaten</h1>
+      {{!-- row --}}
+      <div class="form_section-element form_section-row">
+        {{!-- reference number --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="referenceNumber">Kundennummer</label>
+          <input type="text" name="referenceNumber" value="{{business.data.reference_number}}">
+        </div>
+      </div>
+      {{!-- advisor multi select --}}
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="referenceNumber">Ansprechpartner</label>
+        {{> shared/input/multi-select this resourceGroup="advisor" selectOption=advisor selectResult=business.advisor}}
+      </div>
+    </section>
+    {{!-- section --}}
+    {{!-- access rights --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Zugriffsberechtigungen</h1>
+      <p class="form_section-description">Die Zugriffsberechtigungen gelten auf globaler Ebene. D.h., eine Änderung hier wird auf alle Partner übertragen, die mit diesem Unternehmen verknüpft sind. Abweichend davon können auf Ebene der einzelnen Partner abweichende Zugriffsberechtigungen definiert werden.</p>
+      {{!-- membership --}}
+      <div class="form_input-container">
+        <label class="form_input-label" for="membership">Gruppe</label>
+        {{> shared/input/select this targetGroup=business resourceGroup="membership" selectOption=membership}}
+      </div>
+      {{!-- active --}}
+      <div class="form_section-element">
+        <div class="form_section-item-toggle-information">
+          <div class="form_section-item-toggle-header">Status</div>
+          <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der Partner nicht einloggen.</div>
+        </div>
+        {{> shared/input/toggle attribute="active" targetGroup=business.data resourceGroup="business"}}
+      </div>
+    </section>
+    {{!-- section --}}
+    {{!-- communication preferences --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Kommunikationseinstellungen</h1>
+      <div class="form_section-element">
+        <div class="form_section-item-toggle-information">
+          <div class="form_section-item-toggle-header">E-Mail-Updates</div>
+          <div class="form_section-item-toggle-description">Ist die Option deaktiviert, erhält der Partner keinerlei E-Mails, außer im Zuge des Login-Prozesses.</div>
+        </div>
+        {{> shared/input/toggle attribute="email_update" targetGroup=business.data resourceGroup="business"}}
+      </div>
+    </section>
+  </form>
+  {{!-- main section --}}
+  {{!-- employees of the business --}}
+  <div class="backend_content-account-history content-profile-item">
+    <h1 class="form_section-title">Verknüpfte Partner</h1>
+    {{#if business.member}}
+    <ul class="backend_account-history-list">
+      <li class="backend_account-history-list-row backend_account-history-list-header">
+        <div class="backend_account-history-list-column-main">Name</div>
+        <div class="backend_account-history-list-column">E-Mail-Adresse</div>
+      </li>
+      {{#each business.member}}
+      <li class="backend_account-history-list-row">
+        <a href="/backend/member/edit?uuid={{this.uuid}}">
+          <div class="backend_account-history-list-column-main">
+            {{this.first_name}} {{this.last_name}}
+          </div>
+          <div class="backend_account-history-list-column">
+            {{this.email}}
+          </div>
+        </a>
+      </li>
+      {{/each}}
+    </ul>
+    {{else}}
+        Es sind noch keine Einträge vorhanden.
+    {{/if}}
+  </div>
+</div>
+
+{{!-- custom inserts into layout --}}
+{{!-- overlays --}}
+{{#insert "overlay"}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
+{{/insert}}
+{{!-- scripts --}}
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/backend/business.js"}}"></script>
+{{/insert}}

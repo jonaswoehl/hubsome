@@ -1,0 +1,130 @@
+// --------------------------------------------------
+// global variables
+// --------------------------------------------------
+let emailForm = document.querySelector(".email-form");
+let formEmailAdd = document.querySelector("#form_email-add");
+let emailRecipient = emailForm.querySelector(".email_recipient");
+let overlayEmailRecipientAdd = document.querySelector(".overlay-email_recipient-add");
+let emailRecipientAddToggle = emailForm.querySelector(".email_recipient-add");
+// --------------------------------------------------
+// overlay for adding/removing recipient groups
+// --------------------------------------------------
+// ----------
+// displaying
+// ----------
+emailRecipientAddToggle.addEventListener("click", function() {
+  let emailRecipientInput = emailForm.querySelectorAll(".email_recipient-input");
+  // iterate over the currently visible recipient groups
+  emailRecipientInput.forEach(function(emailRecipientInputItem) {
+    // get the corresponding select item in the overlay for selecting/deselecting recipient groups
+    let overlayEmailRecipient = overlayEmailRecipientAdd.querySelector('.email-recipient-resource-item[data-resource="' + emailRecipientInputItem.dataset.resource + '"]');
+    overlayEmailRecipient.dataset.select = "true";
+  });
+  // display the overlay
+  displayOverlay(overlayEmailRecipientAdd);
+});
+// ----------
+// make recipient groups selectable
+// ----------
+let emailRecipientResourceItem = overlayEmailRecipientAdd.querySelectorAll(".email-recipient-resource-item");
+emailRecipientResourceItem.forEach(function(item) {
+  item.addEventListener("click", function() {
+    if (item.dataset.select == "true") {
+      // recipient group was previously selected
+      item.dataset.select = "false"
+    } else {
+      // recipient group was not selected yet
+      item.dataset.select = "true"
+    }
+  })
+})
+// ----------
+// submit the selection to the server and receive the rendered html inputs for each recipient group
+// ----------
+let formEmailRecipientAdd = document.querySelector("#form-email_recipient-add");
+formEmailRecipientAdd.addEventListener("submit", function(event) {
+  // prevent the default submit behavior
+  event.preventDefault();
+  // get all selectable resources of the overlay
+  let recipientResource = formEmailRecipientAdd.querySelectorAll(".email-recipient-resource-item");
+  // initialize the array that will hold all resource inputs to be added
+  let resource = [];
+  // iterate over all selectable resources
+  recipientResource.forEach(function(recipientResourceItem) {
+    // get the corresponding multi select input container for the recipient group
+    let emailRecipientInput = emailRecipient.querySelector('.email_recipient-input[data-resource="' + recipientResourceItem.dataset.resource + '"]');
+    // check if the resource group is marked as selected
+    if (recipientResourceItem.dataset.select == "true") {
+      // if there is no input for the resource group visible, mark the resource group to be rendered by the server
+      if (emailRecipientInput == null) {
+        resource.push(recipientResourceItem.dataset.resource)
+      }
+    } else {
+      // there is already an input for the resource group visible and it was unchecked in the overlay afterwords
+      if (emailRecipientInput !== null) {
+        // remove the element from the DOM
+        emailRecipientInput.remove();
+      }
+    }
+  })
+  // submit the resource groups to be rendered to the server
+  socket.emit("backend/render/email/recipient-input", {
+    resource: resource
+  });
+})
+// listen for the rendered html
+socket.on("backend/render/email/recipient-input", function(data) {
+  switch (data.status) {
+    case "success":
+      let insertHtml = document.createRange().createContextualFragment(data.html);
+      let multiSelect = insertHtml.querySelector(".multi-select");
+      addMultiSelectEventlistener(multiSelect);
+      emailRecipient.insertBefore(insertHtml, emailRecipientAddToggle);
+      hideOverlay(overlayEmailRecipientAdd)
+      break;
+    case "failure":
+      break;
+  }
+})
+// --------------------------------------------------
+// add form
+// --------------------------------------------------
+formEmailAdd.addEventListener("submit", function(event) {
+  event.preventDefault();
+  let uuidArray = [];
+  let emailRecipientInput = emailForm.querySelectorAll(".email_recipient-input");
+  // get all entered and currently visible recipients
+  emailRecipientInput.forEach(function(emailRecipientInputItem) {
+    let uuid = {};
+    uuid.resource = emailRecipientInputItem.dataset.resource;
+    let resourceUuid = emailRecipientInputItem.querySelectorAll(".multi-select_result");
+    let tmpArray = [];
+    if (resourceUuid.length > 0) {
+      resourceUuid.forEach(function(resourceUuidItem) {
+        tmpArray.push(resourceUuidItem.dataset.uuid)
+      })
+    }
+    uuid.uuid = tmpArray;
+    uuidArray.push(uuid);
+  })
+  let html = emailForm.querySelector('.editor[data-language="html"] .editor-input').value;
+  let text = emailForm.querySelector('.editor[data-language="text"] .editor-input').value;
+  let subject = emailForm.querySelector('input[name="subject"]').value;
+  console.log({
+    user_uuid: userUuid,
+    recipient: uuidArray,
+    html: html,
+    text: text,
+    subject: subject
+  })
+  socket.emit("backend/email/add", {
+    user_uuid: userUuid,
+    recipient: uuidArray,
+    html: html,
+    text: text,
+    subject: subject
+  })
+})
+socket.on("backend/email/add", function(data) {
+  console.log(data)
+})

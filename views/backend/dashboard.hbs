@@ -1,0 +1,15 @@
+<div class="dashboard-salutation font_strong">
+  Guten Tag, {{session.user.first_name}}
+</div>
+<div class="">
+  {{#each history}}
+    <li class="backend_account-history-list-row">
+      <div class="backend_account-history-list-column-main">
+        {{this.event}}
+      </div>
+      <div class="backend_account-history-list-column">
+        {{date this.created_at "dd.mm.yyyy hh.mm"}}
+      </div>
+    </li>
+  {{/each}}
+</div>

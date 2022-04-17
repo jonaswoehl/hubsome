@@ -1,0 +1,52 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+<div class="content-header_item content-header_icons">
+  <div class="content-header_icon-section">
+    <div class="content-header_icon file-browser-icon_file-upload icon-toggle">{{{svg "images/icons/upload.svg"}}}</div>
+    <div class="content-header_icon file-browser-icon_file-download-list icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
+    <div class="content-header_icon file-browser-icon_directory-create icon-toggle">{{{svg "images/icons/directory.svg"}}}</div>
+  </div>
+  <div class="content-header_icon-section">
+    <div class="content-header_icon list-select_toggle icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
+    <div class="content-header_icon file-browser-icon_batch-edit icon-toggle">{{{svg "images/icons/edit.svg"}}}</div>
+    <div class="content-header_icon file-browser-icon_batch-delete icon-toggle">{{{svg "images/icons/bin.svg"}}}</div>
+  </div>
+  <div class="content-header_icon-section">
+    <div class="content-header_icon search_toggle search_toggle-list icon-toggle">{{{svg "images/icons/search.svg"}}}</div>
+  </div>
+</div>
+{{/insert}}
+<div class="content-item file-browser">
+  {{!-- header --}}
+  <div class="file-browser-header">
+    {{!-- current path --}}
+    <div class="file-list-path font_secondary"><a href="/backend/file?path=/"><span class="file-list-path_separator">/</span></a>{{#each path.level}}<span class="file-list-path_subpath" data-uuid="{{this.uuid}}" data-type="{{this.type}}"><a href="/backend/file?path={{#if @first}}{{this.path}}{{this.name}}{{else}}{{this.path}}/{{this.name}}{{/if}}">{{this.name}}</a></span>{{#unless @last}}<span class="file-list-path_separator">/</span>{{/unless}}{{/each}}</div>
+    <div class="file-list-layout-toggle">
+      <div class="file-list-icon icon-toggle" data-layout="list" data-active="{{#ifCondition session.user.config.file.list.layout "==" "list"}}true{{else}}false{{/ifCondition}}">{{{svg "images/icons/list.svg"}}}</div>
+      <div class="file-list-icon icon-toggle" data-layout="grid" data-active="{{#ifCondition session.user.config.file.list.layout "==" "grid"}}true{{else}}false{{/ifCondition}}">{{{svg "images/icons/grid.svg"}}}</div>
+    </div>
+  </div>
+  <div class="file-browser-body">
+    {{!-- file list --}}
+    {{> backend/file_list}}
+    {{!-- sidebar --}}
+    {{> backend/file_sidebar file=this}}
+</div>
+
+{{!-- overlays --}}
+{{#insert "overlay"}}
+  {{!-- pass the data to dynamically create the search overlay --}}
+  {{> shared/overlay/search-list this target="Datei" resourceGroup="file" searchOption=file}}
+  {{> backend/overlay/file_upload}}
+  {{> backend/overlay/file_create type="directory" path=path}}
+  {{> backend/overlay/file_batch-delete}}
+  {{> backend/overlay/file_delete}}
+  {{> backend/overlay/file_share}}
+  {{> backend/overlay/file_batch-edit}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
+{{/insert}}
+{{!-- scripts --}}
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/backend/file.js"}}"></script>
+{{/insert}}
