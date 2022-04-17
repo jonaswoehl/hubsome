@@ -1,5 +1,3 @@
-// some text here
-
 const express = require("express");
 const expressHandlebars = require("express-handlebars");
 const bodyParser = require("body-parser");
