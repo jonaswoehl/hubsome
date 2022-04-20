@@ -11,10 +11,41 @@ const shared = require("../../scripts/shared");
 // handling of requests via https://partner.elaskon.de/backend/dashboard
 // --------------------------------------------------
 app.get("/", async function(req, res) {
-  let historyFileUpload = await database.history.all.getByResource("file", "upload", "day");
+  // ----------
+  // growth
+  // ----------
+  // business
+  let historyBusinessCreate = await database.history.all.getByResource("business", "create", "day");
+  let historyBusinessCreateLength = sumEventActions(historyBusinessCreate);
+  // member
   let historyMemberCreate = await database.history.all.getByResource("member", "create", "day");
+  let historyMemberCreateLength = sumEventActions(historyMemberCreate);
+  // ----------
+  // share
+  // ----------
+  // share
+  let historyShareCreate = await database.history.all.getByResource("share", "create", "day");
+  let historyShareCreateLength = sumEventActions(historyShareCreate);
+  // file
+  let historyFileUpload = await database.history.all.getByResource("file", "upload", "day");
+  let historyFileUploadLength = sumEventActions(historyFileUpload);
+  // ----------
+  // usage
+  // ----------
+  // user
   let historyUserSignin = await database.history.all.getByResource("user", "signin", "day");
-  let historyShare = await database.history.all.getByResource("share", "create", "day");
+  let historyUserSigninLength = sumEventActions(historyUserSignin);
+  // ----------
+  // performance
+  // ----------
+  // generic function that iterates over all dates of a history item and returns the sum of data entries
+  function sumEventActions(data) {
+    let length = 0;
+    Object.entries(data).forEach(function(item) {
+      length += item[1].length
+    })
+    return length;
+  }
   res.render("backend/dashboard", {
     title: [{
       name: "Dashboard",
@@ -22,15 +53,35 @@ app.get("/", async function(req, res) {
     }],
     layout: "backend",
     history: {
+      business: {
+        create: {
+          data: historyBusinessCreate,
+          length: historyBusinessCreateLength
+        }
+      },
       file: {
-        upload: historyFileUpload
+        upload: {
+          data: historyFileUpload,
+          length: historyFileUploadLength
+        }
       },
       member: {
-        create: historyMemberCreate
+        create: {
+          data: historyMemberCreate,
+          length: historyShareCreateLength
+        }
       },
-      share: historyShare,
+      share: {
+        create: {
+          data: historyShareCreate,
+          length: historyShareCreateLength
+        }
+      },
       user: {
-        signin: historyUserSignin
+        signin: {
+          data: historyUserSignin,
+          length: historyUserSigninLength
+        }
       }
     }
   });

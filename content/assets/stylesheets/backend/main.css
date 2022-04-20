@@ -2191,8 +2191,9 @@ setting list
 /* --------------------------------------------------
 dashboard
 -------------------------------------------------- */
-.dashboard-salutation {
+.dashboard-header {
   font-size: 2rem;
+  margin-bottom: 4rem;
 }
 
 input[type="text"][data-style="dark"], input[type="text"].input-uuid {
@@ -2202,18 +2203,31 @@ input[type="text"][data-style="dark"], input[type="text"].input-uuid {
 input[type="text"].input-uuid {
   font-family: var(--font-elaskon-secondary);
 }
-.chart_events {
+.chart-toolbar {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+}
+.chart-main {
   position: relative;
   width: 100%;
-  height: 50vh;
+  height: 25vh;
+  margin-bottom: 4rem;
+}
+.chart-toolbar .icon-toggle svg {
+  height: 1rem;
+}
+.chart-kpi {
+  height: 4rem;
+  margin-bottom: 2rem;
 }
 .chart_tooltip {
   position: absolute;
-  top: 0;
+  top: 1rem;
   right: 0;
   padding: 1rem;
-  background-color: var(--color-elaskon-generic-white);
-  color: var(--color-elaskon-generic-dark);
+  color: var(--color-elaskon-generic-white);
+  /* border: 1px solid var(--color-elaskon-generic-dark-shade-1); */
   font-size: 0.8rem;
   transition: all var(--transition-timing-regular);
 }
@@ -2244,6 +2258,84 @@ input[type="text"].input-uuid {
 }
 .chart-tooltip-item_value {
   justify-self: flex-end;
+}
+.kpi {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  gap: 2rem;
+  counter-reset: element;
+}
+.kpi-item {
+  flex-grow: 1;
+  padding: 2rem;
+  border: 1px solid var(--color-elaskon-web-darkgrey);
+  counter-increment: element;
+}
+.kpi-item {
+  flex-basis: 25%;
+}
+.kpi-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  font-size: 0.8rem;
+  margin-bottom: 1rem;
+}
+.kpi-header_value {
+  font-size: 3rem;
+  font-weight: 600;
+  margin-right: 2rem;
+}
+.kpi-header_description {
+  flex-grow: 1;
+}
+.kpi-header_trend {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  font-size: 1.2rem;
+}
+/* .kpi-header_trend[data-positive="true"] {
+  color: var(--color-elaskon-product-accent-green);
+}
+.kpi-header_trend[data-positive="false"] {
+  color: var(--color-elaskon-logo-primary-red);
+} */
+.kpi-header_trend::before {
+  content: "";
+  mask: url("/assets/images/icons/arrow.svg");
+  mask-repeat: no-repeat;
+  display: inline-block;
+  height: 1rem;
+  width: 0.4rem;
+  margin-right: 0.4rem;
+}
+.kpi-header_trend[data-positive="true"]::before {
+  background-color: var(--color-elaskon-product-accent-green);
+  transform: rotate(-90deg);
+}
+.kpi-header_trend[data-positive="false"]::before {
+  background-color: var(--color-elaskon-logo-primary-red);
+  transform: rotate(90deg);
+}
+.kpi-header_trend::after {
+  margin-left: 0.4rem;
+  content: "%";
+}
+.kpi-title {
+  --spacing: 0.8rem;
+  font-size: 1.2rem;
+  font-weight: 200;
+  padding-bottom: var(--spacing);
+  margin-bottom: var(--spacing);
+  border-bottom: 1px solid var(--color-elaskon-web-darkgrey);
+}
+.kpi-item .list-item {
+  gap: 1rem;
+}
+.kpi-item .list-item_attribute {
+  flex-grow: 1;
 }
 
 /* --------------------------------------------------

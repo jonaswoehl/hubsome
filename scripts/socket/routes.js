@@ -56,6 +56,41 @@ module.exports = function(app, socket) {
   })
 
   // --------------------------------------------------
+  // dashboard
+  // --------------------------------------------------
+  socket.on("backend/dashboard/chart", async function(data) {
+    try {
+      switch (data.type) {
+        case "overview":
+          let historyFileUpload = await database.history.all.getByResource("file", "upload", data.segment);
+          let historyMemberCreate = await database.history.all.getByResource("member", "create", data.segment);
+          let historyUserSignin = await database.history.all.getByResource("user", "signin", data.segment);
+          let historyShareCreate = await database.history.all.getByResource("share", "create", data.segment);
+          socket.emit("backend/dashboard/chart", {
+            type: "overview",
+            data: {
+              file: {
+                upload: historyFileUpload
+              },
+              member: {
+                create: historyMemberCreate
+              },
+              share: {
+                create: historyShareCreate
+              },
+              user: {
+                signin: historyUserSignin
+              }
+            }
+          })
+          break;
+      }
+    } catch(error) {
+
+    }
+  })
+
+  // --------------------------------------------------
   // advisor
   // --------------------------------------------------
   // adding of an advisor
