@@ -1,0 +1,49 @@
+<div class="overlay-static overlay-dashboard_chart-main-filter hidden">
+  <form class="content-form form-dashboard_chart-main-filter" id="form-dashboard_chart-main-filter" method="post">
+    <h1 class="overlay-title">Sichtbare Daten auswählen</h1>
+    <h2 class="overlay-section-title">Seitenzugriffe</h2>
+    <ul class="list">
+      <li class="list-item">
+        <div class="">Frontend-Anmeldungen</div>
+        {{> shared/input/toggle}}
+      </li>
+      <li class="list-item">
+        <div class="">Backend-Anmeldungen</div>
+        {{> shared/input/toggle}}
+      </li>
+      <li class="list-item">
+        <div class="">API-Abfragen</div>
+        {{> shared/input/toggle}}
+      </li>
+    </ul>
+    <h2 class="overlay-section-title">Freigaben</h2>
+    <ul class="list">
+      <li class="list-item">
+        <div class="">Download von Datei-Freigaben</div>
+        {{> shared/input/toggle}}
+      </li>
+      <li class="list-item">
+        <div class="">Aufruf von Datei-Freigaben</div>
+        {{> shared/input/toggle}}
+      </li>
+      <li class="list-item">
+        <div class="">Erstellung von Datei-Freigaben</div>
+        {{> shared/input/toggle}}
+      </li>
+      <li class="list-item">
+        <div class="">Datei-Uploads</div>
+        {{> shared/input/toggle}}
+      </li>
+    </ul>
+    <h2 class="overlay-section-title">Profile</h2>
+    <ul class="list">
+      <li class="list-item">
+        <div class="">Erstelle Profile</div>
+        {{> shared/input/toggle}}
+      </li>
+    </ul>
+    <h1>Zeitraum</h1>
+    {{!-- submit button --}}
+    <button class="button button_main-action" type="submit" name="button">Aktualisieren</button>
+  </form>
+</div>

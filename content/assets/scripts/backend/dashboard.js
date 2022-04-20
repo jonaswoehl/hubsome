@@ -15,35 +15,17 @@ socket.on("backend/dashboard/chart", function(data) {
   // chart rendering
   // ----------
 })
-// const chartLabels = Object.keys(data.user.signin);
-// // process the data from the server into the correct format
-// let userSigninCount = [];
-// Object.entries(data.user.signin).forEach(function(item) {
-//   userSigninCount.push(item[1].length)
-// });
-// let shareCount = [];
-// Object.entries(data.share.create).forEach(function(item) {
-//   shareCount.push(item[1].length)
-// });
-// let fileUploadCount = [];
-// Object.entries(data.file.upload).forEach(function(item) {
-//   fileUploadCount.push(item[1].length)
-// });
-// let memberCreateCount = [];
-// Object.entries(data.member.create).forEach(function(item) {
-//   memberCreateCount.push(item[1].length)
-// });
-
-let kpiHeaderTrend = document.querySelectorAll(".kpi-header_trend");
-kpiHeaderTrend.forEach(function(kpiHeaderTrendItem) {
-  if (parseInt(kpiHeaderTrendItem.innerHTML) > 0) {
-    kpiHeaderTrendItem.dataset.positive = true;
-  } else {
-    kpiHeaderTrendItem.dataset.positive = false;
-    kpiHeaderTrendItem.innerHTML = kpiHeaderTrendItem.innerHTML.replace("-", "");
-  }
+// --------------------
+// filter overlay
+// --------------------
+let overlayDashboardChartMainFilter = document.querySelector(".overlay-dashboard_chart-main-filter");
+let filterToggle = document.querySelector('.icon-toggle[data-target="chart-main-filter"]');
+filterToggle.addEventListener("click", function() {
+  displayOverlay(overlayDashboardChartMainFilter)
 })
-
+// --------------------
+// chart main tooltip
+// --------------------
 function externalTooltip(context) {
   console.log(context)
   let chartTooltip = document.querySelector(".chart_tooltip");

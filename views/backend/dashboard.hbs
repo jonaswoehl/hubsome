@@ -4,7 +4,7 @@
 {{!--  main chart --}}
 <div class="chart">
   <div class="chart-toolbar">
-    <div class="icon-toggle">
+    <div class="icon-toggle" data-target="chart-main-filter">
       {{{svg "images/icons/filter.svg"}}}
     </div>
   </div>
@@ -18,27 +18,27 @@
   {{!-- site usage --}}
   <div class="kpi-item">
     <div class="kpi-header"></div>
-    <h2 class="kpi-title">Seitenperformance</h2>
   </div>
   {{!-- signin history --}}
   <div class="kpi-item">
     <div class="kpi-header">
       <div class="kpi-header_value">{{history.user.signin.length}}</div>
       <div class="kpi-header_description"> Anmeldungen</div>
-      <div class="kpi-header_trend">20</div>
+      <div class="kpi-header_trend">20 %</div>
     </div>
     <div class="chart-kpi chart-signin">
       <canvas id="chart-signin"></canvas>
     </div>
-    <h2 class="kpi-title">Login-Historie</h2>
-    <div class="list-item">
-      <div class="list-item_attribute">Frontend</div>
-      <div class="list-item_value">{{history.member.signin.length}}</div>
-    </div>
-    <div class="list-item">
-      <div class="list-item_attribute">Backend</div>
-      <div class="list-item_value">{{history.user.signin.length}}</div>
-    </div>
+    <ul class="list">
+      <li class="list-item">
+        <div class="list-item_attribute">Frontend</div>
+        <div class="list-item_value">{{history.member.signin.length}}</div>
+      </li>
+      <li class="list-item">
+        <div class="list-item_attribute">Backend</div>
+        <div class="list-item_value">{{history.user.signin.length}}</div>
+      </li>
+    </ul>
   </div>
   {{!-- shared items --}}
   <div class="kpi-item">
@@ -46,24 +46,25 @@
     <div class="kpi-header">
       <div class="kpi-header_value">{{history.file.upload.length}}</div>
       <div class="kpi-header_description"> Datei-Downloads insgesamt</div>
-      <div class="kpi-header_trend">-20</div>
+      <div class="kpi-header_trend">- 20 %</div>
     </div>
     <div class="chart-kpi chart-share">
       <canvas id="chart-share"></canvas>
     </div>
-    <h2 class="kpi-title">Freigaben</h2>
-    <div class="list-item">
-      <div class="list-item_attribute">Erstellte Dateifreigaben</div>
-      <div class="">{{history.share.create.length}}</div>
-    </div>
-    <div class="list-item">
-      <div class="list-item_attribute">Datei-Uploads</div>
-      <div class="">{{history.file.upload.length}}</div>
-    </div>
-    <div class="list-item">
-      <div class="list-item_attribute">Datei-Downloads</div>
-      <div class="">{{history.file.download.length}}</div>
-    </div>
+    <ul class="list">
+      <li class="list-item">
+        <div class="list-item_attribute">Erstellte Dateifreigaben</div>
+        <div class="">{{history.share.create.length}}</div>
+      </li>
+      <li class="list-item">
+        <div class="list-item_attribute">Datei-Uploads</div>
+        <div class="">{{history.file.upload.length}}</div>
+      </li>
+      <li class="list-item">
+        <div class="list-item_attribute">Datei-Downloads</div>
+        <div class="">{{history.file.download.length}}</div>
+      </li>
+    </ul>
   </div>
   {{!-- created datasets --}}
   <div class="kpi-item">
@@ -71,29 +72,30 @@
     <div class="kpi-header">
       <div class="kpi-header_value">{{history.member.create.length}}</div>
       <div class="kpi-header_description"> neu erstellte Profile</div>
-      <div class="kpi-header_trend">15</div>
+      <div class="kpi-header_trend">15 %</div>
     </div>
     <div class="chart-kpi chart-profile">
       <canvas id="chart-profile"></canvas>
     </div>
-    <h2 class="kpi-title">Wachstum</h2>
-    <div class="list kpi-list">
+    <ul class="list kpi-list">
       {{!-- business --}}
-      <div class="list-item">
+      <li class="list-item">
         <div class="list-item_attribute">{{terminology type="resource" term="business"}}</div>
         <div class="">{{history.business.create.length}}</div>
-      </div>
+      </li>
       {{!-- member --}}
-      <div class="list-item">
+      <li class="list-item">
         <div class="list-item_attribute">{{terminology type="resource" term="member"}}</div>
         <div class="">{{history.member.create.length}}</div>
-      </div>
-    </div>
+      </li>
+    </ul>
   </div>
 </div>
 
 
-
+{{#insert "overlay"}}
+  {{> backend/overlay/dashboard_chart-main-filter}}
+{{/insert}}
 {{#insert "scripts"}}
   {{!-- required scripts --}}
   <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.1/chart.min.js"></script>
