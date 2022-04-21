@@ -45,7 +45,7 @@ app.get("/edit", async function(req, res) {
   let userData = await database.user.data.get(userUuid);
   let userGender = await database.gender.data.get(userData.gender_uuid);
   let userRole = await database.role.data.get(userData.role_uuid);
-  let userHistory = await database.history.get("user", userUuid);
+  let userHistory = await database.history.data.getByResource("user", userUuid);
   // initialize the variables as empty and with no type (otherwise it would be detected in the handlebars helper in any case)
   let createdBy;
   let updatedBy;

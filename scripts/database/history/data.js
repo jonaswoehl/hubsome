@@ -22,6 +22,22 @@ function create(resource, resourceUuid, event) {
   })
 }
 
+function getByResource(resource, resourceUuid) {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "SELECT * FROM history WHERE resource=? AND resource_uuid=?",
+      values: [resource, resourceUuid]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve(results)
+      }
+    })
+  })
+}
+
 module.exports = {
-  create: create
+  create: create,
+  getByResource: getByResource
 }

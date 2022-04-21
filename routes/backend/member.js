@@ -56,7 +56,7 @@ app.get("/edit", async function (req, res) {
   let memberUuid = req.query.uuid;
   // fetch the needed data from the database
   let memberData = await database.member.data.get(memberUuid);
-  let memberHistory = await database.history.get("member", memberUuid);
+  let memberHistory = await database.history.data.getByResource("member", memberUuid);
   let memberBusiness = await database.business.data.get(memberData.business_uuid);
   let businessData = await database.business.all.get();
   let memberMembership = await database.membership.data.get(memberData.membership_uuid);
