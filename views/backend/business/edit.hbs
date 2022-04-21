@@ -16,20 +16,8 @@
 <div class="content-item content-profile-header">
   {{{avatar first_initial=business.data.name update=true resource_group="business" resource_uuid=business.data.uuid size="s"}}}
   <div class="">
-    <div class="content-profile-header-primary font_strong">{{business.data.name}}</div>
-    <div class="content-profile-header-secondary font_light">
-      Erstellt: {{date business.data.created_at "dd.mm.yyyy hh.mm"}}
-      {{#if business.createdBy}} von
-        {{#if business.createdBy.placeholder}}
-          {{business.createdBy.placeholder}}{{else}}{{business.createdBy.first_name}} {{business.createdBy.last_name}}
-        {{/if}}
-      {{/if}}<br>
-      Zuletzt geändert: {{date business.data.updated_at "dd.mm.yyyy hh.mm"}}
-      {{#if business.updatedBy}} von
-        {{#if business.updatedBy.placeholder}}{{business.updatedBy.placeholder}}{{else}}{{business.updatedBy.first_name}} {{business.updatedBy.last_name}}
-        {{/if}}
-      {{/if}}
-    </div>
+    <div class="content-profile-header-primary">{{business.data.name}}</div>
+    <div class="content-profile-header-secondary">{{> backend/profile-header_history resource=business}}</div>
   </div>
 </div>
 
