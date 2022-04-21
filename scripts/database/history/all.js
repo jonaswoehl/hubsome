@@ -19,7 +19,7 @@ function getByResource(resource, event, groupBy) {
       if (error) {
         reject(error)
       } else {
-        if (results.length > 0 && groupBy !== null) {
+        if (results.length > 0 && groupBy !== undefined) {
           switch (groupBy) {
             case "day":
               // initialize the necessary variables
