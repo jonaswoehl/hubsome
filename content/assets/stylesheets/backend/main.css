@@ -771,6 +771,14 @@ lists
   border-radius: 0.2rem;
   margin: 0 0.2rem;
 }
+.patch_code {
+  font-family: var(--font-elaskon-secondary);
+  background-color: var(--color-elaskon-web-darkgrey);
+  color: var(--color-elaskon-generic-white);
+  padding: 0.8rem;
+  border-radius: 0.2rem;
+  font-size: 0.8rem;
+}
 
 /* --------------------------------------------------
 selects
@@ -935,8 +943,8 @@ overlay
   bottom: 2rem;
   left: 50%;
   transform: translateX(-50%);
+  font-weight: 400;
   padding: 1rem 2rem;
-  font-weight: 600;
   color: var(--color-elaskon-logo-primary-white);
   border-radius: var(--border-radius-regular);
   filter: drop-shadow(0px 0px 4px var(--color-elaskon-generic-dark));
@@ -948,7 +956,17 @@ overlay
 }
 .overlay-status svg {
   height: 1rem;
-  margin: 0 2rem 0 0;
+}
+#overlay-status-clipboard {
+  background-color: var(--color-elaskon-generic-white);
+  color: var(--color-elaskon-generic-dark);
+}
+.overlay-status-icon {
+  margin-right: 1rem;
+}
+.overlay-status-icon svg {
+  height: 1rem;
+  mix-blend-mode: difference;
 }
 .success {
   background-color: var(--color-elaskon-product-accent-green);
@@ -1752,6 +1770,7 @@ account edit (member, user, business, ...)
 .content-profile-action-item {
   display: flex;
   flex-direction: row;
+  align-items: center;
   gap: 1rem;
 }
 .content-profile-action-item svg {
@@ -2863,6 +2882,9 @@ expand helper
   flex-direction: column;
   flex-basis: 50%;
   padding: 2rem;
+}
+.form_api section:not(.content-profile-form) {
+  border: 1px solid var(--color-elaskon-generic-dark-shade-1);
 }
 .form_api .form_input-container {
   width: 100%;

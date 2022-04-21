@@ -5,7 +5,7 @@
 {{!-- header --}}
 <div class="content-item content-profile-header">
   <div class="content-profile-header-icon">
-    {{{svg "images/icons/api.svg"}}}
+    {{{svg "images/icons/code-bracket.svg"}}}
   </div>
   <div class="">
     <div class="content-profile-header-primary">{{api.data.name}}</div>
@@ -15,15 +15,13 @@
 {{!-- quick action --}}
 <div class="content-item content-profile-action">
   <div class="content-profile-action-item">
-    <div class="">Token: {{api.token.token}}</div>
-    <div class="icon-toggle">{{{svg "images/icons/copy.svg"}}}</div>
+      <div class="font_secondary patch_code" data-clipboard="target">{{api.token.token}}</div>
+      <div class="icon-toggle" data-action="clipboard">{{{svg "images/icons/copy.svg"}}}</div>
   </div>
   <div class="content-profile-action-item">
-    <div class="font_secondary">curl {{core.link.root}}/api/[resource]?token={{api.token.token}}</div>
-    <div class="icon-toggle">{{{svg "images/icons/copy.svg"}}}</div>
+      <div class="patch_code" data-clipboard="target">curl {{core.link.root}}/api/[resource]?token={{api.token.token}}</div>
+      <div class="icon-toggle" data-action="clipboard">{{{svg "images/icons/copy.svg"}}}</div>
   </div>
-
-
 </div>
 {{!-- main content --}}
 <form class="content-item content-profile-body form_api" id="form_api-edit" method="post" data-uuid="{{api.data.uuid}}">

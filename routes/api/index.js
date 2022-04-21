@@ -49,10 +49,7 @@ app.get("/:target/:identifier?/:id?", async function(req, res) {
             // send the request result
             res.json({
               status: "success",
-              data: resourceData,
-              api: {
-                data: apiData
-              }
+              data: resourceData
             })
           } else {
             // write a record to the database for statistics

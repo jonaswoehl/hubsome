@@ -22,7 +22,6 @@
       <div class="list-column_aside list-row-select">{{!-- placeholder --}}</div>
       <div class="list-column_main">Name</div>
       <div class="list-column">Status</div>
-      <div class="list-column list-column_aside">{{!-- placeholder --}}</div>
     </li>
     {{#each api.data}}
       <li class="list-row list-item">
@@ -40,7 +39,6 @@
             <span class="patch patch_status-{{#if this.active}}active">aktiv{{else}}inactive">inaktiv{{/if}}</span>
           </div>
         </a>
-        <div class="list-column list-column_aside list-icon icon-toggle">{{{svg "images/icons/copy.svg"}}}</div>
       </li>
     {{/each}}
   </ul>
