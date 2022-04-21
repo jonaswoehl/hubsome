@@ -3,13 +3,13 @@
     <div class="signin-header_brand">
       {{#if setting.core.brand.business}}
         {{{avatar first_initial=setting.core.brand.business.name update=false resource_group="business" resource_uuid=setting.core.brand.business.uuid size="s" style="square"}}}
-        <div class="signin-header_brand-name">
+        {{!-- <div class="signin-header_brand-name">
           {{#if setting.core.brand.business.alias}}
             {{setting.core.brand.business.alias}}
           {{else}}
             {{setting.core.brand.business.name}}
           {{/if}}
-        </div>
+        </div> --}}
       {{else}}
         {{!-- to do --}}
       {{/if}}

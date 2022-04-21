@@ -570,12 +570,11 @@ signin page
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  background-color: var(--color-elaskon-generic-lightgrey);
-  color: var(--color-elaskon-generic-dark);
+  background-color: var(--color-elaskon-web-darkgrey);
+  color: var(--color-elaskon-generic-white);
   padding: 4rem 4rem 4rem 4rem;
   border-radius: 0.4rem;
-  min-width: 30rem;
-  max-width: 60vw;
+  width: 25vw;
 }
 .signin-header {
   display: flex;
@@ -591,7 +590,6 @@ signin page
 }
 .signin-header_brand-name {
   font-weight: 600;
-  font-size: 1.2rem;
 }
 .signin_information-container {
   width: 100%;
@@ -613,17 +611,8 @@ signin page
 }
 .signin_form input[type=text] {
   width: 100%;
-  color: var(--color-elaskon-generic-dark);
-  background-color: transparent;
-  padding: 1rem 1rem 1rem 0;
-  border: none;
-  border-radius: 0;
-  border-bottom: 1px solid var(--color-elaskon-generic-dark);
 }
-.icon_submit path, .icon_help circle, .icon_help text {
-  stroke: var(--color-elaskon-generic-dark);
-}
-.icon_submit:hover path, .icon_help:hover circle, .icon_help:hover text {
+.icon_submit:hover path {
   stroke: var(--color-elaskon-generic-hyperlink);
 }
 input[type="submit"] {

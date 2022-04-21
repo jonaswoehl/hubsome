@@ -14,6 +14,10 @@ const shared = require("../../scripts/shared");
 // --------------------------------------------------
 app.use(async function(req, res, next) {
   res.locals.core = {};
+  // get the business that runs the plattform and write it to the session for displaying purpose
+  let coreBusinessUuid = await database.setting.core.brand.getBusiness();
+  res.locals.core.brand = {};
+  res.locals.core.brand.business = await database.business.data.get(coreBusinessUuid);
   res.locals.core.link = {};
   res.locals.core.link.root = await database.setting.core.link.getRoot();
   res.locals.terminology = await database.setting.core.terminology.get();
@@ -35,11 +39,6 @@ app.use(async function(req, res, next) {
       req.session.user.hasComponent = await database.roleHasResource.component.hasComponent(userData.role_uuid);
       req.session.user.config = await database.user.config.get(req.session.user.uuid);
     };
-    // get the business that runs the plattform and write it to the session for displaying purpose
-    let coreBusinessUuid = await database.setting.core.brand.getBusiness();
-    req.session.core = {};
-    req.session.core.brand = {};
-    req.session.core.brand.business = await database.business.data.get(coreBusinessUuid);
     // exit this middleware of app.use() and proceed to the next one
     next();
   } else {

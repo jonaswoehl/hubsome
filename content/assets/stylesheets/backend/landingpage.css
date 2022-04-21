@@ -15,7 +15,8 @@ basic layout adjustments
 }
 .site-body {
   height: calc(100vh - var(--site-footer-height));
-  justify-content: center;
+  justify-content: flex-end;
+  padding-right: 20vw;
   align-items: center;
 }
 .site-footer a {
