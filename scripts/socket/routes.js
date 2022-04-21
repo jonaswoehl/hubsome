@@ -112,7 +112,42 @@ module.exports = function(app, socket) {
         status: "success"
       });
     } catch(error) {
-      socket.emit("backend/advisor/edit", error);
+      socket.emit("backend/advisor/edit", {
+        status: "error",
+        error: error
+      });
+    }
+  })
+
+  // --------------------------------------------------
+  // api
+  // --------------------------------------------------
+  // adding of an api access
+  socket.on("backend/api/add", async function(data) {
+    try {
+      await database.api.data.create(data.name, data.description, data.config, data.active, data.user_uuid);
+      socket.emit("backend/api/add", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/api/add", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+  // editing of an api access
+  socket.on("backend/api/edit", async function(data) {
+    try {
+      await database.api.data.update(data.api_uuid, data.name, data.description, data.config, data.active, data.user_uuid);
+      socket.emit("backend/api/edit", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/api/edit", {
+        status: "error",
+        error: error
+      })
     }
   })
 

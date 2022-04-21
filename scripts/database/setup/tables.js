@@ -6,13 +6,72 @@ let uuidUserMain = shared.uuid.create();
 let uuidComponentSite = shared.uuid.create();
 let uuidComponentSetting = shared.uuid.create();
 let userConfig = {
+  dashboard: {
+    chart: {
+      main: {
+        file: {
+          download: {
+            visible: true
+          },
+          upload: {
+            visible: true
+          },
+          view: {
+            visible: true
+          }
+        },
+        profile: {
+          create: {
+            business: {
+              visible: true
+            },
+            member: {
+              visible: true
+            },
+            user: {
+              visible: true
+            }
+          }
+        },
+        share: {
+          create: {
+            visible: true
+          }
+        },
+        signin: {
+          frontend: {
+            visible: true
+          },
+          backend: {
+            visible: true
+          }
+        },
+        traffic: {
+          api: {
+            visible: true
+          },
+          site: {
+            visible: true
+          }
+        }
+      }
+    }
+  },
   file: {
     list: {
       layout: "list"
     }
   },
   navigation: {
-    visible: false
+    visible: false,
+    category: {
+      site: {
+        visible: true
+      },
+      profile: {
+        visible: true
+      }
+    }
   }
 }
 
@@ -67,6 +126,26 @@ const tables = {
       ('` + shared.uuid.create() + `', 'Mandy', 'Behnke', 'mandy.behnke@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup'),
       ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup')
     `
+  },
+  api: {
+    createQuery: `CREATE TABLE IF NOT EXISTS api (
+      id TINYINT(2) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      token_uuid VARCHAR(36) NOT NULL UNIQUE,
+      name VARCHAR(255) NOT NULL,
+      description VARCHAR(255),
+      config TEXT NOT NULL,
+      active BOOLEAN NOT NULL DEFAULT false,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, token_uuid),
+      CHECK (JSON_VALID(config))
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS api"
   },
   business: {
     createQuery: `CREATE TABLE IF NOT EXISTS business (
@@ -368,13 +447,15 @@ const tables = {
       css LONGTEXT,
       js LONGTEXT,
       active BOOLEAN NOT NULL DEFAULT false,
+      config TEXT,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       created_by VARCHAR(36) NOT NULL,
       published_at TIMESTAMP,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       updated_by VARCHAR(36),
       PRIMARY KEY (id),
-      UNIQUE KEY (uuid, slug)
+      UNIQUE KEY (uuid, slug),
+      CHECK (JSON_VALID(config))
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS page",
@@ -404,13 +485,15 @@ const tables = {
       excerpt TEXT,
       active BOOLEAN NOT NULL DEFAULT false,
       featured BOOLEAN NOT NULL DEFAULT false,
+      config TEXT,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       created_by VARCHAR(36) NOT NULL,
       published_at TIMESTAMP,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       updated_by VARCHAR(36),
       PRIMARY KEY (id),
-      UNIQUE KEY (uuid, slug)
+      UNIQUE KEY (uuid, slug),
+      CHECK (JSON_VALID(config))
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS post",

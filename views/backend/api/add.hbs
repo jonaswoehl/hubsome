@@ -1,0 +1,94 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_api-add">Speichern</button>
+{{/insert}}
+
+{{!-- main content --}}
+<form class="content-item content-profile-body form_api" id="form_api-add" method="post">
+  {{!-- main section --}}
+  {{!-- api add --}}
+  <section class="content-form content-profile-form content-profile-item">
+    {{!-- name --}}
+    <div class="form_section-element form_input-container">
+      <label class="form_input-label" for="name">Name</label>
+      <input type="text" name="name" value="">
+    </div>
+    {{!-- description --}}
+    <div class="form_section-element form_input-container">
+      <label class="form_input-label" for="description">Beschreibung</label>
+      <textarea name="description"></textarea>
+    </div>
+    {{!-- active --}}
+    <div class="form_section-element">
+      <div class="form_section-item-toggle-information">
+        <div class="form_section-item-toggle-header">Status</div>
+        <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, sind über diesen Zugang keine Abfragen möglich.</div>
+      </div>
+      {{> shared/input/toggle attribute="active" resourceGroup="api"}}
+    </div>
+  </section>
+  {{!-- access permissions --}}
+  <section class="content-profile-item">
+    <h1 class="form_section-title">Verfügbare Ressourcen</h1>
+    <ul class="list">
+      <li class="list-item">
+        <div class="">{{terminology type="resource" term="advisor"}}</div>
+        {{> shared/input/toggle attribute="advisor" resourceGroup="api"}}
+      </li>
+      <li class="list-item">
+        <div class="">{{terminology type="resource" term="business"}}</div>
+        {{> shared/input/toggle attribute="business" resourceGroup="api"}}
+      </li>
+      <li class="list-item">
+        <div class="">{{terminology type="resource" term="division"}}</div>
+        {{> shared/input/toggle attribute="division" resourceGroup="api"}}
+      </li>
+      <li class="list-item">
+        <div class="">{{terminology type="resource" term="member"}}</div>
+        {{> shared/input/toggle attribute="member" resourceGroup="api"}}
+      </li>
+      <li class="list-item">
+        <div class="">{{terminology type="resource" term="membership"}}</div>
+        {{> shared/input/toggle attribute="membership" resourceGroup="api"}}
+      </li>
+      <li class="list-item">
+        <div class="">Seiten</div>
+        {{> shared/input/toggle attribute="page" resourceGroup="api"}}
+      </li>
+      <li class="list-item">
+        <div class="">Beiträge</div>
+        {{> shared/input/toggle attribute="post" resourceGroup="api"}}
+      </li>
+      <li class="list-item">
+        <div class="">Tags</div>
+        {{> shared/input/toggle attribute="tag" resourceGroup="api"}}
+      </li>
+    </ul>
+    <h1 class="form_section-title">Rechte</h1>
+    <ul class="list">
+      <li class="list-item">
+        <div class="">Lesen</div>
+        {{> shared/input/toggle attribute="read" resourceGroup="api"}}
+      </li>
+      <li class="list-item">
+        <div class="">Schreiben</div>
+        {{> shared/input/toggle attribute="write" resourceGroup="api"}}
+      </li>
+      <li class="list-item">
+        <div class="">Bearbeiten</div>
+        {{> shared/input/toggle attribute="edit" resourceGroup="api"}}
+      </li>
+    </ul>
+  </section>
+</form>
+
+{{!-- custom inserts into layout --}}
+{{!-- overlays --}}
+{{#insert "overlay"}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
+{{/insert}}
+{{!-- scripts --}}
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/backend/api.js"}}"></script>
+{{/insert}}
