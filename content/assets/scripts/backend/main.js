@@ -1084,3 +1084,17 @@ expand.forEach(function(expandItem) {
     expandBody.removeEventListener("transitionend", displayExpandBody)
   }
 })
+
+// --------------------------------------------------
+// generic function for copying a string to the clipboard
+// --------------------------------------------------
+function writeToClipboard(string) {
+  // write the url to the systems clipboard
+  navigator.clipboard.writeText(string).then(function() {
+    // successfully writen to the clipboard
+    showStatusOverlay(clipboardOverlay);
+  }, function() {
+    // permission to the clipboard was denied
+    console.log("permission to clipboard denied")
+  })
+}

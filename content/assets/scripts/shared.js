@@ -3,6 +3,7 @@
 // --------------------------------------------------
 let statusOverlaySuccess = document.querySelector("#overlay-status-success");
 let statusOverlayError = document.querySelector("#overlay-status-error");
+let clipboardOverlay = document.querySelector("#overlay-status-clipboard");
 const siteHeader = document.querySelector("#site-header");
 const siteBody = document.querySelector("#site-body");
 const siteFooter = document.querySelector("#site-footer");

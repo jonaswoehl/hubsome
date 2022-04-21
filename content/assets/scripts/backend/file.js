@@ -342,24 +342,7 @@ function addFileShareClipboardEventListener() {
     clipboardIconItem.addEventListener("click", function() {
       // get the share url to the selected file
       let fileShareUrl = clipboardIconItem.closest(".list-row").dataset.url;
-      // write the url to the systems clipboard
-      navigator.clipboard.writeText(fileShareUrl).then(function() {
-        // successfully writen to the clipboard
-        console.log("writing to clipboard")
-        clipboardIconItem.classList.add("icon-indicator_success");
-        // initialize the timeout
-        let timeout;
-        // set the timeout
-        timeout = window.setTimeout(function() {
-          // hide the overlay again
-          clipboardIconItem.classList.remove("icon-indicator_success");
-          // clear the timeout
-          window.clearTimeout(timeout)
-        }, 5000);
-      }, function() {
-        // permission to the clipboard was denied
-        console.log("permission to clipboard denied")
-      })
+      writeToClipboard(fileShareUrl);
     })
   })
 }
