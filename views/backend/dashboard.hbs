@@ -90,6 +90,25 @@
       </li>
     </ul>
   </div>
+  {{!-- api --}}
+  <div class="kpi-item">
+    {{!-- main kpi --}}
+    <div class="kpi-header">
+      <div class="kpi-header_value">{{history.api.request.length}}</div>
+      <div class="kpi-header_description"> API-Anfragen</div>
+      <div class="kpi-header_trend">15 %</div>
+    </div>
+    <div class="chart-kpi chart-api">
+      <canvas id="chart-api"></canvas>
+    </div>
+    <ul class="list kpi-list">
+      {{!-- request --}}
+      <li class="list-item">
+        <div class="list-item_attribute">Anfragen</div>
+        <div class="">{{history.api.request.length}}</div>
+      </li>
+    </ul>
+  </div>
 </div>
 
 
@@ -252,6 +271,7 @@
           borderColor: css.variable.color.dark_shade_1,
           borderWidth: 2,
           pointRadius: 0,
+          borderDash: [4,4],
           cubicInterpolationMode: "monotone",
           spanGaps: true,
           data: [{{#each history.share.create.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
@@ -319,5 +339,42 @@
       }
     };
     const chartProfile = new Chart(document.querySelector("#chart-profile"), configKpiProfile);
+    const dataKpiApi = {
+        labels: labels,
+        datasets: [{
+          backgroundColor: css.variable.color.dark_shade_1,
+          borderColor: css.variable.color.dark_shade_1,
+          borderWidth: 2,
+          pointRadius: 0,
+          cubicInterpolationMode: "monotone",
+          spanGaps: true,
+          data: [{{#each history.api.request.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
+        }]
+      };
+    const configKpiApi = {
+      type: 'line',
+      data: dataKpiApi,
+      options: {
+        maintainAspectRatio: false,
+        responsive: true,
+        plugins: {
+          legend: {
+            display: false
+          },
+          tooltip: {
+            enabled: false
+          }
+        },
+        scales: {
+          x: {
+            display: false
+          },
+          y: {
+            display: false
+          }
+        }
+      }
+    };
+    const ChartApi = new Chart(document.querySelector("#chart-api"), configKpiApi);
   </script>
 {{/insert}}

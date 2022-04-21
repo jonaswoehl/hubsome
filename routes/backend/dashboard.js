@@ -11,6 +11,9 @@ const shared = require("../../scripts/shared");
 // handling of requests via https://partner.elaskon.de/backend/dashboard
 // --------------------------------------------------
 app.get("/", async function(req, res) {
+  // api
+  let historyApiRequest = await database.history.all.getByResource("api", "request", "day");
+  let historyApiRequestLength = sumEventActions(historyApiRequest);
   // ----------
   // growth
   // ----------
@@ -53,6 +56,12 @@ app.get("/", async function(req, res) {
     }],
     layout: "backend",
     history: {
+      api: {
+        request: {
+          data: historyApiRequest,
+          length: historyApiRequestLength
+        },
+      },
       business: {
         create: {
           data: historyBusinessCreate,
