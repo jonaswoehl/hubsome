@@ -13,6 +13,9 @@ const shared = require("../../scripts/shared");
 // data defined in res.locals is available in every route from here
 // --------------------------------------------------
 app.use(async function(req, res, next) {
+  res.locals.core = {};
+  res.locals.core.link = {};
+  res.locals.core.link.root = await database.setting.core.link.getRoot();
   res.locals.terminology = await database.setting.core.terminology.get();
   next();
 })
@@ -81,6 +84,7 @@ app.get("/", async function(req, res) {
 
 
 app.use("/advisor", require("./advisor.js"));
+app.use("/api", require("./api.js"));
 app.use("/business", require("./business.js"));
 app.use("/dashboard", require("./dashboard.js"));
 app.use("/code-snippet", require("./code_snippet.js"));
