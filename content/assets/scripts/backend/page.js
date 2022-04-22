@@ -3,9 +3,7 @@
 // --------------------------------------------------
 try {
   let formPageAdd = document.querySelector("#form_page-add");
-  console.log("try")
   formPageAdd.onsubmit = function(event) {
-    console.log("submit")
     event.preventDefault();
     let slug = formPageAdd.querySelector('input[name="slug"]').value;
     let title = formPageAdd.querySelector('input[name="title"]').value;

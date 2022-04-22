@@ -119,6 +119,9 @@ navigationUserToggle.addEventListener("click", function() {
 try {
   var editor = document.querySelectorAll(".editor");
   editor.forEach(function(editorItem) {
+    // --------------------
+    // syntax highliting
+    // --------------------
     let editorCodeInput = editorItem.querySelector(".editor-input");
     let editorCodePreview = editorItem.querySelector(".editor-preview");
     // display and format the html available on site load
@@ -195,13 +198,17 @@ try {
             let start = editorCodeInput.selectionStart;
             let end = editorCodeInput.selectionEnd;
             let inputUntilStart = inputValue.substring(start, 0);
-            let inputFromStart = inputValue.substring(end)
+            let inputFromStart = inputValue.substring(end);
             let lastTagBeforeCursor = inputUntilStart.substring(inputUntilStart.lastIndexOf("<"), inputUntilStart.lastIndexOf(">") + 1);
-            let lastTagNameBeforeCursor = lastTagBeforeCursor.replace(/<|>/g, "");
-            let firstTagAfterCursor = inputFromStart.substring(inputFromStart.indexOf("<"), inputFromStart.indexOf(">") + 1);
-            let firstTagNameAfterCursor = firstTagAfterCursor.replace(/<|>|\//g, "");
-            let regexTag = /<.*?>/g;
-            if (inputValue !== "" && lastTagBeforeCursor && regexTag.test(lastTagBeforeCursor) && lastTagBeforeCursor.includes("/") == false && inputValue.slice(start, start + lastTagBeforeCursor.length + 1) !== generateClosingTag(lastTagBeforeCursor) && firstTagAfterCursor !== generateClosingTag(lastTagBeforeCursor)) {
+            console.log("lastTagBeforeCursor: " + lastTagBeforeCursor);
+            let openTagRegex = new RegExp(lastTagBeforeCursor, "g");
+            let closeTagRegex = new RegExp(generateClosingTag(lastTagBeforeCursor), "g");
+            let regexTag = /<[^\/].*?>/g;
+            let amountBeforeCursor = Array.from(inputUntilStart.matchAll(openTagRegex)).length;
+            let amountAfterCursor = Array.from(inputFromStart.matchAll(closeTagRegex)).length;
+            console.log("before: " + amountBeforeCursor + ", after: " + amountAfterCursor);
+            if (regexTag.test(lastTagBeforeCursor) && amountBeforeCursor > amountAfterCursor) {
+              console.log("auto complete")
               editorCodeInput.value = editorCodeInput.value.substring(0, start) + generateClosingTag(lastTagBeforeCursor) + editorCodeInput.value.substring(end);
               editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start;
             }
@@ -411,6 +418,27 @@ try {
         editorCodePreview.textContent = inputValue;
       }
     }
+    // --------------------
+    // tracking of changes
+    // --------------------
+    let observer = new MutationObserver(function(mutationList) {
+      // iterate over all detected changes
+      mutationList.forEach(function(mutationItem) {
+        // filter out certain changes to prevent infinite loops or interpret the expanding animation as change
+        let regex = /data-update|class/g;
+        // if any other change was detected, mark the parent expand element as updated
+        if (regex.test(mutationItem.attributeName) == false) {
+          editorItem.dataset.update = "true";
+        }
+      })
+    });
+    // start observing the changes
+    observer.observe(editorItem, {
+      attributes: true,
+      characterData: true,
+      childList: true,
+      subtree: true
+    })
   })
 } catch(error) {
   console.log(error)
@@ -1097,4 +1125,20 @@ function writeToClipboard(string) {
     // permission to the clipboard was denied
     console.log("permission to clipboard denied")
   })
+}
+
+// --------------------------------------------------
+// generic function that converts hex color (format "#ffffff") to rgba with a given alpha value
+// --------------------------------------------------
+function convertHexToRgba(hex, alpha){
+  let c;
+  if (/^#([A-Fa-f0-9]{3}){1,2}$/.test(hex) == true) {
+      c = hex.substring(1).split('');
+      if (c.length == 3) {
+        c = [c[0], c[0], c[1], c[1], c[2], c[2]];
+      }
+      c = '0x' +c .join('');
+      return 'rgba('+[(c>>16)&255, (c>>8)&255, c&255].join(',')+',' + alpha + ')';
+  }
+  throw new Error("invalid input");
 }

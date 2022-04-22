@@ -105,3 +105,15 @@ try {
 socket.on("backend/post/edit", function(data) {
   socketStatusOverlay(data);
 })
+
+window.addEventListener("beforeunload", function(event) {
+  console.log("unload");
+  event.preventDefault();
+  event.returnValue = "asdasdas"
+  let updatedItems = document.querySelectorAll('*[data-update="true"]');
+  if (updatedItems.length > 0) {
+    // event.preventDefault();
+    // event.returnValue = "";
+    return "hallo"
+  }
+})
