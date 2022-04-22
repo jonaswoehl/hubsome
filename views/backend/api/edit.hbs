@@ -4,12 +4,17 @@
 {{/insert}}
 {{!-- header --}}
 <div class="content-item content-profile-header">
-  <div class="content-profile-header-icon">
-    {{{svg "images/icons/code-bracket.svg"}}}
+  <div class="content-profile-header-item">
+    <div class="content-profile-header-icon">
+      {{{svg "images/icons/code-bracket.svg"}}}
+    </div>
+    <div class="">
+      <div class="content-profile-header-primary">{{api.data.name}}</div>
+      <div class="content-profile-header-secondary">{{> backend/profile-header_history resource=api}}</div>
+    </div>
   </div>
-  <div class="">
-    <div class="content-profile-header-primary">{{api.data.name}}</div>
-    <div class="content-profile-header-secondary">{{> backend/profile-header_history resource=api}}</div>
+  <div class="content-profile-header-item chart-api">
+    <canvas id="chart-api"></canvas>
   </div>
 </div>
 {{!-- quick action --}}
@@ -19,7 +24,7 @@
       <div class="icon-toggle" data-action="clipboard">{{{svg "images/icons/copy.svg"}}}</div>
   </div>
   <div class="content-profile-action-item">
-      <div class="patch_code" data-clipboard="target">curl {{core.link.root}}/api/[resource]?token={{api.token.token}}</div>
+      <div class="patch_code" data-clipboard="target">curl {{core.link.root.url}}/api/[resource]?token={{api.token.token}}</div>
       <div class="icon-toggle" data-action="clipboard">{{{svg "images/icons/copy.svg"}}}</div>
   </div>
 </div>
@@ -110,5 +115,53 @@
 {{/insert}}
 {{!-- scripts --}}
 {{#insert "scripts"}}
+  <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.1/chart.min.js"></script>
   <script type="text/javascript" src="{{asset "scripts/backend/api.js"}}"></script>
+  <script type="text/javascript">
+
+  let currentDate = new Date();
+  {{!-- main chart --}}
+  const labels = [{{#each api.history.data}}"{{@key}}"{{#unless @last}},{{/unless}}{{/each}}];
+  let lineWidth = 2;
+  const dataApi = {
+      labels: labels,
+      datasets: [{
+        backgroundColor: css.variable.color.dark_shade_3,
+        borderColor: css.variable.color.dark_shade_3,
+        borderWidth: 2,
+        pointRadius: 0,
+        cubicInterpolationMode: "monotone",
+        spanGaps: true,
+        data: [{{#each api.history.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
+      }]
+    };
+  const configApi = {
+    type: "line",
+    data: dataApi,
+    options: {
+      maintainAspectRatio: false,
+      responsive: true,
+      plugins: {
+        legend: {
+          display: false
+        },
+        tooltip: {
+          enabled: false
+        }
+      },
+      scales: {
+        x: {
+          display: false
+        },
+        y: {
+          display: false
+        }
+      }
+    }
+  };
+
+  // render the chart
+  const chartMain = new Chart(document.querySelector('#chart-api'), configApi);
+
+  </script>
 {{/insert}}
