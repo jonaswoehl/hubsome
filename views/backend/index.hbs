@@ -1,4 +1,4 @@
-<form class="signin_form" action="/signin/backend" method="post">
+<form class="form_signin" action="/signin/backend" method="post">
   <div class="signin-header">
     <div class="signin-header_brand">
       {{#if setting.core.brand.business}}
@@ -15,17 +15,16 @@
       {{/if}}
     </div>
     <div class="signin-header_site">
-      Backend-Zugang für <a href="{{setting.core.link.root}}">{{setting.core.link.root}}</a>
+      Backend-Zugang für <a href="{{setting.core.link.root.url}}">{{setting.core.link.root.url}}</a>
     </div>
   </div>
-    <label class="signin_form-title" for="email">Login-Link anfordern</label>
     <div class="signin_information-container">
       <div class="signin_input-container">
-        <input type="text" class="email" name="email" value="" placeholder="Ihre E-Mail-Adresse" autofocus>
-        <label class="icon_submit">
-          <input type="submit" >
-          {{{svg "images/icons/arrow.svg"}}}
-        </label>
+        <div class="form_input-container">
+          <label class="form_input-label" for="email">E-Mail-Adresse</label>
+          <input type="text" class="email" name="email" value="" placeholder="Ihre E-Mail-Adresse" autofocus>
+        </div>
+        <button class="button button_main-action" type="submit" name="button">Login-Link anfordern</button>
       </div>
     </div>
 </form>

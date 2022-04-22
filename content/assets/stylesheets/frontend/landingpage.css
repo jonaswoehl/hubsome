@@ -62,7 +62,7 @@ main layout
 /* --------------------------------------------------
 signin form
 -------------------------------------------------- */
-.signin_form input[type=text] {
+.form_signin input[type=text] {
   color: var(--color-elaskon-generic-white);
   border-bottom: 1px solid var(--color-elaskon-generic-white);
 }
