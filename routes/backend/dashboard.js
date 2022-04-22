@@ -55,6 +55,13 @@ app.get("/", async function(req, res) {
       link: "/backend/dashboard"
     }],
     layout: "backend",
+    style: {
+      content: {
+        header: {
+          visible: false
+        }
+      }
+    },
     history: {
       api: {
         request: {

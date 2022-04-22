@@ -125,11 +125,13 @@
     {{!-- main chart --}}
     const labels = [{{#each history.user.signin.data}}"{{@key}}"{{#unless @last}},{{/unless}}{{/each}}];
     let lineWidth = 2;
+    let fillAlpha = 0.4;
     const dataMain = {
         labels: labels,
         datasets: [{
           label: "Backend-Anmeldungen",
-          backgroundColor: css.variable.color.green,
+          fill: true,
+          backgroundColor: convertHexToRgba(css.variable.color.green, fillAlpha),
           borderColor: css.variable.color.green,
           borderWidth: lineWidth,
           pointStyle: "circle",
@@ -138,7 +140,8 @@
           data: [{{#each history.user.signin.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
         }, {
           label: "Freigaben",
-          backgroundColor: css.variable.color.hyperlink,
+          fill: true,
+          backgroundColor: convertHexToRgba(css.variable.color.hyperlink, fillAlpha),
           borderColor: css.variable.color.hyperlink,
           borderWidth: lineWidth,
           pointStyle: "circle",
@@ -147,7 +150,8 @@
         },
         {
           label: "Datei-Uploads",
-          backgroundColor: "#ededed",
+          fill: true,
+          backgroundColor: convertHexToRgba(css.variable.color.dark_shade_1, fillAlpha),
           borderColor: "#ededed",
           borderWidth: lineWidth,
           pointStyle: "circle",
@@ -155,7 +159,8 @@
           data: [{{#each history.file.upload.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}]
         }, {
           label: "Erstellte {{terminology type="resource" term="member"}}",
-          backgroundColor: "#ededed",
+          fill: true,
+          backgroundColor: convertHexToRgba(css.variable.color.dark_shade_2, fillAlpha),
           borderColor: "#ededed",
           borderWidth: lineWidth,
           pointStyle: "circle",
@@ -186,6 +191,13 @@
               // mark the current day
               color: Array(labels.length).fill(css.variable.color.dark_shade_1, currentDate.getDate() - 1, currentDate.getDate()),
               borderWidth: 20
+            },
+            ticks: {
+              display: true,
+              font: {
+                size: 10,
+                color: css.variable.color.hyperlink
+              }
             }
           }
         }
