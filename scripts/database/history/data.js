@@ -22,16 +22,21 @@ function create(resource, resourceUuid, event) {
   })
 }
 
-function getByResource(resource, resourceUuid) {
+function getByResource(resource, resourceUuid, groupBy) {
   return new Promise(function(resolve, reject) {
     database.setup.connection.query({
       sql: "SELECT * FROM history WHERE resource=? AND resource_uuid=?",
       values: [resource, resourceUuid]
-    }, function(error, results, fields) {
+    }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
-        resolve(results)
+        if (results.length > 0 && groupBy !== undefined) {
+          resolve(await shared.date.group(results, groupBy))
+        } else {
+          // when no grouping method was defined
+          resolve(results)
+        }
       }
     })
   })
