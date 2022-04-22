@@ -1,9 +1,6 @@
-const debug = require("./debug.js");
-const token = require("./token.js");
-const uuid = require("./uuid.js");
-
 module.exports = {
-  debug: debug,
-  token: token,
-  uuid: uuid
+  date: require("./date.js"),
+  debug: require("./debug.js"),
+  token: require("./token.js"),
+  uuid: require("./uuid.js")
 }

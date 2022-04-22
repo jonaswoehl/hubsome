@@ -1,26 +1,22 @@
 <!DOCTYPE html>
 <html lang="de" dir="ltr">
   <head>
-
+    {{!-- favicon --}}
     <link rel="icon" href="/media/core/favicon/favicon.png" type="image/png">
+    {{!-- styles --}}
     <link rel="stylesheet" href="{{asset "stylesheets/backend/main.css"}}">
     {{{insert.styles}}}
-
+    {{!-- meta tags --}}
     <meta charset="utf-8">
     <meta name="viewport" content="user-scalable=no">
     <title></title>
   </head>
   <body>
-    <div class="site-content" id="site-content" style="background-image: url('{{core type="brand" property="signin-background" size="full-hd"}}')">
-
-      <header class="site-header" id="site-header">
-
-      </header>
-
+    <div class="site-content" id="site-content" style="background-image: url('{{core type="brand" property="signin-background" size="full-hd"}}')" data-path="{{site.url.path}}">
+      <header class="site-header" id="site-header"></header>
       <main class="site-body" id="site-body">
         {{{body}}}
       </main>
-
       <footer class="site-footer" id="site-footer">
         {{> site-footer}}
       </footer>
@@ -28,12 +24,10 @@
       <aside class="site-overlays" id="site-overlays">
         {{{insert.overlays}}}
       </aside>
-
     </div>
-
+    {{!-- scripts --}}
     <script type="text/javascript" src="{{asset "scripts/shared.js"}}"></script>
     <script type="text/javascript" src="{{asset "scripts/frontend/main.js"}}"></script>
     {{{insert.scripts}}}
-
   </body>
 </html>
