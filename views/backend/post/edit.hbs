@@ -30,7 +30,7 @@
           <div class="form_input-container">
             <label class="form_input-label" for="slug">Post-URL</label>
             <input type="text" name="slug" value="{{post.data.slug}}">
-            <div class="content-editor-slug-preview">https://partner.elaskon.de/post/<span class="font_strong" id="slug-preview-value">{{post.data.slug}}</span></div>
+            <div class="content-editor-slug-preview">{{core.link.root.url}}/post/<span class="font_strong" id="slug-preview-value">{{post.data.slug}}</span></div>
           </div>
         </div>
         {{!-- active --}}

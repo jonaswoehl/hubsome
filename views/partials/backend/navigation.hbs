@@ -1,15 +1,15 @@
 {{!-- header --}}
 <div class="navigation-header">
-  {{#if session.core.brand.business}}
-    {{{avatar first_initial=session.core.brand.business.name update=false resource_group="business" resource_uuid=session.core.brand.business.uuid size="s"}}}
+  {{#if core.brand.business}}
+    {{{avatar first_initial=core.brand.business.name update=false resource_group="business" resource_uuid=core.brand.business.uuid size="s"}}}
   {{else}}
     {{!-- to do --}}
   {{/if}}
   <div class="navigation-header_name">
-    {{#if session.core.brand.business.alias}}
-      {{session.core.brand.business.alias}}
+    {{#if core.brand.business.alias}}
+      {{core.brand.business.alias}}
     {{else}}
-      {{session.core.brand.business.name}}
+      {{core.brand.business.name}}
     {{/if}}
   </div>
 </div>
@@ -57,7 +57,7 @@
       <ul class="navigation sub-navigation block">
         <li class="navigation-item navigation-item_second-level">
           <a href="/backend/business">
-            <div class="navigation-item_icon">{{{svg "images/icons/business.svg"}}}</div>
+            <div class="navigation-item_icon">{{{svg "images/icons/briefcase.svg"}}}</div>
             <div class="navigation-item_name">{{#if terminology.resource.business}}{{terminology.resource.business}}{{else}}Unternehmen{{/if}}</div>
           </a>
         </li>

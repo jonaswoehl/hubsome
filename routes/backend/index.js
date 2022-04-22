@@ -21,6 +21,10 @@ app.use(async function(req, res, next) {
   res.locals.core.link = {};
   res.locals.core.link.root = await database.setting.core.link.getRoot();
   res.locals.terminology = await database.setting.core.terminology.get();
+  res.locals.site = {};
+  res.locals.site.url = {};
+  res.locals.site.url.path = req.path;
+  res.locals.site.url.base = req.baseUrl;
   next();
 })
 

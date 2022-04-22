@@ -70,7 +70,7 @@ app.get("/core", async function(req, res) {
       collection: collectionAllExtended
     },
     brand: {
-      business: req.session.core.brand.business,
+      business: res.locals.core.brand.business,
     },
     tag_internal: tagInternalData
   })
