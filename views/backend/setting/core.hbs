@@ -54,7 +54,11 @@
       <h2 class="form_section-title">Domain</h2>
       <div class="form_section-element form_input-container">
         <label class="form_input-label" for="root-url">Stamm-URL</label>
-        <input type="text" name="root-url" value="{{link.root}}">
+        <input type="text" name="root-url" value="{{link.root.url}}">
+      </div>
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="root-name">Name der Plattform</label>
+        <input type="text" name="root-name" value="{{link.root.name}}">
       </div>
     </section>
     <section class="form_section" data-type="collection">

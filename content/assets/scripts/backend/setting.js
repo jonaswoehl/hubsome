@@ -133,7 +133,6 @@ try {
               }
             })
           }
-          console.log("uuid: " + updateCategoryItem.querySelector("#select_business").dataset.resourceGroupUuid.trim())
           socket.emit("backend/setting/core/update", {
             user: userUuid,
             business: {
@@ -201,6 +200,7 @@ try {
           // setting - core - link
           // ----------
           let rootURL = updateCategoryItem.querySelector('input[name="root-url"]').value;
+          let rootName = updateCategoryItem.querySelector('input[name="root-name"]').value;
           let collection = updateCategoryItem.querySelectorAll('.form_section[data-type="collection"] .form-setting-core_item-row:not([data-template="true"])');
           let collectionArray = [];
           collection.forEach(function(collectionItem) {
@@ -215,6 +215,7 @@ try {
             user: userUuid,
             collection: collectionArray,
             root: {
+              name: rootName,
               url: rootURL
             },
             type: "link"
@@ -229,8 +230,8 @@ try {
   })
 } catch(error) {
   // to do
+  console.log(error)
 }
-
 
 // --------------------------------------------------
 // theme settings
@@ -253,5 +254,5 @@ try {
     }
   })
 } catch(error) {
-
+  // to do
 }

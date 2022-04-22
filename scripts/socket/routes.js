@@ -677,7 +677,7 @@ module.exports = function(app, socket) {
           await database.setting.core.language.updateAvailable(data.language.available);
           break;
         case "link":
-          await database.setting.core.link.updateRoot(data.root.url);
+          await database.setting.core.link.updateRoot(data.root);
           await database.setting.core.link.updateCollection(data.collection);
           break;
         case "terminology":
