@@ -1,0 +1,3 @@
+[submodule "partner.elaskon.de-theme"]
+	path = partner.elaskon.de-theme
+	url = https://gitlab.jonaswoehl.de/jonaswoehl/partner.elaskon.de-theme.git
