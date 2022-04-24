@@ -4,7 +4,7 @@ const helper = require("../helper");
 const shared = require("../shared");
 const path = require("path");
 
-module.exports = function(app, socket) {
+module.exports = function(socket) {
   // --------------------------------------------------
   // shared
   // --------------------------------------------------
@@ -866,7 +866,7 @@ module.exports = function(app, socket) {
       data.forEach(async function(fileUuid, index) {
         pathData.push(await database.file.data.get(fileUuid));
         if (index == data.length - 1) {
-          app.render("partials/backend/file_list", {
+          appInstance.render("partials/backend/file_list", {
             layout: false,
             hidden: {
               select: true,
@@ -903,7 +903,7 @@ module.exports = function(app, socket) {
   socket.on("backend/render/file/share-list", async function(data) {
     try {
       let fileData = await database.file.data.get(data.file.uuid);
-      app.render("partials/backend/file_share-list", {
+      appInstance.render("partials/backend/file_share-list", {
         layout: false,
         file: {
           share: {
@@ -945,7 +945,7 @@ module.exports = function(app, socket) {
       let fileAdvisor = await database.fileHasResource.advisor.getAdvisor(resourceData.uuid);
       let fileMembership = await database.fileHasResource.membership.getMembership(resourceData.uuid);
       let fileTag = await database.fileHasResource.tag.getTag(resourceData.uuid);
-      app.render("partials/backend/file_sidebar", {
+      appInstance.render("partials/backend/file_sidebar", {
         layout: false,
         advisor: advisorData,
         file: {
@@ -958,6 +958,7 @@ module.exports = function(app, socket) {
         tag: tagData
       }, function(error, html) {
         if (error) {
+          shared.debug("app render error", error)
           // TO DO
         } else {
           socket.emit("backend/render/file/sidebar", {
@@ -968,6 +969,7 @@ module.exports = function(app, socket) {
         }
       })
     } catch(error) {
+      shared.debug("file sidebar render error", error)
       socket.emit("backend/render/file/sidebar", {
         status: "error",
         error: error
@@ -980,7 +982,7 @@ module.exports = function(app, socket) {
       if (data.resource.length > 0) {
         data.resource.forEach(async function(resourceItem) {
           let resourceData = await database[resourceItem].all.get();
-          app.render("partials/backend/email_recipient-input", {
+          appInstance.render("partials/backend/email_recipient-input", {
             layout: false,
             resource_name: resourceItem,
             resource_data: resourceData
