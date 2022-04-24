@@ -39,6 +39,21 @@ function get(postUuid) {
   })
 }
 
+function getBySlug(slug) {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "SELECT * FROM post WHERE slug=?",
+      values: [slug]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve(results[0])
+      }
+    })
+  })
+}
+
 function update(postUuid, slug, title, html, css, js, excerpt, active, featured, userUuid) {
   return new Promise(function(resolve, reject) {
     database.setup.connection.query({
@@ -57,5 +72,6 @@ function update(postUuid, slug, title, html, css, js, excerpt, active, featured,
 module.exports = {
   create: create,
   get: get,
+  getBySlug: getBySlug,
   update: update
 }

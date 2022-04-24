@@ -33,6 +33,29 @@ function getRoot() {
   })
 }
 
+function getCollectionBySlug(slug) {
+  return new Promise(async function(resolve, reject) {
+    try {
+      let linkData = await get();
+      let collection = linkData.collection;
+      if (collection.length > 0) {
+        collection.forEach(function(collectionItem, collectionIndex) {
+          if (collectionItem.slug == slug) {
+            resolve(collectionItem)
+          };
+          if (collectionIndex == collection.length - 1) {
+            resolve()
+          }
+        })
+      } else {
+        resolve()
+      }
+    } catch(error) {
+      reject(error);
+    }
+  })
+}
+
 function getCollectionAll() {
   return new Promise(async function(resolve, reject) {
     try {
@@ -89,6 +112,7 @@ module.exports = {
   get: get,
   getRoot: getRoot,
   getCollectionAll: getCollectionAll,
+  getCollectionBySlug: getCollectionBySlug,
   updateRoot: updateRoot,
   updateCollection: updateCollection
 }
