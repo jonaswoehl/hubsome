@@ -1,6 +1,15 @@
+// --------------------------------------------------
+// node modules
+// --------------------------------------------------
 const express = require("express");
 var app = express.Router();
-
+const path = require("path");
+// --------------------------------------------------
+// custom modules
+// --------------------------------------------------
+const database = require("../../scripts/database");
+const shared = require("../../scripts/shared");
+const config = require("../../config.js");
 /*
 check if the member has an active and signed in session
 executes on every call of https://partner.elaskon.de/[...] which is not https://partner.elaskon.de/backend
@@ -27,14 +36,26 @@ app.use(function(req, res, next) {
 /*
 handling of requests via https://partner.elaskon.de/
 */
-app.get("/", function(req, res) {
+app.get("/:identifier?", async function(req, res) {
   // check if the member is already signed in by searching for the member object in the session
   if (req.session.member) {
     // if the member is signed in already the landingpage is skipped and the dashboard is rendered
-    res.redirect("/dashboard");
+    let slug = req.params.identifier;
+    if (slug) {
+      let collectionData = await database.setting.core.link.getCollectionBySlug(slug);
+      let pageData = await database.page.data.getBySlug(slug);
+      res.render("index", {
+        content: pageData.html,
+        slug: slug
+      })
+    } else {
+      res.render("index", {
+        slug: slug
+      });
+    }
   } else {
     // render the landingpage with the sign in form
-    res.render("frontend/index");
+    res.render("signin");
   }
 });
 
