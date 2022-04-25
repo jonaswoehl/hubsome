@@ -1,3 +1,4 @@
 module.exports = {
-  image: require("./image.js")
+  config: require("./config"),
+  image: require("./image")
 }

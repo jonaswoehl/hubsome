@@ -11,11 +11,109 @@
     </div>
     <input type="file" name="import_file" value="">
   </div>
-  {{!-- theme settings --}}
-  <h1 class="form_section-title">Seite</h1>
-  {{#expand title="Branding" description="Anpassung des Erscheinungsbilds des Backends" button="Erweitern" type="brand"}}
-
+  {{!-- current theme --}}
+  <div class="theme-information">
+    <h1>Aktives Theme</h1>
+    {{#with theme.config.information}}
+      <div class="theme-information-item theme-information-name">
+        {{name}}
+      </div>
+      <div class="theme-information-item theme-information-version">
+        Version: {{version}}
+      </div>
+      <div class="theme-information-item theme-information-description">
+        {{description}}
+      </div>
+      <div class="theme-information-item theme-information-license">
+        Lizensiert unter: {{license}}
+      </div>
+    {{/with}}
+  </div>
+  {{!-- universal theme settings --}}
+  <h1 class="form_section-title">Universelle Theme-Einstellungen</h1>
+  {{#expand title="Bildgrößen" description="to do" button="Erweitern" type="image"}}
+    <section class="form_section" data-type="image-size">
+      {{#each image.size}}
+        <div class="form-setting-core_item-row">
+          <div class="form-setting-item_information">
+            <div class="form_section-element form_input-container image-size_name">
+              <label class="form_input-label" for="name">ID</label>
+              <input class="input-uuid" type="text" name="name" value="{{this.name}}">
+            </div>
+          </div>
+          <div class="image-size_value">
+            <div class="image-size_width">
+              <div class="form_section-element form_input-container image-size_description">
+                <label class="form_input-label" for="description">Breite (px)</label>
+                <input type="text" name="width" value="{{this.width}}"></input>
+              </div>
+            </div>
+            <div class="image-size_height">
+              <div class="form_section-element form_input-container image-size_description">
+                <label class="form_input-label" for="description">Höhe (px)</label>
+                <input type="text" name="height" value="{{this.height}}"></input>
+              </div>
+            </div>
+          </div>
+          <div class="image-size_item-action" data-action="remove">
+            {{{svg "images/icons/bin.svg"}}}
+          </div>
+        </div>
+      {{/each}}
+      {{!-- new line --}}
+      <div class="form-setting-core_item-row" data-template="true">
+        <div class="form-setting-item_information">
+          <div class="form_section-element form_input-container image-size_name">
+            <label class="form_input-label" for="name">ID</label>
+            <input class="input-uuid" type="text" name="name" value="{{this.name}}">
+          </div>
+        </div>
+        <div class="image-size_value">
+          <div class="image-size_width">
+            <div class="form_section-element form_input-container image-size_description">
+              <label class="form_input-label" for="description">Breite (px)</label>
+              <input type="text" name="width" value="{{this.width}}"></input>
+            </div>
+          </div>
+          <div class="image-size_height">
+            <div class="form_section-element form_input-container image-size_description">
+              <label class="form_input-label" for="description">Höhe (px)</label>
+              <input type="text" name="height" value="{{this.height}}"></input>
+            </div>
+          </div>
+        </div>
+        <div class="image-size_item-action" data-action="add">
+          {{{svg "images/icons/add.svg"}}}
+        </div>
+      </div>
+    </section>
   {{/expand}}
+  <h1 class="form_section-title">Individuelle Theme-Einstellungen</h1>
+  {{!-- iterate over the setting categories --}}
+  {{#each theme.config.setting.custom}}
+    {{#expand title=name description=description button="Erweitern" type=id}}
+      {{!-- iterate over the items of the category --}}
+      {{#each content}}
+        <div class="form-setting_row" data-setting="{{id}}">
+          <div class="form-setting-item_information">
+            <div class="form_section-item-header">{{name}}</div>
+            <div class="">{{description}}</div>
+          </div>
+          <div class="">
+            {{#ifCondition type "==" "select"}}
+              {{> shared/input/select}}
+            {{/ifCondition}}
+            {{#ifCondition type "==" "text"}}
+              <input type="text" name="{{id}}" value="">
+            {{/ifCondition}}
+            {{#ifCondition type "==" "number"}}
+              <input type="number" name="{{id}}" value="">
+            {{/ifCondition}}
+          </div>
+        </div>
+      {{/each}}
+    {{/expand}}
+  {{/each}}
 </form>
 
 {{!-- custom inserts into layout --}}

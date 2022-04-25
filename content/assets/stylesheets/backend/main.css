@@ -2807,6 +2807,32 @@ expand helper
 .collection-preview_slug {
   font-weight: 600;
 }
+.form_setting-theme-edit .file-dropzone {
+  margin-bottom: 2rem;
+}
+.theme-information {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 4rem;
+}
+.theme-information h1 {
+  font-size: 1rem;
+  margin-bottom: 1rem;
+  font-weight: 200;
+}
+.theme-information-name {
+  font-weight: 600;
+}
+.theme-information-version {
+  margin-bottom: 1rem;
+  text-transform: lowercase;
+}
+.theme-information-description {
+  margin-bottom: 1rem;
+}
+.theme-information-license {
+  font-family: var(--font-elaskon-secondary);
+}
 
 *[data-template="true"] {
   opacity: 0.2;
