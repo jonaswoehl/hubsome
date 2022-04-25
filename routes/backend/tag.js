@@ -13,7 +13,6 @@ const shared = require("../../scripts/shared");
 
 app.get("/", async function(req, res) {
   let tagAll = await database.tag.all.get();
-  shared.debug("tagAll", tagAll)
   let tagAllExtended = await extendTag();
   function extendTag() {
     return new Promise(async function(resolve, reject) {
@@ -31,7 +30,6 @@ app.get("/", async function(req, res) {
     })
   }
   res.render("backend/tag/list", {
-    layout: "backend",
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
@@ -67,7 +65,6 @@ app.get("/add", async function(req, res) {
     })
   }
   res.render("backend/tag/add", {
-    layout: "backend",
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
@@ -124,7 +121,6 @@ app.get("/edit", async function(req, res) {
     updatedBy = await database.user.data.get(tagData.updated_by);
   }
   res.render("backend/tag/edit", {
-    layout: "backend",
     title: [{
       name: "Einstellung",
       link: "/backend/setting"

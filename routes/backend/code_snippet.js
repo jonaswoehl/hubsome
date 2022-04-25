@@ -23,7 +23,6 @@ app.get("/", async function(req, res) {
       name: "Übersicht",
       link: "/backend/code-snippet"
     }],
-    layout: "backend",
     code_snippet: {
       data: codeSnippetAll
     }
@@ -44,7 +43,6 @@ app.get("/edit", async function(req, res) {
       name: "Bearbeiten",
       link: "/backend/code-snippet"
     }],
-    layout: "backend",
     code_snippet: {
       data: codeSnippetData
     }
@@ -63,7 +61,6 @@ app.get("/add", async function(req, res) {
       name: "Hinzufügen",
       link: "/backend/code-snippet/add"
     }],
-    layout: "backend",
   });
 })
 

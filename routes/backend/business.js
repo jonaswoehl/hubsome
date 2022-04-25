@@ -44,7 +44,6 @@ app.get("/", async function(req, res) {
       name: "Übersicht",
       link: "/backend/business"
     }],
-    layout: "backend",
     business: businessAllExtended,
     fileType: [{
       uuid: "xlsx",
@@ -93,7 +92,6 @@ app.get("/edit", async function(req, res) {
       name: "Bearbeiten",
       link: "/backend/business"
     }],
-    layout: "backend",
     advisor: advisor,
     business: {
       advisor: businessAdvisor,
@@ -121,7 +119,6 @@ app.get("/add", async function(req, res) {
       name: "Hinzufügen",
       link: "/backend/business/add"
     }],
-    layout: "backend",
     country: countryData,
     membership: membershipData
   })

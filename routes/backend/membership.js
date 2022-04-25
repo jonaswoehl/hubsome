@@ -34,7 +34,6 @@ app.get("/", async function(req, res) {
     })
   }
   res.render("backend/membership/list", {
-    layout: "backend",
     title: [{
       name: res.locals.terminology.resource.membership,
       link: "/backend/membership"
@@ -50,7 +49,6 @@ app.get("/", async function(req, res) {
 
 app.get("/add", function(req, res) {
   res.render("backend/membership/add", {
-    layout: "backend",
     title: [{
       name: res.locals.terminology.resource.membership,
       link: "/backend/membership"
@@ -84,7 +82,6 @@ app.get("/edit", async function(req, res) {
     updatedBy = await database.user.data.get(membershipData.updated_by);
   }
   res.render("backend/membership/edit", {
-    layout: "backend",
     title: [{
       name: res.locals.terminology.resource.membership,
       link: "/backend/membership"

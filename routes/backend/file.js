@@ -29,7 +29,6 @@ app.get("/", async function(req, res) {
       name: "Übersicht",
       link: "/backend/file"
     }],
-    layout: "backend",
     advisor: advisorData,
     file: fileAll,
     membership: membershipData,

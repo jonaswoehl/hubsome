@@ -14,7 +14,6 @@ app.get("/", async function(req, res) {
   let postData = await database.post.all.get();
   // render the site
   res.render("backend/post/list", {
-    layout: "backend",
     title: [{
       name: "Beitrag",
       link: "/backend/post"
@@ -35,7 +34,6 @@ app.get("/add", async function(req, res) {
   let tagData = await database.tag.all.get();
   // render the site
   res.render("backend/post/add", {
-    layout: "backend",
     title: [{
       name: "Beitrag",
       link: "/backend/post"
@@ -61,7 +59,6 @@ app.get("/edit", async function(req, res) {
   let postUser = await database.postHasResource.user.getUser(postUuid);
   // render the site
   res.render("backend/post/edit", {
-    layout: "backend",
     title: [{
       name: "Beitrag",
       link: "/backend/post"

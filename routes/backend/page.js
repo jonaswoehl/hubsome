@@ -14,7 +14,6 @@ app.get("/", async function(req, res) {
   let pageData = await database.page.all.get();
   // render the site
   res.render("backend/page/list", {
-    layout: "backend",
     title: [{
       name: "Seite",
       link: "/backend/page"
@@ -51,7 +50,6 @@ app.get("/edit", async function(req, res) {
   let pageMembership = await database.pageHasResource.membership.getMembership(pageUuid);
   // render the site
   res.render("backend/page/edit", {
-    layout: "backend",
     title: [{
       name: "Seite",
       link: "/backend/page"

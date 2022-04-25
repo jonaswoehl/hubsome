@@ -54,7 +54,6 @@ app.get("/", async function(req, res) {
       name: "Dashboard",
       link: "/backend/dashboard"
     }],
-    layout: "backend",
     style: {
       content: {
         header: {

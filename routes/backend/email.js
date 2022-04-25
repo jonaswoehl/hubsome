@@ -13,7 +13,6 @@ app.get("/", async function(req, res) {
   let emailData = await database.email.all.get();
   let emailDataExtended = await extendEmailData(emailData);
   res.render("backend/email/index", {
-    layout: "backend",
     title: [{
       name: "E-Mail",
       link: "/backend/email"
@@ -50,7 +49,6 @@ app.get("/add", async function(req, res) {
   let memberData = await database.member.all.get();
   let membershipData = await database.membership.all.get();
   res.render("backend/email/add", {
-    layout: "backend",
     title: [{
       name: "E-Mail",
       link: "/backend/email"
@@ -84,7 +82,6 @@ app.get("/edit", async function(req, res) {
   let emailRole = await database.emailHasResource.role.getRole(emailUuid);
   let emailUser = await database.emailHasResource.user.getUser(emailUuid);
   res.render("backend/email/edit", {
-    layout: "backend",
     title: [{
       name: "E-Mail",
       link: "/backend/email"

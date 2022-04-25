@@ -12,7 +12,6 @@ const shared = require("../../scripts/shared");
 app.get("/", async function(req, res) {
   let apiData = await database.api.all.get();
   res.render("backend/api/index", {
-    layout: "backend",
     title: [{
       name: "API-Zugang",
       link: "/backend/api"
@@ -28,7 +27,6 @@ app.get("/", async function(req, res) {
 
 app.get("/add", async function(req, res) {
   res.render("backend/api/add", {
-    layout: "backend",
     title: [{
       name: "API-Zugang",
       link: "/backend/api"
@@ -62,7 +60,6 @@ app.get("/edit", async function(req, res) {
     updatedBy = await database.user.data.get(apiData.updated_by);
   }
   res.render("backend/api/edit", {
-    layout: "backend",
     title: [{
       name: "API-Zugang",
       link: "/backend/api"

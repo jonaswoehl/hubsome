@@ -12,7 +12,6 @@ const shared = require("../../scripts/shared");
 app.get("/", function(req, res) {
   // render the site
   res.render("backend/setting/list", {
-    layout: "backend",
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
@@ -49,7 +48,6 @@ app.get("/core", async function(req, res) {
   }
   shared.debug("collectionAllExtended", collectionAllExtended)
   res.render("backend/setting/core", {
-    layout: "backend",
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
@@ -78,7 +76,6 @@ app.get("/core", async function(req, res) {
 
 app.get("/theme", async function(req, res) {
   res.render("backend/setting/theme", {
-    layout: "backend",
     title: [{
       name: "Einstellung",
       link: "/backend/setting"

@@ -31,7 +31,6 @@ app.get("/", async function(req, res) {
       name: "Übersicht",
       link: "/backend/user"
     }],
-    layout: "backend",
     user: userAllExtended
   })
 });
@@ -72,7 +71,6 @@ app.get("/edit", async function(req, res) {
       name: "Bearbeiten",
       link: "/backend/user"
     }],
-    layout: "backend",
     gender: genderData,
     role: roleData,
     user: {
@@ -98,7 +96,6 @@ app.get("/add", async function(req, res) {
       name: "Hinzufügen",
       link: "/backend/user/add"
     }],
-    layout: "backend",
     gender: genderData,
     role: roleData
   })

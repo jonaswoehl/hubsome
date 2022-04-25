@@ -28,7 +28,6 @@ app.get("/", async function(req, res) {
     })
   }
   res.render("backend/division/list", {
-    layout: "backend",
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
@@ -66,7 +65,6 @@ app.get("/edit", async function(req, res) {
     updatedBy = await database.user.data.get(divisionData.updated_by);
   }
   res.render("backend/division/edit", {
-    layout: "backend",
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
@@ -88,7 +86,6 @@ app.get("/edit", async function(req, res) {
 
 app.get("/add", async function(req, res) {
   res.render("backend/division/add", {
-    layout: "backend",
     title: [{
       name: "Einstellung",
       link: "/backend/setting"

@@ -58,7 +58,7 @@ module.exports = function(app) {
       layoutsDir: path.join(__dirname, "../views/layouts/"),
       // Set the default layout pages are rendered in
       // Inside the "render" call another layout can be specified (res.render("index", {layout: "other"}))
-      defaultLayout: "backend",
+      defaultLayout: "default",
       // Set the path of the partials
       partialsDir: path.join(config.app.root, "views/partials/"),
       // Globally available helpers

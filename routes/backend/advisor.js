@@ -21,7 +21,6 @@ app.get("/", async function(req, res) {
       name: "Übersicht",
       link: "/backend/advisor"
     }],
-    layout: "backend",
     advisor: advisorData
   })
 });
@@ -64,7 +63,6 @@ app.get("/edit", async function(req, res) {
       name: "Bearbeiten",
       link: "/backend/advisor"
     }],
-    layout: "backend",
 		advisor: {
       business: advisorBusiness,
       createdBy: createdBy,
@@ -94,7 +92,6 @@ app.get("/add", async function(req, res) {
       name: "Hinzufügen",
       link: "/backend/advisor/add"
     }],
-    layout: "backend",
     business: businessData,
     division: divisionData,
     gender: genderData

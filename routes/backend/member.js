@@ -43,7 +43,6 @@ app.get("/", async function(req, res) {
       name: "Übersicht",
       link: "/backend/member"
     }],
-    layout: "backend",
     member: memberAllExtended
   })
 })
@@ -82,7 +81,6 @@ app.get("/edit", async function (req, res) {
   }
   // render the site
   res.render("backend/member/edit", {
-    layout: "backend",
     title: [{
       name: res.locals.terminology.resource.member,
       link: "/backend/member"
@@ -112,7 +110,6 @@ app.get("/add", async function(req, res) {
   let genderData = await database.gender.all.get();
   // render the site
   res.render("backend/member/add", {
-    layout: "backend",
     title: [{
       name: res.locals.terminology.resource.member,
       link: "/backend/member"

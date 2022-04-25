@@ -28,7 +28,6 @@ app.get("/", async function(req, res) {
     })
   }
   res.render("backend/role/index", {
-    layout: "backend",
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
@@ -48,7 +47,6 @@ app.get("/", async function(req, res) {
 app.get("/add", async function(req, res) {
   let componentData = await database.component.all.get();
   res.render("backend/role/add", {
-    layout: "backend",
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
@@ -70,7 +68,6 @@ app.get("/edit", async function(req, res) {
   let roleComponent = await database.roleHasResource.component.getComponent(roleUuid);
   let componentData = await database.component.all.get();
   res.render("backend/role/edit", {
-    layout: "backend",
     title: [{
       name: "Einstellung",
       link: "/backend/setting"

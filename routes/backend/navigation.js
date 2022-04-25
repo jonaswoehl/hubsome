@@ -12,7 +12,6 @@ const shared = require("../../scripts/shared");
 app.get("/", async function(req, res) {
   let navigationFrontendAll = await database.navigation.all.getByResourceGroup("frontend");
   res.render("backend/navigation/index", {
-    layout: "backend",
     title: [{
       name: "Navigation",
       link: "/backend/navigation"
@@ -33,7 +32,6 @@ app.get("/edit", async function(req, res) {
   shared.debug("navigationData", navigationData)
   // render the site
   res.render("backend/navigation/edit", {
-    layout: "backend",
     title: [{
       name: "Navigation",
       link: "/backend/navigation"
