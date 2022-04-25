@@ -44,8 +44,6 @@ module.exports = function(app) {
   // ----------
   // dedicated express handlebars engine for the backend
   app.use("/backend", function(req, res, next) {
-    // make the assets folder usable for the dom under [domain]/assets
-    app.use("/" + config.app.asset.directory, express.static(path.join(config.app.asset.path, config.app.asset.directory)));
     // the views directory needs to be reset since it will be overwritten after a frontend route call
     app.set("views", path.join(config.app.root, "views"));
     // create an express handlebars instance dedicated to the backend
@@ -74,10 +72,10 @@ module.exports = function(app) {
   // ----------
   // frontend
   // ----------
+  // make the assets folder defined in config.js available from outside
+  app.use("/assets", express.static("content/themes/partner.elaskon.de-theme/assets"));
   // needs to be at the end, otherwise all requests are caught by the "/" path
   app.use("/", function(req, res, next) {
-    // make the assets folder defined in config.js available from outside
-    app.use("/assets", express.static("content/themes/partner.elaskon.de-theme/assets"));
     // set the default views path to the /views directory inside the currently active theme folder
     app.set("views", path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme", "views"));
     // create an express handlebars instance dedicated to the frontend
