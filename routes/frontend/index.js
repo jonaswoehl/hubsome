@@ -10,10 +10,27 @@ const path = require("path");
 const database = require("../../scripts/database");
 const shared = require("../../scripts/shared");
 const config = require("../../config.js");
-/*
-check if the member has an active and signed in session
-executes on every call of https://partner.elaskon.de/[...] which is not https://partner.elaskon.de/backend
-*/
+
+// --------------------------------------------------
+// data defined in res.locals is available in every route from here
+// --------------------------------------------------
+app.use(async function(req, res, next) {
+  res.locals.core = {};
+  // get the business that runs the plattform and write it to the session for displaying purpose
+  let coreBusinessUuid = await database.setting.core.brand.getBusiness();
+  res.locals.site = {};
+  res.locals.site.brand = {};
+  res.locals.site.brand.business = await database.business.data.get(coreBusinessUuid);
+  res.locals.site.url = {};
+  res.locals.site.url.root = await database.setting.core.link.getRoot();
+  res.locals.site.url.path = req.path;
+  res.locals.site.url.base = req.baseUrl;
+  next();
+})
+// --------------------------------------------------
+// check if the member has an active and signed in session
+// executes on every call of https://partner.elaskon.de/[...] which is not https://partner.elaskon.de/backend
+// --------------------------------------------------
 app.use(function(req, res, next) {
   // if the member is already signed
   if (req.session.member) {
@@ -49,6 +66,13 @@ app.get("/:identifier?", async function(req, res) {
         slug: slug
       })
     } else {
+      let indexData = await database.page.data.getBySlug("index");
+      if ("html" in indexData) {
+        res.render("default", {
+          slug: slug,
+          content: indexData.html
+        })
+      }
       res.render("index", {
         slug: slug
       });
