@@ -470,16 +470,12 @@ try {
     // check if the sidebar is already opened
     if (editorSidebar.classList.contains("hidden")) {
       // sidebar is not open yet
-      editorMain.classList.add("defocus");
       editorSidebar.classList.replace("hidden", "visible");
-      navigationContainer.classList.toggle("defocus");
       // get the width of the first sidebar slide now it is not display: none; anymore
       editorSidebarSlideWidth = editorSidebar.querySelector(".content-editor-sidebar-slide").offsetWidth;
     } else {
       // sidebar is already open
-      editorMain.classList.remove("defocus");
       editorSidebar.classList.replace("visible", "hidden");
-      navigationContainer.classList.toggle("defocus");
     }
   })
   // ----------
