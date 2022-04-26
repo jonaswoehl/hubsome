@@ -85,12 +85,12 @@ module.exports = function(app) {
       // Not specified sites are rendered with default.hbs layout
       defaultView: "default",
       // Set the path for the layouts
-      layoutsDir: path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme", "layouts"),
+      layoutsDir: path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme", "views/layouts"),
       // Set the default layout pages are rendered in
       // Inside the "render" call another layout can be specified (res.render("index", {layout: "other"}))
       defaultLayout: "default",
       // Set the path of the partials
-      partialsDir: [path.join(config.app.root, "views/partials/"), path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme", "partials")],
+      partialsDir: [path.join(config.app.root, "views/partials/"), path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme", "views/partials")],
       // Globally available helpers
       helpers: require("../scripts/helper")
     }).engine);
