@@ -14,6 +14,7 @@ var socket = io();
 // handling of status overlays
 // --------------------------------------------------
 function socketStatusOverlay(data) {
+  console.log(data)
   if (typeof data == "object" && "status" in data) {
     switch (data.status) {
       case "success":

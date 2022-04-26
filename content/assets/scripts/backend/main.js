@@ -1138,3 +1138,10 @@ function convertHexToRgba(hex, alpha){
   }
   throw new Error("invalid input");
 }
+
+// --------------------------------------------------
+// socket response handling
+// --------------------------------------------------
+socket.on("backend/file/upload", function(data) {
+  socketStatusOverlay(data);
+})

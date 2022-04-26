@@ -433,10 +433,6 @@ try {
   console.log(error)
 }
 
-socket.on("backend/file/upload", function(data) {
-  socketStatusOverlay(data);
-})
-
 // --------------------------------------------------
 // file batch edit overlay
 // --------------------------------------------------
