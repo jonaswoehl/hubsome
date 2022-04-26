@@ -24,49 +24,6 @@ try {
   })
 
   // --------------------
-  // individual tracking for changes on setting category level
-  // --------------------
-  let expandBodyInner = formSettingCoreEdit.querySelectorAll(".expand-body > *");
-  expandBodyInner.forEach(function(expandBodyInnerItem) {
-    // ----------
-    // input elements
-    // ----------
-    // get all input elements per category
-    let input = expandBodyInnerItem.querySelectorAll("input, textarea");
-    // make sure there is at least one element before adding the event listener
-    if (input.length > 0) {
-      // listen for changes in the input values
-      input.forEach(function(inputItem) {
-        inputItem.addEventListener("keydown", function() {
-          // mark the parent expand element as updated
-          inputItem.closest(".expand").dataset.update = "true";
-        })
-      })
-    }
-    // ----------
-    // attributes, character data, child nodes
-    // ----------
-    let observer = new MutationObserver(function(mutationList) {
-      // iterate over all detected changes
-      mutationList.forEach(function(mutationItem) {
-        // filter out certain changes to prevent infinite loops or interpret the expanding animation as change
-        let regex = /data-expand|data-visible|data-update|class/g;
-        // if any other change was detected, mark the parent expand element as updated
-        if (regex.test(mutationItem.attributeName) == false) {
-          mutationItem.target.closest(".expand").dataset.update = "true";
-        }
-      })
-    });
-    // start observing the changes
-    observer.observe(formSettingCoreEdit, {
-      attributes: true,
-      characterData: true,
-      childList: true,
-      subtree: true
-    })
-  })
-
-  // --------------------
   // setting category: link
   // --------------------
   let linkSetting = formSettingCoreEdit.querySelector('.expand[data-type="link"]');
@@ -232,6 +189,58 @@ try {
   // to do
   console.log(error)
 }
+// --------------------------------------------------
+// tracking of changes
+// --------------------------------------------------
+try {
+    let formSetting = document.querySelectorAll('form[class*="form_setting"]');
+    // --------------------
+    // individual tracking for changes on setting category level
+    // --------------------
+    formSetting.forEach(function(formSettingItem) {
+      let expandBodyInner = formSettingItem.querySelectorAll(".expand-body > *");
+      expandBodyInner.forEach(function(expandBodyInnerItem) {
+        // ----------
+        // input elements
+        // ----------
+        // get all input elements per category
+        let input = expandBodyInnerItem.querySelectorAll("input, textarea");
+        // make sure there is at least one element before adding the event listener
+        if (input.length > 0) {
+          // listen for changes in the input values
+          input.forEach(function(inputItem) {
+            inputItem.addEventListener("keydown", function() {
+              // mark the parent expand element as updated
+              inputItem.closest(".expand").dataset.update = "true";
+            })
+          })
+        }
+        // ----------
+        // attributes, character data, child nodes
+        // ----------
+        let observer = new MutationObserver(function(mutationList) {
+          // iterate over all detected changes
+          mutationList.forEach(function(mutationItem) {
+            // filter out certain changes to prevent infinite loops or interpret the expanding animation as change
+            let regex = /data-expand|data-visible|data-update|class/g;
+            // if any other change was detected, mark the parent expand element as updated
+            if (regex.test(mutationItem.attributeName) == false) {
+              mutationItem.target.closest(".expand").dataset.update = "true";
+            }
+          })
+        });
+        // start observing the changes
+        observer.observe(formSettingItem, {
+          attributes: true,
+          characterData: true,
+          childList: true,
+          subtree: true
+        })
+      })
+    })
+} catch(error) {
+  // to do
+}
 
 // --------------------------------------------------
 // theme settings
@@ -253,6 +262,47 @@ try {
       console.log("wrong format")
     }
   })
+  formSettingThemeEdit.addEventListener("submit", function(event) {
+    event.preventDefault();
+    // get all updated categories to handle only the updated ones
+    let updateCategory = formSettingThemeEdit.querySelectorAll('.expand[data-update="true"]');
+    updateCategory.forEach(function(updateCategoryItem) {
+      // get all setting items of the category
+      let setting = updateCategoryItem.querySelectorAll(".form-setting_row");
+      // initialize the array that will hold all setting items of the category
+      let settingData = [];
+      // iterate over all settings of the category
+      setting.forEach(function(settingItem) {
+        let value;
+        // get the appropriate type of input and extract the set value
+        if (settingItem.querySelector("input")) {
+          value = settingItem.querySelector("input").value
+        } else if (settingItem.querySelector(".toggle")) {
+          value = settingItem.querySelector(".toggle").dataset.active == "true"
+        };
+        // add the id and value to the setting array
+        settingData.push({
+          id: settingItem.dataset.settingId,
+          value: value
+        })
+      });
+      console.log({
+        user_uuid: userUuid,
+        category: updateCategoryItem.dataset.type,
+        setting: settingData,
+      })
+      // submit the data to the server
+      socket.emit("backend/setting/theme/update", {
+        user_uuid: userUuid,
+        category: updateCategoryItem.dataset.type,
+        setting: settingData,
+      })
+    })
+  })
 } catch(error) {
   // to do
 }
+
+socket.on("backend/setting/theme/update", function(data) {
+  socketStatusOverlay(data)
+})

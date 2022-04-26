@@ -441,7 +441,6 @@ module.exports = function(socket) {
           status: "success"
         })
       }
-
     } catch(error) {
       socket.emit("backend/file/upload", {
         status: "error",
@@ -689,6 +688,20 @@ module.exports = function(socket) {
       })
     } catch(error) {
       socket.emit("backend/setting/core/update", {
+        status: "error",
+        message: error
+      })
+    }
+  })
+
+  socket.on("backend/setting/theme/update", async function(data) {
+    try {
+      await database.setting.theme.config.updateSettingCustom(data.category, data.setting, data.user_uuid);
+      socket.emit("backend/setting/theme/update", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/setting/theme/update", {
         status: "error",
         message: error
       })

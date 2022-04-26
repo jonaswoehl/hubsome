@@ -2815,11 +2815,6 @@ expand helper
   flex-direction: column;
   margin-bottom: 4rem;
 }
-.theme-information h1 {
-  font-size: 1rem;
-  margin-bottom: 1rem;
-  font-weight: 200;
-}
 .theme-information-name {
   font-weight: 600;
 }
@@ -2832,6 +2827,12 @@ expand helper
 }
 .theme-information-license {
   font-family: var(--font-elaskon-secondary);
+}
+.form_setting-theme-edit .expand .form_input-container {
+  flex-grow: 1;
+}
+.form_setting-theme-edit .expand .form_input-container .toggle {
+  margin-left: auto;
 }
 
 *[data-template="true"] {
