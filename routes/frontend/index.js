@@ -25,6 +25,9 @@ app.use(async function(req, res, next) {
   res.locals.site.url.root = await database.setting.core.link.getRoot();
   res.locals.site.url.path = req.path;
   res.locals.site.url.base = req.baseUrl;
+  res.locals.theme = {};
+  res.locals.theme.setting = {};
+  res.locals.theme.setting.custom = await database.setting.theme.config.compileSettingCustom();
   next();
 })
 // --------------------------------------------------
