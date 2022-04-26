@@ -372,6 +372,7 @@ function upload(buffer, data) {
           } catch(error) {
             throw error
           }
+          // await database.file.data.create()
           targetPath = file.utility.makePathAbsolute("test" + ".zip", data.kind);
           resolve();
           break;
