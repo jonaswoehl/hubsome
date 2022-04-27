@@ -1,6 +1,7 @@
 module.exports = {
-  date: require("./date.js"),
-  debug: require("./debug.js"),
-  token: require("./token.js"),
-  uuid: require("./uuid.js")
+  date: require("./date"),
+  debug: require("./debug"),
+  error: require("./error"),
+  token: require("./token"),
+  uuid: require("./uuid")
 }
