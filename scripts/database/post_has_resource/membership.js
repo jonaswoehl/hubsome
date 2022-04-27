@@ -4,6 +4,7 @@
 // --------------------------------------------------
 const database = {
   membership: require("../membership"),
+  post: require("../post"),
   setup: require("../setup")
 }
 const shared = require("../../shared");
@@ -23,8 +24,41 @@ function clear(postUuid) {
   })
 }
 
-function getPost() {
-
+function getPost(membershipUuid) {
+  return new Promise(async function(resolve, reject) {
+    if (membershipUuid) {
+      function getPostUuid(membershipUuid) {
+        return new Promise(function(resolve, reject) {
+          database.setup.connection.query({
+            sql: "SELECT * FROM post_has_resource WHERE resource_uuid=? AND resource=?",
+            values: [membershipUuid, "membership"]
+          }, function(error, results, fields) {
+            if (error) {
+              reject(error)
+            } else {
+              shared.debug("select results membership with uuid " + membershipUuid, results)
+              resolve(results)
+            }
+          })
+        })
+      }
+      let postUuid = await getPostUuid(membershipUuid);
+      let tmpArray = [];
+      if (postUuid.length > 0) {
+        postUuid.forEach(async function(item, index) {
+          tmpArray.push(await database.post.data.get(item.post_uuid))
+          if (index == postUuid.length - 1) {
+            shared.debug("resolve tmpArray", tmpArray)
+            resolve(tmpArray)
+          }
+        })
+      } else {
+        resolve()
+      }
+    } else {
+      resolve()
+    }
+  })
 }
 
 function getMembership(postUuid) {
