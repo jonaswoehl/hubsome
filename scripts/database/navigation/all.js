@@ -3,6 +3,9 @@
 // e.g. database.setup.connection
 // --------------------------------------------------
 const database = {
+  navigation: {
+    data: require("./data")
+  },
   setup: require("../setup")
 }
 const shared = require("../../shared");
@@ -30,7 +33,23 @@ function getByResourceGroup(resourceGroup) {
       if (error) {
         reject(error)
       } else {
-        resolve(results)
+        if (results.length > 0) {
+          results.forEach(function(resultItem, resultIndex) {
+            if (resultItem.section !== null) {
+              resultItem.section = JSON.parse(resultItem.section);
+              if (resultItem.section.length > 0) {
+                resultItem.section.forEach(async function(sectionItem, sectionIndex) {
+                  sectionItem = await database.navigation.data.extendSection(sectionItem);
+                })
+              }
+            }
+            if (resultIndex == results.length - 1) {
+              resolve(results)
+            }
+          })
+        } else {
+          resolve()
+        }
       }
     })
   })

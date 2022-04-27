@@ -131,6 +131,7 @@ function update(navigationUuid, resourceGroup, code, name, section, userUuid) {
 
 module.exports = {
   create: create,
+  extendSection: extendSection,
   get: get,
   getByCode: getByCode,
   remove: remove,
