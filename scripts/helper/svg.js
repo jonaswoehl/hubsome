@@ -1,23 +1,36 @@
-/*
-Extracts and returns the SVG code of an SVG in the asset folder so it can be manipulated via CSS styles
-Usage:
-  {{{svg "[subpath inside assets directory]"}}}
-*/
+// --------------------------------------------------
+// Extracts and returns the SVG code of an SVG in the asset folder so it can be manipulated via CSS styles
+// Usage:
+//  {{{svg "[subpath inside assets directory]"}}}
+// --------------------------------------------------
 
-/*
-built in modules
-*/
+// --------------------------------------------------
+// built in modules
+// --------------------------------------------------
 const fs = require("fs");
 const path = require("path");
-/*
-custom modules
-*/
+// --------------------------------------------------
+// custom modules
+// --------------------------------------------------
 const config = require("../../config.js");
+const shared = require("../../scripts/shared");
 
 
-module.exports = function(subpath) {
-  // construct the path of the assets directory
-  let assetsPath = path.join(config.app.asset.path, config.app.asset.directory);
+module.exports = function(subpath, options) {
+  // regex to evaluate, wether the helper was called from the backend or the frontend
+  let regexTheme = /content\/themes/g;
+  // initialize the variable that will hold the relative path (to the app) of the svg to read
+  let assetsPath;
+  // check if the helper was called from the frontend or the backend to construct the correct file path
+  // check if options object exists to allow calling the helper from outside of views
+  if (options && "data" in options && regexTheme.test(options.data.exphbs.filePath) == true) {
+    // called from frontend
+    // extract the relative path from the absolute path of the rendered layout and cut off all unnecessary directories
+    assetsPath = path.join(options.data.exphbs.filePath.replace(config.app.root + "/", "").replace(/\/views.*/g, ""), "assets")
+  } else {
+    // called from backend
+    assetsPath = path.join(config.app.asset.path, config.app.asset.directory);
+  }
   // construct the path to the file
   let svgPath = path.join(assetsPath, subpath);
   try {
