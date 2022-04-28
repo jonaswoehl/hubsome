@@ -15,6 +15,10 @@ try {
     formPageAdd.querySelectorAll("#multi-select_membership .multi-select_result").forEach(function(item) {
       membership.push(item.dataset.uuid)
     })
+    let tag = [];
+    formPageAdd.querySelectorAll("#multi-select_tag .multi-select_result").forEach(function(item) {
+      tag.push(item.dataset.uuid)
+    })
     let formData = {
       userUuid: userUuid,
       slug: slug,
@@ -23,7 +27,8 @@ try {
       css: css,
       js: js,
       active: active,
-      membership: membership
+      membership: membership,
+      tag: tag
     }
     console.log(formData)
     socket.emit("backend/page/add", formData)
@@ -55,6 +60,10 @@ try {
     formPageEdit.querySelectorAll("#multi-select_membership .multi-select_result").forEach(function(item) {
       membership.push(item.dataset.uuid)
     })
+    let tag = [];
+    formPageEdit.querySelectorAll("#multi-select_tag .multi-select_result").forEach(function(item) {
+      tag.push(item.dataset.uuid)
+    })
     let formData = {
       userUuid: userUuid,
       pageUuid: pageUuid,
@@ -64,7 +73,8 @@ try {
       css: css,
       js: js,
       active: active,
-      membership: membership
+      membership: membership,
+      tag: tag
     }
     console.log(formData)
     socket.emit("backend/page/edit", formData)

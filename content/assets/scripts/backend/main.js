@@ -487,11 +487,11 @@ try {
   // jumping to different slides
   // ----------
   let editorSidebarButtonSectionCode = editorSidebar.querySelectorAll(".editor_sidebar-button-section-code");
-  editorSidebarButtonSectionCode.forEach(function(item) {
+  editorSidebarButtonSectionCode.forEach(function(item, index) {
     // when a slide marker is clicked
     item.addEventListener("click", function() {
       // set the scroll to the appropriate position
-      editorSidebar.scrollLeft = editorSidebarSlideWidth * 1;
+      editorSidebar.scrollLeft = editorSidebarSlideWidth * (index + 1);
     })
   })
   // ----------
