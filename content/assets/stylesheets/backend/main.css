@@ -1348,7 +1348,13 @@ input[type="text"].multi-select_input {
   white-space: nowrap;
   background-color: var(--color-elaskon-generic-white);
   color: black;
+  border: 1px solid transparent;
   border-radius: var(--border-radius-regular);
+}
+.multi-select_result[data-style="dark"] {
+  background-color: transparent;
+  border-color: var(--color-elaskon-generic-white);
+  color: var(--color-elaskon-generic-white);
 }
 .multi-select_value {
   margin: 0 0.2rem 0 0;
@@ -1498,6 +1504,7 @@ backend navigation
   flex-shrink: 0;
   width: var(--avatar-size-regular);
   height: var(--avatar-size-regular);
+  filter: grayscale();
 }
 .navigation-header_name {
   font-size: 0.8rem;
@@ -1915,6 +1922,9 @@ input.editor-title {
   width: 100%;
   padding: 2rem;
 }
+.content-editor-sidebar-slide .form_section {
+  flex-grow: 1;
+}
 input[name="slug"] {
   margin: 0 0 0.4rem 0;
 }
@@ -2172,6 +2182,9 @@ setting list
   flex-direction: column;
   transition: all var(--transition-timing-regular);
 }
+.setting-navigation-section-item .form_input-container {
+  width: 100%;
+}
 .navigation-section-title {
   flex-basis: 15%;
   flex-shrink: 1;
@@ -2232,7 +2245,7 @@ setting list
 .navigation-section-icon_move-down svg {
   transform: rotate(90deg);
 }
-.navigation-section-icon_delete svg {
+.navigation-section-icon svg {
   height: 1rem;
 }
 
