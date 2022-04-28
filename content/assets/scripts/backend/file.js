@@ -403,7 +403,7 @@ formFileCreate.addEventListener("submit", function() {
   event.preventDefault();
   let name = formFileCreate.querySelector('input[name="name"]').value;
   let type = formFileCreate.dataset.type;
-  let path = formFileCreate.querySelector('input[name="path"]').value;
+  let path = formFileCreate.dataset.path;
   socket.emit("backend/file/create", {
     user_uuid: userUuid,
     name: name,

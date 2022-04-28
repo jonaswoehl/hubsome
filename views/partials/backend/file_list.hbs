@@ -1,60 +1,62 @@
-<div class="file-list list" {{#unless read_only}}data-search="true" data-list-select="true"{{/unless}} data-layout="{{#if session.user.config.file.list.layout}}{{session.user.config.file.list.layout}}{{else}}list{{/if}}">
-  <div class="file-list-header file-list-item">
-    {{#unless hidden.select}}
-      <div class="list-column_aside list-row-select">{{!-- placeholder --}}</div>
-    {{/unless}}
-    <div class="file-list-column file-list-column_main">
-      <div class="file-list-column file-list-column_type file-list-icon">Typ</div>
-      <div class="file-list-column file-list-column_name">Dateiname</div>
-      {{#unless hidden.size}}
-        <div class="file-list-column file-list-column_size">Größe</div>
+{{#with file}}
+  <div class="file-list list" {{#unless view.read_only}}data-search="true" data-list-select="true"{{/unless}} data-layout="{{#if ../session.user.config.file.list.layout}}{{../session.user.config.file.list.layout}}{{else}}list{{/if}}">
+    <div class="file-list-header file-list-item">
+      {{#unless view.hidden.select}}
+        <div class="list-column_aside list-row-select">{{!-- placeholder --}}</div>
       {{/unless}}
-      {{#unless hidden.created_at}}
-        <div class="file-list-column file-list-column_created-at">Erstellt</div>
-      {{/unless}}
-      {{#unless hidden.updated_at}}
-        <div class="file-list-column file-list-column_updated-at">Zuletzt geändert</div>
-      {{/unless}}
-    </div>
-    {{#unless hidden.sidebar}}
-      <div class="file-list-column list-column_aside">Mehr</div>
-    {{/unless}}
-  </div>
-  {{#if path.data}}
-    {{#each path.data}}
-      {{!-- directory has content --}}
-      <div class="file-list-row list-row file-list-item" data-uuid="{{this.uuid}}" data-type="{{this.type}}">
-        {{#unless ../hidden.select}}
-          <div class="file-list-column list-column_aside file-list-icon list-row-select icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
+      <div class="file-list-column file-list-column_main">
+        <div class="file-list-column file-list-column_type file-list-icon">Typ</div>
+        <div class="file-list-column file-list-column_name">Dateiname</div>
+        {{#unless view.hidden.size}}
+          <div class="file-list-column file-list-column_size">Größe</div>
         {{/unless}}
-        <a class="file-list-column file-list-column_main list-column_anchor" href="/backend/file?path={{#ifCondition this.type "==" "directory"}}{{#ifCondition this.path "==" "/"}}{{this.path}}{{this.name}}{{else}}{{this.path}}/{{this.name}}{{/ifCondition}}{{/ifCondition}}">
-          <div class="file-list-column file-list-column_type file-list-icon file-list-icon_{{this.type}}">{{#ifCondition this.type "==" "file"}}{{{svg "images/icons/file.svg"}}}{{else}}{{{svg "images/icons/directory.svg"}}}{{/ifCondition}}</div>
-          <div class="file-list-column file-list-column_name">{{this.name}}{{this.extension}}</div>
-          {{#unless ../hidden.size}}
-            <div class="file-list-column file-list-column_size">{{#ifCondition this.type "==" "file"}}{{fileSize this.size}}{{/ifCondition}}</div>
-          {{/unless}}
-          {{#unless ../hidden.created_at}}
-            <div class="file-list-column file-list-column_created-at">{{date this.created_at "dd.mm.yyyy hh.mm"}}</div>
-          {{/unless}}
-          {{#unless ../hidden.updated_at}}
-            <div class="file-list-column file-list-column_updated-at">{{date this.updated_at "dd.mm.yyyy hh.mm"}}</div>
-          {{/unless}}
-        </a>
-        {{#unless ../hidden.sidebar}}
-          <div class="file-list-column list-column_aside file-list-column_sidebar-toggle sidebar-toggle file-list-icon icon-toggle">{{{svg "images/icons/sidebar.svg"}}}</div>
+        {{#unless view.hidden.created_at}}
+          <div class="file-list-column file-list-column_created-at">Erstellt</div>
         {{/unless}}
-        {{#ifCondition this.type "==" "file"}}
-          <div class="file-list-thumbnail">
-            <img class="file-thumbnail" src="{{thumbnail type="file" uuid=this.uuid}}" alt="thumbnail for file {{this.name}}{{this.extension}}" loading="lazy">
-          </div>
-        {{/ifCondition}}
+        {{#unless view.hidden.updated_at}}
+          <div class="file-list-column file-list-column_updated-at">Zuletzt geändert</div>
+        {{/unless}}
       </div>
-    {{/each}}
-  {{else}}
-    {{!-- directory is empty --}}
-    <div class="file-list-description" data-type="upload">
-      <div class="file-list-description_icon">{{{svg "images/icons/upload.svg"}}}</div>
-      <div class="file-list-description_text">Bisher ist dieses Verzeichnis leer. Laden Sie ihre erste Datei hoch.</div>
+      {{#unless view.hidden.sidebar}}
+        <div class="file-list-column list-column_aside">Mehr</div>
+      {{/unless}}
     </div>
-  {{/if}}
-</div>
+    {{#if path.data}}
+      {{#each path.data}}
+        {{!-- directory has content --}}
+        <div class="file-list-row list-row file-list-item" data-uuid="{{this.uuid}}" data-type="{{this.type}}">
+          {{#unless ../view.hidden.select}}
+            <div class="file-list-column list-column_aside file-list-icon list-row-select icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
+          {{/unless}}
+          <a class="file-list-column file-list-column_main list-column_anchor" href="/backend/file?path={{#has this.type "==" "directory"}}{{#has this.path "==" "/"}}{{this.path}}{{this.name}}{{else}}{{this.path}}/{{this.name}}{{/has}}{{/has}}">
+            <div class="file-list-column file-list-column_type file-list-icon file-list-icon_{{this.type}}">{{#has this.type "==" "file"}}{{{svg "images/icons/file.svg"}}}{{else}}{{{svg "images/icons/directory.svg"}}}{{/has}}</div>
+            <div class="file-list-column file-list-column_name">{{this.name}}{{this.extension}}</div>
+            {{#unless ../view.hidden.size}}
+              <div class="file-list-column file-list-column_size">{{#has this.type "==" "file"}}{{fileSize this.size}}{{/has}}</div>
+            {{/unless}}
+            {{#unless ../view.hidden.created_at}}
+              <div class="file-list-column file-list-column_created-at">{{date this.created_at "dd.mm.yyyy hh.mm"}}</div>
+            {{/unless}}
+            {{#unless ../view.hidden.updated_at}}
+              <div class="file-list-column file-list-column_updated-at">{{date this.updated_at "dd.mm.yyyy hh.mm"}}</div>
+            {{/unless}}
+          </a>
+          {{#unless ../view.hidden.sidebar}}
+            <div class="file-list-column list-column_aside file-list-column_sidebar-toggle sidebar-toggle file-list-icon icon-toggle">{{{svg "images/icons/sidebar.svg"}}}</div>
+          {{/unless}}
+          {{#has this.type "==" "file"}}
+            <div class="file-list-thumbnail">
+              <img class="file-thumbnail" src="{{thumbnail type="file" uuid=this.uuid}}" alt="thumbnail for file {{this.name}}{{this.extension}}" loading="lazy">
+            </div>
+          {{/has}}
+        </div>
+      {{/each}}
+    {{else}}
+      {{!-- directory is empty --}}
+      <div class="file-list-description" data-type="upload">
+        <div class="file-list-description_icon">{{{svg "images/icons/upload.svg"}}}</div>
+        <div class="file-list-description_text">Bisher ist dieses Verzeichnis leer. Laden Sie ihre erste Datei hoch.</div>
+      </div>
+    {{/if}}
+  </div>
+{{/with}}

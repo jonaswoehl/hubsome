@@ -34,6 +34,13 @@ function addNavigationSectionToggleEventListener(sectionItem) {
   })
 }
 
+function addNavigationSectionDeleteEventListener(sectionItem) {
+  let deleteIcon = sectionItem.querySelector('.navigation-section-icon[data-action="delete"]');
+  deleteIcon.addEventListener("click", function() {
+    sectionItem.remove();
+  })
+}
+
 try {
   let formNavigationEdit = document.querySelector("#form_navigation-edit");
   // --------------------------------------------------
@@ -43,6 +50,7 @@ try {
   // process each element of a particular navigation individually
   settingNavigationSection.forEach(function(sectionItem) {
     addNavigationSectionToggleEventListener(sectionItem);
+    addNavigationSectionDeleteEventListener(sectionItem);
     // make section draggable
     makeDraggable(sectionItem);
     // initialize the state of the section

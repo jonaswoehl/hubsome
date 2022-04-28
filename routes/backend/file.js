@@ -30,14 +30,18 @@ app.get("/", async function(req, res) {
       link: "/backend/file"
     }],
     advisor: advisorData,
-    file: fileAll,
-    membership: membershipData,
-    path: {
-      data: pathData,
-      name: pathName,
-      request: pathName,
-      level: pathLevelData
+    file: {
+      path: {
+        data: pathData,
+        name: pathName,
+        request: pathName,
+        level: pathLevelData
+      },
+      view: {
+
+      }
     },
+    membership: membershipData,
     tag: tagData,
     user: userData
   })

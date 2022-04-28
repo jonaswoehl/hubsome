@@ -800,6 +800,7 @@ module.exports = function(socket) {
       let uuid = shared.uuid.create();
       await database.page.data.create(uuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.active, formData.userUuid);
       await database.pageHasResource.membership.update(uuid, formData.membership);
+      await database.pageHasResource.tag.update(uuid, formData.tag);
       socket.emit("backend/page/edit", {
         status: "success"
       })
@@ -815,6 +816,7 @@ module.exports = function(socket) {
     try {
       await database.page.data.update(formData.pageUuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.active, formData.userUuid);
       await database.pageHasResource.membership.update(formData.pageUuid, formData.membership);
+      await database.pageHasResource.tag.update(formData.pageUuid, formData.tag);
       socket.emit("backend/page/edit", {
         status: "success"
       })
@@ -881,15 +883,19 @@ module.exports = function(socket) {
         if (index == data.length - 1) {
           appInstance.render("partials/backend/file_list", {
             layout: false,
-            hidden: {
-              select: true,
-              size: true,
-              created_at: true,
-              updated_at: true,
-              sidebar: true
-            },
-            path: {
-              data: pathData
+            file: {
+              path: {
+                data: pathData
+              },
+              view: {
+                hidden: {
+                  select: true,
+                  size: true,
+                  created_at: true,
+                  updated_at: true,
+                  sidebar: true
+                }
+              }
             }
           }, function(error, html) {
             if (error) {
