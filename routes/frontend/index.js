@@ -45,25 +45,32 @@ app.use(async function(req, res, next) {
 // data defined in res.locals is available in every route from here
 // --------------------------------------------------
 app.use(async function(req, res, next) {
-  res.locals.core = {};
   // get the business that runs the plattform and write it to the session for displaying purpose
   let coreBusinessUuid = await database.setting.core.brand.getBusiness();
-  res.locals.site = {};
-  res.locals.site.brand = {};
-  res.locals.site.brand.business = await database.business.data.get(coreBusinessUuid);
-  res.locals.site.brand.business.logo = path.join("media", file.utility.createMediaPathRelative("business", coreBusinessUuid, "avatar"), "avatar_l.png"),
-  res.locals.site.url = {};
-  res.locals.site.url.root = await database.setting.core.link.getRoot();
-  res.locals.site.url.path = req.path;
-  res.locals.site.url.base = req.baseUrl;
-  res.locals.member = req.session.member;
-  res.locals.theme = {};
-  res.locals.theme.setting = {};
-  res.locals.theme.setting.custom = await database.setting.theme.config.compileSettingCustom();
-  res.locals.navigation = await database.navigation.all.getByResourceGroup("frontend");
-  res.locals.page = await database.page.all.get();
-  shared.debug("session", req.session)
-  res.locals.post = await database.postHasResource.membership.getPost(req.session.member.membership_uuid);
+  res.locals.core = {};
+  res.locals.site = {
+    brand: {
+      business: await database.business.data.get(coreBusinessUuid),
+      logo: path.join("media", file.utility.createMediaPathRelative("business", coreBusinessUuid, "avatar"), "avatar_l.png")
+    },
+    theme: {
+      setting: {
+        custom: await database.setting.theme.config.compileSettingCustom()
+      }
+    },
+    url: {
+      root: await database.setting.core.link.getRoot(),
+      path: req.path,
+      base: req.baseUrl
+    }
+  }
+  res.locals.navigation = await database.navigation.all.getByResourceGroup("frontend")
+  // only make the following data available when the member is signed in
+  if (req.session.member) {
+    res.locals.member = req.session.member;
+    res.locals.page = await database.page.all.get();
+    res.locals.post = await database.postHasResource.membership.getPost(req.session.member.membership_uuid);
+  }
   next();
 })
 // --------------------------------------------------
