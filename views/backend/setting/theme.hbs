@@ -100,18 +100,18 @@
             <div class="">{{description}}</div>
           </div>
           <div class="form_section-element form_input-container">
-            {{#ifCondition type "==" "select"}}
+            {{#has type "==" "select"}}
               {{> shared/input/select}}
-            {{/ifCondition}}
-            {{#ifCondition type "==" "text"}}
+            {{/has}}
+            {{#has type "==" "text"}}
               <input type="text" name="{{id}}" value="{{#if value}}{{value}}{{else}}{{default}}{{/if}}">
-            {{/ifCondition}}
-            {{#ifCondition type "==" "number"}}
+            {{/has}}
+            {{#has type "==" "number"}}
               <input type="number" name="{{id}}" value="{{default}}">
-            {{/ifCondition}}
-            {{#ifCondition type "==" "toggle"}}
+            {{/has}}
+            {{#has type "==" "toggle"}}
               {{> shared/input/toggle active=value}}
-            {{/ifCondition}}
+            {{/has}}
           </div>
         </div>
       {{/each}}

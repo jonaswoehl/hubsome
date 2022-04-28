@@ -1,4 +1,4 @@
-  // Usage: {{#ifCondition invoice_status_data.id "===" 2}} ... {{else}} ... {{/ifCondition}}
+  // Usage: {{#has invoice_status_data.id "===" 2}} ... {{else}} ... {{/has}}
 
 module.exports = function(condition1, operator, condition2, options) {
     switch (operator) {

@@ -24,7 +24,7 @@
         </nav>
         {{!-- main content view--}}
         <div class="site-body-item content-container">
-          {{#ifCondition style.content.header.visible "!==" false}}
+          {{#has style.content.header.visible "!==" false}}
             <div class="content-item content-header">
               <div class="content-header_title">
                 {{#each title}}
@@ -33,7 +33,7 @@
               </div>
               {{{insert.backend_content-header}}}
             </div>
-          {{/ifCondition}}
+          {{/has}}
           {{!-- insert of the views --}}
           {{{body}}}
         </div>

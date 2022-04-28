@@ -11,22 +11,22 @@
   <div class="overlay-search-item overlay-search-result-container hidden">
     {{!-- header row --}}
     {{!-- resourcegroup "file" --}}
-    {{#ifCondition resourceGroup "==" "file"}}
+    {{#has resourceGroup "==" "file"}}
       <div class="search-options-header">
         <div class="search-option-item_icon">{{!-- placeholder --}}</div>
         <div class="search-option-item search-option-item_name">Name</div>
         <div class="search-option-item search-option-item_path">Pfad</div>
       </div>
-    {{/ifCondition}}
+    {{/has}}
     <ul class="search-options">
       {{#each searchOption}}
         {{!-- resourcegroup "file" --}}
-        {{#ifCondition ../resourceGroup "==" "file"}}
-          <a href="/backend/file?path={{#ifCondition this.type "==" "directory"}}{{#ifCondition this.path "==" "/"}}{{this.path}}{{this.name}}{{else}}{{this.path}}/{{this.name}}{{/ifCondition}}{{/ifCondition}}">
+        {{#has ../resourceGroup "==" "file"}}
+          <a href="/backend/file?path={{#has this.type "==" "directory"}}{{#has this.path "==" "/"}}{{this.path}}{{this.name}}{{else}}{{this.path}}/{{this.name}}{{/has}}{{/has}}">
             <li class="search-option">
-              <div class="search-option-item_icon file-list-icon_{{this.type}}">{{#ifCondition this.type "==" "directory"}}{{{svg "images/icons/directory.svg"}}}{{else}}{{{svg "images/icons/file.svg"}}}{{/ifCondition}}</div>
+              <div class="search-option-item_icon file-list-icon_{{this.type}}">{{#has this.type "==" "directory"}}{{{svg "images/icons/directory.svg"}}}{{else}}{{{svg "images/icons/file.svg"}}}{{/has}}</div>
               <div class="search-option-item search-option-item_name">{{this.name}}</div>
-              <div class="search-option-item search-option-item_path font_secondary">{{this.path}}{{#ifCondition this.path "==" "/"}}{{else}}/{{/ifCondition}}{{this.name}}</div>
+              <div class="search-option-item search-option-item_path font_secondary">{{this.path}}{{#has this.path "==" "/"}}{{else}}/{{/has}}{{this.name}}</div>
             </li>
           </a>
         {{!-- all other resourcegroups --}}
@@ -48,7 +48,7 @@
               {{/if}}
             </li>
           </a>
-        {{/ifCondition}}
+        {{/has}}
       {{/each}}
     </ul>
   </div>

@@ -14,7 +14,7 @@
       <h1 class="form_section-title">Darstellung</h1>
       {{!-- name --}}
       <div class="form_section-element form_input-container">
-        <label class="form_input-label" for="name">{{#ifCondition file.data.type "==" "file"}}Datei{{else}}Ordner{{/ifCondition}}name</label>
+        <label class="form_input-label" for="name">{{#has file.data.type "==" "file"}}Datei{{else}}Ordner{{/has}}name</label>
         <input class="input-uuid" type="text" name="name" value="{{file.data.name}}" placeholder="Name hinzufügen">
       </div>
       {{!-- display name --}}

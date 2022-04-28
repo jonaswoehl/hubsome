@@ -8,7 +8,7 @@ module.exports = {
   foreach: require("./foreach"),
   file: require("./file"),
   fileSize: require("./file_size"),
-  ifCondition: require("./if_condition"),
+  has: require("./has"),
   insert: require("./insert"),
   stringReplace: require("./string_replace"),
   stringSplit: require("./string_split"),

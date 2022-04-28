@@ -1,9 +1,8 @@
 <div class="overlay-static overlay-file-create hidden" data-autofocus="true">
-  <form class="content-form" id="form-file_create" method="post" data-type="{{type}}">
-    <input type="hidden" name="path" value="{{path.name}}">
-    <h1 class="overlay-title">{{#ifCondition type "==" "directory"}}Verzeichnis{{/ifCondition}} erstellen</h1>
+  <form class="content-form" id="form-file_create" method="post" data-type="{{type}}" data-path="{{file.path.name}}">
+    <h1 class="overlay-title">{{#has type "==" "directory"}}Verzeichnis{{/has}} erstellen</h1>
     <div class="overlay-description">
-      <p>Pfad: <span class="font_secondary">{{path.name}}</span></p>
+      <p>Pfad: <span class="font_secondary">{{file.path.name}}</span></p>
     </div>
     <section class="form_section">
       <div class="form_section-element form_input-container">
@@ -11,6 +10,6 @@
         <input class="input-uuid" type="text" name="name" value="" placeholder="Verzeichnisname eingeben">
       </div>
     </section>
-    <button class="button button_main-action" type="submit" name="button">{{#ifCondition type "==" "directory"}}Verzeichnis{{/ifCondition}} erstellen</button>
+    <button class="button button_main-action" type="submit" name="button">{{#has type "==" "directory"}}Verzeichnis{{/has}} erstellen</button>
   </form>
 </div>

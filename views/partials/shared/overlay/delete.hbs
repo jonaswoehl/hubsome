@@ -2,9 +2,9 @@
   <form class="form-delete" id="form-delete_navigation" method="post">
     <h1 class="overlay-title">{{resourceGroup}} wirklich löschen?</h1>
     <div class="overlay-description">
-      {{#ifCondition resourceGroup "===" "navigation"}}
+      {{#has resourceGroup "===" "navigation"}}
         <p>Möchten Sie die Navigation <span class="font_strong overlay-delete_item-name"></span> (<span class="font_secondary overlay-delete_item-code"></span>) wirklich löschen?</p>
-      {{/ifCondition}}
+      {{/has}}
     </div>
     {{!-- hidden target of the file upload --}}
     <input type="file" name="import_file" value="">

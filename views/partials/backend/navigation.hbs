@@ -73,14 +73,14 @@
             <div class="navigation-item_name">{{#if terminology.resource.advisor}}{{terminology.resource.advisor}}{{else}}Berater{{/if}}</div>
           </a>
         </li>
-        {{#ifCondition session.user.role.code "===" "admin"}}
+        {{#has session.user.role.code "===" "admin"}}
           <li class="navigation-item navigation-item_second-level">
             <a href="/backend/user">
               <div class="navigation-item_icon">{{{svg "images/icons/user.svg"}}}</div>
               <div class="navigation-item_name">{{#if terminology.resource.user}}{{terminology.resource.user}}{{else}}Benutzer{{/if}}</div>
             </a>
           </li>
-        {{/ifCondition}}
+        {{/has}}
       </ul>
     </li>
     <span class="navigation_separator"></span>
