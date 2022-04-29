@@ -51,7 +51,7 @@ app.use(async function(req, res, next) {
   res.locals.site = {
     brand: {
       business: await database.business.data.get(coreBusinessUuid),
-      logo: path.join("media", file.utility.createMediaPathRelative("business", coreBusinessUuid, "avatar"), "avatar_l.png")
+      logo: path.join("/media", file.utility.createMediaPathRelative("business", coreBusinessUuid, "avatar"), "avatar_l.png")
     },
     theme: {
       setting: {
@@ -81,7 +81,7 @@ app.use("/share", require("./share"));
 // --------------------------------------------------
 // handling of requests via https://partner.elaskon.de/
 // --------------------------------------------------
-app.get("/:identifier?", async function(req, res) {
+app.get("/:identifier?/:nested_slug?", async function(req, res) {
   // get the requested route/slug
   let slug = req.params.identifier;
   try {
@@ -97,6 +97,42 @@ app.get("/:identifier?", async function(req, res) {
         }
         // let collectionData = await database.setting.core.link.getCollectionBySlug(slug);
         let pageData = await database.page.data.getBySlug(slug);
+        // --------------------
+        // collection route
+        // --------------------
+        let collectionAll = await database.setting.core.link.getCollectionAll();
+        // evaluate wether there are any collections to process
+        if (collectionAll.length > 0) {
+          // ----------
+          // redirect a site called by its original slug to the site with the collection slug
+          // ----------
+          if (pageData) {
+            let pageTagAll = await database.pageHasResource.tag.getTag(pageData.uuid);
+            if (pageTagAll && pageTagAll.length > 0) {
+              let collectionSlug;
+              if (collectionAll.length > 0) {
+                collectionAll.forEach(function(collectionItem) {
+                  if (pageTagAll.some(function(item) {
+                    return item.uuid == collectionItem.tag_uuid
+                  })) {
+                    collectionSlug = collectionItem.slug
+                  }
+                })
+                if (typeof collectionSlug == "string" && collectionSlug !== "") {
+                  res.redirect("/" + collectionSlug + "/" + slug)
+                }
+              }
+            }
+          }
+          // ----------
+          // process routes pointing to a collection
+          // ----------
+          if (collectionAll.some(function(item) {
+            return item.slug == slug
+          })) {
+            pageData = await database.page.data.getBySlug(req.params.nested_slug);
+          }
+        }
         // check if pageData was returned
         if (typeof pageData == "object" && "html" in pageData) {
           // if pageData is valid, overwrite the content variable
@@ -104,6 +140,9 @@ app.get("/:identifier?", async function(req, res) {
         } else {
           throw new shared.error.Create(404)
         }
+        // --------------------
+        // regular route
+        // --------------------
         if (fs.existsSync(path.join(themeLayoutsDirectory, slug + ".hbs")) == true) {
           res.render(slug, {
             slug: slug,
@@ -116,6 +155,10 @@ app.get("/:identifier?", async function(req, res) {
           })
         }
       } else {
+        // --------------------
+        // routes without a slug
+        // --------------------
+        // check if a page with the slug "index" was created
         let indexData = await database.page.data.getBySlug("index");
         // make sure that a page with the slug "index" was defined in the backend
         if (typeof indexData == "object" && "html" in indexData) {

@@ -46,10 +46,16 @@ function getTag(pageUuid) {
     }
     let tagUuid = await getTagUuid(pageUuid);
     let tmpArray = [];
-    tagUuid.forEach(async function(item, index) {
-      tmpArray.push(await database.tag.data.get(item.resource_uuid))
-    })
-    resolve(tmpArray)
+    if (tagUuid.length > 0) {
+      tagUuid.forEach(async function(item, index) {
+        tmpArray.push(await database.tag.data.get(item.resource_uuid))
+        if (index == tagUuid.length - 1) {
+          resolve(tmpArray)
+        }
+      })
+    } else {
+      resolve()
+    }
   })
 }
 
