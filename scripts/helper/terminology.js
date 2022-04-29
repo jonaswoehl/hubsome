@@ -5,7 +5,6 @@ module.exports = function(options) {
   if (options.data.root._locals) {
     terminology = options.data.root._locals.terminology;
   }
-  shared.debug("terminology helper", terminology)
   if (terminology !== null && terminology[options.hash.type][options.hash.term]) {
     return terminology[options.hash.type][options.hash.term]
   } else {

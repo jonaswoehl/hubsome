@@ -23,16 +23,13 @@ function get() {
 }
 
 function getIsoCode() {
-  shared.debug("inside getIsoCode", true)
   return new Promise(function(resolve, reject) {
     database.setup.connection.query({
       sql: "SELECT iso_code FROM country"
     }, function(error, results, fields) {
       if (error) {
-        shared.debug("iso select error", error)
         reject(error)
       } else {
-        shared.debug("iso select", results)
         resolve(results)
       }
     })

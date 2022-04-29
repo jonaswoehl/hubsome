@@ -57,7 +57,6 @@ function getTag(fileUuid) {
 function update(fileUuid, tagArray) {
   return new Promise(async function(resolve, reject) {
     await clear(fileUuid);
-    shared.debug("tagArray", tagArray)
     if (tagArray.length > 0) {
       // recreate the entries again
       // initialize the array for bulk inserting into the database

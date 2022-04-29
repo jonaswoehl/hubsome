@@ -15,7 +15,6 @@ const database = {
 const shared = require("../../shared");
 
 function getByEmail(emailUuid, mode) {
-  shared.debug("call uuid " + emailUuid, mode)
   return new Promise(function(resolve, reject) {
     database.setup.connection.query({
       sql: "SELECT * FROM email_has_resource WHERE email_uuid=?",

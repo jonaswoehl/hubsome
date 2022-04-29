@@ -6,8 +6,6 @@ const handlebars = require("express-handlebars").create().handlebars;
 
 module.exports = function(context, options) {
   try {
-    // shared.debug("foreach options", options)
-    // shared.debug("foreach context", context)
     let result = "";
     if (context && context.length > 0) {
       if ("hash" in options && "id" in options.hash) {

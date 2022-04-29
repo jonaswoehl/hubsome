@@ -36,7 +36,6 @@ function getPost(membershipUuid) {
             if (error) {
               reject(error)
             } else {
-              shared.debug("select results membership with uuid " + membershipUuid, results)
               resolve(results)
             }
           })
@@ -48,7 +47,6 @@ function getPost(membershipUuid) {
         postUuid.forEach(async function(item, index) {
           tmpArray.push(await database.post.data.get(item.post_uuid))
           if (index == postUuid.length - 1) {
-            shared.debug("resolve tmpArray", tmpArray)
             resolve(tmpArray)
           }
         })

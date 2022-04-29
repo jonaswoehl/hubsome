@@ -28,7 +28,6 @@ function get(apiUuid) {
 
 function create(name, description, config, active, userUuid) {
   return new Promise(async function(resolve, reject) {
-    shared.debug("inside api create", true)
     let uuid = shared.uuid.create();
     let token = shared.token.create(10);
     await database.token.register("api", uuid, token);

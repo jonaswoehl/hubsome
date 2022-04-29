@@ -57,7 +57,6 @@ function getAdvisor(fileUuid) {
 function update(fileUuid, advisorArray) {
   return new Promise(async function(resolve, reject) {
     await clear(fileUuid);
-    shared.debug("advisorArray", advisorArray)
     if (advisorArray.length > 0) {
       // recreate the entries again
       // initialize the array for bulk inserting into the database

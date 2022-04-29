@@ -38,7 +38,6 @@ function get() {
 
 function getByPath(path) {
   return new Promise(function(resolve, reject) {
-    shared.debug("path", path)
     database.setup.connection.query({
       sql: "SELECT * FROM file WHERE path=?",
       values: [path]
@@ -46,7 +45,6 @@ function getByPath(path) {
       if (error) {
         reject(error)
       } else {
-        shared.debug("fileResults", results)
         resolve(results)
       }
     })

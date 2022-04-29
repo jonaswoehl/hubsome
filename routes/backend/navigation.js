@@ -29,7 +29,6 @@ app.get("/edit", async function(req, res) {
   let uuid = req.query.uuid;
   let pageData = await database.page.all.get();
   let navigationData = await database.navigation.data.get(uuid);
-  shared.debug("navigationData", navigationData)
   // render the site
   res.render("backend/navigation/edit", {
     title: [{

@@ -43,7 +43,6 @@ module.exports = function(socket) {
     try {
       await database.user.config.updateNavigationVisibility(requestData.user_uuid, requestData.visible);
     } catch(error) {
-      shared.debug("backend/navigation/toggle error", error)
     }
   })
 
@@ -977,7 +976,6 @@ module.exports = function(socket) {
         tag: tagData
       }, function(error, html) {
         if (error) {
-          shared.debug("app render error", error)
           // TO DO
         } else {
           socket.emit("backend/render/file/sidebar", {
@@ -988,7 +986,6 @@ module.exports = function(socket) {
         }
       })
     } catch(error) {
-      shared.debug("file sidebar render error", error)
       socket.emit("backend/render/file/sidebar", {
         status: "error",
         error: error
