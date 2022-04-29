@@ -144,7 +144,6 @@ function read(fileUuid) {
         extension: fileData.extension
       })
     } catch(error) {
-      shared.debug("read error", error)
       reject(error)
     }
   })
@@ -165,7 +164,6 @@ function remove(fileUuid) {
       await database.file.data.remove(fileUuid);
       resolve();
     } catch(error) {
-      shared.debug("error in remove", error)
       reject(error)
     }
   })
@@ -302,12 +300,24 @@ function upload(buffer, data) {
               // get the relative path in the media directory for the file to be uploaded
               mediaPathRelative = "/" + path.join(data.resource_group, data.media_resource_group);
               // update the absolute file path
-              targetPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, "favicon.png"), data.kind);
+              let targetPathFavicon = file.utility.makePathAbsolute(path.join(mediaPathRelative, "favicon.png"), data.kind);
               // resize the file and retreive the new buffer
               let faviconBuffer = await file.image.createFavicon(buffer, 32);
-              await writeFile(faviconBuffer, targetPath);
+              await writeFile(faviconBuffer, targetPathFavicon);
               // get the stats of the newly created file
-              stat = fs.statSync(targetPath);
+              stat = fs.statSync(targetPathFavicon);
+              resolve();
+              break;
+            case "custom":
+              // get the relative path in the media directory for the file to be uploaded
+              mediaPathRelative = file.utility.createMediaPathRelative(data.resource_group, data.resource_uuid, "custom");
+              // update the absolute file path
+              let targetPathCustom = file.utility.makePathAbsolute(path.join(mediaPathRelative, data.name + data.extension), data.kind);
+              await writeFile(buffer, targetPathCustom);
+              // get the stats of the newly created file
+              stat = fs.statSync(targetPathCustom);
+              // create a record for the file in the database
+              await database.file.data.create(data.name, null, null, data.kind, data.type, mediaPathRelative, data.extension, stat.size, true, null, data.user_uuid);
               resolve();
               break;
             case "signin-background":

@@ -1443,6 +1443,7 @@ backend layout
   margin-right: var(--site-padding);
   padding-right: 2rem;
   border-right: 1px solid var(--color-elaskon-generic-dark-shade-1);
+  /* background-color: #0B0B0D; */
   transition: all var(--transition-timing-regular);
 }
 .navigation-container-hidden {
@@ -1913,6 +1914,9 @@ input.editor-title {
 }
 .content-editor-sidebar .form_input-container {
   flex-grow: 1;
+}
+.content-editor-sidebar .file-browser-header {
+  justify-content: flex-end;
 }
 .content-editor-sidebar-slide {
   display: flex;
@@ -2479,7 +2483,9 @@ file browser
 .file-browser-header {
   display: flex;
   flex-direction: row;
+  align-items: center;
   margin-bottom: 1rem;
+  gap: 2rem;
 }
 .file-list-path {
   flex-grow: 1;
@@ -2497,6 +2503,11 @@ file browser
 }
 .file-list-path_separator:first-child {
   margin-left: 0;
+}
+.file-list-action {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 .file-browser-body {
   display: flex;

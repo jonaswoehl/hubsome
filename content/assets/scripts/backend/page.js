@@ -83,6 +83,12 @@ try {
   console.log(error)
 }
 
+let fileUploadToggle = document.querySelector('.icon-toggle[data-action="upload"]');
+let overlayFileUpload = document.querySelector('.overlay-file_upload[data-file-kind="media"]');
+fileUploadToggle.addEventListener("click", function() {
+  displayOverlay(overlayFileUpload);
+})
+
 // retrieve the status of the request
 socket.on("backend/page/edit", function(data) {
   socketStatusOverlay(data);

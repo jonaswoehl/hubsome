@@ -8,6 +8,7 @@ var app = express.Router();
 // --------------------------------------------------
 const database = require("../../scripts/database");
 const shared = require("../../scripts/shared");
+const file = require("../../scripts/file");
 
 app.get("/", async function(req, res) {
   // retreive the required information from the database
@@ -52,7 +53,7 @@ app.get("/edit", async function(req, res) {
   let pageMembership = await database.pageHasResource.membership.getMembership(pageUuid);
   let pageTag = await database.pageHasResource.tag.getTag(pageUuid);
   let tagData = await database.tag.all.getInternal();
-  let pathData = await database.file.all.getByPath("/");
+  let pathData = await database.file.all.getByPath(file.utility.createMediaPathRelative("page", pageUuid, "custom"));
   // render the site
   res.render("backend/page/edit", {
     title: [{
@@ -73,7 +74,9 @@ app.get("/edit", async function(req, res) {
       },
       view: {
         hidden: {
-          select: true
+          select: true,
+          sidebar: true,
+          updated_at: true
         }
       }
     },

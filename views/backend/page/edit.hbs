@@ -2,6 +2,10 @@
 {{#insert "backend_content-header"}}
   <div class="content-header_item content-header_icons">
     <div class="content-header_icon-section">
+      <div class="content-header_icon list-select_toggle icon-toggle">{{{svg "images/icons/share.svg"}}}</div>
+      <div class="content-header_icon file-browser-icon_batch-edit icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
+    </div>
+    <div class="content-header_icon-section">
       <a class="content-header_icon" href="/backend/page/delete?uuid={{page.data.uuid}}">{{{svg "images/icons/bin.svg"}}}</a>
     </div>
   </div>
@@ -91,8 +95,20 @@
     <div class="content-editor-sidebar-slide">
       <section class="form_section form_section-editor-code">
         <h1 class="form_section-title">Dateien</h1>
-        {{!-- file list --}}
-        {{> backend/file_list}}
+        <div class="file-browser">
+          {{!-- header --}}
+          <div class="file-browser-header">
+            <div class="file-list-action">
+              <div class="file-list-icon icon-toggle" data-action="upload">{{{svg "images/icons/upload.svg"}}}</div>
+            </div>
+            <div class="file-list-layout-toggle">
+              <div class="file-list-icon icon-toggle" data-layout="list" data-active="{{#has session.user.config.file.list.layout "==" "list"}}true{{else}}false{{/has}}">{{{svg "images/icons/list.svg"}}}</div>
+              <div class="file-list-icon icon-toggle" data-layout="grid" data-active="{{#has session.user.config.file.list.layout "==" "grid"}}true{{else}}false{{/has}}">{{{svg "images/icons/grid.svg"}}}</div>
+            </div>
+          </div>
+          {{!-- file list --}}
+          {{> backend/file_list}}
+        </div>
       </section>
       <section class="form_section-editor-back">
         {{{svg "images/icons/arrow.svg"}}}<span>zurück</span>
@@ -110,8 +126,10 @@
 {{#insert "overlay"}}
   {{> shared/overlay/success}}
   {{> shared/overlay/error}}
+  {{> backend/overlay/file_upload kind="media" uuid=page.data.uuid resource-group="page" media-resource-group="custom"}}
 {{/insert}}
 {{!-- scripts --}}
 {{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/backend/file.js"}}"></script>
   <script type="text/javascript" src="{{asset "scripts/backend/page.js"}}"></script>
 {{/insert}}

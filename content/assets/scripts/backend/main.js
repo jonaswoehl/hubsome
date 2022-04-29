@@ -675,7 +675,7 @@ function getActualFileName(fileName) {
   let fileNameWithoutExtension = fileName.split(".");
   // cut the extension from the file Name
   fileNameWithoutExtension.pop();
-  return fileNameWithoutExtension;
+  return fileNameWithoutExtension.toString();
 }
 
 function getFileExtension(fileName) {
@@ -711,6 +711,7 @@ function uploadFile(uploadForm, displayData) {
     // split the uploaded data into chunks that are sent individually to the server
     // allows tracking of the upload progress
     let chunk = await chunkArray(uploadFile[0], 100);
+    let name;
     switch (uploadForm.dataset.fileResourceGroup) {
       case "file":
         // ----------
@@ -718,7 +719,7 @@ function uploadFile(uploadForm, displayData) {
         // ----------
         // get the relevant data for a file upload of type "file"
         let path = uploadForm.querySelector('input[name="path"]').value;
-        let name = uploadForm.querySelector('input[name="name"]').value;
+        name = uploadForm.querySelector('input[name="name"]').value;
         // start emitting the first chunk
         uploadFileChunk(chunk[0], uploadFile, path, name);
         socket.on("backend/file/upload/progress", function(data) {
@@ -741,6 +742,8 @@ function uploadFile(uploadForm, displayData) {
         let resourceUuid;
         if (uploadForm.dataset.resourceUuid) {
           resourceUuid = uploadForm.dataset.resourceUuid;
+        } else if (uploadForm.dataset.uuid) {
+          resourceUuid = uploadForm.dataset.uuid
         };
         let mediaResourceGroup = uploadForm.dataset.mediaResourceGroup;
         // start emitting the first chunk
@@ -833,19 +836,40 @@ function uploadFileChunk(chunkItem, uploadFile, path, name) {
   })
 };
 function uploadMediaChunk(chunkItem, uploadFile, resourceGroup, resourceUuid, mediaResourceGroup) {
-  socket.emit("backend/file/upload", {
-    // nth chunk
-    buffer: chunkItem,
-    // indicates the server that the data is sent in chunks
-    chunk: true,
-    kind: "media",
-    user_uuid: userUuid,
-    media_resource_group: mediaResourceGroup,
-    resource_group: resourceGroup,
-    resource_uuid: resourceUuid,
-    extension: getFileExtension(uploadFile[0].name),
-    type: "file"
-  })
+  switch (mediaResourceGroup) {
+    case "custom":
+      socket.emit("backend/file/upload", {
+        // nth chunk
+        buffer: chunkItem,
+        // indicates the server that the data is sent in chunks
+        chunk: true,
+        kind: "media",
+        user_uuid: userUuid,
+        media_resource_group: mediaResourceGroup,
+        resource_group: resourceGroup,
+        resource_uuid: resourceUuid,
+        // file name needs to be submitted
+        name: getActualFileName(uploadFile[0].name),
+        extension: getFileExtension(uploadFile[0].name),
+        type: "file"
+      })
+      break;
+    default:
+      socket.emit("backend/file/upload", {
+        // nth chunk
+        buffer: chunkItem,
+        // indicates the server that the data is sent in chunks
+        chunk: true,
+        kind: "media",
+        user_uuid: userUuid,
+        media_resource_group: mediaResourceGroup,
+        resource_group: resourceGroup,
+        resource_uuid: resourceUuid,
+        extension: getFileExtension(uploadFile[0].name),
+        type: "file"
+      })
+      break;
+  }
 };
 function uploadThemeChunk(chunkItem, uploadFile) {
   socket.emit("backend/file/upload", {
