@@ -47,24 +47,26 @@ app.use(async function(req, res, next) {
 app.use(async function(req, res, next) {
   // get the business that runs the plattform and write it to the session for displaying purpose
   let coreBusinessUuid = await database.setting.core.brand.getBusiness();
+  let settingCoreLink = await database.setting.core.link.get();
+  res.locals.brand = {
+    business: await database.business.data.get(coreBusinessUuid),
+    logo: path.join("/media", file.utility.createMediaPathRelative("business", coreBusinessUuid, "avatar"), "avatar_l.png")
+  }
   res.locals.core = {};
+  res.locals.navigation = await database.navigation.all.getByResourceGroup("frontend")
+  res.locals.theme = {
+    setting: {
+      custom: await database.setting.theme.config.compileSettingCustom()
+    }
+  }
   res.locals.site = {
-    brand: {
-      business: await database.business.data.get(coreBusinessUuid),
-      logo: path.join("/media", file.utility.createMediaPathRelative("business", coreBusinessUuid, "avatar"), "avatar_l.png")
-    },
-    theme: {
-      setting: {
-        custom: await database.setting.theme.config.compileSettingCustom()
-      }
-    },
+    name: settingCoreLink.root.name,
     url: {
-      root: await database.setting.core.link.getRoot(),
+      root: settingCoreLink.root,
       path: req.path,
       base: req.baseUrl
     }
   }
-  res.locals.navigation = await database.navigation.all.getByResourceGroup("frontend")
   // only make the following data available when the member is signed in
   if (req.session.member) {
     res.locals.member = req.session.member;
@@ -89,6 +91,7 @@ app.get("/:identifier?/:nested_slug?", async function(req, res) {
     if (req.session.member) {
       // initialize the variable that will hold the compiled html to be insertend in the {{{content}}} block in the view
       let content;
+      let title;
       // if the member is signed in already the landingpage is skipped and the dashboard is rendered
       // check if the url was called with a slug
       if (slug) {
@@ -97,6 +100,9 @@ app.get("/:identifier?/:nested_slug?", async function(req, res) {
         }
         // let collectionData = await database.setting.core.link.getCollectionBySlug(slug);
         let pageData = await database.page.data.getBySlug(slug);
+        if (pageData) {
+          res.locals.site.title = pageData.title;
+        }
         // --------------------
         // collection route
         // --------------------
@@ -162,6 +168,7 @@ app.get("/:identifier?/:nested_slug?", async function(req, res) {
         let indexData = await database.page.data.getBySlug("index");
         // make sure that a page with the slug "index" was defined in the backend
         if (typeof indexData == "object" && "html" in indexData) {
+          res.locals.site.title = indexData.title;
           content = indexData.html
         }
         // check if the theme contains a dedicated index.hbs view

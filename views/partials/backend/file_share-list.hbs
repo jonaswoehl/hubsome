@@ -11,10 +11,10 @@
     <div class="list-column file-share-list-column_action">{{!-- placeholder --}}</div>
   </div>
   {{#each file.share.data}}
-    <div class="list-row list-item file-share-list_item" data-uuid="{{this.uuid}}" data-url="{{../core.link.root.url}}/share?token={{this.token_data.token}}">
+    <div class="list-row list-item file-share-list_item" data-uuid="{{this.uuid}}" data-url="{{../core.link.root.url}}/share/{{this.token_data.token}}">
       <div class="list-column file-share-list-column_name">{{this.name}}</div>
       {{!-- <div class="list-column file-share-list-column_message">{{this.message}}</div> --}}
-      <a class="list-column file-share-list-column_url" href="{{../core.link.root.url}}/share?token={{this.token_data.token}}">/share?token={{this.token_data.token}}</a>
+      <a class="list-column file-share-list-column_url" href="{{../core.link.root.url}}/share/{{this.token_data.token}}">/share/{{this.token_data.token}}</a>
       <div class="list-column file-share-list-column_created-at">{{date this.created_at}}</div>
       <div class="list-column file-share-list-column_action">
         {{!-- <div class="file-share-list-column_action-icon icon-toggle" data-action="information">
