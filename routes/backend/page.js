@@ -32,7 +32,6 @@ app.get("/add", async function(req, res) {
   let membershipData = await database.membership.all.get();
   let tagData = await database.tag.all.getInternal();
   res.render("backend/page/add", {
-    layout: "backend",
     title: [{
       name: "Seite",
       link: "/backend/page"
