@@ -7,6 +7,7 @@ const handlebars = require("express-handlebars").create().handlebars;
 module.exports = function(context, options) {
   try {
     let result = "";
+    shared.debug("for each context", context)
     if (context && context.length > 0) {
       if ("hash" in options && "id" in options.hash) {
         let navigationIndex = context.findIndex(function(item) {
