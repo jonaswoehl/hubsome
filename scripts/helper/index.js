@@ -10,6 +10,7 @@ module.exports = {
   fileSize: require("./file_size"),
   has: require("./has"),
   insert: require("./insert"),
+  media: require("./media"),
   stringReplace: require("./string_replace"),
   stringSplit: require("./string_split"),
   terminology: require("./terminology"),
