@@ -22,8 +22,10 @@ function group(results, groupBy) {
         results.forEach(function(resultItem, resultIndex) {
           // construct the string that will be the name of the date
           let dateString = helper.date(resultItem.created_at, "dd.mm.yyyy");
-          // push the current history item to the object
-          dayObject[dateString].push(resultItem);
+          if (dayObject[dateString]) {
+            // push the current history item to the object
+            dayObject[dateString].push(resultItem);
+          }
           // make sure all entries where processed before resolving
           if (resultIndex == results.length - 1) {
             resolve(dayObject);
