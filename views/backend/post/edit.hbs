@@ -8,9 +8,16 @@
   <button class="content-header_item button button_main-action" type="submit" name="button" form="form_post-edit">Speichern</button>
 {{/insert}}
 
-<form class="content-item content-editor" id="form_post-edit" method="post">
+<form class="content-item content-editor" id="form_post-edit" method="post" data-uuid="{{post.data.uuid}}">
   <div class="content-editor-item content-editor-main">
-    <input type="hidden" name="postUuid" value="{{post.data.uuid}}">
+    {{!-- cover image upload --}}
+    <div class="file-dropzone" data-file-resource-group="media" data-media-resource-group="cover" data-resource-group="post" data-resource-uuid="{{post.data.uuid}}" data-drop-resource="file" data-drop-resource-group="media" data-drop-media-resource-group="cover">
+      <div class="import_file-icon">
+        {{{svg "images/icons/upload.svg"}}}
+      </div>
+      <img class="import_file-preview" src="/media/post/{{post.data.uuid}}/cover/cover_l.png" alt="post cover image">{{!-- placeholder --}}
+      <input type="file" name="import_file" value="">
+    </div>
     <input class="editor-title" type="text" name="title" value="{{post.data.title}}" placeholder="Titel des Beitrags">
     {{!-- editor html --}}
     {{~> shared/input/editor-code input=post.data.html title=post.data.title language="html" resourceGroup="post"}}
@@ -116,6 +123,7 @@
   {{> shared/overlay/success}}
   {{> shared/overlay/error}}
   {{> backend/overlay/editor_insert}}
+  {{> backend/overlay/progress}}
 {{/insert}}
 {{!-- scripts --}}
 {{#insert "scripts"}}

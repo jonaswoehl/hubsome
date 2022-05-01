@@ -56,9 +56,17 @@ socket.on("backend/post/add", function(data) {
 // --------------------------------------------------
 try {
   let formPostEdit = document.querySelector("#form_post-edit");
-  formPostEdit.onsubmit = function(event) {
+  formPostEdit.addEventListener("submit", async function(event) {
     event.preventDefault();
-    let postUuid = formPostEdit.querySelector('input[name="postUuid"]').value;
+    let coverUploadForm = formPostEdit.querySelector('.file-dropzone[data-drop-media-resource-group="cover"]')
+    if (coverUploadForm.dataset.update == "true") {
+      await uploadFile(coverUploadForm, {
+        progress: {
+          overlay: true
+        }
+      })
+    }
+    let postUuid = formPostEdit.dataset.uuid;
     let slug = formPostEdit.querySelector('input[name="slug"]').value;
     let title = formPostEdit.querySelector('input[name="title"]').value;
     let html = formPostEdit.querySelector("#editor-code_post-html_input").value;
@@ -96,7 +104,7 @@ try {
     }
     console.log(formData)
     socket.emit("backend/post/edit", formData)
-  }
+  })
 } catch(error) {
   console.log(error)
 }
@@ -106,14 +114,14 @@ socket.on("backend/post/edit", function(data) {
   socketStatusOverlay(data);
 })
 
-window.addEventListener("beforeunload", function(event) {
-  console.log("unload");
-  event.preventDefault();
-  event.returnValue = "asdasdas"
-  let updatedItems = document.querySelectorAll('*[data-update="true"]');
-  if (updatedItems.length > 0) {
-    // event.preventDefault();
-    // event.returnValue = "";
-    return "hallo"
-  }
-})
+// window.addEventListener("beforeunload", function(event) {
+//   console.log("unload");
+//   event.preventDefault();
+//   event.returnValue = "asdasdas"
+//   let updatedItems = document.querySelectorAll('*[data-update="true"]');
+//   if (updatedItems.length > 0) {
+//     // event.preventDefault();
+//     // event.returnValue = "";
+//     return "hallo"
+//   }
+// })

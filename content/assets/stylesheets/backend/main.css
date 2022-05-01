@@ -462,6 +462,9 @@ button {
   text-decoration: none;
   cursor: pointer;
 }
+img[src=""] {
+  visibility: hidden;
+}
 /* --------------------------------------------------
 generic site structure
 -------------------------------------------------- */
@@ -1203,6 +1206,9 @@ avatar
   height: 100%;
   width: 100%;
   object-fit: cover;
+}
+.overlay-file_upload[data-media-resource-group="avatar"] {
+  max-width: 20vw;
 }
 /* --------------------------------------------------
 edit forms (e.g. for members or users)
@@ -2416,9 +2422,6 @@ file browser
   height: 100%;
   object-fit: cover;
 }
-.file-thumbnail[src=""] {
-  display: none;
-}
 .file-list[data-layout="list"] .file-list-thumbnail {
   display: none;
 }
@@ -2935,4 +2938,9 @@ expand helper
 }
 .chart-api {
   height: 4rem;
+}
+
+#form_post-edit .file-dropzone {
+  height: 10rem;
+  padding: 0;
 }

@@ -870,6 +870,19 @@ function uploadMediaChunk(chunkItem, uploadFile, resourceGroup, resourceUuid, me
       })
       break;
   }
+  console.log({
+    // nth chunk
+    buffer: chunkItem,
+    // indicates the server that the data is sent in chunks
+    chunk: true,
+    kind: "media",
+    user_uuid: userUuid,
+    media_resource_group: mediaResourceGroup,
+    resource_group: resourceGroup,
+    resource_uuid: resourceUuid,
+    extension: getFileExtension(uploadFile[0].name),
+    type: "file"
+  })
 };
 function uploadThemeChunk(chunkItem, uploadFile) {
   socket.emit("backend/file/upload", {
