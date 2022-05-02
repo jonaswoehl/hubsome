@@ -63,6 +63,7 @@ function remove(shareUuid) {
 }
 
 module.exports = {
+  get: get,
   create: create,
   remove: remove
 }

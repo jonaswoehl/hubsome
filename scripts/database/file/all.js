@@ -2,7 +2,11 @@
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
 // e.g. database.setup.connection
 // --------------------------------------------------
+const path = require("path");
 const database = {
+  file: {
+    data: require("./data")
+  },
   setup: require("../setup")
 }
 const shared = require("../../shared");
@@ -51,9 +55,39 @@ function getByPath(path) {
   })
 }
 
+function getRecurring(fileUuid) {
+  return new Promise(async function(resolve, reject) {
+    try {
+      let rootData = await database.file.data.get(fileUuid);
+      resolve(await extendRecurring(rootData));
+    } catch(error) {
+      reject(error);
+    }
+  })
+}
+
+function extendRecurring(rootData) {
+  return new Promise(async function(resolve, reject) {
+    await getSiblings(rootData);
+    async function getSiblings(fileItem) {
+      if (fileItem.type == "directory") {
+        fileItem.content = await getByPath(path.join(fileItem.path, fileItem.name));
+        if (fileItem.content.length > 0) {
+          await Promise.all(fileItem.content.map(async function(item) {
+            await getSiblings(item);
+          }))
+        }
+      }
+      return fileItem;
+    }
+    resolve(rootData)
+  })
+}
+
 
 module.exports = {
   clearByResourceGroup: clearByResourceGroup,
   get: get,
-  getByPath: getByPath
+  getByPath: getByPath,
+  getRecurring: getRecurring
 }
