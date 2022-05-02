@@ -20,6 +20,8 @@ app.get("/:slug", async function(req, res) {
   let slug = req.params.slug;
   try {
     let postData = await database.post.data.getBySlug(slug);
+    // compile the html from the database with the globally accessible context
+    postData.content = req.app.locals.engineFrontend.handlebars.compile(postData.html)(req.app.locals.context)
     if (postData) {
       let context = {
         helpers: {

@@ -5,6 +5,7 @@ const express = require("express");
 var app = express.Router();
 const path = require("path");
 const fs = require("fs");
+const expressHandlebars = require("express-handlebars");
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
@@ -86,7 +87,9 @@ app.get("/:identifier?/:nested_slug?", async function(req, res) {
         // check if pageData was returned
         if (typeof pageData == "object" && "html" in pageData) {
           // if pageData is valid, overwrite the content variable
-          content = pageData.html
+          // compile the html string stored in the database to allow working with handlebars variables
+          // the context deferrs from the context in the themes and is defined in the global routing index.js
+          content = req.app.locals.engineFrontend.handlebars.compile(pageData.html)(req.app.locals.context)
         } else {
           throw new shared.error.Create(404)
         }
@@ -109,11 +112,12 @@ app.get("/:identifier?/:nested_slug?", async function(req, res) {
         // routes without a slug
         // --------------------
         // check if a page with the slug "index" was created
-        let indexData = await database.page.data.getBySlug("index");
+        pageData = await database.page.data.getBySlug("index");
         // make sure that a page with the slug "index" was defined in the backend
-        if (typeof indexData == "object" && "html" in indexData) {
-          res.locals.site.title = indexData.title;
-          content = indexData.html
+        if (typeof pageData == "object" && "html" in pageData) {
+          res.locals.site.title = pageData.title;
+          // compile the html string stored in the database to allow working with handlebars variables
+          content = req.app.locals.engineFrontend.handlebars.compile(pageData.html)(req.app.locals.context)
         }
         // check if the theme contains a dedicated index.hbs view
         if (fs.existsSync(path.join(themeViewsDirectory, "index.hbs")) == true) {

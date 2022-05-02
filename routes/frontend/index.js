@@ -65,10 +65,26 @@ app.use(async function(req, res, next) {
   }
   // only make the following data available when the member is signed in
   if (req.session.member) {
+    res.locals.advisor = await database.businessHasResource.advisor.getAdvisor(req.session.member.business_uuid);
     res.locals.member = req.session.member;
+    res.locals.membership = await database.membership.data.get(req.session.member.membership_uuid);
     res.locals.page = await database.page.all.get();
     res.locals.post = await database.postHasResource.membership.getPost(req.session.member.membership_uuid);
   }
+  next();
+})
+// --------------------------------------------------
+// context for use inside the frontend editor
+// --------------------------------------------------
+app.use(function(req, res, next) {
+  // construct the data that will be available
+  let context = {
+    advisor: res.locals.advisor,
+    member: res.locals.member,
+    membership: res.locals.membership
+  };
+  // make the data available for all routes from here
+  req.app.locals.context = context;
   next();
 })
 // --------------------------------------------------
