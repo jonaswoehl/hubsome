@@ -36,8 +36,16 @@ module.exports = function(subpath, options) {
   try {
     // read the file content
     let svgContent = fs.readFileSync(svgPath, "utf8");
+    let svgString = svgContent.toString();
+    let svgAttributes = "";
+    if (options.hash.id) {
+      svgAttributes += 'id="' + options.hash.id + '"'
+    }
+    if (options.hash.class) {
+      svgAttributes += 'class="' + options.hash.class + '"'
+    }
     // return the svg code to the layout engine
-    return svgContent.toString();
+    return svgString.replace(/<svg/g, "<svg " + svgAttributes + " ");
   } catch(error) {
     return null;
   }
