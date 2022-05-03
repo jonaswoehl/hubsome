@@ -25,6 +25,7 @@ module.exports = {
   setting: require("./setting"),
   setup: require("./setup"),
   share: require("./share"),
+  session: require("./session"),
   tag: require("./tag"),
   token: require("./token"),
   user: require("./user")
