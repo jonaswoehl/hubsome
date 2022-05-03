@@ -9,6 +9,8 @@ const config = require("../../config.js");
 const file = require("../../scripts/file");
 const database = require("../../scripts/database");
 const shared = require("../../scripts/shared");
+const engine = require("../../scripts/engine");
+
 let themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme");
 let themeViewsDirectory = path.join(themeDirectory, "views");
 let themeLayoutsDirectory = path.join(themeViewsDirectory, "layouts");
@@ -21,7 +23,7 @@ app.get("/:slug", async function(req, res) {
   try {
     let postData = await database.post.data.getBySlug(slug);
     // compile the html from the database with the globally accessible context
-    postData.content = req.app.locals.engineFrontend.handlebars.compile(postData.html)(req.app.locals.context)
+    postData.content = engine.frontend.handlebars.compile(postData.html)(req.app.locals.context)
     if (postData) {
       let context = {
         helpers: {

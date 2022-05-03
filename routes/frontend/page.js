@@ -13,6 +13,7 @@ const database = require("../../scripts/database");
 const shared = require("../../scripts/shared");
 const config = require("../../config.js");
 const file = require("../../scripts/file");
+const engine = require("../../scripts/engine");
 
 let themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme");
 let themeViewsDirectory = path.join(themeDirectory, "views");
@@ -89,7 +90,7 @@ app.get("/:identifier?/:nested_slug?", async function(req, res) {
           // if pageData is valid, overwrite the content variable
           // compile the html string stored in the database to allow working with handlebars variables
           // the context deferrs from the context in the themes and is defined in the global routing index.js
-          content = req.app.locals.engineFrontend.handlebars.compile(pageData.html)(req.app.locals.context)
+          content = engine.frontend.handlebars.compile(pageData.html)(req.app.locals.context)
         } else {
           throw new shared.error.Create(404)
         }
@@ -117,7 +118,7 @@ app.get("/:identifier?/:nested_slug?", async function(req, res) {
         if (typeof pageData == "object" && "html" in pageData) {
           res.locals.site.title = pageData.title;
           // compile the html string stored in the database to allow working with handlebars variables
-          content = req.app.locals.engineFrontend.handlebars.compile(pageData.html)(req.app.locals.context)
+          content = engine.frontend.handlebars.compile(pageData.html)(req.app.locals.context)
         }
         // check if the theme contains a dedicated index.hbs view
         if (fs.existsSync(path.join(themeViewsDirectory, "index.hbs")) == true) {

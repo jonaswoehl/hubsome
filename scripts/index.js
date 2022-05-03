@@ -1,13 +1,8 @@
-const database = require("./database");
-const email = require("./email");
-const session = require("./session");
-const shared = require("./shared");
-const socket = require("./socket");
-
 module.exports = {
-  database: database,
-  email: email,
-  session: session,
-  shared: shared,
-  socket: socket
+  database: require("./database"),
+  email: require("./email"),
+  engine: require("./engine"),
+  session: require("./session"),
+  shared: require("./shared"),
+  socket: require("./socket")
 }

@@ -10,6 +10,8 @@ const config = require("../../config.js");
 const file = require("../../scripts/file");
 const database = require("../../scripts/database");
 const shared = require("../../scripts/shared");
+const engine = require("../../scripts/engine");
+
 let themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme");
 let themeViewsDirectory = path.join(themeDirectory, "views");
 let themeLayoutsDirectory = path.join(themeViewsDirectory, "layouts");
@@ -26,13 +28,9 @@ app.get("/:token", async function(req, res) {
   let resourceData = await database.file.data.get(shareData.resource_uuid);
   let resourceDataPathTree;
   if (pathRequest) {
-    shared.debug("request path", path.join(resourceData.path, resourceData.name) + pathRequest)
     let fileName = pathRequest.split("/").pop();
-    shared.debug("file name", fileName)
     let filePathRequest = path.join(resourceData.path, resourceData.name, pathRequest.replace(new RegExp("/" + fileName + "$", "g"), ""));
-    shared.debug("file path request", filePathRequest)
     let fileRequestData = await database.file.data.getByNameAndPath(fileName, filePathRequest)
-    shared.debug("fileRequestData", fileRequestData)
     resourceDataPathTree = await database.file.all.getRecurring(fileRequestData.uuid)
   } else {
     resourceDataPathTree = await database.file.all.getRecurring(shareData.resource_uuid);
@@ -44,7 +42,7 @@ app.get("/:token", async function(req, res) {
       file: function(options) {
         let data;
         if (options.data) {
-          data = expressHandlebars.create().handlebars.createFrame(options.data);
+          data = engine.frontend.handlebars.createFrame(options.data);
         }
         data.root = resourceData;
         data.request = {

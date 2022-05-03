@@ -2,14 +2,14 @@
 // node modules
 // --------------------------------------------------
 const express = require("express");
-const expressHandlebars = require("express-handlebars");
 const path = require("path");
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
 const config = require("../config.js");
 const shared = require("../scripts/shared");
-const database = require("../scripts/database")
+const database = require("../scripts/database");
+const engine = require("../scripts/engine");
 
 // --------------------------------------------------
 // setup of routes
@@ -48,25 +48,8 @@ module.exports = function(app) {
   app.use("/backend", function(req, res, next) {
     // the views directory needs to be reset since it will be overwritten after a frontend route call
     app.set("views", path.join(config.app.root, "views"));
-    let engineBackend = expressHandlebars.create({
-      // Set file extion from .handlebars to .hbs
-      extname: ".hbs",
-      // Not specified sites are rendered with default.hbs layout
-      defaultView: "default",
-      // Set the path for the layouts
-      layoutsDir: path.join(__dirname, "../views/layouts/"),
-      // Set the default layout pages are rendered in
-      // Inside the "render" call another layout can be specified (res.render("index", {layout: "other"}))
-      defaultLayout: "default",
-      // Set the path of the partials
-      partialsDir: path.join(config.app.root, "views/partials/"),
-      // Globally available helpers
-      helpers: require("../scripts/helper")
-    });
     // create an express handlebars instance dedicated to the backend
-    app.engine(".hbs", engineBackend.engine);
-    // make the engine publically available, e.g. for rendering purposes
-    app.locals.engineBackend = engineBackend;
+    app.engine(".hbs", engine.backend.engine);
     // global variable appInstance should only be used for rendering tasks
     global.appInstance = app;
     // proceed to the next middleware which does the actual routing
@@ -83,25 +66,8 @@ module.exports = function(app) {
   app.use("/", function(req, res, next) {
     // set the default views path to the /views directory inside the currently active theme folder
     app.set("views", path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme", "views"));
-    let engineFrontend = expressHandlebars.create({
-      // Set file extion from .handlebars to .hbs
-      extname: ".hbs",
-      // Not specified sites are rendered with default.hbs layout
-      defaultView: "default",
-      // Set the path for the layouts
-      layoutsDir: path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme", "views/layouts"),
-      // Set the default layout pages are rendered in
-      // Inside the "render" call another layout can be specified (res.render("index", {layout: "other"}))
-      defaultLayout: "default",
-      // Set the path of the partials
-      partialsDir: [path.join(config.app.root, "views/partials/"), path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme", "views/partials")],
-      // Globally available helpers
-      helpers: require("../scripts/helper")
-    });
     // create an express handlebars instance dedicated to the frontend
-    app.engine(".hbs", engineFrontend.engine);
-    // make the engine publically available, e.g. for rendering purposes
-    app.locals.engineFrontend = engineFrontend;
+    app.engine(".hbs", engine.frontend.engine);
     // proceed to the next middleware which does the actual routing
     next();
   });
