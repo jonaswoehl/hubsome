@@ -1,0 +1,12 @@
+<div class="button" data-action="backup-create">Sicherung herunterladen</div>
+
+{{!-- custom inserts into layout --}}
+{{!-- overlays --}}
+{{#insert "overlay"}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
+{{/insert}}
+{{!-- scripts --}}
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/backend/backup.js"}}"></script>
+{{/insert}}

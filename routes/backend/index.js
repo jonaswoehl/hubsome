@@ -86,22 +86,23 @@ app.get("/", async function(req, res) {
 })
 
 
-app.use("/advisor", require("./advisor.js"));
-app.use("/api", require("./api.js"));
-app.use("/business", require("./business.js"));
-app.use("/dashboard", require("./dashboard.js"));
-app.use("/code-snippet", require("./code_snippet.js"));
-app.use("/division", require("./division.js"));
-app.use("/email", require("./email.js"));
-app.use("/file", require("./file.js"));
-app.use("/member", require("./member.js"));
-app.use("/membership", require("./membership.js"));
-app.use("/navigation", require("./navigation.js"));
-app.use("/page", require("./page.js"));
-app.use("/post", require("./post.js"));
-app.use("/role", require("./role.js"));
-app.use("/tag", require("./tag.js"));
-app.use("/user", require("./user.js"));
-app.use("/setting", require("./setting.js"));
+app.use("/advisor", require("./advisor"));
+app.use("/api", require("./api"));
+app.use("/business", require("./business"));
+app.use("/backup", require("./backup"));
+app.use("/dashboard", require("./dashboard"));
+app.use("/code-snippet", require("./code_snippet"));
+app.use("/division", require("./division"));
+app.use("/email", require("./email"));
+app.use("/file", require("./file"));
+app.use("/member", require("./member"));
+app.use("/membership", require("./membership"));
+app.use("/navigation", require("./navigation"));
+app.use("/page", require("./page"));
+app.use("/post", require("./post"));
+app.use("/role", require("./role"));
+app.use("/tag", require("./tag"));
+app.use("/user", require("./user"));
+app.use("/setting", require("./setting"));
 
 module.exports = app;
