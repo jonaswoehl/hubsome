@@ -207,13 +207,14 @@ try {
             let amountBeforeCursor = Array.from(inputUntilStart.matchAll(openTagRegex)).length;
             let amountAfterCursor = Array.from(inputFromStart.matchAll(closeTagRegex)).length;
             console.log("before: " + amountBeforeCursor + ", after: " + amountAfterCursor);
-            if (regexTag.test(lastTagBeforeCursor) && amountBeforeCursor > amountAfterCursor) {
+            let skipTags = ["<br>", "<img>"]
+            if (regexTag.test(lastTagBeforeCursor) && amountBeforeCursor > amountAfterCursor && skipTags.includes(lastTagBeforeCursor) == false) {
               console.log("auto complete")
               editorCodeInput.value = editorCodeInput.value.substring(0, start) + generateClosingTag(lastTagBeforeCursor) + editorCodeInput.value.substring(end);
               editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start;
             }
             // define the regex rules for all tags
-            regex = /(?<space>[^\S\t\n\r])|(?<linebreak>\r\n|\r|\n)|(?<tab>(\t))|(?<comment>\{\{!--.*?--\}\}|<!--.*?-->)|(?<tag><(?<tagname>.*?)>|<\/.*?>)|(?<handlebars>\{\{|\}\})|(?<regular>[a-zA-Z,\.;-]|\d)/g;
+            regex = /(?<space>[^\S\t\n\r])|(?<linebreak>\r\n|\r|\n)|(?<tab>(\t))|(?<comment>\{\{!--.*?--\}\}|<!--.*?-->)|(?<tag><(?<tagname>.*?)>|<\/.*?>)|(?<handlebars>\{\{|\}\})|(?<regular>.)/g;
             matches = inputValue.matchAll(regex);
             Array.from(matches).forEach(function(match, matchIndex) {
               let lastChild = editorCodePreview.lastChild;
