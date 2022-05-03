@@ -10,6 +10,20 @@ const helper = {
 };
 const shared = require("../../shared");
 
+function get() {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "SELECT * FROM history"
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve(results)
+      }
+    })
+  })
+}
+
 function getByResource(resource, event, groupBy) {
   return new Promise(function(resolve, reject) {
     database.setup.connection.query({
@@ -31,5 +45,6 @@ function getByResource(resource, event, groupBy) {
 }
 
 module.exports = {
+  get: get,
   getByResource: getByResource
 }

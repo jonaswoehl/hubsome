@@ -21,6 +21,21 @@ function get() {
   })
 }
 
+function getFeatured() {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "SELECT * FROM post WHERE featured=true"
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve(results)
+      }
+    })
+  })
+}
+
 module.exports = {
-  get: get
+  get: get,
+  getFeatured: getFeatured
 }

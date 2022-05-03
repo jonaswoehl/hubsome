@@ -1,5 +1,4 @@
-const component = require("./component.js");
-
 module.exports = {
-  component: component
+  all: require("./all"),
+  component: require("./component")
 }

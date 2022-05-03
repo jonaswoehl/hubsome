@@ -8,6 +8,20 @@ const database = {
 }
 const shared = require("../../shared");
 
+function get() {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "SELECT * FROM share"
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve(results)
+      }
+    })
+  })
+}
+
 function getByFile(fileUuid) {
   return new Promise(function(resolve, reject) {
     database.setup.connection.query({
@@ -35,5 +49,6 @@ function getByFile(fileUuid) {
 }
 
 module.exports = {
+  get: get,
   getByFile: getByFile
 }

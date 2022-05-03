@@ -1,5 +1,4 @@
-const advisor = require("./advisor.js");
-
 module.exports = {
-  advisor: advisor
+  all: require("./all"),
+  advisor: require("./advisor.js")
 }

@@ -62,7 +62,8 @@ function verify(resource, token) {
 
 
 module.exports = {
-  data: require("./data.js"),
+  all: require("./all"),
+  data: require("./data"),
   destroy: destroy,
   register: register,
   verify: verify

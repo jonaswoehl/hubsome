@@ -1,9 +1,6 @@
-const advisor = require("./advisor.js");
-const membership = require("./membership.js");
-const tag = require("./tag.js");
-
 module.exports = {
-  advisor: advisor,
-  membership: membership,
-  tag: tag
+  all: require("./all"),
+  advisor: require("./advisor"),
+  membership: require("./membership"),
+  tag: require("./tag")
 }

@@ -1,9 +1,6 @@
-const membership = require("./membership.js");
-const tag = require("./tag.js");
-const user = require("./user.js");
-
 module.exports = {
-  membership: membership,
-  tag: tag,
-  user: user
+  all: require("./all"),
+  membership: require("./membership"),
+  tag: require("./tag"),
+  user: require("./user")
 }

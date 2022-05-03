@@ -14,6 +14,20 @@ const database = {
 }
 const shared = require("../../shared");
 
+function get() {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "SELECT * FROM email_has_resource"
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve(results)
+      }
+    })
+  })
+}
+
 function getByEmail(emailUuid, mode) {
   return new Promise(function(resolve, reject) {
     database.setup.connection.query({
@@ -85,5 +99,6 @@ function getByEmail(emailUuid, mode) {
 }
 
 module.exports = {
+  get: get,
   getByEmail: getByEmail
 }

@@ -29,8 +29,7 @@ function table(tableName) {
     database.query({
       sql: tables[tableName].createQuery
     }, function(error, results, fields) {
-        if (error) {
-          console.log("error: " + error);
+      if (error) {
         reject(error)
       } else {
         console.log("table '" + tableName + "' successfully created");
