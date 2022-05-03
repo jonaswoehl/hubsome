@@ -1,10 +1,41 @@
 const database = require("../database");
+const config = require("../../config");
 const file = require("../file");
 const helper = require("../helper");
 const shared = require("../shared");
 const path = require("path");
 
 module.exports = function(socket) {
+  // --------------------------------------------------
+  // backup
+  // --------------------------------------------------
+  socket.on("backend/backup/create", async function() {
+    try {
+      // get all custom created tables from the database
+      let tableAll = await database.setup.backup.getTableAll();
+      // initialize the object that will hold all tables as keys and their inserts as values
+      let backup = {};
+      // iterate over all tables and get all records
+      await Promise.all(tableAll.map(async function(table, tableIndex) {
+        let tableName = Object.values(table)[0];
+        if (tableName in database && tableName !== "session") {
+          backup[tableName] = await database[tableName].all.get();
+        }
+      }));
+      let buffer = Buffer.from(JSON.stringify(backup));
+      await file.system.writeFile(buffer, path.join(config.app.root, "content/backup/" + helper.date(new Date(), "yy-mm-dd_hh-mm-ss") + "_backup.json"));
+      // send a json as buffer back to the client
+      socket.emit("backend/backup/create", {
+        status: "success",
+        buffer: buffer
+      })
+    } catch(error) {
+      socket.emit("backend/backup/create", {
+        status: "error",
+        error: error
+      })
+    }
+  })
   // --------------------------------------------------
   // shared
   // --------------------------------------------------

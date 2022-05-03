@@ -8,7 +8,7 @@ const siteHeader = document.querySelector("#site-header");
 const siteBody = document.querySelector("#site-body");
 const siteFooter = document.querySelector("#site-footer");
 const focusElements = [siteHeader, siteBody, siteFooter];
-var socket = io();
+const socket = io("/backend");
 
 // --------------------------------------------------
 // handling of status overlays

@@ -23,7 +23,7 @@ app.use(bodyParser.urlencoded({
 require("./scripts/session/setup")(app);
 
 // sockets need to be defined before the routes so they are available for them
-require("./scripts/socket/setup/connection")(server);
+require("./scripts/socket").connection(server);
 
 // routing is configured in the routes directory
 require("./routes")(app);
