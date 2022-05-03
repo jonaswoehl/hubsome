@@ -364,21 +364,25 @@ function upload(buffer, data) {
 
 function writeFile(buffer, targetPath) {
   return new Promise(function(resolve, reject) {
-    // get the target directory
-    let targetDirectory = path.dirname(targetPath);
-    // check if it already exists
-    if (fs.existsSync(targetDirectory) == false) {
-      // if not, create it recursively
-      fs.mkdirSync(targetDirectory, {
-        recursive: true
+    try {
+      // get the target directory
+      let targetDirectory = path.dirname(targetPath);
+      // check if it already exists
+      if (fs.existsSync(targetDirectory) == false) {
+        // if not, create it recursively
+        fs.mkdirSync(targetDirectory, {
+          recursive: true
+        })
+      }
+      let writestream = fs.createWriteStream(targetPath);
+      writestream.write(buffer);
+      writestream.end();
+      writestream.on("finish", function() {
+        resolve();
       })
+    } catch(error) {
+      reject(error)
     }
-    let writestream = fs.createWriteStream(targetPath);
-    writestream.write(buffer);
-    writestream.end();
-    writestream.on("finish", function() {
-      resolve();
-    })
   })
 }
 
@@ -389,5 +393,6 @@ module.exports = {
   read: read,
   remove: remove,
   rename: rename,
-  upload: upload
+  upload: upload,
+  writeFile: writeFile
 }
