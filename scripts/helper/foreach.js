@@ -2,13 +2,17 @@
 // to do
 // --------------------------------------------------
 const shared = require("../shared");
-const handlebars = require("express-handlebars").create().handlebars;
+const expressHandlebars = require("express-handlebars");
+const handlebars = expressHandlebars.create().handlebars;
 
 module.exports = function(context, options) {
   try {
     let result = "";
-    shared.debug("for each context", context)
     if (context && context.length > 0) {
+      let data;
+      if (options.data) {
+        data = handlebars.createFrame(options.data);
+      }
       if ("hash" in options && "id" in options.hash) {
         let navigationIndex = context.findIndex(function(item) {
           return item.code == options.hash.id
@@ -20,7 +24,18 @@ module.exports = function(context, options) {
         }
       } else {
         context.forEach(function(contextItem, contextIndex) {
-          result += options.fn(context[contextIndex])
+          data.index = contextIndex;
+          data.last = false;
+          data.first = false;
+          if (contextIndex == 0) {
+            data.first = true;
+          }
+          if (contextIndex == context.length - 1) {
+            data.last = true;
+          }
+          result += options.fn(context[contextIndex], {
+            data: data
+          })
         })
       }
     }
