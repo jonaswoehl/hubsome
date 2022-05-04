@@ -107,10 +107,33 @@ function update(memberUuid, genderUuid, firstName, lastName, email, businessUuid
   })
 }
 
+function verifyEmail(email) {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "SELECT * FROM member WHERE email=? LIMIT 1",
+      values: [email]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error);
+      } else {
+        // check the result of the query and return if the email address was valid
+        if (typeof results !== "undefined" && results.length > 0) {
+          // return true if the results array size is at least one (it can be just one since the email is a unique key)
+          resolve(true);
+        } else {
+          // return false if no matching email adress was found
+          resolve(false);
+        }
+      }
+    })
+  })
+}
+
 module.exports = {
   create: create,
   get: get,
   getUuid: getUuid,
   remove: remove,
-  update: update
+  update: update,
+  verifyEmail: verifyEmail
 }
