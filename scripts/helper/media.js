@@ -19,13 +19,22 @@ module.exports = function(type, options) {
         return mediaPathRelative
       }
       break;
+    case "thumbnail":
+      if (mediaExists("file")) {
+        return mediaPathRelative
+      }
+      break;
     default:
       break;
   }
-  return mediaPathRelative
+  return mediaPathRelative;
   // shared function that checks if the requested media is present
   function mediaExists(resource) {
-    pathRequest = file.utility.createMediaPathRelative(resource, uuid, type) + "/" + type + "_" + options.hash.size + ".png";
+    if ("size" in options.hash) {
+      pathRequest = file.utility.createMediaPathRelative(resource, uuid, type) + "/" + type + "_" + options.hash.size + ".png";
+    } else {
+      pathRequest = file.utility.createMediaPathRelative(resource, uuid, type) + "/" + type + ".png";
+    }
     if (fs.existsSync(file.utility.makePathAbsolute(pathRequest, "media"))) {
       mediaPathRelative = "/media" + pathRequest;
       return true
