@@ -23,6 +23,14 @@ module.exports = function(databaseDate, format) {
       return day + "." + month + "." + year + " " + hour + ":" + minute;
     case "yy-mm-dd_hh-mm-ss":
       return year + "-" + month + "-" + day + "_" + hour + "-" + minute + "-" + second;
+    case "hh-mm-ss":
+      return hour + "-" + minute + "-" + second;
+    case "hh:mm:ss":
+      return hour + ":" + minute + ":" + second;
+    case "hh-mm":
+      return hour + "-" + minute;
+    case "hh:mm":
+      return hour + ":" + minute;
     default:
       return day + "." + month + "." + year + ", " + hour + ":" + minute + ":" + second;
   }
