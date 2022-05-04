@@ -1,9 +1,5 @@
-const all = require("./all.js");
-const data = require("./data.js");
-const email = require("./email.js");
-
 module.exports = {
-  all: all,
-  data: data,
-  email: email
+  all: require("./all"),
+  data: require("./data"),
+  email: require("./email")
 }
