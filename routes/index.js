@@ -33,6 +33,7 @@ module.exports = function(app) {
   // ----------
   app.use("/signin", require("./functional/signin.js"));
   app.use("/signout", require("./functional/signout.js"));
+  app.use("/download", require("./functional/download.js"));
   // ----------
   // error handling
   // ----------
