@@ -46,7 +46,8 @@ app.get("/:token", async function(req, res) {
         }
         data.root = resourceData;
         data.request = {
-          path: pathRequest
+          path: pathRequest,
+          token: token
         }
         return options.fn(resourceDataPathTree, {
           data: data
