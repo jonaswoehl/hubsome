@@ -40,6 +40,21 @@ function get() {
   })
 }
 
+function getByKind(kind) {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "SELECT * FROM file WHERE kind=?",
+      values: [kind]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve(results)
+      }
+    })
+  })
+}
+
 function getByPath(path) {
   return new Promise(function(resolve, reject) {
     database.setup.connection.query({
@@ -88,6 +103,7 @@ function extendRecurring(rootData) {
 module.exports = {
   clearByResourceGroup: clearByResourceGroup,
   get: get,
+  getByKind: getByKind,
   getByPath: getByPath,
   getRecurring: getRecurring
 }

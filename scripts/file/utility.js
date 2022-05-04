@@ -59,14 +59,17 @@ function makePathAbsolute(pathRelative, resourceGroup) {
   switch (resourceGroup) {
     case "file":
       // path is from a file of type "file" (user managable in the backend)
-      return path.join(config.app.root, config.app.file.path, config.app.file.directory, pathRelative)
+      return path.join(config.app.root, config.app.file.path, config.app.file.directory, pathRelative);
       break;
     case "media":
       // path is from a file of type "media" (not user managable in the backend)
-      return path.join(config.app.root, config.app.media.path, config.app.media.directory, pathRelative)
+      return path.join(config.app.root, config.app.media.path, config.app.media.directory, pathRelative);
       break;
     case "theme":
-      return path.join(config.app.root, config.app.theme.path, config.app.theme.directory)
+      return path.join(config.app.root, config.app.theme.path, config.app.theme.directory);
+      break;
+    case "backup":
+      return path.join(config.app.root, config.app.backup.path, config.app.backup.directory, pathRelative);
       break;
   }
 }

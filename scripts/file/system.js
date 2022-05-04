@@ -354,6 +354,19 @@ function upload(buffer, data) {
           targetPath = file.utility.makePathAbsolute("test" + ".zip", data.kind);
           resolve();
           break;
+        // ----------
+        // file of kind "backup"
+        // ----------
+        case "backup":
+          let targetPathBackup = file.utility.makePathAbsolute(path.join(data.path, data.name + data.extension), data.kind);
+          // write the file to disk
+          await writeFile(buffer, targetPathBackup);
+          // get the stats of the newly created file
+          stat = fs.statSync(targetPathBackup);
+          // create a record for the file in the database
+          await database.file.data.create(data.name, data.display_name, null, data.kind, data.type, data.path, data.extension, stat.size, true, null, data.user_uuid);
+          resolve();
+          break;
       }
     } catch(error) {
       shared.debug("upload error", error)

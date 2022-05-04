@@ -11,7 +11,8 @@ const config = require(path.join(process.cwd(), "config.js"));
 const database = require("../../scripts/database");
 const shared = require("../../scripts/shared");
 
-app.get("/", function(req, res) {
+app.get("/", async function(req, res) {
+  let fileBackup = await database.file.all.getByKind("backup");
   res.render("backend/backup/index", {
     title: [{
       name: "Einstellung",
@@ -20,6 +21,9 @@ app.get("/", function(req, res) {
       name: "Datensicherung",
       link: "/backend/backup"
     }],
+    file: {
+      data: fileBackup
+    }
   })
 })
 

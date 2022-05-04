@@ -18,6 +18,10 @@ const app = {
   theme: {
     path: "content",
     directory: "themes"
+  },
+  backup: {
+    path: "content",
+    directory: "backup"
   }
 }
 

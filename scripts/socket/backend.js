@@ -9,7 +9,7 @@ module.exports = function(socket) {
   // --------------------------------------------------
   // backup
   // --------------------------------------------------
-  socket.on("backend/backup/create", async function() {
+  socket.on("backend/backup/create", async function(data) {
     try {
       // get all custom created tables from the database
       let tableAll = await database.setup.backup.getTableAll();
@@ -22,8 +22,17 @@ module.exports = function(socket) {
           backup[tableName] = await database[tableName].all.get();
         }
       }));
+      let timestamp = helper.date(new Date(), "yy-mm-dd_hh-mm-ss");
       let buffer = Buffer.from(JSON.stringify(backup));
-      await file.system.writeFile(buffer, path.join(config.app.root, "content/backup/" + helper.date(new Date(), "yy-mm-dd_hh-mm-ss") + "_backup.json"));
+      await file.system.upload(buffer, {
+        kind: "backup",
+        type: "file",
+        path: "/database",
+        name: timestamp + "_backup",
+        display_name: "Database Backup (" + timestamp + ")",
+        extension: ".json",
+        user_uuid: data.user_uuid
+      });
       // send a json as buffer back to the client
       socket.emit("backend/backup/create", {
         status: "success",

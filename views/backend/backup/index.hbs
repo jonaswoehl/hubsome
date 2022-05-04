@@ -1,5 +1,29 @@
 <div class="button" data-action="backup-create">Sicherung herunterladen</div>
 
+{{!-- backup list --}}
+<ul class="content-item list" data-search="true">
+  {{!-- header row --}}
+  <li class="list-header list-item">
+    <div class="list-column_main">Bezeichnung</div>
+  </li>
+  {{!-- entry rows --}}
+  {{#each file.data}}
+    <li class="list-row list-item">
+      <div class="list-column_main">
+        <div class="list-row_title">
+          {{this.display_name}}
+        </div>
+        <div class="list-row_information">
+          <span class="list-row_information-item">Erstellt: {{date this.created_at "dd.mm.yyyy hh.mm"}}</span>
+        </div>
+      </div>
+      <div class="list-column list-column_aside">
+        {{{svg "images/icons/download.svg"}}}
+      </div>
+    </li>
+  {{/each}}
+</ul>
+
 {{!-- custom inserts into layout --}}
 {{!-- overlays --}}
 {{#insert "overlay"}}
