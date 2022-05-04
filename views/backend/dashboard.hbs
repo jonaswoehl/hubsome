@@ -124,51 +124,62 @@
     let currentDate = new Date();
     {{!-- main chart --}}
     const labels = [{{#each history.user.signin.data}}"{{@key}}"{{#unless @last}},{{/unless}}{{/each}}];
-    let lineWidth = 2;
-    let fillAlpha = 0.4;
+    let lineWidth = 0;
+    let pointRadius = 0;
+    let fillAlpha = 0.8;
+    let fill = true;
+    let pointStyle = "circle";
     const dataMain = {
         labels: labels,
         datasets: [{
           label: "Backend-Anmeldungen",
-          fill: true,
+          fill: fill,
           backgroundColor: convertHexToRgba(css.variable.color.green, fillAlpha),
-          borderColor: css.variable.color.green,
           borderWidth: lineWidth,
-          pointStyle: "circle",
+          pointStyle: pointStyle,
+          pointRadius: pointRadius,
           cubicInterpolationMode: "monotone",
           spanGaps: true,
           data: [{{#each history.user.signin.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
         }, {
           label: "Freigaben",
-          fill: true,
+          fill: fill,
           backgroundColor: convertHexToRgba(css.variable.color.hyperlink, fillAlpha),
-          borderColor: css.variable.color.hyperlink,
           borderWidth: lineWidth,
-          pointStyle: "circle",
+          pointStyle: pointStyle,
+          pointRadius: pointRadius,
           cubicInterpolationMode: "monotone",
           data: [{{#each history.share.create.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}]
         },
         {
           label: "Datei-Uploads",
-          fill: true,
-          backgroundColor: convertHexToRgba(css.variable.color.dark_shade_1, fillAlpha),
-          borderColor: "#ededed",
+          fill: fill,
+          backgroundColor: convertHexToRgba(css.variable.color.white, fillAlpha),
           borderWidth: lineWidth,
-          pointStyle: "circle",
+          pointStyle: pointStyle,
+          pointRadius: pointRadius,
           cubicInterpolationMode: "monotone",
           data: [{{#each history.file.upload.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}]
         }, {
           label: "Erstellte {{terminology type="resource" term="member"}}",
-          fill: true,
-          backgroundColor: convertHexToRgba(css.variable.color.dark_shade_2, fillAlpha),
-          borderColor: "#ededed",
+          fill: fill,
+          backgroundColor: convertHexToRgba(css.variable.color.white, fillAlpha),
           borderWidth: lineWidth,
-          pointStyle: "circle",
+          pointStyle: pointStyle,
+          pointRadius: pointRadius,
           cubicInterpolationMode: "monotone",
           data: [{{#each history.member.create.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}]
         }]
       };
-
+      // Apply multiply blend when drawing datasets
+      var multiply = {
+        beforeDatasetsDraw: function(chart, options, el) {
+          chart.ctx.globalCompositeOperation = "multiply";
+        },
+        afterDatasetsDraw: function(chart, options) {
+          chart.ctx.globalCompositeOperation = "source-over";
+        },
+      };
     const configMain = {
       type: 'line',
       data: dataMain,
@@ -199,9 +210,16 @@
                 color: css.variable.color.hyperlink
               }
             }
+          },
+          y: {
+            display: false,
+            grid: {
+              color: css.variable.color.dark_shade_1
+            }
           }
         }
-      }
+      },
+      plugins: [multiply]
     };
     // tool tip
     function externalTooltip(context) {

@@ -9,7 +9,8 @@ const css = {
       dark_shade_3: getComputedStyle(document.documentElement).getPropertyValue("--color-elaskon-generic-dark-shade-3"),
       hyperlink: getComputedStyle(document.documentElement).getPropertyValue("--color-elaskon-generic-hyperlink"),
       green: getComputedStyle(document.documentElement).getPropertyValue("--color-elaskon-product-accent-green"),
-      web_darkgrey: getComputedStyle(document.documentElement).getPropertyValue("--color-elaskon-web-darkgrey")
+      web_darkgrey: getComputedStyle(document.documentElement).getPropertyValue("--color-elaskon-web-darkgrey"),
+      white: getComputedStyle(document.documentElement).getPropertyValue("--color-elaskon-generic-white")
     }
   }
 }
