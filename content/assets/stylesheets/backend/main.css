@@ -1676,9 +1676,10 @@ backend content
 .content-header_title a {
   color: inherit;
 }
-.content-header_title svg {
-  height: 1rem;
+.content-header_title-subpath:not(:last-of-type)::after {
+  content: "/";
   margin: 0 1rem;
+  font-weight: 200;
 }
 .content-header_icons {
   display: flex;
