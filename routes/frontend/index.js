@@ -22,20 +22,9 @@ app.use(async function(req, res, next) {
   if (req.session.member) {
     // update the session data to reflect backend changes immediately
     req.session.member = await database.member.data.get(req.session.member.uuid);
-    // exit this middleware of app.use() and proceed to the next one
-    next();
-  } else {
-    // ignore special cases to prevent infinite loops
-    // case "/" is when the member filled out the sign in form and was redirected to the email confirmation
-    // case "/signin/frontend" is when the member comes from the signin email with the signin link
-    if (req.path === "/" || req.path === "/signin/frontend") {
-      // exit this middleware of app.use() and proceed to the next one
-      next();
-    } else {
-      // redirect to the landing page to enforce the sign in
-      res.redirect("/");
-    }
   }
+  // exit this middleware of app.use() and proceed to the next one
+  next();
 })
 // --------------------------------------------------
 // data defined in res.locals is available in every route from here
