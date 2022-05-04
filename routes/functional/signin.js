@@ -34,10 +34,6 @@ app.post("/:target?", async function(req, res) {
         break;
     }
   };
-  shared.debug("inside signin", {
-    target: target,
-    resource: resource
-  })
   // check if a member or user with this email address exists
   let emailAdressIsVerified = await database[resource].data.verifyEmail(emailAddress);
   // evaluate the result of the check

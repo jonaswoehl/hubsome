@@ -11,14 +11,8 @@ const shared = require("../shared");
 
 // returns the signin url for the user mail
 function create(target, token) {
-  switch(target) {
-    case "member":
-      // members are signed in into the frontend
-      return url.resolve(config.app.url, "signin/" + token);
-    case "user":
-      // users are signed in into the backend
-      return url.resolve(config.app.url, "signin/" + token);
-  }
+  // members are signed in into the frontend
+  return url.resolve(config.app.url, "signin/" + token);
 };
 
 module.exports = {
