@@ -14,6 +14,8 @@ try {
     let phoneLandline = formAdvisorAdd.querySelector('input[name="phoneLandline"]').value;
     let businessUuid = formAdvisorAdd.querySelector("#select_business").dataset.resourceGroupUuid;
     let divisionUuid = formAdvisorAdd.querySelector("#select_division").dataset.resourceGroupUuid;
+    let position = formAdvisorAdd.querySelector('input[name="position"]').value;
+    let biography = formAdvisorAdd.querySelector('textarea[name="biography"]').value;
     let emailUpdate = (formAdvisorAdd.querySelector("#advisor_email_update").dataset.active === "true");
     let active = (formAdvisorAdd.querySelector("#advisor_active").dataset.active === "true");
     let formData = {
@@ -26,6 +28,8 @@ try {
       phoneLandline: phoneLandline,
       businessUuid: businessUuid,
       divisionUuid: divisionUuid,
+      position: position,
+      biography: biography,
       emailUpdate: emailUpdate,
       active: active
     }
@@ -57,6 +61,8 @@ try {
     let phoneLandline = formAdvisorEdit.querySelector('input[name="phoneLandline"]').value;
     let businessUuid = formAdvisorEdit.querySelector("#select_business").dataset.resourceGroupUuid;
     let divisionUuid = formAdvisorEdit.querySelector("#select_division").dataset.resourceGroupUuid;
+    let position = formAdvisorEdit.querySelector('input[name="position"]').value;
+    let biography = formAdvisorEdit.querySelector('textarea[name="biography"]').value;
     let emailUpdate = (formAdvisorEdit.querySelector("#advisor_email_update").dataset.active === "true");
     let active = (formAdvisorEdit.querySelector("#advisor_active").dataset.active === "true");
     let formData = {
@@ -70,6 +76,8 @@ try {
       phoneLandline: phoneLandline,
       businessUuid: businessUuid,
       divisionUuid: divisionUuid,
+      position: position,
+      biography: biography,
       emailUpdate: emailUpdate,
       active: active
     }

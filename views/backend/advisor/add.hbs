@@ -66,6 +66,19 @@
           <label class="form_input-label" for="business">Abteilung</label>
           {{> shared/input/select this targetGroup=advisor resourceGroup="division" selectOption=division}}
         </div>
+        {{!-- position --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="position">Stellenbezeichnung</label>
+          <input type="text" name="position" value="{{advisor.data.position}}">
+        </div>
+      </div>
+    </section>
+    {{!-- additional information --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Zusatzinformationen</h1>
+      <div class="form_input-container">
+        <label class="form_input-label" for="biography">Biografie</label>
+        <textarea name="biography" rows="4" cols="80"></textarea>
       </div>
     </section>
     {{!-- section --}}

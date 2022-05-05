@@ -9,12 +9,12 @@ const database = {
 const shared = require("../../shared");
 
 
-function create(genderUuid, firstName, lastName, email, phoneMobile, phoneLandline, businessUuid, divisionUuid, emailUpdate, active, userUuid) {
+function create(genderUuid, firstName, lastName, position, biography, email, phoneMobile, phoneLandline, businessUuid, divisionUuid, emailUpdate, active, userUuid) {
   return new Promise(function(resolve, reject) {
     let uuid = shared.uuid.create();
     database.setup.connection.query({
-      sql: "INSERT INTO advisor (uuid, gender_uuid, first_name, last_name, email, phone_mobile, phone_landline, business_uuid, division_uuid, email_update, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      values: [uuid, genderUuid, firstName, lastName, email, phoneMobile, phoneLandline, businessUuid, divisionUuid, emailUpdate, active, userUuid]
+      sql: "INSERT INTO advisor (uuid, gender_uuid, first_name, last_name, position, biography, email, phone_mobile, phone_landline, business_uuid, division_uuid, email_update, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      values: [uuid, genderUuid, firstName, lastName, position, biography, email, phoneMobile, phoneLandline, businessUuid, divisionUuid, emailUpdate, active, userUuid]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)
@@ -71,9 +71,32 @@ function update(advisorUuid, genderUuid, firstName, lastName, email, phoneMobile
   })
 }
 
+function verifyEmail(email) {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "SELECT * FROM advisor WHERE email=? LIMIT 1",
+      values: [email]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error);
+      } else {
+        // check the result of the query and return if the email address was valid
+        if (typeof results !== "undefined" && results.length > 0) {
+          // return true if the results array size is at least one (it can be just one since the email is a unique key)
+          resolve(true);
+        } else {
+          // return false if no matching email adress was found
+          resolve(false);
+        }
+      }
+    })
+  })
+}
+
 module.exports = {
   create: create,
   remove: remove,
   get: get,
-  update: update
+  update: update,
+  verifyEmail: verifyEmail
 }
