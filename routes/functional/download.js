@@ -19,17 +19,26 @@ app.get("/:uuid", async function(req, res) {
     let fileData = await database.file.data.get(uuid);
     // evaluate wether a file was found for the uuid
     if ("uuid" in fileData) {
-      switch (fileData.type) {
-        // requested file is of type "file"
+      let pathAbsolute;
+      switch (fileData.kind) {
         case "file":
-          let pathAbsolute = file.utility.makePathAbsolute(path.join(fileData.path, fileData.name + fileData.extension), "file");
-          res.sendFile(pathAbsolute);
+          switch (fileData.type) {
+            // requested file is of type "file"
+            case "file":
+              pathAbsolute = file.utility.makePathAbsolute(path.join(fileData.path, fileData.name + fileData.extension), "file");
+              break;
+            // requested file is of type "directory"
+            // creates an archive
+            case "directory":
+              pathAbsolute = file.utility.makePathAbsolute(path.join(fileData.path, fileData.name + fileData.extension), "backup");
+              break;
+          }
           break;
-        // requested file is of type "directory"
-        // creates an archive
-        case "directory":
+        case "backup":
+
           break;
       }
+      res.sendFile(pathAbsolute);
     } else {
       throw new shared.error.Create(404)
     }
