@@ -53,10 +53,14 @@ function getAdvisor(businessUuid) {
     }
     let advisorUuid = await getAdvisorUuid(businessUuid);
     let tmpArray = [];
-    advisorUuid.forEach(async function(item) {
-      tmpArray.push(await database.advisor.data.get(item.resource_uuid))
-    })
-    resolve(tmpArray);
+    if (advisorUuid.length > 0) {
+      advisorUuid.forEach(async function(item) {
+        tmpArray.push(await database.advisor.data.get(item.resource_uuid))
+      })
+      resolve(tmpArray);
+    } else {
+      resolve();
+    }
   })
 }
 
@@ -67,7 +71,6 @@ usage:
 */
 function getBusiness(advisorUuid) {
   return new Promise(async function(resolve, reject) {
-
     async function getBusinessUuid(advisorUuid) {
       return new Promise(function(resolve, reject) {
         database.setup.connection.query({
