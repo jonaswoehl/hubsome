@@ -189,10 +189,11 @@ function upload(buffer, data) {
           // thumbnail
           // -----
           // define the file types of the uploaded file that thumbnails can be generated for
-          let thumbnailSupportedExtensions = [".jpg", ".png"];
+          let thumbnailSupportedExtensions = [".jpg", ".png", ".gif", ".tiff"];
           // function for checking if the upload file type is valid for thumbnail conversion
           function thumbnailSupported(thumbnailExtension) {
-            return data.extension == thumbnailExtension
+            // make sure that all cases are processed, e.g. .JPG instead of .jpg
+            return data.extension.toLowerCase() == thumbnailExtension
           }
           // check if a thumbnail can be generated
           if (thumbnailSupportedExtensions.some(thumbnailSupported)) {
