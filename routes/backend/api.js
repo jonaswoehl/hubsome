@@ -41,7 +41,8 @@ app.get("/edit", async function(req, res) {
   let apiUuid = req.query.uuid;
   let apiData = await database.api.data.get(apiUuid);
   let apiToken = await database.token.data.get(apiData.token_uuid);
-  let apiHistory = await database.history.data.getByResource("api", apiUuid, "day");
+  let apiHistory = await database.history.data.getByResourceAndDate("api", apiUuid, "current_month", "day");
+  let apiHistoryPrevious = await database.history.data.getByResourceAndDate("api", apiUuid, "previous_month", "day");
   // initialize the variables as empty and with no type (otherwise it would be detected in the handlebars helper in any case)
   let createdBy;
   let updatedBy;
@@ -70,7 +71,8 @@ app.get("/edit", async function(req, res) {
     api: {
       data: apiData,
       history: {
-        data: apiHistory
+        data: apiHistory,
+        previous: apiHistoryPrevious
       },
       token: apiToken,
       created_by: createdBy,

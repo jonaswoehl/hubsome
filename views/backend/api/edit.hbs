@@ -24,7 +24,7 @@
       <div class="icon-toggle" data-action="clipboard">{{{svg "images/icons/copy.svg"}}}</div>
   </div>
   <div class="content-profile-action-item">
-      <div class="patch_code" data-clipboard="target">curl {{core.link.root.url}}/api/[resource]?token={{api.token.token}}</div>
+      <div class="patch_code" data-clipboard="target">curl {{core.link.root.url}}/api/{{api.token.token}}/[resource]</div>
       <div class="icon-toggle" data-action="clipboard">{{{svg "images/icons/copy.svg"}}}</div>
   </div>
 </div>
@@ -133,6 +133,15 @@
         cubicInterpolationMode: "monotone",
         spanGaps: true,
         data: [{{#each api.history.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
+      }, {
+        backgroundColor: css.variable.color.dark_shade_3,
+        borderColor: css.variable.color.dark_shade_3,
+        borderWidth: 2,
+        pointRadius: 0,
+        cubicInterpolationMode: "monotone",
+        spanGaps: true,
+        borderDash: [4,4],
+        data: [{{#each api.history.previous}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
       }]
     };
   const configApi = {
