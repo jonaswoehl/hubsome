@@ -1,11 +1,12 @@
 const shared = require("../shared");
 
 module.exports = function(options) {
+  shared.debug("options", options)
   let terminology;
   if (options.data.root._locals) {
     terminology = options.data.root._locals.terminology;
   }
-  if (terminology !== null && terminology[options.hash.type][options.hash.term]) {
+  if (typeof terminology == "object" && terminology[options.hash.type][options.hash.term]) {
     return terminology[options.hash.type][options.hash.term]
   } else {
     if (options.hash.fallback) {
