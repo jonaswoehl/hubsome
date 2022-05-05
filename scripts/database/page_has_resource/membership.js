@@ -23,8 +23,39 @@ function clear(pageUuid) {
   })
 }
 
-function getPage() {
-
+function getPage(membershipUuid) {
+  return new Promise(async function(resolve, reject) {
+    if (membershipUuid) {
+      function getPageUuid(membershipUuid) {
+        return new Promise(function(resolve, reject) {
+          database.setup.connection.query({
+            sql: "SELECT * FROM page_has_resource WHERE resource_uuid=? AND resource=?",
+            values: [membershipUuid, "membership"]
+          }, function(error, results, fields) {
+            if (error) {
+              reject(error)
+            } else {
+              resolve(results)
+            }
+          })
+        })
+      }
+      let pageUuid = await getPageUuid(membershipUuid);
+      let tmpArray = [];
+      if (pageUuid.length > 0) {
+        pageUuid.forEach(async function(item, index) {
+          tmpArray.push(await database.page.data.get(item.page_uuid))
+          if (index == pageUuid.length - 1) {
+            resolve(tmpArray)
+          }
+        })
+      } else {
+        resolve()
+      }
+    } else {
+      resolve()
+    }
+  })
 }
 
 function getMembership(pageUuid) {
@@ -47,7 +78,7 @@ function getMembership(pageUuid) {
     let membershipUuid = await getMembershipUuid(pageUuid);
     let tmpArray = [];
     membershipUuid.forEach(async function(item, index) {
-      tmpArray.push(await database.membership.data.get(item.resource_uuid))
+      tmpArray.push(await database.membership.data.get(item.resource_uuid));
     })
     resolve(tmpArray)
   })
