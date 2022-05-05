@@ -16,6 +16,15 @@ socket.on("backend/dashboard/chart", function(data) {
   // ----------
 })
 // --------------------
+// tiles
+// --------------------
+let kpiHeaderTrend = document.querySelectorAll(".kpi-header_trend");
+kpiHeaderTrend.forEach(function(kpiHeaderTrendItem) {
+  if (parseInt(kpiHeaderTrendItem.textContent) < 0) {
+    kpiHeaderTrendItem.dataset.negative = "true";
+  }
+})
+// --------------------
 // filter overlay
 // --------------------
 let overlayDashboardChartMainFilter = document.querySelector(".overlay-dashboard_chart-main-filter");

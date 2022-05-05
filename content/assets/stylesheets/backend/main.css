@@ -652,6 +652,9 @@ lists
   flex-direction: row;
   align-items: center;
 }
+.list-icon {
+  height: 1rem;
+}
 .list-row {
   padding: 0.8rem;
   cursor: pointer;
@@ -2370,6 +2373,17 @@ canvas[id*="chart"] {
   flex-direction: row;
   align-items: center;
   font-size: 1.2rem;
+  font-weight: 200;
+}
+.kpi-header_trend[data-negative="true"]::after {
+  --width: 0.8rem;
+  content: "";
+  height: 1rem;
+  width: var(--width);
+  height: var(--width);
+  background-color: #A52502;
+  border-radius: 0.2rem;
+  margin-left: 0.4rem;
 }
 .kpi-item .list-item {
   gap: 1rem;

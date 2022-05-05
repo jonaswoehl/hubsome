@@ -42,7 +42,37 @@ function getByResource(resource, resourceUuid, groupBy) {
   })
 }
 
+function getByResourceAndDate(resource, resourceUuid, selector, groupBy) {
+  let timeQuery;
+  switch (selector) {
+    case "previous_month":
+      timeQuery = "YEAR(created_at) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH) AND MONTH(created_at) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH)";
+      break;
+    case "current_month":
+      timeQuery = "YEAR(created_at) = YEAR(CURRENT_DATE) AND MONTH(created_at) = MONTH(CURRENT_DATE)";
+      break;
+  }
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "SELECT * FROM history WHERE resource=? AND resource_uuid=? AND " + timeQuery,
+      values: [resource, resourceUuid]
+    }, async function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        if (results.length > 0 && groupBy !== undefined) {
+          resolve(await shared.date.group(results, groupBy))
+        } else {
+          // when no grouping method was defined
+          resolve(results)
+        }
+      }
+    })
+  })
+}
+
 module.exports = {
   create: create,
-  getByResource: getByResource
+  getByResource: getByResource,
+  getByResourceAndDate: getByResourceAndDate
 }

@@ -24,7 +24,7 @@
     <div class="kpi-header">
       <div class="kpi-header_value">{{history.user.signin.length}}</div>
       <div class="kpi-header_description"> Anmeldungen</div>
-      <div class="kpi-header_trend">20 %</div>
+      <div class="kpi-header_trend">{{history.user.signin.trend}} %</div>
     </div>
     <div class="chart-kpi chart-signin">
       <canvas id="chart-signin"></canvas>
@@ -46,7 +46,7 @@
     <div class="kpi-header">
       <div class="kpi-header_value">{{history.file.upload.length}}</div>
       <div class="kpi-header_description"> Datei-Downloads insgesamt</div>
-      <div class="kpi-header_trend">- 20 %</div>
+      <div class="kpi-header_trend">{{history.file.upload.trend}} %</div>
     </div>
     <div class="chart-kpi chart-share">
       <canvas id="chart-share"></canvas>
@@ -72,7 +72,7 @@
     <div class="kpi-header">
       <div class="kpi-header_value">{{history.member.create.length}}</div>
       <div class="kpi-header_description"> neu erstellte Profile</div>
-      <div class="kpi-header_trend">15 %</div>
+      <div class="kpi-header_trend">{{history.member.create.trend}} %</div>
     </div>
     <div class="chart-kpi chart-profile">
       <canvas id="chart-profile"></canvas>
@@ -96,7 +96,7 @@
     <div class="kpi-header">
       <div class="kpi-header_value">{{history.api.request.length}}</div>
       <div class="kpi-header_description"> API-Anfragen</div>
-      <div class="kpi-header_trend">15 %</div>
+      <div class="kpi-header_trend">{{history.api.request.trend}} %</div>
     </div>
     <div class="chart-kpi chart-api">
       <canvas id="chart-api"></canvas>
@@ -266,7 +266,16 @@
           pointRadius: 0,
           cubicInterpolationMode: "monotone",
           spanGaps: true,
-          data: [{{#each history.user.signin.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
+          data: [{{#each history.member.signin.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
+        }, {
+          backgroundColor: css.variable.color.dark_shade_1,
+          borderColor: css.variable.color.dark_shade_1,
+          borderWidth: 2,
+          pointRadius: 0,
+          cubicInterpolationMode: "monotone",
+          spanGaps: true,
+          borderDash: [4,4],
+          data: [{{#each history.member.signin.previous}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}]
         }]
       };
     const configKpiSignin = {
@@ -305,6 +314,15 @@
           cubicInterpolationMode: "monotone",
           spanGaps: true,
           data: [{{#each history.share.create.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
+        }, {
+          backgroundColor: css.variable.color.dark_shade_1,
+          borderColor: css.variable.color.dark_shade_1,
+          borderWidth: 2,
+          pointRadius: 0,
+          cubicInterpolationMode: "monotone",
+          spanGaps: true,
+          borderDash: [4,4],
+          data: [{{#each history.share.create.previous}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}]
         }]
       };
     const configKpiShare = {
@@ -342,6 +360,15 @@
           cubicInterpolationMode: "monotone",
           spanGaps: true,
           data: [{{#each history.member.create.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
+        }, {
+          backgroundColor: css.variable.color.dark_shade_1,
+          borderColor: css.variable.color.dark_shade_1,
+          borderWidth: 2,
+          pointRadius: 0,
+          cubicInterpolationMode: "monotone",
+          spanGaps: true,
+          borderDash: [4,4],
+          data: [{{#each history.member.create.previous}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}]
         }]
       };
     const configKpiProfile = {
@@ -378,7 +405,16 @@
           pointRadius: 0,
           cubicInterpolationMode: "monotone",
           spanGaps: true,
-          data: [{{#each history.api.request.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
+          data: [{{#each history.api.request.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}]
+        }, {
+          backgroundColor: css.variable.color.dark_shade_1,
+          borderColor: css.variable.color.dark_shade_1,
+          borderWidth: 2,
+          pointRadius: 0,
+          cubicInterpolationMode: "monotone",
+          spanGaps: true,
+          borderDash: [4,4],
+          data: [{{#each history.api.request.previous}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}]
         }]
       };
     const configKpiApi = {

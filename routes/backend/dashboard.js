@@ -12,32 +12,49 @@ const shared = require("../../scripts/shared");
 // --------------------------------------------------
 app.get("/", async function(req, res) {
   // api
-  let historyApiRequest = await database.history.all.getByResource("api", "request", "day");
+  let historyApiRequest = await database.history.all.getByResourceAndDate("api", "request", "current_month", "day");
+  let historyApiRequestPrevious = await database.history.all.getByResourceAndDate("api", "request", "previous_month", "day");
   let historyApiRequestLength = sumEventActions(historyApiRequest);
+  let historyApiRequestLengthPrevious = sumEventActions(historyApiRequestPrevious);
   // ----------
   // growth
   // ----------
   // business
-  let historyBusinessCreate = await database.history.all.getByResource("business", "create", "day");
+  let historyBusinessCreate = await database.history.all.getByResourceAndDate("business", "create", "current_month", "day");
+  let historyBusinessCreatePrevious = await database.history.all.getByResourceAndDate("business", "create", "previous_month", "day");
   let historyBusinessCreateLength = sumEventActions(historyBusinessCreate);
+  let historyBusinessCreateLengthPrevious = sumEventActions(historyBusinessCreatePrevious);
   // member
-  let historyMemberCreate = await database.history.all.getByResource("member", "create", "day");
+  let historyMemberCreate = await database.history.all.getByResourceAndDate("member", "create", "current_month", "day");
+  let historyMemberCreatePrevious = await database.history.all.getByResourceAndDate("member", "create", "previous_month", "day");
   let historyMemberCreateLength = sumEventActions(historyMemberCreate);
+  let historyMemberCreateLengthPrevious = sumEventActions(historyMemberCreatePrevious);
   // ----------
   // share
   // ----------
   // share
-  let historyShareCreate = await database.history.all.getByResource("share", "create", "day");
+  let historyShareCreate = await database.history.all.getByResourceAndDate("share", "create", "current_month", "day");
+  let historyShareCreatePrevious = await database.history.all.getByResourceAndDate("share", "create", "previous_month", "day");
   let historyShareCreateLength = sumEventActions(historyShareCreate);
+  let historyShareCreateLengthPrevious = sumEventActions(historyShareCreatePrevious);
   // file
-  let historyFileUpload = await database.history.all.getByResource("file", "upload", "day");
+  let historyFileUpload = await database.history.all.getByResourceAndDate("file", "upload", "current_month", "day");
+  let historyFileUploadPrevious = await database.history.all.getByResourceAndDate("file", "upload", "previous_month", "day");
   let historyFileUploadLength = sumEventActions(historyFileUpload);
+  let historyFileUploadLengthPrevious = sumEventActions(historyFileUploadPrevious);
   // ----------
   // usage
   // ----------
+  // member
+  let historyMemberSignin = await database.history.all.getByResourceAndDate("member", "signin", "current_month", "day");
+  let historyMemberSigninPrevious = await database.history.all.getByResourceAndDate("member", "signin", "previous_month", "day");
+  let historyMemberSigninLength = sumEventActions(historyMemberSignin);
+  let historyMemberSigninLengthPrevious = sumEventActions(historyMemberSigninPrevious);
   // user
-  let historyUserSignin = await database.history.all.getByResource("user", "signin", "day");
+  let historyUserSignin = await database.history.all.getByResourceAndDate("user", "signin", "current_month", "day");
+  let historyUserSigninPrevious = await database.history.all.getByResourceAndDate("user", "signin", "previous_month", "day");
   let historyUserSigninLength = sumEventActions(historyUserSignin);
+  let historyUserSigninLengthPrevious = sumEventActions(historyUserSigninPrevious);
   // ----------
   // performance
   // ----------
@@ -65,37 +82,55 @@ app.get("/", async function(req, res) {
       api: {
         request: {
           data: historyApiRequest,
-          length: historyApiRequestLength
+          previous: historyApiRequestPrevious,
+          length: historyApiRequestLength,
+          trend: ((historyApiRequestLength / historyApiRequestLengthPrevious * 100) - 100).toFixed(2)
         },
       },
       business: {
         create: {
           data: historyBusinessCreate,
-          length: historyBusinessCreateLength
+          previous: historyBusinessCreatePrevious,
+          length: historyBusinessCreateLength,
+          trend: ((historyBusinessCreateLength / historyBusinessCreateLengthPrevious * 100) - 100).toFixed(2)
         }
       },
       file: {
         upload: {
           data: historyFileUpload,
-          length: historyFileUploadLength
+          previous: historyFileUploadPrevious,
+          length: historyFileUploadLength,
+          trend: ((historyFileUploadLength / historyFileUploadLengthPrevious * 100) - 100).toFixed(2)
         }
       },
       member: {
         create: {
           data: historyMemberCreate,
-          length: historyShareCreateLength
+          previous: historyMemberCreatePrevious,
+          length: historyShareCreateLength,
+          trend: ((historyShareCreateLength / historyShareCreateLengthPrevious * 100) - 100).toFixed(2)
+        },
+        signin: {
+          data: historyMemberSignin,
+          previous: historyMemberSigninPrevious,
+          length: historyMemberSigninLength,
+          trend: ((historyMemberSigninLength / historyMemberSigninLengthPrevious * 100) - 100).toFixed(2)
         }
       },
       share: {
         create: {
           data: historyShareCreate,
-          length: historyShareCreateLength
+          previous: historyShareCreatePrevious,
+          length: historyShareCreateLength,
+          trend: ((historyShareCreateLength / historyShareCreateLengthPrevious * 100) - 100).toFixed(2)
         }
       },
       user: {
         signin: {
           data: historyUserSignin,
-          length: historyUserSigninLength
+          previous: historyUserSigninPrevious,
+          length: historyUserSigninLength,
+          trend: ((historyUserSigninLength / historyUserSigninLengthPrevious * 100) - 100).toFixed(2)
         }
       }
     }
