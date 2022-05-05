@@ -103,6 +103,8 @@ const tables = {
       gender_uuid VARCHAR(36) NOT NULL,
       first_name VARCHAR(50) NOT NULL,
       last_name VARCHAR(50) NOT NULL,
+      position VARCHAR(255),
+      biography TEXT,
       email VARCHAR(255) NOT NULL UNIQUE,
       phone_mobile VARCHAR(50) NOT NULL,
       phone_landline VARCHAR(50) NOT NULL,
