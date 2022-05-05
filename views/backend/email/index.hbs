@@ -35,20 +35,20 @@
   {{#each email.data}}
     <li class="list-row list-item">
       <div class="file-list-column list-column_aside file-list-icon list-row-select icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
-      <a class="list-column_anchor" href="/backend/email/edit?uuid={{this.uuid}}">
+      <a class="list-column_anchor" href="/backend/email/edit?uuid={{uuid}}">
         <div class="list-column_main">
-          <div class="list-row_title">{{this.subject}}</div>
+          <div class="list-row_title">{{subject}}</div>
           <div class="list-row_information">
             <span class="list-row_information-item">{{date this.updated_at}}</span>
           </div>
         </div>
         <div class="list-column">
           <ul>
-            {{#each this.resource}}<li>{{terminology type="resource" term=resource}}</li>{{/each}}
+            {{#each recipient}}<li>{{terminology type="resource" term=@key}}</li>{{/each}}
           </ul>
         </div>
         <div class="list-column">
-          <span class="patch patch_status-{{this.status}}">{{this.status}}</span>
+          <span class="patch patch_status-{{status}}">{{status}}</span>
         </div>
       </a>
     </li>

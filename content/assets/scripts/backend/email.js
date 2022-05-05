@@ -3,6 +3,7 @@
 // --------------------------------------------------
 let emailForm = document.querySelector(".email-form");
 let formEmailAdd = document.querySelector("#form_email-add");
+let formEmailEdit = document.querySelector("#form_email-edit");
 let emailRecipient = emailForm.querySelector(".email_recipient");
 let overlayEmailRecipientAdd = document.querySelector(".overlay-email_recipient-add");
 let emailRecipientAddToggle = emailForm.querySelector(".email_recipient-add");
@@ -82,14 +83,61 @@ socket.on("backend/render/email/recipient-input", function(data) {
       emailRecipient.insertBefore(insertHtml, emailRecipientAddToggle);
       hideOverlay(overlayEmailRecipientAdd)
       break;
-    case "failure":
+    case "error":
       break;
   }
 })
 // --------------------------------------------------
 // add form
 // --------------------------------------------------
-formEmailAdd.addEventListener("submit", function(event) {
+try {
+  formEmailAdd.addEventListener("submit", function(event) {
+    event.preventDefault();
+    let uuidArray = [];
+    let emailRecipientInput = emailForm.querySelectorAll(".email_recipient-input");
+    // get all entered and currently visible recipients
+    emailRecipientInput.forEach(function(emailRecipientInputItem) {
+      let uuid = {};
+      uuid.resource = emailRecipientInputItem.dataset.resource;
+      let resourceUuid = emailRecipientInputItem.querySelectorAll(".multi-select_result");
+      let tmpArray = [];
+      if (resourceUuid.length > 0) {
+        resourceUuid.forEach(function(resourceUuidItem) {
+          tmpArray.push(resourceUuidItem.dataset.uuid)
+        })
+      }
+      uuid.uuid = tmpArray;
+      uuidArray.push(uuid);
+    })
+    let html = emailForm.querySelector('.editor[data-language="html"] .editor-input').value;
+    let text = emailForm.querySelector('.editor[data-language="text"] .editor-input').value;
+    let subject = emailForm.querySelector('input[name="subject"]').value;
+    console.log({
+      user_uuid: userUuid,
+      recipient: uuidArray,
+      html: html,
+      text: text,
+      subject: subject
+    })
+    socket.emit("backend/email/add", {
+      user_uuid: userUuid,
+      recipient: uuidArray,
+      html: html,
+      text: text,
+      subject: subject
+    })
+  })
+} catch(error) {
+  console.log(error)
+}
+
+socket.on("backend/email/add", function(data) {
+  console.log(data)
+})
+// --------------------------------------------------
+// edit form
+// --------------------------------------------------
+formEmailEdit.addEventListener("submit", function(event) {
   event.preventDefault();
   let uuidArray = [];
   let emailRecipientInput = emailForm.querySelectorAll(".email_recipient-input");
@@ -110,13 +158,6 @@ formEmailAdd.addEventListener("submit", function(event) {
   let html = emailForm.querySelector('.editor[data-language="html"] .editor-input').value;
   let text = emailForm.querySelector('.editor[data-language="text"] .editor-input').value;
   let subject = emailForm.querySelector('input[name="subject"]').value;
-  console.log({
-    user_uuid: userUuid,
-    recipient: uuidArray,
-    html: html,
-    text: text,
-    subject: subject
-  })
   socket.emit("backend/email/add", {
     user_uuid: userUuid,
     recipient: uuidArray,

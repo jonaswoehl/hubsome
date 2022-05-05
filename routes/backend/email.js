@@ -27,16 +27,14 @@ app.get("/", async function(req, res) {
 })
 
 function extendEmailData(emailData) {
-  return new Promise(function(resolve, reject) {
+  return new Promise(async function(resolve, reject) {
     if (emailData.length > 0) {
       let resultArray = [];
-      emailData.forEach(async function(emailDataItem, emailDataIndex) {
-        emailDataItem.resource = await database.emailHasResource.all.getByEmail(emailDataItem.uuid, null);
-        resultArray.push(emailDataItem)
-        if (emailDataIndex == emailData.length - 1) {
-          resolve(resultArray)
-        }
-      })
+      await Promise.all(emailData.map(async function(emailDataItem, emailDataIndex) {
+        emailDataItem.recipient = await database.emailHasResource.all.getByEmail(emailDataItem.uuid, null);
+        resultArray.push(emailDataItem);
+      }))
+      resolve(resultArray)
     } else {
       resolve(emailData)
     }
@@ -66,7 +64,8 @@ app.get("/add", async function(req, res) {
 app.get("/edit", async function(req, res) {
   let emailUuid = req.query.uuid;
   let emailData = await database.email.data.get(emailUuid);
-  emailData.resource = await database.emailHasResource.all.getByEmail(emailUuid, "extended");
+  emailData.recipient = await database.emailHasResource.all.getByEmail(emailUuid, "extended");
+  shared.debug("email data", emailData)
   let advisorData = await database.advisor.all.get();
   let businessData = await database.business.all.get();
   let divisionData = await database.division.all.get();

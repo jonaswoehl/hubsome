@@ -20,12 +20,13 @@
   <button class="content-header_item button button_main-action" type="submit" name="button" form="form_email-add">Entwurf speichern</button>
 {{/insert}}
 
-<form class="email-form" method="post" id="form_email-add">
+<form class="email-form" method="post" id="form_email-edit">
   {{!-- recipients --}}
   <section class="form_section email_recipient">
     <h1 class="form_section-title">Adressdaten</h1>
-    {{#each email.data.resource}}
-      {{> backend/email_recipient-input resource_name=resource resource_data=(lookup ../ resource) resource_result=data}}
+
+    {{#each email.data.recipient}}
+      {{> backend/email_recipient-input resource_name=@key resource_data=(lookup ../this @key) resource_result=this}}
     {{/each}}
     {{!-- recipient add toggle --}}
     <div class="email_recipient-add">
@@ -42,7 +43,7 @@
       {{!-- subject --}}
       <div class="editor-email_subject">
         <div class="form_input-container">
-          <input class="editor-input" type="text" name="subject" value="" placeholder="Betreff hinzufügen">
+          <input class="editor-input" type="text" name="subject" value="{{email.data.subject}}" placeholder="Betreff hinzufügen">
         </div>
       </div>
       {{!-- text version select --}}
@@ -63,7 +64,7 @@
         <div class="editor-email_version" data-kind="html">
           <p>Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
           {{!-- editor html --}}
-          {{~> shared/input/editor-code language="html" resourceGroup="email"}}
+          {{~> shared/input/editor-code input=email.data.html language="html" resourceGroup="email"}}
         </div>
         <div class="editor-email_version" data-kind="text">
           <p>Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
