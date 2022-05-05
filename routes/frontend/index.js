@@ -18,10 +18,17 @@ const file = require("../../scripts/file");
 // executes on every call of https://partner.elaskon.de/[...] which is not https://partner.elaskon.de/backend
 // --------------------------------------------------
 app.use(async function(req, res, next) {
-  // if the member is already signed
-  if (req.session.member) {
-    // update the session data to reflect backend changes immediately
-    req.session.member = await database.member.data.get(req.session.member.uuid);
+  // global boolean in session indicating that the client is signed in (backend or frontend)
+  res.locals.signin = req.session.signin;
+  if (req.session.signin) {
+    if ("member" in req.session) {
+      // update the session data to reflect backend changes immediately
+      req.session.member = await database.member.data.get(req.session.member.uuid);
+    }
+    if ("advisor" in req.session) {
+      // update the session data to reflect backend changes immediately
+      req.session.advisor = await database.advisor.data.get(req.session.advisor.uuid);
+    }
   }
   // exit this middleware of app.use() and proceed to the next one
   next();
@@ -53,17 +60,26 @@ app.use(async function(req, res, next) {
     }
   }
   // only make the following data available when the member is signed in
-  if (req.session.member) {
-    res.locals.advisor = await database.businessHasResource.advisor.getAdvisor(req.session.member.business_uuid);
-    res.locals.member = req.session.member;
-    res.locals.membership = await database.membership.data.get(req.session.member.membership_uuid);
-    res.locals.page = await database.page.all.get();
-    res.locals.post = await database.postHasResource.membership.getPost(req.session.member.membership_uuid);
+  if (req.session.signin) {
+    if (req.session.member) {
+      res.locals.member = req.session.member;
+      res.locals.member.advisor = await database.businessHasResource.advisor.getAdvisor(req.session.member.business_uuid);
+      res.locals.membership = await database.membership.data.get(req.session.member.membership_uuid);
+      res.locals.post = await database.postHasResource.membership.getPost(req.session.member.membership_uuid);
+      // res.locals.page = await database.pageHasResource.membership.getPage(req.session.member.membership_uuid);
+      res.locals.page = await database.page.all.get();
+    }
+    if (req.session.advisor) {
+      res.locals.advisor = await database.advisor.data.get(req.session.advisor.uuid);
+      res.locals.advisor.business = await database.businessHasResource.advisor.getBusiness(req.session.advisor.uuid);
+      res.locals.page = await database.page.all.get();
+      res.locals.post = await database.post.all.get();
+    }
   }
   next();
 })
 // --------------------------------------------------
-// context for use inside the frontend editor
+// context for use inside the backend editor
 // --------------------------------------------------
 app.use(function(req, res, next) {
   // construct the data that will be available

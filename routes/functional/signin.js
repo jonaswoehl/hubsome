@@ -34,8 +34,15 @@ app.post("/:target?", async function(req, res) {
         break;
     }
   };
+  let emailAdressIsVerified;
   // check if a member or user with this email address exists
-  let emailAdressIsVerified = await database[resource].data.verifyEmail(emailAddress);
+  emailAdressIsVerified = await database[resource].data.verifyEmail(emailAddress);
+  // fallback
+  // check if the submitted email address is an advisor
+  if (emailAdressIsVerified == false && resource == "member") {
+    resource = "advisor";
+    emailAdressIsVerified = await database[resource].data.verifyEmail(emailAddress);
+  }
   // evaluate the result of the check
   if (emailAdressIsVerified) {
     try {
@@ -87,14 +94,23 @@ app.get("/:token", async function(req, res) {
     // write the data of the member or user into the session
     let resourceData = await database[tokenData.resource].data.get(tokenData.resource_uuid);
     req.session[tokenData.resource] = resourceData;
+    if ("signin" in req.session == false) {
+      req.session.signin = {};
+    }
     // destroy the token after it was used successfully for signing in
     await database.token.data.destroy(tokenData.resource, token);
     // redirect to appropriate landing page
     switch (tokenData.resource) {
+      case "advisor":
+        req.session.signin.frontend = true;
+        res.redirect("/");
+        break;
       case "member":
+        req.session.signin.frontend = true;
         res.redirect("/");
         break;
       case "user":
+        req.session.signin.backend = true;
         res.redirect("/backend");
         break;
     }
