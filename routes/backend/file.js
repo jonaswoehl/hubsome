@@ -12,8 +12,14 @@ app.get("/", async function(req, res) {
   // // TEMP: re-index the file system
   // await file.system.indexFiles();
   let fileAll = await database.file.all.get();
-  // // get the current path from the url query
-  let pathName = req.query.path;
+  // default path if none was provided as url query
+  let pathName;
+  if (req.query.path) {
+    // get the path from the url query
+    pathName = req.query.path
+  } else {
+    pathName = "/"
+  }
   let pathLevelData = await database.file.data.getPathLevel(pathName);
   // get all items of the requested path
   let pathData = await database.file.all.getByPath(pathName);
