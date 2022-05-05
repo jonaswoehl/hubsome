@@ -9,14 +9,14 @@ var app = express.Router();
 const database = require("../../scripts/database");
 const shared = require("../../scripts/shared");
 
-app.get("/:target/:identifier?/:id?", async function(req, res) {
+app.get("/:token/:target/:identifier?/:id?", async function(req, res) {
   try {
     // ----------
     // permissions
     // ----------
     // verify that the request is authorized
-    let token = req.query.token;
-    await database.token.verify("api", token);
+    let token = req.params.token;
+    await database.token.data.verify(token);
     let tokenData = await database.token.data.getByToken(token);
     // get the api rights linked to the request token
     let apiData = await database.api.data.get(tokenData.resource_uuid);
