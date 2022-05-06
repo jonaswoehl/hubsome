@@ -398,6 +398,7 @@ const tables = {
     createQuery: `CREATE TABLE IF NOT EXISTS membership (
       id SMALLINT(2) UNSIGNED AUTO_INCREMENT,
       uuid VARCHAR(36) NOT NULL UNIQUE,
+      code VARCHAR(50) NOT NULL UNIQUE,
       name VARCHAR(50) NOT NULL UNIQUE,
       description_external VARCHAR(255),
       description_internal VARCHAR(255),
@@ -406,14 +407,14 @@ const tables = {
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       updated_by VARCHAR(36),
       PRIMARY KEY (id),
-      UNIQUE KEY (uuid, name)
+      UNIQUE KEY (uuid, code, name)
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS membership",
-    defaultInsertQuery: `INSERT INTO membership (uuid, name, created_by) VALUES
-      ('` + shared.uuid.create() + `', 'Pflegestation', 'setup'),
-      ('` + shared.uuid.create() + `', 'Distributor', 'setup'),
-      ('` + shared.uuid.create() + `', 'Exklusiver Distributor', 'setup')
+    defaultInsertQuery: `INSERT INTO membership (uuid, code, name, created_by) VALUES
+      ('` + shared.uuid.create() + `', 'care_station',  'Pflegestation', 'setup'),
+      ('` + shared.uuid.create() + `', 'distributor_regular', 'Distributor', 'setup'),
+      ('` + shared.uuid.create() + `', 'distributor_exclusive', 'Exklusiver Distributor', 'setup')
     `
   },
   navigation: {
