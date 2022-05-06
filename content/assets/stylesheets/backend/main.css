@@ -2345,34 +2345,41 @@ canvas[id*="chart"] {
   flex-wrap: wrap;
   justify-content: space-between;
   width: 100%;
-  gap: 2rem;
+  gap: 4rem;
 }
 .kpi-item {
-  flex-basis: 20%;
+  flex-basis: 40%;
   flex-shrink: 0;
+  flex-grow: 1;
   padding: 2rem;
-  border: 1px solid var(--color-elaskon-web-darkgrey);
+  /* border-left: 4px solid var(--color-elaskon-web-darkgrey); */
+}
+.kpi-item h2 {
+  font-weight: 200;
+  letter-spacing: 0.1rem;
+  margin-bottom: 1rem;
+}
+.kpi-item h2::before {
+  content: "/";
+  margin-right: 1rem;
 }
 .kpi-header {
   display: flex;
   flex-direction: row;
   align-items: center;
-  font-size: 0.8rem;
   margin-bottom: 1rem;
 }
 .kpi-header_value {
-  font-size: 4rem;
   font-weight: 600;
-  margin-right: 1rem;
+  margin-right: 0.4rem;
 }
 .kpi-header_description {
-  flex-grow: 1;
+  margin-right: 2rem;
 }
 .kpi-header_trend {
   display: flex;
   flex-direction: row;
   align-items: center;
-  font-size: 1.2rem;
   font-weight: 200;
 }
 .kpi-header_trend[data-negative="true"]::after {

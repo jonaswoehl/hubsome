@@ -17,10 +17,12 @@
 <div class="kpi">
   {{!-- site usage --}}
   <div class="kpi-item">
+    <h2>Seitenzugriffe</h2>
     <div class="kpi-header"></div>
   </div>
   {{!-- signin history --}}
   <div class="kpi-item">
+    <h2>Benutzung</h2>
     <div class="kpi-header">
       <div class="kpi-header_value">{{history.user.signin.length}}</div>
       <div class="kpi-header_description"> Anmeldungen</div>
@@ -43,6 +45,7 @@
   {{!-- shared items --}}
   <div class="kpi-item">
     {{!-- main kpi --}}
+    <h2>Freigaben</h2>
     <div class="kpi-header">
       <div class="kpi-header_value">{{history.file.upload.length}}</div>
       <div class="kpi-header_description"> Datei-Downloads insgesamt</div>
@@ -69,6 +72,7 @@
   {{!-- created datasets --}}
   <div class="kpi-item">
     {{!-- main kpi --}}
+    <h2>Wachstum</h2>
     <div class="kpi-header">
       <div class="kpi-header_value">{{history.member.create.length}}</div>
       <div class="kpi-header_description"> neu erstellte Profile</div>
@@ -93,6 +97,7 @@
   {{!-- api --}}
   <div class="kpi-item">
     {{!-- main kpi --}}
+    <h2>API-Nutzung</h2>
     <div class="kpi-header">
       <div class="kpi-header_value">{{history.api.request.length}}</div>
       <div class="kpi-header_description"> API-Anfragen</div>
@@ -260,17 +265,18 @@
     const dataKpiSignin = {
         labels: labels,
         datasets: [{
-          backgroundColor: css.variable.color.dark_shade_1,
-          borderColor: css.variable.color.dark_shade_1,
-          borderWidth: 2,
+          backgroundColor: convertHexToRgba(css.variable.color.white, fillAlpha),
+          borderColor: convertHexToRgba(css.variable.color.green, fillAlpha),
+          borderWidth: lineWidth,
           pointRadius: 0,
+          fill: fill,
           cubicInterpolationMode: "monotone",
           spanGaps: true,
           data: [{{#each history.member.signin.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
         }, {
           backgroundColor: css.variable.color.dark_shade_1,
-          borderColor: css.variable.color.dark_shade_1,
-          borderWidth: 2,
+          borderColor: convertHexToRgba(css.variable.color.dark_shade_3, fillAlpha),
+          borderWidth: 1,
           pointRadius: 0,
           cubicInterpolationMode: "monotone",
           spanGaps: true,
@@ -300,24 +306,25 @@
             display: false
           }
         }
-      }
+      },
+      plugins: [multiply]
     };
     const chartSignin = new Chart(document.querySelector("#chart-signin"), configKpiSignin);
     const dataKpiShare = {
         labels: labels,
         datasets: [{
-          backgroundColor: css.variable.color.dark_shade_1,
-          borderColor: css.variable.color.dark_shade_1,
-          borderWidth: 2,
+          backgroundColor: convertHexToRgba(css.variable.color.white, fillAlpha),
+          borderColor: convertHexToRgba(css.variable.color.hyperlink, fillAlpha),
+          borderWidth: lineWidth,
           pointRadius: 0,
-          borderDash: [4,4],
+          fill: fill,
           cubicInterpolationMode: "monotone",
           spanGaps: true,
           data: [{{#each history.share.create.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
         }, {
-          backgroundColor: css.variable.color.dark_shade_1,
-          borderColor: css.variable.color.dark_shade_1,
-          borderWidth: 2,
+          backgroundColor: convertHexToRgba(css.variable.color.white, fillAlpha),
+          borderColor: convertHexToRgba(css.variable.color.dark_shade_3, fillAlpha),
+          borderWidth: 1,
           pointRadius: 0,
           cubicInterpolationMode: "monotone",
           spanGaps: true,
@@ -347,23 +354,25 @@
             display: false
           }
         }
-      }
+      },
+      plugins: [multiply]
     };
     const chartShare = new Chart(document.querySelector("#chart-share"), configKpiShare);
     const dataKpiProfile = {
         labels: labels,
         datasets: [{
-          backgroundColor: css.variable.color.dark_shade_1,
-          borderColor: css.variable.color.dark_shade_1,
-          borderWidth: 2,
+          backgroundColor: convertHexToRgba(css.variable.color.white, fillAlpha),
+          borderColor: convertHexToRgba(css.variable.color.dark_shade_3, fillAlpha),
+          borderWidth: lineWidth,
           pointRadius: 0,
+          fill: fill,
           cubicInterpolationMode: "monotone",
           spanGaps: true,
           data: [{{#each history.member.create.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
         }, {
-          backgroundColor: css.variable.color.dark_shade_1,
-          borderColor: css.variable.color.dark_shade_1,
-          borderWidth: 2,
+          backgroundColor: convertHexToRgba(css.variable.color.white, fillAlpha),
+          borderColor: convertHexToRgba(css.variable.color.dark_shade_3, fillAlpha),
+          borderWidth: 1,
           pointRadius: 0,
           cubicInterpolationMode: "monotone",
           spanGaps: true,
@@ -393,23 +402,25 @@
             display: false
           }
         }
-      }
+      },
+      plugins: [multiply]
     };
     const chartProfile = new Chart(document.querySelector("#chart-profile"), configKpiProfile);
     const dataKpiApi = {
         labels: labels,
         datasets: [{
-          backgroundColor: css.variable.color.dark_shade_1,
-          borderColor: css.variable.color.dark_shade_1,
-          borderWidth: 2,
+          backgroundColor: convertHexToRgba(css.variable.color.white, fillAlpha),
+          borderColor: convertHexToRgba(css.variable.color.white, fillAlpha),
+          borderWidth: lineWidth,
           pointRadius: 0,
+          fill: fill,
           cubicInterpolationMode: "monotone",
           spanGaps: true,
           data: [{{#each history.api.request.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}]
         }, {
-          backgroundColor: css.variable.color.dark_shade_1,
-          borderColor: css.variable.color.dark_shade_1,
-          borderWidth: 2,
+          backgroundColor: convertHexToRgba(css.variable.color.white, fillAlpha),
+          borderColor: convertHexToRgba(css.variable.color.dark_shade_3, fillAlpha),
+          borderWidth: 1,
           pointRadius: 0,
           cubicInterpolationMode: "monotone",
           spanGaps: true,
@@ -439,7 +450,8 @@
             display: false
           }
         }
-      }
+      },
+      plugins: [multiply]
     };
     const ChartApi = new Chart(document.querySelector("#chart-api"), configKpiApi);
   </script>
