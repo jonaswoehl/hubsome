@@ -28,7 +28,7 @@
   <li class="list-header list-item">
     <div class="list-column_aside list-row-select">{{!-- placeholder --}}</div>
     <div class="list-column_main">Betreff</div>
-    <div class="list-column">Empfängergruppe</div>
+    <div class="list-column">Letzte Änderung</div>
     <div class="list-column">Status</div>
   </li>
   {{!-- entry rows --}}
@@ -39,13 +39,11 @@
         <div class="list-column_main">
           <div class="list-row_title">{{subject}}</div>
           <div class="list-row_information">
-            <span class="list-row_information-item">{{date this.updated_at}}</span>
+            <span class="list-row_information-item">{{#each recipient}}{{terminology type="resource" term=@key}}{{#unless @last}}, {{/unless}}{{/each}}</span>
           </div>
         </div>
         <div class="list-column">
-          <ul>
-            {{#each recipient}}<li>{{terminology type="resource" term=@key}}</li>{{/each}}
-          </ul>
+          {{date this.updated_at}}
         </div>
         <div class="list-column">
           <span class="patch patch_status-{{status}}">{{status}}</span>
