@@ -38,7 +38,7 @@ app.get("/:uuid", async function(req, res) {
 
           break;
       }
-      res.sendFile(pathAbsolute);
+      res.download(pathAbsolute);
     } else {
       throw new shared.error.Create(404)
     }
