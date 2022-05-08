@@ -2341,18 +2341,11 @@ canvas[id*="chart"] {
 }
 .kpi {
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  flex-direction: column;
   width: 100%;
-  gap: 4rem;
 }
 .kpi-item {
-  flex-basis: 40%;
-  flex-shrink: 0;
-  flex-grow: 1;
   padding: 2rem;
-  /* border-left: 4px solid var(--color-elaskon-web-darkgrey); */
 }
 .kpi-item h2 {
   font-weight: 200;
