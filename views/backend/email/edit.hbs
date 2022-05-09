@@ -17,10 +17,19 @@
       </div>
     </div>
   </div>
-  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_email-add">Entwurf speichern</button>
+  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_email-edit">Entwurf speichern</button>
 {{/insert}}
 
-<form class="email-form" method="post" id="form_email-edit">
+{{!-- main content --}}
+<div class="content-item content-profile-header">
+  {{{avatar first_initial=business.data.name update=true resource_group="business" resource_uuid=business.data.uuid size="s"}}}
+  <div class="">
+    <div class="content-profile-header-primary">{{business.data.name}}</div>
+    <div class="content-profile-header-secondary">{{> backend/profile-header_history resource=email}}</div>
+  </div>
+</div>
+
+<form class="email-form" method="post" id="form_email-edit" data-uuid="{{email.data.uuid}}">
   {{!-- recipients --}}
   <section class="form_section email_recipient">
     <h1 class="form_section-title">Adressdaten</h1>

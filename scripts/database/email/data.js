@@ -45,7 +45,23 @@ function get(emailUuid) {
   })
 }
 
+function update(emailUuid, subject, html, css, text, status, userUuid) {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "UPDATE email SET subject=?, html=?, css=?, text=?, status=?, updated_by=? WHERE uuid=?",
+      values: [subject, html, css, text, status, userUuid, emailUuid]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve()
+      }
+    })
+  })
+}
+
 module.exports = {
   create: create,
-  get: get
+  get: get,
+  update: update
 }

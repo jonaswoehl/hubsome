@@ -351,6 +351,31 @@ module.exports = function(socket) {
       })
     }
   })
+  socket.on("backend/email/edit", async function(data) {
+    try {
+      await database.email.data.update(data.email_uuid, data.subject, data.html, data.css, data.text, data.status, data.user_uuid);
+      await database.emailHasResource.all.clearByEmail(data.email_uuid);
+      if (data.recipient.length > 0) {
+        data.recipient.forEach(async function(recipientItem, recipientItemIndex) {
+          await database.emailHasResource[recipientItem.resource].update(data.email_uuid, recipientItem.uuid);
+          if (recipientItemIndex == data.recipient.length - 1) {
+            socket.emit("backend/email/edit", {
+              status: "success"
+            })
+          }
+        })
+      } else {
+        socket.emit("backend/email/edit", {
+          status: "success"
+        })
+      }
+    } catch(error) {
+      socket.emit("backend/email/edit", {
+        status: "error",
+        error: error
+      })
+    }
+  })
   // --------------------------------------------------
   // file
   // --------------------------------------------------

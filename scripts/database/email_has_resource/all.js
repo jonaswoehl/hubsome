@@ -14,6 +14,21 @@ const database = {
 }
 const shared = require("../../shared");
 
+function clearByEmail(emailUuid) {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "DELETE FROM email_has_resource WHERE email_uuid=?",
+      values: [emailUuid]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve()
+      }
+    })
+  })
+}
+
 function get() {
   return new Promise(function(resolve, reject) {
     database.setup.connection.query({
@@ -58,6 +73,7 @@ function getByEmail(emailUuid, mode) {
 }
 
 module.exports = {
+  clearByEmail: clearByEmail,
   get: get,
   getByEmail: getByEmail
 }

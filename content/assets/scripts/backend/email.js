@@ -132,13 +132,14 @@ try {
 }
 
 socket.on("backend/email/add", function(data) {
-  console.log(data)
+  socketStatusOverlay(data);
 })
 // --------------------------------------------------
 // edit form
 // --------------------------------------------------
 formEmailEdit.addEventListener("submit", function(event) {
   event.preventDefault();
+  let emailUuid = emailForm.dataset.uuid;
   let uuidArray = [];
   let emailRecipientInput = emailForm.querySelectorAll(".email_recipient-input");
   // get all entered and currently visible recipients
@@ -158,7 +159,16 @@ formEmailEdit.addEventListener("submit", function(event) {
   let html = emailForm.querySelector('.editor[data-language="html"] .editor-input').value;
   let text = emailForm.querySelector('.editor[data-language="text"] .editor-input').value;
   let subject = emailForm.querySelector('input[name="subject"]').value;
-  socket.emit("backend/email/add", {
+  console.log({
+    email_uuid: emailUuid,
+    user_uuid: userUuid,
+    recipient: uuidArray,
+    html: html,
+    text: text,
+    subject: subject
+  })
+  socket.emit("backend/email/edit", {
+    email_uuid: emailUuid,
     user_uuid: userUuid,
     recipient: uuidArray,
     html: html,
@@ -166,6 +176,7 @@ formEmailEdit.addEventListener("submit", function(event) {
     subject: subject
   })
 })
-socket.on("backend/email/add", function(data) {
+socket.on("backend/email/edit", function(data) {
   console.log(data)
+  socketStatusOverlay(data);
 })

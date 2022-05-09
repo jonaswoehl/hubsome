@@ -80,6 +80,20 @@ app.get("/edit", async function(req, res) {
   let emailMembership = await database.emailHasResource.membership.getMembership(emailUuid);
   let emailRole = await database.emailHasResource.role.getRole(emailUuid);
   let emailUser = await database.emailHasResource.user.getUser(emailUuid);
+  // evaluate which names to display
+  if (emailData.created_by !== "setup") {
+    // check if the advisor was created on the database setup
+    createdBy = await database.user.data.get(emailData.created_by);
+  } else {
+    // set the variable type as object
+    createdBy = new Object();
+    // display an information that the dataset was created on database creation
+    createdBy.placeholder = "Setup-Prozess"
+  }
+  if (emailData.updated_by !== null) {
+    // check if the advisor was created on the database setup
+    updatedBy = await database.user.data.get(emailData.updated_by);
+  }
   res.render("backend/email/edit", {
     title: [{
       name: "E-Mail",
@@ -99,7 +113,9 @@ app.get("/edit", async function(req, res) {
       member: emailMember,
       membership: emailMembership,
       role: emailRole,
-      user: emailUser
+      user: emailUser,
+      created_by: createdBy,
+      updated_by: updatedBy
     },
     member: memberData,
     membership: membershipData,
