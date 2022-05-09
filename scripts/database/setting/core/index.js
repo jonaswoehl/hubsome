@@ -1,7 +1,8 @@
 module.exports = {
-  brand: require("./brand.js"),
-  language: require("./language.js"),
-  link: require("./link.js"),
-  image: require("./image.js"),
-  terminology: require("./terminology.js")
+  brand: require("./brand"),
+  email: require("./email"),
+  language: require("./language"),
+  link: require("./link"),
+  image: require("./image"),
+  terminology: require("./terminology")
 }

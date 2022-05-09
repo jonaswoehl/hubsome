@@ -275,14 +275,93 @@
   {{/expand}}
   <h1 class="form_section-title">E-Mail</h1>
   {{#expand title="Accounts" description="another description" button="Erweitern" type="email-account"}}
-    <ul>
-      <li>inside expand</li>
-      <li>inside expand</li>
-      <li>inside expand</li>
-      <li>inside expand</li>
-      <li>inside expand</li>
-      <li>inside expand</li>
-    </ul>
+    {{#each email.account}}
+      {{!-- business --}}
+      <div class="form_section-row">
+        <div class="form-setting-item_information">
+          <div class="form_section-item-header">Name</div>
+          <div class="">
+            Wirtschaftlich eigenständige Subjekte, bei welchen die Mitglieder (<span class="patch_resource">member</span>) und Benutzer (<span class="patch_resource">user</span>) beschäftigt sind.
+          </div>
+        </div>
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="name">Name</label>
+          <input type="text" name="name" value="{{name}}">
+        </div>
+      </div>
+      <div class="form_section-row">
+        <div class="form-setting-item_information">
+          <div class="form_section-item-header">Adresse</div>
+          <div class="">
+            Wirtschaftlich eigenständige Subjekte, bei welchen die Mitglieder (<span class="patch_resource">member</span>) und Benutzer (<span class="patch_resource">user</span>) beschäftigt sind.
+          </div>
+        </div>
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="address">Adresse</label>
+          <input type="text" name="address" value="{{address}}">
+        </div>
+      </div>
+      <div class="form_section-row">
+        <div class="form-setting-item_information">
+          <div class="form_section-item-header">Adresse</div>
+          <div class="">
+            Wirtschaftlich eigenständige Subjekte, bei welchen die Mitglieder (<span class="patch_resource">member</span>) und Benutzer (<span class="patch_resource">user</span>) beschäftigt sind.
+          </div>
+        </div>
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="address">Adresse</label>
+          <input type="text" name="address" value="{{address}}">
+        </div>
+      </div>
+      <div class="form_section-row">
+        <div class="form-setting-item_information">
+          <div class="form_section-item-header">Beschreibung</div>
+          <div class="">
+            Wirtschaftlich eigenständige Subjekte, bei welchen die Mitglieder (<span class="patch_resource">member</span>) und Benutzer (<span class="patch_resource">user</span>) beschäftigt sind.
+          </div>
+        </div>
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="description">Beschreibung</label>
+          <textarea type="text" name="description" value="{{address}}">{{description}}</textarea>
+        </div>
+      </div>
+      <div class="form_section-row">
+        <div class="form-setting-item_information">
+          <div class="form_section-item-header">Server</div>
+          <div class="">
+            Wirtschaftlich eigenständige Subjekte, bei welchen die Mitglieder (<span class="patch_resource">member</span>) und Benutzer (<span class="patch_resource">user</span>) beschäftigt sind.
+          </div>
+        </div>
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="server">Server</label>
+          <input type="text" name="server" value="{{connection.server}}">
+        </div>
+      </div>
+      <div class="form_section-row">
+        <div class="form-setting-item_information">
+          <div class="form_section-item-header">Benutzer</div>
+          <div class="">
+            Wirtschaftlich eigenständige Subjekte, bei welchen die Mitglieder (<span class="patch_resource">member</span>) und Benutzer (<span class="patch_resource">user</span>) beschäftigt sind.
+          </div>
+        </div>
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="user">Benutzer</label>
+          <input type="text" name="user" value="{{connection.user}}">
+        </div>
+      </div>
+      <div class="form_section-row">
+        <div class="form-setting-item_information">
+          <div class="form_section-item-header">Passwort</div>
+          <div class="">
+            Wirtschaftlich eigenständige Subjekte, bei welchen die Mitglieder (<span class="patch_resource">member</span>) und Benutzer (<span class="patch_resource">user</span>) beschäftigt sind.
+          </div>
+        </div>
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="password">Passwort</label>
+          <input type="text" name="password" value="{{connection.password}}">
+        </div>
+      </div>
+    {{/each}}
   {{/expand}}
 </form>
 
