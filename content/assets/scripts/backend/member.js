@@ -3,6 +3,20 @@ member edit form
 data is transmitted via sockets to the server in order to enable real time feedback without needing to reload
 */
 try {
+  let buttonMemberAdd = document.querySelector('.button[data-resource="member"][data-action="create"]');
+  buttonMemberAdd.addEventListener("click", function() {
+    let overlayMemberCreate = document.querySelector(".overlay-member_create");
+    displayOverlay(overlayMemberCreate);
+    let select = overlayMemberCreate.querySelectorAll(".select_option-container");
+    select.forEach(function(selectItem) {
+      setSelectOptionContainerHeight(selectItem);
+    })
+  })
+} catch(error) {
+  console.log(error)
+}
+
+try {
   const formMemberEdit = document.querySelector("#form_member-edit");
   // when the user submits the form using the button in the header
   formMemberEdit.onsubmit = function(element) {
@@ -49,31 +63,24 @@ member add form
 data is transmitted via sockets to the server in order to enable real time feedback without needing to reload
 */
 try {
-  const formMemberAdd = document.querySelector("#form_member-add");
-  formMemberAdd.onsubmit = function(element) {
+  const formMemberCreate = document.querySelector("#form_member-create");
+  formMemberCreate.onsubmit = function(element) {
     // prevent the site from being reloaded due to the form post
     element.preventDefault();
     // compile the data for the server
-    let genderUuid = formMemberAdd.querySelector("#select_gender").dataset.resourceGroupUuid;
-    let firstName = formMemberAdd.querySelector('input[name="firstName"]').value;
-    let lastName = formMemberAdd.querySelector('input[name="lastName"]').value;
-    let email = formMemberAdd.querySelector('input[name="email"]').value;
-    let businessUuid = formMemberAdd.querySelector("#select_business").dataset.resourceGroupUuid;
-    let membershipUuid = formMemberAdd.querySelector("#select_membership").dataset.resourceGroupUuid;
-    let active = (formMemberAdd.querySelector("#member_active").dataset.active === "true");
-    let emailUpdate = (formMemberAdd.querySelector("#member_email_update").dataset.active === "true");
+    let genderUuid = formMemberCreate.querySelector("#select_gender").dataset.resourceGroupUuid;
+    let firstName = formMemberCreate.querySelector('input[name="firstName"]').value;
+    let lastName = formMemberCreate.querySelector('input[name="lastName"]').value;
+    let email = formMemberCreate.querySelector('input[name="email"]').value;
+    let businessUuid = formMemberCreate.querySelector("#select_business").dataset.resourceGroupUuid;
     // structure the data for submitting
     let formData = {
-      userUuid: userUuid,
+      user_uuid: userUuid,
       genderUuid: genderUuid,
       firstName: firstName,
       lastName: lastName,
       email: email,
-      businessUuid: businessUuid,
-      membershipUuid: membershipUuid,
-      active: active,
-      emailUpdate: emailUpdate,
-      createdBy: userUuid
+      businessUuid: businessUuid
     };
     // emit the socket to the server
     socket.emit("backend/member/add", formData);

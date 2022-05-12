@@ -107,23 +107,6 @@ app.get("/edit", async function(req, res) {
   })
 })
 
-app.get("/add", async function(req, res) {
-  let countryData = await database.country.all.get();
-  // get all available memberships
-  let membershipData = await database.membership.all.get();
-  res.render("backend/business/add", {
-    title: [{
-      name: res.locals.terminology.resource.business,
-      link: "/backend/business"
-    }, {
-      name: "Hinzufügen",
-      link: "/backend/business/add"
-    }],
-    country: countryData,
-    membership: membershipData
-  })
-})
-
 app.get("/delete", async function(req, res) {
   // get the business uuid from the url query
   let businessUuid = req.query.uuid;

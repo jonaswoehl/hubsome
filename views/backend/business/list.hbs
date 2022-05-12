@@ -16,9 +16,7 @@
       </div>
     </div>
   </div>
-  <a class="content-header_item" href="/backend/business/add">
-    <div class="button button_main-action">{{terminology type="resource" term="business"}} hinzufügen</div>
-  </a>
+  <div class="button button_main-action" data-resource="business" data-action="create">{{terminology type="resource" term="business"}} hinzufügen</div>
 {{/insert}}
 
 {{!-- main content --}}
@@ -66,6 +64,7 @@
   {{> shared/overlay/error}}
   {{> shared/overlay/export this}}
   {{> shared/overlay/import this}}
+  {{> backend/overlay/business_create}}
 {{/insert}}
 {{!-- scripts --}}
 {{#insert "scripts"}}

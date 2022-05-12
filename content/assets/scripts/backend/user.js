@@ -3,6 +3,20 @@ user edit form
 data is transmitted via sockets to the server in order to enable real time feedback without needing to reload
 */
 try {
+  let buttonUserAdd = document.querySelector('.button[data-resource="user"][data-action="create"]');
+  buttonUserAdd.addEventListener("click", function() {
+    let overlayUserAdd = document.querySelector(".overlay-user_create");
+    displayOverlay(overlayUserAdd);
+    let select = overlayUserAdd.querySelectorAll(".select_option-container");
+    select.forEach(function(selectItem) {
+      setSelectOptionContainerHeight(selectItem);
+    })
+  })
+} catch(error) {
+  console.log(error)
+}
+
+try {
   const formUserEdit = document.querySelector("#form_user-edit");
   // when the user submits the form using the button in the header
   formUserEdit.onsubmit = function(element) {
@@ -43,29 +57,24 @@ user add form
 data is transmitted via sockets to the server in order to enable real time feedback without needing to reload
 */
 try {
-  const formUserAdd = document.querySelector("#form_user-add");
+  const formUserCreate = document.querySelector("#form_user-create");
   // when the user submits the form using the button in the header
-  formUserAdd.onsubmit = function(element) {
+  formUserCreate.onsubmit = function(element) {
     element.preventDefault();
     // compile the data for the server
-    let genderUuid = formUserAdd.querySelector("#select_gender").dataset.resourceGroupUuid;
-    let firstName = formUserAdd.querySelector('input[name="firstName"]').value;
-    let lastName = formUserAdd.querySelector('input[name="lastName"]').value;
-    let email = formUserAdd.querySelector('input[name="email"]').value;
-    let roleUuid = formUserAdd.querySelector("#select_role").dataset.resourceGroupUuid;
-    let emailUpdate = (formUserAdd.querySelector("#user_email_update").dataset.active === "true");
-    let active = (formUserAdd.querySelector("#user_active").dataset.active === "true");
+    let genderUuid = formUserCreate.querySelector("#select_gender").dataset.resourceGroupUuid;
+    let firstName = formUserCreate.querySelector('input[name="firstName"]').value;
+    let lastName = formUserCreate.querySelector('input[name="lastName"]').value;
+    let email = formUserCreate.querySelector('input[name="email"]').value;
+    let roleUuid = formUserCreate.querySelector("#select_role").dataset.resourceGroupUuid;
     let formData = {
       userUuid: userUuid,
       genderUuid: genderUuid,
       firstName: firstName,
       lastName: lastName,
       email: email,
-      roleUuid: roleUuid,
-      emailUpdate: emailUpdate,
-      active: active
+      roleUuid: roleUuid
     }
-    console.log(formData);
     // emit the socket to the server
     socket.emit("backend/user/add", formData);
   }

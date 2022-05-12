@@ -12,6 +12,10 @@ const shared = require("../../scripts/shared");
 app.get("/", async function(req, res) {
   // retreive the necessary data from the database
   let advisorData = await database.advisor.all.get();
+  // retreive the necessary data from the database
+  let businessAll = await database.business.all.get();
+  let divisionAll = await database.division.all.get();
+  let genderAll = await database.gender.all.get();
   // render the site
   res.render("backend/advisor/list", {
     title: [{
@@ -21,7 +25,10 @@ app.get("/", async function(req, res) {
       name: "Übersicht",
       link: "/backend/advisor"
     }],
-    advisor: advisorData
+    advisor: advisorData,
+    business: businessAll,
+    division: divisionAll,
+    gender: genderAll
   })
 });
 
@@ -78,25 +85,6 @@ app.get("/edit", async function(req, res) {
   })
 })
 
-app.get("/add", async function(req, res) {
-  // retreive the necessary data from the database
-  let businessData = await database.business.all.get();
-  let divisionData = await database.division.all.get();
-  let genderData = await database.gender.all.get();
-  // render the site
-  res.render("backend/advisor/add", {
-    title: [{
-      name: res.locals.terminology.resource.advisor,
-      link: "/backend/advisor"
-    }, {
-      name: "Hinzufügen",
-      link: "/backend/advisor/add"
-    }],
-    business: businessData,
-    division: divisionData,
-    gender: genderData
-  })
-})
 
 app.get("/delete", async function(req, res) {
   // get the advisor uuid from the url query

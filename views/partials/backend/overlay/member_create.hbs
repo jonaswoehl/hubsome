@@ -1,0 +1,42 @@
+<div class="overlay-static overlay-member_create hidden" data-autofocus="true">
+  <form id="form_member-create" method="post">
+    <h1>{{terminology type="resource" term="member"}} hinzufügen</h1>
+    <section class="form_section">
+      <h1 class="form_section-title">Kontaktdaten</h1>
+      <div class="form_section-element form_section-row">
+        {{!-- gender select --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="gender">Geschlecht</label>
+          {{> shared/input/select this targetGroup=member resourceGroup="gender" selectOption=gender}}
+        </div>
+      </div>
+      <div class="form_section-element form_section-row">
+        {{!-- first name --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="firstName">Vorname</label>
+          <input type="text" name="firstName" value="">
+        </div>
+        {{!-- last name --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="lastName">Nachname</label>
+          <input type="text" name="lastName" value="">
+        </div>
+        {{!-- email --}}
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="email">E-mail</label>
+          <input type="text" name="email" value="">
+        </div>
+      </div>
+    </section>
+    {{!-- section --}}
+    {{!-- business --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Unternehmen</h1>
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="business">Unternehmen</label>
+        {{> shared/input/select this targetGroup=member resourceGroup="business" selectOption=business}}
+      </div>
+    </section>
+    <button class="button button_main-action" type="submit" name="button">{{terminology type="resource" term="member"}} hinzufügen</button>
+  </form>
+</div>

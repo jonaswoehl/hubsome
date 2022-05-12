@@ -22,6 +22,9 @@ app.get("/", async function(req, res) {
     // push the modified user object to the new array so the data can be accessed in the template
     userAllExtended.push(userItem);
   })
+  // fetch the necessary data for the select inputs
+  let genderAll = await database.gender.all.get();
+  let roleAll = await database.role.all.get();
   // render the site
   res.render("backend/user/list", {
     title: [{
@@ -31,7 +34,9 @@ app.get("/", async function(req, res) {
       name: "Übersicht",
       link: "/backend/user"
     }],
-    user: userAllExtended
+    user: userAllExtended,
+    gender: genderAll,
+    role: roleAll
   })
 });
 
@@ -83,23 +88,6 @@ app.get("/edit", async function(req, res) {
     }
   })
 });
-
-app.get("/add", async function(req, res) {
-  // fetch the necessary data for the select inputs
-  let genderData = await database.gender.all.get();
-  let roleData = await database.role.all.get();
-  res.render("backend/user/add", {
-    title: [{
-      name: res.locals.terminology.resource.user,
-      link: "/backend/user"
-    }, {
-      name: "Hinzufügen",
-      link: "/backend/user/add"
-    }],
-    gender: genderData,
-    role: roleData
-  })
-})
 
 app.get("/delete", async function(req, res) {
   let userUuid = req.query.uuid;

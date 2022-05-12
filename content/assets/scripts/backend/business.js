@@ -3,6 +3,16 @@
 // data is transmitted via sockets to the server in order to enable real time feedback without needing to reload
 // --------------------------------------------------
 try {
+  let buttonBusinessCreate = document.querySelector('.button[data-resource="business"][data-action="create"]');
+  buttonBusinessCreate.addEventListener("click", function() {
+    let overlayBusinessCreate = document.querySelector(".overlay-business_create");
+    displayOverlay(overlayBusinessCreate)
+  })
+} catch(error) {
+  console.log(error)
+}
+
+try {
   const formBusinessEdit = document.querySelector("#form_business-edit");
   formBusinessEdit.addEventListener("submit", function() {
     event.preventDefault();
@@ -58,35 +68,17 @@ socket.on("backend/business/edit", function(data) {
 // data is transmitted via sockets to the server in order to enable real time feedback without needing to reload
 // --------------------------------------------------
 try {
-  const formBusinessAdd = document.querySelector("#form_business-add");
+  const formBusinessCreate = document.querySelector("#form_business-create");
   //when the user submits the form using the button in the header
-  formBusinessAdd.onsubmit = function(element) {
+  formBusinessCreate.onsubmit = function(element) {
     element.preventDefault();
     // compile the data for the server
-    let name = formBusinessAdd.querySelector('input[name="name"]').value;
-    let alias = formBusinessAdd.querySelector('input[name="alias"]').value;
-    let street = formBusinessAdd.querySelector('input[name="street"]').value;
-    let streetNumber = formBusinessAdd.querySelector('input[name="streetNumber"]').value;
-    let postalCode = formBusinessAdd.querySelector('input[name="postalCode"]').value;
-    let city = formBusinessAdd.querySelector('input[name="city"]').value;
-    let countryUuid = formBusinessAdd.querySelector("#select_country").dataset.resourceGroupUuid;
-    let referenceNumber = formBusinessAdd.querySelector('input[name="referenceNumber"]').value;
-    let membershipUuid = formBusinessAdd.querySelector("#select_membership").dataset.resourceGroupUuid;
-    let emailUpdate = (formBusinessAdd.querySelector("#business_email_update").dataset.active === "true");
-    let active = (formBusinessAdd.querySelector("#business_active").dataset.active === "true");
+    let name = formBusinessCreate.querySelector('input[name="name"]').value;
+    let alias = formBusinessCreate.querySelector('input[name="alias"]').value;
     let formData = {
       userUuid: userUuid,
       name: name,
-      alias: alias,
-      street: street,
-      streetNumber: streetNumber,
-      postalCode: postalCode,
-      city: city,
-      countryUuid: countryUuid,
-      referenceNumber: referenceNumber,
-      membershipUuid: membershipUuid,
-      emailUpdate: emailUpdate,
-      active: active
+      alias: alias
     }
     // emit the socket to the server
     socket.emit("backend/business/add", formData);

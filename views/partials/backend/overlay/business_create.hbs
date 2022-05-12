@@ -1,0 +1,24 @@
+<div class="overlay-static overlay-business_create hidden" data-autofocus="true">
+  <form id="form_business-create" method="post">
+    <h1>Unternehmen hinzufügen</h1>
+    <section class="form_section">
+      <p>
+        Fügen Sie ein neues Unternehmen hinzu.<br>
+        Detaillierte Angaben können im Anschluss gemacht werden.
+    </p>
+    </section>
+    <section class="form_section">
+      {{!-- row --}}
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="name">Firmierung</label>
+        <input type="text" name="name" value="">
+      </div>
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="alias">Alias</label>
+        <input type="text" name="alias" value="{{business.data.alias}}">
+      </div>
+    </section>
+    <button class="button button_main-action" type="submit" name="button">Unternehmen hinzufügen</button>
+  </form>
+
+</div>

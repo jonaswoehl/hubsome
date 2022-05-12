@@ -12,6 +12,7 @@ const shared = require("../../scripts/shared");
 app.get("/", async function(req, res) {
   // retreive the required information from the database
   let postData = await database.post.all.get();
+  let linkRoot = await database.setting.core.link.getRoot();
   // render the site
   res.render("backend/post/list", {
     title: [{
@@ -23,27 +24,10 @@ app.get("/", async function(req, res) {
     }],
     post: {
       data: postData
+    },
+    link: {
+      root: linkRoot
     }
-  })
-})
-
-app.get("/add", async function(req, res) {
-  // retreive the required information from the database
-  let membershipData = await database.membership.all.get();
-  let userData = await database.user.all.get();
-  let tagData = await database.tag.all.get();
-  // render the site
-  res.render("backend/post/add", {
-    title: [{
-      name: "Beitrag",
-      link: "/backend/post"
-    }, {
-      name: "Hinzufügen",
-      link: "/backend/post/add"
-    }],
-    membership: membershipData,
-    tag: tagData,
-    user: userData
   })
 })
 

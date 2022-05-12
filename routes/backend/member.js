@@ -34,6 +34,8 @@ app.get("/", async function(req, res) {
       });
     })
   }
+  let genderAll = await database.gender.all.get();
+  let businessAll = await database.business.all.get();
   // render the site
   res.render("backend/member/list", {
     title: [{
@@ -43,7 +45,9 @@ app.get("/", async function(req, res) {
       name: "Übersicht",
       link: "/backend/member"
     }],
-    member: memberAllExtended
+    member: memberAllExtended,
+    gender: genderAll,
+    business: businessAll
   })
 })
 
@@ -102,26 +106,6 @@ app.get("/edit", async function (req, res) {
     membership: membershipData
   })
 });
-
-app.get("/add", async function(req, res) {
-  let businessData = await database.business.all.get();
-  // get all available memberships
-  let membershipData = await database.membership.all.get();
-  let genderData = await database.gender.all.get();
-  // render the site
-  res.render("backend/member/add", {
-    title: [{
-      name: res.locals.terminology.resource.member,
-      link: "/backend/member"
-    }, {
-      name: "Hinzufügen",
-      link: "/backend/member/add"
-    }],
-    business: businessData,
-    gender: genderData,
-    membership: membershipData
-  })
-})
 
 app.get("/delete", async function(req, res) {
   let memberUuid = req.query.uuid;

@@ -14,9 +14,7 @@
       <div class="content-header_icon search_toggle search_toggle-list">{{{svg "images/icons/search.svg"}}}</div>
     </div>
   </div>
-  <a class="content-header_item" href="/backend/member/add">
-    <div class="button button_main-action">{{terminology type="resource" term="member"}} hinzufügen</div>
-  </a>
+  <div class="button button_main-action" data-resource="member" data-action="create">{{terminology type="resource" term="member"}} hinzufügen</div>
 {{/insert}}
 
 {{!-- main content --}}
@@ -57,7 +55,12 @@
   {{/each}}
 </ul>
 
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/backend/member.js"}}"></script>
+{{/insert}}
+
 {{#insert "overlay"}}
+  {{> backend/overlay/member_create}}
   {{!-- pass the data to dynamically create the search overlay --}}
   {{> shared/overlay/search-list this target="Partner" resourceGroup="member" searchOption=member}}
 {{/insert}}

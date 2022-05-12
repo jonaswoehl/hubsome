@@ -8,16 +8,17 @@ const database = {
 }
 const shared = require("../../shared");
 
-function create(postUuid, slug, title, html, css, js, excerpt, active, featured, userUuid) {
+function create(slug, title, html, css, js, excerpt, active, featured, userUuid) {
   return new Promise(function(resolve, reject) {
+    let uuid = shared.uuid.create();
     database.setup.connection.query({
       sql: "INSERT INTO post (uuid, slug, title, html, css, js, excerpt, active, featured, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      values: [postUuid, slug, title, html, css, js, excerpt, active, featured, userUuid]
+      values: [uuid, slug, title, html, css, js, excerpt, active, featured, userUuid]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
-        await database.history.data.create("post", postUuid, "create");
+        await database.history.data.create("post", uuid, "create");
         resolve();
       }
     })

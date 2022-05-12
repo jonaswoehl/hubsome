@@ -1,0 +1,17 @@
+<div class="overlay-static overlay-post_create hidden" data-autofocus="true">
+  <form id="form_post-create" method="post">
+    <h1 class="form_title">Beitrag hinzufügen</h1>
+    {{!-- title --}}
+    <div class="form_section-element form_input-container">
+      <label class="form_input-label" for="slug">Titel</label>
+      <input type="text" name="title" value="" placeholder="Titel hinzufügen">
+    </div>
+    {{!-- slug --}}
+    <div class="form_section-element form_input-container">
+      <label class="form_input-label" for="slug">Slug</label>
+      <input type="text" name="slug" value="" placeholder="Slug hinzufügen">
+      <div class="content-editor-slug-preview">{{link.root.url}}/<span class="font_strong" id="slug-preview-value"></span></div>
+    </div>
+    <button class="button button_main-action" type="submit" name="button">Beitrag hinzufügen</button>
+  </form>
+</div>

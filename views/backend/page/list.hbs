@@ -10,9 +10,7 @@
       <div class="content-header_icon search_toggle search_toggle-list">{{{svg "images/icons/search.svg"}}}</div>
     </div>
   </div>
-  <a class="content-header_item" href="/backend/page/add">
-    <div class="button button_main-action">Seite hinzufügen</div>
-  </a>
+  <div class="button button_main-action" data-resource="page" data-action="create">Seite hinzufügen</div>
 {{/insert}}
 
 {{!-- main content --}}
@@ -48,7 +46,14 @@
   {{/each}}
 </ul>
 
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/backend/page.js"}}"></script>
+{{/insert}}
+
 {{#insert "overlay"}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
   {{!-- pass the data to dynamically create the search overlay --}}
   {{> shared/overlay/search-list this target="Seite" resourceGroup="page" searchOption=page.data}}
+  {{> backend/overlay/page_create}}
 {{/insert}}

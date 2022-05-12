@@ -136,7 +136,7 @@ module.exports = function(socket) {
   // adding of an advisor
   socket.on("backend/advisor/add", async function(formData) {
     try {
-      await database.advisor.data.create(formData.genderUuid, formData.firstName, formData.lastName, formData.position, formData.biography, formData.email, formData.phoneMobile, formData.phoneLandline, formData.businessUuid, formData.divisionUuid, formData.emailUpdate, formData.active, formData.userUuid);
+      await database.advisor.data.create(formData.genderUuid, formData.firstName, formData.lastName, null, null, formData.email, null, null, formData.businessUuid, null, false, false, formData.user_uuid);
       socket.emit("backend/advisor/add", {
         status: "success"
       });
@@ -212,7 +212,7 @@ module.exports = function(socket) {
   // adding of a business
   socket.on("backend/business/add", async function(formData) {
     try {
-      await database.business.data.create(formData.name, formData.alias, formData.street, formData.streetNumber, formData.postalCode, formData.city, formData.countryUuid, formData.referenceNumber, formData.membershipUuid, formData.emailUpdate, formData.active, formData.userUuid);
+      await database.business.data.create(formData.name, formData.alias, null, null, null, null, null, null, null, false, false, formData.userUuid);
       socket.emit("backend/business/edit", {
         status: "success"
       });
@@ -596,7 +596,7 @@ module.exports = function(socket) {
   // adding of a member
   socket.on("backend/member/add", async function(formData) {
     try {
-      await database.member.data.create(formData.businessUuid, formData.genderUuid, formData.firstName, formData.lastName, formData.email, formData.emailUpdate, formData.membershipUuid, formData.active, formData.createdBy);
+      await database.member.data.create(formData.businessUuid, formData.genderUuid, formData.firstName, formData.lastName, formData.email, false, null, false, formData.user_uuid);
       socket.emit("backend/member/add", {
         status: "success"
       })
@@ -829,7 +829,7 @@ module.exports = function(socket) {
   // adding of a user
   socket.on("backend/user/add", async function(formData) {
     try {
-      await database.user.data.create(formData.genderUuid, formData.firstName, formData.lastName, formData.email, formData.roleUuid, formData.emailUpdate, formData.active, formData.userUuid);
+      await database.user.data.create(formData.genderUuid, formData.firstName, formData.lastName, formData.email, formData.roleUuid, false, false, formData.userUuid);
       socket.emit("backend/user/add", {
         status: "success"
       });
@@ -860,17 +860,14 @@ module.exports = function(socket) {
   // page
   // --------------------------------------------------
   // adding of a page
-  socket.on("backend/page/add", async function(formData) {
+  socket.on("backend/page/add", async function(data) {
     try {
-      let uuid = shared.uuid.create();
-      await database.page.data.create(uuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.active, formData.userUuid);
-      await database.pageHasResource.membership.update(uuid, formData.membership);
-      await database.pageHasResource.tag.update(uuid, formData.tag);
-      socket.emit("backend/page/edit", {
+      await database.page.data.create(data.slug, data.title, null, null, null, false, data.user_uuid);
+      socket.emit("backend/page/add", {
         status: "success"
       })
     } catch(error) {
-      socket.emit("backend/page/edit", {
+      socket.emit("backend/page/add", {
         status: "error",
         error: error
       })
@@ -897,13 +894,9 @@ module.exports = function(socket) {
   // post
   // --------------------------------------------------
   // adding of a post
-  socket.on("backend/post/add", async function(formData) {
+  socket.on("backend/post/add", async function(data) {
     try {
-      let uuid = shared.uuid.create();
-      await database.post.data.create(uuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.excerpt, formData.active, formData.featured, formData.userUuid);
-      await database.postHasResource.membership.update(uuid, formData.membership);
-      await database.postHasResource.tag.update(uuid, formData.tag);
-      await database.postHasResource.user.update(uuid, formData.user);
+      await database.post.data.create(data.slug, data.title, null, null, null, null, false, false, data.user_uuid);
       socket.emit("backend/post/add", {
         status: "success"
       })

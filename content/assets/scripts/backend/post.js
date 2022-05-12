@@ -2,44 +2,26 @@
 // post add
 // --------------------------------------------------
 try {
-  let formPostAdd = document.querySelector("#form_post-add");
-  formPostAdd.onsubmit = function(event) {
+  let buttonPostCreate = document.querySelector('.button[data-resource="post"][data-action="create"]');
+  buttonPostCreate.addEventListener("click", function() {
+    let overlayPostCreate = document.querySelector(".overlay-post_create");
+    displayOverlay(overlayPostCreate);
+  })
+} catch(error) {
+  console.log(error)
+}
+
+try {
+  let formPostCreate = document.querySelector("#form_post-create");
+  formPostCreate.onsubmit = function(event) {
     event.preventDefault();
-    let slug = formPostAdd.querySelector('input[name="slug"]').value;
-    let title = formPostAdd.querySelector('input[name="title"]').value;
-    let html = formPostAdd.querySelector("#editor-code_post-html_input").value;
-    let css = formPostAdd.querySelector("#editor-code_post-css_input").value;
-    let js = formPostAdd.querySelector("#editor-code_post-js_input").value;
-    let excerpt = formPostAdd.querySelector('textarea[name="excerpt"]').value;
-    let active = (formPostAdd.querySelector("#post_active").dataset.active === "true");
-    let featured = (formPostAdd.querySelector("#post_featured").dataset.active === "true");
-    let membership = [];
-    formPostAdd.querySelectorAll("#multi-select_membership .multi-select_result").forEach(function(item) {
-      membership.push(item.dataset.uuid)
-    })
-    let tag = [];
-    formPostAdd.querySelectorAll("#multi-select_tag .multi-select_result").forEach(function(item) {
-      tag.push(item.dataset.uuid)
-    })
-    let user = [];
-    formPostAdd.querySelectorAll("#multi-select_user .multi-select_result").forEach(function(item) {
-      user.push(item.dataset.uuid)
-    })
+    let slug = formPostCreate.querySelector('input[name="slug"]').value;
+    let title = formPostCreate.querySelector('input[name="title"]').value;
     let formData = {
-      userUuid: userUuid,
+      user_uuid: userUuid,
       slug: slug,
-      title: title,
-      html: html,
-      css: css,
-      js: js,
-      excerpt: excerpt,
-      active: active,
-      featured: featured,
-      membership: membership,
-      tag: tag,
-      user: user
+      title: title
     }
-    console.log(formData)
     socket.emit("backend/post/add", formData)
   }
 } catch(error) {
