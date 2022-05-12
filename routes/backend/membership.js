@@ -83,6 +83,9 @@ app.get("/edit", async function(req, res) {
   }
   res.render("backend/membership/edit", {
     title: [{
+      name: "Einstellung",
+      link: "/backend/setting"
+    }, {
       name: res.locals.terminology.resource.membership,
       link: "/backend/membership"
     }, {

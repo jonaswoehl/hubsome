@@ -13,6 +13,9 @@ app.get("/", async function(req, res) {
   let navigationFrontendAll = await database.navigation.all.getByResourceGroup("frontend");
   res.render("backend/navigation/index", {
     title: [{
+      name: "Einstellung",
+      link: "/backend/setting"
+    }, {
       name: "Navigation",
       link: "/backend/navigation"
     }, {

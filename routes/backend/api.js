@@ -13,6 +13,9 @@ app.get("/", async function(req, res) {
   let apiData = await database.api.all.get();
   res.render("backend/api/index", {
     title: [{
+      name: "Einstellung",
+      link: "/backend/setting"
+    }, {
       name: "API-Zugang",
       link: "/backend/api"
     }, {
