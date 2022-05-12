@@ -106,7 +106,7 @@ app.get("/:identifier?/:nested_slug?", async function(req, res) {
         // compile the html string stored in the database to allow working with handlebars variables
         // the context deferrs from the context in the themes and is defined in the global routing index.js
         // content = engine.frontend._compileTemplate(pageData.html)(req.app.locals.context);
-        content = engine.frontend._compileTemplate(pageData.html), (req.app.locals.context);
+        content = engine.frontend._compileTemplate(pageData.html)(req.app.locals.context);
         res.locals.site.title = pageData.title;
       } else {
         throw new shared.error.Create(404)
