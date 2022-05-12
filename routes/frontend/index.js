@@ -65,6 +65,11 @@ app.use(async function(req, res, next) {
       res.locals.member = req.session.member;
       res.locals.member.advisor = await database.businessHasResource.advisor.getAdvisor(req.session.member.business_uuid);
       res.locals.membership = await database.membership.data.get(req.session.member.membership_uuid);
+      let filePath = "/"
+      if (req.query.path) {
+        filePath = req.query.path
+      }
+      res.locals.member.file = await database.fileHasResource.membership.getFileByPath(req.session.member.membership_uuid, filePath);
       res.locals.post = await database.postHasResource.membership.getPost(req.session.member.membership_uuid);
       // res.locals.page = await database.pageHasResource.membership.getPage(req.session.member.membership_uuid);
       res.locals.page = await database.page.all.get();
@@ -88,6 +93,7 @@ app.use(function(req, res, next) {
     member: res.locals.member,
     membership: res.locals.membership
   };
+  shared.debug("context", context)
   // make the data available for all routes from here
   req.app.locals.context = context;
   next();
