@@ -74,6 +74,9 @@ let userConfig = {
     }
   }
 }
+let memberConfig = {
+  custom: {}
+}
 
 const tables = {
   addon: {
@@ -106,10 +109,10 @@ const tables = {
       position VARCHAR(255),
       biography TEXT,
       email VARCHAR(255) NOT NULL UNIQUE,
-      phone_mobile VARCHAR(50) NOT NULL,
-      phone_landline VARCHAR(50) NOT NULL,
+      phone_mobile VARCHAR(50),
+      phone_landline VARCHAR(50),
       business_uuid VARCHAR(36) NOT NULL,
-      division_uuid VARCHAR(36) NOT NULL,
+      division_uuid VARCHAR(36),
       email_update BOOLEAN NOT NULL DEFAULT true,
       active BOOLEAN NOT NULL DEFAULT false,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -155,11 +158,11 @@ const tables = {
       uuid VARCHAR(36) NOT NULL UNIQUE,
       name VARCHAR(255) NOT NULL UNIQUE,
       alias VARCHAR(50),
-      street VARCHAR(255) NOT NULL,
-      street_number VARCHAR(36) NOT NULL,
-      postal_code VARCHAR(36) NOT NULL,
-      city VARCHAR(255) NOT NULL,
-      country_uuid VARCHAR(255) NOT NULL,
+      street VARCHAR(255),
+      street_number VARCHAR(36),
+      postal_code VARCHAR(36),
+      city VARCHAR(255),
+      country_uuid VARCHAR(255),
       reference_number VARCHAR(255),
       membership_uuid VARCHAR(36),
       email_update BOOLEAN NOT NULL DEFAULT true,
@@ -380,6 +383,7 @@ const tables = {
       email_update BOOLEAN DEFAULT true,
       membership_uuid VARCHAR(36),
       active BOOLEAN NOT NULL DEFAULT false,
+      config TEXT,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       created_by VARCHAR(36) NOT NULL,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -389,9 +393,9 @@ const tables = {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS member",
-    defaultInsertQuery: `INSERT INTO member (uuid, first_name, last_name, email, active, created_by) VALUES
-      ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@elaskon.de', true, 'setup'),
-      ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@me.com', true, 'setup')
+    defaultInsertQuery: `INSERT INTO member (uuid, first_name, last_name, email, active, config, created_by) VALUES
+      ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@elaskon.de', true, '` + JSON.stringify(memberConfig) + `', 'setup'),
+      ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@me.com', true, '` + JSON.stringify(memberConfig) + `', 'setup')
     `
   },
   membership: {
