@@ -201,17 +201,22 @@ try {
             let inputUntilStart = inputValue.substring(start, 0);
             let inputFromStart = inputValue.substring(end);
             let lastTagBeforeCursor = inputUntilStart.substring(inputUntilStart.lastIndexOf("<"), inputUntilStart.lastIndexOf(">") + 1);
-            console.log("lastTagBeforeCursor: " + lastTagBeforeCursor);
             let openTagRegex = new RegExp(lastTagBeforeCursor, "g");
             let closeTagRegex = new RegExp(generateClosingTag(lastTagBeforeCursor), "g");
             let regexTag = /<[^\/].*?>/g;
+            let regexWhiteSpace = /[^\S\t\n\r]/g;
+            let regexHandlebars = /\{\{/g
             let amountBeforeCursor = Array.from(inputUntilStart.matchAll(openTagRegex)).length;
             let amountAfterCursor = Array.from(inputFromStart.matchAll(closeTagRegex)).length;
-            console.log("before: " + amountBeforeCursor + ", after: " + amountAfterCursor);
-            let skipTags = ["<br>", "<img>"]
-            if (regexTag.test(lastTagBeforeCursor) && amountBeforeCursor > amountAfterCursor && skipTags.includes(lastTagBeforeCursor) == false) {
-              console.log("auto complete")
+            let skipTags = ["<br>", "<img>"];
+            // html tags
+            if (regexTag.test(lastTagBeforeCursor) && amountBeforeCursor > amountAfterCursor && skipTags.includes(lastTagBeforeCursor) == false && (regexWhiteSpace.test(inputFromStart.charAt(0)) || inputFromStart.length == 0)) {
               editorCodeInput.value = editorCodeInput.value.substring(0, start) + generateClosingTag(lastTagBeforeCursor) + editorCodeInput.value.substring(end);
+              editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start;
+            }
+            // handlebars brackets
+            if (regexHandlebars.test(inputUntilStart.substring(inputUntilStart.length - 2, inputUntilStart.length))) {
+              editorCodeInput.value = editorCodeInput.value.substring(0, start) + "}}" + editorCodeInput.value.substring(end);
               editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start;
             }
             // define the regex rules for all tags
@@ -458,6 +463,16 @@ function generateClosingTag(openingTag) {
 }
 
 // --------------------------------------------------
+// slug preview
+// --------------------------------------------------
+try {
+  let inputSlug = document.querySelector('input[name="slug"]');
+  inputSlug.addEventListener("input", updateSlugPreview);
+} catch(error) {
+  console.log(error)
+}
+
+// --------------------------------------------------
 // editor sidebar
 // --------------------------------------------------
 try {
@@ -480,11 +495,6 @@ try {
       editorSidebar.classList.replace("visible", "hidden");
     }
   })
-  // ----------
-  // slug preview
-  // ----------
-  let editorSlug = document.querySelector('input[name="slug"]');
-  editorSlug.addEventListener("input", updateSlugPreview);
   // ----------
   // jumping to different slides
   // ----------
