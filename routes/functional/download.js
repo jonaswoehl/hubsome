@@ -35,7 +35,7 @@ app.get("/:uuid", async function(req, res) {
           }
           break;
         case "backup":
-
+          pathAbsolute = file.utility.makePathAbsolute(path.join(fileData.path, fileData.name + fileData.extension), "backup");
           break;
       }
       res.download(pathAbsolute);
