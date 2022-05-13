@@ -73,6 +73,15 @@
       </div>
     </section>
     {{!-- section --}}
+    {{!-- business --}}
+    <section class="form_section">
+      <h1 class="form_section-title">{{terminology type="resource" term="business"}}</h1>
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="gender">{{terminology type="resource" term="business"}}</label>
+        {{> shared/input/select this targetGroup=user resourceGroup="business" selectOption=business}}
+      </div>
+    </section>
+    {{!-- section --}}
     {{!-- access rights --}}
     <section class="form_section">
       <h1 class="form_section-title">Zugriffsberechtigungen</h1>

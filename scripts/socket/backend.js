@@ -829,7 +829,7 @@ module.exports = function(socket) {
   // adding of a user
   socket.on("backend/user/add", async function(formData) {
     try {
-      await database.user.data.create(formData.genderUuid, formData.firstName, formData.lastName, formData.email, formData.roleUuid, false, false, formData.userUuid);
+      await database.user.data.create(formData.genderUuid, formData.firstName, formData.lastName, formData.email, null, formData.roleUuid, false, false, formData.userUuid);
       socket.emit("backend/user/add", {
         status: "success"
       });
@@ -843,8 +843,7 @@ module.exports = function(socket) {
   // editing of a user
   socket.on("backend/user/edit", async function(formData) {
     try {
-      await database.user.data.update(formData.userEditUuid, formData.genderUuid, formData.firstName, formData.lastName, formData.email, formData.roleUuid, formData.emailUpdate, formData.active, formData.userUuid);
-
+      await database.user.data.update(formData.user_edit_uuid, formData.gender_uuid, formData.first_name, formData.last_name, formData.email, formData.business_uuid, formData.role_uuid, formData.email_update, formData.active, formData.user_uuid);
       socket.emit("backend/user/edit", {
         status: "success"
       });

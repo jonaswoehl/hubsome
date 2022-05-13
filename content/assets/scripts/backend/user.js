@@ -19,11 +19,12 @@ try {
 try {
   const formUserEdit = document.querySelector("#form_user-edit");
   // when the user submits the form using the button in the header
-  formUserEdit.onsubmit = function(element) {
-    element.preventDefault();
+  formUserEdit.addEventListener("submit", function(event) {
+    event.preventDefault();
     // compile the data for the server
     let userEditUuid = formUserEdit.querySelector('input[name="userEditUuid"]').value;
     let genderUuid = formUserEdit.querySelector("#select_gender").dataset.resourceGroupUuid;
+    let businessUuid = formUserEdit.querySelector("#select_business").dataset.resourceGroupUuid;
     let firstName = formUserEdit.querySelector('input[name="firstName"]').value;
     let lastName = formUserEdit.querySelector('input[name="lastName"]').value;
     let email = formUserEdit.querySelector('input[name="email"]').value;
@@ -31,19 +32,20 @@ try {
     let emailUpdate = (formUserEdit.querySelector("#user_email_update").dataset.active === "true");
     let active = (formUserEdit.querySelector("#user_active").dataset.active === "true");
     let formData = {
-      userUuid: userUuid,
-      userEditUuid: userEditUuid,
-      genderUuid: genderUuid,
-      firstName: firstName,
-      lastName: lastName,
+      user_uuid: userUuid,
+      user_edit_uuid: userEditUuid,
+      gender_uuid: genderUuid,
+      first_name: firstName,
+      last_name: lastName,
       email: email,
-      roleUuid: roleUuid,
-      emailUpdate: emailUpdate,
+      business_uuid: businessUuid,
+      role_uuid: roleUuid,
+      email_update: emailUpdate,
       active: active
     }
     // emit the socket to the server
     socket.emit("backend/user/edit", formData);
-  }
+  });
 } catch(error) {
   console.log(error)
 }

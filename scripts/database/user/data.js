@@ -14,12 +14,12 @@ creates a new user record in the database
 usage:
   database.user.data.create([data])
 */
-function create(genderUuid, firstName, lastName, email, roleUuid, emailUpdate, active, userUuid) {
+function create(genderUuid, firstName, lastName, email, businessUuid, roleUuid, emailUpdate, active, userUuid) {
   return new Promise(function(resolve, reject) {
     let uuid = shared.uuid.create();
     database.setup.connection.query({
-      sql: "INSERT INTO user (uuid, gender_uuid, first_name, last_name, email, role_uuid, email_update, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      values: [uuid, genderUuid, firstName, lastName, email, roleUuid, emailUpdate, active, userUuid]
+      sql: "INSERT INTO user (uuid, gender_uuid, first_name, last_name, email, busines_uuid, role_uuid, email_update, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      values: [uuid, genderUuid, firstName, lastName, email, businessUuid, roleUuid, emailUpdate, active, userUuid]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)
@@ -92,11 +92,11 @@ updates the user data by a given user uuid
 usage:
   database.user.data.update([data])
 */
-function update(userEditUuid, genderUuid, firstName, lastName, email, roleUuid, emailUpdate, active, userUuid) {
+function update(userEditUuid, genderUuid, firstName, lastName, email, businesUuid, roleUuid, emailUpdate, active, userUuid) {
   return new Promise(function(resolve, reject) {
     database.setup.connection.query({
-      sql: "UPDATE user SET gender_uuid=?, first_name=?, last_name=?, email=?, role_uuid=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
-      values: [genderUuid, firstName, lastName, email, roleUuid, emailUpdate, active, userUuid, userEditUuid]
+      sql: "UPDATE user SET gender_uuid=?, first_name=?, last_name=?, email=?, business_uuid=?, role_uuid=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
+      values: [genderUuid, firstName, lastName, email, businesUuid, roleUuid, emailUpdate, active, userUuid, userEditUuid]
     }, function(error, results, fields) {
       if (error) {
         reject(error)

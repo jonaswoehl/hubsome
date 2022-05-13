@@ -45,9 +45,11 @@ app.get("/edit", async function(req, res) {
   let userUuid = req.query.uuid;
   // fetch the needed data from the database
   let genderData = await database.gender.all.get();
+  let businessData = await database.business.all.get();
   let roleData = await database.role.all.get();
   let userData = await database.user.data.get(userUuid);
   let userGender = await database.gender.data.get(userData.gender_uuid);
+  let userBusiness = await database.business.data.get(userData.business_uuid);
   let userRole = await database.role.data.get(userData.role_uuid);
   let userHistory = await database.history.data.getByResource("user", userUuid);
   // initialize the variables as empty and with no type (otherwise it would be detected in the handlebars helper in any case)
@@ -79,13 +81,15 @@ app.get("/edit", async function(req, res) {
     gender: genderData,
     role: roleData,
     user: {
+      business: userBusiness,
       createdBy: createdBy,
       data: userData,
       gender: userGender,
       history: userHistory,
       role: userRole,
       updatedBy: updatedBy
-    }
+    },
+    business: businessData
   })
 });
 
