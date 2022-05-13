@@ -27,5 +27,6 @@ function getBySessionId(sessionId) {
 }
 
 module.exports = {
+  all: require("./all"),
   getBySessionId: getBySessionId
 }
