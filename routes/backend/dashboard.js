@@ -11,6 +11,8 @@ const shared = require("../../scripts/shared");
 // handling of requests via https://partner.elaskon.de/backend/dashboard
 // --------------------------------------------------
 app.get("/", async function(req, res) {
+  let sessionUser = await database.session.all.getResource("user");
+  let sessionMember = await database.session.all.getResource("member");
   // api
   let historyApiRequest = await database.history.all.getByResourceAndDate("api", "request", "current_month", "day");
   let historyApiRequestPrevious = await database.history.all.getByResourceAndDate("api", "request", "previous_month", "day");
@@ -133,6 +135,10 @@ app.get("/", async function(req, res) {
           trend: ((historyUserSigninLength / historyUserSigninLengthPrevious * 100) - 100).toFixed(2)
         }
       }
+    },
+    sign_in: {
+      member: sessionMember,
+      user: sessionUser
     }
   });
 })

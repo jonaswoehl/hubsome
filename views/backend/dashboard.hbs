@@ -1,28 +1,75 @@
-<div class="dashboard-header">
-  Guten Tag, {{session.user.first_name}}
-</div>
-{{!--  main chart --}}
-<div class="chart">
-  <div class="chart-toolbar">
-    <div class="icon-toggle" data-target="chart-main-filter">
-      {{{svg "images/icons/filter.svg"}}}
+<div class="dashboard-main">
+  <div class="dashboard-header">
+    Guten Tag, {{session.user.first_name}}
+  </div>
+  {{!--  main chart --}}
+  <div class="chart">
+    <div class="chart-toolbar">
+      <div class="icon-toggle" data-target="chart-main-filter">
+        {{{svg "images/icons/filter.svg"}}}
+      </div>
+    </div>
+    <div class="chart-main">
+      <canvas id="chart-main"></canvas>
+      <div class="chart_tooltip" data-visible="false">{{!-- placeholder --}}</div>
     </div>
   </div>
-  <div class="chart-main">
-    <canvas id="chart-main"></canvas>
-    <div class="chart_tooltip" data-visible="false">{{!-- placeholder --}}</div>
+  {{!-- active profiles --}}
+  <div class="resource">
+    {{!-- members --}}
+    <div class="resource-item">
+      <h1>Momentan aktive {{terminology type="resource" term="member"}}</h1>
+      <p>Zurzeit sind {{sign_in.member.length}} {{terminology type="resource" term="member"}} aktiv</p>
+      {{#if sign_in.member}}
+        <ul class="list">
+          <li class="list-header list-item">
+            <div class="list-column_main">Name</div>
+            <div class="list-column" data-property="business">Unternehmen</div>
+            <div class="list-column" data-property="created_at">Aktiv seit</div>
+          </li>
+          {{#each sign_in.member}}
+            <li class="list-row list-item">
+              <a class="list-column_main" href="/backend/member/edit?uuid={{uuid}}">{{first_name}} {{last_name}}</a>
+              <a class="list-column" href="/backend/business/edit?uuid={{business_uuid}}" data-property="business">{{#if business.alias}}{{business.alias}}{{else}}{{business.name}}{{/if}}</a>
+              <div class="list-column" data-property="created_at">{{date session.created_at}}</div>
+            </li>
+          {{/each}}
+        </ul>
+      {{/if}}
+    </div>
+    {{!-- users --}}
+    <div class="resource-item">
+      <h1>Momentan aktive {{terminology type="resource" term="user"}}</h1>
+      <p>Zurzeit sind {{sign_in.user.length}} {{terminology type="resource" term="user"}} aktiv</p>
+      {{#if sign_in.user}}
+        <ul class="list">
+          <li class="list-header list-item">
+            <div class="list-column_main">Name</div>
+            <div class="list-column" data-property="business">Unternehmen</div>
+            <div class="list-column" data-property="created_at">Aktiv seit</div>
+          </li>
+          {{#each sign_in.user}}
+            <li class="list-row list-item">
+              <a class="list-column_main" href="/backend/user/edit?uuid={{uuid}}">{{first_name}} {{last_name}}</a>
+              <a class="list-column" href="/backend/business/edit?uuid={{business_uuid}}" data-property="business">{{#if business.alias}}{{business.alias}}{{else}}{{business.name}}{{/if}}</a>
+              <div class="list-column" data-property="created_at">{{date session.created_at}}</div>
+            </li>
+          {{/each}}
+        </ul>
+      {{/if}}
+    </div>
   </div>
 </div>
 {{!-- kpi tiles --}}
 <div class="kpi">
   {{!-- site usage --}}
   <div class="kpi-item">
-    <h2>Seitenzugriffe</h2>
+    <h1>Seitenzugriffe</h1>
     <div class="kpi-header"></div>
   </div>
   {{!-- signin history --}}
   <div class="kpi-item">
-    <h2>Benutzung</h2>
+    <h1>Benutzung</h1>
     <div class="kpi-header">
       <div class="kpi-header_value">{{history.user.signin.length}}</div>
       <div class="kpi-header_description"> Anmeldungen</div>
@@ -45,7 +92,7 @@
   {{!-- shared items --}}
   <div class="kpi-item">
     {{!-- main kpi --}}
-    <h2>Freigaben</h2>
+    <h1>Freigaben</h1>
     <div class="kpi-header">
       <div class="kpi-header_value">{{history.file.upload.length}}</div>
       <div class="kpi-header_description"> Datei-Downloads insgesamt</div>
@@ -72,7 +119,7 @@
   {{!-- created datasets --}}
   <div class="kpi-item">
     {{!-- main kpi --}}
-    <h2>Wachstum</h2>
+    <h1>Wachstum</h1>
     <div class="kpi-header">
       <div class="kpi-header_value">{{history.member.create.length}}</div>
       <div class="kpi-header_description"> neu erstellte Profile</div>
@@ -97,7 +144,7 @@
   {{!-- api --}}
   <div class="kpi-item">
     {{!-- main kpi --}}
-    <h2>API-Nutzung</h2>
+    <h1>API-Nutzung</h1>
     <div class="kpi-header">
       <div class="kpi-header_value">{{history.api.request.length}}</div>
       <div class="kpi-header_description"> API-Anfragen</div>
