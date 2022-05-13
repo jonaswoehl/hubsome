@@ -10,22 +10,28 @@ module.exports = function(server) {
   // ----------
   // session id
   // ----------
+  // global variables for all socket routes
   let sessionId;
   let sessionData;
-  // executes on every namespace call
-  io.use(async function(socket, next) {
-    // get the session id from the header of the socket request
-    sessionId = socket.handshake.headers.cookie.replace(/session_cookie_name=s%3A|\..*/g, "");
-    // get the data for this particular session stored in the database
-    sessionData = await database.session.getBySessionId(sessionId);
-    sessionData.data = JSON.parse(sessionData.data);
-    // proceed to the next socket middleware
-    next();
-  })
+  // generic function that pulls the current session data of the request and overwrites the globals varials sessionId and sessionData
+  function refreshSessionData(socket) {
+    return new Promise(async function(resolve, reject) {
+      // get the session id from the header of the socket request
+      sessionId = socket.handshake.headers.cookie.replace(/session_cookie_name=s%3A|\..*/g, "");
+      // get the data for this particular session stored in the database
+      sessionData = await database.session.getBySessionId(sessionId);
+      sessionData.data = JSON.parse(sessionData.data);
+      resolve();
+    })
+  }
   // ----------
   // frontend
   // ----------
   let namespaceFrontend = io.of("/");
+  namespaceFrontend.use(async function(socket, next) {
+    await refreshSessionData(socket);
+    next();
+  })
   // no particular verification needed since the socket should also be available in general if no member is signed in
   namespaceFrontend.on("connection", function(socket) {
     require("./frontend")(socket, sessionData);
@@ -35,7 +41,8 @@ module.exports = function(server) {
   // ----------
   let namespaceBackend = io.of("/backend");
   // middleware for doing the authorization
-  namespaceBackend.use(function(socket, next) {
+  namespaceBackend.use(async function(socket, next) {
+    await refreshSessionData(socket);
     // check if a user object was created and if it contains a uuid
     if ("user" in sessionData.data && "uuid" in sessionData.data.user) {
       // only proceed to the middleware with the actual routes for the backend if the authorization was verified
