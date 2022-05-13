@@ -14,8 +14,8 @@ const config = require("../../config.js");
 const file = require("../../scripts/file");
 
 // --------------------------------------------------
-// check if the member has an active and signed in session
-// executes on every call of https://partner.elaskon.de/[...] which is not https://partner.elaskon.de/backend
+// check for active resources and update their data
+// executes on every call of https://partner.elaskon.de/[...]
 // --------------------------------------------------
 app.use(async function(req, res, next) {
   // global boolean in session indicating that the client is signed in (backend or frontend)
@@ -33,6 +33,7 @@ app.use(async function(req, res, next) {
   // exit this middleware of app.use() and proceed to the next one
   next();
 })
+
 // --------------------------------------------------
 // data defined in res.locals is available in every route from here
 // --------------------------------------------------
