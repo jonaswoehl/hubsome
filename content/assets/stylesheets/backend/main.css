@@ -441,6 +441,9 @@ html {
   font-weight: 300;
   color: var(--color-elaskon-generic-white);
 }
+h1 {
+  font-weight: 200;
+}
 a {
   text-decoration: none;
   color: var(--color-elaskon-generic-hyperlink);
@@ -569,21 +572,40 @@ ui elements
 /* --------------------------------------------------
 signin page
 -------------------------------------------------- */
+.site-content[data-path="/"], .site-content[data-path="/"] .site-header, .site-content[data-path="/"] .site-body, .site-content[data-path="/"] .site-footer {
+  background-color: transparent!important;
+  color: var(--color-elaskon-generic-dark)!important;
+}
+.site-content[data-path="/"] {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.site-content[data-path="/"] .site-header {
+  height: 0;
+}
+.site-content[data-path="/"] .site-body {
+  height: calc(100vh - var(--site-footer-height));
+  justify-content: center;
+  align-items: center;
+}
 .form_signin {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  background-color: var(--color-elaskon-web-darkgrey);
-  color: var(--color-elaskon-generic-white);
-  padding: 4rem 4rem 4rem 4rem;
+  gap: 2rem;
+  background-color: rgba(255, 255, 255, 0.8);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  padding: 4rem;
   border-radius: 0.4rem;
-  width: 25vw;
+  max-width: 20vw;
+  box-shadow: 0 0 0.4rem rgba(0, 0, 0, 0.1);
+  z-index: 2;
 }
 .signin-header {
   display: flex;
   flex-direction: column;
   flex-grow: 1;
-  margin-bottom: 2rem;
 }
 .signin-header_brand {
   display: flex;
@@ -607,9 +629,12 @@ signin page
 }
 .form_signin input[type=text] {
   width: 100%;
+  border: 1px solid var(--color-elaskon-generic-dark-shade-3);
+  color: inherit;
 }
 .form_signin .button_main-action {
   width: 100%;
+  color: inherit;
 }
 
 /* --------------------------------------------------
@@ -2266,9 +2291,17 @@ setting list
 /* --------------------------------------------------
 dashboard
 -------------------------------------------------- */
+.site-content[data-path="/dashboard"] h1 {
+  font-size: 1.4rem;
+}
 .dashboard-header {
   font-size: 2rem;
   margin-bottom: 4rem;
+}
+.dashboard-main {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
 input[type="text"].input-uuid {
   font-family: var(--font-elaskon-secondary);
@@ -2276,7 +2309,6 @@ input[type="text"].input-uuid {
 .chart {
   display: flex;
   flex-direction: column;
-  flex-grow: 1;
   min-width: 0;
 }
 canvas[id*="chart"] {
@@ -2339,6 +2371,29 @@ canvas[id*="chart"] {
 .chart-tooltip-item_value {
   justify-self: flex-end;
 }
+.resource {
+  display: flex;
+  flex-direction: row;
+  flex-grow: 1;
+  gap: 10vw;
+}
+.resource-item {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  flex-grow: 1;
+  flex-basis: 0;
+}
+.resource-item a {
+  color: inherit;
+}
+.resource-item .list-column[data-property="business"] {
+  flex-basis: 25%;
+}
+.resource-item .list-column[data-property="created_at"] {
+  flex-basis: 20%;
+  min-width: 4rem;
+}
 .kpi {
   display: flex;
   flex-direction: column;
@@ -2347,12 +2402,11 @@ canvas[id*="chart"] {
 .kpi-item {
   padding: 2rem;
 }
-.kpi-item h2 {
-  font-weight: 200;
+.kpi-item h1 {
   letter-spacing: 0.1rem;
   margin-bottom: 1rem;
 }
-.kpi-item h2::before {
+.kpi-item h1::before {
   content: "/";
   margin-right: 1rem;
 }
