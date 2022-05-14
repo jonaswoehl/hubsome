@@ -37,7 +37,6 @@ app.get("/:identifier?/:nested_slug?", async function(req, res) {
         res.redirect("/signin");
       }
     }
-
     // if the member is signed in already the landingpage is skipped and the dashboard is rendered
     // check if the url was called with a slug
     if (slug) {
