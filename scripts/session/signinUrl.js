@@ -10,7 +10,7 @@ const config = require("../../config.js");
 const shared = require("../shared");
 
 // returns the signin url for the user mail
-function create(target, token) {
+function create(token) {
   // members are signed in into the frontend
   return url.resolve(config.app.url, "signin/" + token);
 };

@@ -5,11 +5,11 @@ const config = require("../../config.js");
 const email = require("./connection.js");
 const session = require("../session");
 
-let send = function(target, recipient, token, context) {
+let send = function(recipient, token, context) {
   appInstance.render("mail_signin", {
     layout: "mail",
     message: "now from app.render",
-    signin_url: session.signinUrl.create(target, token)
+    signin_url: session.signinUrl.create(token)
   }, async function(error, html) {
     await email.sendMail({
       from: config.mail.sender.signin,

@@ -53,7 +53,7 @@ app.post("/:target?", async function(req, res) {
       // register the token in the database
       await database.token.data.register(resource, uuid, token);
       // send an email with the sign in token to the successfully verified email address
-      email.signin.send(resource, emailAddress, token, "context");
+      email.signin.send(emailAddress, token, "context");
       // redirect and render a confirmation site
       // display information of the request as confirmation
       res.render("site_signin-requested", {
