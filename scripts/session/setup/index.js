@@ -35,6 +35,7 @@ module.exports = function(app) {
     store: sessionStore,
     resave: true,
     secure: true,
+    saveUninitialized: true,
     cookie: {
       maxAge: 3600000
     }
