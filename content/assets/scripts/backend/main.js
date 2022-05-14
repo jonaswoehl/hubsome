@@ -42,7 +42,21 @@ function toggleAllOtherOverlays(displayOverlay) {
 // --------------------------------------------------
 let navigationContainer = document.querySelector(".navigation-container");
 let navigation = navigationContainer.querySelector(".navigation");
+let navigationList = navigationContainer.querySelector(".navigation-list");
 let backendNavigationGroupTitle = navigationContainer.querySelectorAll(".navigation-group-title");
+let navigationGroupTitle = navigationContainer.querySelectorAll(".navigation-group-title");
+navigationGroupTitle.forEach(function(navigationGroupTitleItem) {
+  let navigationGroupItem = navigationGroupTitleItem.parentNode.querySelector(".navigation-group-item");
+  navigationGroupTitleItem.addEventListener("click", function() {
+    navigationGroupItem.dataset.visible = "true";
+    navigationList.dataset.navigationGroupVisible = "true";
+  })
+  let navigationGroupItemButton = navigationGroupTitleItem.parentNode.querySelector(".navigation-group-item-button");
+  navigationGroupItemButton.addEventListener("click", function() {
+    delete navigationGroupItem.dataset.visible;
+    delete navigationList.dataset.navigationGroupVisible;
+  })
+})
 
 // ----------
 // handling of navigation toggle
@@ -93,20 +107,6 @@ function hideNavigation() {
     visible: false
   });
 }
-
-backendNavigationGroupTitle.forEach(function(item) {
-  item.addEventListener("click", function() {
-    let navigationToggle = item.querySelector(".navigation_toggle");
-    let subNavigation = item.nextElementSibling;
-    if (subNavigation.classList.contains("block")) {
-      navigationToggle.classList.remove("navigation_toggle-active");
-      subNavigation.classList.remove("block")
-    } else {
-      navigationToggle.classList.add("navigation_toggle-active");
-      subNavigation.classList.add("block")
-    }
-  })
-})
 
 let navigationUserToggle = document.querySelector("#navigation-user_toggle");
 let navigationUser = document.querySelector("#navigation-user");

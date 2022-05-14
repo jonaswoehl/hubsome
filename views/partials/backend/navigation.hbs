@@ -17,95 +17,98 @@
 {{!-- navigation --}}
 <ul class="navigation-list">
   {{#if session.user.hasComponent.dashboard}}
-    <li class="navigation-item navigation-item_first-level">
+    <li class="navigation-item">
       <a href="/backend/dashboard">
         <div class="navigation-item_icon">{{{svg "images/icons/graph.svg"}}}</div>
         <div class="navigation-item_name">Dashboard</div>
       </a>
     </li>
-    <span class="navigation_separator"></span>
   {{/if}}
   {{#if session.user.hasComponent.site}}
-    <li class="navigation-item_first-level">
+    <li class="navigation-group">
       <div class="navigation-group-title">
-        <span class="navigation_toggle navigation_toggle-active">{{{svg "images/icons/arrow.svg"}}}</span>
         <span>Inhalte</span>
+        {{{svg "images/icons/arrow.svg" class="navigation-group-icon"}}}
       </div>
-      <ul class="navigation sub-navigation block">
-        <li class="navigation-item navigation-item_second-level">
+      <ul class="navigation navigation-group-item">
+        <li class="navigation-item">
           <a href="/backend/post">
             <div class="navigation-item_icon">{{{svg "images/icons/feed.svg"}}}</div>
             <div class="navigation-item_name">Beiträge</div>
           </a>
         </li>
-        <li class="navigation-item navigation-item_second-level">
+        <li class="navigation-item">
           <a href="/backend/page">
             <div class="navigation-item_icon">{{{svg "images/icons/page.svg"}}}</div>
             <div class="navigation-item_name">Seiten</div>
           </a>
         </li>
+        <div class="navigation-group-item-button">
+          {{{svg "images/icons/arrow.svg" class="navigation-group-icon"}}}
+          <span>zurück</span>
+        </div>
       </ul>
     </li>
-    <span class="navigation_separator"></span>
   {{/if}}
   {{#if session.user.hasComponent.profile}}
-    <li class="navigation-item_first-level">
+    <li class="navigation-group">
       <div class="navigation-group-title">
-        <span class="navigation_toggle navigation_toggle-active">{{{svg "images/icons/arrow.svg"}}}</span>
         <span>Profile</span>
+        {{{svg "images/icons/arrow.svg" class="navigation-group-icon"}}}
       </div>
-      <ul class="navigation sub-navigation block">
-        <li class="navigation-item navigation-item_second-level">
+      <ul class="navigation navigation-group-item">
+        <li class="navigation-item">
           <a href="/backend/business">
             <div class="navigation-item_icon">{{{svg "images/icons/company.svg"}}}</div>
             <div class="navigation-item_name">{{#if terminology.resource.business}}{{terminology.resource.business}}{{else}}Unternehmen{{/if}}</div>
           </a>
         </li>
-        <li class="navigation-item navigation-item_second-level">
+        <li class="navigation-item">
           <a href="/backend/member">
             <div class="navigation-item_icon">{{{svg "images/icons/profile.svg"}}}</div>
             <div class="navigation-item_name">{{#if terminology.resource.member}}{{terminology.resource.member}}{{else}}Kunden{{/if}}</div>
           </a>
         </li>
-        <li class="navigation-item navigation-item_second-level">
+        <li class="navigation-item">
           <a href="/backend/advisor">
             <div class="navigation-item_icon">{{{svg "images/icons/advisor.svg"}}}</div>
             <div class="navigation-item_name">{{#if terminology.resource.advisor}}{{terminology.resource.advisor}}{{else}}Berater{{/if}}</div>
           </a>
         </li>
         {{#has session.user.role.code "===" "admin"}}
-          <li class="navigation-item navigation-item_second-level">
+          <li class="navigation-item">
             <a href="/backend/user">
               <div class="navigation-item_icon">{{{svg "images/icons/user.svg"}}}</div>
               <div class="navigation-item_name">{{#if terminology.resource.user}}{{terminology.resource.user}}{{else}}Benutzer{{/if}}</div>
             </a>
           </li>
         {{/has}}
+        <div class="navigation-group-item-button">
+          {{{svg "images/icons/arrow.svg" class="navigation-group-icon"}}}
+          <span>zurück</span>
+        </div>
       </ul>
     </li>
-    <span class="navigation_separator"></span>
   {{/if}}
   {{#if session.user.hasComponent.email}}
-    <li class="navigation-item navigation-item_first-level">
+    <li class="navigation-item">
       <a href="/backend/email">
         <div class="navigation-item_icon">{{{svg "images/icons/mail.svg"}}}</div>
         <div class="navigation-item_name">E-Mail</div>
       </a>
     </li>
-    <span class="navigation_separator"></span>
   {{/if}}
   {{#if session.user.hasComponent.file}}
-    <li class="navigation-item navigation-item_first-level">
+    <li class="navigation-item">
       <a href="/backend/file">
         <div class="navigation-item_icon">{{{svg "images/icons/directory.svg"}}}</div>
         <div class="navigation-item_name">Dateien</div>
       </a>
     </li>
-    <span class="navigation_separator"></span>
   {{/if}}
   {{!-- only visible for the role "admin" --}}
   {{#if session.user.hasComponent.setting}}
-    <li class="navigation-item navigation-item_first-level">
+    <li class="navigation-item">
       <a href="/backend/setting">
         <div class="navigation-item_icon">{{{svg "images/icons/configuration.svg"}}}</div>
         <div class="navigation-item_name">Einstellungen</div>
