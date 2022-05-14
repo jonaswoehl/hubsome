@@ -15,6 +15,6 @@ module.exports = function(expressHandlebars) {
     // Set the path of the partials
     partialsDir: [path.join(config.app.root, "views/partials/"), path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme", "views/partials")],
     // Globally available helpers
-    helpers: require("../helper")
+    helpers: Object.assign(require("../helper"), require("../../content/themes/partner.elaskon.de-theme/helpers"))
   });
 }
