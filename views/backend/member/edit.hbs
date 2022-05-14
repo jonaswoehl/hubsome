@@ -2,6 +2,9 @@
 {{#insert "backend_content-header"}}
   <div class="content-header_item content-header_icons">
     <div class="content-header_icon-section">
+      {{{svg "images/icons/impersonate.svg" class="content-header_icon" id="icon-member_impersonate"}}}
+    </div>
+    <div class="content-header_icon-section">
       <a class="content-header_icon" href="/backend/member/delete?uuid={{member.data.uuid}}">{{{svg "images/icons/bin.svg"}}}</a>
     </div>
   </div>
@@ -32,9 +35,7 @@
 <div class="content-item content-profile-body">
   {{!-- main section --}}
   {{!-- member edit form --}}
-  <form class="content-form content-profile-form content-profile-item" id="form_member-edit" method="post">
-    {{!-- form data --}}
-    <input type="hidden" name="memberUuid" value="{{member.data.uuid}}">
+  <form class="content-form content-profile-form content-profile-item" id="form_member-edit" method="post" data-uuid="{{member.data.uuid}}">
     {{!-- section --}}
     {{!-- contact data --}}
     <section class="form_section">

@@ -18,13 +18,26 @@ try {
 
 try {
   const formMemberEdit = document.querySelector("#form_member-edit");
+  let iconMemberImpersonate = document.querySelector("#icon-member_impersonate");
+  iconMemberImpersonate.addEventListener("click", function() {
+    socket.emit("backend/signin/create", {
+      resource: "member",
+      uuid: formMemberEdit.dataset.uuid
+    })
+  })
+  socket.on("backend/signin/create", function(data) {
+    console.log(data)
+    if (data.status == "success") {
+      writeToClipboard(data.signin_url);
+    }
+  })
   // when the user submits the form using the button in the header
-  formMemberEdit.onsubmit = function(element) {
+  formMemberEdit.addEventListener("submit", function(event) {
     // prevent the site from being reloaded due to the form post
     element.preventDefault();
     // compile the data for the server
     let genderUuid = formMemberEdit.querySelector("#select_gender").dataset.resourceGroupUuid;
-    let memberUuid = formMemberEdit.querySelector('input[name="memberUuid"]').value;
+    let memberUuid = formMemberEdit.dataset.uuid;
     let firstName = formMemberEdit.querySelector('input[name="firstName"]').value;
     let lastName = formMemberEdit.querySelector('input[name="lastName"]').value;
     let email = formMemberEdit.querySelector('input[name="email"]').value;
@@ -47,7 +60,7 @@ try {
     }
     // emit the socket to the server
     socket.emit("backend/member/edit", formData);
-  };
+  })
 } catch(error) {
   console.log(error);
   // TO DO

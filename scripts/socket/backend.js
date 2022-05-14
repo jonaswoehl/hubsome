@@ -5,8 +5,29 @@ const helper = require("../helper");
 const shared = require("../shared");
 const path = require("path");
 const engine = require("../engine");
+const session = require("../session");
 
 module.exports = function(socket) {
+  // --------------------------------------------------
+  // signin
+  // --------------------------------------------------
+  socket.on("backend/signin/create", async function(data) {
+    try {
+      let token = shared.token.create(config.security.token_length);
+      // register the token in the database
+      await database.token.data.register(data.resource, data.uuid, token);
+      let signinUrl = session.signinUrl.create(token);
+      socket.emit("backend/signin/create", {
+        status: "success",
+        signin_url: signinUrl
+      })
+    } catch(error) {
+      socket.emit("backend/signin/create", {
+        status: "error",
+        error: error
+      })
+    }
+  })
   // --------------------------------------------------
   // backup
   // --------------------------------------------------
