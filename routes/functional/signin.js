@@ -19,7 +19,7 @@ usage in html forms:
   member: <form action="/signin" method="post"></form>
   user: <form action="/signin/user" method="post"></form>
 */
-app.post("/:target?", async function(req, res) {
+app.post("/:target?", async function(req, res, next) {
   // get the target dynamically from the post URL
   let target = req.params.target;
   // get the input email address from the <input name="email"> tag
@@ -53,23 +53,24 @@ app.post("/:target?", async function(req, res) {
       // register the token in the database
       await database.token.data.register(resource, uuid, token);
       // send an email with the sign in token to the successfully verified email address
-      email.signin.send(emailAddress, token, "context");
+      email.signin.send(emailAddress, token, "context", res);
       // redirect and render a confirmation site
       // display information of the request as confirmation
       res.render("site_signin-requested", {
         email: emailAddress
       })
     } catch(error) {
-      res.render("site_signin-error", {
-        email: emailAddress,
-        error: "Die E-Mail-Adresse war korrekt aber es gab ein Problem mit dem Versand des Login-Links.",
-        errorMessage: error
+      res.render("error", {
+        error: {
+          message: error
+        }
       });
     }
   } else {
-    res.render("site_signin-error", {
-      email: emailAddress,
-      error: "Die E-Mail-Adresse war nicht korrekt."
+    res.render("error", {
+      error: {
+        message: error
+      }
     });
   }
 })

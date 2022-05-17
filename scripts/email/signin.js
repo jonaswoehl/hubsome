@@ -4,9 +4,10 @@ require the needed custom scripts
 const config = require("../../config.js");
 const email = require("./connection.js");
 const session = require("../session");
+const engine = require("../engine");
 
-let send = function(recipient, token, context) {
-  appInstance.render("mail_signin", {
+let send = function(recipient, token, context, res) {
+  res.render("mail_signin", {
     layout: "mail",
     message: "now from app.render",
     signin_url: session.signinUrl.create(token)
