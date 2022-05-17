@@ -14,6 +14,7 @@ const shared = require("../../scripts/shared");
 const config = require("../../config.js");
 const file = require("../../scripts/file");
 const engine = require("../../scripts/engine");
+const helper = require("../../scripts/helper");
 
 let themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme");
 let themeViewsDirectory = path.join(themeDirectory, "views");
@@ -28,6 +29,7 @@ app.get("/:identifier?/:nested_slug?", async function(req, res) {
   // initialize the variable that will hold the compiled html to be insertend in the {{{content}}} block in the view
   let content;
   let title;
+  let templateOptions;
   try {
     // check if the member is already signed in by searching for the member object in the session
     // check if a view called "signin.hbs" exists; if so a redirect to /signin will be done
@@ -37,6 +39,9 @@ app.get("/:identifier?/:nested_slug?", async function(req, res) {
         res.redirect("/signin");
       }
     }
+    // --------------------
+    // routing
+    // --------------------
     // if the member is signed in already the landingpage is skipped and the dashboard is rendered
     // check if the url was called with a slug
     if (slug) {
@@ -52,17 +57,20 @@ app.get("/:identifier?/:nested_slug?", async function(req, res) {
           }
           break;
       }
-      // let collectionData = await database.setting.core.link.getCollectionBySlug(slug);
       let pageData = await database.page.data.getBySlug(slug);
-      // set the context that has the same structure for all page routes
-      let context = {
-        slug: slug,
-        helpers: {
+      // --------------------
+      // parameters for compiling
+      // --------------------
+      // the options object for the handlebars compiling
+      templateOptions = {
+        // combine the custom helpers and the page specific ones
+        helpers: Object.assign(helper, {
           page: function(options) {
             return options.fn(pageData)
           }
-        }
+        })
       }
+      // set the context that has the same structure for all page routes
       // --------------------
       // collection route
       // --------------------
@@ -104,8 +112,22 @@ app.get("/:identifier?/:nested_slug?", async function(req, res) {
         // if pageData is valid, overwrite the content variable
         // compile the html string stored in the database to allow working with handlebars variables
         // the context deferrs from the context in the themes and is defined in the global routing index.js
-        // content = engine.frontend._compileTemplate(pageData.html)(req.app.locals.context);
-        content = engine.frontend._compileTemplate(pageData.html)(req.app.locals.context);
+        // compile the template string
+        let template = engine.frontend._compileTemplate(pageData.html);
+        // --------------------
+        // parameters for compiling
+        // --------------------
+        // the options object for the handlebars compiling
+        templateOptions = {
+          // combine the custom helpers and the page specific ones
+          helpers: Object.assign(helper, {
+            page: function(options) {
+              return options.fn(pageData)
+            }
+          })
+        }
+        // render the template and pass in the custom helpers
+        content = engine.frontend._renderTemplate(template, req.app.locals.context, templateOptions);
         res.locals.site.title = pageData.title;
       } else {
         throw new shared.error.Create(404)
@@ -133,7 +155,10 @@ app.get("/:identifier?/:nested_slug?", async function(req, res) {
       // make sure that a page with the slug "index" was defined in the backend
       if (typeof pageData == "object" && "html" in pageData) {
         // compile the html string stored in the database to allow working with handlebars variables
-        content = engine.frontend.handlebars.compile(pageData.html)(req.app.locals.context)
+        // compile the template string
+        let template = engine.frontend._compileTemplate(pageData.html);
+        // render the template and pass in the custom helpers
+        content = engine.frontend._renderTemplate(template, req.app.locals.context, templateOptions);
         res.locals.site.title = pageData.title;
       }
       // check if the theme contains a dedicated index.hbs view
