@@ -45,6 +45,7 @@ function get(memberUuid) {
       if (error) {
         reject(error)
       } else {
+        results[0].config = JSON.parse(results[0].config);
         // since the uuid is unique, there can only be one result, which is why the first object of the array is returned
         resolve(results[0])
       }

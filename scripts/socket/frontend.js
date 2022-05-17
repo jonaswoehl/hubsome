@@ -8,6 +8,20 @@ const engine = require("../engine");
 
 module.exports = async function(socket, sessionData) {
   let member = await database.member.data.get(sessionData.data.member.uuid);
+  socket.on("member/config/get", async function() {
+    try {
+      let config = await database.member.config.getCustom(member.uuid);
+      socket.emit("member/config/get", {
+        status: "success",
+        config: config
+      })
+    } catch(error) {
+      socket.emit("member/config/get", {
+        status: "error",
+        error: error
+      })
+    }
+  })
   socket.on("member/config/update", async function(data) {
     try {
       if (typeof data == "object") {

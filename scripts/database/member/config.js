@@ -8,6 +8,21 @@ const database = {
 }
 const shared = require("../../shared");
 
+function get(memberUuid) {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "SELECT * FROM member WHERE uuid=?",
+      values: [memberUuid]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve(JSON.parse(results[0].config))
+      }
+    })
+  })
+}
+
 function getCustom(memberUuid) {
   return new Promise(function(resolve, reject) {
     database.setup.connection.query({
@@ -17,14 +32,21 @@ function getCustom(memberUuid) {
       if (error) {
         reject(error)
       } else {
-        resolve(JSON.stringify(results[0].config.custom))
+        let config = JSON.parse(results[0].config);
+        if ("custom" in config) {
+          resolve(config.custom)
+        } else {
+          resolve()
+        }
       }
     })
   })
 }
 
-function updateCustom(config, memberUuid) {
-  return new Promise(function(resolve, reject) {
+function updateCustom(configCustom, memberUuid) {
+  return new Promise(async function(resolve, reject) {
+    let config = await get(memberUuid);
+    config.custom = configCustom;
     database.setup.connection.query({
       sql: "UPDATE member SET config=? WHERE uuid=?",
       values: [JSON.stringify(config), memberUuid]
@@ -39,6 +61,7 @@ function updateCustom(config, memberUuid) {
 }
 
 module.exports = {
+  get: get,
   getCustom: getCustom,
   updateCustom: updateCustom
 }
