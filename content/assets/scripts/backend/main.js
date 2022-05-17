@@ -478,6 +478,7 @@ try {
 try {
   let editorSidebarToggle = document.querySelector("#editor_sidebar-toggle");
   let editorSidebar = document.querySelector("#editor_sidebar");
+  let editorSidebarContent = editorSidebar.querySelector(".editor-sidebar-content");
   let editorMain = editorSidebar.parentElement.querySelector(".content-editor-main");
   let editorSidebarSlideWidth;
   // ----------
@@ -485,16 +486,27 @@ try {
   // ----------
   editorSidebarToggle.addEventListener("click", function(event) {
     // check if the sidebar is already opened
-    if (editorSidebar.classList.contains("hidden")) {
+    if (editorSidebar.dataset.visible == "false") {
       // sidebar is not open yet
-      editorSidebar.classList.replace("hidden", "visible");
+      editorSidebar.dataset.visible = "true";
+      editorSidebar.addEventListener("transitionend", displayEditorSidebarContent)
       // get the width of the first sidebar slide now it is not display: none; anymore
       editorSidebarSlideWidth = editorSidebar.querySelector(".content-editor-sidebar-slide").offsetWidth;
     } else {
       // sidebar is already open
-      editorSidebar.classList.replace("visible", "hidden");
+      editorSidebarContent.dataset.visible = "false";
+      editorSidebarContent.addEventListener("transitionend", hideEditorSidebarContent);
+    }
+    function displayEditorSidebarContent() {
+      editorSidebarContent.dataset.visible = "true";
+      editorSidebar.removeEventListener("transitionend", displayEditorSidebarContent)
+    }
+    function hideEditorSidebarContent() {
+      editorSidebar.dataset.visible = "false";
+      editorSidebarContent.removeEventListener("transitionend", hideEditorSidebarContent)
     }
   })
+
   // ----------
   // jumping to different slides
   // ----------
@@ -503,7 +515,7 @@ try {
     // when a slide marker is clicked
     item.addEventListener("click", function() {
       // set the scroll to the appropriate position
-      editorSidebar.scrollLeft = editorSidebarSlideWidth * (index + 1);
+      editorSidebarContent.style.transform = "translateX(" + ((index + 1) * -100) + "%)";
     })
   })
   // ----------
@@ -513,7 +525,7 @@ try {
   let editorSidebarSectionBack = editorSidebar.querySelectorAll(".form_section-editor-back");
   editorSidebarSectionBack.forEach(function(item) {
     item.addEventListener("click", function() {
-      editorSidebar.scrollLeft = 0;
+      editorSidebarContent.style.transform = "translateX(0)"
     })
   })
 } catch(error) {

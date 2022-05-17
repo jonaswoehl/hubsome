@@ -1597,7 +1597,7 @@ backend navigation
   background-color: var(--color-elaskon-web-darkgrey);
 }
 .navigation-group-icon {
-  height: 0.8rem;
+  height: 0.6rem;
 }
 .navigation-group-item {
   position: absolute;
@@ -1948,12 +1948,13 @@ input.editor-title {
 .editor-code_html-line {
   display: flex;
   flex-direction: row;
+  line-break: anywhere;
 }
 .editor-code_html-line_number {
   display: flex;
   justify-content: flex-end;
   font-size: 0.8rem;
-  width: 2rem;
+  min-width: 2rem;
   margin-right: 2rem;
 }
 .editor-code_html-line_content {
@@ -1963,9 +1964,27 @@ input.editor-title {
 }
 .content-editor-sidebar {
   flex-direction: row;
-  flex-basis: 50%;
   overflow: hidden;
-  scroll-behavior: smooth;
+  background-color: var(--color-elaskon-web-darkgrey);
+  transition: all var(--transition-timing-regular);
+}
+.editor-sidebar-content {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  transition: all var(--transition-timing-regular);
+}
+.editor-sidebar-content[data-visible="false"] {
+  opacity: 0;
+}
+.editor-sidebar-content[data-visible="true"] {
+  opacity: 1;
+}
+.content-editor-sidebar[data-visible="false"] {
+  flex-basis: 0;
+}
+.content-editor-sidebar[data-visible="true"] {
+  flex-basis: 25%;
 }
 .content-editor-sidebar .form_input-container {
   flex-grow: 1;

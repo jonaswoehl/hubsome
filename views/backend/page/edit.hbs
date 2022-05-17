@@ -21,98 +21,100 @@
   </div>
   {{!-- main section --}}
   {{!-- sidebar --}}
-  <div class="content-editor-item content-form content-editor-sidebar hidden" id="editor_sidebar">
-    {{!-- main section --}}
-    {{!-- slide 1 --}}
-    <div class="content-editor-sidebar-slide">
-      {{!-- section --}}
-      <section class="form_section">
-        <h1 class="form_section-title">Sichtbarkeit</h1>
-        {{!-- row --}}
-        <div class="form_section-element">
-          {{!-- slug --}}
-          <div class="form_input-container">
-            <label class="form_input-label" for="slug">page-URL</label>
-            <input type="text" name="slug" value="{{page.data.slug}}">
-            <div class="content-editor-slug-preview">https://partner.elaskon.de/<span class="font_strong" id="slug-preview-value">{{page.data.slug}}</span></div>
-          </div>
-        </div>
-        {{!-- active --}}
-        <div class="form_section-element">
-          <div class="form_section-item-toggle-information">
-            <div class="form_section-item-toggle-header">Aktiv</div>
-          </div>
-          {{> shared/input/toggle attribute="active" targetGroup=page.data resourceGroup="page"}}
-        </div>
-        {{!-- membership multi select --}}
-        <div class="form_section-element form_input-container">
-          <label class="form_input-label" for="referenceNumber">Zielgruppe(n)</label>
-          {{> shared/input/multi-select this resourceGroup="membership" selectOption=membership selectResult=page.membership}}
-        </div>
-        {{!-- tag multi select --}}
-        <div class="form_section-element form_input-container">
-          <label class="form_input-label" for="referenceNumber">Interne Tags</label>
-          {{> shared/input/multi-select resourceGroup="tag" selectOption=tag selectResult=page.tag}}
-        </div>
-      </section>
-      {{!-- section --}}
-      <section class="form_section">
-        <h1 class="form_section-title">Inhaltsspezifischer Code</h1>
-        {{> shared/button/section class="editor_sidebar-button-section-code" title="CSS" description="Hinzufügen spezifischer CSS-Regeln für diesen Beitrag"}}
-        {{> shared/button/section class="editor_sidebar-button-section-code" title="Javascript" description="Hinzufügen von spezifischem Javascript-Code für diesen Beitrag"}}
-        <h1 class="form_section-title">Verknüpfte Inhalte</h1>
-        {{> shared/button/section class="editor_sidebar-button-section-code" title="Dateien" description="Verwalten von Dateien, die ausschließlich für diese Seite bereitstehen"}}
-      </section>
-    </div>
-    {{!-- main section --}}
-    {{!-- slide 1 --}}
-    <div class="content-editor-sidebar-slide">
-      <section class="form_section form_section-editor-code">
-        <h1 class="form_section-title">CSS</h1>
-        {{!-- editor css --}}
-        <div class="form_section-element">
-          {{~> shared/input/editor-code input=page.data.css language="css" resourceGroup="page"}}
-        </div>
-      </section>
-      <section class="form_section-editor-back">
-        {{{svg "images/icons/arrow.svg"}}}<span>zurück</span>
-      </section>
-    </div>
-    {{!-- slide 1 --}}
-    <div class="content-editor-sidebar-slide">
-      <section class="form_section form_section-editor-code">
-        <h1 class="form_section-title">Javascript</h1>
-        {{!-- editor js --}}
-        <div class="form_section-element">
-          {{~> shared/input/editor-code input=page.data.js language="js" resourceGroup="page"}}
-        </div>
-      </section>
-      <section class="form_section-editor-back">
-        {{{svg "images/icons/arrow.svg"}}}<span>zurück</span>
-      </section>
-    </div>
-    {{!-- slide 3 --}}
-    <div class="content-editor-sidebar-slide">
-      <section class="form_section form_section-editor-code">
-        <h1 class="form_section-title">Dateien</h1>
-        <div class="file-browser">
-          {{!-- header --}}
-          <div class="file-browser-header">
-            <div class="file-list-action">
-              <div class="file-list-icon icon-toggle" data-action="upload">{{{svg "images/icons/upload.svg"}}}</div>
-            </div>
-            <div class="file-list-layout-toggle">
-              <div class="file-list-icon icon-toggle" data-layout="list" data-active="{{#has session.user.config.file.list.layout "==" "list"}}true{{else}}false{{/has}}">{{{svg "images/icons/list.svg"}}}</div>
-              <div class="file-list-icon icon-toggle" data-layout="grid" data-active="{{#has session.user.config.file.list.layout "==" "grid"}}true{{else}}false{{/has}}">{{{svg "images/icons/grid.svg"}}}</div>
+  <div class="content-editor-item content-form content-editor-sidebar" id="editor_sidebar" data-visible="false">
+    <div class="editor-sidebar-content" data-visible="false">
+      {{!-- main section --}}
+      {{!-- slide 1 --}}
+      <div class="content-editor-sidebar-slide">
+        {{!-- section --}}
+        <section class="form_section">
+          <h1 class="form_section-title">Sichtbarkeit</h1>
+          {{!-- row --}}
+          <div class="form_section-element">
+            {{!-- slug --}}
+            <div class="form_input-container">
+              <label class="form_input-label" for="slug">page-URL</label>
+              <input type="text" name="slug" value="{{page.data.slug}}">
+              <div class="content-editor-slug-preview">https://partner.elaskon.de/<span class="font_strong" id="slug-preview-value">{{page.data.slug}}</span></div>
             </div>
           </div>
-          {{!-- file list --}}
-          {{> backend/file_list}}
-        </div>
-      </section>
-      <section class="form_section-editor-back">
-        {{{svg "images/icons/arrow.svg"}}}<span>zurück</span>
-      </section>
+          {{!-- active --}}
+          <div class="form_section-element">
+            <div class="form_section-item-toggle-information">
+              <div class="form_section-item-toggle-header">Aktiv</div>
+            </div>
+            {{> shared/input/toggle attribute="active" targetGroup=page.data resourceGroup="page"}}
+          </div>
+          {{!-- membership multi select --}}
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="referenceNumber">Zielgruppe(n)</label>
+            {{> shared/input/multi-select this resourceGroup="membership" selectOption=membership selectResult=page.membership}}
+          </div>
+          {{!-- tag multi select --}}
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="referenceNumber">Interne Tags</label>
+            {{> shared/input/multi-select resourceGroup="tag" selectOption=tag selectResult=page.tag}}
+          </div>
+        </section>
+        {{!-- section --}}
+        <section class="form_section">
+          <h1 class="form_section-title">Inhaltsspezifischer Code</h1>
+          {{> shared/button/section class="editor_sidebar-button-section-code" title="CSS" description="Hinzufügen spezifischer CSS-Regeln für diesen Beitrag"}}
+          {{> shared/button/section class="editor_sidebar-button-section-code" title="Javascript" description="Hinzufügen von spezifischem Javascript-Code für diesen Beitrag"}}
+          <h1 class="form_section-title">Verknüpfte Inhalte</h1>
+          {{> shared/button/section class="editor_sidebar-button-section-code" title="Dateien" description="Verwalten von Dateien, die ausschließlich für diese Seite bereitstehen"}}
+        </section>
+      </div>
+      {{!-- main section --}}
+      {{!-- slide 1 --}}
+      <div class="content-editor-sidebar-slide">
+        <section class="form_section form_section-editor-code">
+          <h1 class="form_section-title">CSS</h1>
+          {{!-- editor css --}}
+          <div class="form_section-element">
+            {{~> shared/input/editor-code input=page.data.css language="css" resourceGroup="page"}}
+          </div>
+        </section>
+        <section class="form_section-editor-back">
+          {{{svg "images/icons/arrow.svg"}}}<span>zurück</span>
+        </section>
+      </div>
+      {{!-- slide 1 --}}
+      <div class="content-editor-sidebar-slide">
+        <section class="form_section form_section-editor-code">
+          <h1 class="form_section-title">Javascript</h1>
+          {{!-- editor js --}}
+          <div class="form_section-element">
+            {{~> shared/input/editor-code input=page.data.js language="js" resourceGroup="page"}}
+          </div>
+        </section>
+        <section class="form_section-editor-back">
+          {{{svg "images/icons/arrow.svg"}}}<span>zurück</span>
+        </section>
+      </div>
+      {{!-- slide 3 --}}
+      <div class="content-editor-sidebar-slide">
+        <section class="form_section form_section-editor-code">
+          <h1 class="form_section-title">Dateien</h1>
+          <div class="file-browser">
+            {{!-- header --}}
+            <div class="file-browser-header">
+              <div class="file-list-action">
+                <div class="file-list-icon icon-toggle" data-action="upload">{{{svg "images/icons/upload.svg"}}}</div>
+              </div>
+              <div class="file-list-layout-toggle">
+                <div class="file-list-icon icon-toggle" data-layout="list" data-active="{{#has session.user.config.file.list.layout "==" "list"}}true{{else}}false{{/has}}">{{{svg "images/icons/list.svg"}}}</div>
+                <div class="file-list-icon icon-toggle" data-layout="grid" data-active="{{#has session.user.config.file.list.layout "==" "grid"}}true{{else}}false{{/has}}">{{{svg "images/icons/grid.svg"}}}</div>
+              </div>
+            </div>
+            {{!-- file list --}}
+            {{> backend/file_list}}
+          </div>
+        </section>
+        <section class="form_section-editor-back">
+          {{{svg "images/icons/arrow.svg"}}}<span>zurück</span>
+        </section>
+      </div>
     </div>
   </div>
   {{!-- sidebar toggle --}}
