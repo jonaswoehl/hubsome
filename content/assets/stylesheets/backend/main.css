@@ -1238,9 +1238,26 @@ avatar
 .overlay-file_upload[data-media-resource-group="avatar"] {
   max-width: 20vw;
 }
+.overlay-file_upload .image-resize {
+  display: none;
+  flex-direction: column;
+}
+.overlay-file_upload .image-resize[data-visible="true"] {
+  display: flex;
+}
+.overlay-file_upload .image-resize .image-resize-description {
+  display: flex;
+  flex-direction: row;
+  gap: 2rem;
+}
 /* --------------------------------------------------
 edit forms (e.g. for members or users)
 -------------------------------------------------- */
+.form_section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
 .form_section:not(:last-of-type) {
   margin: 0 0 2rem 0;
 }

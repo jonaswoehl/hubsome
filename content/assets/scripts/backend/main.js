@@ -592,6 +592,8 @@ try {
 // --------------------------------------------------
 // file import overlay
 // --------------------------------------------------
+// all valid file extensions for automatic resizing
+let imageResizeExtension = [".jpg", ".jpeg", ".png"];
 try {
   // generic behavior of dropzones, independtend of file type
   let fileDropzone = document.querySelectorAll('*[data-drop-resource="file"]');
@@ -673,6 +675,13 @@ try {
           if (nameInput !== null) {
             nameInput.disabled = false;
             nameInput.value = getActualFileName(fileName);
+          }
+          // if the dropped file is a resizeable image, display the option to do so
+          if (imageResizeExtension.some(function(item) {
+            return item == getFileExtension(fileName)
+          })) {
+            let imageResize = overlayImportItem.querySelector(".image-resize");
+            imageResize.dataset.visible = "true";
           }
           break;
         case "media":
@@ -775,15 +784,28 @@ function uploadFile(uploadForm, displayData) {
           resourceUuid = uploadForm.dataset.uuid
         };
         let mediaResourceGroup = uploadForm.dataset.mediaResourceGroup;
+        // check if the file should be resized
+        let resize = false;
+        if ((uploadForm.querySelector("#image_resize").dataset.active === "true")) {
+          resize = true;
+        }
+        // check if a custom name was provided, e.g. for media of type "custom"
+        let name;
+        let nameCustom = uploadForm.querySelector('input[type="text"][name="name"]');
+        if (nameCustom) {
+          name = nameCustom.value
+        } else {
+          name = getActualFileName(uploadFile[0].name)
+        }
         // start emitting the first chunk
-        uploadMediaChunk(chunk[0], uploadFile, resourceGroup, resourceUuid, mediaResourceGroup);
+        uploadMediaChunk(chunk[0], uploadFile, resourceGroup, resourceUuid, mediaResourceGroup, name, resize);
         socket.on("backend/file/upload/progress", function(data) {
           updateProgressBar(data);
           if (data.progress < 100) {
-            uploadMediaChunk(chunk[data.progress], uploadFile, resourceGroup, resourceUuid, mediaResourceGroup)
+            uploadMediaChunk(chunk[data.progress], uploadFile, resourceGroup, resourceUuid, mediaResourceGroup, name, resize)
           } else {
             // the last emit to the server triggering the actual writing of the file
-            uploadMediaChunk(null, uploadFile, resourceGroup, resourceUuid, mediaResourceGroup);
+            uploadMediaChunk(null, uploadFile, resourceGroup, resourceUuid, mediaResourceGroup, name, resize);
             socket.off("backend/file/upload/progress");
             resolve();
           }
@@ -864,7 +886,7 @@ function uploadFileChunk(chunkItem, uploadFile, path, name) {
     path: path
   })
 };
-function uploadMediaChunk(chunkItem, uploadFile, resourceGroup, resourceUuid, mediaResourceGroup) {
+function uploadMediaChunk(chunkItem, uploadFile, resourceGroup, resourceUuid, mediaResourceGroup, name, resize) {
   switch (mediaResourceGroup) {
     case "custom":
       socket.emit("backend/file/upload", {
@@ -878,9 +900,10 @@ function uploadMediaChunk(chunkItem, uploadFile, resourceGroup, resourceUuid, me
         resource_group: resourceGroup,
         resource_uuid: resourceUuid,
         // file name needs to be submitted
-        name: getActualFileName(uploadFile[0].name),
+        name: name,
         extension: getFileExtension(uploadFile[0].name),
-        type: "file"
+        type: "file",
+        resize: resize
       })
       break;
     default:

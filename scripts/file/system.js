@@ -230,14 +230,63 @@ function upload(buffer, data) {
             case "custom":
               // get the relative path in the media directory for the file to be uploaded
               mediaPathRelative = file.utility.createMediaPathRelative(data.resource_group, data.resource_uuid, "custom");
-              // update the absolute file path
-              let targetPathCustom = file.utility.makePathAbsolute(path.join(mediaPathRelative, data.name + data.extension), data.kind);
-              await writeFile(buffer, targetPathCustom);
-              // get the stats of the newly created file
-              stat = fs.statSync(targetPathCustom);
-              // create a record for the file in the database
-              await database.file.data.create(data.name, null, null, data.kind, data.type, mediaPathRelative, data.extension, stat.size, true, null, data.user_uuid);
-              resolve();
+              if (data.resize == true) {
+                // get the different media sizes defined in the theme from the database
+                imageSize = await database.setting.core.image.getSize();
+                // process the uploaded file for each size individually
+                imageSize.forEach(async function(imageSizeItem, index) {
+                  // construct the file name containing the current size
+                  let fileName = data.name + "_" + imageSizeItem.name;
+                  // construct the file path on the server to which the file will be uploaded
+                  let targetPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + ".png"), data.kind);
+                  // resize the file and retreive the new buffer
+                  let resizeBuffer = await file.image.resize(buffer, data.extension, "png", parseInt(imageSizeItem.width));
+                  // write the file to disk
+                  await writeFile(resizeBuffer, targetPath);
+                  // get the stats of the newly created file
+                  stat = fs.statSync(targetPath);
+                  // write the record to the database; if the file already exists, update the record, else create a new one
+                  await overwriteIfExists();
+                  // make sure that all sizes where processed and also store the file in the original resolution
+                  if (index == imageSize.length - 1) {
+                    // update the file name
+                    fileName = data.name + "_original";
+                    // update the absolute file path
+                    targetPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + ".png"), data.kind);
+                    // write the file to disk
+                    await writeFile(buffer, targetPath);
+                    // get the stats of the newly created file
+                    stat = fs.statSync(targetPath);
+                    // write the record to the database; if the file already exists, update the record, else create a new one
+                    await overwriteIfExists();
+                  }
+                  // shared function for handling the file entry into the database
+                  function overwriteIfExists() {
+                    return new Promise(async function(resolve, reject) {
+                      // check if there is already an entry matching the name and relative path
+                      let existingFile = await database.file.data.getByNameAndPath(fileName, mediaPathRelative);
+                      if (existingFile !== null) {
+                        // there is already a record which needs to updated
+                        await database.file.data.replace(existingFile.uuid, fileName, null, null, stat.size, true, data.user_uuid);
+                        resolve();
+                      } else {
+                        // there is no record yet, so a new one is created
+                        await database.file.data.create(fileName, null, null, data.kind, "file", mediaPathRelative, ".png", stat.size, true, null, data.user_uuid);
+                        resolve();
+                      }
+                    })
+                  }
+                });
+              } else {
+                // update the absolute file path
+                let targetPathCustom = file.utility.makePathAbsolute(path.join(mediaPathRelative, data.name + data.extension), data.kind);
+                await writeFile(buffer, targetPathCustom);
+                // get the stats of the newly created file
+                stat = fs.statSync(targetPathCustom);
+                // create a record for the file in the database
+                await database.file.data.create(data.name, null, null, data.kind, data.type, mediaPathRelative, data.extension, stat.size, true, null, data.user_uuid);
+                resolve();
+              }
               break;
             case "signin-background":
               // get the relative path in the media directory for the file to be uploaded
