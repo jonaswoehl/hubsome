@@ -61,8 +61,8 @@ app.get("/add", async function(req, res) {
   })
 })
 
-app.get("/edit", async function(req, res) {
-  let roleUuid = req.query.uuid;
+app.get("/:uuid/edit", async function(req, res) {
+  let roleUuid = req.params.uuid;
   let roleData = await database.role.data.get(roleUuid);
   let roleUser = await database.role.data.getUser(roleUuid);
   let roleComponent = await database.roleHasResource.component.getComponent(roleUuid);

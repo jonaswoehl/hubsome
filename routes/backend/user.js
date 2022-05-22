@@ -40,9 +40,9 @@ app.get("/", async function(req, res) {
   })
 });
 
-app.get("/edit", async function(req, res) {
+app.get("/:uuid/edit", async function(req, res) {
   // get the uuid from the query paramter in the request url
-  let userUuid = req.query.uuid;
+  let userUuid = req.params.uuid;
   // fetch the needed data from the database
   let genderData = await database.gender.all.get();
   let businessData = await database.business.all.get();

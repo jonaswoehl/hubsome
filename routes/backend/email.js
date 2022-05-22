@@ -61,11 +61,10 @@ app.get("/add", async function(req, res) {
   })
 })
 
-app.get("/edit", async function(req, res) {
-  let emailUuid = req.query.uuid;
+app.get("/:uuid/edit", async function(req, res) {
+  let emailUuid = req.params.uuid;
   let emailData = await database.email.data.get(emailUuid);
   emailData.recipient = await database.emailHasResource.all.getByEmail(emailUuid, "extended");
-  shared.debug("email data", emailData)
   let advisorData = await database.advisor.all.get();
   let businessData = await database.business.all.get();
   let divisionData = await database.division.all.get();

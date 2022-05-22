@@ -54,9 +54,9 @@ app.get("/", async function(req, res) {
 /*
 setup of further routes
 */
-app.get("/edit", async function (req, res) {
+app.get("/:uuid/edit", async function (req, res) {
   // get the uuid from the query paramter in the request url
-  let memberUuid = req.query.uuid;
+  let memberUuid = req.params.uuid;
   // fetch the needed data from the database
   let memberData = await database.member.data.get(memberUuid);
   let memberHistory = await database.history.data.getByResource("member", memberUuid);

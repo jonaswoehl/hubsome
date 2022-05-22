@@ -32,8 +32,8 @@ app.get("/", async function(req, res) {
   })
 })
 
-app.get("/edit", async function(req, res) {
-  let pageUuid = req.query.uuid;
+app.get("/:uuid/edit", async function(req, res) {
+  let pageUuid = req.params.uuid;
   // retreive the required information from the database
   let pageData = await database.page.data.get(pageUuid);
   let membershipData = await database.membership.all.get();
