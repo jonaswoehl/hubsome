@@ -220,7 +220,7 @@ try {
               editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start;
             }
             // define the regex rules for all tags
-            regex = /(?<space>[^\S\t\n\r])|(?<linebreak>\r\n|\r|\n)|(?<tab>(\t))|(?<comment>\{\{!--.*?--\}\}|<!--.*?-->)|(?<tag><(?<tagname>.*?)>|<\/.*?>)|(?<handlebars>\{\{|\}\})|(?<regular>.)/g;
+            regex = /(?<space>[^\S\t\n\r])|(?<linebreak>\r\n|\r|\n)|(?<tab>(\t))|(?<comment>\{\{!--.*?--\}\}|<!--.*?-->)|(?<tag><(?<tagname>.*?)>|<\/.*?>)|(?<function>#.*?[^\s]+|\/.*?[^\}\}]+|else)|(?<handlebars>\{\{|\}\})|(?<regular>.)/g;
             matches = inputValue.matchAll(regex);
             Array.from(matches).forEach(function(match, matchIndex) {
               let lastChild = editorCodePreview.lastChild;
@@ -247,6 +247,11 @@ try {
                 editorCodePreview.appendChild(span);
               } else if (match.groups.handlebars) {
                 span.classList.add("editor-code_html-handlebars");
+                content = document.createTextNode(directMatch);
+                span.appendChild(content);
+                editorCodePreview.appendChild(span);
+              } else if (match.groups.function) {
+                span.classList.add("editor-code_html-function");
                 content = document.createTextNode(directMatch);
                 span.appendChild(content);
                 editorCodePreview.appendChild(span);
