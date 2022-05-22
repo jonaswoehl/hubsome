@@ -29,7 +29,9 @@ module.exports = function(server) {
   // ----------
   let namespaceFrontend = io.of("/");
   namespaceFrontend.use(async function(socket, next) {
+    // update the sessionData variable to get the current data from the correct session
     await refreshSessionData(socket);
+    // proceed to the next middleware without any permission checks, since the frontend socket should be accessible in general
     next();
   })
   // no particular verification needed since the socket should also be available in general if no member is signed in
@@ -47,6 +49,8 @@ module.exports = function(server) {
     if ("user" in sessionData.data && "uuid" in sessionData.data.user) {
       // only proceed to the middleware with the actual routes for the backend if the authorization was verified
       next();
+    } else {
+      next(new Error("access denied"))
     }
   })
   // routing
