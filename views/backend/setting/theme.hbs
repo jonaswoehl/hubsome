@@ -29,65 +29,6 @@
       </div>
     {{/with}}
   </div>
-  {{!-- universal theme settings --}}
-  <h1 class="form_section-title">Universelle Theme-Einstellungen</h1>
-  {{#expand title="Bildgrößen" description="to do" button="Erweitern" type="image"}}
-    <section class="form_section" data-type="image-size">
-      {{#each image.size}}
-        <div class="form-setting-core_item-row">
-          <div class="form-setting-item_information">
-            <div class="form_section-element form_input-container image-size_name">
-              <label class="form_input-label" for="name">ID</label>
-              <input class="input-uuid" type="text" name="name" value="{{this.name}}">
-            </div>
-          </div>
-          <div class="image-size_value">
-            <div class="image-size_width">
-              <div class="form_section-element form_input-container image-size_description">
-                <label class="form_input-label" for="description">Breite (px)</label>
-                <input type="text" name="width" value="{{this.width}}"></input>
-              </div>
-            </div>
-            <div class="image-size_height">
-              <div class="form_section-element form_input-container image-size_description">
-                <label class="form_input-label" for="description">Höhe (px)</label>
-                <input type="text" name="height" value="{{this.height}}"></input>
-              </div>
-            </div>
-          </div>
-          <div class="image-size_item-action" data-action="remove">
-            {{{svg "images/icons/bin.svg"}}}
-          </div>
-        </div>
-      {{/each}}
-      {{!-- new line --}}
-      <div class="form-setting-core_item-row" data-template="true">
-        <div class="form-setting-item_information">
-          <div class="form_section-element form_input-container image-size_name">
-            <label class="form_input-label" for="name">ID</label>
-            <input class="input-uuid" type="text" name="name" value="{{this.name}}">
-          </div>
-        </div>
-        <div class="image-size_value">
-          <div class="image-size_width">
-            <div class="form_section-element form_input-container image-size_description">
-              <label class="form_input-label" for="description">Breite (px)</label>
-              <input type="text" name="width" value="{{this.width}}"></input>
-            </div>
-          </div>
-          <div class="image-size_height">
-            <div class="form_section-element form_input-container image-size_description">
-              <label class="form_input-label" for="description">Höhe (px)</label>
-              <input type="text" name="height" value="{{this.height}}"></input>
-            </div>
-          </div>
-        </div>
-        <div class="image-size_item-action" data-action="add">
-          {{{svg "images/icons/add.svg"}}}
-        </div>
-      </div>
-    </section>
-  {{/expand}}
   <h1 class="form_section-title">Individuelle Theme-Einstellungen</h1>
   {{!-- iterate over the setting categories --}}
   {{#each theme.config.setting.custom}}
