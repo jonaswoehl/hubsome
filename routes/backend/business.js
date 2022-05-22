@@ -55,9 +55,9 @@ app.get("/", async function(req, res) {
   })
 })
 
-app.get("/edit", async function(req, res) {
+app.get("/:uuid/edit", async function(req, res) {
   // get the businessUuid from the url query
-  let businessUuid = req.query.uuid;
+  let businessUuid = req.params.uuid;
   // fetch the necessary data from the database
   let advisor = await database.advisor.all.get();
   let businessData = await database.business.data.get(businessUuid);
