@@ -30,11 +30,15 @@ function get(pageUuid) {
     database.setup.connection.query({
       sql: "SELECT * FROM page WHERE uuid=?",
       values: [pageUuid]
-    }, function(error, results, fields) {
+    }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
-        resolve(results[0])
+        if (results.length > 0) {
+          resolve(results[0])
+        } else {
+          resolve()
+        }
       }
     })
   })
