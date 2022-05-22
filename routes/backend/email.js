@@ -11,7 +11,9 @@ const shared = require("../../scripts/shared");
 
 app.get("/", async function(req, res) {
   let emailData = await database.email.all.get();
+  shared.debug("email Data", emailData)
   let emailDataExtended = await extendEmailData(emailData);
+  shared.debug("email Data extended", emailDataExtended)
   res.render("backend/email/index", {
     title: [{
       name: "E-Mail",
@@ -30,7 +32,7 @@ function extendEmailData(emailData) {
   return new Promise(async function(resolve, reject) {
     if (emailData.length > 0) {
       let resultArray = [];
-      await Promise.all(emailData.map(async function(emailDataItem, emailDataIndex) {
+      await Promise.all(emailData.map(async function(emailDataItem) {
         emailDataItem.recipient = await database.emailHasResource.all.getByEmail(emailDataItem.uuid, null);
         resultArray.push(emailDataItem);
       }))
