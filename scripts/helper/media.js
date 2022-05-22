@@ -37,7 +37,11 @@ module.exports = function(type, options) {
   function mediaExists(resource) {
     switch (type) {
       case "custom":
-        pathRequest = file.utility.createMediaPathRelative(resource, uuid, type) + "/" + options.hash.name;
+        if ("size" in options.hash) {
+          pathRequest = file.utility.createMediaPathRelative(resource, uuid, type) + "/" + options.hash.name + "_" + options.hash.size + ".png";
+        } else {
+          pathRequest = file.utility.createMediaPathRelative(resource, uuid, type) + "/" + options.hash.name;
+        }
         break;
       default:
         if ("size" in options.hash) {
