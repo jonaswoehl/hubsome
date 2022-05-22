@@ -71,7 +71,8 @@ app.use(async function(req, res, next) {
         filePath = req.query.path
       }
       res.locals.member.file = await database.fileHasResource.membership.getFileByPath(req.session.member.membership_uuid, filePath);
-      res.locals.post = await database.postHasResource.membership.getPost(req.session.member.membership_uuid);
+      // get only the posts available for the membership
+      res.locals.member.post = await database.postHasResource.membership.getPost(req.session.member.membership_uuid);
       // res.locals.page = await database.pageHasResource.membership.getPage(req.session.member.membership_uuid);
       res.locals.page = await database.page.all.get();
     }
@@ -104,6 +105,7 @@ app.use(function(req, res, next) {
 // --------------------------------------------------
 app.use("/share", require("./share"));
 app.use("/post", require("./post"));
+app.use("/tag", require("./tag"));
 app.use("/", require("./page"));
 
 module.exports = app;

@@ -54,7 +54,7 @@ function getTag(pageUuid) {
         }
       })
     } else {
-      resolve()
+      resolve([])
     }
   })
 }

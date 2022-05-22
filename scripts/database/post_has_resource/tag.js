@@ -4,7 +4,8 @@
 // --------------------------------------------------
 const database = {
   setup: require("../setup"),
-  tag: require("../tag")
+  tag: require("../tag"),
+  post: require("../post")
 }
 const shared = require("../../shared");
 
@@ -24,17 +25,27 @@ function clear(postUuid) {
 }
 
 function getPost(tagUuid) {
-  return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
-      sql: "SELECT * FROM post_has_resource WHERE resource_uuid=? AND resource=?",
-      values: [tagUuid, "tag"]
-    }, function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
-        resolve(results)
-      }
+  return new Promise(async function(resolve, reject) {
+    function getPostUuid(tagUuid) {
+      return new Promise(function(resolve, reject) {
+        database.setup.connection.query({
+          sql: "SELECT * FROM post_has_resource WHERE resource_uuid=? AND resource=?",
+          values: [tagUuid, "tag"]
+        }, function(error, results, fields) {
+          if (error) {
+            reject(error)
+          } else {
+            resolve(results)
+          }
+        })
+      })
+    }
+    let postUuid = await getPostUuid(tagUuid);
+    let tmpArray = [];
+    postUuid.forEach(async function(item) {
+      tmpArray.push(await database.post.data.get(item.post_uuid))
     })
+    resolve(tmpArray);
   })
 }
 

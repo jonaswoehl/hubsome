@@ -40,6 +40,21 @@ function get(tagUuid) {
   })
 }
 
+function getBySlug(slug) {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "SELECT * FROM tag WHERE slug=?",
+      values: [slug]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve(results[0])
+      }
+    })
+  })
+}
+
 function getPageCount(tagUuid) {
   return new Promise(function(resolve, reject) {
     database.setup.connection.query({
@@ -88,6 +103,7 @@ function update(tagUuid, name, slug, descriptionExternal, descriptionInternal, i
 module.exports = {
   create: create,
   get: get,
+  getBySlug: getBySlug,
   getPageCount: getPageCount,
   getPostCount: getPostCount,
   update: update
