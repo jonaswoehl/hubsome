@@ -58,7 +58,7 @@ function getByKind(kind) {
 function getByPath(path) {
   return new Promise(function(resolve, reject) {
     database.setup.connection.query({
-      sql: "SELECT * FROM file WHERE path=?",
+      sql: "SELECT * FROM file WHERE path=? ORDER BY type ASC, name ASC",
       values: [path]
     }, function(error, results, fields) {
       if (error) {
