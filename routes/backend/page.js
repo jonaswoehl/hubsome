@@ -61,7 +61,7 @@ app.get("/:uuid/edit", async function(req, res) {
       },
       view: {
         hidden: {
-          select: true,
+          size: true,
           sidebar: true,
           updated_at: true
         }
