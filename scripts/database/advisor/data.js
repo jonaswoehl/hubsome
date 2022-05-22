@@ -3,6 +3,7 @@ needs to be defined as object in order to be able to call the scripts the same w
 e.g. database.setup.connection
 */
 const database = {
+  business: require("../business"),
   division: require("../division"),
   history: require("../history"),
   setup: require("../setup")
@@ -54,6 +55,9 @@ function get(advisorUuid) {
         let result = results[0];
         if (result.division_uuid !== null) {
           result.division = await database.division.data.get(result.division_uuid)
+        }
+        if (result.busines_uuid !== null) {
+          result.business = await database.business.data.get(result.business_uuid)
         }
         resolve(result)
       }
