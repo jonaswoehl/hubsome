@@ -2,10 +2,10 @@
 // business edit form
 // data is transmitted via sockets to the server in order to enable real time feedback without needing to reload
 // --------------------------------------------------
+let overlayBusinessCreate = document.querySelector(".overlay-business_create");
+let buttonBusinessCreate = document.querySelector('.button[data-resource="business"][data-action="create"]');
 try {
-  let buttonBusinessCreate = document.querySelector('.button[data-resource="business"][data-action="create"]');
   buttonBusinessCreate.addEventListener("click", function() {
-    let overlayBusinessCreate = document.querySelector(".overlay-business_create");
     displayOverlay(overlayBusinessCreate)
   })
 } catch(error) {
@@ -61,6 +61,9 @@ try {
 // retreive the data from the server
 socket.on("backend/business/edit", function(data) {
   socketStatusOverlay(data);
+  if (data.status == "success") {
+    hideOverlay(overlayBusinessCreate);
+  }
 })
 
 // --------------------------------------------------
