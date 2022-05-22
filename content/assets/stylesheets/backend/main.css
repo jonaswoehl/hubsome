@@ -441,8 +441,26 @@ html {
   font-weight: 300;
   color: var(--color-elaskon-generic-white);
 }
-h1 {
+h1, h2, h3, h4, h5, h6 {
   font-weight: 200;
+}
+h1 {
+  font-size: 2rem;
+}
+h2 {
+  font-size: 1.8rem;
+}
+h3 {
+  font-size: 1.6rem;
+}
+h4 {
+  font-size: 1.4rem;
+}
+h5 {
+  font-size: 1.2rem;
+}
+h6 {
+  font-size: 1rem;
 }
 a {
   text-decoration: none;
@@ -456,6 +474,13 @@ input, textarea, button {
   font-family: inherit;
   font-size: inherit;
   font-weight: inherit;
+}
+input[type="number"] {
+  background-color: transparent;
+  color: var(--color-elaskon-primary-white);
+  border-radius: 0.2rem;
+  border: 1px solid var(--color-elaskon-generic-dark-shade-1);
+  padding: 0.6rem;
 }
 textarea {
   resize: none;
@@ -973,6 +998,7 @@ overlay
   left: 50vw;
   transform: translate(-50%,-50%);
   max-height: 75vh;
+  width: 25vw;
   overflow-y: scroll;
   padding: 2rem;
   border-radius: 0.4rem;
@@ -1299,6 +1325,7 @@ h2.form_section-title {
   display: flex;
   flex-direction: column;
   align-self: flex-start;
+  width: 100%;
   transition: opacity var(--transition-timing-regular);
   margin-bottom: 0.8rem;
 }
@@ -1320,6 +1347,7 @@ h2.form_section-title {
 toggle
 -------------------------------------------------- */
 .toggle {
+  flex-shrink: 0;
   position: relative;
   height: 1.4rem;
   width: 2.8rem;
@@ -1924,10 +1952,10 @@ input.editor-title {
   flex-grow: 1;
 }
 .editor .editor-input {
-  color: transparent;
+  /* color: transparent; */
   caret-color: var(--color-elaskon-generic-white);
-  white-space: pre;
-  overflow: hidden;
+  /* white-space: pre; */
+  /* overflow: hidden; */
   padding: 0 0 0 4rem;
 }
 .editor .editor-input::placeholder {
@@ -1968,7 +1996,6 @@ input.editor-title {
 .editor-code_html-line {
   display: flex;
   flex-direction: row;
-  line-break: anywhere;
 }
 .editor-code_html-line_number {
   display: flex;
@@ -1981,6 +2008,10 @@ input.editor-title {
   display: flex;
   flex-direction: row;
   flex-grow: 1;
+  flex-wrap: wrap;
+}
+.editor-code_html-regular {
+  line-break: anywhere;
 }
 .content-editor-sidebar {
   flex-direction: row;
