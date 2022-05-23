@@ -14,13 +14,13 @@
   <div class="">
     <div class="content-profile-header-primary font_strong">{{advisor.data.first_name}} {{advisor.data.last_name}}</div>
     <div class="content-profile-header-secondary font_light">
-      Erstellt: {{date advisor.data.created_at "dd.mm.yyyy hh.mm"}}
+      Erstellt: {{date advisor.data.created_at "dd.mm.yyyy hh:mm"}}
       {{#if advisor.createdBy}} von
         {{#if advisor.createdBy.placeholder}}
           {{advisor.createdBy.placeholder}}{{else}}{{advisor.createdBy.first_name}} {{advisor.createdBy.last_name}}
         {{/if}}
       {{/if}}<br>
-      Zuletzt geändert: {{date advisor.data.updated_at "dd.mm.yyyy hh.mm"}}
+      Zuletzt geändert: {{date advisor.data.updated_at "dd.mm.yyyy hh:mm"}}
       {{#if advisor.updatedBy}} von
         {{#if advisor.updatedBy.placeholder}}{{advisor.updatedBy.placeholder}}{{else}}{{advisor.updatedBy.first_name}} {{advisor.updatedBy.last_name}}
         {{/if}}

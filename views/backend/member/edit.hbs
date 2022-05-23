@@ -17,13 +17,13 @@
   <div class="">
     <div class="content-profile-header-primary font_strong">{{member.data.first_name}} {{member.data.last_name}}</div>
     <div class="content-profile-header-secondary font_light">
-      Erstellt: {{date member.data.created_at "dd.mm.yyyy hh.mm"}}
+      Erstellt: {{date member.data.created_at "dd.mm.yyyy hh:mm"}}
       {{#if member.createdBy}} von
         {{#if member.createdBy.placeholder}}
           {{member.createdBy.placeholder}}{{else}}{{member.createdBy.first_name}} {{member.createdBy.last_name}}
         {{/if}}
       {{/if}}<br>
-      Zuletzt geändert: {{date member.data.updated_at "dd.mm.yyyy hh.mm"}}
+      Zuletzt geändert: {{date member.data.updated_at "dd.mm.yyyy hh:mm"}}
       {{#if member.updatedBy}} von
         {{#if member.updatedBy.placeholder}}{{member.updatedBy.placeholder}}{{else}}{{member.updatedBy.first_name}} {{member.updatedBy.last_name}}
         {{/if}}

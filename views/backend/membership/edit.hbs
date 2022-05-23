@@ -13,13 +13,13 @@
   <div class="">
     <div class="content-profile-header-primary font_strong">{{membership.data.name}}</div>
     <div class="content-profile-header-secondary font_light">
-      Erstellt: {{date membership.data.created_at "dd.mm.yyyy hh.mm"}}
+      Erstellt: {{date membership.data.created_at "dd.mm.yyyy hh:mm"}}
       {{#if membership.data.created_by}} von
         {{#if membership.created_by.placeholder}}
           {{membership.created_by.placeholder}}{{else}}{{membership.created_by.first_name}} {{membership.created_by.last_name}}
         {{/if}}
       {{/if}}<br>
-      Zuletzt geändert: {{date membership.data.updated_at "dd.mm.yyyy hh.mm"}}
+      Zuletzt geändert: {{date membership.data.updated_at "dd.mm.yyyy hh:mm"}}
       {{#if membership.data.updated_by}} von
         {{#if membership.updated_by.placeholder}}{{membership.updated_by.placeholder}}{{else}}{{membership.updated_by.first_name}} {{membership.updated_by.last_name}}
         {{/if}}

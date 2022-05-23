@@ -1,13 +1,13 @@
 {{!-- usage --}}
 {{!-- {{> backend/profile-header_history resource=[resource that hold data object]}}--}}
 
-Erstellt: {{date resource.data.created_at "dd.mm.yyyy hh.mm"}}
+Erstellt: {{date resource.data.created_at "dd.mm.yyyy hh:mm"}}
 {{#if resource.created_by}} von
   {{#if resource.created_by.placeholder}}
     {{resource.created_by.placeholder}}{{else}}{{resource.created_by.first_name}} {{resource.created_by.last_name}}
   {{/if}}
 {{/if}}<br>
-Zuletzt geändert: {{date resource.data.updated_at "dd.mm.yyyy hh.mm"}}
+Zuletzt geändert: {{date resource.data.updated_at "dd.mm.yyyy hh:mm"}}
 {{#if resource.updated_by}} von
   {{#if resource.updated_by.placeholder}}{{resource.updated_by.placeholder}}{{else}}{{resource.updated_by.first_name}} {{resource.updated_by.last_name}}
   {{/if}}

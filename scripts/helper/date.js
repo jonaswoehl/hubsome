@@ -19,7 +19,7 @@ module.exports = function(databaseDate, format) {
   switch (format) {
     case "dd.mm.yyyy":
       return day + "." + month + "." + year;
-    case "dd.mm.yyyy hh.mm":
+    case "dd.mm.yyyy hh:mm":
       return day + "." + month + "." + year + " " + hour + ":" + minute;
     case "yy-mm-dd_hh-mm-ss":
       return year + "-" + month + "-" + day + "_" + hour + "-" + minute + "-" + second;

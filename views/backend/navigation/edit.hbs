@@ -14,13 +14,13 @@
   <div class="">
     <div class="content-profile-header-primary font_strong">{{navigation.data.name}}</div>
     <div class="content-profile-header-secondary font_light">
-      Erstellt: {{date navigation.data.created_at "dd.mm.yyyy hh.mm"}}
+      Erstellt: {{date navigation.data.created_at "dd.mm.yyyy hh:mm"}}
       {{#if navigation.createdBy}} von
         {{#if business.createdBy.placeholder}}
           {{navigation.createdBy.placeholder}}{{else}}{{navigation.createdBy.first_name}} {{navigation.createdBy.last_name}}
         {{/if}}
       {{/if}}<br>
-      Zuletzt geändert: {{date navigation.data.updated_at "dd.mm.yyyy hh.mm"}}
+      Zuletzt geändert: {{date navigation.data.updated_at "dd.mm.yyyy hh:mm"}}
       {{#if navigation.updatedBy}} von
         {{#if navigation.updatedBy.placeholder}}{{navigation.updatedBy.placeholder}}{{else}}{{navigation.updatedBy.first_name}} {{navigation.updatedBy.last_name}}
         {{/if}}

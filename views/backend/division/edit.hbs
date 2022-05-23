@@ -13,13 +13,13 @@
   <div class="">
     <div class="content-profile-header-primary font_strong">{{division.data.name}}</div>
     <div class="content-profile-header-secondary font_light">
-      Erstellt: {{date division.data.created_at "dd.mm.yyyy hh.mm"}}
+      Erstellt: {{date division.data.created_at "dd.mm.yyyy hh:mm"}}
       {{#if division.data.created_by}} von
         {{#if division.created_by.placeholder}}
           {{division.created_by.placeholder}}{{else}}{{division.created_by.first_name}} {{division.created_by.last_name}}
         {{/if}}
       {{/if}}<br>
-      Zuletzt geändert: {{date division.data.updated_at "dd.mm.yyyy hh.mm"}}
+      Zuletzt geändert: {{date division.data.updated_at "dd.mm.yyyy hh:mm"}}
       {{#if division.data.updated_by}} von
         {{#if division.updated_by.placeholder}}{{division.updated_by.placeholder}}{{else}}{{division.updated_by.first_name}} {{division.updated_by.last_name}}
         {{/if}}

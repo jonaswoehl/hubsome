@@ -13,13 +13,13 @@
   <div class="">
     <div class="content-profile-header-primary font_strong">{{tag.data.name}}</div>
     <div class="content-profile-header-secondary font_light">
-      Erstellt: {{date tag.data.created_at "dd.mm.yyyy hh.mm"}}
+      Erstellt: {{date tag.data.created_at "dd.mm.yyyy hh:mm"}}
       {{#if tag.data.created_by}} von
         {{#if tag.created_by.placeholder}}
           {{tag.created_by.placeholder}}{{else}}{{tag.created_by.first_name}} {{tag.created_by.last_name}}
         {{/if}}
       {{/if}}<br>
-      Zuletzt geändert: {{date tag.data.updated_at "dd.mm.yyyy hh.mm"}}
+      Zuletzt geändert: {{date tag.data.updated_at "dd.mm.yyyy hh:mm"}}
       {{#if tag.data.updated_by}} von
         {{#if tag.updated_by.placeholder}}{{tag.updated_by.placeholder}}{{else}}{{tag.updated_by.first_name}} {{tag.updated_by.last_name}}
         {{/if}}

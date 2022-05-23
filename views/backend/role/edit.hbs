@@ -13,13 +13,13 @@
   <div class="">
     <div class="content-profile-header-primary font_strong">{{role.data.name}}</div>
     <div class="content-profile-header-secondary font_light">
-      Erstellt: {{date role.data.created_at "dd.mm.yyyy hh.mm"}}
+      Erstellt: {{date role.data.created_at "dd.mm.yyyy hh:mm"}}
       {{#if role.data.created_by}} von
         {{#if role.created_by.placeholder}}
           {{role.created_by.placeholder}}{{else}}{{role.created_by.first_name}} {{role.created_by.last_name}}
         {{/if}}
       {{/if}}<br>
-      Zuletzt geändert: {{date role.data.updated_at "dd.mm.yyyy hh.mm"}}
+      Zuletzt geändert: {{date role.data.updated_at "dd.mm.yyyy hh:mm"}}
       {{#if role.data.updated_by}} von
         {{#if role.updated_by.placeholder}}{{role.updated_by.placeholder}}{{else}}{{role.updated_by.first_name}} {{role.updated_by.last_name}}
         {{/if}}
