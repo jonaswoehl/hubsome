@@ -1653,6 +1653,10 @@ backend navigation
   display: none;
   pointer-events: none;
 }
+.navigation-group-item h2 {
+  font-size: 1rem;
+  margin-bottom: 1rem;
+}
 .navigation-group-item[data-visible="true"] {
   display: block;
   pointer-events: all;
