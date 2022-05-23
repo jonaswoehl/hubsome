@@ -38,16 +38,23 @@
               <div class="content-editor-slug-preview">https://partner.elaskon.de/<span class="font_strong" id="slug-preview-value">{{page.data.slug}}</span></div>
             </div>
           </div>
-          {{!-- active --}}
+          {{!-- published --}}
           <div class="form_section-element">
             <div class="form_section-item-toggle-information">
-              <div class="form_section-item-toggle-header">Aktiv</div>
+              <div class="form_section-item-toggle-header">Veröffentlicht</div>
             </div>
-            {{> shared/input/toggle attribute="active" targetGroup=page.data resourceGroup="page"}}
+            {{> shared/input/toggle attribute="published" targetGroup=page.data resourceGroup="page"}}
+          </div>
+          {{!-- restricted --}}
+          <div class="form_section-element">
+            <div class="form_section-item-toggle-information">
+              <div class="form_section-item-toggle-header">Eingeschränkter Zugriff</div>
+            </div>
+            {{> shared/input/toggle attribute="restricted" targetGroup=page.data resourceGroup="page"}}
           </div>
           {{!-- membership multi select --}}
-          <div class="form_section-element form_input-container">
-            <label class="form_input-label" for="referenceNumber">Zielgruppe(n)</label>
+          <div class="form_section-element form_input-container" data-resource="membership">
+            <label class="form_input-label" for="referenceNumber">Auf {{terminology type="resource" term="membership"}} beschränken</label>
             {{> shared/input/multi-select this resourceGroup="membership" selectOption=membership selectResult=page.membership}}
           </div>
           {{!-- tag multi select --}}

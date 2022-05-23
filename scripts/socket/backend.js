@@ -882,7 +882,7 @@ module.exports = function(socket) {
   // adding of a page
   socket.on("backend/page/add", async function(data) {
     try {
-      await database.page.data.create(data.slug, data.title, null, null, null, false, data.user_uuid);
+      await database.page.data.create(data.slug, data.title, null, null, null, false, false, data.user_uuid);
       socket.emit("backend/page/add", {
         status: "success"
       })
@@ -896,7 +896,7 @@ module.exports = function(socket) {
   // editing of a page
   socket.on("backend/page/edit", async function(formData) {
     try {
-      await database.page.data.update(formData.pageUuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.active, formData.userUuid);
+      await database.page.data.update(formData.pageUuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.restricted, formData.published, formData.userUuid);
       await database.pageHasResource.membership.update(formData.pageUuid, formData.membership);
       await database.pageHasResource.tag.update(formData.pageUuid, formData.tag);
       socket.emit("backend/page/edit", {

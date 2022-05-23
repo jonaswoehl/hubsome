@@ -18,6 +18,7 @@
   {{!-- header row --}}
   <li class="list-header list-item">
     <div class="list-column_main">Titel</div>
+    <div class="list-column">Eingeschränkter Zugriff</div>
     <div class="list-column">Status</div>
   </li>
   {{!-- entry rows --}}
@@ -39,7 +40,10 @@
           </div>
         </div>
         <div class="list-column">
-          <span class="patch patch_status-{{#if this.active}}active">öffentlich{{else}}inactive">Entwurf{{/if}}</span>
+          {{#if restricted}}{{{svg "images/icons/list-select.svg" class="icon-check"}}}{{/if}}
+        </div>
+        <div class="list-column">
+          <span class="patch patch_status-{{#if published}}active">veröffentlicht{{else}}inactive">Entwurf{{/if}}</span>
         </div>
       </a>
     </li>

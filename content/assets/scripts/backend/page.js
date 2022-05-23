@@ -46,7 +46,8 @@ try {
     let html = formPageEdit.querySelector("#editor-code_page-html_input").value;
     let css = formPageEdit.querySelector("#editor-code_page-css_input").value;
     let js = formPageEdit.querySelector("#editor-code_page-js_input").value;
-    let active = (formPageEdit.querySelector("#page_active").dataset.active === "true");
+    let restricted = (formPageEdit.querySelector("#page_restricted").dataset.active === "true");
+    let published = (formPageEdit.querySelector("#page_published").dataset.active === "true");
     let membership = [];
     formPageEdit.querySelectorAll("#multi-select_membership .multi-select_result").forEach(function(item) {
       membership.push(item.dataset.uuid)
@@ -63,7 +64,8 @@ try {
       html: html,
       css: css,
       js: js,
-      active: active,
+      restricted: restricted,
+      published: published,
       membership: membership,
       tag: tag
     }
@@ -82,6 +84,27 @@ try {
   })
 } catch(error) {
   console.log(error)
+}
+
+// ----------
+// visual feedback for setting publicity of page
+// ----------
+try {
+  let togglePagePublic = document.querySelector(".toggle#page_restricted");
+  let membershipInput = document.querySelector('.form_input-container[data-resource="membership"]');
+  togglePagePublic.addEventListener("click", function() {
+    toggleRestricted();
+  });
+  toggleRestricted();
+  function toggleRestricted() {
+    if (togglePagePublic.dataset.active == "true") {
+      membershipInput.classList.remove("defade");
+    } else {
+      membershipInput.classList.add("defade");
+    }
+  }
+} catch(error) {
+
 }
 
 

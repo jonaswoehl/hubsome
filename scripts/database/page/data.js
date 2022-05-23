@@ -8,12 +8,12 @@ const database = {
 }
 const shared = require("../../shared");
 
-function create(slug, title, html, css, js, active, userUuid) {
+function create(slug, title, html, css, js, restricted, published, userUuid) {
   return new Promise(function(resolve, reject) {
     let uuid = shared.uuid.create();
     database.setup.connection.query({
-      sql: "INSERT INTO page (uuid, slug, title, html, css, js, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-      values: [uuid, slug, title, html, css, js, active, userUuid]
+      sql: "INSERT INTO page (uuid, slug, title, html, css, js, restricted, published, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      values: [uuid, slug, title, html, css, js, restricted, published, userUuid]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)
@@ -59,11 +59,11 @@ function getBySlug(slug) {
   })
 }
 
-function update(pageUuid, slug, title, html, css, js, active, userUuid) {
+function update(pageUuid, slug, title, html, css, js, restricted, published, userUuid) {
   return new Promise(function(resolve, reject) {
     database.setup.connection.query({
-      sql: "UPDATE page SET slug=?, title=?, html=?, css=?, js=?, active=?, updated_by=? WHERE uuid=?",
-      values: [slug, title, html, css, js, active, userUuid, pageUuid]
+      sql: "UPDATE page SET slug=?, title=?, html=?, css=?, js=?, restricted=?, published=?, updated_by=? WHERE uuid=?",
+      values: [slug, title, html, css, js, restricted, published, userUuid, pageUuid]
     }, function(error, results, fields) {
       if (error) {
         reject(error)

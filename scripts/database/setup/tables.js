@@ -453,7 +453,8 @@ const tables = {
       html LONGTEXT,
       css LONGTEXT,
       js LONGTEXT,
-      active BOOLEAN NOT NULL DEFAULT false,
+      published BOOLEAN NOT NULL DEFAULT true,
+      restricted BOOLEAN NOT NULL DEFAULT false,
       config TEXT,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       created_by VARCHAR(36) NOT NULL,
@@ -466,9 +467,9 @@ const tables = {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS page",
-    defaultInsertQuery: `INSERT INTO page (uuid, slug, title, active, created_by) VALUES
-      ('` + shared.uuid.create() + `', 'testpage1', 'Seitentitel 1', true, 'setup'),
-      ('` + shared.uuid.create() + `', 'testpage2', 'Seitentitel 2', true, 'setup')
+    defaultInsertQuery: `INSERT INTO page (uuid, slug, title, published, restricted, created_by) VALUES
+      ('` + shared.uuid.create() + `', 'testpage1', 'Seitentitel 1', false, false, 'setup'),
+      ('` + shared.uuid.create() + `', 'testpage2', 'Seitentitel 2', false, false, 'setup')
     `
   },
   page_has_resource: {
