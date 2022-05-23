@@ -795,6 +795,12 @@ lists
   border-radius: 0.2rem;
   font-size: 0.8rem;
 }
+.icon-check {
+  height: 1rem;
+}
+.icon-check circle {
+  display: none;
+}
 
 /* --------------------------------------------------
 selects
@@ -1220,7 +1226,12 @@ avatar
 .avatar-image {
   width: 100%;
   height: 100%;
+}
+.avatar[data-style="circle"] .avatar-image {
   object-fit: cover;
+}
+.avatar[data-style="square"] .avatar-image {
+  object-fit: contain;
 }
 .avatar-overlay {
   display: flex;
