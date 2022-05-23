@@ -19,24 +19,21 @@ handling of requests via https://partner.elaskon.de/dashboard
 */
 app.get("/:slug", async function(req, res) {
   let slug = req.params.slug;
-  shared.debug("slug", req.params.slug)
   let tagData = await database.tag.data.getBySlug(slug);
-  shared.debug("tag data", tagData)
   let postAll = await database.postHasResource.tag.getPost(tagData.uuid);
-  shared.debug("post all tag", postAll)
-  let memberPost = [];
+  tagData.post = [];
   if (postAll.length > 0) {
-    req.locals.post.map(function(postItem) {
+    res.locals.member.post.map(function(postItem) {
       if (postAll.some(function(postAllItem) {
         return postAllItem.uuid == postItem.uuid
       })) {
-        memberPost.push(postItem)
+        tagData.post.push(postItem)
       }
     })
   }
 
   let context = {
-    post: memberPost
+    tag: tagData
   }
   if (fs.existsSync(path.join(themeViewsDirectory, "tag.hbs"))) {
     res.render("tag", context)
