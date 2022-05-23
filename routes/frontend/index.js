@@ -65,14 +65,19 @@ app.use(async function(req, res, next) {
     if (req.session.member) {
       res.locals.member = req.session.member;
       res.locals.member.advisor = await database.businessHasResource.advisor.getAdvisor(req.session.member.business_uuid);
-      res.locals.membership = await database.membership.data.get(req.session.member.membership_uuid);
-      let filePath = "/"
+      res.locals.member.membership = await database.membership.data.get(req.session.member.membership_uuid);
+      let filePath = "/";
       if (req.query.path) {
         filePath = req.query.path
       }
       res.locals.member.file = await database.fileHasResource.membership.getFileByPath(req.session.member.membership_uuid, filePath);
       // get only the posts available for the membership
       res.locals.member.post = await database.postHasResource.membership.getPost(req.session.member.membership_uuid);
+      // extend the post data
+      await Promise.all(res.locals.member.post.map(async function(item) {
+        item.tag = await database.postHasResource.tag.getTag(item.uuid);
+        item.user = await database.postHasResource.user.getUser(item.uuid);
+      }));
       // res.locals.page = await database.pageHasResource.membership.getPage(req.session.member.membership_uuid);
       res.locals.page = await database.page.all.get();
     }
