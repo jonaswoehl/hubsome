@@ -23,14 +23,64 @@ let themeLayoutsDirectory = path.join(themeViewsDirectory, "layouts");
 // --------------------------------------------------
 // handling of requests via https://partner.elaskon.de/
 // --------------------------------------------------
-app.get("/:identifier?/:nested_slug?", async function(req, res) {
+app.get("/:identifier?/:nested_slug?", async function(req, res, next) {
   // get the requested route/slug
   let slug = req.params.identifier;
   // initialize the variable that will hold the compiled html to be insertend in the {{{content}}} block in the view
   let content;
   let title;
   let templateOptions;
+  let pageData;
   try {
+    // --------------------
+    // publically available pages
+    // when public == true and published = true and pageHasMembership == null
+    // --------------------
+    if (slug) {
+      pageData = await database.page.data.getBySlug(slug);
+      if (typeof pageData == "object" && pageData.restricted == false && pageData.published == true) {
+        // if pageData is valid, overwrite the content variable
+        // compile the html string stored in the database to allow working with handlebars variables
+        // the context deferrs from the context in the themes and is defined in the global routing index.js
+        // compile the template string
+        let template = engine.frontend._compileTemplate(pageData.html);
+        // --------------------
+        // parameters for compiling
+        // --------------------
+        // the options object for the handlebars compiling
+        templateOptions = {
+          // combine the custom helpers and the page specific ones
+          helpers: Object.assign(helper, {
+            page: function(options) {
+              return options.fn(pageData)
+            }
+          })
+        }
+        // render the template and pass in the custom helpers
+        content = engine.frontend._renderTemplate(template, req.app.locals.context, templateOptions);
+        res.locals.site.title = pageData.title;
+        // --------------------
+        // regular route
+        // --------------------
+        if (fs.existsSync(path.join(themeViewsDirectory, slug + ".hbs"))) {
+          res.render(slug, {
+            slug: slug,
+            content: content
+          });
+        } else {
+          res.render("default", {
+            slug: slug,
+            content: content
+          })
+        }
+        // to do
+        // routing needs to be ended here, otherwise the redirect to signin will be done
+        throw true;
+      }
+    }
+    // --------------------
+    // redirecting to dedicated signin page
+    // --------------------
     // check if the member is already signed in by searching for the member object in the session
     // check if a view called "signin.hbs" exists; if so a redirect to /signin will be done
     // if no dedicated signin.hbs view is existent, the default view will be rendered
@@ -40,7 +90,7 @@ app.get("/:identifier?/:nested_slug?", async function(req, res) {
       }
     }
     // --------------------
-    // routing
+    // regular routing
     // --------------------
     // if the member is signed in already the landingpage is skipped and the dashboard is rendered
     // check if the url was called with a slug
@@ -57,7 +107,7 @@ app.get("/:identifier?/:nested_slug?", async function(req, res) {
           }
           break;
       }
-      let pageData = await database.page.data.getBySlug(slug);
+      pageData = await database.page.data.getBySlug(slug);
       // --------------------
       // parameters for compiling
       // --------------------
@@ -183,6 +233,7 @@ app.get("/:identifier?/:nested_slug?", async function(req, res) {
         error: error
       })
     } else {
+      shared.debug("is here", true)
       res.render("default", {
         slug: slug,
         content: error
