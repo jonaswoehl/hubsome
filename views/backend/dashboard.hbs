@@ -29,8 +29,8 @@
           </li>
           {{#each sign_in.member}}
             <li class="list-row list-item">
-              <a class="list-column_main" href="/backend/member/edit?uuid={{uuid}}">{{first_name}} {{last_name}}</a>
-              <a class="list-column" href="/backend/business/edit?uuid={{business_uuid}}" data-property="business">{{#if business.alias}}{{business.alias}}{{else}}{{business.name}}{{/if}}</a>
+              <a class="list-column_main" href="/backend/member/{{uuid}}/edit">{{first_name}} {{last_name}}</a>
+              <a class="list-column" href="/backend/business/{{business_uuid}}/edit" data-property="business">{{#if business.alias}}{{business.alias}}{{else}}{{business.name}}{{/if}}</a>
               <div class="list-column" data-property="created_at">{{date session.created_at}}</div>
             </li>
           {{/each}}
@@ -50,8 +50,8 @@
           </li>
           {{#each sign_in.user}}
             <li class="list-row list-item">
-              <a class="list-column_main" href="/backend/user/edit?uuid={{uuid}}">{{first_name}} {{last_name}}</a>
-              <a class="list-column" href="/backend/business/edit?uuid={{business_uuid}}" data-property="business">{{#if business.alias}}{{business.alias}}{{else}}{{business.name}}{{/if}}</a>
+              <a class="list-column_main" href="/backend/user/{{uuid}}/edit">{{first_name}} {{last_name}}</a>
+              <a class="list-column" href="/backend/business/{{business_uuid}}/edit" data-property="business">{{#if business.alias}}{{business.alias}}{{else}}{{business.name}}{{/if}}</a>
               <div class="list-column" data-property="created_at">{{date session.created_at}}</div>
             </li>
           {{/each}}
@@ -309,14 +309,16 @@
     // --------------------
     // kpi charts
     // --------------------
+    const fillKpi = false;
+    const lineWidthKpi = 2;
     const dataKpiSignin = {
         labels: labels,
         datasets: [{
           backgroundColor: convertHexToRgba(css.variable.color.white, fillAlpha),
           borderColor: convertHexToRgba(css.variable.color.green, fillAlpha),
-          borderWidth: lineWidth,
+          borderWidth: lineWidthKpi,
           pointRadius: 0,
-          fill: fill,
+          fill: fillKpi,
           cubicInterpolationMode: "monotone",
           spanGaps: true,
           data: [{{#each history.member.signin.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
@@ -362,9 +364,9 @@
         datasets: [{
           backgroundColor: convertHexToRgba(css.variable.color.white, fillAlpha),
           borderColor: convertHexToRgba(css.variable.color.hyperlink, fillAlpha),
-          borderWidth: lineWidth,
+          borderWidth: lineWidthKpi,
           pointRadius: 0,
-          fill: fill,
+          fill: fillKpi,
           cubicInterpolationMode: "monotone",
           spanGaps: true,
           data: [{{#each history.share.create.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
@@ -410,9 +412,9 @@
         datasets: [{
           backgroundColor: convertHexToRgba(css.variable.color.white, fillAlpha),
           borderColor: convertHexToRgba(css.variable.color.dark_shade_3, fillAlpha),
-          borderWidth: lineWidth,
+          borderWidth: lineWidthKpi,
           pointRadius: 0,
-          fill: fill,
+          fill: fillKpi,
           cubicInterpolationMode: "monotone",
           spanGaps: true,
           data: [{{#each history.member.create.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
@@ -458,9 +460,9 @@
         datasets: [{
           backgroundColor: convertHexToRgba(css.variable.color.white, fillAlpha),
           borderColor: convertHexToRgba(css.variable.color.white, fillAlpha),
-          borderWidth: lineWidth,
+          borderWidth: lineWidthKpi,
           pointRadius: 0,
-          fill: fill,
+          fill: fillKpi,
           cubicInterpolationMode: "monotone",
           spanGaps: true,
           data: [{{#each history.api.request.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}]
