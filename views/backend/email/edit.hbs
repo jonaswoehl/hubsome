@@ -30,9 +30,14 @@
 </div>
 
 <form class="email-form" method="post" id="form_email-edit" data-uuid="{{email.data.uuid}}">
+  {{!-- sender --}}
+  <section class="form_section email_recipient">
+    <h1 class="form_section-title">Absender</h1>
+    {{> shared/input/select}}
+  </section>
   {{!-- recipients --}}
   <section class="form_section email_recipient">
-    <h1 class="form_section-title">Adressdaten</h1>
+    <h1 class="form_section-title">Empfänger</h1>
 
     {{#each email.data.recipient}}
       {{> backend/email_recipient-input resource_name=@key resource_data=(lookup ../this @key) resource_result=this}}
