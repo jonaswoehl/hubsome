@@ -35,7 +35,7 @@
             <div class="form_input-container">
               <label class="form_input-label" for="slug">page-URL</label>
               <input type="text" name="slug" value="{{page.data.slug}}">
-              <div class="content-editor-slug-preview">https://partner.elaskon.de/<span class="font_strong" id="slug-preview-value">{{page.data.slug}}</span></div>
+              <div class="content-editor-slug-preview">{{core.link.root.url}}{{stringReplace page.data.url page.data.slug ""}}<span class="font_strong" id="slug-preview-value">{{page.data.slug}}</span></div>
             </div>
           </div>
           {{!-- published --}}
