@@ -38,7 +38,7 @@ socket.on("backend/page/add", function(data) {
 // --------------------------------------------------
 try {
   let formPageEdit = document.querySelector("#form_page-edit");
-  formPageEdit.onsubmit = function(event) {
+  formPageEdit.addEventListener("submit", function(event) {
     event.preventDefault();
     let pageUuid = formPageEdit.querySelector('input[name="pageUuid"]').value;
     let slug = formPageEdit.querySelector('input[name="slug"]').value;
@@ -71,7 +71,7 @@ try {
     }
     console.log(formData)
     socket.emit("backend/page/edit", formData)
-  }
+  })
 } catch(error) {
   console.log(error)
 }
