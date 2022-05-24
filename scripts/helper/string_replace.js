@@ -6,5 +6,7 @@ module.exports = function(target, selector, replacement, options) {
         return target.replace("/" + selector, replacement)
         break;
     }
+  } else {
+    return target.replace(selector, replacement)
   }
 }
