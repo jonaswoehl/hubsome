@@ -8,12 +8,12 @@ const database = {
 };
 const shared = require("../../shared");
 
-function create(name, displayName, description, kind, type, path, extension, size, active, createdAt, userUuid) {
+function create(name, displayName, description, kind, type, path, extension, size, config, active, createdAt, userUuid) {
   return new Promise(function(resolve, reject) {
     let uuid = shared.uuid.create();
     database.setup.connection.query({
-      sql: "INSERT INTO file (uuid, name, display_name, description, kind, type, path, extension, size, active, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      values: [uuid, name, displayName, description, kind, type, path, extension, size, active, createdAt, userUuid]
+      sql: "INSERT INTO file (uuid, name, display_name, description, kind, type, path, extension, size, config, active, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      values: [uuid, name, displayName, description, kind, type, path, extension, size, JSON.stringify(config), active, createdAt, userUuid]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)
@@ -34,6 +34,11 @@ function get(fileUuid) {
       if (error) {
         reject(error)
       } else {
+        try {
+          results[0].config = JSON.parse(results[0].config)
+        } catch(error) {
+          // to do
+        }
         resolve(results[0])
       }
     })
@@ -83,6 +88,11 @@ function getByNameAndPath(name, pathName) {
         reject(error)
       } else {
         if (results.length > 0) {
+          try {
+            results[0].config = JSON.parse(results[0].config)
+          } catch(error) {
+            // to do
+          }
           resolve(results[0])
         } else {
           resolve(null)
@@ -133,11 +143,11 @@ function removeNestedFilePath(parrentPath) {
   })
 }
 
-function replace(fileUuid, name, displayName, description, size, active, userUuid) {
+function replace(fileUuid, name, displayName, description, size, config, active, userUuid) {
   return new Promise(function(resolve, reject) {
     database.setup.connection.query({
-      sql: "UPDATE file SET name=?, display_name=?, description=?, size=?, active=?, updated_by=? WHERE uuid=?",
-      values: [name, displayName, description, size, active, userUuid, fileUuid]
+      sql: "UPDATE file SET name=?, display_name=?, description=?, size=?, config=?, active=?, updated_by=? WHERE uuid=?",
+      values: [name, displayName, description, size, config, active, userUuid, fileUuid]
     }, function(error, results, fields) {
       if (error) {
         reject(error)
@@ -161,12 +171,12 @@ function replace(fileUuid, name, displayName, description, size, active, userUui
   })
 }
 
-function update(fileUuid, name, displayName, description, active, userUuid) {
+function update(fileUuid, name, displayName, description, config, active, userUuid) {
   return new Promise(async function(resolve, reject) {
     let fileDataBefore = await get(fileUuid);
     database.setup.connection.query({
-      sql: "UPDATE file SET name=?, display_name=?, description=?, active=?, updated_by=? WHERE uuid=?",
-      values: [name, displayName, description, active, userUuid, fileUuid]
+      sql: "UPDATE file SET name=?, display_name=?, description=?, config=?, active=?, updated_by=? WHERE uuid=?",
+      values: [name, displayName, description, config, active, userUuid, fileUuid]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)

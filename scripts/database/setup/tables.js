@@ -322,12 +322,14 @@ const tables = {
       path VARCHAR(255) NOT NULL,
       extension VARCHAR(36),
       size BIGINT UNSIGNED NOT NULL,
+      config TEXT,
       active BOOLEAN NOT NULL DEFAULT false,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       created_by VARCHAR(36) NOT NULL,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       updated_by VARCHAR(36),
-      PRIMARY KEY (id)
+      PRIMARY KEY (id),
+      CHECK (JSON_VALID(config))
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS file"
@@ -389,7 +391,8 @@ const tables = {
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       updated_by VARCHAR(36),
       PRIMARY KEY (id),
-      UNIQUE KEY (uuid, email)
+      UNIQUE KEY (uuid, email),
+      CHECK (JSON_VALID(config))
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS member",
