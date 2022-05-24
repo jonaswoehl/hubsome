@@ -205,10 +205,29 @@ function addMultiSelectEventlistener(multiSelectItem) {
   // when the input field is clicked for adding a new entry
   input.addEventListener("focus", function() {
     // display the availabe options to be selected
-    multiSelectOptions.classList.replace("hidden", "visible");
+    multiSelectOptions.dataset.visible = "true";
+
+  });
+  // initialize a variable that makes sure that an option item is clickable and thtat the option container hides again when the input is unfocused and no option is clicked
+  // otherwise the "blur" event would fire before the click event of the option was captured
+  let mouseover = false;
+  // when the option string input is not focused anymore
+  input.addEventListener("blur", function() {
+    // only hide the selection container when an option is not clicked
+    if (mouseover == false) {
+      // display the availabe options to be selected
+      multiSelectOptions.dataset.visible = "false";
+    }
   });
   // setup the main functionality for adding and removing items from the select element
   multiSelectOption.forEach(function (multiSelectOptionItem) {
+    // add the event listeners that make sure the auto hiding of the option container works as expected
+    multiSelectOptionItem.addEventListener("mouseover", function() {
+      mouseover = true
+    })
+    multiSelectOptionItem.addEventListener("mouseout", function() {
+      mouseover = false
+    })
     // make all option items visible by default
     multiSelectOptionItem.dataset.visible = true;
     // handle already existing results
@@ -216,7 +235,6 @@ function addMultiSelectEventlistener(multiSelectItem) {
     multiSelectResult.forEach(function(item) {
       if (item.dataset.uuid === multiSelectOptionItem.dataset.uuid) {
         multiSelectOptionItem.dataset.visible = false;
-        multiSelectOptionItem.classList.add("hidden");
         let toggleItem = item.querySelector(".multi-select_result-toggle");
         addToggleEventListener(toggleItem);
       }
@@ -226,8 +244,8 @@ function addMultiSelectEventlistener(multiSelectItem) {
       // make a copy of the node for further processing
       let copy = this.cloneNode(true);
       // hide the selected item so it can not be select twice
-      this.classList.add("hidden");
-      this.dataset.visible = false;
+      this.classList.add("hidden")
+      this.dataset.visible = "false";
       // initialize the dom elements
       let spanValue = document.createElement("span");
       spanValue.classList.add("multi-select_result-value");
@@ -259,7 +277,9 @@ function addMultiSelectEventlistener(multiSelectItem) {
           item.classList.remove("hidden");
         }
       })
-      validateLimit(multiSelectItem)
+      validateLimit(multiSelectItem);
+      // hide the selection container again
+      multiSelectOptions.dataset.visible = "false";
     })
     validateLimit(multiSelectItem)
     // check if a limit is present
@@ -309,7 +329,18 @@ function addMultiSelectEventlistener(multiSelectItem) {
       }
     })
   })
+  multiSelectOptionContainerHeight(multiSelectItem);
+  // set the max width for the multi select option container
+  function multiSelectOptionContainerHeight(multiSelectOptionContainer) {
+    // get the height of one item row
+    let multiSelectOptionItemHeight = multiSelectOptionContainer.querySelector(".multi-select_option").clientHeight;
+    let multiSelectOptions = multiSelectOptionContainer.querySelector(".multi-select_options");
+    // set the maximum visible elements, the rest needs to be scrolled
+    multiSelectOptions.style.maxHeight = multiSelectOptionItemHeight * 5 + "px";
+  }
 }
+
+
 try {
   let multiSelect = document.querySelectorAll(".multi-select");
   multiSelect.forEach(function (multiSelectItem) {
