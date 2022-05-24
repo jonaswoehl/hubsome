@@ -250,7 +250,7 @@ function upload(buffer, data) {
                   // make sure that all sizes where processed and also store the file in the original resolution
                   if (index == imageSize.length - 1) {
                     // update the file name
-                    fileName = data.name + "_original";
+                    fileName = data.name;
                     // update the absolute file path
                     targetPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + ".png"), data.kind);
                     // write the file to disk
@@ -332,25 +332,39 @@ function upload(buffer, data) {
                   // get the stats of the newly created file
                   stat = fs.statSync(targetPath);
                   // write the record to the database; if the file already exists, update the record, else create a new one
-                  await overwriteIfExists();
+                  await overwriteIfExists({
+                    resize: {
+                      original: true
+                    }
+                  });
                 }
                 // shared function for handling the file entry into the database
-                function overwriteIfExists() {
+                function overwriteIfExists(options) {
                   return new Promise(async function(resolve, reject) {
                     // check if there is already an entry matching the name and relative path
                     let existingFile = await database.file.data.getByNameAndPath(fileName, mediaPathRelative);
                     if (existingFile !== null) {
                       // there is already a record which needs to updated
-                      await database.file.data.replace(existingFile.uuid, fileName, null, null, stat.size, true, data.user_uuid);
+                      await database.file.data.replace(existingFile.uuid, fileName, null, null, stat.size, existingFile.config, true, data.user_uuid);
                       resolve();
                     } else {
+                      let config = {
+                        resize: true,
+                        hidden: true
+                      };
+                      if (typeof options !== "undefined" && "resize" in options && options.resize.original == true) {
+                        config.resize = {
+                          original: true
+                        }
+                        delete config.hidden
+                      }
                       // there is no record yet, so a new one is created
-                      await database.file.data.create(fileName, null, null, data.kind, "file", mediaPathRelative, ".png", stat.size, true, null, data.user_uuid);
+                      await database.file.data.create(fileName, null, null, data.kind, "file", mediaPathRelative, ".png", stat.size, config, true, null, data.user_uuid);
                       resolve();
                     }
                   })
                 }
-              });
+              }))
               break;
             default:
               // get the relative path in the media directory for the file to be uploaded
@@ -374,7 +388,7 @@ function upload(buffer, data) {
                 // make sure that all sizes where processed and also store the file in the original resolution
                 if (index == imageSize.length - 1) {
                   // update the file name
-                  fileName = data.media_resource_group + "_original";
+                  fileName = data.media_resource_group;
                   // update the absolute file path
                   targetPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + ".png"), data.kind);
                   // write the file to disk
@@ -382,25 +396,39 @@ function upload(buffer, data) {
                   // get the stats of the newly created file
                   stat = fs.statSync(targetPath);
                   // write the record to the database; if the file already exists, update the record, else create a new one
-                  await overwriteIfExists();
+                  await overwriteIfExists({
+                    resize: {
+                      original: true
+                    }
+                  });
                 }
                 // shared function for handling the file entry into the database
-                function overwriteIfExists() {
+                function overwriteIfExists(options) {
                   return new Promise(async function(resolve, reject) {
                     // check if there is already an entry matching the name and relative path
                     let existingFile = await database.file.data.getByNameAndPath(fileName, mediaPathRelative);
                     if (existingFile !== null) {
                       // there is already a record which needs to updated
-                      await database.file.data.replace(existingFile.uuid, fileName, null, null, stat.size, true, data.user_uuid);
+                      await database.file.data.replace(existingFile.uuid, fileName, null, null, stat.size, existingFile.config, true, data.user_uuid);
                       resolve();
                     } else {
+                      let config = {
+                        resize: true,
+                        hidden: true
+                      };
+                      if (typeof options !== "undefined" && "resize" in options && options.resize.original == true) {
+                        config.resize = {
+                          original: true
+                        }
+                        delete config.hidden
+                      }
                       // there is no record yet, so a new one is created
-                      await database.file.data.create(fileName, null, null, data.kind, "file", mediaPathRelative, ".png", stat.size, true, null, data.user_uuid);
+                      await database.file.data.create(fileName, null, null, data.kind, "file", mediaPathRelative, ".png", stat.size, config, true, null, data.user_uuid);
                       resolve();
                     }
                   })
                 }
-              });
+              }))
               break;
           }
           resolve();
