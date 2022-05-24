@@ -46,7 +46,7 @@ app.use(async function(req, res, next) {
     logo: path.join("/media", file.utility.createMediaPathRelative("business", coreBusinessUuid, "avatar"), "avatar_l.png")
   }
   res.locals.core = {};
-  res.locals.navigation = await database.navigation.all.getByResourceGroup("frontend")
+  res.locals.navigation = await database.navigation.all.getByResourceGroup("frontend");
   res.locals.theme = {
     setting: {
       custom: await database.setting.theme.config.compileSettingCustom()
@@ -78,7 +78,6 @@ app.use(async function(req, res, next) {
         item.tag = await database.postHasResource.tag.getTag(item.uuid);
         item.user = await database.postHasResource.user.getUser(item.uuid);
       }));
-      // res.locals.page = await database.pageHasResource.membership.getPage(req.session.member.membership_uuid);
       res.locals.page = await database.page.all.get();
     }
     if (req.session.advisor) {
