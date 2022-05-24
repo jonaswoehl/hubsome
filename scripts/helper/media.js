@@ -29,6 +29,9 @@ module.exports = function(type, options) {
         return mediaPathRelative
       }
       break;
+    case "favicon":
+      return "/media/core/favicon/favicon.png";
+      break;
     default:
       break;
   }
