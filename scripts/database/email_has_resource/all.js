@@ -61,7 +61,6 @@ function getByEmail(emailUuid, mode) {
             }
             sorted[resultItem.resource].push(await database[resultItem.resource].data.get(resultItem.resource_uuid))
           }))
-          shared.debug("sorted", sorted)
           resolve(sorted)
         } else {
           // there were no resources linked to the email

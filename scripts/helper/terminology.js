@@ -1,7 +1,6 @@
 const shared = require("../shared");
 
 module.exports = function(options) {
-  shared.debug("options", options)
   let terminology;
   if (options.data.root._locals) {
     terminology = options.data.root._locals.terminology;

@@ -16,8 +16,6 @@ function get() {
       if (error) {
         reject(error)
       } else {
-        shared.debug("email results", results)
-        shared.debug("parsed email results", JSON.parse(results[0].data))
         resolve(JSON.parse(results[0].data))
       }
     })

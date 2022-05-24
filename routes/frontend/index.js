@@ -100,7 +100,6 @@ app.use(function(req, res, next) {
     member: res.locals.member,
     membership: res.locals.membership
   };
-  shared.debug("context", context)
   // make the data available for all routes from here
   req.app.locals.context = context;
   next();

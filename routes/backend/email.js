@@ -11,9 +11,7 @@ const shared = require("../../scripts/shared");
 
 app.get("/", async function(req, res) {
   let emailData = await database.email.all.get();
-  shared.debug("email Data", emailData)
   let emailDataExtended = await extendEmailData(emailData);
-  shared.debug("email Data extended", emailDataExtended)
   res.render("backend/email/index", {
     title: [{
       name: "E-Mail",

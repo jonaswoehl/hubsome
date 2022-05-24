@@ -233,7 +233,6 @@ app.get("/:identifier?/:nested_slug?", async function(req, res, next) {
         error: error
       })
     } else {
-      shared.debug("is here", true)
       res.render("default", {
         slug: slug,
         content: error

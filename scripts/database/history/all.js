@@ -62,7 +62,6 @@ function getByResourceAndDate(resource, event, selector, groupBy) {
       if (error) {
         reject(error)
       } else {
-        shared.debug("query results", results)
         if (results.length > 0 && groupBy !== undefined) {
           resolve(await shared.date.group(results, groupBy))
         } else {
