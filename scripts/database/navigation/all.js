@@ -29,24 +29,22 @@ function getByResourceGroup(resourceGroup) {
     database.setup.connection.query({
       sql: "SELECT * FROM navigation WHERE resource_group=?",
       values: [resourceGroup]
-    }, function(error, results, fields) {
+    }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
         if (results.length > 0) {
-          results.forEach(function(resultItem, resultIndex) {
+          await Promise.all(results.map(async function(resultItem) {
             if (resultItem.section !== null) {
               resultItem.section = JSON.parse(resultItem.section);
               if (resultItem.section.length > 0) {
-                resultItem.section.forEach(async function(sectionItem, sectionIndex) {
+                await Promise.all(resultItem.section.map(async function(sectionItem) {
                   sectionItem = await database.navigation.data.extendSection(sectionItem);
-                })
+                }))
               }
             }
-            if (resultIndex == results.length - 1) {
-              resolve(results)
-            }
-          })
+          }))
+          resolve(results)
         } else {
           resolve()
         }

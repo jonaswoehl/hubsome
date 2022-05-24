@@ -29,15 +29,13 @@ function create(resourceGroup, code, name, uuid) {
 
 function extendSection(sectionData) {
   return new Promise(async function(resolve, reject) {
-    if (sectionData.subsection === true) {
+    if (sectionData.subsection == true) {
       // has a subsection assigned
       if (sectionData.resource.length > 0) {
-        sectionData.resource.forEach(async function(subsectionItem, subsectionIndex) {
+        await Promise.all(sectionData.resource.map(async function(subsectionItem) {
           Object.assign(subsectionItem, await database[subsectionItem.group].data.get(subsectionItem.uuid));
-          if (subsectionIndex == sectionData.resource.length - 1) {
-            resolve(sectionData)
-          }
-        })
+        }))
+        resolve(sectionData);
       }
     } else {
       // is a singular item

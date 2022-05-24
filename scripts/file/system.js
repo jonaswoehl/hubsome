@@ -234,7 +234,7 @@ function upload(buffer, data) {
                 // get the different media sizes defined in the theme from the database
                 imageSize = await database.setting.core.image.getSize();
                 // process the uploaded file for each size individually
-                imageSize.forEach(async function(imageSizeItem, index) {
+                await Promise.all(imageSize.map(async function(imageSizeItem, index) {
                   // construct the file name containing the current size
                   let fileName = data.name + "_" + imageSizeItem.name;
                   // construct the file path on the server to which the file will be uploaded
@@ -308,7 +308,7 @@ function upload(buffer, data) {
               // get the different media sizes defined in the theme from the database
               imageSize = await database.setting.core.image.getSize();
               // process the uploaded file for each size individually
-              imageSize.forEach(async function(imageSizeItem, index) {
+              await Promise.all(imageSize.map(async function(imageSizeItem, index) {
                 // construct the file name containing the current size
                 let fileName = "background_" + imageSizeItem.name;
                 // construct the file path on the server to which the file will be uploaded
@@ -372,7 +372,7 @@ function upload(buffer, data) {
               // get the different media sizes defined in the theme from the database
               imageSize = await database.setting.core.image.getSize();
               // process the uploaded file for each size individually
-              imageSize.forEach(async function(imageSizeItem, index) {
+              await Promise.all(imageSize.map(async function(imageSizeItem, index) {
                 // construct the file name containing the current size
                 let fileName = data.media_resource_group + "_" + imageSizeItem.name;
                 // construct the file path on the server to which the file will be uploaded
@@ -461,7 +461,6 @@ function upload(buffer, data) {
           break;
       }
     } catch(error) {
-      shared.debug("upload error", error)
       reject(error)
     }
   })
