@@ -35,8 +35,8 @@ function extendSection(sectionData) {
         await Promise.all(sectionData.resource.map(async function(subsectionItem) {
           Object.assign(subsectionItem, await database[subsectionItem.group].data.get(subsectionItem.uuid));
         }))
-        resolve(sectionData);
       }
+      resolve(sectionData);
     } else {
       // is a singular item
       if (sectionData.resource[0].uuid !== null) {

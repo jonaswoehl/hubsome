@@ -54,13 +54,11 @@ function getAdvisor(businessUuid) {
     let advisorUuid = await getAdvisorUuid(businessUuid);
     let tmpArray = [];
     if (advisorUuid.length > 0) {
-      advisorUuid.forEach(async function(item) {
+      await Promise.all(advisorUuid.map(async function(item) {
         tmpArray.push(await database.advisor.data.get(item.resource_uuid))
-      })
-      resolve(tmpArray);
-    } else {
-      resolve();
+      }))
     }
+    resolve(tmpArray);
   })
 }
 
@@ -88,11 +86,12 @@ function getBusiness(advisorUuid) {
 
     let businessUuid = await getBusinessUuid(advisorUuid);
     let tmpArray = [];
-    businessUuid.forEach(async function(item) {
-      tmpArray.push(await database.business.data.get(item.business_uuid))
-    })
-    resolve(tmpArray)
-
+    if (businessUuid.length > 0) {
+      await Promise.all(businessUuid.map(async function(item) {
+        tmpArray.push(await database.business.data.get(item.business_uuid))
+      }))
+    };
+    resolve(tmpArray);
   })
 }
 
