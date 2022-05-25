@@ -9,14 +9,12 @@ try {
     // prevent the site from being reloaded due to the form post
     event.preventDefault();
     // compile the data for the server
-    let code = formMembershipAdd.querySelector('input[name="code"]').value;
     let name = formMembershipAdd.querySelector('input[name="name"]').value;
     let descriptionExternal = formMembershipAdd.querySelector('textarea[name="description-external"]').value;
     let descriptionInternal = formMembershipAdd.querySelector('textarea[name="description-internal"]').value;
     // structure the data for submitting
     let formData = {
       user_uuid: userUuid,
-      code: code,
       name: name,
       description_external: descriptionExternal,
       description_internal: descriptionInternal
@@ -47,7 +45,6 @@ try {
     element.preventDefault();
     // compile the data for the server
     let membershipUuid = formMembershipEdit.querySelector('input[name="membership-uuid"]').value;
-    let code = formMembershipEdit.querySelector('input[name="code"]').value;
     let name = formMembershipEdit.querySelector('input[name="name"]').value;
     let descriptionExternal = formMembershipEdit.querySelector('textarea[name="description-external"]').value;
     let descriptionInternal = formMembershipEdit.querySelector('textarea[name="description-internal"]').value;
@@ -55,7 +52,6 @@ try {
     let formData = {
       user_uuid: userUuid,
       membership_uuid: membershipUuid,
-      code: code,
       name: name,
       description_external: descriptionExternal,
       description_internal: descriptionInternal
