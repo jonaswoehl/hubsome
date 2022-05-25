@@ -333,7 +333,7 @@ function addMultiSelectEventlistener(multiSelectItem) {
   // set the max width for the multi select option container
   function multiSelectOptionContainerHeight(multiSelectOptionContainer) {
     // get the height of one item row
-    let multiSelectOptionItemHeight = multiSelectOptionContainer.querySelector(".multi-select_option").clientHeight;
+    let multiSelectOptionItemHeight = multiSelectOptionContainer.querySelector('.multi-select_option[data-visible="true"]').clientHeight;
     let multiSelectOptions = multiSelectOptionContainer.querySelector(".multi-select_options");
     // set the maximum visible elements, the rest needs to be scrolled
     multiSelectOptions.style.maxHeight = multiSelectOptionItemHeight * 5 + "px";
