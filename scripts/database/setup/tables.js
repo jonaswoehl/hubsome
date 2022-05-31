@@ -184,9 +184,11 @@ const tables = {
   },
   business_has_resource: {
     createQuery: `CREATE TABLE IF NOT EXISTS business_has_resource (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
       business_uuid VARCHAR(36) NOT NULL,
       resource_uuid VARCHAR(36) NOT NULL,
-      resource VARCHAR(50) NOT NULL
+      resource VARCHAR(50) NOT NULL,
+      PRIMARY KEY (id)
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS business_has_resource"
@@ -304,9 +306,11 @@ const tables = {
   },
   email_has_resource: {
     createQuery: `CREATE TABLE IF NOT EXISTS email_has_resource (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
       email_uuid VARCHAR(36) NOT NULL,
       resource_uuid VARCHAR(36) NOT NULL,
-      resource VARCHAR(50) NOT NULL
+      resource VARCHAR(50) NOT NULL,
+      PRIMARY KEY (id)
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS email_has_resource"
@@ -337,9 +341,11 @@ const tables = {
   },
   file_has_resource: {
     createQuery: `CREATE TABLE IF NOT EXISTS file_has_resource (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
       file_uuid VARCHAR(36) NOT NULL,
       resource_uuid VARCHAR(36) NOT NULL,
-      resource VARCHAR(50) NOT NULL
+      resource VARCHAR(50) NOT NULL,
+      PRIMARY KEY (id)
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS file_has_resource"
@@ -477,9 +483,11 @@ const tables = {
   },
   page_has_resource: {
     createQuery: `CREATE TABLE IF NOT EXISTS page_has_resource (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
       page_uuid VARCHAR(36) NOT NULL,
       resource_uuid VARCHAR(36) NOT NULL,
-      resource VARCHAR(50) NOT NULL
+      resource VARCHAR(50) NOT NULL,
+      PRIMARY KEY (id)
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS page_has_resource"
@@ -515,9 +523,11 @@ const tables = {
   },
   post_has_resource: {
     createQuery: `CREATE TABLE IF NOT EXISTS post_has_resource (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
       post_uuid VARCHAR(36) NOT NULL,
       resource_uuid VARCHAR(36) NOT NULL,
-      resource VARCHAR(50) NOT NULL
+      resource VARCHAR(50) NOT NULL,
+      PRIMARY KEY (id)
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS post_has_resource"
@@ -545,9 +555,11 @@ const tables = {
   },
   role_has_resource: {
       createQuery: `CREATE TABLE IF NOT EXISTS role_has_resource (
+        id INT(4) UNSIGNED AUTO_INCREMENT,
         role_uuid VARCHAR(36) NOT NULL,
         resource_uuid VARCHAR(36) NOT NULL,
-        resource VARCHAR(50) NOT NULL
+        resource VARCHAR(50) NOT NULL,
+        PRIMARY KEY (id)
       )
       `,
       dropQuery: "DROP TABLE IF EXISTS role_has_resource",
