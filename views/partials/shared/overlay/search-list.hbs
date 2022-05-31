@@ -32,7 +32,7 @@
         {{!-- all other resourcegroups --}}
         {{else}}
           {{!-- create the url to edit the appropriate item --}}
-          <a href="/backend/{{../resourceGroup}}/edit?uuid={{this.uuid}}">
+          <a href="/backend/{{../resourceGroup}}/{{uuid}}/edit">
             <li class="search-option">
               {{!-- businesses, ... --}}
               {{#if this.name}}
