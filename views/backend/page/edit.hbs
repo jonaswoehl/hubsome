@@ -12,7 +12,7 @@
   <button class="content-header_item button button_main-action" type="submit" name="button" form="form_page-edit">Speichern</button>
 {{/insert}}
 
-<form class="content-item content-editor" id="form_page-edit" method="post">
+<form class="content-item content-editor" id="form_page-edit" method="post" data-shortcut="true">
   <div class="content-editor-item content-editor-main">
     <input type="hidden" name="pageUuid" value="{{page.data.uuid}}">
     <input class="editor-title" type="text" name="title" value="{{page.data.title}}" placeholder="Titel der Seite">

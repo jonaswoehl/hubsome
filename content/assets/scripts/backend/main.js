@@ -539,29 +539,34 @@ try {
 
 // --------------------------------------------------
 // shortcut
-// submit forms with cmd + s or ctrl + s shortcut
+// submit forms with alt + s shortcut
 // --------------------------------------------------
 try {
   // get all forms of the document
-  let form = document.querySelectorAll("form");
+  let form = document.querySelectorAll('form[data-shortcut="true"]');
+  console.log(form)
   // iterate over the forms
   form.forEach(function(formItem) {
     // attach an event listener for when a key is pressed
     // the event listener must be attached to the document so it works also when no input of the form is highlighted at the moment of the keypress
     document.addEventListener("keydown", function() {
-      // evaluate if the key combinations were cmd + s or ctrl + s
+      // evaluate if the key combinations were alt + s
       if (event.altKey && event.keyCode == 83) {
         // prevent the default behaviour which would be the file save dialog
         event.preventDefault();
-        // get all buttons in the current document
-        let button = document.querySelectorAll("button");
-        // iterate over the buttons
+        // get the matching submit button for the form
+        // the button can either be a child of the form or linked by the "form" attribute
+        let button = new Set([
+          formItem.querySelector('button[type="submit"]'),
+          document.querySelector('button[form="' + formItem.getAttribute("id") + '"]')
+        ])
+        // iterate over the matches (should only be one actual match)
         button.forEach(function(buttonItem) {
-          // if the button is the submit button for the particular form
-          if (buttonItem.getAttribute("form") == formItem.getAttribute("id")) {
+          // make sure that the empty array index is not processed
+          if (buttonItem !== null) {
             // trigger a button click to fire the "submit" event listener
             buttonItem.click();
-          };
+          }
         })
       }
     })
