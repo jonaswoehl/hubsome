@@ -8,7 +8,7 @@ const engine = require("../engine");
 
 let send = function(recipient, token, context, res) {
   res.render("mail_signin", {
-    layout: "mail",
+    layout: "email",
     message: "now from app.render",
     signin_url: session.signinUrl.create(token)
   }, async function(error, html) {
