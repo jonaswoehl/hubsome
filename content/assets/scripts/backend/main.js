@@ -860,7 +860,6 @@ function uploadFile(uploadForm, displayData) {
     // split the uploaded data into chunks that are sent individually to the server
     // allows tracking of the upload progress
     let chunk = await chunkArray(uploadFile[0], 100);
-    let name;
     switch (uploadForm.dataset.fileResourceGroup) {
       case "file":
         // ----------
@@ -868,7 +867,7 @@ function uploadFile(uploadForm, displayData) {
         // ----------
         // get the relevant data for a file upload of type "file"
         let path = uploadForm.querySelector('input[name="path"]').value;
-        name = uploadForm.querySelector('input[name="name"]').value;
+        let name = uploadForm.querySelector('input[name="name"]').value;
         // start emitting the first chunk
         uploadFileChunk(chunk[0], uploadFile, path, name);
         socket.on("backend/file/upload/progress", function(data) {
@@ -897,11 +896,11 @@ function uploadFile(uploadForm, displayData) {
         let mediaResourceGroup = uploadForm.dataset.mediaResourceGroup;
         // check if the file should be resized
         let resize = false;
-        if ((uploadForm.querySelector("#image_resize").dataset.active === "true")) {
+        if (uploadForm.querySelector("#image_resize") && uploadForm.querySelector("#image_resize").dataset.active == "true") {
           resize = true;
         }
         // check if a custom name was provided, e.g. for media of type "custom"
-        let name;
+        name;
         let nameCustom = uploadForm.querySelector('input[type="text"][name="name"]');
         if (nameCustom) {
           name = nameCustom.value
