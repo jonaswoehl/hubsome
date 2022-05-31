@@ -515,21 +515,22 @@ generic site structure
 }
 .site-body {
   flex-direction: column;
+  gap: 4rem;
   min-height: calc(100vh - var(--site-footer-height) - var(--site-header-height));
 }
 .site-footer {
   height: var(--site-footer-height);
   flex-direction: row;
   align-items: center;
-  font-size: 0.8rem;
+  font-weight: 200;
   padding: 0 0 0 4rem;
 }
 .site-footer-navigation-item {
   display: inline;
 }
 .site-footer-navigation-item::after {
-  content: "|";
-  padding: 0 0.4rem 0 0.4rem;
+  content: "-";
+  margin: 0 0.2rem;
 }
 .site-footer-navigation-item:last-child::after {
   content: none;
