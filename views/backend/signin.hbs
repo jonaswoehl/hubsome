@@ -1,0 +1,28 @@
+<form class="form_signin" action="/signin/backend" method="post">
+  <div class="signin-aside">
+    <img src="{{core type="brand" property="signin-background" size="full-hd"}}" alt="">
+  </div>
+  <div class="signin-content">
+    <div class="signin-header">
+      <div class="signin-header_brand">
+        {{#if setting.core.brand.business}}
+          {{{avatar first_initial=setting.core.brand.business.name update=false resource_group="business" resource_uuid=setting.core.brand.business.uuid size="s" style="square"}}}
+        {{else}}
+          {{!-- to do --}}
+        {{/if}}
+      </div>
+      <div class="signin-header_site">
+        Backend-Zugang für <a href="{{setting.core.link.root.url}}">{{setting.core.link.root.url}}</a>
+      </div>
+    </div>
+    <div class="signin_information-container">
+      <div class="signin_input-container">
+        <div class="form_input-container">
+          <label class="form_input-label" for="email">E-Mail-Adresse</label>
+          <input type="text" class="email" name="email" value="" placeholder="Ihre E-Mail-Adresse" autofocus>
+        </div>
+        <button class="button button_main-action" type="submit" name="button">Login-Link anfordern</button>
+      </div>
+    </div>
+  </div>
+</form>

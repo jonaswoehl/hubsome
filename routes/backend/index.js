@@ -65,41 +65,151 @@ app.use(async function(req, res, next) {
   } else {
     // ignore special cases to prevent infinite loops
     // case "/" is when the user filled out the sign in form and was redirected to the email confirmation
-    // case "/signin/backend" is when the user comes from the signin email with the signin link
-    if (req.path === "/" || req.path === "/signin/backend") {
+    // case "/signin" is when the user comes from the signin email with the signin link
+    if (req.path === "/backend" || req.path === "/signin") {
       // exit this middleware of app.use() and proceed to the next one
       next();
     } else {
       // redirect to the landing page to enforce the sign in
-      res.redirect("/backend");
+      res.redirect("/backend/signin");
     }
   }
 })
 
 // --------------------------------------------------
-// handling of requests via https://partner.elaskon.de/backend
+// dashboard
 // --------------------------------------------------
 app.get("/", async function(req, res) {
-  if (req.session.user) {
-    // if the user is signed in already the landingpage is skipped and the dashboard is rendered
-    res.redirect("/backend/dashboard");
-  } else {
-    // get the business that runs the plattform and write it to the session for displaying purpose
-    let coreBusinessUuid = await database.setting.core.brand.getBusiness();
-    res.render("backend/index", {
-      layout: "site",
-      setting: {
-        core: {
-          brand: {
-            business: await database.business.data.get(coreBusinessUuid)
-          },
-          link: {
-            root: await database.setting.core.link.getRoot()
-          }
+  let sessionUser = await database.session.all.getResource("user");
+  let sessionMember = await database.session.all.getResource("member");
+  // api
+  let historyApiRequest = await database.history.all.getByResourceAndDate("api", "request", "current_month", "day");
+  let historyApiRequestPrevious = await database.history.all.getByResourceAndDate("api", "request", "previous_month", "day");
+  let historyApiRequestLength = sumEventActions(historyApiRequest);
+  let historyApiRequestLengthPrevious = sumEventActions(historyApiRequestPrevious);
+  // ----------
+  // growth
+  // ----------
+  // business
+  let historyBusinessCreate = await database.history.all.getByResourceAndDate("business", "create", "current_month", "day");
+  let historyBusinessCreatePrevious = await database.history.all.getByResourceAndDate("business", "create", "previous_month", "day");
+  let historyBusinessCreateLength = sumEventActions(historyBusinessCreate);
+  let historyBusinessCreateLengthPrevious = sumEventActions(historyBusinessCreatePrevious);
+  // member
+  let historyMemberCreate = await database.history.all.getByResourceAndDate("member", "create", "current_month", "day");
+  let historyMemberCreatePrevious = await database.history.all.getByResourceAndDate("member", "create", "previous_month", "day");
+  let historyMemberCreateLength = sumEventActions(historyMemberCreate);
+  let historyMemberCreateLengthPrevious = sumEventActions(historyMemberCreatePrevious);
+  // ----------
+  // share
+  // ----------
+  // share
+  let historyShareCreate = await database.history.all.getByResourceAndDate("share", "create", "current_month", "day");
+  let historyShareCreatePrevious = await database.history.all.getByResourceAndDate("share", "create", "previous_month", "day");
+  let historyShareCreateLength = sumEventActions(historyShareCreate);
+  let historyShareCreateLengthPrevious = sumEventActions(historyShareCreatePrevious);
+  // file
+  let historyFileUpload = await database.history.all.getByResourceAndDate("file", "upload", "current_month", "day");
+  let historyFileUploadPrevious = await database.history.all.getByResourceAndDate("file", "upload", "previous_month", "day");
+  let historyFileUploadLength = sumEventActions(historyFileUpload);
+  let historyFileUploadLengthPrevious = sumEventActions(historyFileUploadPrevious);
+  // ----------
+  // usage
+  // ----------
+  // member
+  let historyMemberSignin = await database.history.all.getByResourceAndDate("member", "signin", "current_month", "day");
+  let historyMemberSigninPrevious = await database.history.all.getByResourceAndDate("member", "signin", "previous_month", "day");
+  let historyMemberSigninLength = sumEventActions(historyMemberSignin);
+  let historyMemberSigninLengthPrevious = sumEventActions(historyMemberSigninPrevious);
+  // user
+  let historyUserSignin = await database.history.all.getByResourceAndDate("user", "signin", "current_month", "day");
+  let historyUserSigninPrevious = await database.history.all.getByResourceAndDate("user", "signin", "previous_month", "day");
+  let historyUserSigninLength = sumEventActions(historyUserSignin);
+  let historyUserSigninLengthPrevious = sumEventActions(historyUserSigninPrevious);
+  // ----------
+  // performance
+  // ----------
+  // generic function that iterates over all dates of a history item and returns the sum of data entries
+  function sumEventActions(data) {
+    let length = 0;
+    Object.entries(data).forEach(function(item) {
+      length += item[1].length
+    })
+    return length;
+  }
+  res.render("backend/index", {
+    title: [{
+      name: "Dashboard",
+      link: "/backend/dashboard"
+    }],
+    style: {
+      content: {
+        header: {
+          visible: false
         }
       }
-    });
-  }
+    },
+    history: {
+      api: {
+        request: {
+          data: historyApiRequest,
+          previous: historyApiRequestPrevious,
+          length: historyApiRequestLength,
+          trend: ((historyApiRequestLength / historyApiRequestLengthPrevious * 100) - 100).toFixed(2)
+        },
+      },
+      business: {
+        create: {
+          data: historyBusinessCreate,
+          previous: historyBusinessCreatePrevious,
+          length: historyBusinessCreateLength,
+          trend: ((historyBusinessCreateLength / historyBusinessCreateLengthPrevious * 100) - 100).toFixed(2)
+        }
+      },
+      file: {
+        upload: {
+          data: historyFileUpload,
+          previous: historyFileUploadPrevious,
+          length: historyFileUploadLength,
+          trend: ((historyFileUploadLength / historyFileUploadLengthPrevious * 100) - 100).toFixed(2)
+        }
+      },
+      member: {
+        create: {
+          data: historyMemberCreate,
+          previous: historyMemberCreatePrevious,
+          length: historyShareCreateLength,
+          trend: ((historyShareCreateLength / historyShareCreateLengthPrevious * 100) - 100).toFixed(2)
+        },
+        signin: {
+          data: historyMemberSignin,
+          previous: historyMemberSigninPrevious,
+          length: historyMemberSigninLength,
+          trend: ((historyMemberSigninLength / historyMemberSigninLengthPrevious * 100) - 100).toFixed(2)
+        }
+      },
+      share: {
+        create: {
+          data: historyShareCreate,
+          previous: historyShareCreatePrevious,
+          length: historyShareCreateLength,
+          trend: ((historyShareCreateLength / historyShareCreateLengthPrevious * 100) - 100).toFixed(2)
+        }
+      },
+      user: {
+        signin: {
+          data: historyUserSignin,
+          previous: historyUserSigninPrevious,
+          length: historyUserSigninLength,
+          trend: ((historyUserSigninLength / historyUserSigninLengthPrevious * 100) - 100).toFixed(2)
+        }
+      }
+    },
+    sign_in: {
+      member: sessionMember,
+      user: sessionUser
+    }
+  });
 })
 
 
@@ -107,7 +217,6 @@ app.use("/advisor", require("./advisor"));
 app.use("/api", require("./api"));
 app.use("/business", require("./business"));
 app.use("/backup", require("./backup"));
-app.use("/dashboard", require("./dashboard"));
 app.use("/code-snippet", require("./code_snippet"));
 app.use("/division", require("./division"));
 app.use("/email", require("./email"));
@@ -118,6 +227,7 @@ app.use("/navigation", require("./navigation"));
 app.use("/page", require("./page"));
 app.use("/post", require("./post"));
 app.use("/role", require("./role"));
+app.use("/signin", require("./signin"));
 app.use("/tag", require("./tag"));
 app.use("/user", require("./user"));
 app.use("/setting", require("./setting"));
