@@ -64,20 +64,33 @@ app.use(async function(req, res, next) {
   if (req.session.signin) {
     if (req.session.member) {
       res.locals.member = req.session.member;
+      res.locals.member.business = await database.business.data.get(req.session.member.business_uuid);
       res.locals.member.advisor = await database.businessHasResource.advisor.getAdvisor(req.session.member.business_uuid);
-      res.locals.member.membership = await database.membership.data.get(req.session.member.membership_uuid);
+      if (res.locals.member.advisor.length > 0) {
+        await Promise.all(res.locals.member.advisor.map(async function(item) {
+          item.business = await database.business.data.get(item.business_uuid)
+        }))
+      }
+      res.locals.member.membership = await database.membership.data.get(req.session.member.business.membership_uuid);
       let filePath = "/";
       if (req.query.path) {
         filePath = req.query.path
       }
-      res.locals.member.file = await database.fileHasResource.membership.getFileByPath(req.session.member.membership_uuid, filePath);
+      res.locals.member.file = await database.fileHasResource.membership.getFileByPath(req.session.member.business.membership_uuid, filePath);
+      if (res.locals.member.file.length > 0) {
+        await Promise.all(res.locals.member.file.map(async function(item) {
+          item.advisor = await database.fileHasResource.advisor.getAdvisor(item.uuid)
+        }))
+      }
       // get only the posts available for the membership
-      res.locals.member.post = await database.postHasResource.membership.getPost(req.session.member.membership_uuid);
+      res.locals.member.post = await database.postHasResource.membership.getPost(req.session.member.business.membership_uuid);
       // extend the post data
-      await Promise.all(res.locals.member.post.map(async function(item) {
-        item.tag = await database.postHasResource.tag.getTag(item.uuid);
-        item.user = await database.postHasResource.user.getUser(item.uuid);
-      }));
+      if (res.locals.member.post.length > 0) {
+        await Promise.all(res.locals.member.post.map(async function(item) {
+          item.tag = await database.postHasResource.tag.getTag(item.uuid);
+          item.user = await database.postHasResource.user.getUser(item.uuid);
+        }));
+      }
       res.locals.page = await database.page.all.get();
     }
     if (req.session.advisor) {
