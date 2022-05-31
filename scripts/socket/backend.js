@@ -603,7 +603,7 @@ module.exports = function(socket) {
   // editing of a member
   socket.on("backend/member/edit", async function(formData) {
     try {
-      await database.member.data.update(formData.memberUuid, formData.genderUuid, formData.firstName, formData.lastName, formData.email, formData.businessUuid, formData.membershipUuid, formData.active, formData.emailUpdate, formData.userUuid);
+      await database.member.data.update(formData.memberUuid, formData.genderUuid, formData.firstName, formData.lastName, formData.email, formData.businessUuid, formData.active, formData.emailUpdate, formData.userUuid);
       socket.emit("backend/member/edit", {
         status: "success"
       });
@@ -617,7 +617,7 @@ module.exports = function(socket) {
   // adding of a member
   socket.on("backend/member/add", async function(formData) {
     try {
-      await database.member.data.create(formData.businessUuid, formData.genderUuid, formData.firstName, formData.lastName, formData.email, false, null, false, formData.user_uuid);
+      await database.member.data.create(formData.businessUuid, formData.genderUuid, formData.firstName, formData.lastName, formData.email, false, false, formData.user_uuid);
       socket.emit("backend/member/add", {
         status: "success"
       })

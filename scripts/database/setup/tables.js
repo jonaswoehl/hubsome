@@ -384,7 +384,6 @@ const tables = {
       last_name VARCHAR(50) NOT NULL,
       email VARCHAR(255) NOT NULL UNIQUE,
       email_update BOOLEAN DEFAULT true,
-      membership_uuid VARCHAR(36),
       active BOOLEAN NOT NULL DEFAULT false,
       config TEXT,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
