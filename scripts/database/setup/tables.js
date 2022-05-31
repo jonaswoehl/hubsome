@@ -57,6 +57,11 @@ let userConfig = {
       }
     }
   },
+  editor: {
+    sidebar: {
+      visible: false
+    }
+  },
   file: {
     list: {
       layout: "list"
