@@ -18,11 +18,11 @@ function group(results, groupBy) {
         let rootMonthDayCount = getDaysInMonth(rootYear, rootMonth);
         // write all days of the current month into the object and initialize the array that will hold the events of each day
         for (let i = 0; i < rootMonthDayCount; i++) {
-          dayObject[helper.date(rootYear + "-" + rootMonth + "-" + (i + 1), "dd.mm.yyyy")] = [];
+          dayObject[helper.date(rootYear + "-" + rootMonth + "-" + (i + 1), "yyyy-mm-dd")] = [];
         }
         results.forEach(function(resultItem, resultIndex) {
           // construct the string that will be the name of the date
-          let dateString = helper.date(resultItem.created_at, "dd.mm.yyyy");
+          let dateString = helper.date(resultItem.created_at, "yyyy-mm-dd");
           if (dayObject[dateString]) {
             // push the current history item to the object
             dayObject[dateString].push(resultItem);
