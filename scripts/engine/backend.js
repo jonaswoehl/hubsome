@@ -15,6 +15,6 @@ module.exports = function(expressHandlebars) {
     // Set the path of the partials
     partialsDir: path.join(config.app.root, "views/partials/"),
     // Globally available helpers
-    helpers: require("../helper")
+    helpers: Object.assign({}, require("../helper"))
   });
 }

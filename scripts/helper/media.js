@@ -6,7 +6,16 @@ const shared = require("../shared");
 const fs = require("fs");
 
 module.exports = function(type, options) {
-  let uuid = this.uuid;
+  var uuid;
+  if ("site_current" in options.data.root) {
+    uuid = options.data.root.site_current.uuid
+  }
+  if ("uuid" in this) {
+    uuid = this.uuid
+  }
+  if ("uuid" in options.hash) {
+    uuid = options.hash.uuid
+  }
   let mediaPathRelative = "";
   switch (type) {
     case "cover":
@@ -15,6 +24,11 @@ module.exports = function(type, options) {
       }
       break;
     case "avatar":
+      if ("resource" in options.hash) {
+        if (mediaExists(options.hash.resource)) {
+          return mediaPathRelative
+        }
+      }
       if (mediaExists("advisor")) {
         return mediaPathRelative
       }

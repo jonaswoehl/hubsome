@@ -39,6 +39,10 @@ app.get("/:identifier?/:nested_slug?", async function(req, res, next) {
     if (slug) {
       pageData = await database.page.data.getBySlug(slug);
       if (typeof pageData == "object" && pageData.restricted == false && pageData.published == true) {
+        res.locals.site_current = {
+          resource: "page",
+          uuid: pageData.uuid
+        }
         // if pageData is valid, overwrite the content variable
         // compile the html string stored in the database to allow working with handlebars variables
         // the context deferrs from the context in the themes and is defined in the global routing index.js
@@ -159,6 +163,10 @@ app.get("/:identifier?/:nested_slug?", async function(req, res, next) {
       }
       // check if pageData was returned
       if (typeof pageData == "object" && "html" in pageData) {
+        res.locals.site_current = {
+          resource: "page",
+          uuid: pageData.uuid
+        }
         // if pageData is valid, overwrite the content variable
         // compile the html string stored in the database to allow working with handlebars variables
         // the context deferrs from the context in the themes and is defined in the global routing index.js
