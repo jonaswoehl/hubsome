@@ -37,6 +37,22 @@ function updateConfig(userUuid, config) {
   })
 }
 
+function updateEditorSidebarVisible(userUuid, visible) {
+  return new Promise(async function(resolve, reject) {
+    let config = await get(userUuid);
+    if ("editor" in config) {
+      config.editor.sidebar.visible = visible;
+    } else {
+      config.editor = {
+        sidebar: {}
+      };
+      config.editor.sidebar.visible = visible;
+    }
+    await updateConfig(userUuid, config);
+    resolve();
+  })
+}
+
 function updateFileListLayout(userUuid, layout) {
   return new Promise(async function(resolve, reject) {
     let config = await get(userUuid);
@@ -57,6 +73,7 @@ function updateNavigationVisibility(userUuid, visible) {
 
 module.exports = {
   get: get,
+  updateEditorSidebarVisible: updateEditorSidebarVisible,
   updateFileListLayout: updateFileListLayout,
   updateNavigationVisibility: updateNavigationVisibility
 }

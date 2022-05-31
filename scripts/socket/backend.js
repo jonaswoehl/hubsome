@@ -105,14 +105,21 @@ module.exports = function(socket) {
     try {
       await database.user.config.updateNavigationVisibility(requestData.user_uuid, requestData.visible);
     } catch(error) {
+      // to do
     }
   })
-
   socket.on("backend/user/config/file/list", async function(data) {
     try {
       await database.user.config.updateFileListLayout(data.user_uuid, data.layout);
     } catch(error) {
-
+      // to do
+    }
+  })
+  socket.on("backend/user/config/editor/sidebar/visible", async function(data) {
+    try {
+      await database.user.config.updateEditorSidebarVisible(data.user_uuid, data.visible);
+    } catch(error) {
+      // to do
     }
   })
 

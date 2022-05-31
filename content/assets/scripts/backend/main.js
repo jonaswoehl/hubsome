@@ -494,12 +494,20 @@ try {
     if (editorSidebar.dataset.visible == "false") {
       // sidebar is not open yet
       editorSidebar.dataset.visible = "true";
-      editorSidebar.addEventListener("transitionend", displayEditorSidebarContent)
+      editorSidebar.addEventListener("transitionend", displayEditorSidebarContent);
+      socket.emit("backend/user/config/editor/sidebar/visible", {
+        user_uuid: userUuid,
+        visible: true
+      })
       // get the width of the first sidebar slide now it is not display: none; anymore
       editorSidebarSlideWidth = editorSidebar.querySelector(".content-editor-sidebar-slide").offsetWidth;
     } else {
       // sidebar is already open
       editorSidebarContent.dataset.visible = "false";
+      socket.emit("backend/user/config/editor/sidebar/visible", {
+        user_uuid: userUuid,
+        visible: false
+      })
       editorSidebarContent.addEventListener("transitionend", hideEditorSidebarContent);
     }
     function displayEditorSidebarContent() {
