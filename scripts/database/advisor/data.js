@@ -53,10 +53,10 @@ function get(advisorUuid) {
         reject(error)
       } else {
         let result = results[0];
-        if (result.division_uuid !== null) {
+        if (result.division_uuid) {
           result.division = await database.division.data.get(result.division_uuid)
         }
-        if (result.busines_uuid !== null) {
+        if (result.busines_uuid) {
           result.business = await database.business.data.get(result.business_uuid)
         }
         resolve(result)
