@@ -259,14 +259,9 @@ try {
                 // ----------
                 // spaces
                 // ----------
-                if (lastChild && lastChild.classList.contains("editor-code_html-regular")) {
-                  // if the last node was a text element, expand it for a nicer DOM-structure
-                  lastChild.innerHTML += "&nbsp;"
-                } else {
-                  span.classList.add("editor-code_html-space");
-                  span.innerHTML = "<pre>&nbsp;</pre>"
-                  editorCodePreview.appendChild(span)
-                }
+                span.classList.add("editor-code_html-space");
+                span.innerHTML = "<pre>&nbsp;</pre>"
+                editorCodePreview.appendChild(span)
               } else if (match.groups.linebreak) {
                 // ----------
                 // line linebreaks
@@ -375,6 +370,109 @@ try {
                   span.innerHTML = "<pre>&nbsp;</pre>"
                   editorCodePreview.appendChild(span)
                 }
+              } else if (match.groups.linebreak) {
+                // ----------
+                // line linebreaks
+                // ----------
+                let linebreak = document.createElement("br");
+                span.classList.add("editor-code_html-linebreak");
+                span.appendChild(linebreak);
+                editorCodePreview.appendChild(span);
+              };
+            });
+            break;
+          case "css":
+            regex = /(?<space>[^\S\t\n\r])|(?<linebreak>\r\n|\r|\n)|(?<tab>(\t))|\.(?<class>.*?)\s|\#(?<id>.*?)\s|(?<function>.*?)\(|(?<attribute>.*?):|(?<value>.*?);|(?<regular>[a-zA-Z,\.;:-]|\d)/gm;
+            matches = inputValue.matchAll(regex);
+            Array.from(matches).forEach(function(match, matchIndex) {
+              let lastChild = editorCodePreview.lastChild;
+              let span = document.createElement("span");
+              let directMatch = match[0];
+              let content = document.createTextNode(directMatch);
+              if (match.groups.class) {
+                // ----------
+                // regular text
+                // ----------
+                if (lastChild && lastChild.classList.contains("editor-code_css-class")) {
+                  // if the last node was a text element, expand it for a nicer DOM-structure
+                  lastChild.innerHTML += directMatch
+                } else {
+                  span.classList.add("editor-code_css-class");
+                  content = document.createTextNode(directMatch);
+                  span.appendChild(content)
+                  editorCodePreview.appendChild(span)
+                }
+              } else if (match.groups.id) {
+                // ----------
+                // regular text
+                // ----------
+                if (lastChild && lastChild.classList.contains("editor-code_css-id")) {
+                  // if the last node was a text element, expand it for a nicer DOM-structure
+                  lastChild.innerHTML += directMatch
+                } else {
+                  span.classList.add("editor-code_css-id");
+                  content = document.createTextNode(directMatch);
+                  span.appendChild(content)
+                  editorCodePreview.appendChild(span)
+                }
+              } else if (match.groups.attribute) {
+                // ----------
+                // regular text
+                // ----------
+                if (lastChild && lastChild.classList.contains("editor-code_css-attribute")) {
+                  // if the last node was a text element, expand it for a nicer DOM-structure
+                  lastChild.innerHTML += directMatch
+                } else {
+                  span.classList.add("editor-code_css-attribute");
+                  content = document.createTextNode(directMatch);
+                  span.appendChild(content)
+                  editorCodePreview.appendChild(span)
+                }
+              } else if (match.groups.value) {
+                // ----------
+                // regular text
+                // ----------
+                if (lastChild && lastChild.classList.contains("editor-code_css-value")) {
+                  // if the last node was a text element, expand it for a nicer DOM-structure
+                  lastChild.innerHTML += directMatch
+                } else {
+                  span.classList.add("editor-code_css-value");
+                  content = document.createTextNode(directMatch);
+                  span.appendChild(content)
+                  editorCodePreview.appendChild(span)
+                }
+              } else if (match.groups.regular) {
+                // ----------
+                // regular text
+                // ----------
+                if (lastChild && lastChild.classList.contains("editor-code_html-regular")) {
+                  // if the last node was a text element, expand it for a nicer DOM-structure
+                  lastChild.innerHTML += directMatch
+                } else {
+                  span.classList.add("editor-code_html-regular");
+                  content = document.createTextNode(directMatch);
+                  span.appendChild(content)
+                  editorCodePreview.appendChild(span)
+                }
+              } else if (match.groups.space) {
+                // ----------
+                // spaces
+                // ----------
+                if (lastChild && lastChild.classList.contains("editor-code_html-regular")) {
+                  // if the last node was a text element, expand it for a nicer DOM-structure
+                  lastChild.innerHTML += "&nbsp;"
+                } else {
+                  span.classList.add("editor-code_html-space");
+                  span.innerHTML = "<pre>&nbsp;</pre>"
+                  editorCodePreview.appendChild(span)
+                }
+              } else if (match.groups.tab) {
+                // ----------
+                // tabs
+                // ----------
+                span.classList.add("editor-code_html-tab");
+                span.innerHTML = "<pre>&#9;</pre>";
+                editorCodePreview.appendChild(span)
               } else if (match.groups.linebreak) {
                 // ----------
                 // line linebreaks

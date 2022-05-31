@@ -2037,6 +2037,7 @@ input.editor-title {
 .editor-preview {
   position: absolute;
   pointer-events: none;
+  height: 100%;
   z-index: 2;
 }
 .editor-code_html-tag, .editor-code_html-handlebars {
@@ -2059,6 +2060,18 @@ input.editor-title {
 }
 .editor-code_html-attribute-value {
   color: var(--color-elaskon-generic-dark-shade-3)
+}
+.editor-code_css-class {
+  color: #ff7b72;
+}
+.editor-code_css-id {
+  color: var(--color-elaskon-generic-hyperlink);
+}
+.editor-code_css-attribute {
+  color: var(--color-elaskon-generic-dark-shade-3)
+}
+.editor-code_css-value {
+  color: green;
 }
 .editor-code_html-line {
   display: flex;
