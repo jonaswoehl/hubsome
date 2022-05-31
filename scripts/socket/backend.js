@@ -157,7 +157,7 @@ module.exports = function(socket) {
   // adding of an advisor
   socket.on("backend/advisor/add", async function(formData) {
     try {
-      await database.advisor.data.create(formData.genderUuid, formData.firstName, formData.lastName, null, null, formData.email, null, null, formData.businessUuid, null, false, false, formData.user_uuid);
+      await database.advisor.data.create(formData.genderUuid, null, formData.firstName, formData.lastName, null, null, formData.email, null, null, formData.businessUuid, null, false, false, formData.user_uuid);
       socket.emit("backend/advisor/add", {
         status: "success"
       });
@@ -168,7 +168,7 @@ module.exports = function(socket) {
   // editing of an advisor
   socket.on("backend/advisor/edit", async function(formData) {
     try {
-      await database.advisor.data.update(formData.advisorUuid, formData.genderUuid, formData.firstName, formData.lastName, formData.position, formData.biography, formData.email, formData.phoneMobile, formData.phoneLandline, formData.businessUuid, formData.divisionUuid, formData.emailUpdate, formData.active, formData.userUuid);
+      await database.advisor.data.update(formData.advisorUuid, formData.genderUuid, formData.title, formData.firstName, formData.lastName, formData.position, formData.biography, formData.email, formData.phoneMobile, formData.phoneLandline, formData.businessUuid, formData.divisionUuid, formData.emailUpdate, formData.active, formData.userUuid);
       socket.emit("backend/advisor/edit", {
         status: "success"
       });

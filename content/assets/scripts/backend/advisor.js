@@ -53,6 +53,7 @@ try {
     element.preventDefault();
     let advisorUuid = formAdvisorEdit.querySelector('input[name="advisorUuid"]').value;
     let genderUuid = formAdvisorEdit.querySelector("#select_gender").dataset.resourceGroupUuid;
+    let title = formAdvisorEdit.querySelector('input[name="title"]').value;
     let firstName = formAdvisorEdit.querySelector('input[name="firstName"]').value;
     let lastName = formAdvisorEdit.querySelector('input[name="lastName"]').value;
     let email = formAdvisorEdit.querySelector('input[name="email"]').value;
@@ -68,6 +69,7 @@ try {
       userUuid: userUuid,
       advisorUuid: advisorUuid,
       genderUuid: genderUuid,
+      title: title,
       firstName: firstName,
       lastName: lastName,
       email: email,

@@ -104,6 +104,7 @@ const tables = {
       id SMALLINT(4) UNSIGNED AUTO_INCREMENT,
       uuid VARCHAR(36) NOT NULL UNIQUE,
       gender_uuid VARCHAR(36) NOT NULL,
+      title VARCHAR(25),
       first_name VARCHAR(50) NOT NULL,
       last_name VARCHAR(50) NOT NULL,
       position VARCHAR(255),

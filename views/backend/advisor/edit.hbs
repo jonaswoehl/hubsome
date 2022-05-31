@@ -47,6 +47,10 @@
           <label class="form_input-label" for="gender">Geschlecht</label>
           {{> shared/input/select this targetGroup=advisor resourceGroup="gender" selectOption=gender}}
         </div>
+        <div class="form_section-row-item form_input-container">
+          <label class="form_input-label" for="title">Titel</label>
+          <input type="text" name="title" value="{{advisor.data.title}}">
+        </div>
       </div>
       {{!-- row --}}
       <div class="form_section-element form_section-row">
