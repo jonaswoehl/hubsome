@@ -204,7 +204,7 @@ function upload(buffer, data) {
           // get the stats of the newly created file
           stat = fs.statSync(targetPath);
           // create a record for the file in the database
-          await database.file.data.create(data.name, null, null, data.kind, data.type, data.path, data.extension, stat.size, true, null, data.user_uuid);
+          await database.file.data.create(data.name, null, null, data.kind, data.type, data.path, data.extension, stat.size, null, true, null, data.user_uuid);
           // -----
           // thumbnail
           // -----
