@@ -5,9 +5,18 @@ usage:
 */
 const shared = require("../shared");
 
-module.exports = function(databaseDate, format) {
+module.exports = function(databaseDate, format, options) {
   // convert to date object
-  let date = new Date(databaseDate);
+  let date;
+  if (options && "create" in options.hash) {
+    switch(options.hash.create) {
+      case "current":
+        date = new Date();
+        break;
+    }
+  } else {
+    date = new Date(databaseDate);
+  }
   // extract the individual information
   let year = date.getFullYear();
   let month = ("0" + (date.getMonth() + 1)).slice(-2);
@@ -17,10 +26,16 @@ module.exports = function(databaseDate, format) {
   let second = ("0" + date.getSeconds()).slice(-2);
 
   switch (format) {
+    case "dd":
+      return day;
+    case "dd.mm.":
+      return day + "." + month + ".";
     case "dd.mm.yyyy":
       return day + "." + month + "." + year;
     case "dd.mm.yyyy hh:mm":
       return day + "." + month + "." + year + " " + hour + ":" + minute;
+    case "yyyy-mm-dd":
+      return year + "-" + month + "-" + day;
     case "yy-mm-dd_hh-mm-ss":
       return year + "-" + month + "-" + day + "_" + hour + "-" + minute + "-" + second;
     case "hh-mm-ss":
@@ -31,6 +46,12 @@ module.exports = function(databaseDate, format) {
       return hour + "-" + minute;
     case "hh:mm":
       return hour + ":" + minute;
+    case "day_name":
+      return date.toLocaleDateString("de-DE", {
+        weekday: "long"
+      })
+    case "original":
+      return date;
     default:
       return day + "." + month + "." + year + ", " + hour + ":" + minute + ":" + second;
   }
