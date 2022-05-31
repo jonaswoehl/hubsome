@@ -1,4 +1,5 @@
 module.exports = {
+  array: require("./array"),
   asset: require("./asset"),
   avatar: require("./avatar"),
   concat: require("./concat"),
@@ -12,6 +13,7 @@ module.exports = {
   insert: require("./insert"),
   media: require("./media"),
   stringReplace: require("./string_replace"),
+  stringSlice: require("./string_slice"),
   stringSplit: require("./string_split"),
   terminology: require("./terminology"),
   svg: require("./svg"),
