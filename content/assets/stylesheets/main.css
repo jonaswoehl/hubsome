@@ -2478,7 +2478,95 @@ canvas[id*="chart"] {
   min-width: 0;
   width: 100%;
   height: 25vh;
-  margin-bottom: 4rem;
+  margin-bottom: 2rem;
+}
+#chart-main {
+  transition: all var(--transition-timing-regular);
+}
+#chart-main[data-defocus="true"] {
+  opacity: 0.8;
+}
+.chart-main-label {
+  display: flex;
+  flex-direction: row;
+  position: relative;
+  top: -100%;
+  left: 0;
+  height: 100%;
+}
+.chart-main-label-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-grow: 1;
+  flex-basis: 0;
+  font-size: 0.8rem;
+  transition: all var(--transition-timing-regular);
+  transform: translateX(50%);
+  position: relative;
+}
+.chart-main-label-item .label {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  gap: 0.5rem;
+  width: 100%;
+  height: 100%;
+  padding: 2rem;
+  opacity: 0;
+  background-color: rgba(255, 255, 255, 0.5);
+  border-radius: 0.2rem;
+  border-bottom-left-radius: 0;
+  border-top-left-radius: 0;
+  --blur-radius: 10px;
+  backdrop-filter: blur(var(--blur-radius));
+  -webkit-backdrop-filter: blur(var(--blur-radius));
+  overflow-y: scroll;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  transform-origin: top left;
+  transition: all var(--transition-timing-regular);
+  position: absolute;
+  left: 50%;
+  border-left: 1px solid var(--color-elaskon-generic-white);
+  z-index: 2;
+}
+.chart-main-label-item .label::-webkit-scrollbar {
+  display: none;
+}
+.chart-main-label-item .label h2 {
+  font-size: 1rem;
+}
+.chart-main-label-item .label h2::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin-top: 0.5rem;
+  background-color: white;
+}
+.chart-main-label-item:hover .label {
+  width: 400%;
+  opacity: 1;
+}
+.chart-main-label-item[data-day-current="true"] .tick {
+  border-bottom: 2px solid var(--color-elaskon-generic-white);
+}
+.chart-main-label-item .tick {
+  position: absolute;
+  top: calc(100% + 1rem);
+  cursor: pointer;
+}
+.chart-main-label-data {
+  display: grid;
+  grid-template-columns: 1fr fit-content(1rem);
+  grid-auto-rows: min-content;
+  grid-gap: 0.5rem;
+  flex-grow: 1;
+  width: 100%;
+}
+.chart-main-label-data div:nth-child(2n) {
+  text-align: right;
 }
 .chart-toolbar .icon-toggle svg {
   height: 1rem;

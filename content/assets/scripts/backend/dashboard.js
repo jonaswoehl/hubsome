@@ -32,37 +32,13 @@ let filterToggle = document.querySelector('.icon-toggle[data-target="chart-main-
 filterToggle.addEventListener("click", function() {
   displayOverlay(overlayDashboardChartMainFilter)
 })
-// --------------------
-// chart main tooltip
-// --------------------
-function externalTooltip(context) {
-  console.log(context)
-  let chartTooltip = document.querySelector(".chart_tooltip");
-  if (context.tooltip.opacity == 1) {
-    chartTooltip.innerHTML = "";
-    let heading = document.createElement("h3");
-    heading.classList.add("chart-tooltip_title");
-    heading.textContent = context.tooltip.title;
-    chartTooltip.appendChild(heading);
-    context.tooltip.dataPoints.forEach(function(item) {
-      let divItem = document.createElement("div");
-      divItem.classList.add("chart-tooltip_item");
-      let divPreview = document.createElement("div");
-      divPreview.classList.add("chart-tooltip-item_preview");
-      divPreview.style.backgroundColor = item.dataset.backgroundColor;
-      divItem.appendChild(divPreview)
-      let divLabel = document.createElement("div");
-      divLabel.textContent = item.dataset.label;
-      divLabel.classList.add("chart-tooltip-item_label");
-      divItem.appendChild(divLabel);
-      let divValue = document.createElement("div");
-      divValue.textContent = item.raw;
-      divValue.classList.add("chart-tooltip-item_value");
-      divItem.appendChild(divValue)
-      chartTooltip.appendChild(divItem)
-    })
-    chartTooltip.dataset.visible = "true";
-  } else {
-    chartTooltip.dataset.visible = "false";
-  }
-}
+
+let chartMainLabelItem = document.querySelectorAll(".chart-main-label-item");
+chartMainLabelItem.forEach(function(item) {
+  item.addEventListener("mouseover", function() {
+    document.querySelector("#chart-main").dataset.defocus = "true"
+  })
+  item.addEventListener("mouseout", function() {
+    delete document.querySelector("#chart-main").dataset.defocus
+  })
+})
