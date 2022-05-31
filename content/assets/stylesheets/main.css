@@ -1987,16 +1987,13 @@ post, page editor
 .content-editor-item {
   display: flex;
 }
-.content-editor-item:not(:last-child) {
-  margin: 0 2rem 0 0;
-}
 .content-editor-main {
   flex-direction: column;
   flex-grow: 1;
-  margin: 0 2rem 0 0;
   transition: all var(--transition-timing-fast);
 }
 input.editor-title {
+  width: 100%;
   padding: 0.8rem 1.2rem;
   font-size: 1.4rem;
   font-weight: 600;

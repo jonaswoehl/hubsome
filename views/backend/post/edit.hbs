@@ -2,6 +2,9 @@
 {{#insert "backend_content-header"}}
   <div class="content-header_item content-header_icons">
     <div class="content-header_icon-section">
+      <div class="content-header_icon icon-toggle" id="editor_sidebar-toggle">{{{svg "images/icons/sidebar.svg"}}}</div>
+    </div>
+    <div class="content-header_icon-section">
       <a class="content-header_icon" href="/backend/post/delete?uuid={{post.data.uuid}}">{{{svg "images/icons/bin.svg"}}}</a>
     </div>
   </div>
@@ -24,8 +27,8 @@
   </div>
   {{!-- main section --}}
   {{!-- sidebar --}}
-  <div class="content-editor-item content-form content-editor-sidebar sidebar" id="editor_sidebar" data-visible="false">
-    <div class="editor-sidebar-content">
+  <div class="content-editor-item content-form content-editor-sidebar sidebar" id="editor_sidebar" data-visible="{{#if session.user.config.editor.sidebar.visible}}{{session.user.config.editor.sidebar.visible}}{{else}}false{{/if}}">
+    <div class="editor-sidebar-content" data-visible="{{#if session.user.config.editor.sidebar.visible}}{{session.user.config.editor.sidebar.visible}}{{else}}false{{/if}}">
       {{!-- main section --}}
       {{!-- slide 1 --}}
       <div class="content-editor-sidebar-slide">
@@ -112,10 +115,6 @@
         </section>
       </div>
     </div>
-  </div>
-  {{!-- sidebar toggle --}}
-  <div class="content-editor-item content-editor-icon sidebar-toggle" id="editor_sidebar-toggle">
-    {{{svg "images/icons/sidebar.svg"}}}
   </div>
 </form>
 
