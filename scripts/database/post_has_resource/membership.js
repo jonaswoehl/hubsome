@@ -50,7 +50,7 @@ function getPost(membershipUuid) {
       }
       resolve(tmpArray)
     } else {
-      reject("no uuid provided")
+      resolve(null)
     }
   })
 }

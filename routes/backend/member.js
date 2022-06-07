@@ -13,25 +13,27 @@ app.get("/", async function(req, res) {
   // get all registered members
   let memberAll = await database.member.all.get();
   // initialize the array that will hold the member and its business information
-  let memberAllExtended = await extendMember();
-  function extendMember() {
-    return new Promise(function(resolve, reject) {
-      let resultArray = [];
-      // attach the business information to each member so it can be displayed in the list
-      memberAll.forEach(async function(memberItem, index) {
-        // get the business information for a single member
-        let memberBusiness = await database.business.data.get(memberItem.business_uuid);
-        // get the membership information for a single member
-        let memberMembership = await database.membership.data.get(memberItem.membership_uuid);
-        // add the additional information to the member object
-        memberItem.businessData = memberBusiness;
-        memberItem.membershipData = memberMembership;
-        // push the modified member object to the new array so the data can be accessed in the template
-        resultArray.push(memberItem);
-        if (index == memberAll.length - 1) {
-          resolve(resultArray)
-        }
-      });
+  let memberAllExtended = await extendMember(memberAll);
+  function extendMember(memberAll) {
+    return new Promise(async function(resolve, reject) {
+      if (memberAll.length > 0) {
+        let resultArray = [];
+        // attach the business information to each member so it can be displayed in the list
+        await Promise.all(memberAll.map(async function(memberItem) {
+          // get the business information for a single member
+          let memberBusiness = await database.business.data.get(memberItem.business_uuid);
+          // get the membership information for a single member
+          let memberMembership = await database.membership.data.get(memberItem.membership_uuid);
+          // add the additional information to the member object
+          memberItem.businessData = memberBusiness;
+          memberItem.membershipData = memberMembership;
+          // push the modified member object to the new array so the data can be accessed in the template
+          resultArray.push(memberItem);
+        }))
+        resolve(resultArray)
+      } else {
+        resolve(memberAll);
+      }
     })
   }
   let genderAll = await database.gender.all.get();

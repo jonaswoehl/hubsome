@@ -78,13 +78,15 @@ function getByPath(path) {
       if (error) {
         reject(error)
       } else {
-        results.forEach(function(resultItem) {
-          try {
-            resultItem.config = JSON.parse(resultItem.config)
-          } catch(error) {
-            // to do
-          }
-        })
+        if (results.length > 0) {
+          results.forEach(function(resultItem) {
+            try {
+              resultItem.config = JSON.parse(resultItem.config)
+            } catch(error) {
+              // to do
+            }
+          })
+        }
         resolve(results)
       }
     })

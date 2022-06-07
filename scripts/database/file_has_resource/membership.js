@@ -61,13 +61,14 @@ function getFileByPath(membershipUuid, filePath) {
   return new Promise(async function(resolve, reject) {
     // get all files linked to the membership uuid
     let fileUuid = await getFileUuid(membershipUuid);
+    shared.debug("fileUuid", fileUuid)
     // get all files from the file system for this particular path
     let fileByPath = await database.file.all.getByPath(filePath);
+    shared.debug("file by path", fileByPath)
     // initialize the result array
     let tmpArray = [];
     if (fileUuid.length > 0 && fileByPath.length > 0) {
-      // iterate over all file uuids available for the particular membership
-      fileByPath.forEach(async function(fileByPathItem, index) {
+      await Promise.all(fileByPath.map(async function(fileByPathItem, index) {
         // check if the particular file uuid is present in the requested path
         if (fileUuid.some(function(fileUuidItem) {
           return fileUuidItem.file_uuid == fileByPathItem.uuid
@@ -75,14 +76,11 @@ function getFileByPath(membershipUuid, filePath) {
           // if a match was found push the file item data to the result array
           tmpArray.push(fileByPathItem);
         }
-        // make sure that all file items where processed before resolving
-        if (tmpArray.length == fileUuid.length || index == fileByPath.length - 1) {
-          resolve(tmpArray)
-        }
-      })
-    } else {
-      resolve()
+        resolve()
+      }))
     }
+    // iterate over all file uuids available for the particular membership
+    resolve(tmpArray)
   })
 }
 

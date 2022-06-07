@@ -13,26 +13,28 @@ app.get("/", async function(req, res) {
   // get all businesses
   let businessAll = await database.business.all.get();
   // initialize the array that will hold the business data and additional information
-  let businessAllExtended = await extendBusiness();
-  function extendBusiness() {
-    return new Promise(function(resolve, reject) {
-      let resultArray = [];
-      // attach additional information to each business
-      businessAll.forEach(async function(businessItem, index) {
-        // get the amount of members linked to the business
-        let businessMemberCount = await database.business.data.getMemberCount(businessItem.uuid);
-        // add the count to the original business data object
-        businessItem.memberCount = businessMemberCount;
-        // get the country information for displaying in the list
-        let businessCountry = await database.country.data.get(businessItem.country_uuid);
-        // add the country information to the original business data object
-        businessItem.country = businessCountry;
-        // push the modified object to the array
-        resultArray.push(businessItem);
-        if (index == businessAll.length - 1) {
-          resolve(resultArray)
-        }
-      });
+  let businessAllExtended = await extendBusiness(businessAll);
+  function extendBusiness(businessAll) {
+    return new Promise(async function(resolve, reject) {
+      if (businessAll.length > 0) {
+        let resultArray = [];
+        // attach additional information to each business
+        await Promise.all(businessAll.map(async function(businessItem) {
+          // get the amount of members linked to the business
+          let businessMemberCount = await database.business.data.getMemberCount(businessItem.uuid);
+          // add the count to the original business data object
+          businessItem.memberCount = businessMemberCount;
+          // get the country information for displaying in the list
+          let businessCountry = await database.country.data.get(businessItem.country_uuid);
+          // add the country information to the original business data object
+          businessItem.country = businessCountry;
+          // push the modified object to the array
+          resultArray.push(businessItem);
+        }));
+        resolve(resultArray)
+      } else {
+        resolve(businessAll)
+      }
     })
   }
   // render the overview of the businesses

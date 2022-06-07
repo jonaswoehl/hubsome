@@ -13,55 +13,21 @@ const shared = require("../../scripts/shared");
 
 app.get("/", async function(req, res) {
   let tagAll = await database.tag.all.get();
-  let tagAllExtended = await extendTag();
-  function extendTag() {
+  let tagAllExtended = await extendTag(tagAll);
+  function extendTag(tagAll) {
     return new Promise(async function(resolve, reject) {
-      let resultArray = [];
-      tagAll.forEach(async function(tagItem, index) {
-        let tagPostCount = await database.tag.data.getPostCount(tagItem.uuid);
-        tagItem.postCount = tagPostCount;
-        // push the modified object to the array
-        resultArray.push(tagItem);
-        // resolve if all items where processed
-        if (index == tagAll.length - 1) {
-          resolve(resultArray)
-        }
-      })
-    })
-  }
-  res.render("backend/tag/list", {
-    title: [{
-      name: "Einstellung",
-      link: "/backend/setting"
-    }, {
-      name: "Tag",
-      link: "/backend/tag"
-    }, {
-      name: "Übersicht",
-      link: "/backend/tag"
-    }],
-    tag: {
-      data: tagAllExtended
-    }
-  })
-})
-
-app.get("/add", async function(req, res) {
-  let tagAll = await database.tag.all.get();
-  let tagAllExtended = await extendTag();
-  function extendTag() {
-    return new Promise(async function(resolve, reject) {
-      let resultArray = [];
-      tagAll.forEach(async function(tagItem, index) {
-        let tagPostCount = await database.tag.data.getPostCount(tagItem.uuid);
-        tagItem.postCount = tagPostCount;
-        // push the modified object to the array
-        resultArray.push(tagItem);
-        // resolve if all items where processed
-        if (index == tagAll.length - 1) {
-          resolve(resultArray)
-        }
-      })
+      if (tagAll.length > 0) {
+        let resultArray = [];
+        await Promise.all(tagAll.map(async function(tagItem, index) {
+          let tagPostCount = await database.tag.data.getPostCount(tagItem.uuid);
+          tagItem.postCount = tagPostCount;
+          // push the modified object to the array
+          resultArray.push(tagItem);
+        }))
+        resolve(resultArray)
+      } else {
+        resolve(tagAll)
+      }
     })
   }
   res.render("backend/tag/index", {

@@ -32,16 +32,14 @@ app.get("/core", async function(req, res) {
   let collectionAll = await database.setting.core.link.getCollectionAll();
   let collectionAllExtended = await extendCollectionAll(collectionAll);
   function extendCollectionAll(collectionAll) {
-    return new Promise(function(resolve, reject) {
+    return new Promise(async function(resolve, reject) {
       if (collectionAll.length > 0) {
         let resultArray = [];
-        collectionAll.forEach(async function(collectionItem, collectionItemIndex) {
+        await Promise.all(collectionAll.map(async function(collectionItem, collectionItemIndex) {
           collectionItem.tag = await database.tag.data.get(collectionItem.tag_uuid);
           resultArray.push(collectionItem);
-          if (collectionItemIndex == collectionAll.length - 1) {
-            resolve(resultArray)
-          }
-        })
+        }))
+        resolve(resultArray)
       } else {
         resolve(collectionAll)
       }

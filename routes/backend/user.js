@@ -13,15 +13,26 @@ app.get("/", async function(req, res) {
   // retreive the necessary data from the database
   let userAll = await database.user.all.get();
     // initialize the array that will hold the user and its additional information
-  let userAllExtended = [];
-  userAll.forEach(async function(userItem) {
-    // get the role information for a single user
-    let userRole = await database.role.data.get(userItem.role_uuid);
-    // add the additional information to the user object
-    userItem.roleData = userRole;
-    // push the modified user object to the new array so the data can be accessed in the template
-    userAllExtended.push(userItem);
-  })
+  let userAllExtended = await extendUser(userAll);
+  function extendUser(userAll) {
+    return new Promise(async function(resolve, reject) {
+      if (userAll.length > 0) {
+        let resultArray = [];
+        await Promise.all(userAll.map(async function(userItem) {
+          // get the role information for a single user
+          let userRole = await database.role.data.get(userItem.role_uuid);
+          // add the additional information to the user object
+          userItem.roleData = userRole;
+          // push the modified user object to the new array so the data can be accessed in the template
+          resultArray.push(userItem);
+        }))
+        resolve(resultArray)
+      } else {
+        resolve(userAll)
+      }
+    })
+  }
+
   // fetch the necessary data for the select inputs
   let genderAll = await database.gender.all.get();
   let roleAll = await database.role.all.get();

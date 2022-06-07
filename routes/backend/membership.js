@@ -11,26 +11,25 @@ const shared = require("../../scripts/shared");
 
 app.get("/", async function(req, res) {
   let membershipAll = await database.membership.all.get();
-  let membershipAllExtended = await extendMembership();
-  function extendMembership() {
-    return new Promise(function(resolve, reject) {
-      let resultArray = [];
-      membershipAll.forEach(async function(membershipItem, index) {
-        let membersipBusinessCount = await database.membership.data.getBusinessCount(membershipItem.uuid);
-        membershipItem.businessCount = membersipBusinessCount;
-        let membershipMemberCount = await database.membership.data.getMemberCount(membershipItem.uuid);
-        membershipItem.memberCount = membershipMemberCount;
-        let membershipPageCount = await database.membership.data.getPageCount(membershipItem.uuid);
-        membershipItem.pageCount = membershipPageCount;
-        let membershipPostCount = await database.membership.data.getPostCount(membershipItem.uuid);
-        membershipItem.postCount = membershipPostCount;
-        // push the modified object to the array
-        resultArray.push(membershipItem);
-        // resolve if all items where processed
-        if (index == membershipAll.length - 1) {
-          resolve(resultArray)
-        }
-      })
+  let membershipAllExtended = await extendMembership(membershipAll);
+  function extendMembership(membershipAll) {
+    return new Promise(async function(resolve, reject) {
+      if (membershipAll.length > 0) {
+        let resultArray = [];
+        await Promise.all(membershipAll.map(async function(membershipItem) {
+          let membershipBusinessCount = await database.membership.data.getBusinessCount(membershipItem.uuid);
+          membershipItem.businessCount = membershipBusinessCount;
+          let membershipPageCount = await database.membership.data.getPageCount(membershipItem.uuid);
+          membershipItem.pageCount = membershipPageCount;
+          let membershipPostCount = await database.membership.data.getPostCount(membershipItem.uuid);
+          membershipItem.postCount = membershipPostCount;
+          // push the modified object to the array
+          resultArray.push(membershipItem);
+        }))
+        resolve(resultArray)
+      } else {
+        resolve(membershipAll)
+      }
     })
   }
   shared.debug("membership all extended", membershipAllExtended)
@@ -48,21 +47,9 @@ app.get("/", async function(req, res) {
   })
 })
 
-app.get("/add", function(req, res) {
-  res.render("backend/membership/add", {
-    title: [{
-      name: res.locals.terminology.resource.membership,
-      link: "/backend/membership"
-    }, {
-      name: "Hinzufügen",
-      link: "/backend/membership/add"
-    }],
-  })
-})
-
-app.get("/edit", async function(req, res) {
+app.get("/:uuid/edit", async function(req, res) {
   // get the uuid from the query paramter in the request url
-  let membershipUuid = req.query.uuid;
+  let membershipUuid = req.params.uuid;
   // retreive the necessary data from the database
   let membershipData = await database.membership.data.get(membershipUuid);
   let membershipBusiness = await database.membership.data.getBusiness(membershipUuid);

@@ -11,20 +11,21 @@ const shared = require("../../scripts/shared");
 
 app.get("/", async function(req, res) {
   let divisionAll = await database.division.all.get();
-  let divisionAllExtended = await extendDivision();
-  function extendDivision() {
-    return new Promise(function(resolve, reject) {
-      let resultArray = [];
-      divisionAll.forEach(async function(divisionItem, index) {
-        let divisionAdvisorCount = await database.division.data.getAdvisorCount(divisionItem.uuid);
-        divisionItem.advisorCount = divisionAdvisorCount;
-        // push the modified object to the array
-        resultArray.push(divisionItem);
-        // resolve if all items where processed
-        if (index == divisionAll.length - 1) {
-          resolve(resultArray)
-        }
-      })
+  let divisionAllExtended = await extendDivision(divisionAll);
+  function extendDivision(divisionAll) {
+    return new Promise(async function(resolve, reject) {
+      if (divisionAll.length > 0) {
+        let resultArray = [];
+        await Promise.all(divisionAll.map(async function(divisionItem) {
+          let divisionAdvisorCount = await database.division.data.getAdvisorCount(divisionItem.uuid);
+          divisionItem.advisorCount = divisionAdvisorCount;
+          // push the modified object to the array
+          resultArray.push(divisionItem);
+        }))
+        resolve(resultArray)
+      } else {
+        resolve(divisionAll)
+      }
     })
   }
   res.render("backend/division/index", {

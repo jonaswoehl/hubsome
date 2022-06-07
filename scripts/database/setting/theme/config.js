@@ -16,7 +16,11 @@ function get() {
       if (error) {
         reject(error)
       } else {
-        resolve(JSON.parse(results[0].data))
+        try {
+          resolve(JSON.parse(results[0].data))
+        } catch(error) {
+          reject(error)
+        }
       }
     })
   })
@@ -38,27 +42,31 @@ function compileSettingCustom() {
     try {
       // get all theme config data
       let configData = await get();
-      // initialize the object that will hold a flat reference to all custom theme settings
-      let settingData = {};
-      // iterate over the categories
-      configData.setting.custom.forEach(function(categoryItem, categoryIndex) {
-        // iterate over the setting items inside the category item
-        categoryItem.content.forEach(function(settingItem, settingIndex) {
-          let value;
-          if (value in settingItem) {
-            value = settingItem.value
-          } else {
-            value = null
+      if ("setting" in configData && "custom" in configData.setting) {
+        // initialize the object that will hold a flat reference to all custom theme settings
+        let settingData = {};
+        // iterate over the categories
+        configData.setting.custom.forEach(function(categoryItem, categoryIndex) {
+          // iterate over the setting items inside the category item
+          categoryItem.content.forEach(function(settingItem, settingIndex) {
+            let value;
+            if (value in settingItem) {
+              value = settingItem.value
+            } else {
+              value = null
+            }
+            settingData[settingItem.id] = settingItem.value;
+          })
+          if (categoryIndex == configData.setting.custom.length - 1) {
+            // resolve when all categories and setting items where processed
+            resolve(settingData);
           }
-          settingData[settingItem.id] = settingItem.value;
         })
-        if (categoryIndex == configData.setting.custom.length - 1) {
-          // resolve when all categories and setting items where processed
-          resolve(settingData);
-        }
-      })
+      } else {
+        resolve(settingData)
+      }
     } catch(error) {
-      reject(error);
+      resolve({})
     }
   })
 }

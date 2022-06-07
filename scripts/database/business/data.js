@@ -40,20 +40,24 @@ usage:
 */
 function get(businessUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
-      sql: "SELECT * FROM business WHERE uuid=?",
-      values: [businessUuid]
-    }, async function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
-        let result = results[0];
-        if (result.country_uuid !== null) {
-          result.country = await database.country.data.get(result.country_uuid);
+    if (businessUuid) {
+      database.setup.connection.query({
+        sql: "SELECT * FROM business WHERE uuid=?",
+        values: [businessUuid]
+      }, async function(error, results, fields) {
+        if (error) {
+          reject(error)
+        } else {
+          let result = results[0];
+          if ("country_uuid" in result && result.country_uuid !== null) {
+            result.country = await database.country.data.get(result.country_uuid);
+          }
+          resolve(result)
         }
-        resolve(result)
-      }
-    })
+      })
+    } else {
+      resolve(null)
+    }
   })
 }
 

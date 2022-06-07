@@ -28,17 +28,13 @@ function getAvailable() {
     try {
       let languageData = await get();
       let countryUuid = languageData.available;
+      let tmpArray = [];
       if (countryUuid.length > 0) {
-        let tmpArray = [];
-        countryUuid.forEach(async function(countryUuidItem, countryUuidIndex) {
-          tmpArray.push(await database.country.data.get(countryUuidItem));
-          if (countryUuidIndex == countryUuid.length - 1) {
-            resolve(tmpArray);
-          }
-        })
-      } else {
-        resolve(null);
+        await Promise.all(countryUuid.map(async function(countryUuidItem) {
+          tmpArray.push(await database.country.data.get(countryUuidItem))
+        }))
       }
+      resolve(tmpArray);
     } catch(error) {
       reject(error)
     }
