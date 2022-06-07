@@ -2,7 +2,7 @@
   <div class="file-list list" {{#unless view.read_only}}data-search="true" data-list-select="true"{{/unless}} data-layout="{{#if ../session.user.config.file.list.layout}}{{../session.user.config.file.list.layout}}{{else}}list{{/if}}">
     <div class="file-list-header file-list-item">
       {{#unless view.hidden.select}}
-        <div class="list-column_aside list-row-select">{{!-- placeholder --}}</div>
+        <div class="list-column_aside list-row-select file-list-icon" data-placeholder="true">{{!-- placeholder --}}</div>
       {{/unless}}
       <div class="file-list-column file-list-column_main">
         <div class="file-list-column file-list-column_type file-list-icon">Typ</div>
