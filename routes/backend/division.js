@@ -82,19 +82,4 @@ app.get("/edit", async function(req, res) {
   })
 })
 
-app.get("/add", async function(req, res) {
-  res.render("backend/division/add", {
-    title: [{
-      name: "Einstellung",
-      link: "/backend/setting"
-    }, {
-      name: res.locals.terminology.resource.division,
-      link: "/backend/division"
-    }, {
-      name: "Hinzufügen",
-      link: "/backend/division/add"
-    }],
-  })
-})
-
 module.exports = app;
