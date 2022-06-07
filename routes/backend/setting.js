@@ -111,4 +111,16 @@ app.get("/article", async function(req, res) {
   })
 })
 
+app.get("/email", async function(req, res) {
+  res.render("backend/setting/email", {
+    title: [{
+      name: "Einstellung",
+      link: "/backend/setting"
+    }, {
+      name: "E-Mail",
+      link: "/backend/setting/email"
+    }]
+  })
+})
+
 module.exports = app;
