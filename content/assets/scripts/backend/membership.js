@@ -2,27 +2,32 @@
 // membership add form
 // data is transmitted via sockets to the server in order to enable real time feedback without needing to reload
 // --------------------------------------------------
+let overlayMembershipCreate = document.querySelector(".overlay-membership_create");
+let buttonMembershipCreate = document.querySelector('.button[data-resource="membership"][data-action="create"]');
 try {
-  const formMembershipAdd = document.querySelector("#form_membership-add");
+  buttonMembershipCreate.addEventListener("click", function() {
+    displayOverlay(overlayMembershipCreate);
+  })
+} catch(error) {
+  console.log(error)
+}
+
+try {
+  const formMembershipCreate = document.querySelector("#form_membership-create");
   // when the user submits the form using the button in the header
-  formMembershipAdd.onsubmit = function(event) {
+  formMembershipCreate.addEventListener("submit", function(event) {
     // prevent the site from being reloaded due to the form post
     event.preventDefault();
     // compile the data for the server
-    let name = formMembershipAdd.querySelector('input[name="name"]').value;
-    let descriptionExternal = formMembershipAdd.querySelector('textarea[name="description-external"]').value;
-    let descriptionInternal = formMembershipAdd.querySelector('textarea[name="description-internal"]').value;
+    let name = formMembershipCreate.querySelector('input[name="name"]').value;
     // structure the data for submitting
     let formData = {
       user_uuid: userUuid,
-      name: name,
-      description_external: descriptionExternal,
-      description_internal: descriptionInternal
+      name: name
     }
-    console.log(formData)
     // emit the socket to the server
     socket.emit("backend/membership/add", formData);
-  };
+  })
 } catch(error) {
   console.log(error);
   // TO DO

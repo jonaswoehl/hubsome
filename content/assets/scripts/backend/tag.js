@@ -2,33 +2,37 @@
 // tag add form
 // data is transmitted via sockets to the server in order to enable real time feedback without needing to reload
 // --------------------------------------------------
+let overlayTagCreate = document.querySelector(".overlay-tag_create");
+let buttonTagCreate = document.querySelector('.button[data-resource="tag"][data-action="create"]');
 try {
-  const formTagAdd = document.querySelector("#form_tag-add");
+  buttonTagCreate.addEventListener("click", function() {
+    displayOverlay(overlayTagCreate);
+  })
+} catch(error) {
+  console.log(error)
+}
+
+try {
+  const formTagCreate = document.querySelector("#form_tag-create");
   // when the user submits the form using the button in the header
-  formTagAdd.onsubmit = function(event) {
+  formTagCreate.addEventListener("submit", function(event) {
     // prevent the site from being reloaded due to the form post
     event.preventDefault();
     // compile the data for the server
-    let name = formTagAdd.querySelector('input[name="name"]').value;
-    let slug = formTagAdd.querySelector('input[name="slug"]').value;
-    let descriptionExternal = formTagAdd.querySelector('textarea[name="description-external"]').value;
-    let descriptionInternal = formTagAdd.querySelector('textarea[name="description-internal"]').value;
-    let internal = (formTagAdd.querySelector("#tag_internal").dataset.active === "true");
-    let active = (formTagAdd.querySelector("#tag_active").dataset.active === "true");
+    let name = formTagCreate.querySelector('input[name="name"]').value;
+    let slug = formTagCreate.querySelector('input[name="slug"]').value;
+    let internal = (formTagCreate.querySelector("#tag_internal").dataset.active === "true");
     // structure the data for submitting
     let formData = {
       user_uuid: userUuid,
       name: name,
       slug: slug,
-      description_external: descriptionExternal,
-      description_internal: descriptionInternal,
-      internal: internal,
-      active: active
+      internal: internal
     }
     console.log(formData)
     // emit the socket to the server
     socket.emit("backend/tag/add", formData);
-  };
+  })
 } catch(error) {
   console.log(error);
   // TO DO
@@ -87,7 +91,7 @@ socket.on("backend/tag/edit", function(data) {
 // --------------------------------------------------
 let internalToggle = document.querySelector("#tag_internal");
 let sectionElementSlug = document.querySelector("#section-element_slug");
-if (internalToggle.dataset.active === "true") {
+if (internalToggle.dataset.active == "true") {
   sectionElementSlug.classList.toggle("defade");
 }
 internalToggle.addEventListener("click", function() {

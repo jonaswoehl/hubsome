@@ -2,25 +2,34 @@
 // division add form
 // data is transmitted via sockets to the server in order to enable real time feedback without needing to reload
 // --------------------------------------------------
+let overlayDivisionCreate = document.querySelector(".overlay-division_create");
+let buttonMembershipCreate = document.querySelector('.button[data-resource="division"][data-action="create"]');
 try {
-  const formDivisionAdd = document.querySelector("#form_division-add");
+  buttonMembershipCreate.addEventListener("click", function() {
+    displayOverlay(overlayDivisionCreate);
+  })
+} catch(error) {
+  console.log(error)
+}
+
+try {
+  const formDivisionCreate = document.querySelector("#form_division-create");
   // when the user submits the form using the button in the header
-  formDivisionAdd.onsubmit = function(event) {
+  formDivisionCreate.addEventListener("submit", function(event) {
     // prevent the site from being reloaded due to the form post
     event.preventDefault();
     // compile the data for the server
-    let name = formDivisionAdd.querySelector('input[name="name"]').value;
-    let code = formDivisionAdd.querySelector('input[name="code"]').value;
+    let name = formDivisionCreate.querySelector('input[name="name"]').value;
+    let code = formDivisionCreate.querySelector('input[name="code"]').value;
     // structure the data for submitting
     let formData = {
       user_uuid: userUuid,
       name: name,
       code: code
     }
-    console.log(formData)
     // emit the socket to the server
     socket.emit("backend/division/add", formData);
-  };
+  })
 } catch(error) {
   console.log(error);
   // TO DO

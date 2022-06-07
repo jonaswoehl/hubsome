@@ -1,5 +1,5 @@
 try {
-  let buttonBackupCreate = document.querySelector('.button[data-resource="backup"][date-action="create"]');
+  let buttonBackupCreate = document.querySelector('.button[data-resource="backup"][data-action="create"]');
   buttonBackupCreate.addEventListener("click", function() {
     let overlayBackupCreate = document.querySelector(".overlay-backup_create");
     displayOverlay(overlayBackupCreate);
@@ -16,5 +16,4 @@ buttonBackupCreate.addEventListener("click", function() {
 })
 socket.on("backend/backup/create", function(data) {
   socketStatusOverlay(data);
-  downloadBlob(data.buffer, "backup.json");
 })

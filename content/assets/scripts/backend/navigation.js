@@ -1,27 +1,73 @@
 // --------------------------------------------------
+// navigation create
+// --------------------------------------------------
+let overlayNavigationCreate = document.querySelector(".overlay-navigation_create");
+let buttonNavigationCreate = document.querySelector('.button[data-resource="navigation"][data-action="create"]');
+try {
+  buttonNavigationCreate.addEventListener("click", function() {
+    displayOverlay(overlayNavigationCreate);
+  })
+} catch(error) {
+  console.log(error)
+}
+
+const formNavigationCreate = document.querySelector("#form_navigation-create");
+if (formNavigationCreate) {
+  formNavigationCreate.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    let name = formNavigationCreate.querySelector('input[name="name"]').value;
+    let code = formNavigationCreate.querySelector('input[name="code"]').value;
+    console.log("submit", {
+      user_uuid: userUuid,
+      name: name,
+      code: code
+    })
+    socket.emit("backend/navigation/create", {
+      user_uuid: userUuid,
+      name: name,
+      code: code
+    })
+    socket.on("backend/navigation/create", function(data) {
+      socketStatusOverlay(data);
+    })
+  })
+}
+
+// --------------------------------------------------
 // navigation edit
 // --------------------------------------------------
 // handling of the section state
-function toggleSection(sectionItem, hideSection) {
+function toggleSection(sectionItem, options) {
   // get the name element in case the navigation element is a section
   let navigationSectionName = sectionItem.querySelector(".navigation-section-name");
   // get the item element in case the navigation element is a singular item
   let navigationItemName = sectionItem.querySelector(".navigation-item-name");
   let navigationSectionResource = sectionItem.querySelector(".navigation-section-resource");
-  if (hideSection) {
-    navigationSectionName.classList.add("hidden");
-    navigationItemName.classList.remove("hidden");
-    navigationSectionResource.classList.add("defade");
-    sectionItem.dataset.navigationSubsection = "false";
+  if (options !== undefined && options.initialize == true) {
+    if (sectionItem.dataset.navigationSubsection == "true") {
+      displaySubsection();
+    } else {
+      hideSubsection();
+    }
   } else {
-    navigationSectionName.classList.toggle("hidden");
-    navigationItemName.classList.toggle("hidden");
-    navigationSectionResource.classList.toggle("defade");
-    if (sectionItem.dataset.navigationSubsection === "false") {
+    if (sectionItem.dataset.navigationSubsection == "false") {
+      displaySubsection()
       sectionItem.dataset.navigationSubsection = "true";
     } else {
+      hideSubsection()
       sectionItem.dataset.navigationSubsection = "false";
     }
+  }
+  function displaySubsection() {
+    navigationSectionName.dataset.visible = "true";
+    navigationItemName.dataset.visible = "false";
+    navigationSectionResource.dataset.enabled = "true";
+  }
+  function hideSubsection() {
+    navigationSectionName.dataset.visible = "false";
+    navigationItemName.dataset.visible = "true";
+    navigationSectionResource.dataset.enabled = "false";
   }
 }
 // needs to be global to be able to attach the event listeners to a new navigation section item

@@ -1,0 +1,20 @@
+<div class="overlay-static overlay-article_create hidden" data-autofocus="true">
+  <form id="form_article-create" method="post" data-type="{{type}}">
+    <h1>{{terminology type="resource" term="article"}} hinzufügen</h1>
+    <section class="form_section">
+      <div class="form_section-element form_section-row">
+        {{!-- first name --}}
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="name">Bezeichnung</label>
+          <input type="text" name="name" value="">
+        </div>
+        {{!-- last name --}}
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="reference_number">Artikelnummer</label>
+          <input type="text" name="reference_number" value="">
+        </div>
+      </div>
+    </section>
+    <button class="button button_main-action" type="submit" name="button">{{terminology type="resource" term="article"}} hinzufügen</button>
+  </form>
+</div>
