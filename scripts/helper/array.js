@@ -5,6 +5,7 @@ module.exports = function(array, method, options) {
         if (Array.isArray(array)) {
           return array.length
         } else {
+          return 0
           throw "input is no array"
         }
         break;
