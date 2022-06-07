@@ -872,7 +872,7 @@ module.exports = function(socket) {
   // adding of a tag
   socket.on("backend/tag/add", async function(formData) {
     try {
-      await database.tag.data.create(formData.name, formData.slug, formData.description_external, formData.description_internal, formData.internal, formData.active, formData.user_uuid);
+      await database.tag.data.create(formData.name, formData.slug, null, null, formData.internal, false, formData.user_uuid);
       socket.emit("backend/tag/add", {
         status: "success"
       })
