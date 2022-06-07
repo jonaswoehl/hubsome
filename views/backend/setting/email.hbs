@@ -1,0 +1,48 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_setting-email-edit">Speichern</button>
+{{/insert}}
+
+<form class="form_setting-email-edit" id="form_setting-email-edit" method="post" data-shortcut="true">
+  <h1 class="form_section-title">Kategorisierung</h1>
+  {{#expand title="Accounts" description="to do" button="Erweitern" type="account"}}
+    <section class="form_section" data-type="email_group">
+      {{!-- all defined collections --}}
+      {{#each email.account}}
+        <div class="form-setting-core_item-row">
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="referenceNumber">Interner Tag</label>
+            {{> shared/input/select targetGroup=this resourceGroup="tag" selectOption=../tag_internal style="dark"}}
+          </div>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="slug">Slug</label>
+            <input class="input-uuid" type="text" name="slug" value="{{slug}}">
+            <div class="collection-preview">
+              <span class="collection-preview_root">{{../link.root.url}}</span>/<span class="collection-preview_slug">{{!-- placeholder --}}</span><span class="collection-preview_placeholder"></span>
+            </div>
+          </div>
+          <div class="image-size_item-action" data-action="remove">
+            {{{svg "images/icons/bin.svg"}}}
+          </div>
+        </div>
+      {{/each}}
+      {{!-- new line placeholder --}}
+      <div class="form-setting-core_item-row" data-template="true">
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="referenceNumber">Interner Tag</label>
+          {{> shared/input/select targetGroup=email resourceGroup="tag_internal" selectOption=tag.internal style="dark"}}
+        </div>
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label" for="slug">Slug</label>
+          <input class="input-uuid" type="text" name="slug" value="">
+          <div class="collection-preview">
+            <span class="collection-preview_root">{{core.link.root.url}}</span>/<span class="collection-preview_slug">{{!-- placeholder --}}</span><span class="collection-preview_placeholder"></span>
+          </div>
+        </div>
+        <div class="image-size_item-action" data-action="add">
+          {{{svg "images/icons/add.svg"}}}
+        </div>
+      </div>
+    </section>
+  {{/expand}}
+</form>
