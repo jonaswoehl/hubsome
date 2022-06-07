@@ -64,7 +64,7 @@ app.get("/add", async function(req, res) {
       })
     })
   }
-  res.render("backend/tag/add", {
+  res.render("backend/tag/index", {
     title: [{
       name: "Einstellung",
       link: "/backend/setting"

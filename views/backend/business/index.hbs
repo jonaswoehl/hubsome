@@ -19,42 +19,49 @@
   <div class="button button_main-action" data-resource="business" data-action="create">{{terminology type="resource" term="business"}} hinzufügen</div>
 {{/insert}}
 
-{{!-- main content --}}
-<ul class="content-item list" data-list-select="true" data-search="true">
-  {{!-- header row --}}
-  <li class="list-header list-item">
-    <div class="list-column_aside list-row-select">{{!-- placeholder --}}</div>
-    <div class="list-column list-column_avatar">{{!-- placeholder --}}</div>
-    <div class="list-column_main">Name</div>
-    <div class="list-column">Anzahl {{terminology type="resource" term="member"}}</div>
-    <div class="list-column">Status</div>
-  </li>
-  {{!-- entry rows --}}
-  {{#each business}}
-    <li class="list-row list-item">
-      <div class="file-list-column list-column_aside file-list-icon list-row-select icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
-      <a class="list-column_anchor" href="/backend/business/{{uuid}}/edit">
-        <div class="list-column list-column_avatar">
-          {{{avatar first_initial=this.name update=false resource_group="business" resource_uuid=this.uuid size="s"}}}
-        </div>
-        <div class="list-column_main">
-          <div class="list-row_title">
-            {{this.name}}
-          </div>
-          <div class="list-row_information">
-            <span class="list-row_information-item">{{this.city}}, {{this.country.name}}</span>
-          </div>
-        </div>
-        <div class="list-column">
-          <span class="">{{this.memberCount}}</span>
-        </div>
-        <div class="list-column">
-          <span class="patch patch_status-{{#if this.active}}active">aktiv{{else}}inactive">inaktiv{{/if}}</span>
-        </div>
-      </a>
+{{#if business}}
+  {{!-- main content --}}
+  <ul class="content-item list" data-list-select="true" data-search="true">
+    {{!-- header row --}}
+    <li class="list-header list-item">
+      <div class="list-column_aside list-row-select">{{!-- placeholder --}}</div>
+      <div class="list-column list-column_avatar">{{!-- placeholder --}}</div>
+      <div class="list-column_main">Name</div>
+      <div class="list-column">Anzahl {{terminology type="resource" term="member"}}</div>
+      <div class="list-column">Status</div>
     </li>
-  {{/each}}
-</ul>
+    {{!-- entry rows --}}
+    {{#each business}}
+      <li class="list-row list-item">
+        <div class="file-list-column list-column_aside file-list-icon list-row-select icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
+        <a class="list-column_anchor" href="/backend/business/{{uuid}}/edit">
+          <div class="list-column list-column_avatar">
+            {{{avatar first_initial=this.name update=false resource_group="business" resource_uuid=this.uuid size="s"}}}
+          </div>
+          <div class="list-column_main">
+            <div class="list-row_title">
+              {{this.name}}
+            </div>
+            <div class="list-row_information">
+              <span class="list-row_information-item">{{this.city}}, {{this.country.name}}</span>
+            </div>
+          </div>
+          <div class="list-column">
+            <span class="">{{this.memberCount}}</span>
+          </div>
+          <div class="list-column">
+            <span class="patch patch_status-{{#if this.active}}active">aktiv{{else}}inactive">inaktiv{{/if}}</span>
+          </div>
+        </a>
+      </li>
+    {{/each}}
+  </ul>
+{{else}}
+  <div class="content-list-placeholder">
+    bisher sind keine Unternehmen vorhanden
+  </div>
+{{/if}}
+
 
 {{!-- overlays --}}
 {{#insert "overlay"}}

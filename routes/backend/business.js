@@ -36,7 +36,7 @@ app.get("/", async function(req, res) {
     })
   }
   // render the overview of the businesses
-  res.render("backend/business/list", {
+  res.render("backend/business/index", {
     title: [{
       name: res.locals.terminology.resource.business,
       link: "/backend/business"

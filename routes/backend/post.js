@@ -14,7 +14,7 @@ app.get("/", async function(req, res) {
   let postData = await database.post.all.get();
   let linkRoot = await database.setting.core.link.getRoot();
   // render the site
-  res.render("backend/post/list", {
+  res.render("backend/post/index", {
     title: [{
       name: "Beitrag",
       link: "/backend/post"

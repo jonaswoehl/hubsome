@@ -37,7 +37,7 @@ app.get("/", async function(req, res) {
   let genderAll = await database.gender.all.get();
   let businessAll = await database.business.all.get();
   // render the site
-  res.render("backend/member/list", {
+  res.render("backend/member/index", {
     title: [{
       name: res.locals.terminology.resource.member,
       link: "/backend/member"

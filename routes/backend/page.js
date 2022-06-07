@@ -47,7 +47,7 @@ app.get("/", async function(req, res) {
   })
   let linkRoot = await database.setting.core.link.getRoot();
   // render the site
-  res.render("backend/page/list", {
+  res.render("backend/page/index", {
     title: [{
       name: "Seite",
       link: "/backend/page"

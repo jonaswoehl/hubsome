@@ -27,7 +27,7 @@ app.get("/", async function(req, res) {
       })
     })
   }
-  res.render("backend/division/list", {
+  res.render("backend/division/index", {
     title: [{
       name: "Einstellung",
       link: "/backend/setting"

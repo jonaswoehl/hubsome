@@ -17,7 +17,7 @@ app.get("/", async function(req, res) {
   let divisionAll = await database.division.all.get();
   let genderAll = await database.gender.all.get();
   // render the site
-  res.render("backend/advisor/list", {
+  res.render("backend/advisor/index", {
     title: [{
       name: res.locals.terminology.resource.advisor,
       link: "/backend/advisor"

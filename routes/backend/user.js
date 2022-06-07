@@ -26,7 +26,7 @@ app.get("/", async function(req, res) {
   let genderAll = await database.gender.all.get();
   let roleAll = await database.role.all.get();
   // render the site
-  res.render("backend/user/list", {
+  res.render("backend/user/index", {
     title: [{
       name: res.locals.terminology.resource.user,
       link: "/backend/user"
