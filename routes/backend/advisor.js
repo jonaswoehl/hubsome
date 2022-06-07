@@ -21,9 +21,6 @@ app.get("/", async function(req, res) {
     title: [{
       name: res.locals.terminology.resource.advisor,
       link: "/backend/advisor"
-    }, {
-      name: "Übersicht",
-      link: "/backend/advisor"
     }],
     advisor: advisorData,
     business: businessAll,

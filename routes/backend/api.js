@@ -18,9 +18,6 @@ app.get("/", async function(req, res) {
     }, {
       name: "API-Zugang",
       link: "/backend/api"
-    }, {
-      name: "Übersicht",
-      link: "/backend/api"
     }],
     api: {
       data: apiData
@@ -31,6 +28,9 @@ app.get("/", async function(req, res) {
 app.get("/add", async function(req, res) {
   res.render("backend/api/add", {
     title: [{
+      name: "Einstellung",
+      link: "/backend/setting"
+    }, {
       name: "API-Zugang",
       link: "/backend/api"
     }, {

@@ -18,9 +18,6 @@ app.get("/", async function(req, res) {
     }, {
       name: "Navigation",
       link: "/backend/navigation"
-    }, {
-      name: "Übersicht",
-      link: "/backend/navigation"
     }],
     navigation: {
       data: navigationFrontendAll
@@ -35,6 +32,9 @@ app.get("/edit", async function(req, res) {
   // render the site
   res.render("backend/navigation/edit", {
     title: [{
+      name: "Einstellung",
+      link: "/backend/setting"
+    }, {
       name: "Navigation",
       link: "/backend/navigation"
     }, {

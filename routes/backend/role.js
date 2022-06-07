@@ -34,9 +34,6 @@ app.get("/", async function(req, res) {
     }, {
       name: res.locals.terminology.resource.role,
       link: "/backend/role"
-    }, {
-      name: "Übersicht",
-      link: "/backend/role"
     }],
     role: {
       data: roleAllExtended

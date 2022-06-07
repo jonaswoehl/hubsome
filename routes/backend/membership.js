@@ -36,10 +36,10 @@ app.get("/", async function(req, res) {
   shared.debug("membership all extended", membershipAllExtended)
   res.render("backend/membership/index", {
     title: [{
-      name: res.locals.terminology.resource.membership,
-      link: "/backend/membership"
+      name: "Einstellung",
+      link: "/backend/setting"
     }, {
-      name: "Übersicht",
+      name: res.locals.terminology.resource.membership,
       link: "/backend/membership"
     }],
     membership: {

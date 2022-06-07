@@ -31,9 +31,6 @@ app.get("/", async function(req, res) {
     title: [{
       name: "Datei",
       link: "/backend/file"
-    }, {
-      name: "Übersicht",
-      link: "/backend/file"
     }],
     advisor: advisorData,
     file: {

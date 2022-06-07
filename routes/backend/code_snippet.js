@@ -19,9 +19,6 @@ app.get("/", async function(req, res) {
     }, {
       name: "Code-Fragment",
       link: "/backend/code-snippet"
-    }, {
-      name: "Übersicht",
-      link: "/backend/code-snippet"
     }],
     code_snippet: {
       data: codeSnippetAll

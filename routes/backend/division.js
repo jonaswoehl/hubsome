@@ -34,9 +34,6 @@ app.get("/", async function(req, res) {
     }, {
       name: res.locals.terminology.resource.division,
       link: "/backend/division"
-    }, {
-      name: "Übersicht",
-      link: "/backend/division"
     }],
     division: {
       data: divisionAllExtended

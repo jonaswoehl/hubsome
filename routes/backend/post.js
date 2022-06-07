@@ -18,9 +18,6 @@ app.get("/", async function(req, res) {
     title: [{
       name: "Beitrag",
       link: "/backend/post"
-    }, {
-      name: "Übersicht",
-      link: "/backend/post"
     }],
     post: {
       data: postData

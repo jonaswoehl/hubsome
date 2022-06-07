@@ -16,9 +16,6 @@ app.get("/", async function(req, res) {
     title: [{
       name: "E-Mail",
       link: "/backend/email"
-    }, {
-      name: "Übersicht",
-      link: "/backend/email"
     }],
     email: {
       data: emailDataExtended

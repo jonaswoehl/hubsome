@@ -71,9 +71,6 @@ app.get("/add", async function(req, res) {
     }, {
       name: "Tag",
       link: "/backend/tag"
-    }, {
-      name: "Hinzufügen",
-      link: "/backend/tag/add"
     }],
     tag: {
       data: tagAllExtended

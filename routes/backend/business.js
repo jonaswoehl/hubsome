@@ -40,9 +40,6 @@ app.get("/", async function(req, res) {
     title: [{
       name: res.locals.terminology.resource.business,
       link: "/backend/business"
-    }, {
-      name: "Übersicht",
-      link: "/backend/business"
     }],
     business: businessAllExtended,
     fileType: [{

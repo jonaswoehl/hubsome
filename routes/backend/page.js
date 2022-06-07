@@ -51,9 +51,6 @@ app.get("/", async function(req, res) {
     title: [{
       name: "Seite",
       link: "/backend/page"
-    }, {
-      name: "Übersicht",
-      link: "/backend/page"
     }],
     collection: collection,
     page: {

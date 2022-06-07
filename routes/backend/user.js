@@ -30,9 +30,6 @@ app.get("/", async function(req, res) {
     title: [{
       name: res.locals.terminology.resource.user,
       link: "/backend/user"
-    }, {
-      name: "Übersicht",
-      link: "/backend/user"
     }],
     user: userAllExtended,
     gender: genderAll,
