@@ -5,14 +5,14 @@
   <div class="signin-content">
     <div class="signin-header">
       <div class="signin-header_brand">
-        {{#if setting.core.brand.business}}
-          {{{avatar first_initial=setting.core.brand.business.name update=false resource_group="business" resource_uuid=setting.core.brand.business.uuid size="s" style="square"}}}
+        {{#if core.brand.business}}
+          {{{avatar first_initial=core.brand.business.name update=false resource_group="business" resource_uuid=core.brand.business.uuid size="s" style="square"}}}
         {{else}}
           {{!-- to do --}}
         {{/if}}
       </div>
       <div class="signin-header_site">
-        Backend-Zugang für <a href="{{setting.core.link.root.url}}">{{setting.core.link.root.url}}</a>
+        Backend-Zugang für <a href="{{core.link.root.url}}">{{core.link.root.url}}</a>
       </div>
     </div>
     <div class="signin_information-container">
