@@ -158,6 +158,40 @@ const tables = {
     `,
     dropQuery: "DROP TABLE IF EXISTS api"
   },
+  article: {
+    createQuery: `CREATE TABLE IF NOT EXISTS article (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      reference_number VARCHAR(255) UNIQUE,
+      name VARCHAR(255) NOT NULL,
+      type VARCHAR(50) NOT NULL,
+      config TEXT,
+      version BOOLEAN NOT NULL DEFAULT false,
+      active BOOLEAN NOT NULL DEFAULT false,
+      description_external VARCHAR(255),
+      description_internal VARCHAR(255),
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, reference_number),
+      CHECK (JSON_VALID(config))
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS article"
+  },
+  article_has_resource: {
+    createQuery: `CREATE TABLE IF NOT EXISTS article_has_resource (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      article_uuid VARCHAR(36) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL,
+      resource VARCHAR(50) NOT NULL,
+      PRIMARY KEY (id)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS article_has_resource"
+  },
   business: {
     createQuery: `CREATE TABLE IF NOT EXISTS business (
       id INT(4) UNSIGNED AUTO_INCREMENT,

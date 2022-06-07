@@ -1,0 +1,95 @@
+// --------------------------------------------------
+// article add form
+// --------------------------------------------------
+let overlayArticleCreate = document.querySelector(".overlay-article_create");
+let buttonArticleCreate = document.querySelector('.button[data-resource="article"][data-action="create"]');
+if (buttonArticleCreate) {
+  buttonArticleCreate.addEventListener("click", function() {
+    displayOverlay(overlayArticleCreate);
+  })
+}
+
+let formArticleCreate = document.querySelector("#form_article-create");
+if (formArticleCreate) {
+  formArticleCreate.addEventListener("submit", function(event) {
+    event.preventDefault();
+    let name = formArticleCreate.querySelector('input[name="name"]').value;
+    let referenceNumber = formArticleCreate.querySelector('input[name="reference_number"]').value;
+    let type = formArticleCreate.dataset.type;
+    socket.emit("backend/article/create", {
+      user_uuid: userUuid,
+      name: name,
+      reference_number: referenceNumber,
+      type: type
+    })
+    socket.on("backend/article/create", function(data) {
+      socketStatusOverlay(data)
+    })
+  })
+}
+
+// --------------------------------------------------
+// article update form
+// --------------------------------------------------
+let formArticleUpdate = document.querySelector("#form_article-update");
+if (formArticleUpdate) {
+  let toggleArticleVersion = formArticleUpdate.querySelector("#article_version");
+  let multiSelectArticleSection = formArticleUpdate.querySelector("#multi-select_article").closest(".form_input-container");
+  let listArticleVersion = formArticleUpdate.querySelector('.list[data-content="article_version"]');
+  toggleArticleVersion.addEventListener("click", function() {
+    if (multiSelectArticleSection.dataset.enabled == "true") {
+      multiSelectArticleSection.dataset.enabled = "false";
+      if (listArticleVersion) {
+        listArticleVersion.dataset.enabled = "true";
+      }
+    } else {
+      multiSelectArticleSection.dataset.enabled = "true";
+      if (listArticleVersion) {
+        listArticleVersion.dataset.enabled = "false";
+      }
+    }
+  })
+  formArticleUpdate.addEventListener("submit", function(event) {
+    event.preventDefault();
+    let referenceNumber = formArticleUpdate.querySelector('input[name="reference_number"]').value;
+    let name = formArticleUpdate.querySelector('input[name="name"]').value;
+    let version = (formArticleUpdate.querySelector("#article_version").dataset.active == "true");
+    let descriptionExternal = formArticleUpdate.querySelector('textarea[name="description-external"]').value;
+    let descriptionInternal = formArticleUpdate.querySelector('textarea[name="description-internal"]').value;
+    let active = (formArticleUpdate.querySelector("#article_active").dataset.active == "true");
+    let uuid = formArticleUpdate.dataset.uuid;
+    let tagInternal = [];
+    formArticleUpdate.querySelectorAll("#multi-select_results-tag-internal .multi-select_result").forEach(function(item) {
+      tagInternal.push(item.dataset.uuid)
+    })
+    let tagExternal = [];
+    formArticleUpdate.querySelectorAll("#multi-select_results-tag-external .multi-select_result").forEach(function(item) {
+      tagExternal.push(item.dataset.uuid)
+    })
+    let article = [];
+    formArticleUpdate.querySelectorAll("#multi-select_results-article .multi-select_result").forEach(function(item) {
+      article.push(item.dataset.uuid)
+    })
+    let membership = [];
+    formArticleUpdate.querySelectorAll("#multi-select_results-membership .multi-select_result").forEach(function(item) {
+      membership.push(item.dataset.uuid)
+    })
+    socket.emit("backend/article/update", {
+      article_uuid: uuid,
+      user_uuid: userUuid,
+      reference_number: referenceNumber,
+      name: name,
+      version: version,
+      description_external: descriptionExternal,
+      description_internal: descriptionInternal,
+      active: active,
+      tag_internal: tagInternal,
+      tag_external: tagExternal,
+      article: article,
+      membership: membership
+    })
+  });
+  socket.on("backend/article/update", function(data) {
+    socketStatusOverlay(data)
+  })
+}

@@ -1,0 +1,126 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+  <div class="content-header_item">
+    <div class="content-header_icons">
+      <div class="content-header_icon-section">
+        <a class="content-header_icon" href="/backend/article/delete?uuid={{article.data.uuid}}">
+          {{{svg "images/icons/bin.svg"}}}
+        </a>
+      </div>
+    </div>
+  </div>
+  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_article-update">Speichern</button>
+{{/insert}}
+
+{{!-- main content --}}
+<div class="content-item content-profile-header">
+  {{{avatar first_initial=article.name update=true resource_group="article" resource_uuid=article.uuid size="s"}}}
+  <div class="">
+    <div class="content-profile-header-primary">{{article.name}}</div>
+    <div class="content-profile-header-secondary">{{> backend/profile-header_history resource=article}}</div>
+  </div>
+</div>
+
+<div class="content-item content-profile-body">
+  {{!-- main section --}}
+  {{!-- article edit --}}
+  <form class="content-form content-profile-form content-profile-item" id="form_article-update" method="post" data-uuid="{{article.uuid}}" data-shortcut="true">
+    {{!-- section --}}
+    {{!-- contact data --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Stammdaten</h1>
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="name">Bezeichnung</label>
+        <input type="text" name="name" value="{{article.name}}">
+      </div>
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="reference_number">Artikelnummer</label>
+        <input type="text" name="reference_number" value="{{article.reference_number}}">
+      </div>
+      {{!-- external description --}}
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="description-external">Beschreibung Extern</label>
+        <textarea name="description-external" rows="3">{{article.description_external}}</textarea>
+      </div>
+      {{!-- internal description --}}
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="description-internal">Beschreibung Intern</label>
+        <textarea name="description-internal" rows="3">{{article.description_internal}}</textarea>
+      </div>
+    </section>
+    <section class="form_section">
+      <h1 class="form_section-title">Kategorisierung</h1>
+      {{!-- tag internal multi select --}}
+      <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="referenceNumber">Intern(e) Tag(s)</label>
+        {{> shared/input/multi-select resourceGroup="tag-internal" selectOption=tag.internal selectResult=article.tag.internal}}
+      </div>
+      {{!-- tag external multi select --}}
+      <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="referenceNumber">Extern(e) Tag(s)</label>
+        {{> shared/input/multi-select resourceGroup="tag-external" selectOption=tag.external selectResult=article.tag.external}}
+      </div>
+      {{!-- versions --}}
+      <div class="form_section-element">
+        <div class="form_section-item-toggle-information">
+          <div class="form_section-item-toggle-header">Varianten-Artikel</div>
+          <div class="form_section-item-toggle-description">Zu diesem Artikel existieren verschiedene Varianten.</div>
+        </div>
+        {{> shared/input/toggle attribute="version" targetGroup=article resourceGroup="article"}}
+      </div>
+      <ul class="list" data-content="article_version" data-enabled="{{#if article.version}}false{{else}}true{{/if}}" data-visible="{{#if article.parent}}true{{else}}false{{/if}}">
+        <p>Dieser Artikel ist bereits diesen Artikel(n) als Variante zugeordnet.</p>
+        <li class="list-header list-item"><div>Artikelbezeichnung</div><div>Artikelnummer</div></li>
+        {{#each article.parent}}
+          <li class="list-row list-item">
+            <a href="/backend/article/{{this.uuid}}/edit">
+              <div>{{name}}</div>
+              <div>{{reference_number}}</div>
+            </a>
+          </li>
+        {{/each}}
+      </ul>
+      <div class="form_section-element form_input-container" data-enabled="{{#if article.version}}true{{else}}false{{/if}}">
+        <label class="form_input-label" for="referenceNumber">Verknüpfte Variantenartikel</label>
+        {{> shared/input/multi-select resourceGroup="article" selectOption=articleAll selectResult=article.article}}
+      </div>
+    </section>
+    {{!-- section --}}
+    {{!-- factura --}}
+    <section class="form_section">
+      <h1 class="form_section-title">Sichtbarkeit</h1>
+      {{!-- active --}}
+      <div class="form_section-element">
+        <div class="form_section-item-toggle-information">
+          <div class="form_section-item-toggle-header">Status</div>
+          <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der Partner nicht einloggen.</div>
+        </div>
+        {{> shared/input/toggle attribute="active" targetGroup=article resourceGroup="article"}}
+      </div>
+      {{!-- membership multi select --}}
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="referenceNumber">Ansprechpartner</label>
+        {{> shared/input/multi-select resourceGroup="membership" selectOption=membership selectResult=article.membership}}
+      </div>
+    </section>
+  </form>
+  {{!-- main section --}}
+  {{!-- employees of the article --}}
+  <div class="backend_content-account-history content-profile-item">
+    <h1 class="form_section-title">Verkaufsstatistik</h1>
+    {{!-- to do --}}
+  </div>
+</div>
+
+{{!-- custom inserts into layout --}}
+{{!-- overlays --}}
+{{#insert "overlay"}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
+{{/insert}}
+{{!-- scripts --}}
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/backend/article.js"}}"></script>
+{{/insert}}

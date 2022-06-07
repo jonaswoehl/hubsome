@@ -1,6 +1,8 @@
 module.exports = {
   advisor: require("./advisor"),
   api: require("./api"),
+  article: require("./article"),
+  articleHasResource: require("./article_has_resource"),
   business: require("./business"),
   businessHasResource: require("./business_has_resource"),
   codeSnippet: require("./code_snippet"),
