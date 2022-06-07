@@ -36,8 +36,12 @@ app.get("/:identifier?/:nested_slug?", async function(req, res, next) {
     // publically available pages
     // when public == true and published = true and pageHasMembership == null
     // --------------------
-    if (slug) {
-      pageData = await database.page.data.getBySlug(slug);
+    if (req.params.identifier && req.params.nested_slug) {
+      pageData = await database.page.data.getBySlug(req.params.nested_slug);
+    } else {
+      pageData = await database.page.data.getBySlug(req.params.identifier);
+    }
+    if (req.params.identifier) {
       if (typeof pageData == "object" && pageData.restricted == false && pageData.published == true) {
         res.locals.site_current = {
           resource: "page",

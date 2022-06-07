@@ -867,16 +867,16 @@ function uploadFile(uploadForm, displayData) {
         // ----------
         // get the relevant data for a file upload of type "file"
         let path = uploadForm.querySelector('input[name="path"]').value;
-        let name = uploadForm.querySelector('input[name="name"]').value;
+        let nameFile = uploadForm.querySelector('input[name="name"]').value;
         // start emitting the first chunk
-        uploadFileChunk(chunk[0], uploadFile, path, name);
+        uploadFileChunk(chunk[0], uploadFile, path, nameFile);
         socket.on("backend/file/upload/progress", function(data) {
           updateProgressBar(data);
           if (data.progress < 100) {
-            uploadFileChunk(chunk[data.progress], uploadFile, path, name);
+            uploadFileChunk(chunk[data.progress], uploadFile, path, nameFile);
           } else {
             // the last emit to the server triggering the actual writing of the file
-            uploadFileChunk(null, uploadFile, path, name);
+            uploadFileChunk(null, uploadFile, path, nameFile);
             socket.off("backend/file/upload/progress")
           }
         })
@@ -900,22 +900,22 @@ function uploadFile(uploadForm, displayData) {
           resize = true;
         }
         // check if a custom name was provided, e.g. for media of type "custom"
-        name;
+        let nameMedia;
         let nameCustom = uploadForm.querySelector('input[type="text"][name="name"]');
         if (nameCustom) {
-          name = nameCustom.value
+          nameMedia = nameCustom.value
         } else {
-          name = getActualFileName(uploadFile[0].name)
+          nameMedia = getActualFileName(uploadFile[0].name)
         }
         // start emitting the first chunk
-        uploadMediaChunk(chunk[0], uploadFile, resourceGroup, resourceUuid, mediaResourceGroup, name, resize);
+        uploadMediaChunk(chunk[0], uploadFile, resourceGroup, resourceUuid, mediaResourceGroup, nameMedia, resize);
         socket.on("backend/file/upload/progress", function(data) {
           updateProgressBar(data);
           if (data.progress < 100) {
-            uploadMediaChunk(chunk[data.progress], uploadFile, resourceGroup, resourceUuid, mediaResourceGroup, name, resize)
+            uploadMediaChunk(chunk[data.progress], uploadFile, resourceGroup, resourceUuid, mediaResourceGroup, nameMedia, resize)
           } else {
             // the last emit to the server triggering the actual writing of the file
-            uploadMediaChunk(null, uploadFile, resourceGroup, resourceUuid, mediaResourceGroup, name, resize);
+            uploadMediaChunk(null, uploadFile, resourceGroup, resourceUuid, mediaResourceGroup, nameMedia, resize);
             socket.off("backend/file/upload/progress");
             resolve();
           }

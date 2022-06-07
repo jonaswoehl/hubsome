@@ -33,7 +33,7 @@ function indexFiles() {
       }
     })
     async function databaseInsert(filePathItem) {
-      await database.file.data.create(filePathItem.name, null, null, "file", filePathItem.type, filePathItem.path, filePathItem.extension, filePathItem.information.size, true, filePathItem.information.created_at, "index");
+      await database.file.data.create(filePathItem.name, null, null, "file", filePathItem.type, filePathItem.path, filePathItem.extension, filePathItem.information.size, null, true, filePathItem.information.created_at, "index");
       if (filePathItem.type == "directory" && filePathItem.content.length > 0) {
         filePathItem.content.map(async function(item) {
           databaseInsert(item)
@@ -51,7 +51,7 @@ function create(name, resourceGroup, type, relativePath, userUuid) {
           let targetPath = path.join(filePathName, relativePath, name);
           fs.mkdirSync(targetPath);
           let stat = fs.statSync(targetPath);
-          await database.file.data.create(name, null, null, resourceGroup, type, relativePath, null, stat.size, true, null, userUuid);
+          await database.file.data.create(name, null, null, resourceGroup, type, relativePath, null, stat.size, null, true, null, userUuid);
         }
       }
       resolve()
@@ -122,7 +122,7 @@ function remove(fileUuid) {
     try {
       let fileData = await database.file.data.get(fileUuid);
       // evaluate wether there are versions linked to the file that need to be removed, too
-      if ("version" in fileData.config) {
+      if (fileData.config !== null && "version" in fileData.config) {
         if (fileData.config.version.length > 0) {
           // delete all versions
           await Promise.all(fileData.config.version.map(async function(versionItemUuid) {
@@ -191,7 +191,10 @@ function upload(buffer, data) {
     try {
       let imageSize;
       let stat;
+      let fileName;
+      let targetPath;
       let mediaPathRelative;
+      let resizeUuid = [];
       // evaluate the kind of file ("file", "media", "theme", ...) and handle them differently
       switch (data.kind) {
         // ----------
@@ -225,7 +228,6 @@ function upload(buffer, data) {
             let thumbnailPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, "thumbnail.png"), "media")
             await writeFile(thumbnailBuffer, thumbnailPath);
           }
-          resolve();
           break;
         // ----------
         // file of kind "media"
@@ -233,7 +235,7 @@ function upload(buffer, data) {
         case "media":
           switch (data.media_resource_group) {
             // ----------
-            // media of kind "avatar"
+            // media of kind "favicon"
             // ----------
             case "favicon":
               // get the relative path in the media directory for the file to be uploaded
@@ -245,7 +247,6 @@ function upload(buffer, data) {
               await writeFile(faviconBuffer, targetPathFavicon);
               // get the stats of the newly created file
               stat = fs.statSync(targetPathFavicon);
-              resolve();
               break;
             case "custom":
               // get the relative path in the media directory for the file to be uploaded
@@ -256,8 +257,6 @@ function upload(buffer, data) {
               if (data.resize == true) {
                 // get the different media sizes defined in the theme from the database
                 imageSize = await database.setting.core.image.getSize();
-                // initialize the array that will hold uuids of the versions of the original file
-                let resizeUuid = [];
                 // ----------
                 // resized files
                 // ----------
@@ -304,36 +303,6 @@ function upload(buffer, data) {
                   },
                   version: resizeUuid
                 });
-                // shared function for handling the file entry into the database
-                function overwriteIfExists(options) {
-                  return new Promise(async function(resolve, reject) {
-                    // check if there is already an entry matching the name and relative path
-                    let existingFile = await database.file.data.getByNameAndPath(options.file_name, options.media_path_relative);
-                    if (existingFile !== null) {
-                      resizeUuid.push(existingFile.uuid)
-                      // there is already a record which needs to updated
-                      await database.file.data.replace(existingFile.uuid, options.file_name, null, null, options.stat.size, existingFile.config, true, data.user_uuid);
-                      resolve();
-                    } else {
-                      let uuid = shared.uuid.create();
-                      resizeUuid.push(uuid)
-                      let config = {
-                        resize: true,
-                        hidden: true
-                      };
-                      if (typeof options !== "undefined" && "resize" in options && options.resize.original == true) {
-                        config.resize = {
-                          original: true
-                        }
-                        config.version = options.version
-                        delete config.hidden
-                      }
-                      // there is no record yet, so a new one is created
-                      await database.file.data.create(options.file_name, null, null, data.kind, "file", options.media_path_relative, ".png", options.stat.size, config, true, null, data.user_uuid, uuid);
-                      resolve();
-                    }
-                  })
-                }
               } else {
                 // update the absolute file path
                 let targetPathCustom = file.utility.makePathAbsolute(path.join(mediaPathRelative, data.name + data.extension), data.kind);
@@ -342,7 +311,6 @@ function upload(buffer, data) {
                 stat = fs.statSync(targetPathCustom);
                 // create a record for the file in the database
                 await database.file.data.create(data.name, null, null, data.kind, data.type, mediaPathRelative, data.extension, stat.size, true, null, data.user_uuid);
-                resolve();
               }
               break;
             case "signin-background":
@@ -351,7 +319,7 @@ function upload(buffer, data) {
               // get the different media sizes defined in the theme from the database
               imageSize = await database.setting.core.image.getSize();
               // process the uploaded file for each size individually
-              await Promise.all(imageSize.map(async function(imageSizeItem, index) {
+              await Promise.all(imageSize.map(async function(imageSizeItem) {
                 // construct the file name containing the current size
                 let fileName = "background_" + imageSizeItem.name;
                 // construct the file path on the server to which the file will be uploaded
@@ -363,51 +331,33 @@ function upload(buffer, data) {
                 // get the stats of the newly created file
                 stat = fs.statSync(targetPath);
                 // write the record to the database; if the file already exists, update the record, else create a new one
-                await overwriteIfExists();
-                // make sure that all sizes where processed and also store the file in the original resolution
-                if (index == imageSize.length - 1) {
-                  // update the file name
-                  fileName = "background_original";
-                  // update the absolute file path
-                  targetPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + ".png"), data.kind);
-                  // write the file to disk
-                  await writeFile(buffer, targetPath);
-                  // get the stats of the newly created file
-                  stat = fs.statSync(targetPath);
-                  // write the record to the database; if the file already exists, update the record, else create a new one
-                  await overwriteIfExists({
-                    resize: {
-                      original: true
-                    }
-                  });
-                }
-                // shared function for handling the file entry into the database
-                function overwriteIfExists(options) {
-                  return new Promise(async function(resolve, reject) {
-                    // check if there is already an entry matching the name and relative path
-                    let existingFile = await database.file.data.getByNameAndPath(fileName, mediaPathRelative);
-                    if (existingFile !== null) {
-                      // there is already a record which needs to updated
-                      await database.file.data.replace(existingFile.uuid, fileName, null, null, stat.size, existingFile.config, true, data.user_uuid);
-                      resolve();
-                    } else {
-                      let config = {
-                        resize: true,
-                        hidden: true
-                      };
-                      if (typeof options !== "undefined" && "resize" in options && options.resize.original == true) {
-                        config.resize = {
-                          original: true
-                        }
-                        delete config.hidden
-                      }
-                      // there is no record yet, so a new one is created
-                      await database.file.data.create(fileName, null, null, data.kind, "file", mediaPathRelative, ".png", stat.size, config, true, null, data.user_uuid);
-                      resolve();
-                    }
-                  })
-                }
+                await overwriteIfExists({
+                  file_name: fileName,
+                  stat: stat,
+                  media_path_relative: mediaPathRelative
+                });
               }))
+              // ----------
+              // original file
+              // ----------
+              // update the file name
+              fileName = "background_original";
+              // update the absolute file path
+              targetPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + ".png"), data.kind);
+              // write the file to disk
+              await writeFile(buffer, targetPath);
+              // get the stats of the newly created file
+              stat = fs.statSync(targetPath);
+              // write the record to the database; if the file already exists, update the record, else create a new one
+              await overwriteIfExists({
+                file_name: fileName,
+                stat: stat,
+                media_path_relative: mediaPathRelative,
+                resize: {
+                  original: true
+                },
+                version: resizeUuid
+              });
               break;
             default:
               // get the relative path in the media directory for the file to be uploaded
@@ -415,7 +365,7 @@ function upload(buffer, data) {
               // get the different media sizes defined in the theme from the database
               imageSize = await database.setting.core.image.getSize();
               // process the uploaded file for each size individually
-              await Promise.all(imageSize.map(async function(imageSizeItem, index) {
+              await Promise.all(imageSize.map(async function(imageSizeItem) {
                 // construct the file name containing the current size
                 let fileName = data.media_resource_group + "_" + imageSizeItem.name;
                 // construct the file path on the server to which the file will be uploaded
@@ -427,54 +377,35 @@ function upload(buffer, data) {
                 // get the stats of the newly created file
                 stat = fs.statSync(targetPath);
                 // write the record to the database; if the file already exists, update the record, else create a new one
-                await overwriteIfExists();
-                // make sure that all sizes where processed and also store the file in the original resolution
-                if (index == imageSize.length - 1) {
-                  // update the file name
-                  fileName = data.media_resource_group;
-                  // update the absolute file path
-                  targetPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + ".png"), data.kind);
-                  // write the file to disk
-                  await writeFile(buffer, targetPath);
-                  // get the stats of the newly created file
-                  stat = fs.statSync(targetPath);
-                  // write the record to the database; if the file already exists, update the record, else create a new one
-                  await overwriteIfExists({
-                    resize: {
-                      original: true
-                    }
-                  });
-                }
-                // shared function for handling the file entry into the database
-                function overwriteIfExists(options) {
-                  return new Promise(async function(resolve, reject) {
-                    // check if there is already an entry matching the name and relative path
-                    let existingFile = await database.file.data.getByNameAndPath(fileName, mediaPathRelative);
-                    if (existingFile !== null) {
-                      // there is already a record which needs to updated
-                      await database.file.data.replace(existingFile.uuid, fileName, null, null, stat.size, existingFile.config, true, data.user_uuid);
-                      resolve();
-                    } else {
-                      let config = {
-                        resize: true,
-                        hidden: true
-                      };
-                      if (typeof options !== "undefined" && "resize" in options && options.resize.original == true) {
-                        config.resize = {
-                          original: true
-                        }
-                        delete config.hidden
-                      }
-                      // there is no record yet, so a new one is created
-                      await database.file.data.create(fileName, null, null, data.kind, "file", mediaPathRelative, ".png", stat.size, config, true, null, data.user_uuid);
-                      resolve();
-                    }
-                  })
-                }
+                await overwriteIfExists({
+                  file_name: fileName,
+                  stat: stat,
+                  media_path_relative: mediaPathRelative
+                });
               }))
+              // ----------
+              // original file
+              // ----------
+              // update the file name
+              fileName = data.media_resource_group;
+              // update the absolute file path
+              targetPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + ".png"), data.kind);
+              // write the file to disk
+              await writeFile(buffer, targetPath);
+              // get the stats of the newly created file
+              stat = fs.statSync(targetPath);
+              // write the record to the database; if the file already exists, update the record, else create a new one
+              await overwriteIfExists({
+                file_name: fileName,
+                stat: stat,
+                media_path_relative: mediaPathRelative,
+                resize: {
+                  original: true
+                },
+                version: resizeUuid
+              });
               break;
           }
-          resolve();
           break;
         // ----------
         // file of kind "theme"
@@ -487,7 +418,6 @@ function upload(buffer, data) {
           }
           // await database.file.data.create()
           targetPath = file.utility.makePathAbsolute("test" + ".zip", data.kind);
-          resolve();
           break;
         // ----------
         // file of kind "backup"
@@ -499,10 +429,40 @@ function upload(buffer, data) {
           // get the stats of the newly created file
           stat = fs.statSync(targetPathBackup);
           // create a record for the file in the database
-          await database.file.data.create(data.name, data.display_name, null, data.kind, data.type, data.path, data.extension, stat.size, true, null, data.user_uuid);
-          resolve();
+          await database.file.data.create(data.name, data.display_name, null, data.kind, data.type, data.path, data.extension, stat.size, null, true, null, data.user_uuid);
           break;
       }
+      resolve();
+    // shared function for handling the file entry into the database
+    function overwriteIfExists(options) {
+      return new Promise(async function(resolve, reject) {
+        // check if there is already an entry matching the name and relative path
+        let existingFile = await database.file.data.getByNameAndPath(options.file_name, options.media_path_relative);
+        if (existingFile !== null) {
+          resizeUuid.push(existingFile.uuid)
+          // there is already a record which needs to updated
+          await database.file.data.replace(existingFile.uuid, options.file_name, null, null, options.stat.size, existingFile.config, true, data.user_uuid);
+          resolve();
+        } else {
+          let uuid = shared.uuid.create();
+          resizeUuid.push(uuid)
+          let config = {
+            resize: true,
+            hidden: true
+          };
+          if (typeof options !== "undefined" && "resize" in options && options.resize.original == true) {
+            config.resize = {
+              original: true
+            }
+            config.version = options.version
+            delete config.hidden
+          }
+          // there is no record yet, so a new one is created
+          await database.file.data.create(options.file_name, null, null, data.kind, "file", options.media_path_relative, ".png", options.stat.size, config, true, null, data.user_uuid, uuid);
+          resolve();
+        }
+      })
+    }
     } catch(error) {
       reject(error)
     }

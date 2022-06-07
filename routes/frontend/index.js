@@ -45,6 +45,7 @@ app.use(async function(req, res, next) {
     business: await database.business.data.get(coreBusinessUuid),
     logo: path.join("/media", file.utility.createMediaPathRelative("business", coreBusinessUuid, "avatar"), "avatar_l.png")
   }
+  shared.debug("res locals", res.locals)
   res.locals.core = {};
   res.locals.navigation = await database.navigation.all.getByResourceGroup("frontend");
   res.locals.theme = {
@@ -66,7 +67,7 @@ app.use(async function(req, res, next) {
       res.locals.member = req.session.member;
       res.locals.member.business = await database.business.data.get(req.session.member.business_uuid);
       res.locals.member.advisor = await database.businessHasResource.advisor.getAdvisor(req.session.member.business_uuid);
-      if (res.locals.member.advisor.length > 0) {
+      if (res.locals.member.advisor !== null && res.locals.member.advisor.length > 0) {
         await Promise.all(res.locals.member.advisor.map(async function(item) {
           item.business = await database.business.data.get(item.business_uuid)
         }))
@@ -77,7 +78,7 @@ app.use(async function(req, res, next) {
         filePath = req.query.path
       }
       res.locals.member.file = await database.fileHasResource.membership.getFileByPath(req.session.member.business.membership_uuid, filePath);
-      if (res.locals.member.file.length > 0) {
+      if (res.locals.member.file !== null && res.locals.member.file.length > 0) {
         await Promise.all(res.locals.member.file.map(async function(item) {
           item.advisor = await database.fileHasResource.advisor.getAdvisor(item.uuid)
         }))
@@ -85,7 +86,7 @@ app.use(async function(req, res, next) {
       // get only the posts available for the membership
       res.locals.member.post = await database.postHasResource.membership.getPost(req.session.member.business.membership_uuid);
       // extend the post data
-      if (res.locals.member.post.length > 0) {
+      if (res.locals.member.post !== null && res.locals.member.post.length > 0) {
         await Promise.all(res.locals.member.post.map(async function(item) {
           item.tag = await database.postHasResource.tag.getTag(item.uuid);
           item.user = await database.postHasResource.user.getUser(item.uuid);
