@@ -76,11 +76,11 @@ function getFileByPath(membershipUuid, filePath) {
           // if a match was found push the file item data to the result array
           tmpArray.push(fileByPathItem);
         }
-        resolve()
       }))
+      resolve(tmpArray)
+    } else {
+      resolve(null)
     }
-    // iterate over all file uuids available for the particular membership
-    resolve(tmpArray)
   })
 }
 
