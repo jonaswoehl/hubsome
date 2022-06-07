@@ -76,7 +76,7 @@
           </div>
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="slug">Slug</label>
-            <input class="input-uuid" type="text" name="slug" value="{{this.slug}}">
+            <input class="input-uuid" type="text" name="slug" value="{{slug}}">
             <div class="collection-preview">
               <span class="collection-preview_root">{{../link.root.url}}</span>/<span class="collection-preview_slug">{{!-- placeholder --}}</span><span class="collection-preview_placeholder"></span>
             </div>
@@ -96,7 +96,7 @@
           <label class="form_input-label" for="slug">Slug</label>
           <input class="input-uuid" type="text" name="slug" value="">
           <div class="collection-preview">
-            <span class="collection-preview_root">{{link.root.url}}</span>/<span class="collection-preview_slug">{{!-- placeholder --}}</span><span class="collection-preview_placeholder"></span>
+            <span class="collection-preview_root">{{core.link.root.url}}</span>/<span class="collection-preview_slug">{{!-- placeholder --}}</span><span class="collection-preview_placeholder"></span>
           </div>
         </div>
         <div class="image-size_item-action" data-action="add">
