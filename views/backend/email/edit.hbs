@@ -31,9 +31,9 @@
 
 <form class="email-form" method="post" id="form_email-edit" data-uuid="{{email.data.uuid}}" data-shortcut="true">
   {{!-- sender --}}
-  <section class="form_section email_recipient">
+  <section class="form_section email_sender">
     <h1 class="form_section-title">Absender</h1>
-    {{> shared/input/select}}
+    {{> shared/input/select this targetGroup=email resourceGroup="email-account" selectOption=email.account}}
   </section>
   {{!-- recipients --}}
   <section class="form_section email_recipient">
