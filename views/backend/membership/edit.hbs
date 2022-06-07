@@ -83,9 +83,9 @@
       </li>
       {{#each membership.business}}
       <li class="backend_account-history-list-row">
-        <div class="backend_account-history-list-column-main">
-          {{this.name}}
-        </div>
+        <a href="/backend/business/{{uuid}}/edit" class="backend_account-history-list-column-main">
+          {{name}}
+        </a>
       </li>
       {{/each}}
     </ul>
