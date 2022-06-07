@@ -58,7 +58,6 @@
 /* --------------------------------------------------
 fonts setup
 -------------------------------------------------- */
-
 /* source-sans-pro-200 - latin */
 @font-face {
   font-family: 'Source Sans Pro';
@@ -541,6 +540,11 @@ generic site structure
 .site-overlay {
   z-index: 10;
 }
+.content-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4rem;
+}
 /* --------------------------------------------------
 generic classes
 -------------------------------------------------- */
@@ -579,6 +583,11 @@ generic classes
   filter: blur(8px);
 }
 .defade {
+  filter: grayscale(1);
+  opacity: 0.2;
+  pointer-events: none;
+}
+*[data-enabled="false"] {
   filter: grayscale(1);
   opacity: 0.2;
   pointer-events: none;
@@ -1136,7 +1145,7 @@ input[type="file"] {
   height: 0.4rem;
   margin-bottom: 0.2rem;
   border-radius: 1rem;
-  background-color: var(--color-elaskon-product-accent-green);
+  background-color: var(--color-elaskon-generic-white);
   transition: all var(--transition-timing-fast);
 }
 .upload_progress-text {
@@ -1244,6 +1253,8 @@ avatar
   text-transform: uppercase;
   letter-spacing: 0.1rem;
   margin: 0 2rem 0 0;
+}
+.avatar[data-update="true"] {
   cursor: pointer;
 }
 .avatar[data-style="circle"] {
@@ -1302,6 +1313,9 @@ avatar
   aspect-ratio: 1 / 1;
   border-radius: 50%;
 }
+.file-dropzone[data-drop-media-resource-group="avatar"] {
+  padding: 0;
+}
 .import_file-icon {
   position: absolute;
   top: 50%;
@@ -1338,8 +1352,8 @@ edit forms (e.g. for members or users)
   flex-direction: column;
   gap: 1rem;
 }
-.form_section:not(:last-of-type) {
-  margin: 0 0 2rem 0;
+.form_section p {
+  margin-bottom: 0;
 }
 .form_section-element {
   display: flex;
@@ -1357,7 +1371,6 @@ edit forms (e.g. for members or users)
 h1.form_section-title {
   font-size: 1.2rem;
   font-weight: 200;
-  margin-bottom: 1rem;
 }
 h1.form_section-title::before {
   content: "/";
@@ -1583,7 +1596,6 @@ backend layout
   height: 100vh;
   position: sticky;
   top: 0;
-  /* margin-right: var(--site-padding); */
   padding-right: 2rem;
   border-right: 1px solid var(--color-elaskon-generic-dark-shade-1);
   transition: all var(--transition-timing-regular);
@@ -1647,7 +1659,7 @@ backend navigation
   flex-shrink: 0;
   width: var(--avatar-size-regular);
   height: var(--avatar-size-regular);
-  filter: grayscale();
+  filter: grayscale(1) brightness(10);
 }
 .navigation-header_name {
   font-size: 0.8rem;
@@ -1929,6 +1941,7 @@ account edit (member, user, business, ...)
 }
 .content-profile-form {
   flex-basis: 50%;
+  height: fit-content;
   background-color: var(--color-elaskon-web-darkgrey);
 }
 input[type="text"], textarea {
@@ -2567,7 +2580,7 @@ canvas[id*="chart"] {
   flex-basis: 0;
   font-size: 0.8rem;
   transition: all var(--transition-timing-regular);
-  transform: translateX(50%);
+  transform: translateX(-50%);
   position: relative;
 }
 .chart-main-label-item .label {
@@ -2579,7 +2592,7 @@ canvas[id*="chart"] {
   height: 100%;
   padding: 2rem;
   opacity: 0;
-  background-color: rgba(255, 255, 255, 0.5);
+  background-color: var(--color-elaskon-generic-dark);
   border-radius: 0.2rem;
   border-bottom-left-radius: 0;
   border-top-left-radius: 0;
@@ -3097,6 +3110,7 @@ expand helper
 .expand-header_text {
   display: flex;
   flex-direction: column;
+  flex-grow: 1;
 }
 .expand-header_title {
   font-weight: 600;
@@ -3306,6 +3320,25 @@ expand helper
   padding: 0;
 }
 
+/* --------------------------------------------------
+route: article
+-------------------------------------------------- */
+#form_article-update .list-item a, #form_article-update .list-header {
+  display: flex;
+  flex-direction: row;
+  flex-grow: 1;
+  gap: 2rem;
+  justify-content: space-between;
+}
+#form_article-update .list-item a {
+  color: inherit;
+}
+#form_article-update *[data-enabled="false"] {
+  display: none;
+}
+#form_article-update [data-enabled][data-visible="false"] {
+  display: none;
+}
 /* --------------------------------------------------
 route: backup
 -------------------------------------------------- */
