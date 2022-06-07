@@ -214,6 +214,7 @@ app.get("/", async function(req, res) {
 
 
 app.use("/advisor", require("./advisor"));
+app.use("/article", require("./article"));
 app.use("/api", require("./api"));
 app.use("/business", require("./business"));
 app.use("/backup", require("./backup"));

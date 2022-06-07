@@ -97,4 +97,20 @@ app.get("/theme", async function(req, res) {
   })
 })
 
+app.get("/article", async function(req, res) {
+  let tagInternalData = await database.tag.all.getInternal();
+  res.render("backend/setting/article", {
+    title: [{
+      name: "Einstellung",
+      link: "/backend/setting"
+    }, {
+      name: "Artikel",
+      link: "/backend/setting/article"
+    }],
+    tag: {
+      internal: tagInternalData
+    }
+  })
+})
+
 module.exports = app;

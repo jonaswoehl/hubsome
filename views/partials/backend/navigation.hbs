@@ -1,7 +1,7 @@
 {{!-- header --}}
 <div class="navigation-header">
   {{#if core.brand.business}}
-    {{{avatar first_initial=core.brand.business.name update=false resource_group="business" resource_uuid=core.brand.business.uuid size="s"}}}
+    {{{avatar first_initial=core.brand.business.name update=false resource_group="business" style="square" resource_uuid=core.brand.business.uuid size="s"}}}
   {{else}}
     {{!-- to do --}}
   {{/if}}
@@ -92,6 +92,37 @@
       </ul>
     </li>
   {{/if}}
+  <li class="navigation-group">
+    <div class="navigation-group-title">
+      <span>Artikel</span>
+      {{{svg "images/icons/arrow.svg" class="navigation-group-icon"}}}
+    </div>
+    <ul class="navigation navigation-group-item">
+      <h2>Artikel</h2>
+      <li class="navigation-item">
+        <a href="/backend/article/product">
+          <div class="navigation-item_icon">{{{svg "images/icons/product.svg"}}}</div>
+          <div class="navigation-item_name">Produkte</div>
+        </a>
+      </li>
+      <li class="navigation-item">
+        <a href="/backend/article/service">
+          <div class="navigation-item_icon">{{{svg "images/icons/service.svg"}}}</div>
+          <div class="navigation-item_name">Dienstleistungen</div>
+        </a>
+      </li>
+      <li class="navigation-item">
+        <a href="/backend/article/merchandise">
+          <div class="navigation-item_icon">{{{svg "images/icons/merchandise.svg"}}}</div>
+          <div class="navigation-item_name">Werbemittel</div>
+        </a>
+      </li>
+      <div class="navigation-group-item-button">
+        {{{svg "images/icons/arrow.svg" class="navigation-group-icon"}}}
+        <span>zurück</span>
+      </div>
+    </ul>
+  </li>
   {{#if session.user.hasComponent.email}}
     <li class="navigation-item">
       <a href="/backend/email">

@@ -29,6 +29,56 @@ module.exports = function(socket) {
     }
   })
   // --------------------------------------------------
+  // article
+  // --------------------------------------------------
+  socket.on("backend/article/create", async function(data) {
+    try {
+      await database.article.data.create({
+        reference_number: data.reference_number,
+        name: data.name,
+        type: data.type,
+        config: null,
+        active: false,
+        description_external: null,
+        description_internal: null,
+        user_uuid: data.user_uuid
+      })
+      socket.emit("backend/article/create", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/article/create", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+  socket.on("backend/article/update", async function(data) {
+    try {
+      await database.article.data.update({
+        reference_number: data.reference_number,
+        name: data.name,
+        version: data.version,
+        description_external: data.description_external,
+        description_internal: data.description_internal,
+        active: data.active,
+        user_uuid: data.user_uuid,
+        uuid: data.article_uuid
+      })
+      await database.articleHasResource.tag.update(data.article_uuid, data.tag_internal.concat(data.tag_external));
+      await database.articleHasResource.article.update(data.article_uuid, data.article);
+      await database.articleHasResource.membership.update(data.article_uuid, data.membership);
+      socket.emit("backend/article/update", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/article/update", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+  // --------------------------------------------------
   // backup
   // --------------------------------------------------
   socket.on("backend/backup/create", async function(data) {
