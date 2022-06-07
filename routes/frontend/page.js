@@ -25,7 +25,7 @@ let themeLayoutsDirectory = path.join(themeViewsDirectory, "layouts");
 // --------------------------------------------------
 app.get("/:identifier?/:nested_slug?", async function(req, res, next) {
   // get the requested route/slug
-  let slug = req.params.identifier;
+  let slug;
   // initialize the variable that will hold the compiled html to be insertend in the {{{content}}} block in the view
   let content;
   let title;
@@ -36,72 +36,13 @@ app.get("/:identifier?/:nested_slug?", async function(req, res, next) {
     // publically available pages
     // when public == true and published = true and pageHasMembership == null
     // --------------------
-    if (req.params.identifier && req.params.nested_slug) {
+    if (req.params.identifier !== undefined && req.params.nested_slug !== undefined) {
       pageData = await database.page.data.getBySlug(req.params.nested_slug);
-    } else {
+      slug = req.params.nested_slug;
+    } else if (req.params.identifier !== undefined ) {
       pageData = await database.page.data.getBySlug(req.params.identifier);
+      slug = req.params.identifier;
     }
-    if (req.params.identifier) {
-      if (typeof pageData == "object" && pageData.restricted == false && pageData.published == true) {
-        res.locals.site_current = {
-          resource: "page",
-          uuid: pageData.uuid
-        }
-        // if pageData is valid, overwrite the content variable
-        // compile the html string stored in the database to allow working with handlebars variables
-        // the context deferrs from the context in the themes and is defined in the global routing index.js
-        // compile the template string
-        let template = engine.frontend._compileTemplate(pageData.html);
-        // --------------------
-        // parameters for compiling
-        // --------------------
-        // the options object for the handlebars compiling
-        templateOptions = {
-          // combine the custom helpers and the page specific ones
-          helpers: Object.assign(helper, {
-            page: function(options) {
-              return options.fn(pageData)
-            }
-          })
-        }
-        // render the template and pass in the custom helpers
-        content = engine.frontend._renderTemplate(template, req.app.locals.context, templateOptions);
-        res.locals.site.title = pageData.title;
-        // --------------------
-        // regular route
-        // --------------------
-        if (fs.existsSync(path.join(themeViewsDirectory, slug + ".hbs"))) {
-          res.render(slug, {
-            slug: slug,
-            content: content
-          });
-        } else {
-          res.render("default", {
-            slug: slug,
-            content: content
-          })
-        }
-        // to do
-        // routing needs to be ended here, otherwise the redirect to signin will be done
-        throw true;
-      }
-    }
-    // --------------------
-    // redirecting to dedicated signin page
-    // --------------------
-    // check if the member is already signed in by searching for the member object in the session
-    // check if a view called "signin.hbs" exists; if so a redirect to /signin will be done
-    // if no dedicated signin.hbs view is existent, the default view will be rendered
-    if ("member" in req.session == false && fs.existsSync(path.join(themeViewsDirectory, "signin.hbs"))) {
-      if (req.path !== "/signin") {
-        res.redirect("/signin");
-      }
-    }
-    // --------------------
-    // regular routing
-    // --------------------
-    // if the member is signed in already the landingpage is skipped and the dashboard is rendered
-    // check if the url was called with a slug
     if (slug) {
       switch (slug) {
         case "index":
@@ -115,127 +56,68 @@ app.get("/:identifier?/:nested_slug?", async function(req, res, next) {
           }
           break;
       }
-      pageData = await database.page.data.getBySlug(slug);
-      // --------------------
-      // parameters for compiling
-      // --------------------
-      // the options object for the handlebars compiling
-      templateOptions = {
-        // combine the custom helpers and the page specific ones
-        helpers: Object.assign(helper, {
-          page: function(options) {
-            return options.fn(pageData)
-          }
-        })
-      }
-      // set the context that has the same structure for all page routes
-      // --------------------
-      // collection route
-      // --------------------
-      let collectionAll = await database.setting.core.link.getCollectionAll();
-      // evaluate wether there are any collections to process
-      if (collectionAll.length > 0) {
-        // ----------
-        // redirect a site called by its original slug to the site with the collection slug
-        // ----------
-        if (pageData) {
-          let pageTagAll = await database.pageHasResource.tag.getTag(pageData.uuid);
-          if (pageTagAll && pageTagAll.length > 0) {
-            let collectionSlug;
-            if (collectionAll.length > 0) {
-              collectionAll.forEach(function(collectionItem) {
-                if (pageTagAll.some(function(item) {
-                  return item.uuid == collectionItem.tag_uuid
-                })) {
-                  collectionSlug = collectionItem.slug
-                }
-              })
-              if (typeof collectionSlug == "string" && collectionSlug !== "") {
-                res.redirect("/" + collectionSlug + "/" + slug)
+      if (typeof pageData == "object") {
+        if (pageData.published == true) {
+          if (pageData.restricted == false) {
+            // page is marked as publically available
+            // check if the page belongs to a collection and re-route if necessary
+            processCollection(pageData)
+            // render the page to the client
+            renderPage(pageData)
+          } else {
+            // check if there is a dedicated signin route and if the member is signed in
+            processSignin()
+            // ----------
+            // access validation
+            // ----------
+            // get all memberships that are linked to the page (access is only restricted to certain memberships if any membership was linked)
+            let pageMembership = await database.pageHasResource.membership.getMembership(pageData.uuid);
+            if (pageMembership !== null && pageMembership.length > 0) {
+              // check if the business of the member has the appropriate membership to access the site
+              if ("member" in req.session && req.session.member.business.membership_uuid !== null && pageMembership.some(function(item) {
+                return item.uuid == req.session.member.business.membership_uuid
+              }) == false) {
+                // if the member is not eligible, throw an error
+                throw new shared.error.Create(403)
               }
             }
+            // check if the page belongs to a collection and re-route if necessary
+            processCollection(pageData)
+            // render the page to the client
+            renderPage(pageData)
           }
+        } else {
+          throw new shared.error.Create(404)
         }
-        // ----------
-        // process routes pointing to a collection
-        // ----------
-        if (collectionAll.some(function(item) {
-          return item.slug == slug
-        })) {
-          pageData = await database.page.data.getBySlug(req.params.nested_slug);
-        }
-      }
-      // check if pageData was returned
-      if (typeof pageData == "object" && "html" in pageData) {
-        res.locals.site_current = {
-          resource: "page",
-          uuid: pageData.uuid
-        }
-        // if pageData is valid, overwrite the content variable
-        // compile the html string stored in the database to allow working with handlebars variables
-        // the context deferrs from the context in the themes and is defined in the global routing index.js
-        // compile the template string
-        let template = engine.frontend._compileTemplate(pageData.html);
-        // --------------------
-        // parameters for compiling
-        // --------------------
-        // the options object for the handlebars compiling
-        templateOptions = {
-          // combine the custom helpers and the page specific ones
-          helpers: Object.assign(helper, {
-            page: function(options) {
-              return options.fn(pageData)
-            }
-          })
-        }
-        // render the template and pass in the custom helpers
-        content = engine.frontend._renderTemplate(template, req.app.locals.context, templateOptions);
-        res.locals.site.title = pageData.title;
       } else {
         throw new shared.error.Create(404)
-      }
-      // --------------------
-      // regular route
-      // --------------------
-      if (fs.existsSync(path.join(themeViewsDirectory, slug + ".hbs"))) {
-        res.render(slug, {
-          slug: slug,
-          content: content
-        })
-      } else {
-        res.render("default", {
-          slug: slug,
-          content: content
-        })
       }
     } else {
       // --------------------
       // routes without a slug
       // --------------------
+      processSignin()
       // check if a page with the slug "index" was created
       pageData = await database.page.data.getBySlug("index");
       // make sure that a page with the slug "index" was defined in the backend
       if (typeof pageData == "object" && "html" in pageData) {
-        // compile the html string stored in the database to allow working with handlebars variables
-        // compile the template string
-        let template = engine.frontend._compileTemplate(pageData.html);
-        // render the template and pass in the custom helpers
-        content = engine.frontend._renderTemplate(template, req.app.locals.context, templateOptions);
-        res.locals.site.title = pageData.title;
-      }
-      // check if the theme contains a dedicated index.hbs view
-      if (fs.existsSync(path.join(themeViewsDirectory, "index.hbs"))) {
-        // index.hbs exists
-        res.render("index", {
-          slug: slug,
-          content: content
-        });
+        slug = "index";
+        renderPage(pageData);
       } else {
-        // index.hbs does not exist
-        res.render("default", {
-          slug: slug,
-          content: content
-        })
+        // check if the theme contains a dedicated index.hbs view
+        if (fs.existsSync(path.join(themeViewsDirectory, "index.hbs"))) {
+          // index.hbs exists
+          res.render("index", {
+            slug: slug,
+            content: content
+          });
+        } else {
+          // index.hbs does not exist
+          res.render("default", {
+            slug: slug,
+            content: content
+          })
+        }
       }
     }
   } catch(error) {
@@ -248,6 +130,87 @@ app.get("/:identifier?/:nested_slug?", async function(req, res, next) {
       res.render("default", {
         slug: slug,
         content: error
+      })
+    }
+  }
+  function processSignin() {
+    // --------------------
+    // redirecting to dedicated signin page
+    // --------------------
+    // check if the member is already signed in by searching for the member object in the session
+    // check if a view called "signin.hbs" exists; if so a redirect to /signin will be done
+    // if no dedicated signin.hbs view is existent, the default view will be rendered
+    if ("member" in req.session == false && fs.existsSync(path.join(themeViewsDirectory, "signin.hbs"))) {
+      if (req.path !== "/signin") {
+        res.redirect("/signin");
+      }
+    }
+  }
+  // ----------
+  // shared function for checking if a page is part of a collection and needs to be redirected
+  // ----------
+  async function processCollection(pageData) {
+    let collectionAll = await database.setting.core.link.getCollectionAll();
+    // evaluate wether there are any collections to process
+    if (collectionAll.length > 0) {
+      let pageTagAll = await database.pageHasResource.tag.getTag(pageData.uuid);
+      if (pageTagAll && pageTagAll.length > 0) {
+        let collectionSlug;
+        if (collectionAll.length > 0) {
+          collectionAll.forEach(function(collectionItem) {
+            if (pageTagAll.some(function(item) {
+              return item.uuid == collectionItem.tag_uuid
+            })) {
+              collectionSlug = collectionItem.slug
+            }
+          })
+          if (req.params.nested_slug == undefined && typeof collectionSlug == "string" && collectionSlug !== "") {
+            res.redirect("/" + collectionSlug + "/" + slug)
+          }
+        }
+      }
+    }
+  }
+  // ----------
+  // shared function for rendering a regular page
+  // ----------
+  function renderPage(pageData) {
+    res.locals.site_current = {
+      resource: "page",
+      uuid: pageData.uuid
+    }
+    // if pageData is valid, overwrite the content variable
+    // compile the html string stored in the database to allow working with handlebars variables
+    // the context deferrs from the context in the themes and is defined in the global routing index.js
+    // compile the template string
+    let template = engine.frontend._compileTemplate(pageData.html);
+    // --------------------
+    // parameters for compiling
+    // --------------------
+    // the options object for the handlebars compiling
+    templateOptions = {
+      // combine the custom helpers and the page specific ones
+      helpers: Object.assign(helper, {
+        page: function(options) {
+          return options.fn(pageData)
+        }
+      })
+    }
+    // render the template and pass in the custom helpers
+    content = engine.frontend._renderTemplate(template, req.app.locals.context, templateOptions);
+    res.locals.site.title = pageData.title;
+    // --------------------
+    // regular route
+    // --------------------
+    if (fs.existsSync(path.join(themeViewsDirectory, slug + ".hbs"))) {
+      res.render(slug, {
+        slug: slug,
+        content: content
+      });
+    } else {
+      res.render("default", {
+        slug: slug,
+        content: content
       })
     }
   }
