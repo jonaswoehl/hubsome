@@ -21,6 +21,21 @@ function get() {
   })
 }
 
+function getExternal() {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "SELECT * FROM tag WHERE internal=?",
+      values: [false]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve(results)
+      }
+    })
+  })
+}
+
 function getInternal() {
   return new Promise(function(resolve, reject) {
     database.setup.connection.query({
@@ -38,5 +53,6 @@ function getInternal() {
 
 module.exports = {
   get: get,
+  getExternal: getExternal,
   getInternal: getInternal
 }
