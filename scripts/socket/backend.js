@@ -15,7 +15,9 @@ module.exports = function(socket) {
     try {
       let token = shared.token.create(config.security.token_length);
       // register the token in the database
-      await database.token.data.register(data.resource, data.uuid, token);
+      await database.token.data.register(data.resource, data.uuid, token, {
+        impersonate: true
+      });
       let signinUrl = session.signinUrl.create(token);
       socket.emit("backend/signin/create", {
         status: "success",

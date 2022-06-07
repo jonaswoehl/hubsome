@@ -51,7 +51,7 @@ app.post("/:target?", async function(req, res, next) {
       // generate a token for the sign in event
       let token = shared.token.create(config.security.token_length);
       // register the token in the database
-      await database.token.data.register(resource, uuid, token);
+      await database.token.data.register(resource, uuid, token, null);
       // send an email with the sign in token to the successfully verified email address
       email.signin.send(emailAddress, token, "context", res);
       // redirect and render a confirmation site
@@ -90,8 +90,12 @@ app.get("/:token", async function(req, res) {
     // get the data associated with the token
     // mainly for getting the uuid
     let tokenData = await database.token.data.verify(token);
-    // create a record in the history table
-    await database.history.data.create(tokenData.resource, tokenData.resource_uuid, "signin");
+    shared.debug("token data", tokenData)
+    // avoid tracking of signin event in history if the token was generated as part of the impersonation from the backend
+    if (tokenData.config !== null && "impersonate" in tokenData.config == false) {
+      // create a record in the history table
+      await database.history.data.create(tokenData.resource, tokenData.resource_uuid, "signin");
+    }
     // write the data of the member or user into the session
     let resourceData = await database[tokenData.resource].data.get(tokenData.resource_uuid);
     req.session[tokenData.resource] = resourceData;

@@ -52,12 +52,15 @@ function getByToken(token) {
   })
 }
 
-function register(resource, resourceUuid, token) {
+function register(resource, resourceUuid, token, config) {
   return new Promise(function(resolve, reject) {
     let uuid = shared.uuid.create();
+    if (config !== null && typeof config == "object") {
+      config = JSON.stringify(config)
+    }
     database.setup.connection.query({
-      sql: "INSERT INTO token (uuid, resource, resource_uuid, token) VALUES (?, ?, ?, ?)",
-      values: [uuid, resource, resourceUuid, token]
+      sql: "INSERT INTO token (uuid, resource, resource_uuid, token, config) VALUES (?, ?, ?, ?, ?)",
+      values: [uuid, resource, resourceUuid, token, config]
     }, function(error, results, fields) {
       if (error) {
         reject(error);
@@ -94,6 +97,11 @@ function verify(token) {
       } else {
         // if a matching token was found, the array length is > 0
         if (typeof results !== "undefined" && results.length > 0) {
+          try {
+            results[0].config = JSON.parse(results[0].config)
+          } catch(error) {
+            // to do
+          }
           // with uuid and token matching there can only be one result, so the first element of the array is resolved
           resolve(results[0]);
         } else {

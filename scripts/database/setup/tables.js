@@ -694,10 +694,12 @@ const tables = {
       resource VARCHAR(50) NOT NULL,
       resource_uuid VARCHAR(36) NOT NULL,
       token VARCHAR(255) NOT NULL UNIQUE,
+      config TEXT,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       expires_at DATETIME,
       PRIMARY KEY (id),
-      UNIQUE KEY (uuid, resource_uuid, token)
+      UNIQUE KEY (uuid, resource_uuid, token),
+      CHECK (JSON_VALID(config))
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS token"
