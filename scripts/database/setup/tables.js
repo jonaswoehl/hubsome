@@ -130,13 +130,13 @@ const tables = {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS advisor",
-    defaultInsertQuery: `INSERT INTO advisor (uuid, first_name, last_name, email, phone_mobile, phone_landline, email_update, active, created_by) VALUES
-      ('` + shared.uuid.create() + `', 'Michael', 'Kronschnabl', 'michael.kronschnabl@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup'),
-      ('` + shared.uuid.create() + `', 'Lars', 'Mohrholz', 'lars.mohrholz@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup'),
-      ('` + shared.uuid.create() + `', 'Olaf', 'Pötzsch', 'olaf.poetzsch@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup'),
-      ('` + shared.uuid.create() + `', 'Mandy', 'Behnke', 'mandy.behnke@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup'),
-      ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup')
-    `
+    // defaultInsertQuery: `INSERT INTO advisor (uuid, first_name, last_name, email, phone_mobile, phone_landline, email_update, active, created_by) VALUES
+    //   ('` + shared.uuid.create() + `', 'Michael', 'Kronschnabl', 'michael.kronschnabl@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup'),
+    //   ('` + shared.uuid.create() + `', 'Lars', 'Mohrholz', 'lars.mohrholz@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup'),
+    //   ('` + shared.uuid.create() + `', 'Olaf', 'Pötzsch', 'olaf.poetzsch@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup'),
+    //   ('` + shared.uuid.create() + `', 'Mandy', 'Behnke', 'mandy.behnke@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup'),
+    //   ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup')
+    // `
   },
   api: {
     createQuery: `CREATE TABLE IF NOT EXISTS api (
@@ -216,10 +216,10 @@ const tables = {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS business",
-    defaultInsertQuery: `INSERT INTO business (uuid, name, street, street_number, postal_code, city, email_update, active, created_by) VALUES
-      ('` + shared.uuid.create() + `', 'ELASKON Sachsen GmbH & Co. KG für Spezialschmierstoffe', 'Lohrmannstr.', '10', '01237', 'Dresden', true, true, 'setup'),
-      ('` + shared.uuid.create() + `', 'Musterfirma GmbH & Co. KG', 'Musterstr.', '1c', '01234', 'Musterstadt', true, false, 'setup')
-    `
+    // defaultInsertQuery: `INSERT INTO business (uuid, name, street, street_number, postal_code, city, email_update, active, created_by) VALUES
+    //   ('` + shared.uuid.create() + `', 'ELASKON Sachsen GmbH & Co. KG für Spezialschmierstoffe', 'Lohrmannstr.', '10', '01237', 'Dresden', true, true, 'setup'),
+    //   ('` + shared.uuid.create() + `', 'Musterfirma GmbH & Co. KG', 'Musterstr.', '1c', '01234', 'Musterstadt', true, false, 'setup')
+    // `
   },
   business_has_resource: {
     createQuery: `CREATE TABLE IF NOT EXISTS business_has_resource (
@@ -270,11 +270,11 @@ const tables = {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS code_snippet",
-    defaultInsertQuery: `INSERT INTO code_snippet (uuid, code, name, description, html, active, created_by) VALUES
-    ('` + shared.uuid.create() + `', 'basic <div> snippet', 'div_test', 'first description', '<div class="test-class">first snippet</div>', true, 'setup'),
-    ('` + shared.uuid.create() + `', 'basic <span> snippet', 'span_test', 'second description', '<span class="another-class">second snippet</span>', true, 'setup'),
-    ('` + shared.uuid.create() + `', 'basic list', 'third description', 'list_test', '<ul class="snippet-list"><li>first bullet</li><li>second bullet</li></ul>', false, 'setup')
-    `
+    // defaultInsertQuery: `INSERT INTO code_snippet (uuid, code, name, description, html, active, created_by) VALUES
+    // ('` + shared.uuid.create() + `', 'basic <div> snippet', 'div_test', 'first description', '<div class="test-class">first snippet</div>', true, 'setup'),
+    // ('` + shared.uuid.create() + `', 'basic <span> snippet', 'span_test', 'second description', '<span class="another-class">second snippet</span>', true, 'setup'),
+    // ('` + shared.uuid.create() + `', 'basic list', 'third description', 'list_test', '<ul class="snippet-list"><li>first bullet</li><li>second bullet</li></ul>', false, 'setup')
+    // `
   },
   component: {
     createQuery: `CREATE TABLE IF NOT EXISTS component (
@@ -315,12 +315,12 @@ const tables = {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS division",
-    defaultInsertQuery: `INSERT INTO division (uuid, code, name, created_by) VALUES
-    ('` + shared.uuid.create() + `', 'sales_internal', 'Vertriebsinnendienst', 'setup'),
-    ('` + shared.uuid.create() + `', 'sales_external', 'Vertriebsaußendienst', 'setup'),
-    ('` + shared.uuid.create() + `', 'marketing', 'Marketing', 'setup'),
-    ('` + shared.uuid.create() + `', 'purchasing', 'Einkauf', 'setup')
-    `
+    // defaultInsertQuery: `INSERT INTO division (uuid, code, name, created_by) VALUES
+    // ('` + shared.uuid.create() + `', 'sales_internal', 'Vertriebsinnendienst', 'setup'),
+    // ('` + shared.uuid.create() + `', 'sales_external', 'Vertriebsaußendienst', 'setup'),
+    // ('` + shared.uuid.create() + `', 'marketing', 'Marketing', 'setup'),
+    // ('` + shared.uuid.create() + `', 'purchasing', 'Einkauf', 'setup')
+    // `
   },
   email: {
     createQuery: `CREATE TABLE IF NOT EXISTS email (
@@ -463,11 +463,11 @@ const tables = {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS membership",
-    defaultInsertQuery: `INSERT INTO membership (uuid, code, name, created_by) VALUES
-      ('` + shared.uuid.create() + `', 'care_station',  'Pflegestation', 'setup'),
-      ('` + shared.uuid.create() + `', 'distributor_regular', 'Distributor', 'setup'),
-      ('` + shared.uuid.create() + `', 'distributor_exclusive', 'Exklusiver Distributor', 'setup')
-    `
+    // defaultInsertQuery: `INSERT INTO membership (uuid, name, created_by) VALUES
+    //   ('` + shared.uuid.create() + `',  'Pflegestation', 'setup'),
+    //   ('` + shared.uuid.create() + `', 'Distributor', 'setup'),
+    //   ('` + shared.uuid.create() + `', 'Exklusiver Distributor', 'setup')
+    // `
   },
   navigation: {
     createQuery: `CREATE TABLE IF NOT EXISTS navigation (
@@ -486,11 +486,11 @@ const tables = {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS navigation",
-    defaultInsertQuery: `INSERT INTO navigation (uuid, resource_group, code, name, created_by) VALUES
-      ('` + shared.uuid.create() + `', 'backend', 'backend_main', 'Backend Primär', 'setup'),
-      ('` + shared.uuid.create() + `', 'frontend', 'frontend_main', 'Frontend Primär', 'setup'),
-      ('` + shared.uuid.create() + `', 'frontend', 'frontend_footer', 'Frontend Footer', 'setup')
-    `
+    // defaultInsertQuery: `INSERT INTO navigation (uuid, resource_group, code, name, created_by) VALUES
+    //   ('` + shared.uuid.create() + `', 'backend', 'backend_main', 'Backend Primär', 'setup'),
+    //   ('` + shared.uuid.create() + `', 'frontend', 'frontend_main', 'Frontend Primär', 'setup'),
+    //   ('` + shared.uuid.create() + `', 'frontend', 'frontend_footer', 'Frontend Footer', 'setup')
+    // `
   },
   page: {
     createQuery: `CREATE TABLE IF NOT EXISTS page (
@@ -515,10 +515,10 @@ const tables = {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS page",
-    defaultInsertQuery: `INSERT INTO page (uuid, slug, title, published, restricted, created_by) VALUES
-      ('` + shared.uuid.create() + `', 'testpage1', 'Seitentitel 1', false, false, 'setup'),
-      ('` + shared.uuid.create() + `', 'testpage2', 'Seitentitel 2', false, false, 'setup')
-    `
+    // defaultInsertQuery: `INSERT INTO page (uuid, slug, title, published, restricted, created_by) VALUES
+    //   ('` + shared.uuid.create() + `', 'testpage1', 'Seitentitel 1', false, false, 'setup'),
+    //   ('` + shared.uuid.create() + `', 'testpage2', 'Seitentitel 2', false, false, 'setup')
+    // `
   },
   page_has_resource: {
     createQuery: `CREATE TABLE IF NOT EXISTS page_has_resource (
@@ -555,10 +555,10 @@ const tables = {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS post",
-    defaultInsertQuery: `INSERT INTO post (uuid, slug, title, html, css, js, active, featured, created_by) VALUES
-      ('` + shared.uuid.create() + `', 'testpost1', 'Erster Testtitel', '<div><h1>Heading 1</h1><p>Paragraph 1</p></div>', '.test-red {color: red}', 'function test() {console.log("hallo")}', true, true, 'setup'),
-      ('` + shared.uuid.create() + `', 'testpost2', 'Zweiter Testtitel', '<div><h1>Heading 2</h1><p>Paragraph 2</p></div>', '.test-green {color: green}', 'function test2() {console.log("hallo2")}', true, true, 'setup')
-    `
+    // defaultInsertQuery: `INSERT INTO post (uuid, slug, title, html, css, js, active, featured, created_by) VALUES
+    //   ('` + shared.uuid.create() + `', 'testpost1', 'Erster Testtitel', '<div><h1>Heading 1</h1><p>Paragraph 1</p></div>', '.test-red {color: red}', 'function test() {console.log("hallo")}', true, true, 'setup'),
+    //   ('` + shared.uuid.create() + `', 'testpost2', 'Zweiter Testtitel', '<div><h1>Heading 2</h1><p>Paragraph 2</p></div>', '.test-green {color: green}', 'function test2() {console.log("hallo2")}', true, true, 'setup')
+    // `
   },
   post_has_resource: {
     createQuery: `CREATE TABLE IF NOT EXISTS post_has_resource (
@@ -588,8 +588,7 @@ const tables = {
     `,
     dropQuery: "DROP TABLE IF EXISTS role",
     defaultInsertQuery: `INSERT INTO role (uuid, code, name, created_by) VALUES
-      ('` + uuidRoleAdministrator + `', 'admin', 'Administrator', 'setup'),
-      ('` + shared.uuid.create() + `', 'author', 'Author', 'setup')
+      ('` + uuidRoleAdministrator + `', 'admin', 'Administrator', 'setup')
     `
   },
   role_has_resource: {
@@ -603,8 +602,7 @@ const tables = {
       `,
       dropQuery: "DROP TABLE IF EXISTS role_has_resource",
       defaultInsertQuery: `INSERT INTO role_has_resource (role_uuid, resource_uuid, resource) VALUES
-        ('` + uuidRoleAdministrator + `', '` + uuidComponentSetting + `', 'component'),
-        ('` + uuidRoleAdministrator + `', '` + uuidComponentSite + `', 'component')
+        ('` + uuidRoleAdministrator + `', '` + uuidComponentSetting + `', 'component')
       `
   },
   session: {
@@ -681,11 +679,11 @@ const tables = {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS tag",
-    defaultInsertQuery: `INSERT INTO tag (uuid, name, slug, internal, active, created_by) VALUES
-      ('` + shared.uuid.create() + `', 'Produkte', 'products', false, true, 'setup'),
-      ('` + shared.uuid.create() + `', 'Nachhaltigkeit', 'sustainability', false, true, 'setup'),
-      ('` + shared.uuid.create() + `', 'Landingpage', 'landingpage', true, true, 'setup')
-    `
+    // defaultInsertQuery: `INSERT INTO tag (uuid, name, slug, internal, active, created_by) VALUES
+    //   ('` + shared.uuid.create() + `', 'Produkte', 'products', false, true, 'setup'),
+    //   ('` + shared.uuid.create() + `', 'Nachhaltigkeit', 'sustainability', false, true, 'setup'),
+    //   ('` + shared.uuid.create() + `', 'Landingpage', 'landingpage', true, true, 'setup')
+    // `
   },
   token: {
     createQuery: `CREATE TABLE IF NOT EXISTS token (
