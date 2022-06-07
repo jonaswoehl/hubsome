@@ -22,33 +22,39 @@
   </a>
 {{/insert}}
 
-{{!-- main content --}}
-<ul class="content-item list" data-list-select="true" data-search="true">
-  {{!-- header row --}}
-  <li class="list-header list-item">
-    <div class="list-column_aside list-row-select">{{!-- placeholder --}}</div>
-    <div class="list-column_main">Betreff</div>
-    <div class="list-column">Letzte Änderung</div>
-    <div class="list-column">Status</div>
-  </li>
-  {{!-- entry rows --}}
-  {{#each email.data}}
-    <li class="list-row list-item">
-      <div class="file-list-column list-column_aside file-list-icon list-row-select icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
-      <a class="list-column_anchor" href="/backend/email/{{uuid}}/edit">
-        <div class="list-column_main">
-          <div class="list-row_title">{{subject}}</div>
-          <div class="list-row_information">
-            <span class="list-row_information-item">{{#each recipient}}{{terminology type="resource" term=@key}}{{#unless @last}}, {{/unless}}{{/each}}</span>
-          </div>
-        </div>
-        <div class="list-column">
-          {{date this.updated_at}}
-        </div>
-        <div class="list-column">
-          <span class="patch patch_status-{{status}}">{{status}}</span>
-        </div>
-      </a>
+{{#if email.data}}
+  {{!-- main content --}}
+  <ul class="content-item list" data-list-select="true" data-search="true">
+    {{!-- header row --}}
+    <li class="list-header list-item">
+      <div class="list-column_aside list-row-select">{{!-- placeholder --}}</div>
+      <div class="list-column_main">Betreff</div>
+      <div class="list-column">Letzte Änderung</div>
+      <div class="list-column">Status</div>
     </li>
-  {{/each}}
-</ul>
+    {{!-- entry rows --}}
+    {{#each email.data}}
+      <li class="list-row list-item">
+        <div class="file-list-column list-column_aside file-list-icon list-row-select icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
+        <a class="list-column_anchor" href="/backend/email/{{uuid}}/edit">
+          <div class="list-column_main">
+            <div class="list-row_title">{{subject}}</div>
+            <div class="list-row_information">
+              <span class="list-row_information-item">{{#each recipient}}{{terminology type="resource" term=@key}}{{#unless @last}}, {{/unless}}{{/each}}</span>
+            </div>
+          </div>
+          <div class="list-column">
+            {{date this.updated_at}}
+          </div>
+          <div class="list-column">
+            <span class="patch patch_status-{{status}}">{{status}}</span>
+          </div>
+        </a>
+      </li>
+    {{/each}}
+  </ul>
+{{else}}
+  <div class="content-list-placeholder">
+    bisher sind keine E-Mails vorhanden
+  </div>
+{{/if}}

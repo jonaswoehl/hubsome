@@ -19,30 +19,38 @@
   </div>
   <div class="button button_main-action" data-resource="backup" data-action="create">Backup erstellen</div>
 {{/insert}}
-{{!-- backup list --}}
-<ul class="content-item list" data-search="true">
-  {{!-- header row --}}
-  <li class="list-header list-item">
-    <div class="list-column_main">Bezeichnung</div>
-  </li>
-  {{!-- entry rows --}}
-  {{#each file.data}}
-    <li class="list-row list-item">
-      <div class="list-column_main">
-        <div class="list-row_title">
-          {{this.display_name}}
-        </div>
-        <div class="list-row_information">
-          <span class="list-row_information-item">Erstellt: {{date this.created_at "dd.mm.yyyy hh:mm"}}</span>
-        </div>
-      </div>
-      <div class="list-column list-column_aside">
-        <a href="/download/{{uuid}}">{{{svg "images/icons/download.svg" class="list-icon icon-toggle"}}}</a>
 
-      </div>
+{{#if file.data}}
+  {{!-- backup list --}}
+  <ul class="content-item list" data-list-select="true" data-search="true">
+    {{!-- header row --}}
+    <li class="list-header list-item">
+      <div class="list-column_main">Bezeichnung</div>
     </li>
-  {{/each}}
-</ul>
+    {{!-- entry rows --}}
+    {{#each file.data}}
+      <li class="list-row list-item">
+        <div class="list-column_main">
+          <div class="list-row_title">
+            {{display_name}}
+          </div>
+          <div class="list-row_information">
+            <span class="list-row_information-item">Erstellt: {{date created_at "dd.mm.yyyy hh:mm"}}</span>
+          </div>
+        </div>
+        <div class="list-column list-column_aside">
+          <a href="/download/{{uuid}}">{{{svg "images/icons/download.svg" class="list-icon icon-toggle"}}}</a>
+
+        </div>
+      </li>
+    {{/each}}
+  </ul>
+{{else}}
+  <div class="content-list-placeholder">
+    Bisher sind keine Backups vorhanden.
+  </div>
+{{/if}}
+
 
 {{!-- custom inserts into layout --}}
 {{!-- overlays --}}
