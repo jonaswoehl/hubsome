@@ -701,6 +701,25 @@ try {
 }
 
 // --------------------------------------------------
+// shortcut
+// open create overlay for resources
+// --------------------------------------------------
+try {
+  let createButton = document.querySelectorAll('.button[data-action="create"]');
+  if (createButton.length > 0) {
+    document.addEventListener("keydown", function() {
+      if (event.altKey && event.keyCode == 78) {
+        createButton.forEach(function(item) {
+          item.click()
+        })
+      }
+    })
+  }
+} catch(error) {
+  console.log(error)
+}
+
+// --------------------------------------------------
 // file import overlay
 // --------------------------------------------------
 // all valid file extensions for automatic resizing
