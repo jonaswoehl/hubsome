@@ -653,11 +653,10 @@ const tables = {
     defaultInsertQuery: `INSERT INTO setting (kind, type, data, created_by) VALUES
       ('core', 'brand', '{"business": {"uuid": null}}', 'setup'),
       ('core', 'language', '{"available": []}', 'setup'),
-      ('core', 'link', '{"root": "https://example.de", "collection": {}}', 'setup'),
+      ('core', 'link', '{"root": {"name": null, "url": "https://example.de"}, "collection": []}', 'setup'),
       ('core', 'image', '{"size": [{"name": "s", "width": 200, "height": null}, {"name": "m", "width": 800, "height": null}, {"name": "l", "width": 2000, "height": null}]}', 'setup'),
       ('core', 'terminology', '{"resource": {"advisor": "Mitarbeiter", "member": "Ansprechpartner", "membership": "Kundengruppe", "user": "Backend-Nutzer"}, "action": {"add": "Hinzufügen"}}', 'setup'),
-      ('site', 'email', '[{"address": "partner@elaskon.de", "name": "ELASKON Partner", description": "some description", "connection": {"server": "elaskon.de.cloud7-vm356.de-nserver.de", "user": "partner@elaskon.de", "password": "QNiLa*a9w?CsQ1v?p9h1lFsx"}}, {"address": "info@jonaswoehl.de", "name": "Jonas Woehl", description": "another description", "connection": {"server": "to do", "user": "info@jonaswoehl.de", "password": "to do"}}]', 'setup'),
-      ('theme', 'image', '{"size": [{"name": "s", "description": "some text", "width": 200, "height": null}, {"name": "m", "description": "some other text", "width": 800, "height": null}, {"name": "l", "description": "last text", "width": 2000, "height": null}]}', 'setup')
+      ('core', 'email', '[{"address": "partner@elaskon.de", "name": "ELASKON Partner", "description": "some description", "connection": {"server": "elaskon.de.cloud7-vm356.de-nserver.de", "user": "partner@elaskon.de", "password": "QNiLa*a9w?CsQ1v?p9h1lFsx"}}, {"address": "info@jonaswoehl.de", "name": "Jonas Woehl", "description": "another description", "connection": {"server": "to do", "user": "info@jonaswoehl.de", "password": "to do"}}]', 'setup'),
     `
   },
   share: {
