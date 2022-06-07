@@ -46,7 +46,7 @@
       {{#if navigation.data.section}}
         {{!-- if sections were already defined insert them --}}
         {{#each navigation.data.section}}
-          {{> backend/setting_navigation-section section=this page=../page}}
+          {{> backend/setting_navigation-section ../this section=this page=../page}}
         {{/each}}
       {{else}}
         <div class="setting-navigation-status">

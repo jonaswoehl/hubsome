@@ -1,45 +1,54 @@
-{{!-- navigation section name --}}
-<div class="setting-navigation-section" data-form-section="true" data-navigation-subsection={{#if section.subsection}}"true"{{else}}"false"{{/if}} draggable="true">
-  <div class="setting-navigation-section-item navigation-section-title">
-    {{!-- is section --}}
-    <div class="navigation-section-name form_input-container">
-      <label class="form_input-label" for="navigation-section-name">Name der Kategorie</label>
-      <input type="text" name="navigation-section-name" placeholder="Name eingeben" value="{{#unless template}}{{section.name}}{{/unless}}">
+{{#expand class="setting-navigation-section" draggable=true data-form-section=true data-navigation-subsection=section.subsection title=section.name description=(concat section.resource.length " verknüpfte Ressourcen") button="Erweitern" headerEditable=true}}
+  <header class="navigation-section-icons">
+    <div class="setting-navigation-section-item navigation-section-item-icon">
+      <div class="navigation-section-icon" data-action="delete">{{{svg "images/icons/bin.svg"}}}</div>
     </div>
-    {{!-- is singular link --}}
-    <div class="navigation-item-name form_input-container hidden">
-      <label class="form_input-label" for="navigation-section-name">Name des Elements</label>
-      {{#if section.subsection}}
-        {{> shared/input/multi-select resourceGroup="navigation-page" selectOption=page limit=1}}
-      {{else}}
-        {{> shared/input/multi-select resourceGroup="navigation-page" selectOption=page selectResult=section.resource limit=1}}
-      {{/if}}
+  </header>
+  <section>
+    <h2>Inhalte</h2>
+    <div class="">
+      <div class="subsection-toggle">
+        <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+        {{!-- navigation section toggle --}}
+        <div class="setting-navigation-section-item navigation-section-toggle">
+          <label class="form_input-label" for="navigation-section-name">Unterabschnitte aktivieren</label>
+          <div class="navigation-subsection-toggle">
+            {{> shared/input/toggle attribute="subsection" targetGroup=section resourceGroup="navigation-section"}}
+          </div>
+        </div>
+      </div>
+      <div class="setting-navigation-section-item navigation-section-title">
+        {{!-- is section --}}
+        <div class="navigation-section-name form_input-container">
+          <label class="form_input-label" for="navigation-section-name">Name der Kategorie</label>
+          <input type="text" name="navigation-section-name" placeholder="Name eingeben" value="{{#unless template}}{{section.name}}{{/unless}}">
+        </div>
+        {{!-- is singular link --}}
+        <div class="navigation-item-name form_input-container">
+          <label class="form_input-label" for="navigation-section-name">Name des Elements</label>
+          {{#if section.subsection}}
+            {{> shared/input/multi-select resourceGroup="navigation-page" selectOption=page limit=1}}
+          {{else}}
+            {{> shared/input/multi-select resourceGroup="navigation-page" selectOption=page selectResult=section.resource limit=1}}
+          {{/if}}
+        </div>
+      </div>
+      {{!-- navigation section items --}}
+      <div class="setting-navigation-section-item navigation-section-resource">
+        <div class="form_section-element form_input-container">
+          <label class="form_input-label">Navigationselemente</label>
+          {{#if section.subsection}}
+            {{> shared/input/multi-select resourceGroup="navigation-section-page" selectOption=page selectResult=section.resource}}
+          {{else}}
+            {{> shared/input/multi-select resourceGroup="navigation-section-page" selectOption=page}}
+          {{/if}}
+        </div>
+      </div>
     </div>
-  </div>
-  {{!-- navigation section toggle --}}
-  <div class="setting-navigation-section-item navigation-section-toggle">
-    <label class="form_input-label" for="navigation-section-name">Unterabschnitte aktivieren</label>
-    <div class="navigation-subsection-toggle">
-      {{> shared/input/toggle attribute="subsection" targetGroup=section resourceGroup="navigation-section"}}
-    </div>
-
-  </div>
-  {{!-- navigation section items --}}
-  <div class="setting-navigation-section-item navigation-section-resource">
-    <div class="form_section-element form_input-container">
-      <label class="form_input-label">Navigationselemente</label>
-      {{#if section.subsection}}
-        {{> shared/input/multi-select resourceGroup="navigation-section-page" selectOption=page selectResult=section.resource}}
-      {{else}}
-        {{> shared/input/multi-select resourceGroup="navigation-section-page" selectOption=page}}
-      {{/if}}
-    </div>
-  </div>
-  {{!-- <div class="setting-navigation-section-item navigation-section-item-icon">
-    <div class="navigation-section-icon_move navigation-section-icon_move-up">{{{svg "images/icons/arrow.svg"}}}</div>
-    <div class="navigation-section-icon_move navigation-section-icon_move-down">{{{svg "images/icons/arrow.svg"}}}</div>
-  </div> --}}
-  <div class="setting-navigation-section-item navigation-section-item-icon">
-    <div class="navigation-section-icon" data-action="delete">{{{svg "images/icons/bin.svg"}}}</div>
-  </div>
-</div>
+  </section>
+  <section>
+    <h2>Sichtbarkeit</h2>
+    <p>Die Sichtbarkeit des Navigationspunktes kann auf {{terminology type="resource" term="membership"}} beschränkt werden.</p>
+    {{> shared/input/multi-select this resourceGroup="membership" selectOption=membership selectResult=navigation.data.membership}}
+  </section>
+{{/expand}}

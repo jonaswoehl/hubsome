@@ -100,9 +100,9 @@ try {
     // make section draggable
     makeDraggable(sectionItem);
     // initialize the state of the section
-    if (sectionItem.dataset.navigationSubsection === "false") {
-      toggleSection(sectionItem, true);
-    }
+    toggleSection(sectionItem, {
+      initialize: true
+    });
   })
   // --------------------------------------------------
   // navigation update
@@ -183,4 +183,23 @@ try {
 // retrieve the status of the request
 socket.on("backend/navigation/edit", function(data) {
   socketStatusOverlay(data);
+})
+
+// --------------------------------------------------
+// title edit of expand
+// --------------------------------------------------
+let expandHeaderTitle = document.querySelectorAll(".expand-header_title");
+expandHeaderTitle.forEach(function(item) {
+  item.addEventListener("input", function() {
+    let navigationSectionName = item.closest(".expand").querySelector('input[name="navigation-section-name"]');
+    navigationSectionName.value = item.textContent
+  })
+})
+
+let navigationSectionName = document.querySelectorAll('input[name="navigation-section-name"]');
+navigationSectionName.forEach(function(item) {
+  item.addEventListener("input", function() {
+    let expandHeaderTitle = item.closest(".expand").querySelector(".expand-header_title");
+    expandHeaderTitle.textContent = item.value;
+  })
 })
