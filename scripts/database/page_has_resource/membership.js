@@ -78,9 +78,9 @@ function getMembership(pageUuid) {
     let membershipUuid = await getMembershipUuid(pageUuid);
     let tmpArray = [];
     if (membershipUuid.length > 0) {
-      membershipUuid.forEach(async function(item, index) {
+      await Promise.all(membershipUuid.map(async function(item) {
         tmpArray.push(await database.membership.data.get(item.resource_uuid));
-      })
+      }))
       resolve(tmpArray)
     } else {
       resolve(null)
