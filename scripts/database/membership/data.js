@@ -39,7 +39,11 @@ function get(membershipUuid) {
       if (error) {
         reject(error)
       } else {
-        resolve(results[0])
+        if (results.length > 0) {
+          resolve(results[0])
+        } else {
+          resolve(null)
+        }
       }
     })
   })
@@ -69,21 +73,7 @@ function getBusinessCount(membershipUuid) {
       if (error) {
         reject(error)
       } else {
-        resolve(results[0]["COUNT(*)"])
-      }
-    })
-  })
-}
-
-function getMemberCount(membershipUuid) {
-  return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
-      sql: "SELECT COUNT(*) FROM member WHERE membership_uuid=?",
-      values: [membershipUuid]
-    }, function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
+        shared.debug("count results", results)
         resolve(results[0]["COUNT(*)"])
       }
     })
@@ -140,7 +130,6 @@ module.exports = {
   get: get,
   getBusiness: getBusiness,
   getBusinessCount: getBusinessCount,
-  getMemberCount: getMemberCount,
   getPageCount: getPageCount,
   getPostCount: getPostCount,
   update: update

@@ -708,7 +708,7 @@ module.exports = function(socket) {
   // adding of a membership
   socket.on("backend/membership/add", async function(formData) {
     try {
-      await database.membership.data.create(formData.name, formData.description_external, formData.description_internal, formData.user_uuid);
+      await database.membership.data.create(formData.name, null, null, formData.user_uuid);
       socket.emit("backend/membership/add", {
         status: "success"
       })

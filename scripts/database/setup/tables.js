@@ -450,7 +450,6 @@ const tables = {
     createQuery: `CREATE TABLE IF NOT EXISTS membership (
       id SMALLINT(2) UNSIGNED AUTO_INCREMENT,
       uuid VARCHAR(36) NOT NULL UNIQUE,
-      code VARCHAR(50) NOT NULL UNIQUE,
       name VARCHAR(50) NOT NULL UNIQUE,
       description_external VARCHAR(255),
       description_internal VARCHAR(255),
