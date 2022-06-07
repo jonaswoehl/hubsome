@@ -9,14 +9,14 @@ const database = {
 }
 const shared = require("../../shared");
 
-function create(resourceGroup, code, name, uuid) {
+function create(resourceGroup, code, name, userUuid, uuid) {
   return new Promise(function(resolve, reject) {
-    if (uuid === null) {
+    if (uuid == undefined) {
       uuid = shared.uuid.create();
     }
     database.setup.connection.query({
-      sql: "INSERT INTO navigation (uuid, resource_group, code, name) VALUES (?, ?, ?, ?)",
-      values: [uuid, resourceGroup, code, name]
+      sql: "INSERT INTO navigation (uuid, resource_group, code, name, created_by) VALUES (?, ?, ?, ?, ?)",
+      values: [uuid, resourceGroup, code, name, userUuid]
     }, function(error, results, fields) {
       if (error) {
         reject(error)

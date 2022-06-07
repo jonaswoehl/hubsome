@@ -25,9 +25,10 @@ app.get("/", async function(req, res) {
   })
 })
 
-app.get("/edit", async function(req, res) {
-  let uuid = req.query.uuid;
+app.get("/:uuid/edit", async function(req, res) {
+  let uuid = req.params.uuid;
   let pageData = await database.page.all.get();
+  let membershipData = await database.membership.all.get();
   let navigationData = await database.navigation.data.get(uuid);
   // render the site
   res.render("backend/navigation/edit", {
@@ -41,6 +42,7 @@ app.get("/edit", async function(req, res) {
       name: "Bearbeiten",
       link: "/backend/navigation"
     }],
+    membership: membershipData,
     navigation: {
       data: navigationData
     },

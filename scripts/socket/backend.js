@@ -758,6 +758,19 @@ module.exports = function(socket) {
   // --------------------------------------------------
   // setting
   // --------------------------------------------------
+  socket.on("backend/navigation/create", async function(data) {
+    try {
+      await database.navigation.data.create("frontend", data.code, data.name, data.user_uuid);
+      socket.emit("backend/navigation/create", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/navigation/create", {
+        status: "error",
+        error: error
+      })
+    }
+  })
   // update of navigation
   socket.on("backend/navigation/edit", async function(formData) {
     try {
@@ -775,38 +788,6 @@ module.exports = function(socket) {
       })
     }
   });
-  // socket.on("backend/navigation/add", async function(formData) {
-  //   try {
-  //     // ----------
-  //     // newly created navigation
-  //     // ----------
-  //     let newNavigationuuid = shared.uuid.create();
-  //     await database.navigation.data.create("frontend", navigationItem.code, navigationItem.name, newNavigationuuid);
-  //     await database.navigationSection.update(newNavigationuuid, navigationItem, "page");
-  //   } catch(error) {
-  //     socket.emit("backend/navigation/add", error)
-  //   }
-  //
-  // })
-  // socket.on("backend/navigation/delete", async function(formData) {
-  //   try {
-  //     // ----------
-  //     // deleting an existing navigation
-  //     // ----------
-  //     await database.navigation.data.remove(navigationItem.uuid);
-  //     let navigationSection = await database.navigationSection.getByNavigation(navigationItem.uuid);
-  //     if (navigationSection.length > 0) {
-  //       navigationSection.forEach(async function(navigationSectionItem, index) {
-  //         if (navigationSectionItem.subsection === "true") {
-  //           await database.navigationSubsection.removeByNavigationSection(navigationSection.uuid);
-  //         };
-  //         await database.navigationSection.removeByNavigation(navigationItem.uuid);
-  //       })
-  //     }
-  //   } catch(error) {
-  //     socket.emit("backend/navigation/delete", error)
-  //   }
-  // }
 
   socket.on("backend/setting/core/update", async function(data) {
     try {
