@@ -23,7 +23,7 @@ module.exports = function(subpath, options) {
   let assetsPath;
   // check if the helper was called from the frontend or the backend to construct the correct file path
   // check if options object exists to allow calling the helper from outside of views
-  if (options && "data" in options && regexTheme.test(options.data.exphbs.filePath) == true) {
+  if (options && "data" in options && "exphbs" in options.data && regexTheme.test(options.data.exphbs.filePath) == true) {
     // called from frontend
     // extract the relative path from the absolute path of the rendered layout and cut off all unnecessary directories
     assetsPath = path.join(options.data.exphbs.filePath.replace(config.app.root + "/", "").replace(/\/views.*/g, ""), "assets")
