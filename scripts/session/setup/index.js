@@ -34,10 +34,11 @@ module.exports = function(app) {
     secret: "session_cookie_secret",
     store: sessionStore,
     resave: true,
+    rolling: true,
     secure: true,
     saveUninitialized: true,
     cookie: {
-      maxAge: 3600000
+      maxAge: 60 * 60 * 1000
     }
   }));
   // make the session object available in the template
