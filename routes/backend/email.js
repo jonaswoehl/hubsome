@@ -76,6 +76,10 @@ app.get("/:uuid/edit", async function(req, res) {
   let emailMembership = await database.emailHasResource.membership.getMembership(emailUuid);
   let emailRole = await database.emailHasResource.role.getRole(emailUuid);
   let emailUser = await database.emailHasResource.user.getUser(emailUuid);
+  let emailAccount = await database.setting.core.email.get();
+  // initialize the variables as empty and with no type (otherwise it would be detected in the handlebars helper in any case)
+  let createdBy;
+  let updatedBy;
   // evaluate which names to display
   if (emailData.created_by !== "setup") {
     // check if the advisor was created on the database setup
@@ -102,6 +106,7 @@ app.get("/:uuid/edit", async function(req, res) {
     business: businessData,
     division: divisionData,
     email: {
+      account: emailAccount,
       advisor: emailAdvisor,
       buiness: emailBusiness,
       division: emailDivision,
