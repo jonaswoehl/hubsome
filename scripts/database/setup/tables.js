@@ -571,6 +571,25 @@ const tables = {
     `,
     dropQuery: "DROP TABLE IF EXISTS post_has_resource"
   },
+  request: {
+    createQuery: `CREATE TABLE IF NOT EXISTS request (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      member_uuid VARCHAR(36) NOT NULL,
+      text TEXT NOT NULL,
+      history TEXT,
+      email_update BOOLEAN NOT NULL DEFAULT true,
+      status VARCHAR(50) NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS request"
+  },
   role: {
     createQuery: `CREATE TABLE IF NOT EXISTS role (
       id TINYINT(2) UNSIGNED AUTO_INCREMENT,
@@ -659,6 +678,25 @@ const tables = {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS share"
+  },
+  survey: {
+    createQuery: `CREATE TABLE IF NOT EXISTS survey (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      member_uuid VARCHAR(36) NOT NULL,
+      text TEXT NOT NULL,
+      history TEXT,
+      email_update BOOLEAN NOT NULL DEFAULT true,
+      status VARCHAR(50) NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS survey"
   },
   tag: {
     createQuery: `CREATE TABLE IF NOT EXISTS tag (
