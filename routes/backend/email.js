@@ -61,7 +61,9 @@ app.get("/add", async function(req, res) {
 app.get("/:uuid/edit", async function(req, res) {
   let emailUuid = req.params.uuid;
   let emailData = await database.email.data.get(emailUuid);
+  let mailboxData = await database.mailbox.all.get();
   emailData.recipient = await database.emailHasResource.all.getByEmail(emailUuid, "extended");
+  emailData.mailbox = await database.mailbox.data.get(emailData.mailbox_uuid);
   let advisorData = await database.advisor.all.get();
   let businessData = await database.business.all.get();
   let divisionData = await database.division.all.get();
@@ -106,7 +108,6 @@ app.get("/:uuid/edit", async function(req, res) {
     business: businessData,
     division: divisionData,
     email: {
-      account: emailAccount,
       advisor: emailAdvisor,
       buiness: emailBusiness,
       division: emailDivision,
@@ -118,6 +119,7 @@ app.get("/:uuid/edit", async function(req, res) {
       created_by: createdBy,
       updated_by: updatedBy
     },
+    mailbox: mailboxData,
     member: memberData,
     membership: membershipData,
     role: roleData,

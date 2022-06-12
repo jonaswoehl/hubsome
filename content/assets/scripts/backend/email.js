@@ -141,6 +141,7 @@ try {
   formEmailEdit.addEventListener("submit", function(event) {
     event.preventDefault();
     let emailUuid = emailForm.dataset.uuid;
+    let mailboxUuid = emailForm.querySelector("#select_mailbox").dataset.resourceGroupUuid;
     let uuidArray = [];
     let emailRecipientInput = emailForm.querySelectorAll(".email_recipient-input");
     // get all entered and currently visible recipients
@@ -162,6 +163,7 @@ try {
     let subject = emailForm.querySelector('input[name="subject"]').value;
     console.log({
       email_uuid: emailUuid,
+      mailbox_uuid: mailboxUuid,
       user_uuid: userUuid,
       recipient: uuidArray,
       html: html,
@@ -170,6 +172,7 @@ try {
     })
     socket.emit("backend/email/edit", {
       email_uuid: emailUuid,
+      mailbox_uuid: mailboxUuid,
       user_uuid: userUuid,
       recipient: uuidArray,
       html: html,

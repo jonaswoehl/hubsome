@@ -178,6 +178,37 @@ try {
             type: "link"
           })
           break;
+        case "mailbox":
+          let mailbox = updateCategoryItem.querySelectorAll('.form-setting-core_item-row:not([data-template="true"]) .expand[data-type="mailbox-item"]');
+          let mailboxArray = [];
+          mailbox.forEach(function(item) {
+            let uuid;
+            if (item.dataset.uuid) {
+              uuid = item.dataset.uuid
+            } else {
+              uuid = null
+            }
+            let mailboxObject = {
+              uuid: uuid,
+              title: item.querySelector('input[name="title"]').value,
+              description: item.querySelector('input[name="description"]').value,
+              name: item.querySelector('input[name="name"]').value,
+              address: item.querySelector('input[name="address"]').value,
+              server: item.querySelector('input[name="server"]').value,
+              user: item.querySelector('input[name="user"]').value,
+              password: item.querySelector('input[name="password"]').value,
+              active: (item.querySelector('.toggle[data-resource="mailbox"][data-attribute="active"]').dataset.active == "true"),
+              standard: (item.querySelector('.toggle[data-resource="mailbox"][data-attribute="standard"]').dataset.active == "true")
+            };
+            mailboxArray.push(mailboxObject)
+          })
+          console.log(mailboxArray)
+          socket.emit("backend/setting/core/update", {
+            user_uuid: userUuid,
+            mailbox: mailboxArray,
+            type: "mailbox"
+          })
+          break;
       }
     })
   })
@@ -241,6 +272,22 @@ try {
 } catch(error) {
   // to do
 }
+
+// --------------------------------------------------
+// mailbox settings
+// --------------------------------------------------
+// ----------
+// deletion of mailbox item
+// ----------
+let buttonMailboxDelete = document.querySelectorAll('.expand[data-type="mailbox-item"] .icon-toggle[data-action="delete"]');
+buttonMailboxDelete.forEach(function(item) {
+  item.addEventListener("click", function() {
+    // collapse the expand again
+    let buttonExpandToggle = item.closest(".expand").querySelector(".expand-header_toggle").click()
+    // mark the expand as deleted which e.g. disables all pointer events
+    item.closest(".expand").dataset.delete = "true"
+  })
+})
 
 // --------------------------------------------------
 // theme settings

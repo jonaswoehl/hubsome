@@ -274,98 +274,109 @@
     </section>
   {{/expand}}
   <h1 class="form_section-title">E-Mail</h1>
-  {{#expand title="Accounts" description="another description" button="Erweitern" type="email-account"}}
-    {{#each email}}
-      {{#expand title=name description=description buton="Mehr Anzeigen"}}
-      {{!-- business --}}
-      <div class="form_section-row">
-        <div class="form-setting-item_information">
-          <div class="form_section-item-header">Name</div>
-          <div class="">
-            Wirtschaftlich eigenständige Subjekte, bei welchen die Mitglieder (<span class="patch_resource">member</span>) und Benutzer (<span class="patch_resource">user</span>) beschäftigt sind.
+  <section class="form_section">
+    {{#expand title="Accounts" description="another description" button="Erweitern" type="mailbox"}}
+      <section class="form_section">
+        {{#each mailbox}}
+          <div class="form-setting-core_item-row">
+            {{#expand title=title description=description data-uuid=uuid button="Verbindungsdetails" type="mailbox-item" headerEditable="true" descriptionEditable=true patch=standard patch_text="Standard"}}
+            <header>
+              {{> shared/input/toggle resource="mailbox" label="Aktiviert" attribute="active" targetGroup=this}}
+              {{> shared/input/toggle resource="mailbox" label="Standard" attribute="standard" targetGroup=this}}
+              <div class="content-header_icon icon-toggle" data-action="delete">{{{svg "images/icons/bin.svg"}}}</div>
+            </header>
+            <section>
+              <div class="form_input-container">
+                <label class="form_input-label" for="title">Bezeichnung</label>
+                <input type="text" name="title" value="{{title}}">
+              </div>
+              <div class="form_input-container">
+                <label class="form_input-label" for="description">Beschreibung</label>
+                <input type="text" name="description" value="{{description}}">
+              </div>
+            </section>
+            <h2>Darstellung</h2>
+            <section>
+              <div class="form_input-container">
+                <label class="form_input-label" for="name">Name</label>
+                <input type="text" name="name" value="{{name}}">
+              </div>
+              <div class="form_input-container">
+                <label class="form_input-label" for="address">E-Mail-Adresse</label>
+                <input type="text" name="address" value="{{address}}">
+              </div>
+            </section>
+            <h2>Verbindung</h2>
+            <section>
+              <div class="form_input-container">
+                <label class="form_input-label" for="server">Server</label>
+                <input type="text" name="server" value="{{server}}">
+              </div>
+              <div class="form_input-container">
+                <label class="form_input-label" for="user">Benutzer</label>
+                <input type="text" name="user" value="{{user}}">
+              </div>
+              <div class="form_input-container">
+                <label class="form_input-label" for="password">Passwort</label>
+                <input type="password" name="password" value="{{password}}">
+              </div>
+            </section>
+            {{/expand}}
+          </div>
+        {{/each}}
+        <div class="form-setting-core_item-row" data-template="true" data-enabled="false">
+          {{!-- new line placeholder --}}
+          {{#expand title="null" description="null" button="Verbindungsdetails" type="mailbox-item" headerEditable=true descriptionEditable=true}}
+            <header>
+              {{> shared/input/toggle resource="mailbox" label="Aktiviert" attribute="active"}}
+              {{> shared/input/toggle resource="mailbox" label="Standard" attribute="standard"}}
+              <div class="content-header_icon icon-toggle" data-action="delete">{{{svg "images/icons/bin.svg"}}}</div>
+            </header>
+            <section>
+              <div class="form_input-container">
+                <label class="form_input-label" for="title">Bezeichnung</label>
+                <input type="text" name="title" value="">
+              </div>
+              <div class="form_input-container">
+                <label class="form_input-label" for="description">Beschreibung</label>
+                <input type="text" name="description" value="">
+              </div>
+            </section>
+            <h2>Darstellung</h2>
+            <section>
+              <div class="form_input-container">
+                <label class="form_input-label" for="name">Name</label>
+                <input type="text" name="name" value="">
+              </div>
+              <div class="form_input-container">
+                <label class="form_input-label" for="address">E-Mail-Adresse</label>
+                <input type="text" name="address" value="">
+              </div>
+            </section>
+            <h2>Verbindung</h2>
+            <section>
+              <div class="form_input-container">
+                <label class="form_input-label" for="server">Server</label>
+                <input type="text" name="server" value="">
+              </div>
+              <div class="form_input-container">
+                <label class="form_input-label" for="user">Benutzer</label>
+                <input type="text" name="user" value="">
+              </div>
+              <div class="form_input-container">
+                <label class="form_input-label" for="password">Passwort</label>
+                <input type="password" name="password" value="">
+              </div>
+            </section>
+          {{/expand}}
+          <div class="image-size_item-action" data-action="add">
+            {{{svg "images/icons/add.svg"}}}
           </div>
         </div>
-        <div class="form_section-element form_input-container">
-          <label class="form_input-label" for="name">Name</label>
-          <input type="text" name="name" value="{{name}}">
-        </div>
-      </div>
-      <div class="form_section-row">
-        <div class="form-setting-item_information">
-          <div class="form_section-item-header">Adresse</div>
-          <div class="">
-            Wirtschaftlich eigenständige Subjekte, bei welchen die Mitglieder (<span class="patch_resource">member</span>) und Benutzer (<span class="patch_resource">user</span>) beschäftigt sind.
-          </div>
-        </div>
-        <div class="form_section-element form_input-container">
-          <label class="form_input-label" for="address">Adresse</label>
-          <input type="text" name="address" value="{{address}}">
-        </div>
-      </div>
-      <div class="form_section-row">
-        <div class="form-setting-item_information">
-          <div class="form_section-item-header">Adresse</div>
-          <div class="">
-            Wirtschaftlich eigenständige Subjekte, bei welchen die Mitglieder (<span class="patch_resource">member</span>) und Benutzer (<span class="patch_resource">user</span>) beschäftigt sind.
-          </div>
-        </div>
-        <div class="form_section-element form_input-container">
-          <label class="form_input-label" for="address">Adresse</label>
-          <input type="text" name="address" value="{{address}}">
-        </div>
-      </div>
-      <div class="form_section-row">
-        <div class="form-setting-item_information">
-          <div class="form_section-item-header">Beschreibung</div>
-          <div class="">
-            Wirtschaftlich eigenständige Subjekte, bei welchen die Mitglieder (<span class="patch_resource">member</span>) und Benutzer (<span class="patch_resource">user</span>) beschäftigt sind.
-          </div>
-        </div>
-        <div class="form_section-element form_input-container">
-          <label class="form_input-label" for="description">Beschreibung</label>
-          <textarea type="text" name="description" value="{{address}}">{{description}}</textarea>
-        </div>
-      </div>
-      <div class="form_section-row">
-        <div class="form-setting-item_information">
-          <div class="form_section-item-header">Server</div>
-          <div class="">
-            Wirtschaftlich eigenständige Subjekte, bei welchen die Mitglieder (<span class="patch_resource">member</span>) und Benutzer (<span class="patch_resource">user</span>) beschäftigt sind.
-          </div>
-        </div>
-        <div class="form_section-element form_input-container">
-          <label class="form_input-label" for="server">Server</label>
-          <input type="text" name="server" value="{{connection.server}}">
-        </div>
-      </div>
-      <div class="form_section-row">
-        <div class="form-setting-item_information">
-          <div class="form_section-item-header">Benutzer</div>
-          <div class="">
-            Wirtschaftlich eigenständige Subjekte, bei welchen die Mitglieder (<span class="patch_resource">member</span>) und Benutzer (<span class="patch_resource">user</span>) beschäftigt sind.
-          </div>
-        </div>
-        <div class="form_section-element form_input-container">
-          <label class="form_input-label" for="user">Benutzer</label>
-          <input type="text" name="user" value="{{connection.user}}">
-        </div>
-      </div>
-      <div class="form_section-row">
-        <div class="form-setting-item_information">
-          <div class="form_section-item-header">Passwort</div>
-          <div class="">
-            Wirtschaftlich eigenständige Subjekte, bei welchen die Mitglieder (<span class="patch_resource">member</span>) und Benutzer (<span class="patch_resource">user</span>) beschäftigt sind.
-          </div>
-        </div>
-        <div class="form_section-element form_input-container">
-          <label class="form_input-label" for="password">Passwort</label>
-          <input type="text" name="password" value="{{connection.password}}">
-        </div>
-      </div>
-      {{/expand}}
+      </section>
+    {{/expand}}
+  </section>
 
-    {{/each}}
-  {{/expand}}
 </form>
 
 {{!-- custom inserts into layout --}}

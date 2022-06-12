@@ -326,6 +326,7 @@ const tables = {
     createQuery: `CREATE TABLE IF NOT EXISTS email (
       id SMALLINT(2) UNSIGNED AUTO_INCREMENT,
       uuid VARCHAR(36) NOT NULL UNIQUE,
+      mailbox_uuid VARCHAR(36),
       subject VARCHAR(50) NOT NULL UNIQUE,
       html LONGTEXT,
       css LONGTEXT,
@@ -418,6 +419,50 @@ const tables = {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS history"
+  },
+  inquiry: {
+    createQuery: `CREATE TABLE IF NOT EXISTS inquiry (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      member_uuid VARCHAR(36) NOT NULL,
+      text TEXT NOT NULL,
+      history TEXT,
+      email_update BOOLEAN NOT NULL DEFAULT true,
+      status VARCHAR(50) NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS inquiry"
+  },
+  mailbox: {
+    createQuery: `CREATE TABLE IF NOT EXISTS mailbox (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      title VARCHAR(50) NOT NULL,
+      description VARCHAR(100),
+      name VARCHAR(50) NOT NULL,
+      address VARCHAR(50) NOT NULL,
+      server VARCHAR(50) NOT NULL,
+      user VARCHAR(50) NOT NULL,
+      password VARCHAR(50) NOT NULL,
+      default BOOLEAN NOT NULL DEFAULT false,
+      active BOOLEAN NOT NULL DEFAULT false,
+      config TEXT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid),
+      CHECK (JSON_VALID(config))
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS mailbox"
   },
   member: {
     createQuery: `CREATE TABLE IF NOT EXISTS member (
@@ -570,25 +615,6 @@ const tables = {
     `,
     dropQuery: "DROP TABLE IF EXISTS post_has_resource"
   },
-  request: {
-    createQuery: `CREATE TABLE IF NOT EXISTS request (
-      id INT(4) UNSIGNED AUTO_INCREMENT,
-      uuid VARCHAR(36) NOT NULL UNIQUE,
-      member_uuid VARCHAR(36) NOT NULL,
-      text TEXT NOT NULL,
-      history TEXT,
-      email_update BOOLEAN NOT NULL DEFAULT true,
-      status VARCHAR(50) NOT NULL,
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-      created_by VARCHAR(36) NOT NULL,
-      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-      updated_by VARCHAR(36),
-      PRIMARY KEY (id),
-      UNIQUE KEY (uuid)
-    )
-    `,
-    dropQuery: "DROP TABLE IF EXISTS request"
-  },
   role: {
     createQuery: `CREATE TABLE IF NOT EXISTS role (
       id TINYINT(2) UNSIGNED AUTO_INCREMENT,
@@ -656,7 +682,7 @@ const tables = {
       ('core', 'link', '{"root": {"name": null, "url": "https://example.de"}, "collection": []}', 'setup'),
       ('core', 'image', '{"size": [{"name": "s", "width": 200, "height": null}, {"name": "m", "width": 800, "height": null}, {"name": "l", "width": 2000, "height": null}]}', 'setup'),
       ('core', 'terminology', '{"resource": {"advisor": "Mitarbeiter", "member": "Ansprechpartner", "membership": "Kundengruppe", "user": "Backend-Nutzer"}, "action": {"add": "Hinzufügen"}}', 'setup'),
-      ('core', 'email', '[{"address": "partner@elaskon.de", "name": "ELASKON Partner", "description": "some description", "connection": {"server": "elaskon.de.cloud7-vm356.de-nserver.de", "user": "partner@elaskon.de", "password": "QNiLa*a9w?CsQ1v?p9h1lFsx"}}, {"address": "info@jonaswoehl.de", "name": "Jonas Woehl", "description": "another description", "connection": {"server": "to do", "user": "info@jonaswoehl.de", "password": "to do"}}]', 'setup'),
+      ('core', 'email', '{}', 'setup'),
     `
   },
   share: {

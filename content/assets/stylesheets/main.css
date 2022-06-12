@@ -466,15 +466,12 @@ a {
   color: var(--color-elaskon-generic-hyperlink);
   transition: all var(--transition-timing-fast);
 }
-p {
-  margin: 0 0 1rem 0;
-}
 input, textarea, button {
   font-family: inherit;
   font-size: inherit;
   font-weight: inherit;
 }
-input[type="number"] {
+input[type="number"], input[type="password"] {
   background-color: transparent;
   color: var(--color-elaskon-primary-white);
   border-radius: 0.2rem;

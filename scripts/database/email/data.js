@@ -8,7 +8,7 @@ const database = {
 }
 const shared = require("../../shared");
 
-function create(emailUuid, subject, html, css, text, status, userUuid) {
+function create(emailUuid, subject, html, css, text, mailboxUuid, status, userUuid) {
   return new Promise(function(resolve, reject) {
     let uuid;
     if (emailUuid) {
@@ -17,8 +17,8 @@ function create(emailUuid, subject, html, css, text, status, userUuid) {
       uuid = shared.uuid.create();
     }
     database.setup.connection.query({
-      sql: "INSERT INTO email (uuid, subject, html, css, text, status, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
-      values: [uuid, subject, html, css, text, status, userUuid]
+      sql: "INSERT INTO email (uuid, subject, html, css, text, mailbox_uuid, status, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      values: [uuid, subject, html, css, text, mailboxUuid, status, userUuid]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)
@@ -45,11 +45,11 @@ function get(emailUuid) {
   })
 }
 
-function update(emailUuid, subject, html, css, text, status, userUuid) {
+function update(data) {
   return new Promise(function(resolve, reject) {
     database.setup.connection.query({
-      sql: "UPDATE email SET subject=?, html=?, css=?, text=?, status=?, updated_by=? WHERE uuid=?",
-      values: [subject, html, css, text, status, userUuid, emailUuid]
+      sql: "UPDATE email SET subject=?, html=?, css=?, text=?, mailbox_uuid=?, status=?, updated_by=? WHERE uuid=?",
+      values: [data.subject, data.html, data.css, data.text, data.mailbox_uuid, data.status, data.user_uuid, data.email_uuid]
     }, function(error, results, fields) {
       if (error) {
         reject(error)

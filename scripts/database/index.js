@@ -15,6 +15,7 @@ module.exports = {
   fileHasResource: require("./file_has_resource"),
   gender: require("./gender"),
   history: require("./history"),
+  mailbox: require("./mailbox"),
   member: require("./member"),
   membership: require("./membership"),
   navigation: require("./navigation"),

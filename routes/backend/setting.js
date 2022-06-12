@@ -24,7 +24,7 @@ app.get("/core", async function(req, res) {
   let tagInternalData = await database.tag.all.getInternal();
   let countryData = await database.country.all.get();
   let imageSize = await database.setting.core.image.getSize();
-  let emailData = await database.setting.core.email.get();
+  let mailboxData = await database.mailbox.all.get();
   // language data
   let languageAvailable = await database.setting.core.language.getAvailable();
   // link data
@@ -55,7 +55,6 @@ app.get("/core", async function(req, res) {
     }],
     business: businessData,
     country: countryData,
-    email: emailData,
     image: {
       size: imageSize
     },
@@ -66,6 +65,7 @@ app.get("/core", async function(req, res) {
       root: linkRoot,
       collection: collectionAllExtended
     },
+    mailbox: mailboxData,
     brand: {
       business: res.locals.core.brand.business,
     },

@@ -433,7 +433,16 @@ module.exports = function(socket) {
   })
   socket.on("backend/email/edit", async function(data) {
     try {
-      await database.email.data.update(data.email_uuid, data.subject, data.html, data.css, data.text, data.status, data.user_uuid);
+      await database.email.data.update({
+        email_uuid: data.email_uuid,
+        mailbox_uuid: data.mailbox_uuid,
+        user_uuid: data.user_uuid,
+        subject: data.subject,
+        html: data.html,
+        css: data.css,
+        text: data.text,
+        status: data.status
+      });
       await database.emailHasResource.all.clearByEmail(data.email_uuid);
       if (data.recipient.length > 0) {
         data.recipient.forEach(async function(recipientItem, recipientItemIndex) {
@@ -807,6 +816,43 @@ module.exports = function(socket) {
           break;
         case "terminology":
           await database.setting.core.terminology.updateResource(data.resource)
+          break;
+        case "mailbox":
+          if (data.mailbox.length > 0) {
+            await Promise.all(data.mailbox.map(async function(item) {
+              if (item.uuid !== null) {
+                await database.mailbox.data.update({
+                  title: item.title,
+                  description: item.description,
+                  name: item.name,
+                  address: item.address,
+                  server: item.server,
+                  user: item.user,
+                  password: item.password,
+                  standard: item.standard,
+                  active: item.active,
+                  config: {},
+                  user_uuid: item.user_uuid,
+                  uuid: item.uuid
+                })
+              } else {
+                await database.mailbox.data.create({
+                  title: item.title,
+                  description: item.description,
+                  name: item.name,
+                  address: item.address,
+                  server: item.server,
+                  user: item.user,
+                  password: item.password,
+                  standard: false,
+                  active: false,
+                  config: {},
+                  user_uuid: data.user_uuid
+                })
+              }
+            }))
+          }
+          // await database.setting.core.email.updateAccount(data.account)
           break;
       }
       socket.emit("backend/setting/core/update", {
