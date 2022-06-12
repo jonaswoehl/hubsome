@@ -44,8 +44,13 @@
   <div class="resource">
     {{!-- members --}}
     <div class="resource-item">
-      <h1>Momentan aktive {{terminology type="resource" term="member"}}</h1>
-      <p>Zurzeit sind {{sign_in.member.length}} {{terminology type="resource" term="member"}} aktiv</p>
+      <header>
+        {{{svg "images/icons/profile.svg"}}}
+        <div class="">
+          <h1>Momentan aktive {{terminology type="resource" term="member"}}</h1>
+          <p>Zurzeit sind {{sign_in.member.length}} {{terminology type="resource" term="member"}} aktiv</p>
+        </div>
+      </header>
       {{#if sign_in.member}}
         <ul class="list">
           <li class="list-header list-item">
@@ -65,8 +70,13 @@
     </div>
     {{!-- users --}}
     <div class="resource-item">
-      <h1>Momentan aktive {{terminology type="resource" term="user"}}</h1>
-      <p>Zurzeit sind {{sign_in.user.length}} {{terminology type="resource" term="user"}} aktiv</p>
+      <header>
+        {{{svg "images/icons/user.svg"}}}
+        <div class="">
+          <h1>Momentan aktive {{terminology type="resource" term="user"}}</h1>
+          <p>Zurzeit sind {{sign_in.user.length}} {{terminology type="resource" term="user"}} aktiv</p>
+        </div>
+      </header>
       {{#if sign_in.user}}
         <ul class="list">
           <li class="list-header list-item">

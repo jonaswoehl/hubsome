@@ -2779,6 +2779,18 @@ canvas[id*="chart"] {
   flex-grow: 1;
   flex-basis: 0;
 }
+.resource-item header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 2rem;
+}
+.resource-item header svg {
+  height: 2rem;
+}
+.resource-item header h1 {
+  font-size: 1.2rem;
+}
 .resource-item a {
   color: inherit;
 }
