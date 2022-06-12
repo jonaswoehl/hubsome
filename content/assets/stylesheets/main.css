@@ -1436,6 +1436,11 @@ h2.form_section-title {
 toggle
 -------------------------------------------------- */
 .toggle {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.toggle_body {
   flex-shrink: 0;
   position: relative;
   height: 1.4rem;
@@ -1452,10 +1457,10 @@ toggle
   background-color: var(--color-elaskon-generic-white);
   border-radius: 50%;
 }
-.toggle, .toggle_switch {
+.toggle * {
   transition: all var(--transition-timing-regular);
 }
-.toggle_active {
+.toggle_active .toggle_body {
   background-color: var(--color-elaskon-product-accent-green);
 }
 .toggle_active .toggle_switch {
