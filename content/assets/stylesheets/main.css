@@ -505,10 +505,6 @@ generic site structure
   filter: none;
   transition: filter var(--transition-timing-regular);
 }
-.site-content[data-path="/signin"] > * {
-  background-color: var(--color-elaskon-generic-white);
-  color: var(--color-elaskon-generic-dark);
-}
 .site-header {
   height: var(--site-header-height);
 }
@@ -528,8 +524,8 @@ generic site structure
   display: inline;
 }
 .site-footer-navigation-item::after {
-  content: "-";
-  margin: 0 0.2rem;
+  content: "/";
+  margin: 0 0.4rem;
 }
 .site-footer-navigation-item:last-child::after {
   content: none;
@@ -616,10 +612,40 @@ signin page
   justify-content: center;
   align-items: center;
 }
-.site-content[data-path="/signin"] .site-footer {
+.site-content[data-path="/signin"] .signin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+.site-content[data-path="/signin"] .avatar[data-look="monochrome"] {
+  filter: brightness(10) grayscale(1);
+}
+.site-content[data-path="/signin"] .signin-footer {
+  display: flex;
+  flex-direction: row;
+  font-size: 0.8rem;
+}
+.site-content[data-path="/signin"] .signin-footer a {
+  color: inherit;
+}
+.site-content[data-path="/signin"] a {
+  color: white;
+  position: relative;
+}
+.site-content[data-path="/signin"] a::after {
+  content: "";
+  display: block;
   position: absolute;
+  top: calc(100% + 0.2rem);
   left: 0;
-  top: calc(100vh - var(--site-footer-height));
+  width: 0%;
+  height: 1px;
+  background-color: white;
+  transition: all var(--transition-timing-fast);
+}
+.site-content[data-path="/signin"] a:hover::after {
+  width: 100%;
 }
 .form_signin {
   display: flex;
@@ -627,13 +653,9 @@ signin page
   gap: 2rem;
   width: min(50vw, 50rem);
   height: 50vh;
-  background-color: rgba(255, 255, 255, 0.8);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
   border-radius: 0.4rem;
   overflow: hidden;
-  box-shadow: 0 0 0.4rem rgba(0, 0, 0, 0.1);
-  z-index: 2;
+  box-shadow: 0 0 0.4rem hsl(0, 0%, 5%);
 }
 .form_signin > * {
   flex-grow: 1;
@@ -686,6 +708,11 @@ signin page
 .form_signin .button_main-action {
   width: 100%;
   color: inherit;
+}
+@media screen and (max-width: 1000px) {
+  .form_signin {
+    width: 80vw;
+  }
 }
 
 /* --------------------------------------------------
