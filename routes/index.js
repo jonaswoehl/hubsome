@@ -42,17 +42,16 @@ module.exports = function(app) {
   // api
   // ----------
   app.use("/api", require("./api"));
+  global.engineInstance = {
+    backend: engine.backend,
+    frontend: engine.frontend
+  };
   // ----------
   // backend
   // ----------
   // dedicated express handlebars engine for the backend
   app.use("/backend", function(req, res, next) {
     let regexUserAgent = /(?<browser>.*?)\s\((?<systemInformation>.*?)\)\s(?<platform>.*?)\s\((?<platformDetails>.*?)\)\s(?<extensions>.*)/g;
-    shared.debug("user agent", req.headers["user-agent"])
-    let userAgent = Array.from(req.headers["user-agent"].matchAll(regexUserAgent), function(item) {
-      return item[1]
-    });
-    shared.debug("user agent array", Array.from(req.headers["user-agent"].matchAll(regexUserAgent)).length)
     // the views directory needs to be reset since it will be overwritten after a frontend route call
     app.set("views", path.join(config.app.root, "views"));
     // create an express handlebars instance dedicated to the backend
