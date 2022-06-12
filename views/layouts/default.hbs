@@ -13,13 +13,15 @@
     <div class="site-content preload" id="site-content" data-path="{{site.url.path}}" data-user-uuid="{{session.user.uuid}}">
       <header class="site-header" id="site-header"></header>
       <main class="site-body" id="site-body">
-        {{!-- main navigation --}}
-        <nav class="site-body-item navigation-container">
-          <div class="navigation" data-visible="{{#if session.user.config.navigation.visible}}true{{else}}false{{/if}}">
-            {{> backend/navigation}}
-          </div>
-          <div class="navigation-toggle" id="navigation-toggle" data-user-uuid={{session.user.uuid}}>Nav</div>
-        </nav>
+        {{#if signin.backend}}
+          {{!-- main navigation --}}
+          <nav class="site-body-item navigation-container">
+            <div class="navigation" data-visible="{{#if session.user.config.navigation.visible}}true{{else}}false{{/if}}">
+              {{> backend/navigation}}
+            </div>
+            <div class="navigation-toggle" id="navigation-toggle" data-user-uuid={{session.user.uuid}}>Nav</div>
+          </nav>
+        {{/if}}
         {{!-- main content view--}}
         <div class="site-body-item content-container">
           {{#has style.content.header.visible "!==" false}}
