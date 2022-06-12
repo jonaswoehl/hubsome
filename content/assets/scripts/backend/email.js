@@ -112,13 +112,6 @@ try {
     let html = emailForm.querySelector('.editor[data-language="html"] .editor-input').value;
     let text = emailForm.querySelector('.editor[data-language="text"] .editor-input').value;
     let subject = emailForm.querySelector('input[name="subject"]').value;
-    console.log({
-      user_uuid: userUuid,
-      recipient: uuidArray,
-      html: html,
-      text: text,
-      subject: subject
-    })
     socket.emit("backend/email/add", {
       user_uuid: userUuid,
       recipient: uuidArray,
@@ -187,4 +180,39 @@ try {
 socket.on("backend/email/edit", function(data) {
   console.log(data)
   socketStatusOverlay(data);
+})
+
+let editorEmail = document.querySelector(".editor-email");
+let previewMobileBody = editorEmail.querySelector(".preview-mobile_body");
+let editorInput = editorEmail.querySelectorAll(".editor-input");
+editorInput.forEach(function(editorInputItem) {
+  editorInputItem.addEventListener("input", function() {
+    let emailRecipientInput = document.querySelectorAll(".email_recipient-input");
+    let resource = {};
+    emailRecipientInput.forEach(function(emailRecipientInputItem) {
+      let uuid = [];
+      let results = emailRecipientInputItem.querySelectorAll(".multi-select_result");
+      results.forEach(function(resultItem) {
+        uuid.push(resultItem.dataset.uuid)
+      })
+      resource[emailRecipientInputItem.dataset.resource] = uuid;
+    })
+    console.log({
+      email_uuid: emailForm.dataset.uuid,
+      html: editorInputItem.value,
+      resource: resource
+    })
+    socket.emit("backend/render/email/preview", {
+      email_uuid: emailForm.dataset.uuid,
+      html: editorInputItem.value,
+      resource: resource
+    })
+  })
+})
+socket.on("backend/render/email/preview", function(data) {
+  if (data.status == "success") {
+    previewMobileBody.innerHTML = data.html
+  } else {
+    console.log(data.error)
+  }
 })

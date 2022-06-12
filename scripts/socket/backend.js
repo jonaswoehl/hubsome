@@ -1185,7 +1185,38 @@ module.exports = function(socket) {
       }
     } catch(error) {
       socket.emit("backend/render/email/recipient-input", {
-        status: "error try catch",
+        status: "error",
+        error: error
+      })
+    }
+  })
+  // ----------
+  // email preview
+  // ----------
+  socket.on("backend/render/email/preview", async function(data) {
+    try {
+      let template = engine.frontend._compileTemplate(data.html);
+      let context = {};
+      await Promise.all(Object.keys(data.resource).map(async function(resource) {
+        context[resource] = await database[resource].data.get(data.resource[resource][0]);
+        switch(resource) {
+          case "business":
+            let memberAll = await database.member.all.getByBusiness(context.business.uuid);
+            let exampleMember = await database.member.data.get(memberAll[0].uuid)
+            context.recipient = exampleMember
+            break;
+          case "membership":
+            break;
+        }
+      }));
+      let html = engine.frontend._renderTemplate(template, context);
+      socket.emit("backend/render/email/preview", {
+        status: "success",
+        html: html
+      })
+    } catch(error) {
+      socket.emit("backend/render/email/preview", {
+        status: "error",
         error: error
       })
     }

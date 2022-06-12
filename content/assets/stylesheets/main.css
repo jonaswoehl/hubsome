@@ -2212,7 +2212,59 @@ email editor
 -------------------------------------------------- */
 .editor-email {
   display: flex;
+  flex-direction: row;
+  gap: 4rem;
+}
+.editor-email-content {
+  display: flex;
   flex-direction: column;
+  height: fit-content;
+}
+.editor-email-preview {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  flex-basis: 25%;
+  flex-shrink: 0;
+  position: relative;
+  background-color: var(--color-elaskon-generic-white);
+  color: var(--color-elaskon-generic-dark);
+  mask: url("/assets/images/icons/mobile_mockup.svg#background_mask")
+}
+.editor-email-preview .preview-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  padding: 15% 20%;
+}
+.editor-email-preview .preview-background {
+  height: 100%;
+}
+.editor-email-preview .preview-background #background_mask {
+  display: none;
+}
+.editor-email-preview .preview-background * {
+  stroke-width: 0.2;
+}
+.editor-email-preview .preview-background path:last-child {
+  fill: black;
+}
+.editor-email-preview .preview-mobile_header {
+  font-size: 0.8rem;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 0;
+}
+.editor-email-preview .preview-mobile_header * {
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid hsl(0, 0%, 95%);
+}
+.editor-email-preview .preview-mobile_header *:nth-child(2n+1) {
+  font-weight: 400;
+  padding-right: 2rem;
 }
 .editor-email_header {
   display: flex;
