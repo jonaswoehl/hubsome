@@ -31,8 +31,8 @@ try {
       advisor.push(item.dataset.uuid)
     })
     let membershipUuid = formBusinessEdit.querySelector("#select_membership").dataset.resourceGroupUuid;
-    let emailUpdate = (formBusinessEdit.querySelector("#business_email_update").dataset.active === "true");
-    let active = (formBusinessEdit.querySelector("#business_active").dataset.active === "true");
+    let emailUpdate = (formBusinessEdit.querySelector('.toggle[data-resource="business"][data-attribute="email_update"]').dataset.active === "true");
+    let active = (formBusinessEdit.querySelector('.toggle[data-resource="business"][data-attribute="active"]').dataset.active === "true");
     let formData = {
       userUuid: userUuid,
       businessUuid: businessUuid,

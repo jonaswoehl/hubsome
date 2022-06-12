@@ -64,8 +64,8 @@ try {
     let lastName = formMemberEdit.querySelector('input[name="lastName"]').value;
     let email = formMemberEdit.querySelector('input[name="email"]').value;
     let businessUuid = formMemberEdit.querySelector("#select_business").dataset.resourceGroupUuid;
-    let active = (formMemberEdit.querySelector("#member_active").dataset.active === "true");
-    let emailUpdate = (formMemberEdit.querySelector("#member_email_update").dataset.active === "true");
+    let active = (formMemberEdit.querySelector('.toggle[data-resource="member"][data-attribute="active"]').dataset.active === "true");
+    let emailUpdate = (formMemberEdit.querySelector('.toggle[data-resource="member"][data-attribute="email_update"]').dataset.active === "true");
     // emit the socket to the server
     socket.emit("backend/member/edit", {
       userUuid: userUuid,

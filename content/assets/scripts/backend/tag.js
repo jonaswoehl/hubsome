@@ -21,7 +21,7 @@ try {
     // compile the data for the server
     let name = formTagCreate.querySelector('input[name="name"]').value;
     let slug = formTagCreate.querySelector('input[name="slug"]').value;
-    let internal = (formTagCreate.querySelector("#tag_internal").dataset.active === "true");
+    let internal = (formTagCreate.querySelector('.toggle[data-resource="tag"][data-attribute="internal"]').dataset.active === "true");
     // structure the data for submitting
     let formData = {
       user_uuid: userUuid,
@@ -59,8 +59,8 @@ try {
     let slug = formTagEdit.querySelector('input[name="slug"]').value;
     let descriptionExternal = formTagEdit.querySelector('textarea[name="description-external"]').value;
     let descriptionInternal = formTagEdit.querySelector('textarea[name="description-internal"]').value;
-    let internal = (formTagEdit.querySelector("#tag_internal").dataset.active === "true");
-    let active = (formTagEdit.querySelector("#tag_active").dataset.active === "true");
+    let internal = (formTagEdit.querySelector('.toggle[data-resource="tag"][data-attribute="internal"]').dataset.active === "true");
+    let active = (formTagEdit.querySelector('.toggle[data-resource="tag"][data-attribute="active"]').dataset.active === "true");
     // structure the data for submitting
     let formData = {
       user_uuid: userUuid,

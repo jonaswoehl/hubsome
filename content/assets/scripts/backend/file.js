@@ -216,7 +216,7 @@ try {
         formFileEdit.querySelectorAll("#multi-select_results-tag .multi-select_result").forEach(function(item) {
           tag.push(item.dataset.uuid)
         });
-        let active = (formFileEdit.querySelector("#file_active").dataset.active === "true");
+        let active = (formFileEdit.querySelector('.toggle[data-resource="file"][data-attribute="active"]').dataset.active === "true");
         socket.emit("backend/file/update", {
           batch: false,
           user_uuid: userUuid,
@@ -502,7 +502,7 @@ try {
       formFileBatchEdit.querySelectorAll("#multi-select_results-tag .multi-select_result").forEach(function(item) {
         tag.push(item.dataset.uuid)
       });
-      let active = (formFileBatchEdit.querySelector("#file_active").dataset.active === "true");
+      let active = (formFileBatchEdit.querySelector('.toggle[data-resource="file"][data-attribute="active"]').dataset.active === "true");
       socket.emit("backend/file/update", {
         batch: true,
         user_uuid: userUuid,

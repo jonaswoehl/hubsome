@@ -33,7 +33,7 @@ if (formArticleCreate) {
 // --------------------------------------------------
 let formArticleUpdate = document.querySelector("#form_article-update");
 if (formArticleUpdate) {
-  let toggleArticleVersion = formArticleUpdate.querySelector("#article_version");
+  let toggleArticleVersion = formArticleUpdate.querySelector('.toggle[data-resource="article"][data-attribute="version"]');
   let multiSelectArticleSection = formArticleUpdate.querySelector("#multi-select_article").closest(".form_input-container");
   let listArticleVersion = formArticleUpdate.querySelector('.list[data-content="article_version"]');
   toggleArticleVersion.addEventListener("click", function() {
@@ -53,10 +53,10 @@ if (formArticleUpdate) {
     event.preventDefault();
     let referenceNumber = formArticleUpdate.querySelector('input[name="reference_number"]').value;
     let name = formArticleUpdate.querySelector('input[name="name"]').value;
-    let version = (formArticleUpdate.querySelector("#article_version").dataset.active == "true");
+    let version = (formArticleUpdate.querySelector('.toggle[data-resource="article"][data-attribute="version"]').dataset.active == "true");
     let descriptionExternal = formArticleUpdate.querySelector('textarea[name="description-external"]').value;
     let descriptionInternal = formArticleUpdate.querySelector('textarea[name="description-internal"]').value;
-    let active = (formArticleUpdate.querySelector("#article_active").dataset.active == "true");
+    let active = (formArticleUpdate.querySelector('.toggle[data-resource="article"][data-attribute="active"]').dataset.active == "true");
     let uuid = formArticleUpdate.dataset.uuid;
     let tagInternal = [];
     formArticleUpdate.querySelectorAll("#multi-select_results-tag-internal .multi-select_result").forEach(function(item) {

@@ -73,7 +73,7 @@ function toggleSection(sectionItem, options) {
 // needs to be global to be able to attach the event listeners to a new navigation section item
 function addNavigationSectionToggleEventListener(sectionItem) {
   // get the toggle that enables giving a navigation item sub items
-  let navigationSectionToggle = sectionItem.querySelector(".toggle_navigation-section");
+  let navigationSectionToggle = sectionItem.querySelector('.toggle[data-resource="navigation_section"][data-attribute="subsection"]');
   // change the visual section state when the toggle is switched
   navigationSectionToggle.addEventListener("click", function() {
     toggleSection(sectionItem);

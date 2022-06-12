@@ -29,8 +29,8 @@ try {
     let lastName = formUserEdit.querySelector('input[name="lastName"]').value;
     let email = formUserEdit.querySelector('input[name="email"]').value;
     let roleUuid = formUserEdit.querySelector("#select_role").dataset.resourceGroupUuid;
-    let emailUpdate = (formUserEdit.querySelector("#user_email_update").dataset.active === "true");
-    let active = (formUserEdit.querySelector("#user_active").dataset.active === "true");
+    let emailUpdate = (formUserEdit.querySelector('.toggle[data-resource="user"][data-attribute="email_update"]').dataset.active === "true");
+    let active = (formUserEdit.querySelector('.toggle[data-resource="user"][data-attribute="active"]').dataset.active === "true");
     let formData = {
       user_uuid: userUuid,
       user_edit_uuid: userEditUuid,

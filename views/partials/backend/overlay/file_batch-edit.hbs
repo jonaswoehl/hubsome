@@ -26,14 +26,14 @@
           <div class="form_section-item-toggle-header">Aktiv</div>
           <div class="form_section-item-toggle-description">Das Element wird den Berechtigten Mitgliedern im Frontend dargestellt.</div>
         </div>
-        {{> shared/input/toggle attribute="active" resourceGroup="file"}}
+        {{> shared/input/toggle attribute="active" resource="file"}}
       </div>
       <div class="form_section-element">
         <div class="form_section-item-toggle-information">
           <div class="form_section-item-toggle-header">Rekursiv</div>
           <div class="form_section-item-toggle-description">Wenn eines der Elemente ein Ordner ist, werden die Änderungen auch auf alle diesem untergeordneten Elemente angewandt.</div>
         </div>
-        {{> shared/input/toggle attribute="recursive" resourceGroup="file"}}
+        {{> shared/input/toggle attribute="recursive" resource="file"}}
       </div>
     </section>
     <button class="button button_main-action" type="submit" name="button">Änderungen speichern</button>

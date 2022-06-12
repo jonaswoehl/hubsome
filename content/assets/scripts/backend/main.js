@@ -915,7 +915,7 @@ function uploadFile(uploadForm, displayData) {
         let mediaResourceGroup = uploadForm.dataset.mediaResourceGroup;
         // check if the file should be resized
         let resize = false;
-        if (uploadForm.querySelector("#image_resize") && uploadForm.querySelector("#image_resize").dataset.active == "true") {
+        if (uploadForm.querySelector('.toggle[data-resource="image"][data-attribute="resize"]') && uploadForm.querySelector('.toggle[data-resource="image"][data-attribute="resize"]').dataset.active == "true") {
           resize = true;
         }
         // check if a custom name was provided, e.g. for media of type "custom"

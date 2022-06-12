@@ -129,7 +129,7 @@
           <div class="form_section-item-toggle-header">Status</div>
           <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, wird der Kundenberater nicht angezeigt.<br>Kunden, welchen er/sie zugewiesen wurde, wird ein allgemeiner Ansprechpartner angezeigt.</div>
         </div>
-        {{> shared/input/toggle attribute="active" targetGroup=advisor.data resourceGroup="advisor"}}
+        {{> shared/input/toggle attribute="active" targetGroup=advisor.data resource="advisor"}}
       </div>
     </section>
     {{!-- communication preferences --}}
@@ -140,7 +140,7 @@
           <div class="form_section-item-toggle-header">E-Mail-Updates</div>
           <div class="form_section-item-toggle-description">Ist die Option deaktiviert, erhält der Partner keinerlei E-Mails, außer im Zuge des Login-Prozesses.</div>
         </div>
-        {{> shared/input/toggle attribute="email_update" targetGroup=advisor.data resourceGroup="advisor"}}
+        {{> shared/input/toggle attribute="email_update" targetGroup=advisor.data resource="advisor"}}
       </div>
     </section>
   </form>

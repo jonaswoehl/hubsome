@@ -46,8 +46,8 @@ try {
     let html = formPageEdit.querySelector("#editor-code_page-html_input").value;
     let css = formPageEdit.querySelector("#editor-code_page-css_input").value;
     let js = formPageEdit.querySelector("#editor-code_page-js_input").value;
-    let restricted = (formPageEdit.querySelector("#page_restricted").dataset.active === "true");
-    let published = (formPageEdit.querySelector("#page_published").dataset.active === "true");
+    let restricted = (formPageEdit.querySelector('.toggle[data-resource="page"][data-attribute="restricted"]').dataset.active === "true");
+    let published = (formPageEdit.querySelector('.toggle[data-resource="page"][data-attribute="published"]').dataset.active === "true");
     let membership = [];
     formPageEdit.querySelectorAll("#multi-select_membership .multi-select_result").forEach(function(item) {
       membership.push(item.dataset.uuid)

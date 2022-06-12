@@ -1,3 +1,6 @@
-<div class="toggle toggle_{{resourceGroup}}" id="{{resourceGroup}}_{{attribute}}" data-active="{{#if active}}true{{else}}{{#if (lookup targetGroup attribute)}}true{{else}}false{{/if}}{{/if}}" {{#if uuid}}data-uuid={{uuid}}{{/if}}>
-  <div class="toggle_switch"></div>
+<div class="toggle" data-resource="{{resource}}" data-attribute="{{attribute}}" data-active="{{#if active}}true{{else}}{{#if (lookup targetGroup attribute)}}true{{else}}false{{/if}}{{/if}}" {{#if uuid}}data-uuid="{{uuid}}"{{/if}}>
+  {{#if label}}<label class="form_input-label" for="">{{label}}</label>{{/if}}
+  <div class="toggle_body">
+    <div class="toggle_switch"></div>
+  </div>
 </div>

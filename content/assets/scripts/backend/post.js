@@ -55,8 +55,8 @@ try {
     let css = formPostEdit.querySelector("#editor-code_post-css_input").value;
     let js = formPostEdit.querySelector("#editor-code_post-js_input").value;
     let excerpt = formPostEdit.querySelector('textarea[name="excerpt"]').value;
-    let active = (formPostEdit.querySelector("#post_active").dataset.active === "true");
-    let featured = (formPostEdit.querySelector("#post_featured").dataset.active === "true");
+    let active = (formPostEdit.querySelector('.toggle[data-resource="post"][data-attribute="active"]').dataset.active === "true");
+    let featured = (formPostEdit.querySelector('.toggle[data-resource="post"][data-attribute="featured"]').dataset.active === "true");
     let membership = [];
     formPostEdit.querySelectorAll("#multi-select_membership .multi-select_result").forEach(function(item) {
       membership.push(item.dataset.uuid)

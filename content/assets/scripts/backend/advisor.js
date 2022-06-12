@@ -63,8 +63,8 @@ try {
     let divisionUuid = formAdvisorEdit.querySelector("#select_division").dataset.resourceGroupUuid;
     let position = formAdvisorEdit.querySelector('input[name="position"]').value;
     let biography = formAdvisorEdit.querySelector('textarea[name="biography"]').value;
-    let emailUpdate = (formAdvisorEdit.querySelector("#advisor_email_update").dataset.active === "true");
-    let active = (formAdvisorEdit.querySelector("#advisor_active").dataset.active === "true");
+    let emailUpdate = (formAdvisorEdit.querySelector('.toggle[data-resource="advisor"][data-attribute="email_update"]').dataset.active === "true");
+    let active = (formAdvisorEdit.querySelector('.toggle[data-resource="advisor"][data-attribute="active"]').dataset.active === "true");
     let formData = {
       userUuid: userUuid,
       advisorUuid: advisorUuid,

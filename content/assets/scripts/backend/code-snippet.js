@@ -15,7 +15,7 @@ try {
     let html = formCodeSnippetAdd.querySelector("#editor-code_code-snippet-html_input").value;
     let css = formCodeSnippetAdd.querySelector("#editor-code_code-snippet-css_input").value;
     let js = formCodeSnippetAdd.querySelector("#editor-code_code-snippet-js_input").value;
-    let active = (formCodeSnippetAdd.querySelector("#code-snippet_active").dataset.active === "true");
+    let active = (formCodeSnippetAdd.querySelector('.toggle[data-resource="code_snippet"][data-attribute="active"]').dataset.active === "true");
     // structure the data for submitting
     let formData = {
       user_uuid: userUuid,
@@ -59,7 +59,7 @@ try {
     let html = formCodeSnippetEdit.querySelector("#editor-code_code-snippet-html_input").value;
     let css = formCodeSnippetEdit.querySelector("#editor-code_code-snippet-css_input").value;
     let js = formCodeSnippetEdit.querySelector("#editor-code_code-snippet-js_input").value;
-    let active = (formCodeSnippetEdit.querySelector("#code-snippet_active").dataset.active === "true");
+    let active = (formCodeSnippetEdit.querySelector('.toggle[data-resource="code_snippet"][data-attribute="active"]').dataset.active === "true");
     // structure the data for submitting
     let formData = {
       user_uuid: userUuid,

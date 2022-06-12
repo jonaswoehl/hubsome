@@ -24,7 +24,7 @@
         <div class="form_section-item-toggle-header">Status</div>
         <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, sind über diesen Zugang keine Abfragen möglich.</div>
       </div>
-      {{> shared/input/toggle attribute="active" resourceGroup="api"}}
+      {{> shared/input/toggle attribute="active" resource="api"}}
     </div>
   </section>
   {{!-- access permissions --}}
@@ -33,50 +33,50 @@
     <ul class="list">
       <li class="list-item">
         <div class="">{{terminology type="resource" term="advisor"}}</div>
-        {{> shared/input/toggle attribute="advisor" resourceGroup="api"}}
+        {{> shared/input/toggle attribute="advisor" resource="api"}}
       </li>
       <li class="list-item">
         <div class="">{{terminology type="resource" term="business"}}</div>
-        {{> shared/input/toggle attribute="business" resourceGroup="api"}}
+        {{> shared/input/toggle attribute="business" resource="api"}}
       </li>
       <li class="list-item">
         <div class="">{{terminology type="resource" term="division"}}</div>
-        {{> shared/input/toggle attribute="division" resourceGroup="api"}}
+        {{> shared/input/toggle attribute="division" resource="api"}}
       </li>
       <li class="list-item">
         <div class="">{{terminology type="resource" term="member"}}</div>
-        {{> shared/input/toggle attribute="member" resourceGroup="api"}}
+        {{> shared/input/toggle attribute="member" resource="api"}}
       </li>
       <li class="list-item">
         <div class="">{{terminology type="resource" term="membership"}}</div>
-        {{> shared/input/toggle attribute="membership" resourceGroup="api"}}
+        {{> shared/input/toggle attribute="membership" resource="api"}}
       </li>
       <li class="list-item">
         <div class="">Seiten</div>
-        {{> shared/input/toggle attribute="page" resourceGroup="api"}}
+        {{> shared/input/toggle attribute="page" resource="api"}}
       </li>
       <li class="list-item">
         <div class="">Beiträge</div>
-        {{> shared/input/toggle attribute="post" resourceGroup="api"}}
+        {{> shared/input/toggle attribute="post" resource="api"}}
       </li>
       <li class="list-item">
         <div class="">Tags</div>
-        {{> shared/input/toggle attribute="tag" resourceGroup="api"}}
+        {{> shared/input/toggle attribute="tag" resource="api"}}
       </li>
     </ul>
     <h1 class="form_section-title">Rechte</h1>
     <ul class="list">
       <li class="list-item">
         <div class="">Lesen</div>
-        {{> shared/input/toggle attribute="read" resourceGroup="api"}}
+        {{> shared/input/toggle attribute="read" resource="api"}}
       </li>
       <li class="list-item">
         <div class="">Schreiben</div>
-        {{> shared/input/toggle attribute="write" resourceGroup="api"}}
+        {{> shared/input/toggle attribute="write" resource="api"}}
       </li>
       <li class="list-item">
         <div class="">Bearbeiten</div>
-        {{> shared/input/toggle attribute="edit" resourceGroup="api"}}
+        {{> shared/input/toggle attribute="edit" resource="api"}}
       </li>
     </ul>
   </section>

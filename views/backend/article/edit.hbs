@@ -68,7 +68,7 @@
           <div class="form_section-item-toggle-header">Varianten-Artikel</div>
           <div class="form_section-item-toggle-description">Zu diesem Artikel existieren verschiedene Varianten.</div>
         </div>
-        {{> shared/input/toggle attribute="version" targetGroup=article resourceGroup="article"}}
+        {{> shared/input/toggle attribute="version" targetGroup=article resource="article"}}
       </div>
       <ul class="list" data-content="article_version" data-enabled="{{#if article.version}}false{{else}}true{{/if}}" data-visible="{{#if article.parent}}true{{else}}false{{/if}}">
         <p>Dieser Artikel ist bereits diesen Artikel(n) als Variante zugeordnet.</p>
@@ -97,7 +97,7 @@
           <div class="form_section-item-toggle-header">Status</div>
           <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der Partner nicht einloggen.</div>
         </div>
-        {{> shared/input/toggle attribute="active" targetGroup=article resourceGroup="article"}}
+        {{> shared/input/toggle attribute="active" targetGroup=article resource="article"}}
       </div>
       {{!-- membership multi select --}}
       <div class="form_section-element form_input-container">

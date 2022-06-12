@@ -87,7 +87,7 @@
           <div class="form_section-item-toggle-header">Status</div>
           <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der {{terminology type="resource" term="member"}} nicht einloggen.</div>
         </div>
-        {{> shared/input/toggle attribute="active" targetGroup=member.data resourceGroup="member"}}
+        {{> shared/input/toggle attribute="active" targetGroup=member.data resource="member"}}
       </div>
     </section>
     {{!-- section --}}
@@ -99,7 +99,7 @@
           <div class="form_section-item-toggle-header">E-Mail-Updates</div>
           <div class="form_section-item-toggle-description">Ist die Option deaktiviert, erhält der {{terminology type="resource" term="member"}} keinerlei E-Mails, außer im Zuge des Login-Prozesses.</div>
         </div>
-        {{> shared/input/toggle attribute="email_update" targetGroup=member.data resourceGroup="member"}}
+        {{> shared/input/toggle attribute="email_update" targetGroup=member.data resource="member"}}
       </div>
     </section>
   </form>
