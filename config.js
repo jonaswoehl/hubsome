@@ -1,6 +1,6 @@
 const app = {
   name: "partner.elaskon.de",
-  port: 3000,
+  port: process.env.PORT,
   url: "https://partner.elaskon.de",
   root: __dirname,
   asset: {
