@@ -852,7 +852,6 @@ module.exports = function(socket) {
               }
             }))
           }
-          // await database.setting.core.email.updateAccount(data.account)
           break;
       }
       socket.emit("backend/setting/core/update", {
