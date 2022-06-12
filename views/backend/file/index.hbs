@@ -20,7 +20,7 @@
   {{!-- header --}}
   <div class="file-browser-header">
     {{!-- current path --}}
-    <div class="file-list-path font_secondary"><a href="/backend/file?path=/"><span class="file-list-path_separator">/</span></a>{{#each file.path.level}}<span class="file-list-path_subpath" data-uuid="{{this.uuid}}" data-type="{{this.type}}"><a href="/backend/file?path={{#if @first}}{{this.path}}{{this.name}}{{else}}{{this.path}}/{{this.name}}{{/if}}">{{this.name}}</a></span>{{#unless @last}}<span class="file-list-path_separator">/</span>{{/unless}}{{/each}}</div>
+    <div class="file-list-path"><a href="/backend/file?path=/"><span class="file-list-path_separator">/</span></a>{{#each file.path.level}}<span class="file-list-path_subpath" data-uuid="{{uuid}}" data-type="{{type}}"><a href="/backend/file?path={{#if @first}}{{path}}{{name}}{{else}}{{path}}/{{name}}{{/if}}">{{name}}</a></span>{{#unless @last}}<span class="file-list-path_separator">/</span>{{/unless}}{{/each}}</div>
     <div class="file-list-layout-toggle">
       <div class="file-list-icon icon-toggle" data-layout="list" data-active="{{#has session.user.config.file.list.layout "==" "list"}}true{{else}}false{{/has}}">{{{svg "images/icons/list.svg"}}}</div>
       <div class="file-list-icon icon-toggle" data-layout="grid" data-active="{{#has session.user.config.file.list.layout "==" "grid"}}true{{else}}false{{/has}}">{{{svg "images/icons/grid.svg"}}}</div>

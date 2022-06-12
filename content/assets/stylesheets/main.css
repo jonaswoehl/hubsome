@@ -2954,9 +2954,12 @@ file browser
 .file-list-path a {
   color: inherit;
 }
-.file-list-path_subpath {
-  padding: 0.2rem;
+.file-list-path_subpath a {
+  --padding: 0.2rem;
+  padding: var(--padding) calc(var(--padding) * 3);
+  border-radius: 0.2rem;
   transition: all var(--transition-timing-fast);
+  background-color: var(--color-elaskon-generic-dark-shade-1);
 }
 .file-list-path_separator {
   margin: 0 0.4rem;
