@@ -26,6 +26,22 @@ function get() {
   })
 }
 
+function getByBusiness(businessUuid) {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "SELECT * FROM member WHERE business_uuid=?",
+      values: [businessUuid]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve(results)
+      }
+    })
+  })
+}
+
 module.exports = {
-  get: get
+  get: get,
+  getByBusiness: getByBusiness
 }
