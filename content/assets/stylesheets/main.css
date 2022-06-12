@@ -579,11 +579,11 @@ generic classes
   opacity: 0.2;
   pointer-events: none;
 }
-*[data-enabled="false"] {
+/* *[data-enabled="false"] {
   filter: grayscale(1);
   opacity: 0.2;
   pointer-events: none;
-}
+} */
 /* --------------------------------------------------
 ui elements
 -------------------------------------------------- */
@@ -1625,8 +1625,17 @@ backend layout
   position: sticky;
   top: 0;
   padding-right: 2rem;
-  border-right: 1px solid var(--color-elaskon-generic-dark-shade-1);
   transition: all var(--transition-timing-regular);
+}
+.navigation-container::after {
+  --width: 1px;
+  content: "";
+  position: absolute;
+  top: 0;
+  right: var(--width);
+  height: 100%;
+  width: var(--width);
+  background-color: var(--color-elaskon-generic-dark-shade-1);
 }
 .navigation-container-hidden {
   flex-basis: 0!important;
@@ -1650,10 +1659,6 @@ backend layout
   padding: 0.4rem;
   cursor: pointer;
   transition: all var(--transition-timing-regular);
-}
-.navigation-toggle:hover {
-  color: var(--color-elaskon-generic-white);
-  background-color: var(--color-elaskon-generic-hyperlink);
 }
 .content-container {
   display: flex;
@@ -3201,14 +3206,19 @@ expand helper
 .expand {
   display: flex;
   flex-direction: column;
+  width: 100%;
   padding: 1rem;
   background-color: var(--color-elaskon-web-darkgrey);
   margin-bottom: 0.5rem;
 }
+.expand[data-delete="true"] {
+  pointer-events: none;
+  opacity: 0.2;
+}
 .expand-header {
   display: flex;
   flex-direction: row;
-  justify-content: space-between;
+  gap: 2rem;
 }
 .expand-header_text {
   display: flex;
@@ -3222,6 +3232,16 @@ expand helper
 .expand-header_description {
   font-size: 0.8rem;
   font-weight: 200;
+}
+.expand-header .patch {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  height: 1.5rem;
+  margin: auto;
+  background-color: white;
+  color: var(--color-elaskon-generic-dark);
 }
 .expand-header_toggle {
   align-self: flex-start;
@@ -3263,7 +3283,6 @@ expand helper
   display: flex;
   flex-direction: row;
   gap: 2rem;
-  margin-bottom: 1rem;
 }
 .form-setting-item_information {
   flex-basis: 75%;
@@ -3311,6 +3330,37 @@ expand helper
 }
 .collection-preview_slug {
   font-weight: 600;
+}
+.form_setting-core-edit .form-setting-core_item-row[data-enabled="false"] .expand-header_toggle {
+  display: none;
+}
+.form_setting-core-edit .expand[data-type="mailbox-item"] header {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2rem;
+}
+.form_setting-core-edit .expand[data-type="mailbox-item"] header .toggle {
+  flex-direction: row;
+  align-items: center;
+}
+.form_setting-core-edit .expand[data-type="mailbox-item"] header .toggle label {
+  margin-bottom: 0;
+}
+.form_setting-core-edit .expand[data-type="mailbox-item"] .expand-body h2 {
+  font-size: 1rem;
+}
+.form_setting-core-edit .expand[data-type="mailbox-item"] .expand-body section {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+.form_setting-core-edit .expand[data-type="mailbox-item"] .expand-body section .form_input-container {
+  flex-basis: 20%;
+  min-with: 20rem;
+  flex-grow: 0;
 }
 .form_setting-theme-edit .file-dropzone {
   margin-bottom: 2rem;
