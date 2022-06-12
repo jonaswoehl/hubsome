@@ -16,7 +16,12 @@ function get() {
       if (error) {
         reject(error)
       } else {
-        resolve(JSON.parse(results[0].data))
+        try {
+          results[0].data = JSON.parse(results[0].data)
+        } catch(error) {
+          reject(error)
+        }
+        resolve(results[0].data)
       }
     })
   })
