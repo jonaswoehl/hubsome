@@ -1303,6 +1303,9 @@ try {
 // --------------------------------------------------
 let expand = document.querySelectorAll(".expand");
 expand.forEach(function(expandItem) {
+  addExpandEventListener(expandItem)
+})
+function addExpandEventListener(expandItem) {
   let expandToggle = expandItem.querySelector(".expand-header_toggle");
   let expandBody = expandItem.querySelector(".expand-body");
   expandToggle.addEventListener("click", function() {
@@ -1325,7 +1328,7 @@ expand.forEach(function(expandItem) {
     expandBody.classList.toggle("transparent");
     expandBody.removeEventListener("transitionend", displayExpandBody)
   }
-})
+}
 
 // --------------------------------------------------
 // generic function for copying a string to the clipboard

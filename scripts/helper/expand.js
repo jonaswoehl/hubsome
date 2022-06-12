@@ -1,3 +1,8 @@
+const config = require("../../config.js");
+const fs = require("fs");
+const path = require("path");
+const shared = require("../shared")
+
 module.exports = function(options) {
   let dataString = "";
   Object.keys(options.hash).forEach(function(item) {
@@ -22,6 +27,10 @@ module.exports = function(options) {
   if (options.hash.headerEditable) {
     headerEditableString = ' contenteditable="true"'
   }
+  let descriptionEditableString = "";
+  if (options.hash.descriptionEditable) {
+    descriptionEditableString = ' contenteditable="true"'
+  }
   let titleString = "";
   if (options.hash.title && options.hash.title !== undefined) {
     titleString = options.hash.title
@@ -29,13 +38,35 @@ module.exports = function(options) {
     headerEditableString = "";
     titleString = " "
   }
+  let toggleString = "";
+  if (options.hash.toggle && options.hash.toggle == true) {
+    let template = engineInstance.backend._compileTemplate(fs.readFileSync(path.join(config.app.root, "views/partials/shared/input/toggle.hbs")).toString());
+    // render the template and pass in the custom helpers
+    let context = {
+      resource: options.hash.toggle_resource,
+      attribute: options.hash.toggle_attribute,
+      uuid: options.hash["data-uuid"]
+    }
+    if (options.hash.toggle_label) {
+      context.label = options.hash.toggle_label
+    }
+    toggleString = engineInstance.backend._renderTemplate(template, context);
+  }
+  let patchString = "";
+  if (options.hash.patch && options.hash.patch == true) {
+    patchString = `
+      <div class="patch">` + options.hash.patch_text + `</div>
+    `
+  }
   let html = `
     <div class="expand` + classString + `"` + typeString + ` data-expand="false"` + dataString + draggable + `>
       <div class="expand-header">
         <div class="expand-header_text">
           <div class="expand-header_title"` + headerEditableString + `>` + titleString + `</div>
-          <div class="expand-header_description">` + options.hash.description + `</div>
-        </div>
+          <div class="expand-header_description"` + descriptionEditableString + `>` + options.hash.description + `</div>
+        </div>`
+        + patchString + toggleString +
+        `
         <div class="button button_aside-action expand-header_toggle">` + options.hash.button + `</div>
       </div>
       <div class="expand-body transparent" data-visible="false">
