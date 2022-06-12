@@ -88,7 +88,7 @@ app.get("/:uuid/edit", async function(req, res) {
     createdBy = await database.user.data.get(emailData.created_by);
   } else {
     // set the variable type as object
-    createdBy = new Object();
+    createdBy = {};
     // display an information that the dataset was created on database creation
     createdBy.placeholder = "Setup-Prozess"
   }
