@@ -27,6 +27,10 @@ module.exports = function(options) {
         if ("style" in options.hash) {
           style = options.hash.style
         }
+        let lookString = "";
+        if ("look" in options.hash) {
+          lookString = 'data-look="' + options.hash.look + '"'
+        }
         if ("resource_group" in options.hash && "resource_uuid" in options.hash) {
           resourceGroup = options.hash.resource_group;
           resourceUuid = options.hash.resource_uuid;
@@ -58,7 +62,7 @@ module.exports = function(options) {
         };
         // create the html code
         let html = `
-          <div class="avatar" data-update="` + update + `" data-resource-group="` + resourceGroup + `" data-uuid="` + resourceUuid + `" data-image="` + dataAttributeImage + `" data-style="` + style + `">
+          <div class="avatar" data-update="` + update + `" data-resource-group="` + resourceGroup + `" data-uuid="` + resourceUuid + `" data-image="` + dataAttributeImage + `" data-style="` + style + `"` + lookString + `>
             <div class="avatar-overlay">` + svg("images/icons/edit.svg") + `</div>
             <div class="avatar-body">` + body + `</div>
           </div>
