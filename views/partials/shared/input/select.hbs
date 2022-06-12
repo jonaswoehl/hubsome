@@ -9,13 +9,20 @@
     {{~/if}}">
     <span class="select_option-item-active">
       {{#with (lookup targetGroup resourceGroup)}}
-        {{#if this.name}}
-          {{this.name}}
-        {{else if this.name_de}}
-          {{this.name_de}}
-        {{else if this.title}}
-          {{this.title}}
+        {{#if ../type}}
+          {{#has ../type "==" "mailbox"}}
+            {{name}} ({{address}})
+          {{/has}}
+        {{else}}
+          {{#if this.name}}
+            {{this.name}}
+          {{else if this.name_de}}
+            {{this.name_de}}
+          {{else if this.title}}
+            {{this.title}}
+          {{/if}}
         {{/if}}
+
         {{!-- if there is no uuid defined yet --}}
         {{else}}
         -
@@ -25,15 +32,21 @@
   </div>
   <div class="select_option-container">
     {{#each selectOption}}
-        <div class="select_option-item" data-resource-group-uuid="{{this.uuid}}">
-          {{!-- business, division --}}
-          {{#if this.name}}
-            {{this.name}}
-          {{!-- country, gender --}}
-          {{else if this.name_de}}
-            {{this.name_de}}
-          {{else if this.title}}
-            {{this.title}}
+        <div class="select_option-item" data-resource-group-uuid="{{uuid}}">
+          {{#if ../type}}
+            {{#has ../type "==" "mailbox"}}
+              {{name}} ({{address}})
+            {{/has}}
+          {{else}}
+            {{!-- business, division --}}
+            {{#if name}}
+              {{name}}
+            {{!-- country, gender --}}
+            {{else if name_de}}
+              {{name_de}}
+            {{else if title}}
+              {{title}}
+            {{/if}}
           {{/if}}
         </div>
     {{/each}}

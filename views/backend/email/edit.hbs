@@ -33,12 +33,11 @@
   {{!-- sender --}}
   <section class="form_section email_sender">
     <h1 class="form_section-title">Absender</h1>
-    {{> shared/input/select this targetGroup=email resourceGroup="email-account" selectOption=email.account}}
+    {{> shared/input/select this targetGroup=email.data resourceGroup="mailbox" selectOption=mailbox type="mailbox"}}
   </section>
   {{!-- recipients --}}
   <section class="form_section email_recipient">
     <h1 class="form_section-title">Empfänger</h1>
-
     {{#each email.data.recipient}}
       {{> backend/email_recipient-input resource_name=@key resource_data=(lookup ../this @key) resource_result=this}}
     {{/each}}
