@@ -15,11 +15,25 @@ try {
       let collectionItemCopy = this.parentNode.cloneNode(true);
       // remove the data attribute that marks the row as a template so it is caught when submitting the form
       delete collectionItemCopy.dataset.template;
+      if (collectionItemCopy.dataset.enabled) {
+        delete collectionItemCopy.dataset.enabled
+      }
       this.closest(".form_section").insertBefore(collectionItemCopy, this.closest(".form-setting-core_item-row"));
-      this.parentNode.querySelector("input").value = "";
+      if (this.parentNode.querySelector("input")) {
+        this.parentNode.querySelector("input").value = "";
+      }
+      let expand = collectionItemCopy.querySelectorAll(".expand")
+      console.log(expand)
+      if (expand.length > 0) {
+        expand.forEach(function(expandItem) {
+          addExpandEventListener(expandItem)
+        })
+      }
       if (this.closest(".form_section").dataset.type && this.closest(".form_section").dataset.type == "collection") {
         addCollectionSlugPreviewEventListener(collectionItemCopy);
       }
+      // remove the add toggle icon for the newly created item
+      collectionItemCopy.querySelector('.image-size_item-action[data-action="add"]').remove()
     })
   })
 
@@ -30,24 +44,8 @@ try {
   let root = linkSetting.querySelector('.form_section[data-type="root"]');
   let collection = linkSetting.querySelectorAll('.form_section[data-type="collection"] .form-setting-core_item-row');
   collection.forEach(function(collectionItem) {
-    let collectionSlug = collectionItem.querySelector('input[name="slug"]');
-    let collectionSlugPreview = collectionItem.querySelector(".collection-preview_slug");
-    let collectionPreviewPlaceholder = collectionItem.querySelector(".collection-preview_placeholder");
     addCollectionSlugPreviewEventListener(collectionItem);
     updateCollectionSlugPreview(collectionItem);
-    function addCollectionSlugPreviewEventListener(collectionItem) {
-      collectionSlug.addEventListener("input", function() {
-        updateCollectionSlugPreview(collectionItem);
-      })
-    }
-    function updateCollectionSlugPreview(collectionItem) {
-      collectionSlugPreview.textContent = collectionSlug.value;
-      if (collectionSlug.value !== "") {
-        collectionPreviewPlaceholder.textContent = "/[ressource-slug]";
-      } else {
-        collectionPreviewPlaceholder.textContent = "";
-      }
-    }
   });
   let rootURL = root.querySelector('input[name="root-url"]');
   rootURL.addEventListener("input", function() {
@@ -57,6 +55,23 @@ try {
     })
   })
 
+  function addCollectionSlugPreviewEventListener(collectionItem) {
+    let collectionSlug = collectionItem.querySelector('input[name="slug"]');
+    collectionSlug.addEventListener("input", function() {
+      updateCollectionSlugPreview(collectionItem);
+    })
+  }
+  function updateCollectionSlugPreview(collectionItem) {
+    let collectionSlugPreview = collectionItem.querySelector(".collection-preview_slug");
+    let collectionSlug = collectionItem.querySelector('input[name="slug"]');
+    let collectionPreviewPlaceholder = collectionItem.querySelector(".collection-preview_placeholder");
+    collectionSlugPreview.textContent = collectionSlug.value;
+    if (collectionSlug.value !== "") {
+      collectionPreviewPlaceholder.textContent = "/[ressource-slug]";
+    } else {
+      collectionPreviewPlaceholder.textContent = "";
+    }
+  }
   // --------------------
   // form submit
   // --------------------
@@ -235,14 +250,18 @@ try {
         // input elements
         // ----------
         // get all input elements per category
-        let input = expandBodyInnerItem.querySelectorAll("input, textarea");
+        let input = expandBodyInnerItem.querySelectorAll('input, textarea, *[contenteditable="true"]');
         // make sure there is at least one element before adding the event listener
         if (input.length > 0) {
           // listen for changes in the input values
           input.forEach(function(inputItem) {
             inputItem.addEventListener("keydown", function() {
+              let parentExpand = inputItem.closest(".expand");
               // mark the parent expand element as updated
-              inputItem.closest(".expand").dataset.update = "true";
+              parentExpand.dataset.update = "true";
+              if (parentExpand.dataset.type && parentExpand.dataset.type == "mailbox-item") {
+                inputItem.closest('.expand[data-type="mailbox"]').dataset.update = "true"
+              }
             })
           })
         }
@@ -256,7 +275,7 @@ try {
             let regex = /data-expand|data-visible|data-update|class/g;
             // if any other change was detected, mark the parent expand element as updated
             if (regex.test(mutationItem.attributeName) == false) {
-              mutationItem.target.closest(".expand").dataset.update = "true";
+              mutationItem.target.parentNode.closest('.expand[data-expand="true"]').dataset.update = "true";
             }
           })
         });
