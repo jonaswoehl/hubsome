@@ -57,6 +57,13 @@ app.post("/:target?", async function(req, res, next) {
       // redirect and render a confirmation site
       // display information of the request as confirmation
       res.render("site_signin-requested", {
+        style: {
+          content: {
+            header: {
+              visible: false
+            }
+          }
+        },
         email: emailAddress
       })
     } catch(error) {
