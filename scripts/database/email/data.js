@@ -4,6 +4,10 @@
 // --------------------------------------------------
 const database = {
   history: require("../history"),
+  emailHasResource: require("../email_has_resource"),
+  business: require("../business"),
+  membership: require("../membership"),
+  member: require("../member"),
   setup: require("../setup")
 }
 const shared = require("../../shared");
@@ -45,6 +49,40 @@ function get(emailUuid) {
   })
 }
 
+function getRecipient(emailUuid) {
+  return new Promise(async function(resolve, reject) {
+    let resourceUuid = await database.emailHasResource.all.getByEmail(emailUuid, "list");
+    let recipient = [];
+    await Promise.all(resourceUuid.map(async function(item) {
+      switch(item.resource) {
+        case "business":
+          recipient.push(await database.member.all.getByBusiness(item.resource_uuid))
+          break;
+        case "membership":
+          let businessByMembership = await database.business.all.getByMembership(item.resource_uuid);
+          await Promise.all(businessByMembership.map(async function(businessItem) {
+            recipient.push(await database.member.all.getByBusiness(businessItem.uuid))
+          }))
+          break;
+      }
+    }))
+    if (recipient.length > 0) {
+      // flatten the hierarchy of the array since it might be nested
+      recipient = recipient.flat()
+      // filter the results and return only the unique uuids
+      recipientUnique = recipient.filter(function(item, index) {
+        return index !== recipient.findIndex(function(self) {
+          return item.uuid == self.uuid
+        })
+      })
+      shared.debug("unique recipients", recipientUnique)
+      resolve(recipientUnique)
+    } else {
+      resolve(null)
+    }
+  })
+}
+
 function update(data) {
   return new Promise(function(resolve, reject) {
     database.setup.connection.query({
@@ -63,5 +101,6 @@ function update(data) {
 module.exports = {
   create: create,
   get: get,
+  getRecipient: getRecipient,
   update: update
 }

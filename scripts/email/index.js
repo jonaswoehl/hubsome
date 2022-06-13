@@ -1,5 +1,4 @@
-const signin = require("./signin.js");
-
 module.exports = {
-  signin: signin
+  send: require("./send"),
+  signin: require("./signin.js")
 }

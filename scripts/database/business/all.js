@@ -26,6 +26,21 @@ function get() {
   })
 }
 
+function getByMembership(membershipUuid) {
+  return new Promise(function(resolve, reject) {
+    database.setup.connection.query({
+      sql: "SELECT * FROM business WHERE membership_uuid=?",
+      values: [membershipUuid]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve(results)
+      }
+    })
+  })
+}
+
 // --------------------------------------------------
 // write all available data of all businesses to a table
 // usage: database.business.all.toTable([sheetName], [fileType]);
@@ -59,5 +74,6 @@ function toTable(sheetName, fileType) {
 
 module.exports = {
   get: get,
+  getByMembership: getByMembership,
   toTable: toTable
 }

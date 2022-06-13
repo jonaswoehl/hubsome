@@ -99,6 +99,7 @@
 {{!-- overlays --}}
 {{#insert "overlay"}}
   {{> backend/overlay/email_recipient-add}}
+  {{> backend/overlay/email_send email=email.data}}
   {{> shared/overlay/success}}
   {{> shared/overlay/error}}
 {{/insert}}

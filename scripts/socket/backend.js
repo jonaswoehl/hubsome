@@ -466,6 +466,29 @@ module.exports = function(socket) {
       })
     }
   })
+  socket.on("backend/email/send", async function(data) {
+    try {
+      let recipient = await database.email.data.getRecipient(data.email_uuid);
+      recipient.forEach(async function(recipientItem) {
+        if (recipientItem.business_uuid !== null) {
+          recipientItem.business = await database.business.data.get(recipientItem.business_uuid);
+          recipientItem.membership = await database.membership.data.get(recipientItem.business.membership_uuid);
+        }
+        await email.send({
+          recipient: recipientItem,
+          email_uuid: data.email_uuid
+        })
+      })
+      socket.emit("backend/email/send", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/email/send", {
+        status: "error",
+        error: error
+      })
+    }
+  })
   // --------------------------------------------------
   // file
   // --------------------------------------------------

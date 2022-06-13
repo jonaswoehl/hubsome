@@ -154,15 +154,6 @@ try {
     let html = emailForm.querySelector('.editor[data-language="html"] .editor-input').value;
     let text = emailForm.querySelector('.editor[data-language="text"] .editor-input').value;
     let subject = emailForm.querySelector('input[name="subject"]').value;
-    console.log({
-      email_uuid: emailUuid,
-      mailbox_uuid: mailboxUuid,
-      user_uuid: userUuid,
-      recipient: uuidArray,
-      html: html,
-      text: text,
-      subject: subject
-    })
     socket.emit("backend/email/edit", {
       email_uuid: emailUuid,
       mailbox_uuid: mailboxUuid,
@@ -244,4 +235,37 @@ togglePreview.addEventListener("click", function() {
       editorEmailPreviewItem.removeEventListener("transitionend", hideEditorEmailPreview)
     }
   })
+})
+
+// --------------------------------------------------
+// sending
+// --------------------------------------------------
+let toggleOverlayEmailSend = document.querySelector('.icon-toggle[data-action="send"]');
+toggleOverlayEmailSend.addEventListener("click", function() {
+  socket.emit("backend/render/email/send", {
+    email_uuid: emailForm.dataset.uuid,
+    view: "send"
+  })
+  socket.on("backend/render/email/send", function(data) {
+    if (data.status == "success") {
+      let overlayEmailSend = document.querySelector('.overlay-static[data-resource="email"][data-action="send"]');
+      overlayEmailSend.remove();
+      siteOverlay.insertAdjacentHTML("beforeend", data.html);
+      let newOverlay = document.querySelector('.overlay-static[data-resource="email"][data-action="send"]');
+      let formEmailSend = newOverlay.querySelector("#form_email-send");
+      formEmailSend.addEventListener("submit", function(event) {
+        event.preventDefault();
+        socket.emit("backend/email/send", {
+          user_uuid: userUuid,
+          email_uuid: formEmailSend.dataset.uuid
+        })
+      })
+      displayOverlay(newOverlay);
+    }
+  })
+})
+
+
+socket.on("backend/email/send", function(data) {
+  socketStatusOverlay(data)
 })

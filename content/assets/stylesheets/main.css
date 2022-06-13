@@ -1089,6 +1089,10 @@ overlay
 .overlay-static::-webkit-scrollbar {
   display: none;
 }
+.overlay-static[data-resource="email"][data-action="send"] {
+  width: 50vw;
+  height: 50vh;
+}
 .overlay-process {
   display: flex;
   flex-direction: row;
@@ -1202,6 +1206,7 @@ buttons
   flex-direction: row;
   justify-content: center;
   align-items: center;
+  gap: 1rem;
   color: var(--color-elaskon-generic-white);
   border: 1px solid var(--color-elaskon-generic-dark-shade-1);
   /* color: var(--color-elaskon-generic-dark); */
@@ -1213,6 +1218,9 @@ buttons
 }
 .button:hover {
   opacity: 0.5;
+}
+.button svg {
+  height: 1rem;
 }
 .button_main-action {
   background-color: transparent;

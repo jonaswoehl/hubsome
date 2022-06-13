@@ -7,6 +7,7 @@ let clipboardOverlay = document.querySelector("#overlay-status-clipboard");
 const siteHeader = document.querySelector("#site-header");
 const siteBody = document.querySelector("#site-body");
 const siteFooter = document.querySelector("#site-footer");
+const siteOverlay = document.querySelector("#site-overlay");
 const focusElements = [siteHeader, siteBody, siteFooter];
 const socket = io("/backend");
 

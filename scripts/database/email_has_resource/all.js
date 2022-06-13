@@ -52,19 +52,30 @@ function getByEmail(emailUuid, mode) {
       if (error) {
         reject(error)
       } else {
-        if (results.length > 0) {
-          // initialize the array that will hold the resources sorted by name
-          let sorted = {};
-          await Promise.all(results.map(async function(resultItem) {
-            if (resultItem.resource in sorted == false) {
-              sorted[resultItem.resource] = [];
+        switch(mode) {
+          case "list":
+            if (results.length > 0) {
+              resolve(results)
+            } else {
+              resolve(null)
             }
-            sorted[resultItem.resource].push(await database[resultItem.resource].data.get(resultItem.resource_uuid))
-          }))
-          resolve(sorted)
-        } else {
-          // there were no resources linked to the email
-          resolve(null)
+            break;
+          default:
+            if (results.length > 0) {
+              // initialize the array that will hold the resources sorted by name
+              let sorted = {};
+              await Promise.all(results.map(async function(resultItem) {
+                if (resultItem.resource in sorted == false) {
+                  sorted[resultItem.resource] = [];
+                }
+                sorted[resultItem.resource].push(await database[resultItem.resource].data.get(resultItem.resource_uuid))
+              }))
+              resolve(sorted)
+            } else {
+              // there were no resources linked to the email
+              resolve(null)
+            }
+            break;
         }
       }
     })
