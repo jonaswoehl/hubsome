@@ -178,41 +178,70 @@ try {
 }
 
 socket.on("backend/email/edit", function(data) {
-  console.log(data)
   socketStatusOverlay(data);
 })
 
 let editorEmail = document.querySelector(".editor-email");
-let previewMobileBody = editorEmail.querySelector(".preview-mobile_body");
+let previewMobileBodyPreview = editorEmail.querySelector(".preview-mobile_body");
 let editorInput = editorEmail.querySelectorAll(".editor-input");
 editorInput.forEach(function(editorInputItem) {
+  updateEmailPreview(editorInputItem);
   editorInputItem.addEventListener("input", function() {
-    let emailRecipientInput = document.querySelectorAll(".email_recipient-input");
-    let resource = {};
-    emailRecipientInput.forEach(function(emailRecipientInputItem) {
-      let uuid = [];
-      let results = emailRecipientInputItem.querySelectorAll(".multi-select_result");
-      results.forEach(function(resultItem) {
-        uuid.push(resultItem.dataset.uuid)
-      })
-      resource[emailRecipientInputItem.dataset.resource] = uuid;
-    })
-    console.log({
-      email_uuid: emailForm.dataset.uuid,
-      html: editorInputItem.value,
-      resource: resource
-    })
-    socket.emit("backend/render/email/preview", {
-      email_uuid: emailForm.dataset.uuid,
-      html: editorInputItem.value,
-      resource: resource
-    })
+    updateEmailPreview(editorInputItem);
   })
 })
+function updateEmailPreview(editorInputItem) {
+  let emailRecipientInput = document.querySelectorAll(".email_recipient-input");
+  let resource = {};
+  emailRecipientInput.forEach(function(emailRecipientInputItem) {
+    let uuid = [];
+    let results = emailRecipientInputItem.querySelectorAll(".multi-select_result");
+    results.forEach(function(resultItem) {
+      uuid.push(resultItem.dataset.uuid)
+    })
+    resource[emailRecipientInputItem.dataset.resource] = uuid;
+  })
+  socket.emit("backend/render/email/preview", {
+    email_uuid: emailForm.dataset.uuid,
+    html: editorInputItem.value,
+    resource: resource,
+    view: "editor"
+  })
+}
 socket.on("backend/render/email/preview", function(data) {
   if (data.status == "success") {
-    previewMobileBody.innerHTML = data.html
+    switch(data.view) {
+      case "editor":
+        previewMobileBodyPreview.innerHTML = data.html
+        break;
+    }
   } else {
     console.log(data.error)
   }
+})
+
+// --------------------------------------------------
+// preview
+// --------------------------------------------------
+let togglePreview = document.querySelector('.icon-toggle[data-action="preview"]');
+togglePreview.addEventListener("click", function() {
+  let editorEmailPreview = document.querySelectorAll(".editor-email-preview");
+  console.log(editorEmailPreview)
+  editorEmailPreview.forEach(function(editorEmailPreviewItem) {
+    if (editorEmailPreviewItem.dataset.visible == "true") {
+      editorEmailPreviewItem.dataset.contentVisible = "false";
+      editorEmailPreviewItem.addEventListener("transitionend", hideEditorEmailPreview)
+    } else {
+      editorEmailPreviewItem.dataset.visible = "true"
+      editorEmailPreviewItem.addEventListener("transitionend", displayEditorEmailPreview)
+    }
+    function displayEditorEmailPreview(editorEmailPreviewItem) {
+      editorEmailPreviewItem.dataset.contentVisible = "true";
+      editorEmailPreviewItem.removeEventListener("transitionend", displayEditorEmailPreview)
+    }
+    function hideEditorEmailPreview(editorEmailPreviewItem) {
+      editorEmailPreviewItem.dataset.visible = "false"
+      editorEmailPreviewItem.removeEventListener("transitionend", hideEditorEmailPreview)
+    }
+  })
 })

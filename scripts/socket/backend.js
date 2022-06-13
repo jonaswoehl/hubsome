@@ -1,5 +1,6 @@
 const database = require("../database");
 const config = require("../../config");
+const email = require("../email");
 const file = require("../file");
 const helper = require("../helper");
 const shared = require("../shared");
@@ -1194,27 +1195,53 @@ module.exports = function(socket) {
   // ----------
   socket.on("backend/render/email/preview", async function(data) {
     try {
-      let template = engine.frontend._compileTemplate(data.html);
-      let context = {};
-      await Promise.all(Object.keys(data.resource).map(async function(resource) {
-        context[resource] = await database[resource].data.get(data.resource[resource][0]);
-        switch(resource) {
-          case "business":
-            let memberAll = await database.member.all.getByBusiness(context.business.uuid);
-            let exampleMember = await database.member.data.get(memberAll[0].uuid)
-            context.recipient = exampleMember
-            break;
-          case "membership":
-            break;
+      let recipient = await database.email.data.getRecipient(data.email_uuid);
+      shared.debug("render recipient", recipient)
+      if (recipient.length > 0) {
+        if (recipient[0].business_uuid !== null) {
+          recipient[0].business = await database.business.data.get(recipient[0].business_uuid);
+          recipient[0].membership = await database.membership.data.get(recipient[0].business.membership_uuid);
         }
-      }));
+      }
+      let context = {
+        recipient: recipient[0]
+      };
+      let template = engine.frontend._compileTemplate(data.html);
       let html = engine.frontend._renderTemplate(template, context);
       socket.emit("backend/render/email/preview", {
         status: "success",
-        html: html
+        html: html,
+        view: data.view
       })
     } catch(error) {
       socket.emit("backend/render/email/preview", {
+        status: "error",
+        error: error,
+        view: data.view
+      })
+    }
+  })
+  socket.on("backend/render/email/send", async function(data) {
+    try {
+      let html;
+      let emailData = await database.email.data.get(data.email_uuid);
+      emailData.mailbox = await database.mailbox.data.get(emailData.mailbox_uuid);
+      engine.backend.renderView("views/partials/backend/overlay/email_send.hbs", {
+        layout: false,
+        email: emailData,
+        recipient: await database.email.data.getRecipient(data.email_uuid)
+      }, function(error, html) {
+        if (error) {
+          throw error
+        } else {
+          socket.emit("backend/render/email/send", {
+            status: "success",
+            html: html
+          })
+        }
+      })
+    } catch(error) {
+      socket.emit("backend/render/email/send", {
         status: "error",
         error: error
       })

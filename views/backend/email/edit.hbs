@@ -3,17 +3,17 @@
   <div class="content-header_item">
     <div class="content-header_icons">
       <div class="content-header_icon-section">
-        <a class="content-header_icon" href="">
+        <div class="content-header_icon icon-toggle" data-action="preview">
           {{{svg "images/icons/preview_1.svg"}}}
-        </a>
-        <a class="content-header_icon" href="">
+        </div>
+        <div class="content-header_icon icon-toggle" data-action="download">
           {{{svg "images/icons/download.svg"}}}
-        </a>
+        </div>
       </div>
       <div class="content-header_icon-section">
-        <a class="content-header_icon" href="">
+        <div class="content-header_icon icon-toggle" data-action="send">
           {{{svg "images/icons/send.svg"}}}
-        </a>
+        </div>
       </div>
     </div>
   </div>
@@ -88,21 +88,8 @@
         </div>
       </div>
       {{!-- preview sidebar --}}
-      <div class="editor-email-preview">
-        <div class="preview-content">
-          <div class="preview-mobile_header">
-            <div>From</div>
-            <div>[placeholder]</div>
-            <div>To</div>
-            <div>[placeholder]</div>
-            <div>Subject</div>
-            <div data-content="subject">[Placeholder]</div>
-          </div>
-          <div class="preview-mobile_body">
-            {{!-- filled automatically --}}
-          </div>
-        </div>
-        {{{svg "images/icons/mobile_mockup.svg" class="preview-background" id="preview_mask"}}}
+      <div class="editor-email-preview" data-visible="false">
+        {{> backend/email_preview}}
       </div>
     </div>
   </section>
