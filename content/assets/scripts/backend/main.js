@@ -205,7 +205,8 @@ try {
             let closeTagRegex = new RegExp(generateClosingTag(lastTagBeforeCursor), "g");
             let regexTag = /<[^\/].*?>/g;
             let regexWhiteSpace = /[^\S\t\n\r]/g;
-            let regexHandlebars = /\{\{/g
+            let regexHandlebars = /\{\{/g;
+            let regexQuotationMark = /\"|\'/g;
             let amountBeforeCursor = Array.from(inputUntilStart.matchAll(openTagRegex)).length;
             let amountAfterCursor = Array.from(inputFromStart.matchAll(closeTagRegex)).length;
             let skipTags = ["<br>", "<img>"];
@@ -217,6 +218,11 @@ try {
             // handlebars brackets
             if (regexHandlebars.test(inputUntilStart.substring(inputUntilStart.length - 2, inputUntilStart.length))) {
               editorCodeInput.value = editorCodeInput.value.substring(0, start) + "}}" + editorCodeInput.value.substring(end);
+              editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start;
+            }
+            // quotation marks
+            if (regexQuotationMark.test(inputUntilStart.substring(inputUntilStart.length - 1, inputUntilStart.length))) {
+              editorCodeInput.value = editorCodeInput.value.substring(0, start) + '"' + editorCodeInput.value.substring(end);
               editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start;
             }
             // define the regex rules for all tags
@@ -292,7 +298,7 @@ try {
                 // extract the attributes from the tag, if available
                 // ----------
                 // get an array of all attributes in the tag block
-                let attributeBlock = directMatch.split(" ");
+                let attributeBlock = directMatch.split(/\s/g);
                 if (attributeBlock.length > 1) {
                   // get the actual tag name
                   let tagStart = document.createTextNode(attributeBlock[0]);
@@ -300,6 +306,22 @@ try {
                   span.appendChild(tagStart);
                   // remove the first element which is the tag name
                   attributeBlock.shift();
+                  // re-concat strings that where split by a whitespace but belong together (e.g. inline styles)
+                  attributeBlock.forEach(function(item, index) {
+                    if (/\:/g.test(item.slice(-1))) {
+                      // get the index where the quotation mark is closed again to identify the area where the whitespaces should be processed
+                      let indexEnd = attributeBlock.findIndex(function(item2, index2) {
+                        // make sure that the index to be found comes after the index of the current match
+                        return index2 > index && /\"/g.test(item2)
+                      })
+                      // concat the items where the whitespaces should be processed
+                      for (let i = index; i < indexEnd; i++) {
+                        item += " " + attributeBlock[i + 1]
+                      }
+                      // delete the processed items so they are not rendered twice
+                      attributeBlock.splice(index, indexEnd - index + 1, item)
+                    }
+                  })
                   // construct an own span group for each attribute
                   attributeBlock.forEach(function(attributeItem) {
                     // initialize the <span> objects per attribute
@@ -313,15 +335,24 @@ try {
                     let spanAttributeContent = document.createTextNode(" " + tmp[0]);
                     spanAttribute.classList.add("editor-code_html-attribute");
                     spanAttribute.appendChild(spanAttributeContent);
-                    // create the span for the value of the attribute
-                    let spanValueContent = document.createTextNode(tmp[1]);
-                    spanValue.classList.add("editor-code_html-attribute-value");
-                    spanValue.appendChild(spanValueContent);
                     // append the attribute and its value as separate <span>s to the actual <span>
                     span.appendChild(spanAttribute);
-                    span.appendChild(document.createTextNode('="'))
-                    span.appendChild(spanValue)
-                    span.appendChild(document.createTextNode('"'))
+                    // create the span for the value of the attribute
+                    let spanValueContent = document.createTextNode("");
+                    if (tmp[1]) {
+                      spanValueContent = document.createTextNode(tmp[1]);
+                    }
+                    spanValue.classList.add("editor-code_html-attribute-value");
+                    if (span.lastChild.classList.contains("editor-code_html-attribute-value") == false) {
+                      span.appendChild(document.createTextNode('="'))
+                    }
+                    spanValue.appendChild(spanValueContent);
+                    span.appendChild(spanValue);
+                    if (span.lastChild.classList.contains("editor-code_html-attribute-value") == true) {
+                      span.appendChild(document.createTextNode('"'))
+                    }
+
+
                   });
                   // close the tag again
                   span.appendChild(document.createTextNode(">"));
