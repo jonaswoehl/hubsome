@@ -152,11 +152,13 @@ function replace(fileUuid, name, displayName, description, size, config, active,
   return new Promise(function(resolve, reject) {
     database.setup.connection.query({
       sql: "UPDATE file SET name=?, display_name=?, description=?, size=?, config=?, active=?, updated_by=? WHERE uuid=?",
-      values: [name, displayName, description, size, config, active, userUuid, fileUuid]
+      values: [name, displayName, description, size, JSON.stringify(config), active, userUuid, fileUuid]
     }, function(error, results, fields) {
       if (error) {
+        shared.debug("error", error)
         reject(error)
       } else {
+        shared.debug("results", results)
         if (typeof results == "object" && results.affectedRows == 1 && results.changedRows == 0) {
           // a row was matched, but all data is the same (e.g. avatar replacement with exact same file sizes)
           database.setup.connection.query({

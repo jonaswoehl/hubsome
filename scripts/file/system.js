@@ -201,7 +201,7 @@ function upload(buffer, data) {
         // file of kind "file"
         // ----------
         case "file":
-          let targetPath = file.utility.makePathAbsolute(path.join(data.path, data.name + data.extension), data.kind);
+          targetPath = file.utility.makePathAbsolute(path.join(data.path, data.name + data.extension), data.kind);
           // write the file to disk
           await writeFile(buffer, targetPath);
           // get the stats of the newly created file
@@ -241,12 +241,12 @@ function upload(buffer, data) {
               // get the relative path in the media directory for the file to be uploaded
               mediaPathRelative = "/" + path.join(data.resource_group, data.media_resource_group);
               // update the absolute file path
-              let targetPathFavicon = file.utility.makePathAbsolute(path.join(mediaPathRelative, "favicon.png"), data.kind);
+              targetPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, "favicon.png"), data.kind);
               // resize the file and retreive the new buffer
               let faviconBuffer = await file.image.createFavicon(buffer, 32);
-              await writeFile(faviconBuffer, targetPathFavicon);
+              await writeFile(faviconBuffer, targetPath);
               // get the stats of the newly created file
-              stat = fs.statSync(targetPathFavicon);
+              stat = fs.statSync(targetPath);
               break;
             case "custom":
               // get the relative path in the media directory for the file to be uploaded
@@ -286,9 +286,9 @@ function upload(buffer, data) {
                 // original file
                 // ----------
                 // update the file name
-                let fileName = data.name;
+                fileName = data.name;
                 // update the absolute file path
-                let targetPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + ".png"), data.kind);
+                targetPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + ".png"), data.kind);
                 // write the file to disk
                 await writeFile(buffer, targetPath);
                 // get the stats of the newly created file
@@ -305,10 +305,10 @@ function upload(buffer, data) {
                 });
               } else {
                 // update the absolute file path
-                let targetPathCustom = file.utility.makePathAbsolute(path.join(mediaPathRelative, data.name + data.extension), data.kind);
-                await writeFile(buffer, targetPathCustom);
+                targetPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, data.name + data.extension), data.kind);
+                await writeFile(buffer, targetPath);
                 // get the stats of the newly created file
-                stat = fs.statSync(targetPathCustom);
+                stat = fs.statSync(targetPath);
                 // create a record for the file in the database
                 await database.file.data.create(data.name, null, null, data.kind, data.type, mediaPathRelative, data.extension, stat.size, true, null, data.user_uuid);
               }
@@ -423,11 +423,11 @@ function upload(buffer, data) {
         // file of kind "backup"
         // ----------
         case "backup":
-          let targetPathBackup = file.utility.makePathAbsolute(path.join(data.path, data.name + data.extension), data.kind);
+          targetPath = file.utility.makePathAbsolute(path.join(data.path, data.name + data.extension), data.kind);
           // write the file to disk
-          await writeFile(buffer, targetPathBackup);
+          await writeFile(buffer, targetPath);
           // get the stats of the newly created file
-          stat = fs.statSync(targetPathBackup);
+          stat = fs.statSync(targetPath);
           // create a record for the file in the database
           await database.file.data.create(data.name, data.display_name, null, data.kind, data.type, data.path, data.extension, stat.size, null, true, null, data.user_uuid);
           break;
@@ -436,10 +436,10 @@ function upload(buffer, data) {
     // shared function for handling the file entry into the database
     function overwriteIfExists(options) {
       return new Promise(async function(resolve, reject) {
+        shared.debug("overwrite options", options)
         // check if there is already an entry matching the name and relative path
         let existingFile = await database.file.data.getByNameAndPath(options.file_name, options.media_path_relative);
         if (existingFile !== null) {
-          resizeUuid.push(existingFile.uuid)
           // there is already a record which needs to updated
           await database.file.data.replace(existingFile.uuid, options.file_name, null, null, options.stat.size, existingFile.config, true, data.user_uuid);
           resolve();
@@ -458,7 +458,7 @@ function upload(buffer, data) {
             delete config.hidden
           }
           // there is no record yet, so a new one is created
-          await database.file.data.create(options.file_name, null, null, data.kind, "file", options.media_path_relative, ".png", options.stat.size, config, true, null, data.user_uuid, uuid);
+          await database.file.data.create(options.file_name, null, null, data.kind, "file", options.media_path_relative, ".png", options.stat.size, config, true, options.stat.ctime, data.user_uuid, uuid);
           resolve();
         }
       })
