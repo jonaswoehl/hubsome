@@ -19,6 +19,7 @@
     "express-session": "^1.17.2",
     "mysql": "^2.18.1",
     "nodemailer": "^6.7.2",
+    "pdfjs-dist": "^2.14.305",
     "progress-stream": "^2.0.0",
     "sharp": "^0.30.3",
     "socket.io": "^4.4.1"
