@@ -48,9 +48,13 @@ app.use(async function(req, res, next) {
   shared.debug("res locals", res.locals)
   res.locals.core = {};
   res.locals.navigation = await database.navigation.all.getByResourceGroup("frontend");
+  // get the active theme to retreive its config for the frontend
+  let themeActive = await database.theme.data.getActive();
   res.locals.theme = {
     setting: {
-      custom: await database.setting.theme.config.compileSettingCustom()
+      custom: await database.theme.data.getConfigCustom({
+        theme_uuid: themeActive.uuid
+      })
     }
   }
   res.locals.site = {

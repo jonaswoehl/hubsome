@@ -1104,6 +1104,7 @@ function uploadThemeChunk(chunkItem, uploadFile) {
     chunk: true,
     kind: "theme",
     user_uuid: userUuid,
+    name: getActualFileName(uploadFile[0].name),
     extension: getFileExtension(uploadFile[0].name),
     type: "file"
   })

@@ -332,6 +332,7 @@ try {
     event.preventDefault();
     // get all updated categories to handle only the updated ones
     let updateCategory = formSettingThemeEdit.querySelectorAll('.expand[data-update="true"]');
+    let themeUuid = formSettingThemeEdit.dataset.uuid;
     updateCategory.forEach(function(updateCategoryItem) {
       // get all setting items of the category
       let setting = updateCategoryItem.querySelectorAll(".form-setting_row");
@@ -352,14 +353,10 @@ try {
           value: value
         })
       });
-      console.log({
-        user_uuid: userUuid,
-        category: updateCategoryItem.dataset.type,
-        setting: settingData,
-      })
       // submit the data to the server
-      socket.emit("backend/setting/theme/update", {
+      socket.emit("backend/theme/update", {
         user_uuid: userUuid,
+        theme_uuid: themeUuid,
         category: updateCategoryItem.dataset.type,
         setting: settingData,
       })
@@ -369,6 +366,6 @@ try {
   // to do
 }
 
-socket.on("backend/setting/theme/update", function(data) {
+socket.on("backend/theme/update", function(data) {
   socketStatusOverlay(data)
 })

@@ -62,8 +62,26 @@ function create(fileData, dataType) {
   })
 }
 
+function extract(buffer, targetPath) {
+  return new Promise(function(resolve, reject) {
+    try {
+      let zip;
+      try {
+        zip = new AdmZip(buffer);
+      } catch(error) {
+        throw "error initializing the zip object: " + error
+      }
+      zip.extractAllTo(targetPath, true);
+      resolve();
+    } catch(error) {
+      reject(error)
+    }
+  })
+}
+
 
 module.exports = {
   compile: compile,
-  create: create
+  create: create,
+  extract: extract
 }

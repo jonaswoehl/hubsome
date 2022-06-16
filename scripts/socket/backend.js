@@ -889,14 +889,19 @@ module.exports = function(socket) {
     }
   })
 
-  socket.on("backend/setting/theme/update", async function(data) {
+  socket.on("backend/theme/update", async function(data) {
     try {
-      await database.setting.theme.config.updateSettingCustom(data.category, data.setting, data.user_uuid);
-      socket.emit("backend/setting/theme/update", {
+      await database.theme.data.updateConfigCustom({
+        category_id: data.category,
+        setting: data.setting,
+        theme_uuid: data.theme_uuid,
+        user_uuid: data.user_uuid
+      })
+      socket.emit("backend/theme/update", {
         status: "success"
       })
     } catch(error) {
-      socket.emit("backend/setting/theme/update", {
+      socket.emit("backend/theme/update", {
         status: "error",
         message: error
       })

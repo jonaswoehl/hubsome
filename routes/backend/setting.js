@@ -74,8 +74,7 @@ app.get("/core", async function(req, res) {
 })
 
 app.get("/theme", async function(req, res) {
-  let themeConfigInformation = await database.setting.theme.config.getInformation();
-  let themeConfigSettingCustom = await database.setting.theme.config.getSettingCustom();
+  let themeActiveData = await database.theme.data.getActive();
   res.render("backend/setting/theme", {
     title: [{
       name: "Einstellung",
@@ -85,12 +84,7 @@ app.get("/theme", async function(req, res) {
       link: "/backend/setting/theme"
     }],
     theme: {
-      config: {
-        information: themeConfigInformation,
-        setting: {
-          custom: themeConfigSettingCustom
-        }
-      }
+      active: themeActiveData
     }
   })
 })

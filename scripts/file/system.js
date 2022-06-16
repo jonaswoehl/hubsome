@@ -4,13 +4,15 @@ const path = require("path");
 const config = require("../../config.js");
 const database = {
   file: require("../database/file"),
-  setting: require("../database/setting")
+  setting: require("../database/setting"),
+  theme: require("../database/theme")
 };
 const shared = require("../shared");
 const file = {
-  image: require("./image.js"),
-  theme: require("./theme.js"),
-  utility: require("./utility.js")
+  archive: require("./archive"),
+  image: require("./image"),
+  theme: require("./theme"),
+  utility: require("./utility")
 }
 
 let filePathName = path.join(config.app.root, config.app.file.path, config.app.file.directory);
@@ -411,13 +413,24 @@ function upload(buffer, data) {
         // file of kind "theme"
         // ----------
         case "theme":
-          try {
-            await file.theme.validate(buffer);
-          } catch(error) {
-            throw error
-          }
-          // await database.file.data.create()
-          targetPath = file.utility.makePathAbsolute("test" + ".zip", data.kind);
+          await file.theme.validate(buffer);
+          let themeConfig = await file.theme.getConfig(buffer);
+          targetPathExtract = file.utility.makePathAbsolute(data.name, data.kind)
+          await file.archive.extract(buffer, targetPathExtract)
+          stat = fs.statSync(targetPathExtract);
+          let fileUuid = shared.uuid.create();
+          await database.file.data.create(data.name, themeConfig.information.name, null, data.kind, "directory", "/", null, stat.size, null, false, null, data.user_uuid, fileUuid);
+          await database.theme.data.create({
+            file_uuid: fileUuid,
+            name: themeConfig.information.name,
+            version: themeConfig.information.version,
+            description: themeConfig.information.description,
+            author: themeConfig.information.author,
+            license: themeConfig.information.license,
+            config: themeConfig.setting,
+            active: true,
+            user_uuid: data.user_uuid
+          })
           break;
         // ----------
         // file of kind "backup"

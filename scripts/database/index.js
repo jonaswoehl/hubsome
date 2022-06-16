@@ -30,6 +30,7 @@ module.exports = {
   share: require("./share"),
   session: require("./session"),
   tag: require("./tag"),
+  theme: require("./theme"),
   token: require("./token"),
   user: require("./user")
 }

@@ -3,7 +3,7 @@
   <button class="content-header_item button button_main-action" type="submit" name="button" form="form_setting-theme-edit">Speichern</button>
 {{/insert}}
 
-<form class="form_setting-theme-edit" id="form_setting-theme-edit" method="post" data-shortcut="true">
+<form class="form_setting-theme-edit" id="form_setting-theme-edit" method="post" data-uuid="{{theme.active.uuid}}" data-shortcut="true">
   {{!-- theme upload --}}
   <div class="file-dropzone" data-drop-resource="file" data-file-resource-group="theme">
     <div class="import_file-icon">
@@ -14,7 +14,7 @@
   {{!-- current theme --}}
   <div class="theme-information">
     <h1 class="form_section-title">Installierte Themes</h1>
-    {{#with theme.config.information}}
+    {{#with theme.active}}
       <div class="theme-information-item theme-information-name">
         {{name}}
       </div>
@@ -31,7 +31,7 @@
   </div>
   <h1 class="form_section-title">Individuelle Theme-Einstellungen</h1>
   {{!-- iterate over the setting categories --}}
-  {{#each theme.config.setting.custom}}
+  {{#each theme.active.config.custom}}
     {{#expand title=name description=description button="Erweitern" type=id}}
       {{!-- iterate over the items of the category --}}
       {{#each content}}

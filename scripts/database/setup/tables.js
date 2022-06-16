@@ -747,6 +747,29 @@ const tables = {
     //   ('` + shared.uuid.create() + `', 'Landingpage', 'landingpage', true, true, 'setup')
     // `
   },
+  theme: {
+    createQuery: `CREATE TABLE IF NOT EXISTS theme (
+      id TINYINT(2) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      file_uuid VARCHAR(36) NOT NULL UNIQUE,
+      name VARCHAR(50) NOT NULL,
+      version VARCHAR(50) NOT NULL,
+      description VARCHAR(255),
+      author VARCHAR(50) NOT NULL,
+      license VARCHAR(50) NOT NULL,
+      config TEXT,
+      active BOOLEAN NOT NULL DEFAULT false,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, name),
+      CHECK (JSON_VALID(config))
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS theme"
+  },
   token: {
     createQuery: `CREATE TABLE IF NOT EXISTS token (
       id INT(4) UNSIGNED AUTO_INCREMENT,
