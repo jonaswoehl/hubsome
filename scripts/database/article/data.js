@@ -6,6 +6,7 @@ const database = {
   setup: require("../setup")
 }
 const shared = require("../../shared");
+const file = require("../../file");
 
 function create(data) {
   return new Promise(function(resolve, reject) {
@@ -58,8 +59,46 @@ function update(data) {
   })
 }
 
+function migrate(fileBuffer, fileType) {
+  return new Promise(async function(resolve, reject) {
+    let workbook = await file.table.read(fileBuffer, fileType);
+    let worksheet = workbook.worksheets[0];
+    let insertData = [];
+    let columnData = [];
+    // get all columns
+    for (var i = 0; i < worksheet.columnCount; i++) {
+      let column = worksheet.getColumn(i + 1);
+      columnData.push(column.values[1])
+    };
+    worksheet.eachRow(function(row, rowNumber) {
+      if (rowNumber !== 1) {
+        let rowData = {};
+        row.eachCell( {includeEmpty: true}, function(cell, cellNumber) {
+          let columnIndex = cellNumber - 1;
+          rowData[columnData[columnIndex]] = cell.value;
+        })
+        insertData.push(rowData);
+      }
+    })
+    await Promise.all(insertData.map(async function(item) {
+      await create({
+        reference_number: item.reference_number,
+        name: item.name,
+        type: item.type,
+        config: null,
+        active: true,
+        description_external: null,
+        description_internal: null,
+        user_uuid: "import"
+      })
+    }))
+    resolve();
+  })
+}
+
 module.exports = {
   create: create,
   get: get,
-  update: update
+  update: update,
+  migrate: migrate
 }
