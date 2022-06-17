@@ -38,15 +38,20 @@ app.use(async function(req, res, next) {
 // data defined in res.locals is available in every route from here
 // --------------------------------------------------
 app.use(async function(req, res, next) {
+  res.locals.connection = {
+    request: {
+      original_url: req.originalUrl,
+      base_url: req.baseUrl
+    }
+  }
   // get the business that runs the plattform and write it to the session for displaying purpose
   let coreBusinessUuid = await database.setting.core.brand.getBusiness();
   let settingCoreLink = await database.setting.core.link.get();
   res.locals.brand = {
     business: await database.business.data.get(coreBusinessUuid),
-    logo: path.join("/media", file.utility.createMediaPathRelative("business", coreBusinessUuid, "avatar"), "avatar_l.png")
+    logo: path.join("/media", file.utility.createMediaPathRelative("business", coreBusinessUuid, "avatar"), "avatar_l.png"),
+    social: await database.setting.core.social.get()
   }
-  shared.debug("res locals", res.locals)
-  res.locals.core = {};
   res.locals.navigation = await database.navigation.all.getByResourceGroup("frontend");
   // get the active theme to retreive its config for the frontend
   let themeActive = await database.theme.data.getActive();

@@ -50,8 +50,18 @@ app.post("/:target?", async function(req, res, next) {
       let uuid = await database[resource].data.getUuid(emailAddress);
       // generate a token for the sign in event
       let token = shared.token.create(config.security.token_length);
+      // ----------
+      // enable automatic redirecting after successful signin
+      // ----------
+      // initialize the variable that will hold the token config; defaults to null
+      let tokenConfig = null;
+      if (req.query.redirect) {
+        tokenConfig = {
+          redirect: req.query.redirect
+        }
+      }
       // register the token in the database
-      await database.token.data.register(resource, uuid, token, null);
+      await database.token.data.register(resource, uuid, token, tokenConfig);
       // send an email with the sign in token to the successfully verified email address
       email.signin.send(emailAddress, token, "context", res);
       // redirect and render a confirmation site
@@ -97,7 +107,6 @@ app.get("/:token", async function(req, res) {
     // get the data associated with the token
     // mainly for getting the uuid
     let tokenData = await database.token.data.verify(token);
-    shared.debug("token data", tokenData)
     // avoid tracking of signin event in history if the token was generated as part of the impersonation from the backend
     if (tokenData.config !== null && "impersonate" in tokenData.config == false) {
       // create a record in the history table
@@ -109,17 +118,21 @@ app.get("/:token", async function(req, res) {
     if ("signin" in req.session == false) {
       req.session.signin = {};
     }
+    let targetUrlFrontend = "/";
+    if (typeof tokenData.config == "object" && "redirect" in tokenData.config) {
+      targetUrlFrontend = tokenData.config.redirect
+    }
     // destroy the token after it was used successfully for signing in
     await database.token.data.destroy(tokenData.resource, token);
     // redirect to appropriate landing page
     switch (tokenData.resource) {
       case "advisor":
         req.session.signin.frontend = true;
-        res.redirect("/");
+        res.redirect(targetUrlFrontend);
         break;
       case "member":
         req.session.signin.frontend = true;
-        res.redirect("/");
+        res.redirect(targetUrlFrontend);
         break;
       case "user":
         req.session.signin.backend = true;

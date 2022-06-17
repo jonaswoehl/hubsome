@@ -142,7 +142,7 @@ app.get("/:identifier?/:nested_slug?", async function(req, res, next) {
     // if no dedicated signin.hbs view is existent, the default view will be rendered
     if ("member" in req.session == false && fs.existsSync(path.join(themeViewsDirectory, "signin.hbs"))) {
       if (req.path !== "/signin") {
-        res.redirect("/signin");
+        res.redirect("/signin?redirect=" + req.originalUrl);
       }
     }
   }
