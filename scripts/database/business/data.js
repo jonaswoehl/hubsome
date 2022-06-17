@@ -114,7 +114,7 @@ function migrate(fileBuffer, fileType) {
       columnData.push(column.values[1])
     };
     worksheet.eachRow(function(row, rowNumber) {
-      if (rowNumber != 1) {
+      if (rowNumber !== 1) {
         let rowData = {};
         row.eachCell( {includeEmpty: true}, function(cell, cellNumber) {
           let columnIndex = cellNumber - 1;
