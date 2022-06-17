@@ -226,9 +226,18 @@ function upload(buffer, data) {
             let createdFile = await database.file.data.getByNameAndPath(data.name, data.path);
             // get the relative path in the media directory for the file to be uploaded
             mediaPathRelative = file.utility.createMediaPathRelative("file", createdFile.uuid, "thumbnail");
-            let thumbnailBuffer = await file.image.resize(buffer, data.extension, "png", 250);
-            let thumbnailPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, "thumbnail.png"), "media")
-            await writeFile(thumbnailBuffer, thumbnailPath);
+            imageSize = await database.setting.core.image.getSize();
+            await Promise.all(imageSize.map(async function(imageSizeItem, index) {
+              let fileName = "thumbnail";
+              let width = 250;
+              if (index !== imageSize.length - 1) {
+                fileName += ("_" + imageSizeItem.name);
+                width = parseInt(imageSizeItem.width)
+              }
+              let thumbnailBuffer = await file.image.resize(buffer, data.extension, "png", width);
+              let thumbnailPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + ".png"), "media")
+              await writeFile(thumbnailBuffer, thumbnailPath);
+            }))
           }
           break;
         // ----------

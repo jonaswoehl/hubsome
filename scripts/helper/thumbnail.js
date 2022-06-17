@@ -11,11 +11,15 @@ const fs = require("fs");
 
 module.exports = function(options) {
   if (typeof options == "object") {
+    let fileName = "thumbnail";
+    if ("size" in options.hash) {
+      fileName += ("_" + options.hash.size)
+    }
     switch (options.hash.type) {
       case "file":
         if ("uuid" in options.hash) {
           let fileUuid = options.hash.uuid;
-          let relativePath = file.utility.createMediaPathRelative("file", fileUuid, "thumbnail") + "/thumbnail.png";
+          let relativePath = file.utility.createMediaPathRelative("file", fileUuid, "thumbnail") + "/" + fileName + ".png";
           if (fs.existsSync(file.utility.makePathAbsolute(relativePath, "media")) == true) {
             return "/media" + relativePath
           }
