@@ -838,6 +838,12 @@ module.exports = function(socket) {
           await database.setting.core.link.updateRoot(data.root);
           await database.setting.core.link.updateCollection(data.collection);
           break;
+        case "social":
+          await database.setting.core.social.update({
+            user_uuid: data.user_uuid,
+            social: data.social
+          })
+          break;
         case "terminology":
           await database.setting.core.terminology.updateResource(data.resource)
           break;

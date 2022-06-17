@@ -105,6 +105,23 @@
       </div>
     </section>
   {{/expand}}
+  {{#expand title="Verlinkungen" description="Bereitstellung von Verlinkungen" button="Erweitern" type="social"}}
+    <section class="form_section">
+      <h2 class="form_section-title">Kanäle</h2>
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="facebook-url">Facebook</label>
+        <input type="text" name="facebook-url" value="{{social.facebook.url}}">
+      </div>
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="linkedin-url">LinkedIn</label>
+        <input type="text" name="linkedin-url" value="{{social.linkedin.url}}">
+      </div>
+      <div class="form_section-element form_input-container">
+        <label class="form_input-label" for="website-url">Website</label>
+        <input type="text" name="website-url" value="{{social.website.url}}">
+      </div>
+    </section>
+  {{/expand}}
   {{!-- language --}}
   <h1 class="form_section-title">Sprache</h1>
   {{!-- languages --}}

@@ -31,6 +31,8 @@ app.get("/core", async function(req, res) {
   let linkRoot = await database.setting.core.link.getRoot();
   let collectionAll = await database.setting.core.link.getCollectionAll();
   let collectionAllExtended = await extendCollectionAll(collectionAll);
+  // social data
+  let socialData = await database.setting.core.social.get();
   function extendCollectionAll(collectionAll) {
     return new Promise(async function(resolve, reject) {
       if (collectionAll.length > 0) {
@@ -69,6 +71,7 @@ app.get("/core", async function(req, res) {
     brand: {
       business: res.locals.core.brand.business,
     },
+    social: socialData,
     tag_internal: tagInternalData
   })
 })

@@ -4,5 +4,6 @@ module.exports = {
   language: require("./language"),
   link: require("./link"),
   image: require("./image"),
+  social: require("./social"),
   terminology: require("./terminology")
 }

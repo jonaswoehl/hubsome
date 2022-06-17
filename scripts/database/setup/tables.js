@@ -681,8 +681,8 @@ const tables = {
       ('core', 'language', '{"available": []}', 'setup'),
       ('core', 'link', '{"root": {"name": null, "url": "https://example.de"}, "collection": []}', 'setup'),
       ('core', 'image', '{"size": [{"name": "s", "width": 200, "height": null}, {"name": "m", "width": 800, "height": null}, {"name": "l", "width": 2000, "height": null}]}', 'setup'),
-      ('core', 'terminology', '{"resource": {"advisor": "Mitarbeiter", "member": "Ansprechpartner", "membership": "Kundengruppe", "user": "Backend-Nutzer"}, "action": {"add": "Hinzufügen"}}', 'setup'),
-      ('core', 'email', '{}', 'setup'),
+      ('core', 'social', '{"facebook": {"url": "https://facebook.com"}, "linkedin": {"url": "https://linkedind.com"}, "website": {"url": "https://elaskon.de"}}', 'setup'),
+      ('core', 'terminology', '{"resource": {"advisor": "Mitarbeiter", "member": "Ansprechpartner", "membership": "Kundengruppe", "user": "Backend-Nutzer"}, "action": {"add": "Hinzufügen"}}', 'setup')
     `
   },
   share: {
@@ -740,12 +740,7 @@ const tables = {
       UNIQUE KEY (uuid, name, slug)
     )
     `,
-    dropQuery: "DROP TABLE IF EXISTS tag",
-    // defaultInsertQuery: `INSERT INTO tag (uuid, name, slug, internal, active, created_by) VALUES
-    //   ('` + shared.uuid.create() + `', 'Produkte', 'products', false, true, 'setup'),
-    //   ('` + shared.uuid.create() + `', 'Nachhaltigkeit', 'sustainability', false, true, 'setup'),
-    //   ('` + shared.uuid.create() + `', 'Landingpage', 'landingpage', true, true, 'setup')
-    // `
+    dropQuery: "DROP TABLE IF EXISTS tag"
   },
   theme: {
     createQuery: `CREATE TABLE IF NOT EXISTS theme (

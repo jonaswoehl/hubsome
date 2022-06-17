@@ -193,6 +193,29 @@ try {
             type: "link"
           })
           break;
+        case "social":
+            // ----------
+            // setting - core - social
+            // ----------
+            let facebookURL = updateCategoryItem.querySelector('input[name="facebook-url"]').value;
+            let linkedinURL = updateCategoryItem.querySelector('input[name="linkedin-url"]').value;
+            let websiteURL = updateCategoryItem.querySelector('input[name="website-url"]').value;
+            socket.emit("backend/setting/core/update", {
+              user_uuid: userUuid,
+              social: {
+                facebook: {
+                  url: facebookURL
+                },
+                linkedin: {
+                  url: linkedinURL
+                },
+                website: {
+                  url: websiteURL
+                }
+              },
+              type: "social"
+            })
+            break;
         case "mailbox":
           let mailbox = updateCategoryItem.querySelectorAll('.form-setting-core_item-row:not([data-template="true"]) .expand[data-type="mailbox-item"]');
           let mailboxArray = [];
