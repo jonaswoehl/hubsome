@@ -1,14 +1,13 @@
-const database = require("../database");
-const config = require("../../config");
-const email = require("../email");
-const file = require("../file");
-const helper = require("../helper");
-const shared = require("../shared");
-const path = require("path");
-const engine = require("../engine");
-const session = require("../session");
+import * as database from "../database/index.js";
+import * as config from "../../config.js";
+import * as email from "../email/index.js";
+import * as file from "../file/index.js";
+import * as helper from "../helper/index.js";
+import * as shared from "../shared/index.js";
+import * as engine from "../engine/index.js";
+import * as session from "../session/index.js";
 
-module.exports = function(socket) {
+export default function(socket) {
   // --------------------------------------------------
   // signin
   // --------------------------------------------------

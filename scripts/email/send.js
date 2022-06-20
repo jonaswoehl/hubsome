@@ -1,13 +1,13 @@
 /*
 require the needed custom scripts
 */
-const database = require("../database");
-const config = require("../../config.js");
-const email = require("./connection.js");
-const session = require("../session");
-const engine = require("../engine");
+import * as database from "../database/index.js";
+import * as config from "../../config.js";
+import * as email from "./connection.js";
+import * as session from "../session/index.js";
+import * as engine from "../engine/index.js";
 
-module.exports = function(data) {
+export default function(data) {
   return new Promise(async function(resolve, reject) {
     try {
       let emailData = await database.email.data.get(data.email_uuid);

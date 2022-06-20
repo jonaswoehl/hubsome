@@ -1,9 +1,8 @@
-module.exports = {
-  brand: require("./brand"),
-  email: require("./email"),
-  language: require("./language"),
-  link: require("./link"),
-  image: require("./image"),
-  social: require("./social"),
-  terminology: require("./terminology")
-}
+import * as brand from "./brand.js";
+import * as email from "./email.js";
+import * as language from "./language.js";
+import * as link from "./link.js";
+import * as image from "./image.js";
+import * as social from "./social.js";
+import * as terminology from "./terminology.js";
+export {brand, email, language, link, image, social, terminology}

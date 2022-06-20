@@ -1,17 +1,12 @@
-/*
-needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-e.g. database.setup.connection
-*/
-const database = {
-  division: require("../division"),
-  setup: require("../setup")
-}
-const shared = require("../../shared");
-
+// --------------------------------------------------
+// needs to be defined as object in order to be able to call the scripts the same way as inside the routes
+// e.g. connection
+// --------------------------------------------------
+import connection from "../setup/connection.js";
 
 function get() {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM advisor"
     }, function(error, results, fields) {
       if (error) {
@@ -25,8 +20,8 @@ function get() {
 
 function getByDivision(divisionCode) {
   return new Promise(async function(resolve, reject) {
-    let divisionUuid = await database.division.data.getByCode(divisionCode);
-    database.setup.connection.query({
+    let divisionUuid = await division.data.getByCode(divisionCode);
+    connection.query({
       sql: "SELECT * FROM advisor WHERE division_uuid=?",
       values: [divisionUuid.uuid]
     }, function(error, results, fields) {
@@ -39,7 +34,4 @@ function getByDivision(divisionCode) {
   })
 }
 
-module.exports = {
-  get: get,
-  getByDivision: getByDivision
-}
+export {get, getByDivision};

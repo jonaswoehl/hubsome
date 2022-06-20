@@ -1,16 +1,15 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const database = {
-  business: require("../business"),
-  setup: require("../setup")
-}
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
+import * as business from "../business/index.js";
+
+import * as shared from "../../shared/index.js";
 
 function clear(emailUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM email_has_resource WHERE email_uuid=? AND resource=?",
       values: [emailUuid, "business"]
     }, function(error, results, fields) {
@@ -27,7 +26,7 @@ function getBusiness(emailUuid) {
   return new Promise(async function(resolve, reject) {
     function getBusinessUuid(emailUuid) {
       return new Promise(function(resolve, reject) {
-        database.setup.connection.query({
+        connection.query({
           sql: "SELECT * FROM email_has_resource WHERE email_uuid=? AND resource=?",
           values: [emailUuid, "business"]
         }, function(error, results, fields) {
@@ -43,7 +42,7 @@ function getBusiness(emailUuid) {
     let tmpArray = [];
     if (businessUuid.length > 0) {
       businessUuid.forEach(async function(item, index) {
-        tmpArray.push(await database.business.data.get(item.resource_uuid));
+        tmpArray.push(await business.data.get(item.resource_uuid));
         if (index == businessUuid.length - 1) {
           resolve(tmpArray)
         }
@@ -65,7 +64,7 @@ function update(emailUuid, businessArray) {
       businessArray.forEach(function(item) {
         insertArray.push([emailUuid, item, "business"])
       })
-      database.setup.connection.query({
+      connection.query({
         sql: "INSERT INTO email_has_resource (email_uuid, resource_uuid, resource) VALUES ?",
         values: [insertArray]
       }, function(error, results, fields) {
@@ -81,7 +80,4 @@ function update(emailUuid, businessArray) {
   })
 }
 
-module.exports = {
-  getBusiness: getBusiness,
-  update: update
-}
+export {getBusiness, update};

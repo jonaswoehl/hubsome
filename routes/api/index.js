@@ -1,13 +1,13 @@
 // --------------------------------------------------
 // built in modules
 // --------------------------------------------------
-const express = require("express");
+import express from "express";
 var app = express.Router();
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-const database = require("../../scripts/database");
-const shared = require("../../scripts/shared");
+import * as database from "../../scripts/database/index.js";
+import * as shared from "../../scripts/shared/index.js";
 
 app.get("/:token/:target/:identifier?/:id?", async function(req, res) {
   try {
@@ -82,4 +82,4 @@ app.get("/:token/:target/:identifier?/:id?", async function(req, res) {
   }
 })
 
-module.exports = app;
+export default app;

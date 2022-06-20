@@ -1,5 +1,6 @@
+import * as date from "../helper/date.js";
 const helper = {
-  date: require("../helper/date.js")
+  date: date
 };
 
 function group(results, groupBy) {
@@ -37,6 +38,4 @@ function group(results, groupBy) {
   })
 }
 
-module.exports = {
-  group: group
-}
+export {group as group};

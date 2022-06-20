@@ -1,16 +1,15 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const database = {
-  division: require("../division"),
-  setup: require("../setup")
-}
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
+import * as division from "../division/index.js";
+
+import * as shared from "../../shared/index.js";
 
 function clear(emailUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM email_has_resource WHERE email_uuid=? AND resource=?",
       values: [emailUuid, "division"]
     }, function(error, results, fields) {
@@ -27,7 +26,7 @@ function getDivision(emailUuid) {
   return new Promise(async function(resolve, reject) {
     function getDivisionUuid(emailUuid) {
       return new Promise(function(resolve, reject) {
-        database.setup.connection.query({
+        connection.query({
           sql: "SELECT * FROM email_has_resource WHERE email_uuid=? AND resource=?",
           values: [emailUuid, "division"]
         }, function(error, results, fields) {
@@ -43,7 +42,7 @@ function getDivision(emailUuid) {
     let tmpArray = [];
     if (divisionUuid.length > 0) {
       divisionUuid.forEach(async function(item, index) {
-        tmpArray.push(await database.division.data.get(item.resource_uuid));
+        tmpArray.push(await division.data.get(item.resource_uuid));
         if (index == divisionUuid.length - 1) {
           resolve(tmpArray)
         }
@@ -65,7 +64,7 @@ function update(emailUuid, divisionArray) {
       divisionArray.forEach(function(item) {
         insertArray.push([emailUuid, item, "division"])
       })
-      database.setup.connection.query({
+      connection.query({
         sql: "INSERT INTO email_has_resource (email_uuid, resource_uuid, resource) VALUES ?",
         values: [insertArray]
       }, function(error, results, fields) {
@@ -81,7 +80,4 @@ function update(emailUuid, divisionArray) {
   })
 }
 
-module.exports = {
-  getDivision: getDivision,
-  update: update
-}
+export {getDivision, update};

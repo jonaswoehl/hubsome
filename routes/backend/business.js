@@ -1,13 +1,12 @@
 /*
 built in modules
 */
-const express = require("express");
-var app = express.Router();
+import express from "express";
+const app = express.Router();
 /*
 custom modules
 */
-const database = require("../../scripts/database");
-const shared = require("../../scripts/shared");
+import * as database from "../../scripts/database/index.js";
 
 app.get("/", async function(req, res) {
   // get all businesses
@@ -114,4 +113,4 @@ app.get("/delete", async function(req, res) {
   res.redirect("/backend/business");
 })
 
-module.exports = app;
+export default app;

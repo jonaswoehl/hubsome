@@ -1,21 +1,19 @@
-module.exports = {
-  array: require("./array"),
-  asset: require("./asset"),
-  avatar: require("./avatar"),
-  concat: require("./concat"),
-  core: require("./core"),
-  date: require("./date"),
-  expand: require("./expand"),
-  foreach: require("./foreach"),
-  file: require("./file"),
-  fileSize: require("./file_size"),
-  has: require("./has"),
-  insert: require("./insert"),
-  media: require("./media"),
-  stringReplace: require("./string_replace"),
-  stringSlice: require("./string_slice"),
-  stringSplit: require("./string_split"),
-  terminology: require("./terminology"),
-  svg: require("./svg"),
-  thumbnail: require("./thumbnail")
-}
+import array from "./array.js";
+import asset from "./asset.js";
+import avatar from "./avatar.js";
+import concat from "./concat.js";
+import core from "./core.js";
+import date from "./date.js";
+import expand from "./expand.js";
+import foreach from "./foreach.js";
+import fileSize from "./file_size.js";
+import has from "./has.js";
+import insert from "./insert.js";
+import media from "./media.js";
+import stringReplace from "./string_replace.js";
+import stringSlice from "./string_slice.js";
+import stringSplit from "./string_split.js";
+import terminology from "./terminology.js";
+import svg from "./svg.js";
+import thumbnail from "./thumbnail.js";
+export {array, asset, avatar, concat, core, date, expand, foreach, fileSize, has, insert, media, stringReplace, stringSlice, stringSplit, terminology, svg, thumbnail};

@@ -1,13 +1,9 @@
-const database = {
-  setup: {
-    connection: require("./connection")
-  }
-}
-const shared = require("../../shared");
+import connection from "./connection.js";
+import * as shared from "../../shared/index.js";
 
 function getTableAll() {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SHOW TABLES"
     }, function(error, results, fields) {
       if (error) {
@@ -19,6 +15,4 @@ function getTableAll() {
   })
 }
 
-module.exports = {
-  getTableAll: getTableAll
-}
+export {getTableAll};

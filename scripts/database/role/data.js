@@ -1,23 +1,22 @@
 /*
 needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-e.g. database.setup.connection
+e.g. database
 */
-const database = {
-  history: require("../history"),
-  setup: require("../setup")
-}
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
+import * as history from "../history/index.js";
+
+import * as shared from "../../shared/index.js";
 
 function create(uuid, code, name, userUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "INSERT INTO role (uuid, code, name, created_by) VALUES (?, ?, ?, ?)",
       values: [uuid, code, name, userUuid]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
-        await database.history.data.create("role", uuid, "create");
+        await history.data.create("role", uuid, "create");
         resolve();
       }
     })
@@ -28,11 +27,11 @@ function create(uuid, code, name, userUuid) {
 /*
 returns the information about a given role from the database
 usage:
-  database.role.data.get([roleUuid])
+  role.data.get([roleUuid])
 */
 function get(roleUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM role WHERE uuid=?",
       values: [roleUuid]
     }, function(error, results, fields) {
@@ -47,7 +46,7 @@ function get(roleUuid) {
 
 function getUser(roleUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM user WHERE role_uuid=?",
       values: [roleUuid]
     }, function(error, results, fields) {
@@ -62,7 +61,7 @@ function getUser(roleUuid) {
 
 function getUserCount(roleUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT COUNT(*) FROM user WHERE role_uuid=?",
       values: [roleUuid]
     }, function(error, results, fields) {
@@ -77,7 +76,7 @@ function getUserCount(roleUuid) {
 
 function update(roleUuid, code, name, userUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "UPDATE role SET code=?, name=?, updated_by=? WHERE uuid=?",
       values: [code, name, userUuid, roleUuid]
     }, function(error, results, fields) {
@@ -90,10 +89,4 @@ function update(roleUuid, code, name, userUuid) {
   })
 }
 
-module.exports = {
-  create: create,
-  get: get,
-  getUser: getUser,
-  getUserCount: getUserCount,
-  update: update
-}
+export {create, get, getUser, getUserCount, update};

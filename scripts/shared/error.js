@@ -10,6 +10,4 @@ function Create(code) {
   }
 }
 
-module.exports = {
-  Create: Create
-}
+export {Create as Create}

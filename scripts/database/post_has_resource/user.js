@@ -1,17 +1,15 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const database = {
-  setup: require("../setup"),
-  user: require("../user")
-}
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
+import * as user from "../user/index.js";
 
+import * as shared from "../../shared/index.js";
 
 function clear(postUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM post_has_resource WHERE post_uuid=? AND resource=?",
       values: [postUuid, "user"]
     }, function(error, results, fields) {
@@ -32,7 +30,7 @@ function getUser(postUuid) {
   return new Promise(async function(resolve, reject) {
     function getUserUuid(postUuid) {
       return new Promise(function(resolve, reject) {
-        database.setup.connection.query({
+        connection.query({
           sql: "SELECT * FROM post_has_resource WHERE post_uuid=? AND resource=?",
           values: [postUuid, "user"]
         }, function(error, results, fields) {
@@ -47,7 +45,7 @@ function getUser(postUuid) {
     let userUuid = await getUserUuid(postUuid);
     let tmpArray = [];
     userUuid.forEach(async function(item) {
-      tmpArray.push(await database.user.data.get(item.resource_uuid))
+      tmpArray.push(await user.data.get(item.resource_uuid))
     })
     resolve(tmpArray)
   })
@@ -73,7 +71,7 @@ function update(postUuid, userArray) {
       userArray.forEach(function(item) {
         insertArray.push([postUuid, item, "user"])
       })
-      database.setup.connection.query({
+      connection.query({
         sql: "INSERT INTO post_has_resource (post_uuid, resource_uuid, resource) VALUES ?",
         values: [insertArray]
       }, function(error, results, fields) {
@@ -89,11 +87,4 @@ function update(postUuid, userArray) {
   })
 }
 
-module.exports = {
-  clear: clear,
-  getPost: getPost,
-  getUser: getUser,
-  removePost: removePost,
-  removeUser: removeUser,
-  update: update
-}
+export {clear, getPost, getUser, removePost, removeUser, update};

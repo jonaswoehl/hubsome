@@ -3,13 +3,11 @@
 // usage:
 //  {{{avatar [first string] [second string]}}}
 // --------------------------------------------------
-const database = require("../database");
-const file = require("../file");
-const shared = require("../shared");
-const svg = require("./svg.js");
-const fs = require("fs");
+import * as file from "../file/index.js";
+import * as svg from "./svg.js";
+import fs from "fs";
 
-module.exports = function(options) {
+export default function(options) {
     try {
       // default values
       let update = false;

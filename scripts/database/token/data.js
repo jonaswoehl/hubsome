@@ -1,15 +1,13 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const database = {
-  setup: require("../setup")
-}
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
+import * as shared from "../../shared/index.js";
 
 function destroy(resource, token) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM token WHERE resource=? AND token=?",
       values: [resource, token]
     }, function(error, results, fields) {
@@ -24,7 +22,7 @@ function destroy(resource, token) {
 
 function get(tokenUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM token WHERE uuid=?",
       values: [tokenUuid]
     }, function(error, results, fields) {
@@ -39,7 +37,7 @@ function get(tokenUuid) {
 
 function getByToken(token) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM token WHERE token=?",
       values: [token]
     }, function(error, results, fields) {
@@ -58,7 +56,7 @@ function register(resource, resourceUuid, token, config) {
     if (config !== null && typeof config == "object") {
       config = JSON.stringify(config)
     }
-    database.setup.connection.query({
+    connection.query({
       sql: "INSERT INTO token (uuid, resource, resource_uuid, token, config) VALUES (?, ?, ?, ?, ?)",
       values: [uuid, resource, resourceUuid, token, config]
     }, function(error, results, fields) {
@@ -73,7 +71,7 @@ function register(resource, resourceUuid, token, config) {
 
 function remove(tokenUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM token WHERE uuid=?",
       values: [tokenUuid]
     }, function(error, results, fields) {
@@ -88,7 +86,7 @@ function remove(tokenUuid) {
 
 function verify(token) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM token WHERE token=?",
       values: [token]
     }, function(error, results, fields) {
@@ -113,11 +111,4 @@ function verify(token) {
   })
 }
 
-module.exports = {
-  destroy: destroy,
-  get: get,
-  getByToken: getByToken,
-  register: register,
-  remove: remove,
-  verify: verify
-}
+export {destroy, get, getByToken, register, remove, verify};

@@ -1,12 +1,9 @@
-const express = require("express");
-const expressHandlebars = require("express-handlebars");
-const bodyParser = require("body-parser");
+import express from "express";
+import http from 'http'
+import bodyParser from "body-parser";
+import * as config from "./config.js";
 const app = express();
-const server = require("http").createServer(app);
-const path = require("path");
-const config = require("./config");
-
-const shared = require("./scripts/shared");
+const server = http.createServer(app);
 
 // --------------------------------------------------
 // App initiliazation
@@ -20,13 +17,16 @@ app.use(bodyParser.urlencoded({
 }));
 
 // session needs to be defined before the routes so it is available for them
-require("./scripts/session/setup")(app);
+import session from "./scripts/session/setup/index.js";
+session(app);
 
 // sockets need to be defined before the routes so they are available for them
-require("./scripts/socket").connection(server);
+import socket from "./scripts/socket/connection.js";
+socket(server);
 
 // routing is configured in the routes directory
-require("./routes")(app);
+import routes from "./routes/index.js";
+routes(app);
 
 // --------------------------------------------------
 // Starting the app

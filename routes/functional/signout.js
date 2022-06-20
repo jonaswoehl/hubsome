@@ -1,12 +1,12 @@
 /*
 built in modules
 */
-const express = require("express");
-var app = express.Router();
+import express from "express";
+const app = express.Router();
 /*
 custom modules
 */
-const session = require("../../scripts/session");
+import * as session from "../../scripts/session/index.js";
 
 /*
 POST request
@@ -22,4 +22,4 @@ app.get("/", function(req, res) {
   res.redirect("/");
 });
 
-module.exports = app;
+export default app;

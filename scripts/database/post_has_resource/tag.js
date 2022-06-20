@@ -1,17 +1,16 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const database = {
-  setup: require("../setup"),
-  tag: require("../tag"),
-  post: require("../post")
-}
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
+import * as tag from "../tag/index.js";
+import * as post from "../post/index.js";
+
+import * as shared from "../../shared/index.js";
 
 function clear(postUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM post_has_resource WHERE post_uuid=? AND resource=?",
       values: [postUuid, "tag"]
     }, function(error, results, fields) {
@@ -28,7 +27,7 @@ function getPost(tagUuid) {
   return new Promise(async function(resolve, reject) {
     function getPostUuid(tagUuid) {
       return new Promise(function(resolve, reject) {
-        database.setup.connection.query({
+        connection.query({
           sql: "SELECT * FROM post_has_resource WHERE resource_uuid=? AND resource=?",
           values: [tagUuid, "tag"]
         }, function(error, results, fields) {
@@ -43,7 +42,7 @@ function getPost(tagUuid) {
     let postUuid = await getPostUuid(tagUuid);
     let tmpArray = [];
     await Promise.all(postUuid.map(async function(item) {
-      tmpArray.push(await database.post.data.get(item.post_uuid))
+      tmpArray.push(await post.data.get(item.post_uuid))
     }))
     resolve(tmpArray);
   })
@@ -53,7 +52,7 @@ function getTag(postUuid) {
   return new Promise(async function(resolve, reject) {
     function getTagUuid(postUuid) {
       return new Promise(function(resolve, reject) {
-        database.setup.connection.query({
+        connection.query({
           sql: "SELECT * FROM post_has_resource WHERE post_uuid=? AND resource=?",
           values: [postUuid, "tag"]
         }, function(error, results, fields) {
@@ -68,7 +67,7 @@ function getTag(postUuid) {
     let tagUuid = await getTagUuid(postUuid);
     let tmpArray = [];
     tagUuid.forEach(async function(item) {
-      tmpArray.push(await database.tag.data.get(item.resource_uuid))
+      tmpArray.push(await tag.data.get(item.resource_uuid))
     })
     resolve(tmpArray)
   })
@@ -94,7 +93,7 @@ function update(postUuid, tagArray) {
       tagArray.forEach(function(item) {
         insertArray.push([postUuid, item, "tag"])
       })
-      database.setup.connection.query({
+      connection.query({
         sql: "INSERT INTO post_has_resource (post_uuid, resource_uuid, resource) VALUES ?",
         values: [insertArray]
       }, function(error, results, fields) {
@@ -110,11 +109,4 @@ function update(postUuid, tagArray) {
   })
 }
 
-module.exports = {
-  clear: clear,
-  getPost: getPost,
-  getTag: getTag,
-  removePost: removePost,
-  removeTag: removeTag,
-  update: update
-}
+export {clear, getPost, getTag, removePost, removeTag, update};

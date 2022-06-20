@@ -1,16 +1,15 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const database = {
-  advisor: require("../advisor"),
-  setup: require("../setup")
-}
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
+import * as advisor from "../advisor/index.js";
+
+import * as shared from "../../shared/index.js";
 
 function clear(emailUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM email_has_resource WHERE email_uuid=? AND resource=?",
       values: [emailUuid, "advisor"]
     }, function(error, results, fields) {
@@ -27,7 +26,7 @@ function getAdvisor(emailUuid) {
   return new Promise(async function(resolve, reject) {
     function getAdvisorUuid(emailUuid) {
       return new Promise(function(resolve, reject) {
-        database.setup.connection.query({
+        connection.query({
           sql: "SELECT * FROM email_has_resource WHERE email_uuid=? AND resource=?",
           values: [emailUuid, "advisor"]
         }, function(error, results, fields) {
@@ -43,7 +42,7 @@ function getAdvisor(emailUuid) {
     let tmpArray = [];
     if (advisorUuid.length > 0) {
       advisorUuid.forEach(async function(item, index) {
-        tmpArray.push(await database.advisor.data.get(item.resource_uuid));
+        tmpArray.push(await advisor.data.get(item.resource_uuid));
         if (index == advisorUuid.length - 1) {
           resolve(tmpArray)
         }
@@ -65,7 +64,7 @@ function update(emailUuid, advisorArray) {
       advisorArray.forEach(function(item) {
         insertArray.push([emailUuid, item, "advisor"])
       })
-      database.setup.connection.query({
+      connection.query({
         sql: "INSERT INTO email_has_resource (email_uuid, resource_uuid, resource) VALUES ?",
         values: [insertArray]
       }, function(error, results, fields) {
@@ -81,7 +80,4 @@ function update(emailUuid, advisorArray) {
   })
 }
 
-module.exports = {
-  getAdvisor: getAdvisor,
-  update: update
-}
+export {getAdvisor, update};

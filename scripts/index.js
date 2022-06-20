@@ -1,9 +1,8 @@
-module.exports = {
-  database: require("./database"),
-  email: require("./email"),
-  engine: require("./engine"),
-  route: require("./route"),
-  session: require("./session"),
-  shared: require("./shared"),
-  socket: require("./socket")
-}
+import * as database from "./database/index.js";
+import * as email from "./email/index.js";
+import * as engine from "./engine/index.js";
+import * as route from "./route/index.js";
+import * as session from "./session/index.js";
+import * as shared from "./shared/index.js";
+import * as socket from "./socket/index.js";
+export {database, email, engine, route, session, shared, socket}

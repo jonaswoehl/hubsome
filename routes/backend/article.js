@@ -1,11 +1,9 @@
-const express = require("express");
-var app = express.Router();
-const path = require("path");
+import express from "express";
+const app = express.Router();
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-const database = require("../../scripts/database");
-const shared = require("../../scripts/shared");
+import * as database from "../../scripts/database/index.js";
 
 app.get("/:type?", async function(req, res) {
   let articleAll;
@@ -82,4 +80,4 @@ app.get("/:uuid/edit", async function(req, res) {
 })
 
 
-module.exports = app;
+export default app;

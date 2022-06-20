@@ -1,15 +1,15 @@
 // --------------------------------------------------
 // built in modules
 // --------------------------------------------------
-const express = require("express");
-var app = express.Router();
-const path = require("path");
+import express from "express";
+const app = express.Router();
+import path from "path";
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-const config = require(path.join(process.cwd(), "config.js"));
-const database = require("../../scripts/database");
-const shared = require("../../scripts/shared");
+import * as config from "../../config.js";
+import * as database from "../../scripts/database/index.js";
+import * as shared from "../../scripts/shared/index.js";
 
 app.get("/", async function(req, res) {
   let tagAll = await database.tag.all.get();
@@ -103,4 +103,4 @@ app.get("/edit", async function(req, res) {
   })
 })
 
-module.exports = app;
+export default app;

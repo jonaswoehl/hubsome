@@ -1,10 +1,7 @@
-/*
-require the needed custom scripts
-*/
-const config = require("../../config.js");
-const email = require("./connection.js");
-const session = require("../session");
-const engine = require("../engine");
+import * as config from "../../config.js";
+import * as email from "./connection.js";
+import * as session from "../session/index.js";
+import * as engine from "../engine/index.js";
 
 let send = function(recipient, token, context, res) {
   res.render("mail_signin", {
@@ -22,6 +19,4 @@ let send = function(recipient, token, context, res) {
   })
 }
 
-module.exports = {
-  send: send
-}
+export {send};

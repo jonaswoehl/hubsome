@@ -1,12 +1,10 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const database = {
-  history: require("../history"),
-  setup: require("../setup")
-};
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
+import * as history from "../history/index.js";
+import * as shared from "../../shared/index.js";
 
 function create(name, displayName, description, kind, type, path, extension, size, config, active, createdAt, userUuid, fileUuid) {
   return new Promise(function(resolve, reject) {
@@ -16,14 +14,14 @@ function create(name, displayName, description, kind, type, path, extension, siz
     } else {
       uuid = shared.uuid.create() 
     }
-    database.setup.connection.query({
+    connection.query({
       sql: "INSERT INTO file (uuid, name, display_name, description, kind, type, path, extension, size, config, active, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       values: [uuid, name, displayName, description, kind, type, path, extension, size, JSON.stringify(config), active, createdAt, userUuid]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
-        await database.history.data.create("file", uuid, "upload");
+        await history.data.create("file", uuid, "upload");
         resolve()
       }
     })
@@ -32,7 +30,7 @@ function create(name, displayName, description, kind, type, path, extension, siz
 
 function get(fileUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM file WHERE uuid=?",
       values: [fileUuid]
     }, function(error, results, fields) {
@@ -70,7 +68,7 @@ function getPathLevel(pathName) {
 
 function getByPath(pathName) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM file WHERE path=?",
       values: [pathName]
     }, function(error, results, fields) {
@@ -85,7 +83,7 @@ function getByPath(pathName) {
 
 function getByNameAndPath(name, pathName) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM file WHERE name=? AND path=?",
       values: [name, pathName]
     }, function(error, results, fields) {
@@ -110,7 +108,7 @@ function getByNameAndPath(name, pathName) {
 function remove(fileUuid) {
   return new Promise(async function(resolve, reject) {
     let fileDataBefore = await get(fileUuid);
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM file WHERE uuid=?",
       values: [fileUuid]
     }, async function(error, results, fields) {
@@ -150,7 +148,7 @@ function removeNestedFilePath(parrentPath) {
 
 function replace(fileUuid, name, displayName, description, size, config, active, userUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "UPDATE file SET name=?, display_name=?, description=?, size=?, config=?, active=?, updated_by=? WHERE uuid=?",
       values: [name, displayName, description, size, JSON.stringify(config), active, userUuid, fileUuid]
     }, function(error, results, fields) {
@@ -161,7 +159,7 @@ function replace(fileUuid, name, displayName, description, size, config, active,
         shared.debug("results", results)
         if (typeof results == "object" && results.affectedRows == 1 && results.changedRows == 0) {
           // a row was matched, but all data is the same (e.g. avatar replacement with exact same file sizes)
-          database.setup.connection.query({
+          connection.query({
             sql: "UPDATE file SET updated_at=NOW(), updated_by=? WHERE uuid=?",
             values: [userUuid, fileUuid]
           }, function(error, results, fields) {
@@ -181,7 +179,7 @@ function replace(fileUuid, name, displayName, description, size, config, active,
 function update(fileUuid, name, displayName, description, config, active, userUuid) {
   return new Promise(async function(resolve, reject) {
     let fileDataBefore = await get(fileUuid);
-    database.setup.connection.query({
+    connection.query({
       sql: "UPDATE file SET name=?, display_name=?, description=?, config=?, active=?, updated_by=? WHERE uuid=?",
       values: [name, displayName, description, config, active, userUuid, fileUuid]
     }, async function(error, results, fields) {
@@ -207,7 +205,7 @@ function updatePath(fileUuid, pathNew) {
   return new Promise(async function(resolve, reject) {
     let fileDataBefore = await get(fileUuid);
     // update the path of the moved file item
-    database.setup.connection.query({
+    connection.query({
       sql: "UPDATE file SET path=? WHERE uuid=?",
       values: [pathNew, fileUuid]
     }, async function(error, results, fields) {
@@ -276,14 +274,4 @@ function updateNestedFilePath(method, parrentPathOld, parrentPathNew, parrentFil
   })
 }
 
-module.exports = {
-  create: create,
-  get: get,
-  getByNameAndPath: getByNameAndPath,
-  getPathLevel: getPathLevel,
-  remove: remove,
-  replace: replace,
-  update: update,
-  updateNestedFilePath: updateNestedFilePath,
-  updatePath: updatePath
-}
+export {create, get, getByNameAndPath, getPathLevel, remove, replace, update, updateNestedFilePath, updatePath};

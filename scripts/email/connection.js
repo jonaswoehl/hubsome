@@ -1,10 +1,10 @@
-const nodemailer = require("nodemailer");
-const config = require("../../config.js");
-const path = require("path");
+import nodemailer from "nodemailer";
+import path from "path";
+import * as config from "../../config.js";
 
 // configure the connection details
 // credentials are in config.js
-var transporter = nodemailer.createTransport({
+export default nodemailer.createTransport({
   host: config.mail.connection.server,
   port: 25,
   secure: false,
@@ -16,5 +16,3 @@ var transporter = nodemailer.createTransport({
     rejectUnauthorized: false
   }
 });
-
-module.exports = transporter;

@@ -1,16 +1,12 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const database = {
-  setup: require("../setup"),
-  token: require("../token")
-}
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
 
 function get() {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM api"
     }, function(error, results, fields) {
       if (error) {
@@ -22,6 +18,4 @@ function get() {
   })
 }
 
-module.exports = {
-  get: get
-}
+export {get};

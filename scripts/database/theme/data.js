@@ -1,11 +1,10 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const database = {
-    setup: require("../setup")
-  }
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
+import * as shared from "../../shared/index.js";
+
 
 function create(data) {
     return new Promise(function(resolve, reject) {
@@ -15,7 +14,7 @@ function create(data) {
         } else {
             uuid = shared.uuid.create()
         }
-        database.setup.connection.query({
+        connection.query({
             sql: "INSERT INTO theme (uuid, file_uuid, name, version, description, author, license, config, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             values: [uuid, data.file_uuid, data.name, data.version, data.description, data.author, data.license, JSON.stringify(data.config), data.active, data.user_uuid]
         }, function(error, results, fields) {
@@ -30,7 +29,7 @@ function create(data) {
 
 function getActive() {
     return new Promise(function(resolve, reject) {
-      database.setup.connection.query({
+      connection.query({
         sql: "SELECT * FROM theme WHERE active=?",
         values: [true]
       }, function(error, results, fields) {
@@ -50,7 +49,7 @@ function getActive() {
 
 function getConfig(themeUuid) {
     return new Promise(function(resolve, reject) {
-        database.setup.connection.query({
+        connection.query({
             sql: "SELECT * FROM theme WHERE uuid=?",
             values: [themeUuid]
         }, function(error, results, fields) {
@@ -95,7 +94,7 @@ function getConfigCustom(data) {
 
 function updateConfig(data) {
     return new Promise(async function(resolve, reject) {
-        database.setup.connection.query({
+        connection.query({
             sql: "UPDATE theme SET config=?, updated_by=? WHERE uuid=?",
             values: [JSON.stringify(data.config), data.user_uuid, data.theme_uuid]
         }, function(error, results, fields) {
@@ -143,9 +142,4 @@ function updateConfigCustom(data) {
     })
   }
 
-module.exports = {
-    create: create,
-    getActive: getActive,
-    getConfigCustom: getConfigCustom,
-    updateConfigCustom: updateConfigCustom
-}
+export {create, getActive, getConfigCustom, updateConfigCustom};

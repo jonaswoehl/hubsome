@@ -1,15 +1,13 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const database = {
-  setup: require("../../setup")
-}
-const shared = require("../../../shared");
+import connection from "../../setup/connection.js";
+import * as shared from "../../../shared/index.js";
 
 function getSize() {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM setting WHERE kind=? AND type=?",
       values: ["theme", "image"]
     }, function(error, results, fields) {
@@ -23,6 +21,4 @@ function getSize() {
   })
 }
 
-module.exports = {
-  getSize: getSize
-}
+export {getSize};

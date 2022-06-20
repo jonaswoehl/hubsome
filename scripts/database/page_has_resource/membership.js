@@ -1,16 +1,15 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const database = {
-  membership: require("../membership"),
-  setup: require("../setup")
-}
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
+import * as membership from "../membership/index.js";
+
+import * as shared from "../../shared/index.js";
 
 function clear(pageUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM page_has_resource WHERE page_uuid=? AND resource=?",
       values: [pageUuid, "membership"]
     }, function(error, results, fields) {
@@ -28,7 +27,7 @@ function getPage(membershipUuid) {
     if (membershipUuid) {
       function getPageUuid(membershipUuid) {
         return new Promise(function(resolve, reject) {
-          database.setup.connection.query({
+          connection.query({
             sql: "SELECT * FROM page_has_resource WHERE resource_uuid=? AND resource=?",
             values: [membershipUuid, "membership"]
           }, function(error, results, fields) {
@@ -44,7 +43,7 @@ function getPage(membershipUuid) {
       let tmpArray = [];
       if (pageUuid.length > 0) {
         pageUuid.forEach(async function(item, index) {
-          tmpArray.push(await database.page.data.get(item.page_uuid))
+          tmpArray.push(await page.data.get(item.page_uuid))
           if (index == pageUuid.length - 1) {
             resolve(tmpArray)
           }
@@ -63,7 +62,7 @@ function getMembership(pageUuid) {
     // get all memberships associated with the page
     function getMembershipUuid(pageUuid) {
       return new Promise(function(resolve, reject) {
-        database.setup.connection.query({
+        connection.query({
           sql: "SELECT * FROM page_has_resource WHERE page_uuid=? AND resource=?",
           values: [pageUuid, "membership"]
         }, function(error, results, fields) {
@@ -79,7 +78,7 @@ function getMembership(pageUuid) {
     let tmpArray = [];
     if (membershipUuid.length > 0) {
       await Promise.all(membershipUuid.map(async function(item) {
-        tmpArray.push(await database.membership.data.get(item.resource_uuid));
+        tmpArray.push(await membership.data.get(item.resource_uuid));
       }))
       resolve(tmpArray)
     } else {
@@ -108,7 +107,7 @@ function update(pageUuid, membershipArray) {
       membershipArray.forEach(function(item) {
         insertArray.push([pageUuid, item, "membership"])
       })
-      database.setup.connection.query({
+      connection.query({
         sql: "INSERT INTO page_has_resource (page_uuid, resource_uuid, resource) VALUES ?",
         values: [insertArray]
       }, function(error, results, fields) {
@@ -124,11 +123,4 @@ function update(pageUuid, membershipArray) {
   })
 }
 
-module.exports = {
-  clear: clear,
-  getPage: getPage,
-  getMembership: getMembership,
-  removePage: removePage,
-  removeMembership: removeMembership,
-  update: update
-}
+export {clear, getPage, getMembership, removePage, removeMembership, update};

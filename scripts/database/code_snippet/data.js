@@ -1,16 +1,14 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. connection
 // --------------------------------------------------
-const database = {
-  setup: require("../setup")
-}
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
+import * as shared from "../../shared/index.js";
 
 function create(code, name, description, html, css, js, active, userUuid) {
   return new Promise(function(resolve, reject) {
     let uuid = shared.uuid.create();
-    database.setup.connection.query({
+    connection.query({
       sql: "INSERT INTO code_snippet (uuid, code, name, description, html, css, js, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
       values: [uuid, code, name, description, html, css, js, active, userUuid]
     }, function(error, results, fields) {
@@ -25,7 +23,7 @@ function create(code, name, description, html, css, js, active, userUuid) {
 
 function get(codeSnippetUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM code_snippet WHERE uuid=?",
       values: [codeSnippetUuid]
     }, function(error, results, fields) {
@@ -40,7 +38,7 @@ function get(codeSnippetUuid) {
 
 function update(codeSnippetUuid, code, name, description, html, css, js, active, userUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "UPDATE code_snippet SET code=?, name=?, description=?, html=?, css=?, js=?, active=?, updated_by=? WHERE uuid=?",
       values: [code, name, description, html, css, js, active, userUuid, codeSnippetUuid]
     }, function(error, results, fields) {
@@ -53,8 +51,4 @@ function update(codeSnippetUuid, code, name, description, html, css, js, active,
   })
 }
 
-module.exports = {
-  create: create,
-  get: get,
-  update: update
-}
+export {create, get, update};

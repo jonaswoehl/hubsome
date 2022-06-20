@@ -1,7 +1,9 @@
-const path = require("path");
-const config = require("../../config");
+import path from "path";
+import * as config from "../../config.js";
+import expressHandlebars from "express-handlebars";
+import * as helper from "../helper/index.js";
 
-module.exports = function(expressHandlebars) {
+export default function() {
   return expressHandlebars.create({
     // Set file extion from .handlebars to .hbs
     extname: ".hbs",
@@ -15,6 +17,6 @@ module.exports = function(expressHandlebars) {
     // Set the path of the partials
     partialsDir: path.join(config.app.root, "views/partials/"),
     // Globally available helpers
-    helpers: Object.assign({}, require("../helper"))
+    helpers: Object.assign({}, helper)
   });
 }

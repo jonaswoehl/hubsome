@@ -1,4 +1,3 @@
-module.exports = {
-  all: require("./all.js"),
-  data: require("./data.js")
-}
+import * as all from "./all.js";
+import * as data from "./data.js";
+export {all, data};

@@ -1,9 +1,9 @@
 // --------------------------------------------------
 // converts a file size in bytes into the appropriate format
 // --------------------------------------------------
-const shared = require("../shared");
+import * as shared from "../shared/index.js";
 
-module.exports = function(byteSize) {
+export default function(byteSize) {
   let megaByte = byteSize / (1024 * 1024);
   // default
   let fileSizeConverted = megaByte;

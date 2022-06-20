@@ -1,15 +1,13 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. connection
 // --------------------------------------------------
-const database = {
-  setup: require("../setup")
-}
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
+import * as shared from "../../shared/index.js";
 
 function get(componentUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM component WHERE uuid=?",
       values: [componentUuid]
     }, function(error, results, fields) {
@@ -22,6 +20,4 @@ function get(componentUuid) {
   })
 }
 
-module.exports = {
-  get: get
-}
+export {get};

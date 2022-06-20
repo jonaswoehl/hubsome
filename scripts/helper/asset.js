@@ -1,9 +1,9 @@
-const url = require("url");
-const path = require("path");
-const config = require("../../config.js");
-const shared = require("../../scripts/shared");
+import url from "url";
+import path from "path";
+import * as config from "../../config.js";
+import * as shared from "../../scripts/shared/index.js";
 
-module.exports = function(subpath, options) {
+export default function(subpath, options) {
   // called for backend route
   return url.resolve("/", path.join(config.app.asset.directory, subpath));
 }

@@ -1,17 +1,15 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const database = {
-  file: require("../file"),
-  membership: require("../membership"),
-  setup: require("../setup")
-}
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
+import * as file from "../file/index.js";
+
+import * as shared from "../../shared/index.js";
 
 function clear(fileUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM file_has_resource WHERE file_uuid=? AND resource=?",
       values: [fileUuid, "membership"]
     }, function(error, results, fields) {
@@ -26,7 +24,7 @@ function clear(fileUuid) {
 
 function getFileUuid(membershipUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM file_has_resource WHERE resource_uuid=? AND resource=?",
       values: [membershipUuid, "membership"]
     }, function(error, results, fields) {
@@ -46,7 +44,7 @@ function getFile(membershipUuid) {
     let tmpArray = [];
     if (fileUuid.length > 0) {
       fileUuid.forEach(async function(item, index) {
-        tmpArray.push(await database.file.data.get(item.file_uuid));
+        tmpArray.push(await file.data.get(item.file_uuid));
         if (index == fileUuid.length - 1) {
           resolve(tmpArray)
         }
@@ -63,7 +61,7 @@ function getFileByPath(membershipUuid, filePath) {
     let fileUuid = await getFileUuid(membershipUuid);
     shared.debug("fileUuid", fileUuid)
     // get all files from the file system for this particular path
-    let fileByPath = await database.file.all.getByPath(filePath);
+    let fileByPath = await file.all.getByPath(filePath);
     shared.debug("file by path", fileByPath)
     // initialize the result array
     let tmpArray = [];
@@ -88,7 +86,7 @@ function getMembership(fileUuid) {
   return new Promise(async function(resolve, reject) {
     function getMembershipUuid(fileUuid) {
       return new Promise(function(resolve, reject) {
-        database.setup.connection.query({
+        connection.query({
           sql: "SELECT * FROM file_has_resource WHERE file_uuid=? AND resource=?",
           values: [fileUuid, "membership"]
         }, function(error, results, fields) {
@@ -103,14 +101,12 @@ function getMembership(fileUuid) {
     let membershipUuid = await getMembershipUuid(fileUuid);
     let tmpArray = [];
     if (membershipUuid.length > 0) {
-      membershipUuid.forEach(async function(item, index) {
-        tmpArray.push(await database.membership.data.get(item.resource_uuid))
-        if (index == membershipUuid.length - 1) {
-          resolve(tmpArray)
-        }
-      })
+      await Promise.all(membershipUuid.map(async function(item) {
+        tmpArray.push(await membership.data.get(item.resource_uuid))
+      }))
+      resolve(tmpArray)
     } else {
-      resolve()
+      resolve(null)
     }
   })
 }
@@ -118,13 +114,13 @@ function getMembership(fileUuid) {
 function update(fileUuid, membershipArray) {
   return new Promise(async function(resolve, reject) {
     // get the file data of the requested uuid to evaluate if nested items need to be updated
-    let fileData = await database.file.data.get(fileUuid);
+    let fileData = await file.data.get(fileUuid);
     // initialize the array that will hold all file uuids to update
     let uuid = [];
     // evaluate wether the requested file is of the type "directory"
     if (fileData.type == "directory") {
       // get all nested file items in it
-      let fileRecurring = await database.file.all.getRecurring(fileUuid);
+      let fileRecurring = await file.all.getRecurring(fileUuid);
       // start compiling all uuids to be updated
       getContent(fileRecurring);
       // function that gets all nested uuids
@@ -156,7 +152,7 @@ function update(fileUuid, membershipArray) {
           insertArray.push([uuidItem, item, "membership"])
         })
       })
-      database.setup.connection.query({
+      connection.query({
         sql: "INSERT INTO file_has_resource (file_uuid, resource_uuid, resource) VALUES ?",
         values: [insertArray]
       }, function(error, results, fields) {
@@ -172,9 +168,4 @@ function update(fileUuid, membershipArray) {
   })
 }
 
-module.exports = {
-  getFile: getFile,
-  getFileByPath: getFileByPath,
-  getMembership: getMembership,
-  update: update
-}
+export {getFile, getFileByPath, getMembership, update};

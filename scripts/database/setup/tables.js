@@ -1,4 +1,4 @@
-const shared = require("../../shared");
+import * as shared from "../../shared/index.js";
 
 // uuid setup
 let uuidRoleAdministrator = shared.uuid.create();
@@ -812,4 +812,4 @@ const tables = {
   },
 }
 
-module.exports = tables;
+export {tables};

@@ -1,30 +1,29 @@
 /*
 needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-e.g. database.setup.connection
+e.g. database
 */
-const database = {
-  history: require("../history"),
-  setup: require("../setup")
-}
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
+import * as history from "../history/index.js";
+
+import * as shared from "../../shared/index.js";
 
 
 /*
 creates a member record
 Usage:
-  database.member.data.create()
+  member.data.create()
 */
 function create(businessUuid, genderUuid, firstName, lastName, email, emailUpdate, active, createdBy) {
   return new Promise(function(resolve, reject) {
     let uuid = shared.uuid.create();
-    database.setup.connection.query({
+    connection.query({
       sql: "INSERT INTO member (uuid, business_uuid, gender_uuid, first_name, last_name, email, email_update, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       values: [uuid, businessUuid, genderUuid, firstName, lastName, email, emailUpdate, active, createdBy]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
-        await database.history.data.create("member", uuid, "create");
+        await history.data.create("member", uuid, "create");
         resolve()
       }
     })
@@ -34,11 +33,11 @@ function create(businessUuid, genderUuid, firstName, lastName, email, emailUpdat
 /*
 gets all data from a members record
 Usage:
-  database.member.data.get([member_uuid])
+  member.data.get([member_uuid])
 */
 function get(memberUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM member WHERE uuid=?",
       values: [memberUuid]
     }, function(error, results, fields) {
@@ -56,11 +55,11 @@ function get(memberUuid) {
 /*
 gets the uuid of a member by its email email address
 Usage:
-  database.member.data.getUuid([member_email])
+  member.data.getUuid([member_email])
 */
 function getUuid(memberEmail) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT uuid FROM member WHERE email=?",
       values: [memberEmail]
     }, function(error, results, fields) {
@@ -75,7 +74,7 @@ function getUuid(memberEmail) {
 
 function remove(memberUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM member WHERE uuid=?",
       values: [memberUuid]
     }, function(error, results, fields) {
@@ -95,7 +94,7 @@ function remove(memberUuid) {
 */
 function update(memberUuid, genderUuid, firstName, lastName, email, businessUuid, active, emailUpdate, userUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "UPDATE member SET gender_uuid=?, first_name=?, last_name=?, email=?, business_uuid=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
       values: [genderUuid, firstName, lastName, email, businessUuid, emailUpdate, active, userUuid, memberUuid]
     }, function(error, results, fields) {
@@ -110,7 +109,7 @@ function update(memberUuid, genderUuid, firstName, lastName, email, businessUuid
 
 function verifyEmail(email) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM member WHERE email=? LIMIT 1",
       values: [email]
     }, function(error, results, fields) {
@@ -130,11 +129,4 @@ function verifyEmail(email) {
   })
 }
 
-module.exports = {
-  create: create,
-  get: get,
-  getUuid: getUuid,
-  remove: remove,
-  update: update,
-  verifyEmail: verifyEmail
-}
+export {create, get, getUuid, remove, update, verifyEmail};

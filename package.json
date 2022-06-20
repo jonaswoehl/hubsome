@@ -1,6 +1,7 @@
 {
   "name": "partner.elaskon.de",
   "version": "1.0.0",
+  "type": "module",
   "description": "A platform for ELASKON to manage affiliate relations",
   "main": "index.js",
   "scripts": {
@@ -18,10 +19,12 @@
     "express-mysql-session": "^2.1.7",
     "express-session": "^1.17.2",
     "mysql": "^2.18.1",
+    "node-fetch": "^3.2.6",
     "nodemailer": "^6.7.2",
     "pdfjs-dist": "^2.14.305",
     "progress-stream": "^2.0.0",
     "sharp": "^0.30.3",
-    "socket.io": "^4.4.1"
+    "socket.io": "^4.4.1",
+    "xmldom": "^0.6.0"
   }
 }

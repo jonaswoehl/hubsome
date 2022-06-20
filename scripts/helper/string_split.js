@@ -1,4 +1,4 @@
-module.exports = function(target, selector, type) {
+export default function(target, selector, type) {
   switch (type) {
     case "path":
       // if string is a path

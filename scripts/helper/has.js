@@ -1,6 +1,6 @@
   // Usage: {{#has invoice_status_data.id "===" 2}} ... {{else}} ... {{/has}}
 
-module.exports = function(condition1, operator, condition2, options) {
+export default function(condition1, operator, condition2, options) {
     switch (operator) {
       case "==" :
         if (condition1 == condition2) {

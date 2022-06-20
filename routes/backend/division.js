@@ -1,13 +1,12 @@
 // --------------------------------------------------
 // built in modules
 // --------------------------------------------------
-const express = require("express");
-var app = express.Router();
+import express from "express";
+const app = express.Router();
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-const database = require("../../scripts/database");
-const shared = require("../../scripts/shared");
+import * as database from "../../scripts/database/index.js";
 
 app.get("/", async function(req, res) {
   let divisionAll = await database.division.all.get();
@@ -82,4 +81,4 @@ app.get("/edit", async function(req, res) {
   })
 })
 
-module.exports = app;
+export default app;

@@ -1,13 +1,13 @@
 // --------------------------------------------------
 // node modules
 // --------------------------------------------------
-const AdmZip = require("adm-zip");
-const path = require("path");
-const fs = require("fs");
+import AdmZip from "adm-zip";
+import path from "path";
+import fs from "fs";
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-const shared = require("../shared");
+import * as shared from "../shared/index.js";
 
 function getConfig(buffer) {
   return new Promise(function(resolve, reject) {
@@ -89,7 +89,4 @@ function validate(buffer) {
   })
 }
 
-module.exports = {
-  getConfig: getConfig,
-  validate: validate
-}
+export {getConfig, validate};

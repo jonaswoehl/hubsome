@@ -1,15 +1,12 @@
 // --------------------------------------------------
 // built in modules
 // --------------------------------------------------
-const express = require("express");
-var app = express.Router();
-const path = require("path");
+import express from "express";
+const app = express.Router();
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-const config = require(path.join(process.cwd(), "config.js"));
-const database = require("../../scripts/database");
-const shared = require("../../scripts/shared");
+import * as database from "../../scripts/database/index.js";
 
 app.get("/", async function(req, res) {
   let fileBackup = await database.file.all.getByKind("backup");
@@ -27,4 +24,4 @@ app.get("/", async function(req, res) {
   })
 })
 
-module.exports = app;
+export default app;

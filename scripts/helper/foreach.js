@@ -1,11 +1,11 @@
 // --------------------------------------------------
 // to do
 // --------------------------------------------------
-const shared = require("../shared");
-const expressHandlebars = require("express-handlebars");
+import * as shared from "../shared/index.js";
+import expressHandlebars from "express-handlebars";
 const handlebars = expressHandlebars.create().handlebars;
 
-module.exports = function(context, options) {
+export default function(context, options) {
   try {
     let result = "";
     if (context && context.length > 0) {

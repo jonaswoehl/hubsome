@@ -2,14 +2,14 @@
 // required dependencies
 // --------------------------------------------------
 // built in modules
-const express = require("express");
-var app = express.Router();
-const path = require("path");
+import express from "express";
+const app = express.Router();
+import path from "path";
 // custom modules
-const database = require("../../scripts/database");
-const shared = require("../../scripts/shared");
-const config = require("../../config.js");
-const file = require("../../scripts/file");
+import * as database from "../../scripts/database/index.js";
+import * as shared from "../../scripts/shared/index.js";
+import * as config from "../../config.js";
+import * as file from "../../scripts/file/index.js";
 
 
 app.get("/:uuid", async function(req, res) {
@@ -47,4 +47,4 @@ app.get("/:uuid", async function(req, res) {
   }
 })
 
-module.exports = app;
+export default app;

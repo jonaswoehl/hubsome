@@ -1,22 +1,21 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const database = {
-  advisor: require("../advisor"),
-  business: require("../business"),
-  division: require("../division"),
-  member: require("../member"),
-  membership: require("../membership"),
-  role: require("../role"),
-  setup: require("../setup"),
-  user: require("../user")
-}
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
+import * as advisor from "../advisor/index.js";
+import * as business from "../business/index.js";
+import * as division from "../division/index.js";
+import * as member from "../member/index.js";
+import * as membership from "../membership/index.js";
+import * as role from "../role/index.js";
+import * as user from "../user/index.js";
+
+import * as shared from "../../shared/index.js";
 
 function clearByEmail(emailUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM email_has_resource WHERE email_uuid=?",
       values: [emailUuid]
     }, function(error, results, fields) {
@@ -31,7 +30,7 @@ function clearByEmail(emailUuid) {
 
 function get() {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM email_has_resource"
     }, function(error, results, fields) {
       if (error) {
@@ -45,7 +44,7 @@ function get() {
 
 function getByEmail(emailUuid, mode) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM email_has_resource WHERE email_uuid=?",
       values: [emailUuid]
     }, async function(error, results, fields) {
@@ -68,7 +67,7 @@ function getByEmail(emailUuid, mode) {
                 if (resultItem.resource in sorted == false) {
                   sorted[resultItem.resource] = [];
                 }
-                sorted[resultItem.resource].push(await database[resultItem.resource].data.get(resultItem.resource_uuid))
+                sorted[resultItem.resource].push(await [resultItem.resource].data.get(resultItem.resource_uuid))
               }))
               resolve(sorted)
             } else {
@@ -82,8 +81,4 @@ function getByEmail(emailUuid, mode) {
   })
 }
 
-module.exports = {
-  clearByEmail: clearByEmail,
-  get: get,
-  getByEmail: getByEmail
-}
+export {clearByEmail, get, getByEmail};

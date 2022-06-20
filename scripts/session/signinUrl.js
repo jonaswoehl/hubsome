@@ -1,13 +1,12 @@
 /*
 built in modules
 */
-const path = require("path");
-const url = require("url");
+import path from "path";
+import url from "url";
 /*
 custom modules
 */
-const config = require("../../config.js");
-const shared = require("../shared");
+import * as config from "../../config.js";
 
 // returns the signin url for the user mail
 function create(token) {
@@ -15,6 +14,4 @@ function create(token) {
   return url.resolve(config.app.url, "signin/" + token);
 };
 
-module.exports = {
-  create: create
-}
+export {create};

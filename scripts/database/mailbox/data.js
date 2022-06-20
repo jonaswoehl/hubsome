@@ -1,15 +1,13 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const database = {
-  setup: require("../setup")
-}
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
+import * as shared from "../../shared/index.js";
 
 function get(uuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM mailbox WHERE uuid=?",
       values: [uuid]
     }, function(error, results, fields) {
@@ -41,7 +39,7 @@ function create(data) {
     } catch(error) {
       reject(error)
     }
-    database.setup.connection.query({
+    connection.query({
       sql: "INSERT INTO mailbox (uuid, title, description, name, address, server, user, password, standard, active, config, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       values: [uuid, data.title, data.description, data.name, data.address, data.server, data.user, password, data.standard, data.active, JSON.stringify(data.config), data.user_uuid]
     }, function(error, results, fields) {
@@ -62,7 +60,7 @@ function update(data) {
     } catch(error) {
       reject(error)
     }
-    database.setup.connection.query({
+    connection.query({
       sql: "UPDATE mailbox SET title=?, description=?, name=?, address=?, server=?, user=?, password=?, standard=?, active=?, config=?, updated_by=? WHERE uuid=?",
       values: [data.title, data.description, data.name, data.address, data.server, data.user, password, data.standard, data.active, JSON.stringify(data.config), data.user_uuid, data.uuid]
     }, function(error, results, fields) {
@@ -75,8 +73,4 @@ function update(data) {
   })
 }
 
-module.exports = {
-  create: create,
-  get: get,
-  update: update
-}
+export {create, get, update};

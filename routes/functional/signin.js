@@ -1,16 +1,16 @@
 /*
 built in modules
 */
-const express = require("express");
-var app = express.Router();
+import express from "express";
+const app = express.Router();
 /*
 custom modules
 */
-const database = require("../../scripts/database");
-const email = require("../../scripts/email");
-const session = require("../../scripts/session");
-const shared = require("../../scripts/shared");
-const config = require("../../config.js");
+import * as database from "../../scripts/database/index.js";
+import * as email from "../../scripts/email/index.js";
+import * as session from "../../scripts/session/index.js";
+import * as shared from "../../scripts/shared/index.js";
+import * as config from "../../config.js";
 
 /*
 POST request
@@ -144,4 +144,4 @@ app.get("/:token", async function(req, res) {
   }
 })
 
-module.exports = app;
+export default app;

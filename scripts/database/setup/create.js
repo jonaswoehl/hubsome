@@ -1,5 +1,5 @@
-const database = require("./connection.js");
-const tables = require("./tables.js");
+import connection from "./connection.js";
+import * as tables from "./tables.js";
 
 /*
 creates the database itself
@@ -7,7 +7,7 @@ the default name is stored in config.js
 */
 function schema(databaseName) {
   return new Promise(function(resolve, reject) {
-    database.query({
+    connection.query({
       sql: "CREATE DATABASE IF NOT EXISTS ??",
       values: databaseName
     }, function(error, results, fields) {
@@ -26,7 +26,7 @@ all the querys are defined in tables.js
 */
 function table(tableName) {
   return new Promise(function(resolve, reject) {
-    database.query({
+    connection.query({
       sql: tables[tableName].createQuery
     }, function(error, results, fields) {
       if (error) {
@@ -45,7 +45,7 @@ specific insert functions are defined in /scripts/database/post
 */
 function defaultInsert(tableName) {
   return new Promise(function(resolve, reject) {
-    database.query({
+    connection.query({
       sql: tables[tableName].defaultInsertQuery
     }, function(error, results, fields) {
         if (error) {
@@ -59,9 +59,4 @@ function defaultInsert(tableName) {
   })
 }
 
-
-module.exports = {
-  schema: schema,
-  table: table,
-  defaultInsert: defaultInsert
-}
+export {table, schema, defaultInsert};

@@ -1,23 +1,30 @@
 // --------------------------------------------------
 // node modules
 // --------------------------------------------------
-const express = require("express");
-var app = express.Router();
-const path = require("path");
-const fs = require("fs");
+import express from "express";
+const router = express.Router();
+import path from "path";
+import fs from "fs";
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-const database = require("../../scripts/database");
-const shared = require("../../scripts/shared");
-const config = require("../../config.js");
-const file = require("../../scripts/file");
+import * as database from "../../scripts/database/index.js";
+import * as shared from "../../scripts/shared/index.js";
+import * as config from "../../config.js";
+import * as file from "../../scripts/file/index.js";
+// --------------------------------------------------
+// routes
+// --------------------------------------------------
+import pageRoute from "./page.js";
+import postRoute from "./post.js";
+import shareRoute from "./share.js";
+import tagRoute from "./tag.js";
 
 // --------------------------------------------------
 // check for active resources and update their data
 // executes on every call of https://partner.elaskon.de/[...]
 // --------------------------------------------------
-app.use(async function(req, res, next) {
+router.use(async function(req, res, next) {
   // global boolean in session indicating that the client is signed in (backend or frontend)
   res.locals.signin = req.session.signin;
   if (req.session.signin) {
@@ -30,14 +37,14 @@ app.use(async function(req, res, next) {
       req.session.advisor = await database.advisor.data.get(req.session.advisor.uuid);
     }
   }
-  // exit this middleware of app.use() and proceed to the next one
+  // exit this middleware and proceed to the next one
   next();
 })
 
 // --------------------------------------------------
 // data defined in res.locals is available in every route from here
 // --------------------------------------------------
-app.use(async function(req, res, next) {
+router.use(async function(req, res, next) {
   res.locals.connection = {
     request: {
       original_url: req.originalUrl,
@@ -47,11 +54,14 @@ app.use(async function(req, res, next) {
   // get the business that runs the plattform and write it to the session for displaying purpose
   let coreBusinessUuid = await database.setting.core.brand.getBusiness();
   let settingCoreLink = await database.setting.core.link.get();
+  shared.debug("setting core link", settingCoreLink)
   res.locals.brand = {
     business: await database.business.data.get(coreBusinessUuid),
     logo: path.join("/media", file.utility.createMediaPathRelative("business", coreBusinessUuid, "avatar"), "avatar_l.png"),
     social: await database.setting.core.social.get()
   }
+  let navigation = await database.navigation.all.getByResourceGroup("frontend")
+  shared.debug("navigation", navigation)
   res.locals.navigation = await database.navigation.all.getByResourceGroup("frontend");
   // get the active theme to retreive its config for the frontend
   let themeActive = await database.theme.data.getActive();
@@ -115,7 +125,8 @@ app.use(async function(req, res, next) {
 // --------------------------------------------------
 // context for use inside the backend editor
 // --------------------------------------------------
-app.use(function(req, res, next) {
+router.use(function(req, res, next) {
+  shared.debug("inside third middleware", true)
   // construct the data that will be available
   let context = {
     advisor: res.locals.advisor,
@@ -124,14 +135,16 @@ app.use(function(req, res, next) {
   };
   // make the data available for all routes from here
   req.app.locals.context = context;
+  shared.debug("context", context)
   next();
 })
+
 // --------------------------------------------------
 // handling of functional routes
 // --------------------------------------------------
-app.use("/share", require("./share"));
-app.use("/post", require("./post"));
-app.use("/tag", require("./tag"));
-app.use("/", require("./page"));
+router.use("/share", shareRoute);
+router.use("/post", postRoute);
+router.use("/tag", tagRoute);
+router.use("/", pageRoute);
 
-module.exports = app;
+export default router;

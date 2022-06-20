@@ -1,15 +1,14 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const database = {
-  setup: require("../setup")
-}
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
+import * as shared from "../../shared/index.js";
+
 
 function get() {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM tag"
     }, function(error, results, fields) {
       if (error) {
@@ -23,7 +22,7 @@ function get() {
 
 function getExternal() {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM tag WHERE internal=?",
       values: [false]
     }, function(error, results, fields) {
@@ -38,7 +37,7 @@ function getExternal() {
 
 function getInternal() {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM tag WHERE internal=?",
       values: [true]
     }, function(error, results, fields) {
@@ -51,8 +50,4 @@ function getInternal() {
   })
 }
 
-module.exports = {
-  get: get,
-  getExternal: getExternal,
-  getInternal: getInternal
-}
+export {get, getExternal, getInternal};

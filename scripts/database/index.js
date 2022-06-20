@@ -1,36 +1,35 @@
-module.exports = {
-  advisor: require("./advisor"),
-  api: require("./api"),
-  article: require("./article"),
-  articleHasResource: require("./article_has_resource"),
-  business: require("./business"),
-  businessHasResource: require("./business_has_resource"),
-  codeSnippet: require("./code_snippet"),
-  component: require("./component"),
-  country: require("./country"),
-  division: require("./division"),
-  email: require("./email"),
-  emailHasResource: require("./email_has_resource"),
-  file: require("./file"),
-  fileHasResource: require("./file_has_resource"),
-  gender: require("./gender"),
-  history: require("./history"),
-  mailbox: require("./mailbox"),
-  member: require("./member"),
-  membership: require("./membership"),
-  navigation: require("./navigation"),
-  page: require("./page"),
-  pageHasResource: require("./page_has_resource"),
-  post: require("./post"),
-  postHasResource: require("./post_has_resource"),
-  role: require("./role"),
-  roleHasResource: require("./role_has_resource"),
-  setting: require("./setting"),
-  setup: require("./setup"),
-  share: require("./share"),
-  session: require("./session"),
-  tag: require("./tag"),
-  theme: require("./theme"),
-  token: require("./token"),
-  user: require("./user")
-}
+import * as advisor from "./advisor/index.js";
+import * as api from "./api/index.js";
+import * as article from "./article/index.js";
+import * as articleHasResource from "./article_has_resource/index.js";
+import * as business from "./business/index.js";
+import * as businessHasResource from "./business_has_resource/index.js";
+import * as codeSnippet from "./code_snippet/index.js";
+import * as component from "./component/index.js";
+import * as country from "./country/index.js";
+import * as division from "./division/index.js";
+import * as email from "./email/index.js";
+import * as emailHasResource from "./email_has_resource/index.js";
+import * as file from "./file/index.js";
+import * as fileHasResource from "./file_has_resource/index.js";
+import * as gender from "./gender/index.js";
+import * as history from "./history/index.js";
+import * as mailbox from "./mailbox/index.js";
+import * as member from "./member/index.js";
+import * as membership from "./membership/index.js";
+import * as navigation from "./navigation/index.js";
+import * as page from "./page/index.js";
+import * as pageHasResource from "./page_has_resource/index.js";
+import * as post from "./post/index.js";
+import * as postHasResource from "./post_has_resource/index.js";
+import * as role from "./role/index.js";
+import * as roleHasResource from "./role_has_resource/index.js";
+import * as setting from "./setting/index.js";
+import * as setup from "./setup/index.js";
+import * as share from "./share/index.js";
+import * as session from "./session/index.js";
+import * as tag from "./tag/index.js";
+import * as theme from "./theme/index.js";
+import * as token from "./token/index.js";
+import * as user from "./user/index.js";
+export {advisor, api, article, articleHasResource, business, businessHasResource, codeSnippet, component, country, division, email, emailHasResource, file, fileHasResource, gender, history, mailbox, member, membership, navigation, page, pageHasResource, post, postHasResource, role, roleHasResource, session, setting, setup, share, tag, theme, token, user}

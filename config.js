@@ -1,3 +1,6 @@
+import * as url from 'url';
+const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
+
 const app = {
   name: "partner.elaskon.de",
   port: process.env.PORT,
@@ -50,10 +53,4 @@ const security = {
   token_length: 32
 }
 
-// make the data available for requiring
-module.exports = {
-  app: app,
-  database: database,
-  mail: mail,
-  security: security
-};
+export {app, database, mail, security}

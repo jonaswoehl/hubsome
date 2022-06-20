@@ -1,4 +1,4 @@
-const sharp = require("sharp");
+import sharp from "sharp";
 
 function createFavicon(buffer, targetDimension) {
   return new Promise(async function(resolve, reject) {
@@ -36,7 +36,4 @@ function resize(buffer, sourceFileType, targetFileType, targetWidth) {
   })
 }
 
-module.exports = {
-  createFavicon: createFavicon,
-  resize: resize
-}
+export {createFavicon, resize};

@@ -1,8 +1,8 @@
 /*
 built in modules
 */
-const express = require("express");
-var app = express.Router();
+import express from "express";
+const app = express.Router();
 
 app.get("/", function(req, res) {
   res.render("error", {
@@ -10,4 +10,4 @@ app.get("/", function(req, res) {
   })
 })
 
-module.exports = app;
+export default app;

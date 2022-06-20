@@ -1,6 +1,6 @@
-const shared = require("../shared");
+import * as shared from "../shared/index.js";
 
-module.exports = function(options) {
+export default function(options) {
   let terminology;
   if (options.data.root._locals) {
     terminology = options.data.root._locals.terminology;

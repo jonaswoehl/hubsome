@@ -1,8 +1,8 @@
-const database = require("./connection.js");
+import connection from "./connection.js";
 
 function getColumn(tableName) {
   return new Promise(function(resolve, reject) {
-    database.query({
+    connection.query({
       sql: "SHOW COLUMNS FROM ??",
       values: [tableName]
     }, function(error, results, fields) {
@@ -15,6 +15,4 @@ function getColumn(tableName) {
   })
 }
 
-module.exports = {
-  getColumn: getColumn
-}
+export {getColumn};

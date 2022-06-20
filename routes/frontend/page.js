@@ -1,29 +1,29 @@
 // --------------------------------------------------
 // node modules
 // --------------------------------------------------
-const express = require("express");
-var app = express.Router();
-const path = require("path");
-const fs = require("fs");
-const expressHandlebars = require("express-handlebars");
+import express from "express";
+const router = express.Router();
+import path from "path";
+import fs from "fs";
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-const database = require("../../scripts/database");
-const shared = require("../../scripts/shared");
-const config = require("../../config.js");
-const file = require("../../scripts/file");
-const engine = require("../../scripts/engine");
-const helper = require("../../scripts/helper");
+import * as database from "../../scripts/database/index.js";
+import * as shared from "../../scripts/shared/index.js";
+import * as config from "../../config.js";
+import * as file from "../../scripts/file/index.js";
+import * as engine from "../../scripts/engine/index.js";
+import * as helper from "../../scripts/helper/index.js";
 
 let themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme");
 let themeViewsDirectory = path.join(themeDirectory, "views");
 let themeLayoutsDirectory = path.join(themeViewsDirectory, "layouts");
-
 // --------------------------------------------------
 // handling of requests via https://partner.elaskon.de/
 // --------------------------------------------------
-app.get("/:identifier?/:nested_slug?", async function(req, res, next) {
+shared.debug("before app get frontend", true)
+router.get("/:identifier?/:nested_slug?", async function(req, res, next) {
+  shared.debug("testtttttt", true)
   // get the requested route/slug
   let slug;
   // initialize the variable that will hold the compiled html to be insertend in the {{{content}}} block in the view
@@ -216,4 +216,4 @@ app.get("/:identifier?/:nested_slug?", async function(req, res, next) {
   }
 });
 
-module.exports = app;
+export default router;

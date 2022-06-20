@@ -1,6 +1,3 @@
-const expressHandlebars = require("express-handlebars");
-
-module.exports = {
-  backend: require("./backend")(expressHandlebars),
-  frontend: require("./frontend")(expressHandlebars)
-}
+import backend from "./backend.js";
+import frontend from "./frontend.js";
+export {backend, frontend};

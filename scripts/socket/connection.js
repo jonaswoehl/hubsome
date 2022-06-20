@@ -1,9 +1,11 @@
-const database = require("../database")
-const shared = require("../shared");
+import * as database from "../database/index.js";
+import {Server} from "socket.io";
+import socketFrontendRoute from "./frontend.js";
+import socketBackendRoute from "./backend.js";
 
-module.exports = function(server) {
+export default function(server) {
   // setup for all namespaces
-  const io = require("socket.io")(server, {
+  const io = new Server(server, {
     // allow buffers of up to one gigabyte
     maxHttpBufferSize: 1e9
   });
@@ -36,7 +38,7 @@ module.exports = function(server) {
   })
   // no particular verification needed since the socket should also be available in general if no member is signed in
   namespaceFrontend.on("connection", function(socket) {
-    require("./frontend")(socket, sessionData);
+    socketFrontendRoute(socket, sessionData);
   })
   // ----------
   // backend
@@ -55,7 +57,7 @@ module.exports = function(server) {
   })
   // routing
   namespaceBackend.on("connection", function(socket) {
-    require("./backend")(socket);
+    socketBackendRoute(socket);
   });
   // ----------
   // shared

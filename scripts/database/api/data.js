@@ -1,17 +1,20 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
+import connection from "../setup/connection.js";
+import * as token from "../token/index.js";
+import * as history from "../history/index.js";
+import * as shared from "../../shared/index.js";
 const database = {
-  history: require("../history"),
-  setup: require("../setup"),
-  token: require("../token")
+  token: token,
+  history: history,
+  shared: shared
 }
-const shared = require("../../shared");
 
 function get(apiUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM api WHERE uuid=?",
       values: [apiUuid]
     }, function(error, results, fields) {
@@ -32,7 +35,7 @@ function create(name, description, config, active, userUuid) {
     let token = shared.token.create(10);
     await database.token.data.register("api", uuid, token, null);
     let tokenData = await database.token.data.getByToken(token);
-    database.setup.connection.query({
+    connection.query({
       sql: "INSERT INTO api (uuid, token_uuid, name, description, config, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
       values: [uuid, tokenData.uuid, name, description, JSON.stringify(config), active, userUuid]
     }, async function(error, results, fields) {
@@ -48,7 +51,7 @@ function create(name, description, config, active, userUuid) {
 
 function update(apiUuid, name, description, config, active, userUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "UPDATE api SET name=?, description=?, config=?, active=?, updated_by=? WHERE uuid=?",
       values: [name, description, JSON.stringify(config), active, userUuid, apiUuid]
     }, function(error, results, fields) {
@@ -61,8 +64,4 @@ function update(apiUuid, name, description, config, active, userUuid) {
   })
 }
 
-module.exports = {
-  create: create,
-  get: get,
-  update: update
-}
+export {create, get, update};

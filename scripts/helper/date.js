@@ -3,9 +3,9 @@ converts a timestamp from the database to a string
 usage:
   {{date [databaseTimestamp] [format]}}
 */
-const shared = require("../shared");
+import * as shared from "../shared/index.js";
 
-module.exports = function(databaseDate, format, options) {
+export default function(databaseDate, format, options) {
   // convert to date object
   let date;
   if (options && "create" in options.hash) {

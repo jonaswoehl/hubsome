@@ -1,19 +1,18 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const path = require("path");
-const database = {
-  business: require("../business"),
-  member: require("../member"),
-  user: require("../user"),
-  setup: require("../setup")
-}
-const shared = require("../../shared");
+import path from "path";
+import connection from "../setup/connection.js";
+import * as business from "../business/index.js";
+import * as member from "../member/index.js";
+import * as user from "../user/index.js";
+
+import * as shared from "../../shared/index.js";
 
 function get() {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM session"
     }, function(error, results, fields) {
       if (error) {
@@ -35,9 +34,9 @@ function getResource(resource) {
         await Promise.all(sessionAll.map(async function(sessionItem) {
           sessionItem.data = JSON.parse(sessionItem.data);
           if (resource in sessionItem.data) {
-            let resourceData = await database[resource].data.get(sessionItem.data[resource].uuid);
+            let resourceData = await [resource].data.get(sessionItem.data[resource].uuid);
             if ("business_uuid" in resourceData && resourceData.business_uuid !== null) {
-              resourceData.business = await database.business.data.get(sessionItem.data[resource].business_uuid);
+              resourceData.business = await business.data.get(sessionItem.data[resource].business_uuid);
             }
             resourceData.session = sessionItem;
             resourceArray.push(resourceData)
@@ -53,7 +52,4 @@ function getResource(resource) {
   })
 }
 
-module.exports = {
-  get: get,
-  getResource: getResource
-}
+export {get, getResource};

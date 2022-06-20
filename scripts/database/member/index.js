@@ -1,6 +1,4 @@
-module.exports = {
-  all: require("./all"),
-  data: require("./data"),
-  email: require("./email"),
-  config: require("./config")
-}
+import * as all from "./all.js";
+import * as data from "./data.js";
+import * as config from "./config.js";
+export {all, data, config};
