@@ -54,14 +54,12 @@ router.use(async function(req, res, next) {
   // get the business that runs the plattform and write it to the session for displaying purpose
   let coreBusinessUuid = await database.setting.core.brand.getBusiness();
   let settingCoreLink = await database.setting.core.link.get();
-  shared.debug("setting core link", settingCoreLink)
   res.locals.brand = {
     business: await database.business.data.get(coreBusinessUuid),
     logo: path.join("/media", file.utility.createMediaPathRelative("business", coreBusinessUuid, "avatar"), "avatar_l.png"),
     social: await database.setting.core.social.get()
   }
   let navigation = await database.navigation.all.getByResourceGroup("frontend")
-  shared.debug("navigation", navigation)
   res.locals.navigation = await database.navigation.all.getByResourceGroup("frontend");
   // get the active theme to retreive its config for the frontend
   let themeActive = await database.theme.data.getActive();
@@ -126,7 +124,6 @@ router.use(async function(req, res, next) {
 // context for use inside the backend editor
 // --------------------------------------------------
 router.use(function(req, res, next) {
-  shared.debug("inside third middleware", true)
   // construct the data that will be available
   let context = {
     advisor: res.locals.advisor,
@@ -135,7 +132,6 @@ router.use(function(req, res, next) {
   };
   // make the data available for all routes from here
   req.app.locals.context = context;
-  shared.debug("context", context)
   next();
 })
 

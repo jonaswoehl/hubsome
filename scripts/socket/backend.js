@@ -1229,7 +1229,6 @@ export default function(socket) {
   socket.on("backend/render/email/preview", async function(data) {
     try {
       let recipient = await database.email.data.getRecipient(data.email_uuid);
-      shared.debug("render recipient", recipient)
       if (recipient.length > 0) {
         if (recipient[0].business_uuid !== null) {
           recipient[0].business = await database.business.data.get(recipient[0].business_uuid);

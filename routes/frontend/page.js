@@ -21,9 +21,7 @@ let themeLayoutsDirectory = path.join(themeViewsDirectory, "layouts");
 // --------------------------------------------------
 // handling of requests via https://partner.elaskon.de/
 // --------------------------------------------------
-shared.debug("before app get frontend", true)
 router.get("/:identifier?/:nested_slug?", async function(req, res, next) {
-  shared.debug("testtttttt", true)
   // get the requested route/slug
   let slug;
   // initialize the variable that will hold the compiled html to be insertend in the {{{content}}} block in the view
@@ -183,7 +181,7 @@ router.get("/:identifier?/:nested_slug?", async function(req, res, next) {
     // compile the html string stored in the database to allow working with handlebars variables
     // the context deferrs from the context in the themes and is defined in the global routing index.js
     // compile the template string
-    let template = engine.frontend._compileTemplate(pageData.html);
+    let template = engine.frontend()._compileTemplate(pageData.html);
     // --------------------
     // parameters for compiling
     // --------------------
@@ -197,7 +195,7 @@ router.get("/:identifier?/:nested_slug?", async function(req, res, next) {
       })
     }
     // render the template and pass in the custom helpers
-    content = engine.frontend._renderTemplate(template, req.app.locals.context, templateOptions);
+    content = engine.frontend()._renderTemplate(template, req.app.locals.context, templateOptions);
     res.locals.site.title = pageData.title;
     // --------------------
     // regular route

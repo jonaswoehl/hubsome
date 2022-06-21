@@ -10,7 +10,6 @@ import * as shared from "../../scripts/shared/index.js";
 // --------------------------------------------------
 // handling of requests via https://partner.elaskon.de/backend/dashboard
 // --------------------------------------------------
-shared.debug("before backend signin route", true)
 router.get("/", async function(req, res) {
   shared.debug("inside backend signin route", true)
   // get the business that runs the plattform and write it to the session for displaying purpose

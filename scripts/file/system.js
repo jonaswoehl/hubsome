@@ -465,7 +465,6 @@ function upload(buffer, data) {
     // shared function for handling the file entry into the database
     function overwriteIfExists(options) {
       return new Promise(async function(resolve, reject) {
-        shared.debug("overwrite options", options)
         // check if there is already an entry matching the name and relative path
         let existingFile = await database.file.data.getByNameAndPath(options.file_name, options.media_path_relative);
         if (existingFile !== null) {
