@@ -1,17 +1,19 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
+import connection from "../setup/connection.js";
+import * as membership from "../membership/index.js";
+import * as post from "../post/index.js";
 const database = {
-  membership: require("../membership"),
-  post: require("../post"),
-  setup: require("../setup")
+  membership: membership,
+  post: post
 }
-const shared = require("../../shared");
+import * as shared from "../../shared/index.js";
 
 function clear(postUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM post_has_resource WHERE post_uuid=? AND resource=?",
       values: [postUuid, "membership"]
     }, function(error, results, fields) {
@@ -29,7 +31,7 @@ function getPost(membershipUuid) {
     if (membershipUuid) {
       function getPostUuid(membershipUuid) {
         return new Promise(function(resolve, reject) {
-          database.setup.connection.query({
+          connection.query({
             sql: "SELECT * FROM post_has_resource WHERE resource_uuid=? AND resource=?",
             values: [membershipUuid, "membership"]
           }, function(error, results, fields) {
@@ -60,7 +62,7 @@ function getMembership(postUuid) {
     // get all memberships associated with the post
     function getMembershipUuid(postUuid) {
       return new Promise(function(resolve, reject) {
-        database.setup.connection.query({
+        connection.query({
           sql: "SELECT * FROM post_has_resource WHERE post_uuid=? AND resource=?",
           values: [postUuid, "membership"]
         }, function(error, results, fields) {
@@ -101,7 +103,7 @@ function update(postUuid, membershipArray) {
       membershipArray.forEach(function(item) {
         insertArray.push([postUuid, item, "membership"])
       })
-      database.setup.connection.query({
+      connection.query({
         sql: "INSERT INTO post_has_resource (post_uuid, resource_uuid, resource) VALUES ?",
         values: [insertArray]
       }, function(error, results, fields) {
@@ -117,11 +119,4 @@ function update(postUuid, membershipArray) {
   })
 }
 
-module.exports = {
-  clear: clear,
-  getPost: getPost,
-  getMembership: getMembership,
-  removePost: removePost,
-  removeMembership: removeMembership,
-  update: update
-}
+export {clear, getPost, getMembership, removePost, removeMembership, update};

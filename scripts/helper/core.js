@@ -3,12 +3,7 @@
 // usage:
 //  {{{avatar [first string] [second string]}}}
 // --------------------------------------------------
-const database = require("../database");
-const file = require("../file");
-const shared = require("../shared");
-const fs = require("fs");
-
-module.exports = function(options) {
+export default function(options) {
   if (typeof options == "object") {
     switch (options.hash.type) {
       case "brand":

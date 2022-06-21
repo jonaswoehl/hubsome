@@ -1,16 +1,19 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. connection
 // --------------------------------------------------
+import connection from "../setup/connection.js";
+import * as business from "../business/index.js";
+import * as emailHasResource from "../email_has_resource/index.js";
+import * as history from "../history/index.js";
+import * as member from "../member/index.js";
 const database = {
-  history: require("../history"),
-  emailHasResource: require("../email_has_resource"),
-  business: require("../business"),
-  membership: require("../membership"),
-  member: require("../member"),
-  setup: require("../setup")
+  business: business,
+  emailHasResource: emailHasResource,
+  history: history,
+  member: member
 }
-const shared = require("../../shared");
+import * as shared from "../../shared/index.js";
 
 function create(emailUuid, subject, html, css, text, mailboxUuid, status, userUuid) {
   return new Promise(function(resolve, reject) {
@@ -20,7 +23,7 @@ function create(emailUuid, subject, html, css, text, mailboxUuid, status, userUu
     } else {
       uuid = shared.uuid.create();
     }
-    database.setup.connection.query({
+    connection.query({
       sql: "INSERT INTO email (uuid, subject, html, css, text, mailbox_uuid, status, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
       values: [uuid, subject, html, css, text, mailboxUuid, status, userUuid]
     }, async function(error, results, fields) {
@@ -36,7 +39,7 @@ function create(emailUuid, subject, html, css, text, mailboxUuid, status, userUu
 
 function get(emailUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM email WHERE uuid=?",
       values: [emailUuid]
     }, function(error, results, fields) {
@@ -70,12 +73,11 @@ function getRecipient(emailUuid) {
       // flatten the hierarchy of the array since it might be nested
       recipient = recipient.flat()
       // filter the results and return only the unique uuids
-      recipientUnique = recipient.filter(function(item, index) {
+      let recipientUnique = recipient.filter(function(item, index) {
         return index !== recipient.findIndex(function(self) {
           return item.uuid == self.uuid
         })
       })
-      shared.debug("unique recipients", recipientUnique)
       resolve(recipientUnique)
     } else {
       resolve(null)
@@ -85,7 +87,7 @@ function getRecipient(emailUuid) {
 
 function update(data) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "UPDATE email SET subject=?, html=?, css=?, text=?, mailbox_uuid=?, status=?, updated_by=? WHERE uuid=?",
       values: [data.subject, data.html, data.css, data.text, data.mailbox_uuid, data.status, data.user_uuid, data.email_uuid]
     }, function(error, results, fields) {
@@ -98,9 +100,4 @@ function update(data) {
   })
 }
 
-module.exports = {
-  create: create,
-  get: get,
-  getRecipient: getRecipient,
-  update: update
-}
+export {create, get, getRecipient, update};

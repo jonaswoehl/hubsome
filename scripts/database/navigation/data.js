@@ -1,20 +1,22 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
+import connection from "../setup/connection.js";
+import * as page from "../page/index.js";
+import * as post from "../post/index.js";
 const database = {
-  page: require("../page"),
-  post: require("../post"),
-  setup: require("../setup")
+  page: page,
+  post: post
 }
-const shared = require("../../shared");
+import * as shared from "../../shared/index.js";
 
 function create(resourceGroup, code, name, userUuid, uuid) {
   return new Promise(function(resolve, reject) {
     if (uuid == undefined) {
       uuid = shared.uuid.create();
     }
-    database.setup.connection.query({
+    connection.query({
       sql: "INSERT INTO navigation (uuid, resource_group, code, name, created_by) VALUES (?, ?, ?, ?, ?)",
       values: [uuid, resourceGroup, code, name, userUuid]
     }, function(error, results, fields) {
@@ -53,7 +55,7 @@ function extendSection(sectionData) {
 
 function get(navigationUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM navigation WHERE uuid=?",
       values: [navigationUuid]
     }, function(error, results, fields) {
@@ -83,7 +85,7 @@ function get(navigationUuid) {
 
 function getByCode(code) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM navigation WHERE code=?",
       values: [code]
     }, function(error, results, fields) {
@@ -98,7 +100,7 @@ function getByCode(code) {
 
 function remove(navigationUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM navigation WHERE uuid=?",
       values: [navigationUuid]
     }, function(error, results, fields) {
@@ -113,7 +115,7 @@ function remove(navigationUuid) {
 
 function update(navigationUuid, resourceGroup, code, name, section, userUuid) {
   return new Promise(async function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "UPDATE navigation SET resource_group=?, code=?, name=?, section=?, updated_by=? WHERE uuid=?",
       values: [resourceGroup, code, name, JSON.stringify(section), userUuid, navigationUuid]
     }, function(error, results, fields) {
@@ -127,11 +129,4 @@ function update(navigationUuid, resourceGroup, code, name, section, userUuid) {
   })
 }
 
-module.exports = {
-  create: create,
-  extendSection: extendSection,
-  get: get,
-  getByCode: getByCode,
-  remove: remove,
-  update: update
-}
+export {create, extendSection, get, getByCode, remove, update};

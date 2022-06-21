@@ -1,18 +1,14 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const database = {
-  navigation: {
-    data: require("./data")
-  },
-  setup: require("../setup")
-}
-const shared = require("../../shared");
+import {extendSection} from "./data.js";
+import connection from "../setup/connection.js";
+import * as shared from "../../shared/index.js";
 
 function get() {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM navigation"
     }, function(error, results, fields) {
       if (error) {
@@ -26,7 +22,7 @@ function get() {
 
 function getByResourceGroup(resourceGroup) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM navigation WHERE resource_group=?",
       values: [resourceGroup]
     }, async function(error, results, fields) {
@@ -39,21 +35,18 @@ function getByResourceGroup(resourceGroup) {
               resultItem.section = JSON.parse(resultItem.section);
               if (resultItem.section.length > 0) {
                 await Promise.all(resultItem.section.map(async function(sectionItem) {
-                  sectionItem = await database.navigation.data.extendSection(sectionItem);
+                  sectionItem = await extendSection(sectionItem);
                 }))
               }
             }
           }))
           resolve(results)
         } else {
-          resolve()
+          resolve(null)
         }
       }
     })
   })
 }
 
-module.exports = {
-  get: get,
-  getByResourceGroup: getByResourceGroup
-}
+export {get, getByResourceGroup};

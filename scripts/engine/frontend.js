@@ -1,7 +1,10 @@
-const path = require("path");
-const config = require("../../config");
+import path from "path";
+import * as config from "../../config.js";
+import expressHandlebars from "express-handlebars";
+import * as helperFrontend from "../../content/themes/partner.elaskon.de-theme/helpers/index.js";
+import * as helperBackend from "../helper/index.js";
 
-module.exports = function(expressHandlebars) {
+export default function() {
   return expressHandlebars.create({
     // Set file extion from .handlebars to .hbs
     extname: ".hbs",
@@ -15,6 +18,6 @@ module.exports = function(expressHandlebars) {
     // Set the path of the partials
     partialsDir: [path.join(config.app.root, "views/partials/"), path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme", "views/partials")],
     // Globally available helpers
-    helpers: Object.assign(require("../helper"), require("../../content/themes/partner.elaskon.de-theme/helpers"))
+    helpers: Object.assign({...helperBackend}, helperFrontend)
   });
 }

@@ -1,4 +1,4 @@
-module.exports = function(array, method, options) {
+export default function(array, method, options) {
   try {
     switch(method) {
       case "length":

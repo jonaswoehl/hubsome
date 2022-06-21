@@ -1,7 +1,3 @@
-const deregister = require("./deregister.js");
-const signinUrl = require("./signinUrl.js");
-
-module.exports = {
-  deregister: deregister,
-  signinUrl: signinUrl
-}
+import * as deregister from "./deregister.js";
+import * as signinUrl from "./signinUrl.js";
+export {deregister, signinUrl};

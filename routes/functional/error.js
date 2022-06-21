@@ -1,13 +1,13 @@
 /*
 built in modules
 */
-const express = require("express");
-var app = express.Router();
+import express from "express";
+const router = express.Router();
 
-app.get("/", function(req, res) {
+router.get("/", function(req, res) {
   res.render("error", {
     errorMessage: req.query.message
   })
 })
 
-module.exports = app;
+export default router;

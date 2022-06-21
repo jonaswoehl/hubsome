@@ -1,19 +1,43 @@
 // --------------------------------------------------
 // built in modules
 // --------------------------------------------------
-const express = require("express");
-var app = express.Router();
+import express from "express";
+const router = express.Router();
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-const database = require("../../scripts/database");
-const shared = require("../../scripts/shared");
+import * as database from "../../scripts/database/index.js";
+import * as core from "../../scripts/database/setting/core/index.js";
+import * as email from "../../scripts/email/index.js";
+import * as shared from "../../scripts/shared/index.js";
+// --------------------------------------------------
+// routes
+// --------------------------------------------------
+import advisorRoute from "./advisor.js";
+import apiRoute from "./api.js";
+import articleRoute from "./article.js";
+import backupRoute from "./backup.js";
+import businessRoute from "./business.js";
+import codeSnippetRoute from "./code_snippet.js";
+import divisionRoute from "./division.js";
+import emailRoute from "./email.js";
+import fileRoute from "./file.js";
+import memberRoute from "./member.js";
+import membershipRoute from "./membership.js";
+import navigationRoute from "./navigation.js";
+import pageRoute from "./page.js";
+import postRoute from "./post.js";
+import roleRoute from "./role.js";
+import settingRoute from "./setting.js";
+import signinRoute from "./signin.js";
+import tagRoute from "./tag.js";
+import userRoute from "./user.js";
 
 // --------------------------------------------------
 // check for active resources and update their data
 // executes on every call of https://partner.elaskon.de/[...]
 // --------------------------------------------------
-app.use(async function(req, res, next) {
+router.use(async function(req, res, next) {
   // global boolean in session indicating that the client is signed in (backend or frontend)
   res.locals.signin = req.session.signin;
   if (req.session.signin) {
@@ -29,7 +53,7 @@ app.use(async function(req, res, next) {
 // --------------------------------------------------
 // data defined in res.locals is available in every route from here
 // --------------------------------------------------
-app.use(async function(req, res, next) {
+router.use(async function(req, res, next) {
   res.locals.core = {};
   // get the business that runs the plattform and write it to the session for displaying purpose
   let coreBusinessUuid = await database.setting.core.brand.getBusiness();
@@ -49,7 +73,7 @@ app.use(async function(req, res, next) {
 // check if the user has an active and signed in session
 // executes on every call of https://partner.elaskon.de/backend/[...]
 // --------------------------------------------------
-app.use(async function(req, res, next) {
+router.use(async function(req, res, next) {
   // if the user is already signed
   if (req.session.user) {
     // update the role of a user on every call to make sure that changed roles take effect immediately
@@ -79,7 +103,7 @@ app.use(async function(req, res, next) {
 // --------------------------------------------------
 // dashboard
 // --------------------------------------------------
-app.get("/", async function(req, res) {
+router.get("/", async function(req, res) {
   let sessionUser = await database.session.all.getResource("user");
   let sessionMember = await database.session.all.getResource("member");
   // api
@@ -213,24 +237,24 @@ app.get("/", async function(req, res) {
 })
 
 
-app.use("/advisor", require("./advisor"));
-app.use("/article", require("./article"));
-app.use("/api", require("./api"));
-app.use("/business", require("./business"));
-app.use("/backup", require("./backup"));
-app.use("/code-snippet", require("./code_snippet"));
-app.use("/division", require("./division"));
-app.use("/email", require("./email"));
-app.use("/file", require("./file"));
-app.use("/member", require("./member"));
-app.use("/membership", require("./membership"));
-app.use("/navigation", require("./navigation"));
-app.use("/page", require("./page"));
-app.use("/post", require("./post"));
-app.use("/role", require("./role"));
-app.use("/signin", require("./signin"));
-app.use("/tag", require("./tag"));
-app.use("/user", require("./user"));
-app.use("/setting", require("./setting"));
+router.use("/advisor", advisorRoute);
+router.use("/article", articleRoute);
+router.use("/api", apiRoute);
+router.use("/business", businessRoute);
+router.use("/backup", backupRoute);
+router.use("/code-snippet", codeSnippetRoute);
+router.use("/division", divisionRoute);
+router.use("/email", emailRoute);
+router.use("/file", fileRoute);
+router.use("/member", memberRoute);
+router.use("/membership", membershipRoute);
+router.use("/navigation", navigationRoute);
+router.use("/page", pageRoute);
+router.use("/post", postRoute);
+router.use("/role", roleRoute);
+router.use("/signin", signinRoute);
+router.use("/tag", tagRoute);
+router.use("/user", userRoute);
+router.use("/setting", settingRoute);
 
-module.exports = app;
+export default router;

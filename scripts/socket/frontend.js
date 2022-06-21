@@ -1,12 +1,14 @@
-const database = require("../database");
-const config = require("../../config");
-const file = require("../file");
-const helper = require("../helper");
-const shared = require("../shared");
-const path = require("path");
-const engine = require("../engine");
+import * as database from "../database/index.js";
+import * as config from "../../config.js";
+import * as email from "../email/index.js";
+import * as file from "../file/index.js";
+import * as helper from "../helper/index.js";
+import * as shared from "../shared/index.js";
+import * as engine from "../engine/index.js";
+import * as session from "../session/index.js";
+import * as addonDirectory from "../../content/themes/partner.elaskon.de-theme/addons/index.js";
 
-module.exports = async function(socket, sessionData) {
+export default async function(socket, sessionData) {
   // generic function that gets the member data from the member object set in the session data on demand
   function getSessionMember() {
     return new Promise(async function(resolve, reject) {
@@ -57,7 +59,7 @@ module.exports = async function(socket, sessionData) {
   // --------------------------------------------------
   socket.on("addon", async function(data) {
     try {
-      let addon = require("../../content/themes/partner.elaskon.de-theme/addons")[data.id];
+      let addon = addonDirectory[data.id];
       let addonData = null;
       let options;
       if ("options" in data) {

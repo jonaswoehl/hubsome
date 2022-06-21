@@ -1,16 +1,17 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
+import connection from "../setup/connection.js";
+import * as component from "../component/index.js";
 const database = {
-  component: require("../component"),
-  setup: require("../setup")
+  component: component
 }
-const shared = require("../../shared");
+import * as shared from "../../shared/index.js";
 
 function clear(roleUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM role_has_resource WHERE role_uuid=? AND resource=?",
       values: [roleUuid, "component"]
     }, function(error, results, fields) {
@@ -60,7 +61,7 @@ function getComponent(roleUuid) {
 
 function getComponentUuid(roleUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM role_has_resource WHERE role_uuid=? AND resource=?",
       values: [roleUuid, "component"]
     }, function(error, results, fields) {
@@ -85,7 +86,7 @@ function update(roleUuid, componentArray) {
       componentArray.forEach(function(item) {
         insertArray.push([roleUuid, item, "component"])
       })
-      database.setup.connection.query({
+      connection.query({
         sql: "INSERT INTO role_has_resource (role_uuid, resource_uuid, resource) VALUES ?",
         values: [insertArray]
       }, function(error, results, fields) {
@@ -101,8 +102,4 @@ function update(roleUuid, componentArray) {
   })
 }
 
-module.exports = {
-  getComponent: getComponent,
-  hasComponent: hasComponent,
-  update: update
-}
+export {getComponent, hasComponent, update};

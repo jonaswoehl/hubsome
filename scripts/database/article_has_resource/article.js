@@ -1,16 +1,17 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
+import connection from "../setup/connection.js";
+import * as article from "../article/index.js";
 const database = {
-  article: require("../article"),
-  setup: require("../setup")
+  article: article
 }
-const shared = require("../../shared");
+import * as shared from "../../shared/index.js";
 
 function clear(articleUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM article_has_resource WHERE article_uuid=? AND resource=?",
       values: [articleUuid, "article"]
     }, function(error, results, fields) {
@@ -27,7 +28,7 @@ function getArticle(articleUuid) {
   return new Promise(async function(resolve, reject) {
     function getArticleVersionUuid(articleUuid) {
       return new Promise(function(resolve, reject) {
-        database.setup.connection.query({
+        connection.query({
           sql: "SELECT * FROM article_has_resource WHERE article_uuid=? AND resource=?",
           values: [articleUuid, "article"]
         }, function(error, results, fields) {
@@ -54,7 +55,7 @@ function getArticleParent(articleUuid) {
   return new Promise(async function(resolve, reject) {
     function getArticleParentUuid(articleUuid) {
       return new Promise(function(resolve, reject) {
-        database.setup.connection.query({
+        connection.query({
           sql: "SELECT * FROM article_has_resource WHERE resource_uuid=? AND resource=?",
           values: [articleUuid, "article"]
         }, function(error, results, fields) {
@@ -70,7 +71,7 @@ function getArticleParent(articleUuid) {
     let tmpArray = [];
     if (articleParentUuid.length > 0) {
       await Promise.all(articleParentUuid.map(async function(item) {
-        tmpArray.push(await database.article.data.get(item.article_uuid))
+        tmpArray.push(await article.data.get(item.article_uuid))
       }))
     }
     resolve(tmpArray)
@@ -85,7 +86,7 @@ function update(articleUuid, articleArray) {
       articleArray.forEach(function(item) {
         insertArray.push([articleUuid, item, "article"])
       })
-      database.setup.connection.query({
+      connection.query({
         sql: "INSERT INTO article_has_resource (article_uuid, resource_uuid, resource) VALUES ?",
         values: [insertArray]
       }, function(error, results, fields) {
@@ -101,8 +102,4 @@ function update(articleUuid, articleArray) {
   })
 }
 
-module.exports = {
-  getArticle: getArticle,
-  getArticleParent: getArticleParent,
-  update: update,
-}
+export {getArticle, getArticleParent, update};

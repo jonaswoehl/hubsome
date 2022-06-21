@@ -1,15 +1,15 @@
 /*
 built in modules
 */
-const express = require("express");
-var app = express.Router();
+import express from "express";
+const router = express.Router();
 /*
 custom modules
 */
-const database = require("../../scripts/database");
-const shared = require("../../scripts/shared");
+import * as database from "../../scripts/database/index.js";
+import * as shared from "../../scripts/shared/index.js";
 
-app.get("/", async function(req, res) {
+router.get("/", async function(req, res) {
   // retreive the necessary data from the database
   let userAll = await database.user.all.get();
     // initialize the array that will hold the user and its additional information
@@ -48,7 +48,7 @@ app.get("/", async function(req, res) {
   })
 });
 
-app.get("/:uuid/edit", async function(req, res) {
+router.get("/:uuid/edit", async function(req, res) {
   // get the uuid from the query paramter in the request url
   let userUuid = req.params.uuid;
   // fetch the needed data from the database
@@ -101,10 +101,10 @@ app.get("/:uuid/edit", async function(req, res) {
   })
 });
 
-app.get("/delete", async function(req, res) {
+router.get("/delete", async function(req, res) {
   let userUuid = req.query.uuid;
   await database.user.data.remove(userUuid);
   res.redirect("/backend/user")
 })
 
-module.exports = app;
+export default router;

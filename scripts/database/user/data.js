@@ -1,23 +1,23 @@
 /*
 needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-e.g. database.setup.connection
+e.g. database
 */
+import connection from "../setup/connection.js";
+import * as history from "../history/index.js";
 const database = {
-  history: require("../history"),
-  setup: require("../setup")
+  history: history
 }
-const shared = require("../../shared");
-
+import * as shared from "../../shared/index.js";
 
 /*
 creates a new user record in the database
 usage:
-  database.user.data.create([data])
+  user.data.create([data])
 */
 function create(genderUuid, firstName, lastName, email, businessUuid, roleUuid, emailUpdate, active, userUuid) {
   return new Promise(function(resolve, reject) {
     let uuid = shared.uuid.create();
-    database.setup.connection.query({
+    connection.query({
       sql: "INSERT INTO user (uuid, gender_uuid, first_name, last_name, email, busines_uuid, role_uuid, email_update, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       values: [uuid, genderUuid, firstName, lastName, email, businessUuid, roleUuid, emailUpdate, active, userUuid]
     }, async function(error, results, fields) {
@@ -34,11 +34,11 @@ function create(genderUuid, firstName, lastName, email, businessUuid, roleUuid, 
 /*
 gets all data from a user record
 Usage:
-  database.user.data.get([user_uuid])
+  user.data.get([user_uuid])
 */
 function get(userUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM user WHERE uuid=?",
       values: [userUuid]
     }, function(error, results, fields) {
@@ -55,11 +55,11 @@ function get(userUuid) {
 /*
 gets the uuid of a user by its email email address
 Usage:
-  database.user.data.getUuid([user_email])
+  user.data.getUuid([user_email])
 */
 function getUuid(userEmail) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT uuid FROM user WHERE email=?",
       values: [userEmail]
     }, function(error, results, fields) {
@@ -74,7 +74,7 @@ function getUuid(userEmail) {
 
 function remove(userUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM user WHERE uuid=?",
       values: [userUuid]
     }, function(error, results, fields) {
@@ -90,11 +90,11 @@ function remove(userUuid) {
 /*
 updates the user data by a given user uuid
 usage:
-  database.user.data.update([data])
+  user.data.update([data])
 */
 function update(userEditUuid, genderUuid, firstName, lastName, email, businesUuid, roleUuid, emailUpdate, active, userUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "UPDATE user SET gender_uuid=?, first_name=?, last_name=?, email=?, business_uuid=?, role_uuid=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
       values: [genderUuid, firstName, lastName, email, businesUuid, roleUuid, emailUpdate, active, userUuid, userEditUuid]
     }, function(error, results, fields) {
@@ -109,7 +109,7 @@ function update(userEditUuid, genderUuid, firstName, lastName, email, businesUui
 
 function verifyEmail(userEmail) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM user WHERE email=? LIMIT 1",
       values: [userEmail]
     }, function(error, results, fields) {
@@ -129,11 +129,4 @@ function verifyEmail(userEmail) {
   })
 }
 
-module.exports = {
-  create: create,
-  get: get,
-  getUuid: getUuid,
-  remove: remove,
-  update: update,
-  verifyEmail: verifyEmail
-}
+export {create, get, getUuid, remove, update, verifyEmail}

@@ -1,5 +1,5 @@
-const shared = require("../shared");
-const ExcelJS = require("exceljs");
+import * as shared from "../shared/index.js";
+import ExcelJS from "exceljs";
 
 // --------------------------------------------------
 // generic function for creating a table
@@ -105,7 +105,4 @@ function read(fileBuffer, fileType) {
   })
 }
 
-module.exports = {
-  create: create,
-  read: read
-}
+export {create, read};

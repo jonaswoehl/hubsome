@@ -1,17 +1,19 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
+import connection from "../setup/connection.js";
+import * as tag from "../tag/index.js";
+import * as post from "../post/index.js";
 const database = {
-  setup: require("../setup"),
-  tag: require("../tag"),
-  post: require("../post")
+  post: post,
+  tag: tag
 }
-const shared = require("../../shared");
+import * as shared from "../../shared/index.js";
 
 function clear(postUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM post_has_resource WHERE post_uuid=? AND resource=?",
       values: [postUuid, "tag"]
     }, function(error, results, fields) {
@@ -28,7 +30,7 @@ function getPost(tagUuid) {
   return new Promise(async function(resolve, reject) {
     function getPostUuid(tagUuid) {
       return new Promise(function(resolve, reject) {
-        database.setup.connection.query({
+        connection.query({
           sql: "SELECT * FROM post_has_resource WHERE resource_uuid=? AND resource=?",
           values: [tagUuid, "tag"]
         }, function(error, results, fields) {
@@ -53,7 +55,7 @@ function getTag(postUuid) {
   return new Promise(async function(resolve, reject) {
     function getTagUuid(postUuid) {
       return new Promise(function(resolve, reject) {
-        database.setup.connection.query({
+        connection.query({
           sql: "SELECT * FROM post_has_resource WHERE post_uuid=? AND resource=?",
           values: [postUuid, "tag"]
         }, function(error, results, fields) {
@@ -94,7 +96,7 @@ function update(postUuid, tagArray) {
       tagArray.forEach(function(item) {
         insertArray.push([postUuid, item, "tag"])
       })
-      database.setup.connection.query({
+      connection.query({
         sql: "INSERT INTO post_has_resource (post_uuid, resource_uuid, resource) VALUES ?",
         values: [insertArray]
       }, function(error, results, fields) {
@@ -110,11 +112,4 @@ function update(postUuid, tagArray) {
   })
 }
 
-module.exports = {
-  clear: clear,
-  getPost: getPost,
-  getTag: getTag,
-  removePost: removePost,
-  removeTag: removeTag,
-  update: update
-}
+export {clear, getPost, getTag, removePost, removeTag, update};

@@ -7,16 +7,16 @@
 // --------------------------------------------------
 // built in modules
 // --------------------------------------------------
-const fs = require("fs");
-const path = require("path");
+import fs from "fs";
+import path from "path";
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-const config = require("../../config.js");
-const shared = require("../../scripts/shared");
+import * as config from "../../config.js";
+import * as shared from "../../scripts/shared/index.js";
 
 
-module.exports = function(subpath, options) {
+export default function(subpath, options) {
   // regex to evaluate, wether the helper was called from the backend or the frontend
   let regexTheme = /content\/themes/g;
   // initialize the variable that will hold the relative path (to the app) of the svg to read

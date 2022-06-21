@@ -1,3 +1,2 @@
-module.exports = {
-  image: require("./image")
-}
+import * as image from "./image.js";
+export {image};

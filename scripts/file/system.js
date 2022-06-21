@@ -1,18 +1,25 @@
-const fs = require("fs");
-const path = require("path");
+import fs from "fs";
+import path from "path";
 // custom modules
-const config = require("../../config.js");
+import * as config from "../../config.js";
+import * as fileDatabase from "../database/file/index.js";
+import * as settingDatabase from "../database/setting/index.js";
+import * as themeDatabase from "../database/theme/index.js";
 const database = {
-  file: require("../database/file"),
-  setting: require("../database/setting"),
-  theme: require("../database/theme")
+  file: fileDatabase,
+  setting: settingDatabase,
+  theme: themeDatabase
 };
-const shared = require("../shared");
+import * as shared from "../shared/index.js";
+import * as archive from "./archive.js";
+import * as image from "./image.js";
+import * as theme from "./theme.js";
+import * as utility from "./utility.js";
 const file = {
-  archive: require("./archive"),
-  image: require("./image"),
-  theme: require("./theme"),
-  utility: require("./utility")
+  archive: archive,
+  image: image,
+  theme: theme,
+  utility: utility
 }
 
 let filePathName = path.join(config.app.root, config.app.file.path, config.app.file.directory);
@@ -458,7 +465,6 @@ function upload(buffer, data) {
     // shared function for handling the file entry into the database
     function overwriteIfExists(options) {
       return new Promise(async function(resolve, reject) {
-        shared.debug("overwrite options", options)
         // check if there is already an entry matching the name and relative path
         let existingFile = await database.file.data.getByNameAndPath(options.file_name, options.media_path_relative);
         if (existingFile !== null) {
@@ -515,13 +521,4 @@ function writeFile(buffer, targetPath) {
   })
 }
 
-module.exports = {
-  create: create,
-  indexFiles: indexFiles,
-  move: move,
-  read: read,
-  remove: remove,
-  rename: rename,
-  upload: upload,
-  writeFile: writeFile
-}
+export {create, indexFiles, move, read, remove, rename, upload, writeFile};

@@ -1,20 +1,22 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. setup.connection
 // --------------------------------------------------
+import connection from "../setup/connection.js";
+import * as setup from "../setup/index.js";
 const database = {
-  setup: require("../setup")
+  setup: setup
 }
-const file = require("../../file");
-const shared = require("../../shared");
+import * as file from "../../file/index.js";
+import * as shared from "../../shared/index.js";
 
 // --------------------------------------------------
 // get an array of all registered businesses
-// usage: database.business.all.get();
+// usage: business.all.get();
 // --------------------------------------------------
 function get() {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM business ORDER BY name ASC"
     }, function(error, results, fields) {
       if (error) {
@@ -28,7 +30,7 @@ function get() {
 
 function getByMembership(membershipUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM business WHERE membership_uuid=?",
       values: [membershipUuid]
     }, function(error, results, fields) {
@@ -43,7 +45,7 @@ function getByMembership(membershipUuid) {
 
 // --------------------------------------------------
 // write all available data of all businesses to a table
-// usage: database.business.all.toTable([sheetName], [fileType]);
+// usage: business.all.toTable([sheetName], [fileType]);
 // --------------------------------------------------
 function toTable(sheetName, fileType) {
   return new Promise(async function(resolve, reject) {
@@ -72,8 +74,4 @@ function toTable(sheetName, fileType) {
   })
 }
 
-module.exports = {
-  get: get,
-  getByMembership: getByMembership,
-  toTable: toTable
-}
+export {get, getByMembership, toTable};

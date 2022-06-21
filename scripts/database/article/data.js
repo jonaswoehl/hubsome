@@ -1,12 +1,10 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const database = {
-  setup: require("../setup")
-}
-const shared = require("../../shared");
-const file = require("../../file");
+import connection from "../setup/connection.js";
+import * as shared from "../../shared/index.js";
+import * as file from "../../file/index.js";
 
 function create(data) {
   return new Promise(function(resolve, reject) {
@@ -16,7 +14,7 @@ function create(data) {
     } else {
       uuid = shared.uuid.create()
     }
-    database.setup.connection.query({
+    connection.query({
       sql: "INSERT INTO article (uuid, reference_number, name, type, config, active, description_external, description_internal, created_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)",
       values: [uuid, data.reference_number, data.name, data.type, data.config, data.active, data.description_external, data.description_internal, data.user_uuid]
     }, function(error, results, fields) {
@@ -31,7 +29,7 @@ function create(data) {
 
 function get(uuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM article WHERE uuid=?",
       values: [uuid]
     }, function(error, results, fields) {
@@ -46,7 +44,7 @@ function get(uuid) {
 
 function update(data) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "UPDATE article SET reference_number=?, name=?, version=?, description_external=?, description_internal=?, active=?, updated_by=? WHERE uuid=?",
       values: [data.reference_number, data.name, data.version, data.description_external, data.description_internal, data.active, data.user_uuid, data.uuid]
     }, function(error, results, fields) {
@@ -96,9 +94,4 @@ function migrate(fileBuffer, fileType) {
   })
 }
 
-module.exports = {
-  create: create,
-  get: get,
-  update: update,
-  migrate: migrate
-}
+export {create, get, update, migrate};

@@ -1,21 +1,19 @@
 /*
 needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-e.g. database.setup.connection
+e.g. connection
 */
-const database = {
-  setup: require("../setup")
-}
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
+import * as shared from "../../shared/index.js";
 
 
 /*
 get an array of all registered divisions
 Usage:
-  database.division.all.get();
+  division.all.get();
 */
 function get() {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM division ORDER BY name ASC"
     }, function(error, results, fields) {
       if (error) {
@@ -28,6 +26,4 @@ function get() {
 }
 
 
-module.exports = {
-  get: get
-}
+export {get};

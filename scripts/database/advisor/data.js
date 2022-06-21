@@ -1,20 +1,22 @@
-/*
-needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-e.g. database.setup.connection
-*/
+// --------------------------------------------------
+// needs to be defined as object in order to be able to call the scripts the same way as inside the routes
+// e.g. setup.connection
+// --------------------------------------------------
+import connection from "../setup/connection.js";
+import * as business from "../business/index.js";
+import * as division from "../division/index.js";
+import * as history from "../history/index.js";
 const database = {
-  business: require("../business"),
-  division: require("../division"),
-  history: require("../history"),
-  setup: require("../setup")
+  business: business,
+  division: division,
+  history: history
 }
-const shared = require("../../shared");
-
+import * as shared from "../../shared/index.js";
 
 function create(genderUuid, title, firstName, lastName, position, biography, email, phoneMobile, phoneLandline, businessUuid, divisionUuid, emailUpdate, active, userUuid) {
   return new Promise(function(resolve, reject) {
     let uuid = shared.uuid.create();
-    database.setup.connection.query({
+    connection.query({
       sql: "INSERT INTO advisor (uuid, gender_uuid, title, first_name, last_name, position, biography, email, phone_mobile, phone_landline, business_uuid, division_uuid, email_update, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       values: [uuid, genderUuid, title, firstName, lastName, position, biography, email, phoneMobile, phoneLandline, businessUuid, divisionUuid, emailUpdate, active, userUuid]
     }, async function(error, results, fields) {
@@ -30,7 +32,7 @@ function create(genderUuid, title, firstName, lastName, position, biography, ema
 
 function remove(advisorUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM advisor WHERE uuid=?",
       values: [advisorUuid]
     }, function(error, results, fields) {
@@ -45,7 +47,7 @@ function remove(advisorUuid) {
 
 function get(advisorUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM advisor WHERE uuid=?",
       values: [advisorUuid]
     }, async function(error, results, fields) {
@@ -67,7 +69,7 @@ function get(advisorUuid) {
 
 function update(advisorUuid, genderUuid, title, firstName, lastName, position, biography, email, phoneMobile, phoneLandline, businessUuid, divisionUuid, emailUpdate, active, userUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "UPDATE advisor SET gender_uuid=?, title=?, first_name=?, last_name=?, position=?, biography=?, email=?, phone_mobile=?, phone_landline=?, business_uuid=?, division_uuid=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
       values: [genderUuid, title, firstName, lastName, position, biography, email, phoneMobile, phoneLandline, businessUuid, divisionUuid, emailUpdate, active, userUuid, advisorUuid]
     }, function(error, results, fields) {
@@ -82,7 +84,7 @@ function update(advisorUuid, genderUuid, title, firstName, lastName, position, b
 
 function verifyEmail(email) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM advisor WHERE email=? LIMIT 1",
       values: [email]
     }, function(error, results, fields) {
@@ -102,10 +104,4 @@ function verifyEmail(email) {
   })
 }
 
-module.exports = {
-  create: create,
-  remove: remove,
-  get: get,
-  update: update,
-  verifyEmail: verifyEmail
-}
+export {create, remove, get, update, verifyEmail};

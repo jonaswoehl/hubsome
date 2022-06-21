@@ -1,15 +1,15 @@
 // --------------------------------------------------
 // built in modules
 // --------------------------------------------------
-const express = require("express");
-var app = express.Router();
+import express from "express";
+const router = express.Router();
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-const database = require("../../scripts/database");
-const shared = require("../../scripts/shared");
+import * as database from "../../scripts/database/index.js";
+import * as shared from "../../scripts/shared/index.js";
 
-app.get("/", async function(req, res) {
+router.get("/", async function(req, res) {
   let roleAll = await database.role.all.get();
   let roleAllExtended = await extendRole();
   function extendRole() {
@@ -41,7 +41,7 @@ app.get("/", async function(req, res) {
   })
 })
 
-app.get("/add", async function(req, res) {
+router.get("/add", async function(req, res) {
   let componentData = await database.component.all.get();
   res.render("backend/role/add", {
     title: [{
@@ -58,7 +58,7 @@ app.get("/add", async function(req, res) {
   })
 })
 
-app.get("/:uuid/edit", async function(req, res) {
+router.get("/:uuid/edit", async function(req, res) {
   let roleUuid = req.params.uuid;
   let roleData = await database.role.data.get(roleUuid);
   let roleUser = await database.role.data.getUser(roleUuid);
@@ -84,4 +84,4 @@ app.get("/:uuid/edit", async function(req, res) {
   })
 })
 
-module.exports = app;
+export default router;

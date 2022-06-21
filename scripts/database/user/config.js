@@ -1,15 +1,14 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const database = {
-  setup: require("../setup")
-}
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
+import * as shared from "../../shared/index.js";
+
 
 function get(userUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT config FROM user WHERE uuid=?",
       values: [userUuid]
     }, function(error, results, fields) {
@@ -24,7 +23,7 @@ function get(userUuid) {
 
 function updateConfig(userUuid, config) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "UPDATE user SET config=? WHERE uuid=?",
       values: [JSON.stringify(config), userUuid]
     }, function(error, results, fields) {
@@ -71,9 +70,4 @@ function updateNavigationVisibility(userUuid, visible) {
   })
 }
 
-module.exports = {
-  get: get,
-  updateEditorSidebarVisible: updateEditorSidebarVisible,
-  updateFileListLayout: updateFileListLayout,
-  updateNavigationVisibility: updateNavigationVisibility
-}
+export {get, updateEditorSidebarVisible, updateFileListLayout, updateNavigationVisibility}

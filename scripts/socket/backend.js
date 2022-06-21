@@ -1,14 +1,13 @@
-const database = require("../database");
-const config = require("../../config");
-const email = require("../email");
-const file = require("../file");
-const helper = require("../helper");
-const shared = require("../shared");
-const path = require("path");
-const engine = require("../engine");
-const session = require("../session");
+import * as database from "../database/index.js";
+import * as config from "../../config.js";
+import * as email from "../email/index.js";
+import * as file from "../file/index.js";
+import * as helper from "../helper/index.js";
+import * as shared from "../shared/index.js";
+import * as engine from "../engine/index.js";
+import * as session from "../session/index.js";
 
-module.exports = function(socket) {
+export default function(socket) {
   // --------------------------------------------------
   // signin
   // --------------------------------------------------
@@ -1230,7 +1229,6 @@ module.exports = function(socket) {
   socket.on("backend/render/email/preview", async function(data) {
     try {
       let recipient = await database.email.data.getRecipient(data.email_uuid);
-      shared.debug("render recipient", recipient)
       if (recipient.length > 0) {
         if (recipient[0].business_uuid !== null) {
           recipient[0].business = await database.business.data.get(recipient[0].business_uuid);
@@ -1240,8 +1238,8 @@ module.exports = function(socket) {
       let context = {
         recipient: recipient[0]
       };
-      let template = engine.frontend._compileTemplate(data.html);
-      let html = engine.frontend._renderTemplate(template, context);
+      let template = engine.frontend()._compileTemplate(data.html);
+      let html = engine.frontend()._renderTemplate(template, context);
       socket.emit("backend/render/email/preview", {
         status: "success",
         html: html,
@@ -1260,7 +1258,7 @@ module.exports = function(socket) {
       let html;
       let emailData = await database.email.data.get(data.email_uuid);
       emailData.mailbox = await database.mailbox.data.get(emailData.mailbox_uuid);
-      engine.backend.renderView("views/partials/backend/overlay/email_send.hbs", {
+      engine.backend().renderView("views/partials/backend/overlay/email_send.hbs", {
         layout: false,
         email: emailData,
         recipient: await database.email.data.getRecipient(data.email_uuid)

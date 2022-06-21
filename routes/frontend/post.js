@@ -1,15 +1,15 @@
-const express = require("express");
-var app = express.Router();
-const fs = require("fs");
-const path = require("path");
+import express from "express";
+const router = express.Router();
+import fs from "fs";
+import path from "path";
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-const config = require("../../config.js");
-const file = require("../../scripts/file");
-const database = require("../../scripts/database");
-const shared = require("../../scripts/shared");
-const engine = require("../../scripts/engine");
+import * as config from "../../config.js";
+import * as file from "../../scripts/file/index.js";
+import * as database from "../../scripts/database/index.js";
+import * as shared from "../../scripts/shared/index.js";
+import * as engine from "../../scripts/engine/index.js";
 
 let themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme");
 let themeViewsDirectory = path.join(themeDirectory, "views");
@@ -18,7 +18,7 @@ let themeLayoutsDirectory = path.join(themeViewsDirectory, "layouts");
 /*
 handling of requests via https://partner.elaskon.de/dashboard
 */
-app.get("/:slug", async function(req, res) {
+router.get("/:slug", async function(req, res) {
   let slug = req.params.slug;
   try {
     let postData = await database.post.data.getBySlug(slug);
@@ -56,4 +56,4 @@ app.get("/:slug", async function(req, res) {
   }
 })
 
-module.exports = app;
+export default router;

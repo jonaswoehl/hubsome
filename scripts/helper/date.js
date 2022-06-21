@@ -3,9 +3,8 @@ converts a timestamp from the database to a string
 usage:
   {{date [databaseTimestamp] [format]}}
 */
-const shared = require("../shared");
 
-module.exports = function(databaseDate, format, options) {
+export default function(databaseDate, format, options) {
   // convert to date object
   let date;
   if (options && "create" in options.hash) {

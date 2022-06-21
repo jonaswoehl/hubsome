@@ -1,10 +1,4 @@
-/*
-Generates a random UUID
-Usage:
-  var uuid = require("./scripts/shared/uuid.js");
-  uuid.create();
-*/
-const crypto = require("crypto");
+import crypto from "crypto";
 
 function create() {
   let uuid = crypto.randomUUID();
@@ -15,6 +9,4 @@ function create() {
 Make the methods available for requiring
 */
 
-module.exports = {
-  create: create
-}
+export {create as create};

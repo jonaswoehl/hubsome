@@ -1,19 +1,21 @@
 // --------------------------------------------------
 // node modules
 // --------------------------------------------------
-const AdmZip = require("adm-zip");
-const path = require("path");
+import AdmZip from "adm-zip";
+import path from "path";
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-const config = require("../../config.js");
+import * as config from "../../config.js";
+import * as fileDatabase from "../database/file/index.js";
 const database = {
-  file: require("../database/file")
+  file: fileDatabase
 };
+import * as utility from "./utility.js";
 const file = {
-  utility: require("./utility.js")
+  utility: utility
 }
-const shared = require("../shared");
+import * as shared from "../shared/index.js";
 
 function compile(fileData) {
   return new Promise(function(resolve, reject) {
@@ -79,9 +81,4 @@ function extract(buffer, targetPath) {
   })
 }
 
-
-module.exports = {
-  compile: compile,
-  create: create,
-  extract: extract
-}
+export {compile, create, extract};

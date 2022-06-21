@@ -1,16 +1,14 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const database = {
-    setup: require("../../setup")
-  }
-const shared = require("../../../shared");
+import connection from "../../setup/connection.js";
+import * as shared from "../../../shared/index.js";
 const resource = ["facebook", "linkedin", "website"];
 
 function get() {
     return new Promise(function(resolve, reject) {
-        database.setup.connection.query({
+        connection.query({
             sql: "SELECT * FROM setting WHERE kind=? AND type=?",
             values: ["core", "social"]
         }, function(error, results, fields) {
@@ -36,7 +34,7 @@ function update(data) {
                 throw "invalid input data"
             }
         })
-        database.setup.connection.query({
+        connection.query({
             sql: "UPDATE setting SET data=?, updated_by=? WHERE kind=? AND type=?",
             values: [JSON.stringify(data.social), data.user_uuid, "core", "social"]
         }, function(error, results, fields) {
@@ -51,7 +49,5 @@ function update(data) {
     }
   })  
 }
-module.exports = {
-    get: get,
-    update: update
-}
+
+export {get, update};

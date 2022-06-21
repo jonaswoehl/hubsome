@@ -1,15 +1,15 @@
 // --------------------------------------------------
 // built in modules
 // --------------------------------------------------
-const express = require("express");
-var app = express.Router();
+import express from "express";
+const router = express.Router();
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-const database = require("../../scripts/database");
-const shared = require("../../scripts/shared");
+import * as database from "../../scripts/database/index.js";
+import * as shared from "../../scripts/shared/index.js";
 
-app.get("/", async function(req, res) {
+router.get("/", async function(req, res) {
   // retreive the required information from the database
   let postData = await database.post.all.get();
   let linkRoot = await database.setting.core.link.getRoot();
@@ -28,7 +28,7 @@ app.get("/", async function(req, res) {
   })
 })
 
-app.get("/:uuid/edit", async function(req, res) {
+router.get("/:uuid/edit", async function(req, res) {
   let postUuid = req.params.uuid;
   // retreive the required information from the database
   let postData = await database.post.data.get(postUuid);
@@ -59,4 +59,4 @@ app.get("/:uuid/edit", async function(req, res) {
   })
 })
 
-module.exports = app;
+export default router;

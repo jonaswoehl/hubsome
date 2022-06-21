@@ -1,4 +1,4 @@
-const shared = require("../shared");
+import * as shared from "../shared/index.js";
 
 function getUrl(resourceData, resourceTag, collection) {
   return new Promise(async function(resolve, reject) {
@@ -36,6 +36,4 @@ function getUrl(resourceData, resourceTag, collection) {
   })
 }
 
-module.exports = {
-  getUrl: getUrl
-}
+export {getUrl};

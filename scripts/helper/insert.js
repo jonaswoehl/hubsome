@@ -5,7 +5,7 @@ Usage:
   target: {{{insert.[blockname]}}}
 */
 
-module.exports = function(target, block) {
+export default function(target, block) {
   if (!this.insert) {
     this.insert = {};
   };

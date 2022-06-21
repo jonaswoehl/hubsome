@@ -1,15 +1,15 @@
 // --------------------------------------------------
 // built in modules
 // --------------------------------------------------
-const express = require("express");
-var app = express.Router();
+import express from "express";
+const router = express.Router();
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-const database = require("../../scripts/database");
-const shared = require("../../scripts/shared");
+import * as database from "../../scripts/database/index.js";
+import * as shared from "../../scripts/shared/index.js";
 
-app.get("/", async function(req, res) {
+router.get("/", async function(req, res) {
   let emailData = await database.email.all.get();
   let emailDataExtended = await extendEmailData(emailData);
   res.render("backend/email/index", {
@@ -38,7 +38,7 @@ function extendEmailData(emailData) {
   })
 }
 
-app.get("/add", async function(req, res) {
+router.get("/add", async function(req, res) {
   let advisorData = await database.advisor.all.get();
   let businessData = await database.business.all.get();
   let memberData = await database.member.all.get();
@@ -58,7 +58,7 @@ app.get("/add", async function(req, res) {
   })
 })
 
-app.get("/:uuid/edit", async function(req, res) {
+router.get("/:uuid/edit", async function(req, res) {
   let emailUuid = req.params.uuid;
   let emailData = await database.email.data.get(emailUuid);
   let mailboxData = await database.mailbox.all.get();
@@ -78,7 +78,6 @@ app.get("/:uuid/edit", async function(req, res) {
   let emailMembership = await database.emailHasResource.membership.getMembership(emailUuid);
   let emailRole = await database.emailHasResource.role.getRole(emailUuid);
   let emailUser = await database.emailHasResource.user.getUser(emailUuid);
-  let emailAccount = await database.setting.core.email.get();
   // initialize the variables as empty and with no type (otherwise it would be detected in the handlebars helper in any case)
   let createdBy;
   let updatedBy;
@@ -127,4 +126,4 @@ app.get("/:uuid/edit", async function(req, res) {
   })
 })
 
-module.exports = app;
+export default router;

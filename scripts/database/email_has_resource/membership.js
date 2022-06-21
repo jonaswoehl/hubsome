@@ -1,16 +1,17 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
+import connection from "../setup/connection.js";
+import * as membership from "../membership/index.js";
 const database = {
-  membership: require("../membership"),
-  setup: require("../setup")
+  membership: membership
 }
-const shared = require("../../shared");
+import * as shared from "../../shared/index.js";
 
 function clear(emailUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM email_has_resource WHERE email_uuid=? AND resource=?",
       values: [emailUuid, "membership"]
     }, function(error, results, fields) {
@@ -27,7 +28,7 @@ function getMembership(emailUuid) {
   return new Promise(async function(resolve, reject) {
     function getMembershipUuid(emailUuid) {
       return new Promise(function(resolve, reject) {
-        database.setup.connection.query({
+        connection.query({
           sql: "SELECT * FROM email_has_resource WHERE email_uuid=? AND resource=?",
           values: [emailUuid, "membership"]
         }, function(error, results, fields) {
@@ -65,7 +66,7 @@ function update(emailUuid, membershipArray) {
       membershipArray.forEach(function(item) {
         insertArray.push([emailUuid, item, "membership"])
       })
-      database.setup.connection.query({
+      connection.query({
         sql: "INSERT INTO email_has_resource (email_uuid, resource_uuid, resource) VALUES ?",
         values: [insertArray]
       }, function(error, results, fields) {
@@ -81,7 +82,4 @@ function update(emailUuid, membershipArray) {
   })
 }
 
-module.exports = {
-  getMembership: getMembership,
-  update: update
-}
+export {getMembership, update};

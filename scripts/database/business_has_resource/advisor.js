@@ -1,23 +1,26 @@
 /*
 needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-e.g. database.setup.connection
+e.g. setup.connection
 */
+import connection from "../setup/connection.js";
+import * as advisor from "../advisor/index.js";
+import * as business from "../business/index.js";
 const database = {
-  advisor: require("../advisor"),
-  business: require("../business"),
-  setup: require("../setup")
+  advisor: advisor,
+  business: business
 }
-const shared = require("../../shared");
+
+import * as shared from "../../shared/index.js";
 
 /*
 clears all links between a business and its advisors
 used e.g. in the course of updating the links by clearing and rewriting them all
 usage:
-  database.businessHasAdvisor.clear([businessUuid])
+  businessHasAdvisor.clear([businessUuid])
 */
 function clear(businessUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM business_has_resource WHERE business_uuid=? AND resource=?",
       values: [businessUuid, "advisor"]
     }, function(error, results, fields) {
@@ -33,13 +36,13 @@ function clear(businessUuid) {
 /*
 returns an array of all linked advisors of a certain business by its uuid
 usage:
-  database.businessHasAdvisor.getAdvisor(businessUuid)
+  businessHasAdvisor.getAdvisor(businessUuid)
 */
 function getAdvisor(businessUuid) {
   return new Promise(async function(resolve, reject) {
     function getAdvisorUuid(businessUuid) {
       return new Promise(function(resolve, reject) {
-        database.setup.connection.query({
+        connection.query({
           sql: "SELECT * FROM business_has_resource WHERE business_uuid=? AND resource=?",
           values: [businessUuid, "advisor"]
         }, function(error, results, fields) {
@@ -65,13 +68,13 @@ function getAdvisor(businessUuid) {
 /*
 returns an array of all linked businesses to an advisor by his uuid
 usage:
-  database.businessHasAdvisor.getBusiness([advisorUuid])
+  businessHasAdvisor.getBusiness([advisorUuid])
 */
 function getBusiness(advisorUuid) {
   return new Promise(async function(resolve, reject) {
     async function getBusinessUuid(advisorUuid) {
       return new Promise(function(resolve, reject) {
-        database.setup.connection.query({
+        connection.query({
           sql: "SELECT * FROM business_has_resource WHERE resource_uuid=? AND resource=?",
           values: [advisorUuid, "advisor"]
         }, function(error, results, fields) {
@@ -97,7 +100,7 @@ function getBusiness(advisorUuid) {
 
 function removeAdvisor(advisorUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM business_has_resource WHERE resource_uuid=? AND resource=?",
       values: [advisorUuid, "advisor"]
     }, function(error, results, fields) {
@@ -112,7 +115,7 @@ function removeAdvisor(advisorUuid) {
 
 function removeBusiness(businessUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM business_has_resource WHERE business_uuid=? AND resource=?",
       values: [businessUuid, "advisor"]
     }, function(error, results, fields) {
@@ -128,7 +131,7 @@ function removeBusiness(businessUuid) {
 /*
 updates the links of a business and its advisors by deleting all links and rewriting them
 usage:
-  database.businessHasAdvisor.update([businessUuid], [advisorArray])
+  businessHasAdvisor.update([businessUuid], [advisorArray])
 */
 function update(businessUuid, advisorArray) {
   return new Promise(async function(resolve, reject) {
@@ -142,7 +145,7 @@ function update(businessUuid, advisorArray) {
       advisorArray.forEach(function(item) {
         insertArray.push([businessUuid, item, "advisor"])
       })
-      database.setup.connection.query({
+      connection.query({
         sql: "INSERT INTO business_has_resource (business_uuid, resource_uuid, resource) VALUES ?",
         values: [insertArray]
       }, function(error, results, fields) {
@@ -158,11 +161,4 @@ function update(businessUuid, advisorArray) {
   })
 }
 
-module.exports = {
-  clear: clear,
-  getAdvisor: getAdvisor,
-  getBusiness: getBusiness,
-  removeAdvisor: removeAdvisor,
-  removeBusiness: removeBusiness,
-  update: update
-}
+export {clear, getAdvisor, getBusiness, removeAdvisor, removeBusiness, update};

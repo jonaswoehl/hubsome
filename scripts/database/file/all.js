@@ -1,19 +1,18 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const path = require("path");
+import path from "path";
+import connection from "../setup/connection.js";
+import * as file from "../file/index.js";
 const database = {
-  file: {
-    data: require("./data")
-  },
-  setup: require("../setup")
+  file: file
 }
-const shared = require("../../shared");
+import * as shared from "../../shared/index.js";
 
 function clearByResourceGroup(resourceGroup) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM file WHERE resource_group=?",
       values: [resourceGroup]
     }, function(error, results, fields) {
@@ -28,7 +27,7 @@ function clearByResourceGroup(resourceGroup) {
 
 function get() {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM file"
     }, function(error, results, fields) {
       if (error) {
@@ -49,7 +48,7 @@ function get() {
 
 function getByKind(kind) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM file WHERE kind=?",
       values: [kind]
     }, function(error, results, fields) {
@@ -71,7 +70,7 @@ function getByKind(kind) {
 
 function getByPath(path) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM file WHERE path=? ORDER BY type ASC, name ASC",
       values: [path]
     }, function(error, results, fields) {
@@ -122,11 +121,4 @@ function extendRecurring(rootData) {
   })
 }
 
-
-module.exports = {
-  clearByResourceGroup: clearByResourceGroup,
-  get: get,
-  getByKind: getByKind,
-  getByPath: getByPath,
-  getRecurring: getRecurring
-}
+export {clearByResourceGroup, get, getByKind, getByPath, getRecurring};

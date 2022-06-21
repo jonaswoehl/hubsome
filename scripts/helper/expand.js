@@ -1,9 +1,9 @@
-const config = require("../../config.js");
-const fs = require("fs");
-const path = require("path");
-const shared = require("../shared")
+import * as config from "../../config.js";
+import fs from "fs";
+import path from "path";
+import * as shared from "../shared/index.js";
 
-module.exports = function(options) {
+export default function(options) {
   let dataString = "";
   Object.keys(options.hash).forEach(function(item) {
     let regexData = /data-/gm;

@@ -1,20 +1,23 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
+import connection from "../setup/connection.js";
+import * as history from "../history/index.js";
+import * as pageHasResource from "../page_has_resource/index.js";
+import * as setting from "../setting/index.js";
 const database = {
-  history: require("../history"),
-  setup: require("../setup"),
-  setting: require("../setting"),
-  pageHasResource: require("../page_has_resource")
+  history: history,
+  pageHasResource: pageHasResource,
+  setting: setting
 }
-const shared = require("../../shared");
-const route = require("../../route");
+import * as shared from "../../shared/index.js";
+import * as route from "../../route/index.js";
 
 function create(slug, title, html, css, js, restricted, published, userUuid) {
   return new Promise(function(resolve, reject) {
     let uuid = shared.uuid.create();
-    database.setup.connection.query({
+    connection.query({
       sql: "INSERT INTO page (uuid, slug, title, html, css, js, restricted, published, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
       values: [uuid, slug, title, html, css, js, restricted, published, userUuid]
     }, async function(error, results, fields) {
@@ -43,7 +46,7 @@ function getUrl(pageData) {
 
 function get(pageUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM page WHERE uuid=?",
       values: [pageUuid]
     }, async function(error, results, fields) {
@@ -63,7 +66,7 @@ function get(pageUuid) {
 
 function getBySlug(slug) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM page WHERE slug=?",
       values: [slug]
     }, async function(error, results, fields) {
@@ -83,7 +86,7 @@ function getBySlug(slug) {
 
 function update(pageUuid, slug, title, html, css, js, restricted, published, userUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "UPDATE page SET slug=?, title=?, html=?, css=?, js=?, restricted=?, published=?, updated_by=? WHERE uuid=?",
       values: [slug, title, html, css, js, restricted, published, userUuid, pageUuid]
     }, function(error, results, fields) {
@@ -96,9 +99,4 @@ function update(pageUuid, slug, title, html, css, js, restricted, published, use
   })
 }
 
-module.exports = {
-  create: create,
-  get: get,
-  getBySlug: getBySlug,
-  update: update
-}
+export {create, get, getBySlug, update};

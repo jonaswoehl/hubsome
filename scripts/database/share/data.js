@@ -1,13 +1,16 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
+import connection from "../setup/connection.js";
+import * as history from "../history/index.js";
+import * as token from "../token/index.js";
 const database = {
-  history: require("../history"),
-  setup: require("../setup"),
-  token: require("../token")
+  history: history,
+  token: token
 }
-const shared = require("../../shared");
+import * as shared from "../../shared/index.js";
+
 
 function create(name, resource, resourceUuid, message, userUuid) {
   return new Promise(async function(resolve, reject) {
@@ -16,14 +19,14 @@ function create(name, resource, resourceUuid, message, userUuid) {
     let token = shared.token.create(4);
     await database.token.data.register("share", shareUuid, token, null);
     let tokenData = await database.token.data.getByToken(token);
-    database.setup.connection.query({
+    connection.query({
       sql: "INSERT INTO share (uuid, name, resource, resource_uuid, message, token_uuid, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
       values: [shareUuid, name, resource, resourceUuid, message, tokenData.uuid, userUuid]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
-        await database.history.data.create("share", shareUuid, "create");
+        await history.data.create("share", shareUuid, "create");
         resolve()
       }
     })
@@ -32,7 +35,7 @@ function create(name, resource, resourceUuid, message, userUuid) {
 
 function get(shareUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM share WHERE uuid=?",
       values: [shareUuid]
     }, function(error, results, fields) {
@@ -48,7 +51,7 @@ function get(shareUuid) {
 function remove(shareUuid) {
   return new Promise(async function(resolve, reject) {
     let shareData = await get(shareUuid);
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM share WHERE uuid=?",
       values: [shareUuid]
     }, async function(error, results, fields) {
@@ -62,8 +65,4 @@ function remove(shareUuid) {
   })
 }
 
-module.exports = {
-  get: get,
-  create: create,
-  remove: remove
-}
+export {get, create, remove};

@@ -1,25 +1,26 @@
 /*
 needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-e.g. database.setup.connection
+e.g. database
 */
+import connection from "../setup/connection.js";
+import * as history from "../history/index.js";
+import * as country from "../country/index.js";
 const database = {
-  country: require("../country"),
-  history: require("../history"),
-  setup: require("../setup")
+  history: history,
+  country: country
 }
-const file = require("../../file");
-const shared = require("../../shared");
-
+import * as file from "../../file/index.js";
+import * as shared from "../../shared/index.js";
 
 /*
 creates a new business in the database
 usage:
-  database.busines.data.get([businessUuid])
+  busines.data.get([businessUuid])
 */
 function create(name, alias, street, streetNumber, postalCode, city, countryUuid, referenceNumber, membershipUuid, active, emailUpdate, userUuid) {
   return new Promise(function(resolve, reject) {
     let uuid = shared.uuid.create();
-    database.setup.connection.query({
+    connection.query({
       sql: "INSERT INTO business (uuid, name, alias, street, street_number, postal_code, city, country_uuid, reference_number, membership_uuid, active, email_update, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       values: [uuid, name, alias, street, streetNumber, postalCode, city, countryUuid, referenceNumber, membershipUuid, active, emailUpdate, userUuid]
     }, async function(error, results, fields) {
@@ -36,12 +37,12 @@ function create(name, alias, street, streetNumber, postalCode, city, countryUuid
 /*
 returns all data from a business entry in the database
 usage:
-  database.busines.data.get([businessUuid])
+  busines.data.get([businessUuid])
 */
 function get(businessUuid) {
   return new Promise(function(resolve, reject) {
     if (businessUuid) {
-      database.setup.connection.query({
+      connection.query({
         sql: "SELECT * FROM business WHERE uuid=?",
         values: [businessUuid]
       }, async function(error, results, fields) {
@@ -65,11 +66,11 @@ function get(businessUuid) {
 /*
 returns an array of all members associated to the given business
 usage:
-  database.business.data.getMember([businessUuid])
+  business.data.getMember([businessUuid])
 */
 function getMember(businessUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM member WHERE business_uuid=?",
       values: [businessUuid]
     }, function(error, results, fields) {
@@ -85,11 +86,11 @@ function getMember(businessUuid) {
 /*
 returns the count of members linked with a given business
 usage:
-  database.business.data.getMemberCount([businessUuid]);
+  business.data.getMemberCount([businessUuid]);
 */
 function getMemberCount(businessUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT COUNT(*) FROM member WHERE business_uuid=?",
       values: [businessUuid]
     }, function(error, results, fields) {
@@ -132,7 +133,7 @@ function migrate(fileBuffer, fileType) {
 
 function remove(businessUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM business WHERE uuid=?",
       values: [businessUuid]
     }, function(error, results, fields) {
@@ -150,7 +151,7 @@ update the record of a business
 */
 function update(businessUuid, name, alias, street, streetNumber, postalCode, city, countryUuid, referenceNumber, membershipUuid, emailUpdate, active, userUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "UPDATE business SET name=?, alias=?, street=?, street_number=?, postal_code=?, city=?, country_uuid=?, reference_number=?, membership_uuid=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
       values: [name, alias, street, streetNumber, postalCode, city, countryUuid, referenceNumber, membershipUuid, emailUpdate, active, userUuid, businessUuid]
     }, function(error, results, fields) {
@@ -163,13 +164,4 @@ function update(businessUuid, name, alias, street, streetNumber, postalCode, cit
   })
 }
 
-
-module.exports = {
-  create: create,
-  get: get,
-  getMemberCount: getMemberCount,
-  getMember: getMember,
-  migrate: migrate,
-  remove: remove,
-  update: update
-}
+export {create, get, getMemberCount, getMember, migrate, remove, update};

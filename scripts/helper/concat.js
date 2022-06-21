@@ -1,4 +1,4 @@
-module.exports = function() {
+export default function() {
   let string = Array.from(arguments);
   let result = "";
   if (string.length > 0) {

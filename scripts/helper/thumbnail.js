@@ -3,13 +3,13 @@
 // usage:
 //  {{{avatar [first string] [second string]}}}
 // --------------------------------------------------
-const database = require("../database");
-const file = require("../file");
-const shared = require("../shared");
-const svg = require("./svg.js");
-const fs = require("fs");
+import * as database from "../database/index.js";
+import * as file from "../file/index.js";
+import * as shared from "../shared/index.js";
+import * as svg from "./svg.js";
+import fs from "fs";
 
-module.exports = function(options) {
+export default function(options) {
   if (typeof options == "object") {
     let fileName = "thumbnail";
     if ("size" in options.hash) {

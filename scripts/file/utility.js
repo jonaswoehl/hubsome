@@ -1,5 +1,5 @@
-const config = require("../../config.js");
-const path = require("path");
+import * as config from "../../config.js";
+import path from "path";
 
 let filePathName = path.join(config.app.root, config.app.file.path, config.app.file.directory);
 
@@ -70,9 +70,4 @@ function makePathAbsolute(pathRelative, resourceGroup) {
   }
 }
 
-module.exports = {
-  createMediaPathRelative: createMediaPathRelative,
-  createPathRelative: createPathRelative,
-  createPathTree: createPathTree,
-  makePathAbsolute: makePathAbsolute
-}
+export {createMediaPathRelative, createPathRelative, createPathTree, makePathAbsolute};

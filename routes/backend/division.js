@@ -1,15 +1,14 @@
 // --------------------------------------------------
 // built in modules
 // --------------------------------------------------
-const express = require("express");
-var app = express.Router();
+import express from "express";
+const router = express.Router();
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-const database = require("../../scripts/database");
-const shared = require("../../scripts/shared");
+import * as database from "../../scripts/database/index.js";
 
-app.get("/", async function(req, res) {
+router.get("/", async function(req, res) {
   let divisionAll = await database.division.all.get();
   let divisionAllExtended = await extendDivision(divisionAll);
   function extendDivision(divisionAll) {
@@ -42,7 +41,7 @@ app.get("/", async function(req, res) {
   })
 })
 
-app.get("/edit", async function(req, res) {
+router.get("/edit", async function(req, res) {
   let divisionUuid = req.query.uuid;
   let divisionData = await database.division.data.get(divisionUuid);
   let divisionAdvisor = await database.division.data.getAdvisor(divisionUuid);
@@ -82,4 +81,4 @@ app.get("/edit", async function(req, res) {
   })
 })
 
-module.exports = app;
+export default router;

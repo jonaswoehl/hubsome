@@ -1,17 +1,17 @@
 // --------------------------------------------------
 // built in modules
 // --------------------------------------------------
-const express = require("express");
-var app = express.Router();
-const path = require("path");
+import express from "express";
+const router = express.Router();
+import path from "path";
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-const config = require(path.join(process.cwd(), "config.js"));
-const database = require("../../scripts/database");
-const shared = require("../../scripts/shared");
+import * as config from "../../config.js";
+import * as database from "../../scripts/database/index.js";
+import * as shared from "../../scripts/shared/index.js";
 
-app.get("/", async function(req, res) {
+router.get("/", async function(req, res) {
   let tagAll = await database.tag.all.get();
   let tagAllExtended = await extendTag(tagAll);
   function extendTag(tagAll) {
@@ -44,7 +44,7 @@ app.get("/", async function(req, res) {
   })
 })
 
-app.get("/edit", async function(req, res) {
+router.get("/edit", async function(req, res) {
   // get the uuid from the query paramter in the request url
   let tagUuid = req.query.uuid;
   // retreive the necessary data from the database
@@ -103,4 +103,4 @@ app.get("/edit", async function(req, res) {
   })
 })
 
-module.exports = app;
+export default router;

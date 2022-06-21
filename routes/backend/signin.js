@@ -1,16 +1,17 @@
-const express = require("express");
-var app = express.Router();
+import express from "express";
+const router = express.Router();
 
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-const database = require("../../scripts/database");
-const shared = require("../../scripts/shared");
+import * as database from "../../scripts/database/index.js";
+import * as shared from "../../scripts/shared/index.js";
 
 // --------------------------------------------------
 // handling of requests via https://partner.elaskon.de/backend/dashboard
 // --------------------------------------------------
-app.get("/", async function(req, res) {
+router.get("/", async function(req, res) {
+  shared.debug("inside backend signin route", true)
   // get the business that runs the plattform and write it to the session for displaying purpose
   let coreBusinessUuid = await database.setting.core.brand.getBusiness();
   res.render("backend/signin", {
@@ -18,4 +19,4 @@ app.get("/", async function(req, res) {
   });
 })
 
-module.exports = app;
+export default router;

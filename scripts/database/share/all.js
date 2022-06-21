@@ -1,16 +1,17 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
+import connection from "../setup/connection.js";
+import * as token from "../token/index.js";
 const database = {
-  setup: require("../setup"),
-  token: require("../token")
+  token: token
 }
-const shared = require("../../shared");
+import * as shared from "../../shared/index.js";
 
 function get() {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM share"
     }, function(error, results, fields) {
       if (error) {
@@ -24,7 +25,7 @@ function get() {
 
 function getByFile(fileUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM share WHERE resource=? AND resource_uuid=?",
       values: ["file", fileUuid]
     }, function(error, results, fields) {
@@ -48,7 +49,4 @@ function getByFile(fileUuid) {
   })
 }
 
-module.exports = {
-  get: get,
-  getByFile: getByFile
-}
+export {get, getByFile};

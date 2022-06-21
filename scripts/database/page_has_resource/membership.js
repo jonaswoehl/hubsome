@@ -1,16 +1,18 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
+import connection from "../setup/connection.js";
+import * as membership from "../membership/index.js";
+import * as page from "../page/index.js";
 const database = {
-  membership: require("../membership"),
-  setup: require("../setup")
+  membership: membership
 }
-const shared = require("../../shared");
+import * as shared from "../../shared/index.js";
 
 function clear(pageUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM page_has_resource WHERE page_uuid=? AND resource=?",
       values: [pageUuid, "membership"]
     }, function(error, results, fields) {
@@ -28,7 +30,7 @@ function getPage(membershipUuid) {
     if (membershipUuid) {
       function getPageUuid(membershipUuid) {
         return new Promise(function(resolve, reject) {
-          database.setup.connection.query({
+          connection.query({
             sql: "SELECT * FROM page_has_resource WHERE resource_uuid=? AND resource=?",
             values: [membershipUuid, "membership"]
           }, function(error, results, fields) {
@@ -63,7 +65,7 @@ function getMembership(pageUuid) {
     // get all memberships associated with the page
     function getMembershipUuid(pageUuid) {
       return new Promise(function(resolve, reject) {
-        database.setup.connection.query({
+        connection.query({
           sql: "SELECT * FROM page_has_resource WHERE page_uuid=? AND resource=?",
           values: [pageUuid, "membership"]
         }, function(error, results, fields) {
@@ -108,7 +110,7 @@ function update(pageUuid, membershipArray) {
       membershipArray.forEach(function(item) {
         insertArray.push([pageUuid, item, "membership"])
       })
-      database.setup.connection.query({
+      connection.query({
         sql: "INSERT INTO page_has_resource (page_uuid, resource_uuid, resource) VALUES ?",
         values: [insertArray]
       }, function(error, results, fields) {
@@ -124,11 +126,4 @@ function update(pageUuid, membershipArray) {
   })
 }
 
-module.exports = {
-  clear: clear,
-  getPage: getPage,
-  getMembership: getMembership,
-  removePage: removePage,
-  removeMembership: removeMembership,
-  update: update
-}
+export {clear, getPage, getMembership, removePage, removeMembership, update};

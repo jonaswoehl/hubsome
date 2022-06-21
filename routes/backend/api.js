@@ -1,15 +1,15 @@
 // --------------------------------------------------
 // built in modules
 // --------------------------------------------------
-const express = require("express");
-var app = express.Router();
+import express from "express";
+const router = express.Router();
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-const database = require("../../scripts/database");
-const shared = require("../../scripts/shared");
+import * as database from "../../scripts/database/index.js";
+import * as shared from "../../scripts/shared/index.js";
 
-app.get("/", async function(req, res) {
+router.get("/", async function(req, res) {
   let apiData = await database.api.all.get();
   res.render("backend/api/index", {
     title: [{
@@ -25,7 +25,7 @@ app.get("/", async function(req, res) {
   })
 })
 
-app.get("/add", async function(req, res) {
+router.get("/add", async function(req, res) {
   res.render("backend/api/add", {
     title: [{
       name: "Einstellung",
@@ -40,7 +40,7 @@ app.get("/add", async function(req, res) {
   })
 })
 
-app.get("/edit", async function(req, res) {
+router.get("/edit", async function(req, res) {
   let apiUuid = req.query.uuid;
   let apiData = await database.api.data.get(apiUuid);
   let apiToken = await database.token.data.get(apiData.token_uuid);
@@ -84,4 +84,4 @@ app.get("/edit", async function(req, res) {
   })
 })
 
-module.exports = app;
+export default router;

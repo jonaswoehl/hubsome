@@ -1,12 +1,12 @@
 /*
 built in modules
 */
-const express = require("express");
-var app = express.Router();
+import express from "express";
+const router = express.Router();
 /*
 custom modules
 */
-const session = require("../../scripts/session");
+import * as session from "../../scripts/session/index.js";
 
 /*
 POST request
@@ -15,11 +15,11 @@ differentiating between frontend and backend is not necessary since member or us
 usage in html forms:
   <form action="/signout" method="post"></form>
 */
-app.get("/", function(req, res) {
+router.get("/", function(req, res) {
   // destroy the session of the member
   session.deregister(req);
   // redirect to the landing page for logging in again
   res.redirect("/");
 });
 
-module.exports = app;
+export default router;

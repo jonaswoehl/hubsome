@@ -1,0 +1,27 @@
+{
+    "remotePath": "/var/www/vhosts/partner.elaskon.de/app",
+    "host": "jonaswoehl.de",
+    "username": "root",
+    "password": "Or2F6NSpBC",
+    "port": 22,
+    "secure": true,
+    "protocol": "sftp",
+    "uploadOnSave": true,
+    "passive": false,
+    "debug": false,
+    "privateKeyPath": null,
+    "passphrase": null,
+    "agent": null,
+    "allow": [],
+    "ignore": [
+        "\\.vscode",
+        "\\.git",
+        "\\.DS_Store"
+    ],
+    "generatedFiles": {
+        "extensionsToInclude": [
+            ""
+        ],
+        "path": ""
+    }
+}

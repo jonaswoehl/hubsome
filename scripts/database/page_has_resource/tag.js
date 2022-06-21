@@ -1,16 +1,17 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
+import connection from "../setup/connection.js";
+import * as tag from "../tag/index.js";
 const database = {
-  tag: require("../tag"),
-  setup: require("../setup")
+  tag: tag
 }
-const shared = require("../../shared");
+import * as shared from "../../shared/index.js";
 
 function clear(pageUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "DELETE FROM page_has_resource WHERE page_uuid=? AND resource=?",
       values: [pageUuid, "tag"]
     }, function(error, results, fields) {
@@ -32,7 +33,7 @@ function getTag(pageUuid) {
     // get all tags associated with the page
     function getTagUuid(pageUuid) {
       return new Promise(function(resolve, reject) {
-        database.setup.connection.query({
+        connection.query({
           sql: "SELECT * FROM page_has_resource WHERE page_uuid=? AND resource=?",
           values: [pageUuid, "tag"]
         }, function(error, results, fields) {
@@ -79,7 +80,7 @@ function update(pageUuid, tagArray) {
       tagArray.forEach(function(item) {
         insertArray.push([pageUuid, item, "tag"])
       })
-      database.setup.connection.query({
+      connection.query({
         sql: "INSERT INTO page_has_resource (page_uuid, resource_uuid, resource) VALUES ?",
         values: [insertArray]
       }, function(error, results, fields) {
@@ -95,11 +96,4 @@ function update(pageUuid, tagArray) {
   })
 }
 
-module.exports = {
-  clear: clear,
-  getPage: getPage,
-  getTag: getTag,
-  removePage: removePage,
-  removeTag: removeTag,
-  update: update
-}
+export {clear, getPage, getTag, removePage, removeTag, update};

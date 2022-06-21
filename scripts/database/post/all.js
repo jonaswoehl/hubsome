@@ -1,15 +1,13 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const database = {
-  setup: require("../setup")
-}
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
+import * as shared from "../../shared/index.js";
 
 function get() {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM post"
     }, function(error, results, fields) {
       if (error) {
@@ -23,7 +21,7 @@ function get() {
 
 function getFeatured() {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM post WHERE featured=true"
     }, function(error, results, fields) {
       if (error) {
@@ -35,7 +33,4 @@ function getFeatured() {
   })
 }
 
-module.exports = {
-  get: get,
-  getFeatured: getFeatured
-}
+export {get, getFeatured};

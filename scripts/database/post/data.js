@@ -1,17 +1,18 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
+import connection from "../setup/connection.js";
+import * as history from "../history/index.js";
 const database = {
-  history: require("../history"),
-  setup: require("../setup")
+  history: history
 }
-const shared = require("../../shared");
+import * as shared from "../../shared/index.js";
 
 function create(slug, title, html, css, js, excerpt, active, featured, userUuid) {
   return new Promise(function(resolve, reject) {
     let uuid = shared.uuid.create();
-    database.setup.connection.query({
+    connection.query({
       sql: "INSERT INTO post (uuid, slug, title, html, css, js, excerpt, active, featured, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       values: [uuid, slug, title, html, css, js, excerpt, active, featured, userUuid]
     }, async function(error, results, fields) {
@@ -27,7 +28,7 @@ function create(slug, title, html, css, js, excerpt, active, featured, userUuid)
 
 function get(postUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM post WHERE uuid=?",
       values: [postUuid]
     }, function(error, results, fields) {
@@ -42,7 +43,7 @@ function get(postUuid) {
 
 function getBySlug(slug) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM post WHERE slug=?",
       values: [slug]
     }, function(error, results, fields) {
@@ -57,7 +58,7 @@ function getBySlug(slug) {
 
 function update(postUuid, slug, title, html, css, js, excerpt, active, featured, userUuid) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "UPDATE post SET slug=?, title=?, html=?, css=?, js=?, excerpt=?, active=?, featured=?, updated_by=? WHERE uuid=?",
       values: [slug, title, html, css, js, excerpt, active, featured, userUuid, postUuid]
     }, function(error, results, fields) {
@@ -70,9 +71,4 @@ function update(postUuid, slug, title, html, css, js, excerpt, active, featured,
   })
 }
 
-module.exports = {
-  create: create,
-  get: get,
-  getBySlug: getBySlug,
-  update: update
-}
+export {create, get, getBySlug, update};

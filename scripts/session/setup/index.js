@@ -1,14 +1,10 @@
-/*
-require the node modules
-*/
-const session = require("express-session");
-const MYSQLStore = require("express-mysql-session")(session);
-/*
-require the custom node modules
-*/
-const config = require("../../../config.js");
+import session from "express-session";
+import MYSQLStore from "express-mysql-session";
+MYSQLStore(session);
 
-module.exports = function(app) {
+import * as config from "../../../config.js";
+
+export default function(app) {
   // store the session data inside the main database
   var sessionStore = new MYSQLStore({
       host: config.database.connection.host,

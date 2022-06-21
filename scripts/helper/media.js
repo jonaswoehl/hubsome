@@ -1,12 +1,13 @@
 // --------------------------------------------------
 // to do
 // --------------------------------------------------
-const file = require("../file");
-const shared = require("../shared");
-const fs = require("fs");
+import * as file from "../file/index.js";
+import * as shared from "../shared/index.js";
+import fs from "fs";
 
-module.exports = function(type, options) {
-  var uuid;
+export default function(type, options) {
+  let uuid;
+  let pathRequest;
   if ("site_current" in options.data.root) {
     uuid = options.data.root.site_current.uuid
   }

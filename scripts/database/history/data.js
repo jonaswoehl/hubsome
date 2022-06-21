@@ -1,15 +1,13 @@
 // --------------------------------------------------
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database.setup.connection
+// e.g. database
 // --------------------------------------------------
-const database = {
-  setup: require("../setup")
-}
-const shared = require("../../shared");
+import connection from "../setup/connection.js";
+import * as shared from "../../shared/index.js";
 
 function create(resource, resourceUuid, event) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "INSERT INTO history (resource, resource_uuid, event) VALUES (?, ?, ?)",
       values: [resource, resourceUuid, event]
     }, function(error, results, fields) {
@@ -24,7 +22,7 @@ function create(resource, resourceUuid, event) {
 
 function getByResource(resource, resourceUuid, groupBy) {
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM history WHERE resource=? AND resource_uuid=?",
       values: [resource, resourceUuid]
     }, async function(error, results, fields) {
@@ -53,7 +51,7 @@ function getByResourceAndDate(resource, resourceUuid, selector, groupBy) {
       break;
   }
   return new Promise(function(resolve, reject) {
-    database.setup.connection.query({
+    connection.query({
       sql: "SELECT * FROM history WHERE resource=? AND resource_uuid=? AND " + timeQuery,
       values: [resource, resourceUuid]
     }, async function(error, results, fields) {
@@ -71,8 +69,4 @@ function getByResourceAndDate(resource, resourceUuid, selector, groupBy) {
   })
 }
 
-module.exports = {
-  create: create,
-  getByResource: getByResource,
-  getByResourceAndDate: getByResourceAndDate
-}
+export {create, getByResource, getByResourceAndDate};

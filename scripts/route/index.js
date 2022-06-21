@@ -1,3 +1,2 @@
-module.exports = {
-  site: require("./site")
-}
+import * as site from "./site.js";
+export {site};
