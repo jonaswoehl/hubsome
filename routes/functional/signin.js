@@ -2,7 +2,7 @@
 built in modules
 */
 import express from "express";
-const app = express.Router();
+const router = express.Router();
 /*
 custom modules
 */
@@ -19,7 +19,7 @@ usage in html forms:
   member: <form action="/signin" method="post"></form>
   user: <form action="/signin/user" method="post"></form>
 */
-app.post("/:target?", async function(req, res, next) {
+router.post("/:target?", async function(req, res, next) {
   // get the target dynamically from the post URL
   let target = req.params.target;
   // get the input email address from the <input name="email"> tag
@@ -63,7 +63,7 @@ app.post("/:target?", async function(req, res, next) {
       // register the token in the database
       await database.token.data.register(resource, uuid, token, tokenConfig);
       // send an email with the sign in token to the successfully verified email address
-      email.signin.send(emailAddress, token, "context", res);
+      await email.signin.send(emailAddress, token, "context");
       // redirect and render a confirmation site
       // display information of the request as confirmation
       res.render("site_signin-requested", {
@@ -100,7 +100,7 @@ Usage:
   member: https://[domain]/signin/[token]
   user: https://[domain]/signin/[token]
 */
-app.get("/:token", async function(req, res) {
+router.get("/:token", async function(req, res) {
   // get the token from the URL query
   let token = req.params.token;
   try {
@@ -119,7 +119,7 @@ app.get("/:token", async function(req, res) {
       req.session.signin = {};
     }
     let targetUrlFrontend = "/";
-    if (typeof tokenData.config == "object" && "redirect" in tokenData.config) {
+    if (tokenData.config !== null && "redirect" in tokenData.config) {
       targetUrlFrontend = tokenData.config.redirect
     }
     // destroy the token after it was used successfully for signing in
@@ -144,4 +144,4 @@ app.get("/:token", async function(req, res) {
   }
 })
 
-export default app;
+export default router;
