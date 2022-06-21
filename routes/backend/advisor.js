@@ -2,13 +2,13 @@
 built in modules
 */
 import express from "express";
-const app = express.Router();
+const router = express.Router();
 /*
 custom modules
 */
 import * as database from "../../scripts/database/index.js";
 
-app.get("/", async function(req, res) {
+router.get("/", async function(req, res) {
   // retreive the necessary data from the database
   let advisorData = await database.advisor.all.get();
   // retreive the necessary data from the database
@@ -28,7 +28,7 @@ app.get("/", async function(req, res) {
   })
 });
 
-app.get("/:uuid/edit", async function(req, res) {
+router.get("/:uuid/edit", async function(req, res) {
   // get the advisor uuid from the url query
 	let advisorUuid = req.params.uuid;
   // retreive the necessary  data from the database
@@ -82,7 +82,7 @@ app.get("/:uuid/edit", async function(req, res) {
 })
 
 
-app.get("/delete", async function(req, res) {
+router.get("/delete", async function(req, res) {
   // get the advisor uuid from the url query
   let advisorUuid = req.query.uuid;
   // delete the advisor in all relevant database entries
@@ -92,4 +92,4 @@ app.get("/delete", async function(req, res) {
   res.redirect("/backend/advisor");
 })
 
-export default app;
+export default router;

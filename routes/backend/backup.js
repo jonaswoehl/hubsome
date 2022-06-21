@@ -2,13 +2,13 @@
 // built in modules
 // --------------------------------------------------
 import express from "express";
-const app = express.Router();
+const router = express.Router();
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
 
-app.get("/", async function(req, res) {
+router.get("/", async function(req, res) {
   let fileBackup = await database.file.all.getByKind("backup");
   res.render("backend/backup/index", {
     title: [{
@@ -24,4 +24,4 @@ app.get("/", async function(req, res) {
   })
 })
 
-export default app;
+export default router;

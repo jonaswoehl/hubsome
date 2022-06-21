@@ -1,11 +1,11 @@
 import express from "express";
-const app = express.Router();
+const router = express.Router();
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
 
-app.get("/:type?", async function(req, res) {
+router.get("/:type?", async function(req, res) {
   let articleAll;
   if (req.params.type) {
     articleAll = await database.article.all.getByType(req.params.type)
@@ -25,7 +25,7 @@ app.get("/:type?", async function(req, res) {
   })
 })
 
-app.get("/:uuid/edit", async function(req, res) {
+router.get("/:uuid/edit", async function(req, res) {
   // get the requested uuid
   let uuid = req.params.uuid;
   // get the data of the requested article
@@ -80,4 +80,4 @@ app.get("/:uuid/edit", async function(req, res) {
 })
 
 
-export default app;
+export default router;

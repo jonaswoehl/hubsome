@@ -3,7 +3,7 @@
 // --------------------------------------------------
 // built in modules
 import express from "express";
-const app = express.Router();
+const router = express.Router();
 import path from "path";
 // custom modules
 import * as database from "../../scripts/database/index.js";
@@ -12,7 +12,7 @@ import * as config from "../../config.js";
 import * as file from "../../scripts/file/index.js";
 
 
-app.get("/:uuid", async function(req, res) {
+router.get("/:uuid", async function(req, res) {
   let uuid = req.params.uuid;
   try {
     // get the data for the requested file from the database
@@ -47,4 +47,4 @@ app.get("/:uuid", async function(req, res) {
   }
 })
 
-export default app;
+export default router;

@@ -1,5 +1,5 @@
 import express from "express";
-const app = express.Router();
+const router = express.Router();
 
 // --------------------------------------------------
 // custom modules
@@ -9,7 +9,7 @@ import * as database from "../../scripts/database/index.js";
 // --------------------------------------------------
 // handling of requests via https://partner.elaskon.de/backend/dashboard
 // --------------------------------------------------
-app.get("/", async function(req, res) {
+router.get("/", async function(req, res) {
   let codeSnippetAll = await database.codeSnippet.all.get();
   res.render("backend/code_snippet/list", {
     title: [{
@@ -25,7 +25,7 @@ app.get("/", async function(req, res) {
   });
 })
 
-app.get("/edit", async function(req, res) {
+router.get("/edit", async function(req, res) {
   let codeSnippetUuid = req.query.uuid;
   let codeSnippetData = await database.codeSnippet.data.get(codeSnippetUuid);
   res.render("backend/code_snippet/edit", {
@@ -45,7 +45,7 @@ app.get("/edit", async function(req, res) {
   });
 })
 
-app.get("/add", async function(req, res) {
+router.get("/add", async function(req, res) {
   res.render("backend/code_snippet/add", {
     title: [{
       name: "Einstellung",
@@ -60,4 +60,4 @@ app.get("/add", async function(req, res) {
   });
 })
 
-export default app;
+export default router;

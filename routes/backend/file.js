@@ -1,11 +1,11 @@
 import express from "express";
-const app = express.Router();
+const router = express.Router();
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
 
-app.get("/", async function(req, res) {
+router.get("/", async function(req, res) {
   let fileAll = await database.file.all.get();
   // default path if none was provided as url query
   let pathName;
@@ -46,4 +46,4 @@ app.get("/", async function(req, res) {
 })
 
 
-export default app;
+export default router;

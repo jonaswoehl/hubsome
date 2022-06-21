@@ -1,5 +1,5 @@
 import express from "express";
-const app = express.Router();
+const router = express.Router();
 import fs from "fs";
 import path from "path";
 // --------------------------------------------------
@@ -17,7 +17,7 @@ let themeLayoutsDirectory = path.join(themeViewsDirectory, "layouts");
 /*
 handling of requests via https://partner.elaskon.de/dashboard
 */
-app.get("/:token", async function(req, res) {
+router.get("/:token", async function(req, res) {
   // request data
   let token = req.params.token;
   let pathRequest = req.query.path;
@@ -62,4 +62,4 @@ app.get("/:token", async function(req, res) {
   }
 })
 
-export default app;
+export default router;

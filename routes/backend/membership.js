@@ -2,14 +2,14 @@
 // built in modules
 // --------------------------------------------------
 import express from "express";
-const app = express.Router();
+const router = express.Router();
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 
-app.get("/", async function(req, res) {
+router.get("/", async function(req, res) {
   let membershipAll = await database.membership.all.get();
   let membershipAllExtended = await extendMembership(membershipAll);
   function extendMembership(membershipAll) {
@@ -47,7 +47,7 @@ app.get("/", async function(req, res) {
   })
 })
 
-app.get("/:uuid/edit", async function(req, res) {
+router.get("/:uuid/edit", async function(req, res) {
   // get the uuid from the query paramter in the request url
   let membershipUuid = req.params.uuid;
   // retreive the necessary data from the database
@@ -89,4 +89,4 @@ app.get("/:uuid/edit", async function(req, res) {
   })
 })
 
-export default app;
+export default router;

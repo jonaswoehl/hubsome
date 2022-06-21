@@ -2,14 +2,14 @@
 // built in modules
 // --------------------------------------------------
 import express from "express";
-const app = express.Router();
+const router = express.Router();
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 
-app.get("/", function(req, res) {
+router.get("/", function(req, res) {
   // render the site
   res.render("backend/setting/list", {
     title: [{
@@ -19,7 +19,7 @@ app.get("/", function(req, res) {
   })
 })
 
-app.get("/core", async function(req, res) {
+router.get("/core", async function(req, res) {
   let businessData = await database.business.all.get();
   let tagInternalData = await database.tag.all.getInternal();
   let countryData = await database.country.all.get();
@@ -76,7 +76,7 @@ app.get("/core", async function(req, res) {
   })
 })
 
-app.get("/theme", async function(req, res) {
+router.get("/theme", async function(req, res) {
   let themeActiveData = await database.theme.data.getActive();
   res.render("backend/setting/theme", {
     title: [{
@@ -92,7 +92,7 @@ app.get("/theme", async function(req, res) {
   })
 })
 
-app.get("/article", async function(req, res) {
+router.get("/article", async function(req, res) {
   let tagInternalData = await database.tag.all.getInternal();
   res.render("backend/setting/article", {
     title: [{
@@ -108,7 +108,7 @@ app.get("/article", async function(req, res) {
   })
 })
 
-app.get("/email", async function(req, res) {
+router.get("/email", async function(req, res) {
   res.render("backend/setting/email", {
     title: [{
       name: "Einstellung",
@@ -120,4 +120,4 @@ app.get("/email", async function(req, res) {
   })
 })
 
-export default app;
+export default router;

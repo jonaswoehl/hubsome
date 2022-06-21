@@ -2,13 +2,13 @@
 built in modules
 */
 import express from "express";
-const app = express.Router();
+const router = express.Router();
 /*
 custom modules
 */
 import * as database from "../../scripts/database/index.js";
 
-app.get("/", async function(req, res) {
+router.get("/", async function(req, res) {
   // get all businesses
   let businessAll = await database.business.all.get();
   // initialize the array that will hold the business data and additional information
@@ -53,7 +53,7 @@ app.get("/", async function(req, res) {
   })
 })
 
-app.get("/:uuid/edit", async function(req, res) {
+router.get("/:uuid/edit", async function(req, res) {
   // get the businessUuid from the url query
   let businessUuid = req.params.uuid;
   // fetch the necessary data from the database
@@ -105,7 +105,7 @@ app.get("/:uuid/edit", async function(req, res) {
   })
 })
 
-app.get("/delete", async function(req, res) {
+router.get("/delete", async function(req, res) {
   // get the business uuid from the url query
   let businessUuid = req.query.uuid;
   await database.business.data.remove(businessUuid);
@@ -113,4 +113,4 @@ app.get("/delete", async function(req, res) {
   res.redirect("/backend/business");
 })
 
-export default app;
+export default router;

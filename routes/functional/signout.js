@@ -2,7 +2,7 @@
 built in modules
 */
 import express from "express";
-const app = express.Router();
+const router = express.Router();
 /*
 custom modules
 */
@@ -15,11 +15,11 @@ differentiating between frontend and backend is not necessary since member or us
 usage in html forms:
   <form action="/signout" method="post"></form>
 */
-app.get("/", function(req, res) {
+router.get("/", function(req, res) {
   // destroy the session of the member
   session.deregister(req);
   // redirect to the landing page for logging in again
   res.redirect("/");
 });
 
-export default app;
+export default router;

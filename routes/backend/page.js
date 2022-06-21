@@ -2,7 +2,7 @@
 // built in modules
 // --------------------------------------------------
 import express from "express";
-const app = express.Router();
+const router = express.Router();
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
@@ -10,7 +10,7 @@ import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 import * as file from "../../scripts/file/index.js";
 
-app.get("/", async function(req, res) {
+router.get("/", async function(req, res) {
   // retreive the required information from the database
   let pageData = await database.page.all.get();
   let tagInternal = await database.tag.all.getInternal();
@@ -62,7 +62,7 @@ app.get("/", async function(req, res) {
   })
 })
 
-app.get("/:uuid/edit", async function(req, res) {
+router.get("/:uuid/edit", async function(req, res) {
   let pageUuid = req.params.uuid;
   // retreive the required information from the database
   let pageData = await database.page.data.get(pageUuid);
@@ -102,4 +102,4 @@ app.get("/:uuid/edit", async function(req, res) {
   })
 })
 
-export default app;
+export default router;
