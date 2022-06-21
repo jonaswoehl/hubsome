@@ -22,6 +22,8 @@ import * as page from "./page/index.js";
 import * as pageHasResource from "./page_has_resource/index.js";
 import * as post from "./post/index.js";
 import * as postHasResource from "./post_has_resource/index.js";
+import * as request from "./request/index.js";
+import * as requestHasResource from "./request_has_resource/index.js";
 import * as role from "./role/index.js";
 import * as roleHasResource from "./role_has_resource/index.js";
 import * as setting from "./setting/index.js";
@@ -32,4 +34,4 @@ import * as tag from "./tag/index.js";
 import * as theme from "./theme/index.js";
 import * as token from "./token/index.js";
 import * as user from "./user/index.js";
-export {advisor, api, article, articleHasResource, business, businessHasResource, codeSnippet, component, country, division, email, emailHasResource, file, fileHasResource, gender, history, mailbox, member, membership, navigation, page, pageHasResource, post, postHasResource, role, roleHasResource, session, setting, setup, share, tag, theme, token, user}
+export {advisor, api, article, articleHasResource, business, businessHasResource, codeSnippet, component, country, division, email, emailHasResource, file, fileHasResource, gender, history, mailbox, member, membership, navigation, page, pageHasResource, post, postHasResource, request, requestHasResource, role, roleHasResource, session, setting, setup, share, tag, theme, token, user}

@@ -109,6 +109,15 @@ router.use(async function(req, res, next) {
           item.user = await database.postHasResource.user.getUser(item.uuid);
         }));
       }
+      let memberRequest = await database.requestHasResource.member.getRequest(req.session.member.uuid);
+      if (memberRequest !== null && memberRequest.length > 0) {
+        await Promise.all(memberRequest.map(async function(item) {
+          await Promise.all(item.conversation.map(async function(conversationItem) {
+            conversationItem.sender.data = await database[conversationItem.sender.resource].data.get(conversationItem.sender.uuid)
+          }))
+        }))
+      };
+      res.locals.member.request = memberRequest;
       res.locals.page = await database.page.all.get();
     }
     if (req.session.advisor) {

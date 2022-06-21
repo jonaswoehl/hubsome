@@ -203,12 +203,18 @@ router.get("/:identifier?/:nested_slug?", async function(req, res, next) {
     if (fs.existsSync(path.join(themeViewsDirectory, slug + ".hbs"))) {
       res.render(slug, {
         slug: slug,
-        content: content
+        content: content,
+        data: {
+          context: "page"
+        }
       });
     } else {
       res.render("default", {
         slug: slug,
-        content: content
+        content: content,
+        data: {
+          context: "page"
+        }
       })
     }
   }

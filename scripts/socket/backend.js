@@ -1065,6 +1065,29 @@ export default function(socket) {
   })
 
   // --------------------------------------------------
+  // request
+  // --------------------------------------------------
+  socket.on("backend/request/reply", async function(data) {
+    try {
+      await database.request.data.updateConversation({
+        type: "reply",
+        resource: "user",
+        resource_uuid: data.user_uuid,
+        request_uuid: data.request_uuid,
+        message: data.message
+      })
+      socket.enit("backend/request/reply", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/request/reply", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+
+  // --------------------------------------------------
   // rendering of views and partials
   // --------------------------------------------------
   // ----------

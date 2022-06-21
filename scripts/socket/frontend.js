@@ -20,6 +20,16 @@ export default async function(socket, sessionData) {
       }
     })
   }
+  function getSessionAdvisor() {
+    return new Promise(async function(resolve, reject) {
+      try {
+        let advisor = await database.advisor.data.get(sessionData.data.advisor.uuid);
+        resolve(advisor)
+      } catch(error) {
+        reject(error)
+      }
+    })
+  }
   // --------------------------------------------------
   // routes
   // --------------------------------------------------
@@ -49,6 +59,81 @@ export default async function(socket, sessionData) {
       })
     } catch(error) {
       socket.emit("member/config/update", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+  // --------------------------------------------------
+  // requests
+  // --------------------------------------------------
+  socket.on("request/create", async function(data) {
+    try {
+      let resource = null;
+      let resourceUuid = null;
+      let permission = false;
+      try {
+        let member = await getSessionMember();
+        resource = "member";
+        resourceUuid = member.uuid;
+        permission = true;
+      } catch(error) {
+        // to do
+      }
+      try {
+        let advisor = await getSessionAdvisor();
+        resource = "advisor";
+        resourceUuid = advisor.uuid;
+        persmission = true;
+      } catch(error) {
+        // to do
+      }
+      let uuid = shared.uuid.create();
+      await database.request.data.create({
+        uuid: uuid,
+        title: data.title,
+        message: data.message,
+        status: "open",
+        active: true,
+        sender: {
+          resource: resource,
+          uuid: resourceUuid
+        }
+      });
+      if (resource !== null) {
+        await database.requestHasResource[resource].update({
+          request_uuid: uuid,
+          resource: [resourceUuid],
+          config: null
+        })
+      } else {
+        throw "error validating permission"
+      }
+      socket.emit("request/create", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("request/create", {
+        status: "error",
+        error: error
+      })
+    }
+  });
+
+  socket.on("request/reply", async function(data) {
+    try {
+      await database.request.data.updateConversation({
+        type: "request",
+        resource: "member",
+        resource_uuid: data.member_uuid,
+        request_uuid: data.request_uuid,
+        message: data.message
+      })
+      socket.emit("request/reply", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("request/reply", {
         status: "error",
         error: error
       })

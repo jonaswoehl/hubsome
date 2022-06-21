@@ -6,8 +6,15 @@ import * as shared from "../shared/index.js";
 import fs from "fs";
 
 export default function(type, options) {
+  shared.debug("media helper options", options)
   let uuid;
   let pathRequest;
+  let resource;
+  if ("resource" in options.hash) {
+    resource = options.hash.resource
+  } else if ("context" in options.data) {
+    resource = options.data.context
+  }
   if ("site_current" in options.data.root) {
     uuid = options.data.root.site_current.uuid
   }
@@ -26,7 +33,7 @@ export default function(type, options) {
       break;
     case "avatar":
       if ("resource" in options.hash) {
-        if (mediaExists(options.hash.resource)) {
+        if (mediaExists(resource)) {
           return mediaPathRelative
         }
       }
@@ -40,7 +47,7 @@ export default function(type, options) {
       }
       break;
     case "custom":
-      if (mediaExists(options.hash.resource)) {
+      if (mediaExists(resource)) {
         return mediaPathRelative
       }
       break;
