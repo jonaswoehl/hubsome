@@ -4,7 +4,6 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
-import * as helper from "../../helper/index.js";
 
 function get() {
   return new Promise(function(resolve, reject) {
@@ -59,7 +58,7 @@ function getByResourceAndDate(resource, event, selector, groupBy) {
         reject(error)
       } else {
         if (results.length > 0 && groupBy !== undefined) {
-          resolve(await shared.date.group(results, groupBy))
+          resolve(shared.date.group(results, groupBy))
         } else {
           // when no grouping method was defined
           resolve(results)
