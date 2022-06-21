@@ -75,11 +75,15 @@ function getMembership(postUuid) {
       })
     }
     let membershipUuid = await getMembershipUuid(postUuid);
-    let tmpArray = [];
-    membershipUuid.forEach(async function(item, index) {
-      tmpArray.push(await database.membership.data.get(item.resource_uuid))
-    })
-    resolve(tmpArray)
+    if (membershipUuid.length > 0) {
+      let tmpArray = [];
+      await Promise.all(membershipUuid.map(async function(item) {
+        tmpArray.push(await database.membership.data.get(item.resource_uuid))
+      }))
+      resolve(tmpArray)
+    } else {
+      resolve(null)
+    }
   })
 }
 
