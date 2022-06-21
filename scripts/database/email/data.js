@@ -73,12 +73,11 @@ function getRecipient(emailUuid) {
       // flatten the hierarchy of the array since it might be nested
       recipient = recipient.flat()
       // filter the results and return only the unique uuids
-      recipientUnique = recipient.filter(function(item, index) {
+      let recipientUnique = recipient.filter(function(item, index) {
         return index !== recipient.findIndex(function(self) {
           return item.uuid == self.uuid
         })
       })
-      shared.debug("unique recipients", recipientUnique)
       resolve(recipientUnique)
     } else {
       resolve(null)

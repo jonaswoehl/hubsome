@@ -3,7 +3,6 @@ converts a timestamp from the database to a string
 usage:
   {{date [databaseTimestamp] [format]}}
 */
-import * as shared from "../shared/index.js";
 
 export default function(databaseDate, format, options) {
   // convert to date object

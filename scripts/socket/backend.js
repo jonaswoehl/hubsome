@@ -1238,8 +1238,8 @@ export default function(socket) {
       let context = {
         recipient: recipient[0]
       };
-      let template = engine.frontend._compileTemplate(data.html);
-      let html = engine.frontend._renderTemplate(template, context);
+      let template = engine.frontend()._compileTemplate(data.html);
+      let html = engine.frontend()._renderTemplate(template, context);
       socket.emit("backend/render/email/preview", {
         status: "success",
         html: html,
@@ -1258,7 +1258,7 @@ export default function(socket) {
       let html;
       let emailData = await database.email.data.get(data.email_uuid);
       emailData.mailbox = await database.mailbox.data.get(emailData.mailbox_uuid);
-      engine.backend.renderView("views/partials/backend/overlay/email_send.hbs", {
+      engine.backend().renderView("views/partials/backend/overlay/email_send.hbs", {
         layout: false,
         email: emailData,
         recipient: await database.email.data.getRecipient(data.email_uuid)

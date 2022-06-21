@@ -188,7 +188,7 @@ router.get("/:identifier?/:nested_slug?", async function(req, res, next) {
     // the options object for the handlebars compiling
     templateOptions = {
       // combine the custom helpers and the page specific ones
-      helpers: Object.assign(helper, {
+      helpers: Object.assign({...helper}, {
         page: function(options) {
           return options.fn(pageData)
         }

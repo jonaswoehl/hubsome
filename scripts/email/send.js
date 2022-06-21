@@ -3,7 +3,7 @@ require the needed custom scripts
 */
 import * as database from "../database/index.js";
 import * as config from "../../config.js";
-import * as email from "./connection.js";
+import connection from "./connection.js";
 import * as session from "../session/index.js";
 import * as engine from "../engine/index.js";
 
@@ -12,13 +12,13 @@ export default function(data) {
     try {
       let emailData = await database.email.data.get(data.email_uuid);
       let mailboxData = await database.mailbox.data.get(emailData.mailbox_uuid);
-      let template = engine.backend._compileTemplate(emailData.html);
+      let template = engine.backend()._compileTemplate(emailData.html);
       let templateOptions = {};
       let context = {
         recipient: data.recipient
       };
-      let html = engine.backend._renderTemplate(template, context, templateOptions);
-      await email.sendMail({
+      let html = engine.backend()._renderTemplate(template, context, templateOptions);
+      await connection.sendMail({
         from: mailboxData.name + " <" + mailboxData.address + ">",
         to: data.recipient.email,
         subject: emailData.subject,

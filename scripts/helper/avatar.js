@@ -4,7 +4,7 @@
 //  {{{avatar [first string] [second string]}}}
 // --------------------------------------------------
 import * as file from "../file/index.js";
-import * as svg from "./svg.js";
+import svg from "./svg.js";
 import fs from "fs";
 
 export default function(options) {

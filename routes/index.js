@@ -52,8 +52,8 @@ export default function(app) {
   // ----------
   app.use("/api", apiRoute);
   global.engineInstance = {
-    backend: engine.backend,
-    frontend: engine.frontend
+    backend: engine.backend(),
+    frontend: engine.frontend()
   };
   // ----------
   // backend
