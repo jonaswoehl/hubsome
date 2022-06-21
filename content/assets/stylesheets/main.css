@@ -3572,6 +3572,77 @@ route: backup
   background-color: var(--color-elaskon-web-darkgrey);
 }
 
+/* --------------------------------------------------
+route: request
+-------------------------------------------------- */
+.request {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+.request-information {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+.conversation {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 2rem;
+}
+.conversation-item {
+  display: flex;
+  flex-direction: column;
+  width: 50%;
+  flex-grow: 0;
+}
+.conversation-content {
+  padding: 2rem;
+  border-radius: 0.5rem;
+  background-color: white;
+  color: var(--color-elaskon-generic-dark);
+  position: relative;
+}
+.conversation-item[data-type="request"] {
+  margin-right: auto;
+  border-bottom-left-radius: 0;
+}
+.conversation-item[data-type="response"] {
+  margin-left: auto;
+}
+:root {
+  --bubble-with: 1rem;
+}
+.conversation-content[data-type="request"]::before {
+  content: "";
+  display: block;
+  position: absolute;
+  left: calc(-1 * var(--bubble-with));
+  bottom: 0;
+  height: var(--bubble-with);
+  width: var(--bubble-with);
+  background-color: inherit;
+  border-top-left-radius: 100%;
+}
+.request form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.request form > div {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+}
+.request form textarea {
+  flex-grow: 1;
+}
+.request form button {
+  width: 10rem;
+  margin-left: auto;
+}
+
 @media screen and (max-width: 1000px) {
   html {
     font-size: 20px;

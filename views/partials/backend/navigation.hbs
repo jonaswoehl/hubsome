@@ -123,14 +123,33 @@
       </div>
     </ul>
   </li>
-  {{#if session.user.hasComponent.email}}
-    <li class="navigation-item">
-      <a href="/backend/email">
-        <div class="navigation-item_icon">{{{svg "images/icons/mail.svg"}}}</div>
-        <div class="navigation-item_name">E-Mail</div>
-      </a>
-    </li>
-  {{/if}}
+  <li class="navigation-group">
+    <div class="navigation-group-title">
+      <span>Kommunikation</span>
+      {{{svg "images/icons/arrow.svg" class="navigation-group-icon"}}}
+      <ul class="navigation navigation-group-item">
+        <h2>Kommunikation</h2>
+        {{#if session.user.hasComponent.email}}
+          <li class="navigation-item">
+            <a href="/backend/email">
+              <div class="navigation-item_icon">{{{svg "images/icons/mail.svg"}}}</div>
+              <div class="navigation-item_name">E-Mail</div>
+            </a>
+          </li>
+        {{/if}}
+        <li class="navigation-item">
+          <a href="/backend/request">
+            <div class="navigation-item_icon">{{{svg "images/icons/request.svg"}}}</div>
+            <div class="navigation-item_name">Anfragen</div>
+          </a>
+        </li>
+        <div class="navigation-group-item-button">
+          {{{svg "images/icons/arrow.svg" class="navigation-group-icon"}}}
+          <span>zurück</span>
+        </div>
+      </ul>
+    </div>
+  </li>
   {{#if session.user.hasComponent.file}}
     <li class="navigation-item">
       <a href="/backend/file">

@@ -292,12 +292,13 @@ const tables = {
     `,
     dropQuery: "DROP TABLE IF EXISTS component",
     defaultInsertQuery: `INSERT INTO component (uuid, code, name, created_by) VALUES
-    ('` + shared.uuid.create() + `', 'dashboard', 'Dashboard', 'setup'),
-      ('` + shared.uuid.create() + `', 'email', 'E-Mail', 'setup'),
-      ('` + shared.uuid.create() + `', 'file', 'Dateien', 'setup'),
+      ('` + shared.uuid.create() + `', 'dashboard', 'Dashboard', 'setup'),
+      ('` + uuidComponentSite + `', 'site', 'Seiten', 'setup'),
       ('` + shared.uuid.create() + `', 'profile', 'Profile', 'setup'),
-      ('` + uuidComponentSetting + `', 'setting', 'Einstellungen', 'setup'),
-      ('` + uuidComponentSite + `', 'site', 'Seiten', 'setup')
+      ('` + shared.uuid.create() + `', 'email', 'E-Mail', 'setup'),
+      ('` + shared.uuid.create() + `', 'request', 'Anfragen', 'setup'),
+      ('` + shared.uuid.create() + `', 'file', 'Dateien', 'setup'),
+      ('` + uuidComponentSetting + `', 'setting', 'Einstellungen', 'setup')
     `
   },
   division: {
@@ -598,11 +599,7 @@ const tables = {
       CHECK (JSON_VALID(config))
     )
     `,
-    dropQuery: "DROP TABLE IF EXISTS post",
-    // defaultInsertQuery: `INSERT INTO post (uuid, slug, title, html, css, js, active, featured, created_by) VALUES
-    //   ('` + shared.uuid.create() + `', 'testpost1', 'Erster Testtitel', '<div><h1>Heading 1</h1><p>Paragraph 1</p></div>', '.test-red {color: red}', 'function test() {console.log("hallo")}', true, true, 'setup'),
-    //   ('` + shared.uuid.create() + `', 'testpost2', 'Zweiter Testtitel', '<div><h1>Heading 2</h1><p>Paragraph 2</p></div>', '.test-green {color: green}', 'function test2() {console.log("hallo2")}', true, true, 'setup')
-    // `
+    dropQuery: "DROP TABLE IF EXISTS post"
   },
   post_has_resource: {
     createQuery: `CREATE TABLE IF NOT EXISTS post_has_resource (
@@ -614,6 +611,33 @@ const tables = {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS post_has_resource"
+  },
+  request: {
+    createQuery: `CREATE TABLE IF NOT EXISTS request (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      title TEXT,
+      conversation LONGTEXT,
+      config TEXT,
+      status VARCHAR(50) NOT NULL,
+      active BOOLEAN NOT NULL DEFAULT false,
+      created_at TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid),
+      CHECK (JSON_VALID(conversation, config))
+    )`,
+    dropQuery: `DROP TABLE IF EXISTS request`
+  },
+  request_has_resource: {
+    createQuery: `CREATE TABLE IF NOT EXISTS request_has_resource (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      request_uuid VARCHAR(36) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL,
+      resource VARCHAR(50) NOT NULL,
+      PRIMARY KEY (id)
+    )`,
+    dropQuery: `DROP TABLE IF EXISTS request_has_resource`
   },
   role: {
     createQuery: `CREATE TABLE IF NOT EXISTS role (
