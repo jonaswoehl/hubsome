@@ -7,7 +7,11 @@ import connection from "../setup/connection.js";
 import * as business from "../business/index.js";
 import * as member from "../member/index.js";
 import * as user from "../user/index.js";
-
+const database = {
+  business: business,
+  member: member,
+  user: user
+}
 import * as shared from "../../shared/index.js";
 
 function get() {
@@ -34,9 +38,9 @@ function getResource(resource) {
         await Promise.all(sessionAll.map(async function(sessionItem) {
           sessionItem.data = JSON.parse(sessionItem.data);
           if (resource in sessionItem.data) {
-            let resourceData = await [resource].data.get(sessionItem.data[resource].uuid);
+            let resourceData = await database[resource].data.get(sessionItem.data[resource].uuid);
             if ("business_uuid" in resourceData && resourceData.business_uuid !== null) {
-              resourceData.business = await business.data.get(sessionItem.data[resource].business_uuid);
+              resourceData.business = await database.business.data.get(sessionItem.data[resource].business_uuid);
             }
             resourceData.session = sessionItem;
             resourceArray.push(resourceData)

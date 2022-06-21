@@ -4,7 +4,9 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as user from "../user/index.js";
-
+const database = {
+  user: user
+}
 import * as shared from "../../shared/index.js";
 
 function clear(emailUuid) {
@@ -42,7 +44,7 @@ function getUser(emailUuid) {
     let tmpArray = [];
     if (userUuid.length > 0) {
       userUuid.forEach(async function(item, index) {
-        tmpArray.push(await user.data.get(item.resource_uuid))
+        tmpArray.push(await database.user.data.get(item.resource_uuid))
         if (index == userUuid.length - 1) {
           resolve(tmpArray)
         }

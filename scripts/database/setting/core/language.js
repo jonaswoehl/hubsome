@@ -4,7 +4,9 @@
 // --------------------------------------------------
 import connection from "../../setup/connection.js";
 import * as country from "../../country/index.js";
-
+const database = {
+  country: country
+}
 import * as shared from "../../../shared/index.js";
 
 function get() {
@@ -30,7 +32,7 @@ function getAvailable() {
       let tmpArray = [];
       if (countryUuid.length > 0) {
         await Promise.all(countryUuid.map(async function(countryUuidItem) {
-          tmpArray.push(await country.data.get(countryUuidItem))
+          tmpArray.push(await database.country.data.get(countryUuidItem))
         }))
       }
       resolve(tmpArray);

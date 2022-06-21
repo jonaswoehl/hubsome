@@ -4,7 +4,11 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as file from "../file/index.js";
-
+import * as membership from "../membership/index.js";
+const database = {
+  file: file,
+  membership: membership
+}
 import * as shared from "../../shared/index.js";
 
 function clear(fileUuid) {
@@ -44,7 +48,7 @@ function getFile(membershipUuid) {
     let tmpArray = [];
     if (fileUuid.length > 0) {
       fileUuid.forEach(async function(item, index) {
-        tmpArray.push(await file.data.get(item.file_uuid));
+        tmpArray.push(await database.file.data.get(item.file_uuid));
         if (index == fileUuid.length - 1) {
           resolve(tmpArray)
         }
@@ -59,10 +63,8 @@ function getFileByPath(membershipUuid, filePath) {
   return new Promise(async function(resolve, reject) {
     // get all files linked to the membership uuid
     let fileUuid = await getFileUuid(membershipUuid);
-    shared.debug("fileUuid", fileUuid)
     // get all files from the file system for this particular path
-    let fileByPath = await file.all.getByPath(filePath);
-    shared.debug("file by path", fileByPath)
+    let fileByPath = await database.file.all.getByPath(filePath);
     // initialize the result array
     let tmpArray = [];
     if (fileUuid.length > 0 && fileByPath.length > 0) {
@@ -102,7 +104,7 @@ function getMembership(fileUuid) {
     let tmpArray = [];
     if (membershipUuid.length > 0) {
       await Promise.all(membershipUuid.map(async function(item) {
-        tmpArray.push(await membership.data.get(item.resource_uuid))
+        tmpArray.push(await database.membership.data.get(item.resource_uuid))
       }))
       resolve(tmpArray)
     } else {
@@ -114,13 +116,13 @@ function getMembership(fileUuid) {
 function update(fileUuid, membershipArray) {
   return new Promise(async function(resolve, reject) {
     // get the file data of the requested uuid to evaluate if nested items need to be updated
-    let fileData = await file.data.get(fileUuid);
+    let fileData = await database.file.data.get(fileUuid);
     // initialize the array that will hold all file uuids to update
     let uuid = [];
     // evaluate wether the requested file is of the type "directory"
     if (fileData.type == "directory") {
       // get all nested file items in it
-      let fileRecurring = await file.all.getRecurring(fileUuid);
+      let fileRecurring = await database.file.all.getRecurring(fileUuid);
       // start compiling all uuids to be updated
       getContent(fileRecurring);
       // function that gets all nested uuids

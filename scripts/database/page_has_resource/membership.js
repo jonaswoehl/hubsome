@@ -4,7 +4,10 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as membership from "../membership/index.js";
-
+import * as page from "../page/index.js";
+const database = {
+  membership: membership
+}
 import * as shared from "../../shared/index.js";
 
 function clear(pageUuid) {
@@ -43,7 +46,7 @@ function getPage(membershipUuid) {
       let tmpArray = [];
       if (pageUuid.length > 0) {
         pageUuid.forEach(async function(item, index) {
-          tmpArray.push(await page.data.get(item.page_uuid))
+          tmpArray.push(await database.page.data.get(item.page_uuid))
           if (index == pageUuid.length - 1) {
             resolve(tmpArray)
           }
@@ -78,7 +81,7 @@ function getMembership(pageUuid) {
     let tmpArray = [];
     if (membershipUuid.length > 0) {
       await Promise.all(membershipUuid.map(async function(item) {
-        tmpArray.push(await membership.data.get(item.resource_uuid));
+        tmpArray.push(await database.membership.data.get(item.resource_uuid));
       }))
       resolve(tmpArray)
     } else {

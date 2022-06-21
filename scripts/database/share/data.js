@@ -5,7 +5,10 @@
 import connection from "../setup/connection.js";
 import * as history from "../history/index.js";
 import * as token from "../token/index.js";
-
+const database = {
+  history: history,
+  token: token
+}
 import * as shared from "../../shared/index.js";
 
 
@@ -14,8 +17,8 @@ function create(name, resource, resourceUuid, message, userUuid) {
     let tokenUuid = shared.uuid.create();
     let shareUuid = shared.uuid.create();
     let token = shared.token.create(4);
-    await token.data.register("share", shareUuid, token, null);
-    let tokenData = await token.data.getByToken(token);
+    await database.token.data.register("share", shareUuid, token, null);
+    let tokenData = await database.token.data.getByToken(token);
     connection.query({
       sql: "INSERT INTO share (uuid, name, resource, resource_uuid, message, token_uuid, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
       values: [shareUuid, name, resource, resourceUuid, message, tokenData.uuid, userUuid]
@@ -55,7 +58,7 @@ function remove(shareUuid) {
       if (error) {
         reject(error)
       } else {
-        await token.data.remove(shareData.token_uuid);
+        await database.token.data.remove(shareData.token_uuid);
         resolve();
       }
     })

@@ -10,7 +10,15 @@ import * as member from "../member/index.js";
 import * as membership from "../membership/index.js";
 import * as role from "../role/index.js";
 import * as user from "../user/index.js";
-
+const database = {
+  advisor: advisor,
+  business: business,
+  division: division,
+  member: member,
+  membership: membership,
+  role: role,
+  user: user
+}
 import * as shared from "../../shared/index.js";
 
 function clearByEmail(emailUuid) {
@@ -67,7 +75,7 @@ function getByEmail(emailUuid, mode) {
                 if (resultItem.resource in sorted == false) {
                   sorted[resultItem.resource] = [];
                 }
-                sorted[resultItem.resource].push(await [resultItem.resource].data.get(resultItem.resource_uuid))
+                sorted[resultItem.resource].push(await database[resultItem.resource].data.get(resultItem.resource_uuid))
               }))
               resolve(sorted)
             } else {

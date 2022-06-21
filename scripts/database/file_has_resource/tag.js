@@ -4,7 +4,9 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as tag from "../tag/index.js";
-
+const database = {
+  tag: tag
+}
 import * as shared from "../../shared/index.js";
 
 function clear(fileUuid) {
@@ -42,7 +44,7 @@ function getTag(fileUuid) {
     let tmpArray = [];
     if (tagUuid.length > 0) {
       tagUuid.forEach(async function(item, index) {
-        tmpArray.push(await tag.data.get(item.resource_uuid));
+        tmpArray.push(await database.tag.data.get(item.resource_uuid));
         if (index == tagUuid.length - 1) {
           resolve(tmpArray)
         }

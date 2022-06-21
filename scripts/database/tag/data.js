@@ -4,7 +4,9 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as history from "../history/index.js";
-
+const database = {
+  history: history
+}
 import * as shared from "../../shared/index.js";
 
 
@@ -18,7 +20,7 @@ function create(name, slug, descriptionExternal, descriptionInternal, internal, 
       if (error) {
         reject(error)
       } else {
-        await history.data.create("tag", uuid, "create");
+        await database.history.data.create("tag", uuid, "create");
         resolve();
       }
     })

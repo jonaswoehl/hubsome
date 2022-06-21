@@ -5,7 +5,10 @@
 import connection from "../setup/connection.js";
 import * as pageHasResource from "../page_has_resource/index.js";
 import * as setting from "../setting/index.js";
-
+const database = {
+  pageHasResource: pageHasResource,
+  setting: setting
+}
 import * as shared from "../../shared/index.js";
 import * as route from "../../route/index.js";
 
@@ -17,9 +20,9 @@ function get() {
       if (error) {
         reject(error)
       } else {
-        let collection = await setting.core.link.getCollectionAll();
+        let collection = await database.setting.core.link.getCollectionAll();
         await Promise.all(results.map(async function(item) {
-          let pageTag = await pageHasResource.tag.getTag(item.uuid);
+          let pageTag = await database.pageHasResource.tag.getTag(item.uuid);
           item.url = await route.site.getUrl(item, pageTag, collection)
         }))
         resolve(results)

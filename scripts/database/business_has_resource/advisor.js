@@ -5,6 +5,10 @@ e.g. setup.connection
 import connection from "../setup/connection.js";
 import * as advisor from "../advisor/index.js";
 import * as business from "../business/index.js";
+const database = {
+  advisor: advisor,
+  business: business
+}
 
 import * as shared from "../../shared/index.js";
 
@@ -54,7 +58,7 @@ function getAdvisor(businessUuid) {
     let tmpArray = [];
     if (advisorUuid.length > 0) {
       await Promise.all(advisorUuid.map(async function(item) {
-        tmpArray.push(await advisor.data.get(item.resource_uuid))
+        tmpArray.push(await database.advisor.data.get(item.resource_uuid))
       }))
     }
     resolve(tmpArray);
@@ -87,7 +91,7 @@ function getBusiness(advisorUuid) {
     let tmpArray = [];
     if (businessUuid.length > 0) {
       await Promise.all(businessUuid.map(async function(item) {
-        tmpArray.push(await business.data.get(item.business_uuid))
+        tmpArray.push(await database.business.data.get(item.business_uuid))
       }))
     };
     resolve(tmpArray);

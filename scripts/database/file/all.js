@@ -5,7 +5,9 @@
 import path from "path";
 import connection from "../setup/connection.js";
 import * as file from "../file/index.js";
-
+const database = {
+  file: file
+}
 import * as shared from "../../shared/index.js";
 
 function clearByResourceGroup(resourceGroup) {
@@ -93,7 +95,7 @@ function getByPath(path) {
 function getRecurring(fileUuid) {
   return new Promise(async function(resolve, reject) {
     try {
-      let rootData = await file.data.get(fileUuid);
+      let rootData = await database.file.data.get(fileUuid);
       resolve(await extendRecurring(rootData));
     } catch(error) {
       reject(error);

@@ -4,7 +4,9 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as membership from "../membership/index.js";
-
+const database = {
+  membership: membership
+}
 import * as shared from "../../shared/index.js";
 
 function clear(emailUuid) {
@@ -42,7 +44,7 @@ function getMembership(emailUuid) {
     let tmpArray = [];
     if (membershipUuid.length > 0) {
       membershipUuid.forEach(async function(item, index) {
-        tmpArray.push(await membership.data.get(item.resource_uuid))
+        tmpArray.push(await database.membership.data.get(item.resource_uuid))
         if (index == membershipUuid.length - 1) {
           resolve(tmpArray)
         }

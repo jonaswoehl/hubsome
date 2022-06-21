@@ -4,7 +4,9 @@ e.g. database
 */
 import connection from "../setup/connection.js";
 import * as history from "../history/index.js";
-
+const database = {
+  history: history
+}
 import * as shared from "../../shared/index.js";
 
 
@@ -23,7 +25,7 @@ function create(businessUuid, genderUuid, firstName, lastName, email, emailUpdat
       if (error) {
         reject(error)
       } else {
-        await history.data.create("member", uuid, "create");
+        await database.history.data.create("member", uuid, "create");
         resolve()
       }
     })

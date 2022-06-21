@@ -4,7 +4,9 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as token from "../token/index.js";
-
+const database = {
+  token: token
+}
 import * as shared from "../../shared/index.js";
 
 function get() {
@@ -33,7 +35,7 @@ function getByFile(fileUuid) {
         if (results.length > 0) {
           let resultExtended = [];
           results.forEach(async function(resultItem, resultIndex) {
-            resultItem.token_data = await token.data.get(resultItem.token_uuid);
+            resultItem.token_data = await database.token.data.get(resultItem.token_uuid);
             resultExtended.push(resultItem);
             if (resultIndex == results.length - 1) {
               resolve(results)

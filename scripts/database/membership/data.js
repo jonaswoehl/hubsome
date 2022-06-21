@@ -4,7 +4,9 @@ e.g. database
 */
 import connection from "../setup/connection.js";
 import * as history from "../history/index.js";
-
+const database = {
+  history: history
+}
 import * as shared from "../../shared/index.js";
 
 function create(name, descriptionExternal, descriptionInternal, userUuid) {
@@ -17,7 +19,7 @@ function create(name, descriptionExternal, descriptionInternal, userUuid) {
       if (error) {
         reject(error)
       } else {
-        await history.data.create("membership", uuid, "create");
+        await database.history.data.create("membership", uuid, "create");
         resolve();
       }
     })
@@ -72,7 +74,6 @@ function getBusinessCount(membershipUuid) {
       if (error) {
         reject(error)
       } else {
-        shared.debug("count results", results)
         resolve(results[0]["COUNT(*)"])
       }
     })

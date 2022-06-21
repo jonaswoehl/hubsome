@@ -4,6 +4,9 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as setup from "../setup/index.js";
+const database = {
+  setup: setup
+}
 import * as file from "../../file/index.js";
 import * as shared from "../../shared/index.js";
 
@@ -51,7 +54,7 @@ function toTable(sheetName, fileType) {
     // initialize the columns
     let worksheetColumn = [];
     // get the data of all columns in the business table
-    let columnData = await setup.utility.getColumn("business");
+    let columnData = await database.setup.utility.getColumn("business");
     // construct the column array by giving each column an id
     columnData.forEach(function(item) {
       worksheetColumn.push({

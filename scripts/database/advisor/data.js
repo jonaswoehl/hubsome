@@ -6,6 +6,11 @@ import connection from "../setup/connection.js";
 import * as business from "../business/index.js";
 import * as division from "../division/index.js";
 import * as history from "../history/index.js";
+const database = {
+  business: business,
+  division: division,
+  history: history
+}
 import * as shared from "../../shared/index.js";
 
 function create(genderUuid, title, firstName, lastName, position, biography, email, phoneMobile, phoneLandline, businessUuid, divisionUuid, emailUpdate, active, userUuid) {
@@ -18,7 +23,7 @@ function create(genderUuid, title, firstName, lastName, position, biography, ema
       if (error) {
         reject(error)
       } else {
-        await history.data.create("advisor", uuid, "create");
+        await database.history.data.create("advisor", uuid, "create");
         resolve()
       }
     })
@@ -51,10 +56,10 @@ function get(advisorUuid) {
       } else {
         let result = results[0];
         if (result.division_uuid) {
-          result.division = await division.data.get(result.division_uuid)
+          result.division = await database.division.data.get(result.division_uuid)
         }
         if (result.busines_uuid) {
-          result.business = await business.data.get(result.business_uuid)
+          result.business = await database.business.data.get(result.business_uuid)
         }
         resolve(result)
       }

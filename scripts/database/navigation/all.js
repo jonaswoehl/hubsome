@@ -40,7 +40,6 @@ function getByResourceGroup(resourceGroup) {
               }
             }
           }))
-          shared.debug("results after extend", results)
           resolve(results)
         } else {
           resolve(null)

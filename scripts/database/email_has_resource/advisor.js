@@ -4,7 +4,9 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as advisor from "../advisor/index.js";
-
+const database = {
+  advisor: advisor
+}
 import * as shared from "../../shared/index.js";
 
 function clear(emailUuid) {
@@ -42,7 +44,7 @@ function getAdvisor(emailUuid) {
     let tmpArray = [];
     if (advisorUuid.length > 0) {
       advisorUuid.forEach(async function(item, index) {
-        tmpArray.push(await advisor.data.get(item.resource_uuid));
+        tmpArray.push(await database.advisor.data.get(item.resource_uuid));
         if (index == advisorUuid.length - 1) {
           resolve(tmpArray)
         }

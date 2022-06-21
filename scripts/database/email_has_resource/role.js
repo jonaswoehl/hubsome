@@ -4,7 +4,9 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as role from "../role/index.js";
-
+const database = {
+  role: role
+}
 import * as shared from "../../shared/index.js";
 
 function clear(emailUuid) {
@@ -42,7 +44,7 @@ function getRole(emailUuid) {
     let tmpArray = [];
     if (roleUuid.length > 0) {
       roleUuid.forEach(async function(item, index) {
-        tmpArray.push(await role.data.get(item.resource_uuid))
+        tmpArray.push(await database.role.data.get(item.resource_uuid))
         if (index == roleUuid.length - 1) {
           resolve(tmpArray)
         }

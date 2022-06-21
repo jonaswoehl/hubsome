@@ -5,12 +5,13 @@ e.g. database
 import connection from "../setup/connection.js";
 import * as history from "../history/index.js";
 import * as country from "../country/index.js";
-import * as file from "../../file/index.js";
-import * as shared from "../../shared/index.js";
 const database = {
   history: history,
   country: country
 }
+import * as file from "../../file/index.js";
+import * as shared from "../../shared/index.js";
+
 /*
 creates a new business in the database
 usage:
@@ -52,7 +53,6 @@ function get(businessUuid) {
           if ("country_uuid" in result && result.country_uuid !== null) {
             result.country = await database.country.data.get(result.country_uuid);
           }
-          shared.debug("result after country", results)
           resolve(result)
         }
       })

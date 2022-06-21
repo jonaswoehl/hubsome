@@ -5,7 +5,10 @@
 import connection from "../setup/connection.js";
 import * as tag from "../tag/index.js";
 import * as post from "../post/index.js";
-
+const database = {
+  post: post,
+  tag: tag
+}
 import * as shared from "../../shared/index.js";
 
 function clear(postUuid) {
@@ -42,7 +45,7 @@ function getPost(tagUuid) {
     let postUuid = await getPostUuid(tagUuid);
     let tmpArray = [];
     await Promise.all(postUuid.map(async function(item) {
-      tmpArray.push(await post.data.get(item.post_uuid))
+      tmpArray.push(await database.post.data.get(item.post_uuid))
     }))
     resolve(tmpArray);
   })
@@ -67,7 +70,7 @@ function getTag(postUuid) {
     let tagUuid = await getTagUuid(postUuid);
     let tmpArray = [];
     tagUuid.forEach(async function(item) {
-      tmpArray.push(await tag.data.get(item.resource_uuid))
+      tmpArray.push(await database.tag.data.get(item.resource_uuid))
     })
     resolve(tmpArray)
   })

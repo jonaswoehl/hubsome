@@ -5,7 +5,10 @@
 import connection from "../setup/connection.js";
 import * as membership from "../membership/index.js";
 import * as post from "../post/index.js";
-
+const database = {
+  membership: membership,
+  post: post
+}
 import * as shared from "../../shared/index.js";
 
 function clear(postUuid) {
@@ -44,7 +47,7 @@ function getPost(membershipUuid) {
       let tmpArray = [];
       if (postUuid.length > 0) {
         await Promise.all(postUuid.map(async function(item) {
-          tmpArray.push(await post.data.get(item.post_uuid));
+          tmpArray.push(await database.post.data.get(item.post_uuid));
         }));
       }
       resolve(tmpArray)
@@ -74,7 +77,7 @@ function getMembership(postUuid) {
     let membershipUuid = await getMembershipUuid(postUuid);
     let tmpArray = [];
     membershipUuid.forEach(async function(item, index) {
-      tmpArray.push(await membership.data.get(item.resource_uuid))
+      tmpArray.push(await database.membership.data.get(item.resource_uuid))
     })
     resolve(tmpArray)
   })

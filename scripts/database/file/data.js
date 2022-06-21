@@ -4,6 +4,9 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as history from "../history/index.js";
+const database = {
+  history: history
+}
 import * as shared from "../../shared/index.js";
 
 function create(name, displayName, description, kind, type, path, extension, size, config, active, createdAt, userUuid, fileUuid) {
@@ -21,7 +24,7 @@ function create(name, displayName, description, kind, type, path, extension, siz
       if (error) {
         reject(error)
       } else {
-        await history.data.create("file", uuid, "upload");
+        await database.history.data.create("file", uuid, "upload");
         resolve()
       }
     })
@@ -153,10 +156,8 @@ function replace(fileUuid, name, displayName, description, size, config, active,
       values: [name, displayName, description, size, JSON.stringify(config), active, userUuid, fileUuid]
     }, function(error, results, fields) {
       if (error) {
-        shared.debug("error", error)
         reject(error)
       } else {
-        shared.debug("results", results)
         if (typeof results == "object" && results.affectedRows == 1 && results.changedRows == 0) {
           // a row was matched, but all data is the same (e.g. avatar replacement with exact same file sizes)
           connection.query({

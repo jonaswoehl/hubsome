@@ -3,6 +3,7 @@ import * as config from "../../config.js";
 import expressHandlebars from "express-handlebars";
 import * as helperFrontend from "../../content/themes/partner.elaskon.de-theme/helpers/index.js";
 import * as helperBackend from "../helper/index.js";
+let helperCopy = {...helperBackend}
 
 export default function() {
   return expressHandlebars.create({
@@ -18,6 +19,6 @@ export default function() {
     // Set the path of the partials
     partialsDir: [path.join(config.app.root, "views/partials/"), path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme", "views/partials")],
     // Globally available helpers
-    helpers: Object.assign({}, helperBackend, helperFrontend)
+    helpers: Object.assign(helperCopy, helperFrontend)
   });
 }

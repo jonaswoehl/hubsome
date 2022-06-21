@@ -7,7 +7,12 @@ import * as business from "../business/index.js";
 import * as emailHasResource from "../email_has_resource/index.js";
 import * as history from "../history/index.js";
 import * as member from "../member/index.js";
-
+const database = {
+  business: business,
+  emailHasResource: emailHasResource,
+  history: history,
+  member: member
+}
 import * as shared from "../../shared/index.js";
 
 function create(emailUuid, subject, html, css, text, mailboxUuid, status, userUuid) {
@@ -25,7 +30,7 @@ function create(emailUuid, subject, html, css, text, mailboxUuid, status, userUu
       if (error) {
         reject(error)
       } else {
-        await history.data.create("email", uuid, "create");
+        await database.history.data.create("email", uuid, "create");
         resolve();
       }
     })
@@ -49,17 +54,17 @@ function get(emailUuid) {
 
 function getRecipient(emailUuid) {
   return new Promise(async function(resolve, reject) {
-    let resourceUuid = await emailHasResource.all.getByEmail(emailUuid, "list");
+    let resourceUuid = await database.emailHasResource.all.getByEmail(emailUuid, "list");
     let recipient = [];
     await Promise.all(resourceUuid.map(async function(item) {
       switch(item.resource) {
         case "business":
-          recipient.push(await member.all.getByBusiness(item.resource_uuid))
+          recipient.push(await database.member.all.getByBusiness(item.resource_uuid))
           break;
         case "membership":
-          let businessByMembership = await business.all.getByMembership(item.resource_uuid);
+          let businessByMembership = await database.business.all.getByMembership(item.resource_uuid);
           await Promise.all(businessByMembership.map(async function(businessItem) {
-            recipient.push(await member.all.getByBusiness(businessItem.uuid))
+            recipient.push(await database.member.all.getByBusiness(businessItem.uuid))
           }))
           break;
       }

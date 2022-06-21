@@ -6,7 +6,11 @@ import connection from "../setup/connection.js";
 import * as history from "../history/index.js";
 import * as pageHasResource from "../page_has_resource/index.js";
 import * as setting from "../setting/index.js";
-
+const database = {
+  history: history,
+  pageHasResource: pageHasResource,
+  setting: setting
+}
 import * as shared from "../../shared/index.js";
 import * as route from "../../route/index.js";
 
@@ -20,7 +24,7 @@ function create(slug, title, html, css, js, restricted, published, userUuid) {
       if (error) {
         reject(error)
       } else {
-        await history.data.create("page", uuid, "create");
+        await database.history.data.create("page", uuid, "create");
         resolve();
       }
     })
@@ -30,8 +34,8 @@ function create(slug, title, html, css, js, restricted, published, userUuid) {
 function getUrl(pageData) {
   return new Promise(async function(resolve, reject) {
     try {
-      let collection = await setting.core.link.getCollectionAll();
-      let pageTag = await pageHasResource.tag.getTag(pageData.uuid);
+      let collection = await database.setting.core.link.getCollectionAll();
+      let pageTag = await database.pageHasResource.tag.getTag(pageData.uuid);
       let url = await route.site.getUrl(pageData, pageTag, collection);
       resolve(url)
     } catch(error) {

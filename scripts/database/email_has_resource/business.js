@@ -4,7 +4,9 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as business from "../business/index.js";
-
+const database = {
+  business: business
+}
 import * as shared from "../../shared/index.js";
 
 function clear(emailUuid) {
@@ -42,7 +44,7 @@ function getBusiness(emailUuid) {
     let tmpArray = [];
     if (businessUuid.length > 0) {
       businessUuid.forEach(async function(item, index) {
-        tmpArray.push(await business.data.get(item.resource_uuid));
+        tmpArray.push(await database.business.data.get(item.resource_uuid));
         if (index == businessUuid.length - 1) {
           resolve(tmpArray)
         }

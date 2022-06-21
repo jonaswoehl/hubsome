@@ -4,7 +4,9 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as component from "../component/index.js";
-
+const database = {
+  component: component
+}
 import * as shared from "../../shared/index.js";
 
 function clear(roleUuid) {
@@ -27,7 +29,7 @@ function hasComponent(roleUuid) {
     // get all component uuids linked to the role
     let componentUuid = await getComponentUuid(roleUuid);
     // get all available components and their data
-    let component = await component.all.get();
+    let component = await database.component.all.get();
     // initialize the object that will hold booleans if a role has a component
     let result = {};
     // iterate over all available components and check which ones are active for the role
@@ -51,7 +53,7 @@ function getComponent(roleUuid) {
     let componentUuid = await getComponentUuid(roleUuid);
     let tmpArray = [];
     componentUuid.forEach(async function(item, index) {
-      tmpArray.push(await component.data.get(item.resource_uuid));
+      tmpArray.push(await database.component.data.get(item.resource_uuid));
     })
     resolve(tmpArray)
   })

@@ -4,7 +4,9 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as division from "../division/index.js";
-
+const database = {
+  division: division
+}
 import * as shared from "../../shared/index.js";
 
 function clear(emailUuid) {
@@ -42,7 +44,7 @@ function getDivision(emailUuid) {
     let tmpArray = [];
     if (divisionUuid.length > 0) {
       divisionUuid.forEach(async function(item, index) {
-        tmpArray.push(await division.data.get(item.resource_uuid));
+        tmpArray.push(await database.division.data.get(item.resource_uuid));
         if (index == divisionUuid.length - 1) {
           resolve(tmpArray)
         }
