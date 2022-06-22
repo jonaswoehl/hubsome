@@ -1,5 +1,12 @@
 import * as shared from "../../shared/index.js";
 
+import {Init as SettingCoreBrandInit} from "../setting/core/brand.js";
+import {Init as SettingCoreImageInit} from "../setting/core/image.js";
+import {Init as SettingCoreLanguageInit} from "../setting/core/language.js";
+import {Init as SettingCoreLinkInit} from "../setting/core/link.js";
+import {Init as SettingCoreSocialInit} from "../setting/core/social.js";
+import {Init as SettingCoreTerminologyInit} from "../setting/core/terminology.js";
+
 // uuid setup
 let uuidRoleAdministrator = shared.uuid.create();
 let uuidUserMain = shared.uuid.create();
@@ -296,7 +303,7 @@ const tables = {
       ('` + uuidComponentSite + `', 'site', 'Seiten', 'setup'),
       ('` + shared.uuid.create() + `', 'profile', 'Profile', 'setup'),
       ('` + shared.uuid.create() + `', 'email', 'E-Mail', 'setup'),
-      ('` + shared.uuid.create() + `', 'request', 'Anfragen', 'setup'),
+      ('` + shared.uuid.create() + `', 'inquiry', 'Anfragen', 'setup'),
       ('` + shared.uuid.create() + `', 'file', 'Dateien', 'setup'),
       ('` + uuidComponentSetting + `', 'setting', 'Einstellungen', 'setup')
     `
@@ -425,20 +432,27 @@ const tables = {
     createQuery: `CREATE TABLE IF NOT EXISTS inquiry (
       id INT(4) UNSIGNED AUTO_INCREMENT,
       uuid VARCHAR(36) NOT NULL UNIQUE,
-      member_uuid VARCHAR(36) NOT NULL,
-      text TEXT NOT NULL,
-      history TEXT,
-      email_update BOOLEAN NOT NULL DEFAULT true,
+      title TEXT,
+      conversation LONGTEXT,
+      config TEXT,
       status VARCHAR(50) NOT NULL,
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-      created_by VARCHAR(36) NOT NULL,
+      created_at TIMESTAMP,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-      updated_by VARCHAR(36),
       PRIMARY KEY (id),
-      UNIQUE KEY (uuid)
-    )
-    `,
-    dropQuery: "DROP TABLE IF EXISTS inquiry"
+      UNIQUE KEY (uuid),
+      CHECK (JSON_VALID(conversation, config))
+    )`,
+    dropQuery: `DROP TABLE IF EXISTS inquiry`
+  },
+  inquiry_has_resource: {
+    createQuery: `CREATE TABLE IF NOT EXISTS inquiry_has_resource (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      inquiry_uuid VARCHAR(36) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL,
+      resource VARCHAR(50) NOT NULL,
+      PRIMARY KEY (id)
+    )`,
+    dropQuery: `DROP TABLE IF EXISTS inquiry_has_resource`
   },
   mailbox: {
     createQuery: `CREATE TABLE IF NOT EXISTS mailbox (
@@ -612,33 +626,6 @@ const tables = {
     `,
     dropQuery: "DROP TABLE IF EXISTS post_has_resource"
   },
-  request: {
-    createQuery: `CREATE TABLE IF NOT EXISTS request (
-      id INT(4) UNSIGNED AUTO_INCREMENT,
-      uuid VARCHAR(36) NOT NULL UNIQUE,
-      title TEXT,
-      conversation LONGTEXT,
-      config TEXT,
-      status VARCHAR(50) NOT NULL,
-      active BOOLEAN NOT NULL DEFAULT false,
-      created_at TIMESTAMP,
-      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-      PRIMARY KEY (id),
-      UNIQUE KEY (uuid),
-      CHECK (JSON_VALID(conversation, config))
-    )`,
-    dropQuery: `DROP TABLE IF EXISTS request`
-  },
-  request_has_resource: {
-    createQuery: `CREATE TABLE IF NOT EXISTS request_has_resource (
-      id INT(4) UNSIGNED AUTO_INCREMENT,
-      request_uuid VARCHAR(36) NOT NULL,
-      resource_uuid VARCHAR(36) NOT NULL,
-      resource VARCHAR(50) NOT NULL,
-      PRIMARY KEY (id)
-    )`,
-    dropQuery: `DROP TABLE IF EXISTS request_has_resource`
-  },
   role: {
     createQuery: `CREATE TABLE IF NOT EXISTS role (
       id TINYINT(2) UNSIGNED AUTO_INCREMENT,
@@ -701,12 +688,12 @@ const tables = {
     `,
     dropQuery: "DROP TABLE IF EXISTS setting",
     defaultInsertQuery: `INSERT INTO setting (kind, type, data, created_by) VALUES
-      ('core', 'brand', '{"business": {"uuid": null}}', 'setup'),
-      ('core', 'language', '{"available": []}', 'setup'),
-      ('core', 'link', '{"root": {"name": null, "url": "https://example.de"}, "collection": []}', 'setup'),
-      ('core', 'image', '{"size": [{"name": "s", "width": 200, "height": null}, {"name": "m", "width": 800, "height": null}, {"name": "l", "width": 2000, "height": null}]}', 'setup'),
-      ('core', 'social', '{"facebook": {"url": "https://facebook.com"}, "linkedin": {"url": "https://linkedind.com"}, "website": {"url": "https://elaskon.de"}}', 'setup'),
-      ('core', 'terminology', '{"resource": {"advisor": "Mitarbeiter", "member": "Ansprechpartner", "membership": "Kundengruppe", "user": "Backend-Nutzer"}, "action": {"add": "Hinzufügen"}}', 'setup')
+      ('core', 'brand', '${JSON.stringify(new SettingCoreBrandInit)}', 'setup'),
+      ('core', 'language', '${JSON.stringify(new SettingCoreLanguageInit)}', 'setup'),
+      ('core', 'link', '${JSON.stringify(new SettingCoreLinkInit)}', 'setup'),
+      ('core', 'image', '${JSON.stringify(new SettingCoreImageInit)}', 'setup'),
+      ('core', 'social', '${JSON.stringify(new SettingCoreSocialInit)}', 'setup'),
+      ('core', 'terminology', '${JSON.stringify(new SettingCoreTerminologyInit)}', 'setup')
     `
   },
   share: {

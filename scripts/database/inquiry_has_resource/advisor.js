@@ -3,19 +3,19 @@
 // e.g. database
 // --------------------------------------------------
 import connection from "../setup/connection.js";
-import * as member from "../member/index.js";
-import * as request from "../request/index.js";
+import * as advisor from "../advisor/index.js";
+import * as inquiry from "../inquiry/index.js";
 const database = {
-    member: member,
-    request: request
+    advisor: advisor,
+    inquiry: inquiry
 }
 import * as shared from "../../shared/index.js";
 
-function clear(requestUuid) {
+function clear(inquiryUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({
-            sql: "DELETE FROM request_has_resource WHERE resource=? AND request_uuid=?",
-            values: ["member", requestUuid]
+            sql: "DELETE FROM inquiry_has_resource WHERE resource=? AND inquiry_uuid=?",
+            values: ["advisor", inquiryUuid]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)
@@ -26,13 +26,13 @@ function clear(requestUuid) {
     })
 }
 
-function getRequest(memberUuid) {
+function getInquiry(advisorUuid) {
     return new Promise(async function(resolve, reject) {
-        function getRequestUuid(memberUuid) {
+        function getInquiryUuid(advisorUuid) {
             return new Promise(function(resolve, reject) {
                 connection.query({
-                    sql: "SELECT * FROM request_has_resource WHERE resource=? AND resource_uuid=?",
-                    values: ["member", memberUuid]
+                    sql: "SELECT * FROM inquiry_has_resource WHERE resource=? AND resource_uuid=?",
+                    values: ["advisor", advisorUuid]
                 }, function(error, results, fields) {
                     if (error) {
                         reject(error)
@@ -42,13 +42,13 @@ function getRequest(memberUuid) {
                 })
             })
         }
-        let requestUuid = await getRequestUuid(memberUuid);
-        shared.debug("request uuid", requestUuid)
-        if (requestUuid.length > 0) {
+        let inquiryUuid = await getInquiryUuid(advisorUuid);
+        shared.debug("inquiry uuid", inquiryUuid)
+        if (inquiryUuid.length > 0) {
             let tmpArray = [];
-            await Promise.all(requestUuid.map(async function(item) {
-                tmpArray.push(await database.request.data.get({
-                    uuid: item.request_uuid
+            await Promise.all(inquiryUuid.map(async function(item) {
+                tmpArray.push(await database.inquiry.data.get({
+                    uuid: item.inquiry_uuid
                 }))
             }))
             resolve(tmpArray)
@@ -58,13 +58,13 @@ function getRequest(memberUuid) {
     })
 }
 
-function getMember(data) {
+function getAdvisor(data) {
     return new Promise(async function(resolve, reject) {
-        function getMemberUuid(requestUuid) {
+        function getAdvisorUuid(inquiryUuid) {
             return new Promise(function(resolve, reject) {
                 connection.query({
-                    sql: "SELECT * FROM request_has_resource WHERE request_uuid=? AND resource=?",
-                    values: [requestUuid, "member"]
+                    sql: "SELECT * FROM inquiry_has_resource WHERE inquiry_uuid=? AND resource=?",
+                    values: [inquiryUuid, "advisor"]
                 }, function(error, results, fields) {
                     if (error) {
                         reject(error)
@@ -74,11 +74,11 @@ function getMember(data) {
                 })
             })
         }
-        let memberUuid = await getMemberUuid(data.request_uuid);
-        if (memberUuid.length > 0) {
+        let advisorUuid = await getAdvisorUuid(data.inquiry_uuid);
+        if (advisorUuid.length > 0) {
             let tmpArray = [];
-            await Promise.all(memberUuid.map(async function(item) {
-                tmpArray.push(await database.member.data.get(item.resource_uuid))
+            await Promise.all(advisorUuid.map(async function(item) {
+                tmpArray.push(await database.advisor.data.get(item.resource_uuid))
             }))
             resolve(tmpArray);
         } else {
@@ -89,14 +89,14 @@ function getMember(data) {
 
 function update(data) {
     return new Promise(async function(resolve, reject) {
-        await clear(data.request_uuid);
+        await clear(data.inquiry_uuid);
         if (data.resource.length > 0) {
             let insertArray = [];
             data.resource.forEach(function(item) {
-                insertArray.push([data.request_uuid, item, "member"])
+                insertArray.push([data.inquiry_uuid, item, "advisor"])
             });
             connection.query({
-                sql: "INSERT INTO request_has_resource (request_uuid, resource_uuid, resource) VALUES ?",
+                sql: "INSERT INTO inquiry_has_resource (inquiry_uuid, resource_uuid, resource) VALUES ?",
                 values: [insertArray]
             }, function(error, results, fields) {
                 if (error) {
@@ -111,4 +111,4 @@ function update(data) {
     })
 }
 
-export {getMember, getRequest, update};
+export {getAdvisor, getInquiry, update};

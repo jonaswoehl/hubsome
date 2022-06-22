@@ -1,4 +1,4 @@
-{{#if request}}
+{{#if inquiry}}
   {{!-- insert for the header of the content --}}
   {{#insert "backend_content-header"}}
     <div class="content-header_item content-header_icons">
@@ -19,12 +19,11 @@
       <div class="list-column_aside list-row-select">{{!-- placeholder --}}</div>
       <div class="list-column_main">Betreff</div>
       <div class="list-column">Status</div>
-      <div class="list-column">Sichtbar</div>
     </li>
-    {{#each request}}
+    {{#each inquiry}}
       <li class="list-row list-item">
         <div class="file-list-column list-column_aside file-list-icon list-row-select icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
-        <a class="list-column_anchor" href="/backend/request/{{uuid}}/edit">
+        <a class="list-column_anchor" href="/backend/inquiry/{{uuid}}/edit">
           <div class="list-column_main">
             <div class="list-row_title">{{title}}</div>
             <div class="list-row_information">
@@ -36,9 +35,6 @@
           <div class="list-column">
             <span class="patch patch_status-{{status}}">{{status}}</span>
           </div>
-          <div class="list-column">
-            <span class="patch patch_status-{{#if active}}active">aktiv{{else}}inactive">inaktiv{{/if}}</span>
-          </div>
         </a>
       </li>
     {{/each}}
@@ -46,7 +42,7 @@
 {{else}}
   <div class="content-item list-placeholder">
     <div class="list-placeholder_icon">
-      {{{svg "images/icons/request.svg"}}}
+      {{{svg "images/icons/inquiry.svg"}}}
     </div>
     <div class="list-placeholder_description">Bisher sind noch keine Anfragen gestellt worden.</div>
   </div>
@@ -55,5 +51,5 @@
 
 {{#insert "overlay"}}
   {{!-- pass the data to dynamically create the search overlay --}}
-  {{> shared/overlay/search-list this target="Anfragen" resourceGroup="request" searchOption=request}}
+  {{> shared/overlay/search-list this target="Anfragen" resourceGroup="inquiry" searchOption=inquiry}}
 {{/insert}}

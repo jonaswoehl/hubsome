@@ -1065,22 +1065,52 @@ export default function(socket) {
   })
 
   // --------------------------------------------------
-  // request
+  // inquiries
   // --------------------------------------------------
-  socket.on("backend/request/reply", async function(data) {
+  socket.on("backend/inquiry/reply", async function(data) {
     try {
-      await database.request.data.updateConversation({
+      await database.inquiry.data.updateConversation({
         type: "reply",
         resource: "user",
         resource_uuid: data.user_uuid,
-        request_uuid: data.request_uuid,
+        inquiry_uuid: data.inquiry_uuid,
         message: data.message
       })
-      socket.enit("backend/request/reply", {
+      socket.emit("backend/inquiry/reply", {
         status: "success"
       })
     } catch(error) {
-      socket.emit("backend/request/reply", {
+      socket.emit("backend/inquiry/reply", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+
+  socket.on("backend/inquiry/update", async function(data) {
+    try {
+      // inquiry
+      await database.inquiry.data.update({
+        uuid: data.inquiry_uuid,
+        user_uuid: data.user_uuid,
+        title: data.title,
+        status: data.status
+      });
+      // member
+      await database.inquiryHasResource.member.update({
+        inquiry_uuid: data.inquiry_uuid,
+        resource: data.member
+      })
+      // advisor      
+      await database.inquiryHasResource.advisor.update({
+        inquiry_uuid: data.inquiry_uuid,
+        resource: data.advisor
+      })
+      socket.emit("backend/inquiry/update", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/inquiry/update", {
         status: "error",
         error: error
       })

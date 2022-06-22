@@ -27,7 +27,7 @@ import membershipRoute from "./membership.js";
 import navigationRoute from "./navigation.js";
 import pageRoute from "./page.js";
 import postRoute from "./post.js";
-import requestRoute from "./request.js";
+import inquiryRoute from "./inquiry.js";
 import roleRoute from "./role.js";
 import settingRoute from "./setting.js";
 import signinRoute from "./signin.js";
@@ -108,8 +108,8 @@ router.get("/", async function(req, res) {
   let sessionUser = await database.session.all.getResource("user");
   let sessionMember = await database.session.all.getResource("member");
   // api
-  let historyApiRequest = await database.history.all.getByResourceAndDate("api", "request", "current_month", "day");
-  let historyApiRequestPrevious = await database.history.all.getByResourceAndDate("api", "request", "previous_month", "day");
+  let historyApiRequest = await database.history.all.getByResourceAndDate("api", "inquiry", "current_month", "day");
+  let historyApiRequestPrevious = await database.history.all.getByResourceAndDate("api", "inquiry", "previous_month", "day");
   let historyApiRequestLength = sumEventActions(historyApiRequest);
   let historyApiRequestLengthPrevious = sumEventActions(historyApiRequestPrevious);
   // ----------
@@ -176,7 +176,7 @@ router.get("/", async function(req, res) {
     },
     history: {
       api: {
-        request: {
+        inquiry: {
           data: historyApiRequest,
           previous: historyApiRequestPrevious,
           length: historyApiRequestLength,
@@ -252,7 +252,7 @@ router.use("/membership", membershipRoute);
 router.use("/navigation", navigationRoute);
 router.use("/page", pageRoute);
 router.use("/post", postRoute);
-router.use("/request", requestRoute);
+router.use("/inquiry", inquiryRoute);
 router.use("/role", roleRoute);
 router.use("/signin", signinRoute);
 router.use("/tag", tagRoute);

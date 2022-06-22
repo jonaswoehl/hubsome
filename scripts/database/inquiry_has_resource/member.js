@@ -1,0 +1,114 @@
+// --------------------------------------------------
+// needs to be defined as object in order to be able to call the scripts the same way as inside the routes
+// e.g. database
+// --------------------------------------------------
+import connection from "../setup/connection.js";
+import * as member from "../member/index.js";
+import * as inquiry from "../inquiry/index.js";
+const database = {
+    member: member,
+    inquiry: inquiry
+}
+import * as shared from "../../shared/index.js";
+
+function clear(inquiryUuid) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "DELETE FROM inquiry_has_resource WHERE resource=? AND inquiry_uuid=?",
+            values: ["member", inquiryUuid]
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+function getInquiry(memberUuid) {
+    return new Promise(async function(resolve, reject) {
+        function getInquiryUuid(memberUuid) {
+            return new Promise(function(resolve, reject) {
+                connection.query({
+                    sql: "SELECT * FROM inquiry_has_resource WHERE resource=? AND resource_uuid=?",
+                    values: ["member", memberUuid]
+                }, function(error, results, fields) {
+                    if (error) {
+                        reject(error)
+                    } else {
+                        resolve(results)
+                    }
+                })
+            })
+        }
+        let inquiryUuid = await getInquiryUuid(memberUuid);
+        shared.debug("inquiry uuid", inquiryUuid)
+        if (inquiryUuid.length > 0) {
+            let tmpArray = [];
+            await Promise.all(inquiryUuid.map(async function(item) {
+                tmpArray.push(await database.inquiry.data.get({
+                    uuid: item.inquiry_uuid
+                }))
+            }))
+            resolve(tmpArray)
+        } else {
+            resolve(null)
+        }
+    })
+}
+
+function getMember(data) {
+    return new Promise(async function(resolve, reject) {
+        function getMemberUuid(inquiryUuid) {
+            return new Promise(function(resolve, reject) {
+                connection.query({
+                    sql: "SELECT * FROM inquiry_has_resource WHERE inquiry_uuid=? AND resource=?",
+                    values: [inquiryUuid, "member"]
+                }, function(error, results, fields) {
+                    if (error) {
+                        reject(error)
+                    } else {
+                        resolve(results)
+                    }
+                })
+            })
+        }
+        let memberUuid = await getMemberUuid(data.inquiry_uuid);
+        if (memberUuid.length > 0) {
+            let tmpArray = [];
+            await Promise.all(memberUuid.map(async function(item) {
+                tmpArray.push(await database.member.data.get(item.resource_uuid))
+            }))
+            resolve(tmpArray);
+        } else {
+            resolve(null)
+        }
+    })
+}
+
+function update(data) {
+    return new Promise(async function(resolve, reject) {
+        await clear(data.inquiry_uuid);
+        if (data.resource.length > 0) {
+            let insertArray = [];
+            data.resource.forEach(function(item) {
+                insertArray.push([data.inquiry_uuid, item, "member"])
+            });
+            connection.query({
+                sql: "INSERT INTO inquiry_has_resource (inquiry_uuid, resource_uuid, resource) VALUES ?",
+                values: [insertArray]
+            }, function(error, results, fields) {
+                if (error) {
+                    reject(error)
+                } else {
+                    resolve()
+                }
+            })
+        } else {
+            resolve()
+        }
+    })
+}
+
+export {getMember, getInquiry, update};

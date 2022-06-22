@@ -65,9 +65,9 @@ export default async function(socket, sessionData) {
     }
   })
   // --------------------------------------------------
-  // requests
+  // inquiries
   // --------------------------------------------------
-  socket.on("request/create", async function(data) {
+  socket.on("inquiry/create", async function(data) {
     try {
       let resource = null;
       let resourceUuid = null;
@@ -89,7 +89,7 @@ export default async function(socket, sessionData) {
         // to do
       }
       let uuid = shared.uuid.create();
-      await database.request.data.create({
+      await database.inquiry.data.create({
         uuid: uuid,
         title: data.title,
         message: data.message,
@@ -101,39 +101,39 @@ export default async function(socket, sessionData) {
         }
       });
       if (resource !== null) {
-        await database.requestHasResource[resource].update({
-          request_uuid: uuid,
+        await database.inquiryHasResource[resource].update({
+          inquiry_uuid: uuid,
           resource: [resourceUuid],
           config: null
         })
       } else {
         throw "error validating permission"
       }
-      socket.emit("request/create", {
+      socket.emit("inquiry/create", {
         status: "success"
       })
     } catch(error) {
-      socket.emit("request/create", {
+      socket.emit("inquiry/create", {
         status: "error",
         error: error
       })
     }
   });
 
-  socket.on("request/reply", async function(data) {
+  socket.on("inquiry/reply", async function(data) {
     try {
-      await database.request.data.updateConversation({
+      await database.inquiry.data.updateConversation({
         type: "request",
         resource: "member",
         resource_uuid: data.member_uuid,
-        request_uuid: data.request_uuid,
+        inquiry_uuid: data.inquiry_uuid,
         message: data.message
       })
-      socket.emit("request/reply", {
+      socket.emit("inquiry/reply", {
         status: "success"
       })
     } catch(error) {
-      socket.emit("request/reply", {
+      socket.emit("inquiry/reply", {
         status: "error",
         error: error
       })

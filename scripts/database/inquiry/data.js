@@ -5,6 +5,25 @@
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
+const status = [{
+    name: "Offen",
+    uuid: "open"
+}, 
+{
+    name: "In Bearbeitung",
+    uuid: "processing"
+},
+{
+    name: "Gelöst",
+    uuid: "resolved"
+}, {
+    name: "Abgelehnt",
+    uuid: "rejected"
+}, {
+    name: "Aufgeschoben",
+    uuid: "halted"
+}]
+
 class Message {
     constructor(senderUuid, senderResource, type, message) {
         this.sender = {
@@ -21,7 +40,7 @@ class Message {
 function get(data) {
     return new Promise(function(resolve, reject) {
         connection.query({
-            sql: "SELECT * FROM request WHERE uuid=?",
+            sql: "SELECT * FROM inquiry WHERE uuid=?",
             values: [data.uuid]
         }, function(error, results, fields) {
             if (error) {
@@ -44,10 +63,25 @@ function create(data) {
             uuid = shared.uuid.create()
         }
         let conversation = [];
-        conversation.push(new Message(data.sender.uuid, data.sender.resource, "request", data.message))
+        conversation.push(new Message(data.sender.uuid, data.sender.resource, "inquiry", data.message))
         connection.query({
-            sql: "INSERT INTO request (uuid, title, conversation, config, status, active) VALUES (?, ?, ?, ?, ?, ?)",
+            sql: "INSERT INTO inquiry (uuid, title, conversation, config, status, active) VALUES (?, ?, ?, ?, ?, ?)",
             values: [uuid, data.title, JSON.stringify(conversation), JSON.stringify(data.config), data.status, data.active]
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+function update(data) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "UPDATE inquiry SET title=?, status=? WHERE uuid=?",
+            values: [data.title, data.status, data.uuid]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)
@@ -60,13 +94,13 @@ function create(data) {
 
 function updateConversation(data) {
     return new Promise(async function(resolve, reject) {
-        let request = await get({
-            uuid: data.request_uuid
+        let inquiry = await get({
+            uuid: data.inquiry_uuid
         });
-        request.conversation.push(new Message(data.resource_uuid, data.resource, data.type, data.message))
+        inquiry.conversation.push(new Message(data.resource_uuid, data.resource, data.type, data.message))
         connection.query({
-            sql: "UPDATE request SET conversation=? WHERE uuid=?",
-            values: [JSON.stringify(request.conversation), data.request_uuid]
+            sql: "UPDATE inquiry SET conversation=? WHERE uuid=?",
+            values: [JSON.stringify(inquiry.conversation), data.inquiry_uuid]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)
@@ -77,4 +111,4 @@ function updateConversation(data) {
     })
 }
 
-export {get, create, updateConversation};
+export {get, create, update, updateConversation, status};
