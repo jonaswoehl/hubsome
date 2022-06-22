@@ -9,6 +9,12 @@ const database = {
 }
 import * as shared from "../../../shared/index.js";
 
+class Init {
+  constructor() {
+    this.available = []
+  }
+}
+
 function get() {
   return new Promise(function(resolve, reject) {
     connection.query({
@@ -70,4 +76,4 @@ function updateAvailable(availableData) {
   })
 }
 
-export {get, getAvailable, updateAvailable};
+export {Init, get, getAvailable, updateAvailable};

@@ -5,6 +5,24 @@
 import connection from "../../setup/connection.js";
 import * as shared from "../../../shared/index.js";
 
+class Init {
+  constructor() {
+    this.size = [{
+      name: "s",
+      width: 200,
+      height: null
+    }, {
+      name: "m",
+      width: 800,
+      height: null
+    }, {
+      name: "l",
+      width: 2000,
+      height: null
+    }];
+  }
+}
+
 function get() {
   return new Promise(function(resolve, reject) {
     connection.query({
@@ -64,4 +82,4 @@ function updateSize(data) {
   })
 }
 
-export {getSize, updateSize};
+export {Init, getSize, updateSize};

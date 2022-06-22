@@ -6,6 +6,23 @@ import connection from "../../setup/connection.js";
 import * as shared from "../../../shared/index.js";
 const resource = ["facebook", "linkedin", "website"];
 
+class Init {
+    constructor() {
+        this.facebook = {
+            url: "https://facebook.com"
+        };
+        this.linkedin = {
+            url: "https://linkedin.com"
+        };
+        this.youtube = {
+            url: "https://youtube.com"
+        };
+        this.website = {
+            url: "https://example.com"
+        };
+    }
+}
+
 function get() {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -50,4 +67,4 @@ function update(data) {
   })  
 }
 
-export {get, update};
+export {Init, get, update};

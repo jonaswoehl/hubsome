@@ -5,6 +5,23 @@
 import connection from "../../setup/connection.js";
 import * as shared from "../../../shared/index.js";
 
+class Init {
+  constructor() {
+    this.root = {
+      name: null,
+      url: "https://example.com"
+    };
+    this.collection = [];
+  }
+}
+
+class Collection {
+  constructor(tagUuid, slug) {
+    this.tag_uuid = tagUuid;
+    this.slug = slug;
+  }
+}
+
 function get() {
   return new Promise(function(resolve, reject) {
     connection.query({
@@ -106,4 +123,4 @@ function updateCollection(collectionData) {
   })
 }
 
-export {get, getRoot, getCollectionAll, getCollectionBySlug, updateRoot, updateCollection};
+export {Init, Collection, get, getRoot, getCollectionAll, getCollectionBySlug, updateRoot, updateCollection};

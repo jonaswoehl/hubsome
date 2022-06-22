@@ -5,6 +5,14 @@
 import connection from "../../setup/connection.js";
 import * as shared from "../../../shared/index.js";
 
+class Init {
+  constructor() {
+    this.business = {
+      uuid: null
+    };
+  }
+}
+
 function get() {
   return new Promise(function(resolve, reject) {
     connection.query({
@@ -55,4 +63,4 @@ function update(data) {
   })
 }
 
-export {get, getBusiness, updateBusiness};
+export {Init, get, getBusiness, updateBusiness};

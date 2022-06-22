@@ -5,6 +5,38 @@
 import connection from "../../setup/connection.js";
 import * as shared from "../../../shared/index.js";
 
+class Init {
+  constructor() {
+    this.resource = {
+      advisor: "Mitarbeiter",
+      article: "Artikel",
+      business: "Unternehmen",
+      component: "Modul",
+      email: "E-Mail",
+      file: "Datei",
+      history: "Verlauf",
+      mailbox: "Postfach",
+      member: "Ansprechpartner",
+      membership: "Mitgliedschaft",
+      navigation: "Navigation",
+      page: "Seite",
+      post: "Beitrag",
+      request: "Anfrage",
+      role: "Backend-Berechtigung",
+      share: "Freigabe",
+      survey: "Umfrage",
+      tag: "Tag",
+      theme: "Theme",
+      token: "Token",
+      user: "Backend-Nutzer"
+    };
+    this.action = {
+      add: "Hinzufügen",
+      delete: "Löschen"
+    }
+  }
+}
+
 function get() {
   return new Promise(function(resolve, reject) {
     connection.query({
@@ -49,4 +81,4 @@ function update(data) {
   })
 }
 
-export {get, updateResource};
+export {Init, get, updateResource};
