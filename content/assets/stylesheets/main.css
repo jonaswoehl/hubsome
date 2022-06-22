@@ -1283,7 +1283,6 @@ avatar
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.1rem;
-  margin: 0 2rem 0 0;
 }
 .avatar[data-update="true"] {
   cursor: pointer;
@@ -1505,6 +1504,10 @@ multi select inputs
   border-radius: var(--border-radius-regular);
   flex-grow: 1;
   padding: 0.2rem;
+  overflow-y: auto;
+}
+.multi-select::-webkit-scrollbar {
+  display: none;
 }
 input[type="text"].multi-select_input {
   flex-grow: 1;
@@ -1694,6 +1697,7 @@ backend navigation
   display: flex;
   flex-direction: row;
   align-items: center;
+  gap: 2rem;
   margin-bottom: 4rem;
 }
 .navigation-header .avatar {
@@ -2032,7 +2036,6 @@ post, page editor
 -------------------------------------------------- */
 .content-editor {
   flex-direction: row;
-  gap: 2rem;
   flex-grow: 1;
 }
 .content-editor .file-list {
@@ -2170,6 +2173,7 @@ input.editor-title {
 .content-editor-sidebar[data-visible="true"] {
   flex-basis: 25%;
   min-width: 25rem;
+  margin-left: 4rem;
 }
 .content-editor-sidebar .file-browser-header {
   justify-content: flex-end;
@@ -3422,7 +3426,7 @@ expand helper
 }
 .form_setting-core-edit .expand[data-type="mailbox-item"] .expand-body section .form_input-container {
   flex-basis: 20%;
-  min-with: 20rem;
+  min-width: 20rem;
   flex-grow: 0;
 }
 .form_setting-theme-edit .file-dropzone {
