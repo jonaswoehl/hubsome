@@ -44,6 +44,12 @@ export default function(subpath, options) {
     if (options.hash.class) {
       svgAttributes += 'class="' + options.hash.class + '"'
     }
+    Object.keys(options.hash).forEach(function(item) {
+      let regexData = /data-/gm;
+      if (item.match(regexData)) {
+        svgAttributes += (item + '="' + options.hash[item] + '" ')
+      }
+    })
     // return the svg code to the layout engine
     return svgString.replace(/<svg/g, "<svg " + svgAttributes + " ");
   } catch(error) {
