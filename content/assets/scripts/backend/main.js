@@ -686,7 +686,7 @@ try {
   form.forEach(function(formItem) {
     // attach an event listener for when a key is pressed
     // the event listener must be attached to the document so it works also when no input of the form is highlighted at the moment of the keypress
-    document.addEventListener("keydown", function() {
+    document.addEventListener("keydown", function(event) {
       // evaluate if the key combinations were alt + s
       if (event.altKey && event.keyCode == 83) {
         // prevent the default behaviour which would be the file save dialog
