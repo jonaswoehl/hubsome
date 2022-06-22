@@ -89,17 +89,26 @@ router.use(async function(req, res, next) {
           item.business = await database.business.data.get(item.business_uuid)
         }))
       }
+      // ----------
+      // membership
+      // ----------
       res.locals.member.membership = await database.membership.data.get(req.session.member.business.membership_uuid);
       let filePath = "/";
       if (req.query.path) {
         filePath = req.query.path
       }
+      // ----------
+      // files
+      // ----------
       res.locals.member.file = await database.fileHasResource.membership.getFileByPath(req.session.member.business.membership_uuid, filePath);
       if (res.locals.member.file !== null && res.locals.member.file.length > 0) {
         await Promise.all(res.locals.member.file.map(async function(item) {
           item.advisor = await database.fileHasResource.advisor.getAdvisor(item.uuid)
         }))
       }
+      // ----------
+      // posts
+      // ----------
       // get only the posts available for the membership
       res.locals.member.post = await database.postHasResource.membership.getPost(req.session.member.business.membership_uuid);
       // extend the post data
@@ -109,15 +118,29 @@ router.use(async function(req, res, next) {
           item.user = await database.postHasResource.user.getUser(item.uuid);
         }));
       }
-      let memberRequest = await database.requestHasResource.member.getRequest(req.session.member.uuid);
-      if (memberRequest !== null && memberRequest.length > 0) {
-        await Promise.all(memberRequest.map(async function(item) {
+      // ----------
+      // inquiries
+      // ----------
+      // get all inquiries linked to the member
+      let memberInquiry = await database.inquiryHasResource.member.getInquiry(req.session.member.uuid);
+      // make sure there is at least on inquiry to prevent crashes
+      if (memberInquiry !== null && memberInquiry.length > 0) {
+        // iterate over all the inquiries
+        await Promise.all(memberInquiry.map(async function(item) {
+          // extend each conversation item
           await Promise.all(item.conversation.map(async function(conversationItem) {
             conversationItem.sender.data = await database[conversationItem.sender.resource].data.get(conversationItem.sender.uuid)
-          }))
+          }));
+          // get the advisors linked to the inquiry item
+          item.advisor = await database.inquiryHasResource.advisor.getAdvisor({
+            inquiry_uuid: item.uuid
+          });
         }))
       };
-      res.locals.member.request = memberRequest;
+      res.locals.member.inquiry = memberInquiry;
+      // ----------
+      // pages
+      // ----------
       res.locals.page = await database.page.all.get();
     }
     if (req.session.advisor) {

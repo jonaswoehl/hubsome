@@ -3573,29 +3573,135 @@ route: backup
 }
 
 /* --------------------------------------------------
-route: request
+route: inquiry
 -------------------------------------------------- */
-.request {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-}
-.request-information {
+.inquiry {
   display: flex;
   flex-direction: row;
-  justify-content: space-between;
+}
+.inquiry-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4rem;
+  height: 80vh;
+}
+.inquiry-information {
+  display: grid;
+  grid-template-columns: min-content 1fr auto;
+  gap: 2rem 4rem;
+}
+.inquiry-information > * {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 1rem;
+}
+.inquiry-information span {
+  font-size: 0.8rem;
+}
+.inquiry-title {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  width: 100%;
+  border: none;
+  padding: 0;
+  font-weight: 200;
+  border-radius: 0;
+  position: relative;
+  padding: 1rem 0;
+}
+.inquiry-title div {
+  font-size: 0.8rem;
+}
+.inquiry-title div:first-of-type {
+  margin-bottom: 0.5rem;
+}
+.inquiry-profile {
+  display: flex;
+  flex-direction: row;
+}
+.inquiry-profile > * {
+  display: flex;
+  flex-direction: row;
+  gap: 0.5rem;
+}
+.inquiry-profile div[data-resource="member"] {
+  position: relative;
+}
+.inquiry-profile div[data-resource="member"]::after {
+  content: "";
+  display: block;
+  top: 0;
+  right: 0;
+  width: 1px;
+  background-color: hsl(0, 0%, 25%);
+  margin: 0 1rem;
+}
+.inquiry-status .patch {
+  margin-right: 2rem;
+}
+.patch[data-status="open"] {
+  background-color: var(--color-elaskon-generic-hyperlink);
+}
+.patch[data-status="rejected"] {
+  background-color: var(--color-elaskon-logo-primary-red);
+}
+.patch[data-status="resolved"] {
+  background-color: var(--color-elaskon-product-accent-green);
+}
+.patch[data-status="processing"] {
+  background-color: var(--color-elaskon-generic-white);
+  color: var(--color-elaskon-logo-primary-dark);
+}
+.patch[data-status="halted"] {
+  background-color: yellow;
+  color: var(--color-elaskon-logo-primary-dark);
+}
+.inquiry-status .select {
+  height: fit-content;
+  min-width: 15rem;
 }
 .conversation {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
+  flex-grow: 1;
+  overflow-y: auto;
   gap: 2rem;
+  padding: 0 8rem;
+}
+.conversation::-webkit-scrollbar {
+  display: none;
+}
+.inquiry:not([data-status="open"], [data-status="processing"]) #form_inquiry-reply {
+  opacity: 0.2;
 }
 .conversation-item {
   display: flex;
   flex-direction: column;
-  width: 50%;
+  gap: 0.5rem;
+  width: calc(50% - 2rem);
   flex-grow: 0;
+  transition: all var(--transition-timing-regular);
+  position: relative;
+}
+.conversation-item p {
+  white-space: pre-wrap;
+}
+.conversation-item[data-delete="true"] {
+  opacity: 0.2;
+}
+.conversation-item[data-delete="true"]::after {
+  content: "undo";
+  display: flex;
+  justify-content: center;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  color: black;
 }
 .conversation-content {
   padding: 2rem;
@@ -3604,7 +3710,7 @@ route: request
   color: var(--color-elaskon-generic-dark);
   position: relative;
 }
-.conversation-item[data-type="request"] {
+.conversation-item[data-type="inquiry"] {
   margin-right: auto;
   border-bottom-left-radius: 0;
 }
@@ -3614,7 +3720,7 @@ route: request
 :root {
   --bubble-with: 1rem;
 }
-.conversation-content[data-type="request"]::before {
+.conversation-content[data-type="inquiry"]::before {
   content: "";
   display: block;
   position: absolute;
@@ -3625,20 +3731,34 @@ route: request
   background-color: inherit;
   border-top-left-radius: 100%;
 }
-.request form {
+.conversation-item-footer {
   display: flex;
-  flex-direction: column;
-  gap: 1rem;
+  flex-direction: row;
+  justify-content: space-between;
+  font-size: 0.8rem;
 }
-.request form > div {
+.conversation-item-icons {
   display: flex;
   flex-direction: row;
   gap: 1rem;
 }
-.request form textarea {
+.conversation-item-footer svg {
+  height: 0.8rem;
+}
+#form_inquiry-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+#form_inquiry-reply > div {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+}
+#form_inquiry-reply textarea {
   flex-grow: 1;
 }
-.request form button {
+#form_inquiry-reply button {
   width: 10rem;
   margin-left: auto;
 }

@@ -1377,6 +1377,17 @@ function writeToClipboard(string) {
 }
 
 // --------------------------------------------------
+// conversation elements
+// --------------------------------------------------
+let conversation = document.querySelectorAll(".conversation");
+if (conversation) {
+  conversation.forEach(function(item) {
+    item.scrollTop = item.scrollHeight
+  })
+}
+
+
+// --------------------------------------------------
 // generic function that converts hex color (format "#ffffff") to rgba with a given alpha value
 // --------------------------------------------------
 function convertHexToRgba(hex, alpha){
