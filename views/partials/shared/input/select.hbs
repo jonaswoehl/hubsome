@@ -1,4 +1,4 @@
-<div class="form_section-element select" {{#if style}}data-style="{{style}}"{{/if}}>
+<div class="form_section-element select" data-resource="{{resourceGroup}}" {{#if style}}data-style="{{style}}"{{/if}}>
   <div class="select_option-active" id="select_{{resourceGroup}}" data-resource-group-uuid="
     {{~#if (lookup targetGroup.data (concat resourceGroup "_uuid"))}}
       {{~lookup targetGroup.data (concat resourceGroup "_uuid")}}
@@ -24,7 +24,7 @@
           {{else if this.name_de}}
             {{this.name_de}}
           {{else if this.title}}
-            {{this.title}}
+            {{this.title}} {{first_name}} {{last_name}}
           {{/if}}
         {{/if}}
 
@@ -39,10 +39,9 @@
     {{#each selectOption}}
         <div class="select_option-item" data-resource-group-uuid="{{uuid}}">
           {{~#if ../type}}
-            {{~#has ../type "==" "mailbox"}}
-              {{name}} ({{address}})
-            {{~/has}}
+            {{~#has ../type "==" "mailbox"}}{{name}} ({{address}}){{~/has}}
             {{~#has ../type "==" "status"}}{{name}}{{~/has}}
+            {{~#has ../type "==" "person"}}{{#if title}}{{title}} {{/if}}{{first_name}} {{last_name}}{{/has}}
           {{~else}}
             {{!-- business, division --}}
             {{#if name}}
