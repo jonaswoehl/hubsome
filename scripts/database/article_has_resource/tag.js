@@ -3,8 +3,10 @@
 // e.g. database
 // --------------------------------------------------
 import connection from "../setup/connection.js";
+import * as article from "../article/index.js";
 import * as tag from "../tag/index.js";
 const database = {
+  article: article,
   tag: tag
 }
 import * as shared from "../../shared/index.js";
@@ -21,6 +23,36 @@ function clear(articleUuid) {
         resolve()
       }
     })
+  })
+}
+
+function getArticle(tagUuid) {
+  return new Promise(async function(resolve, reject) {
+    shared.debug("inside get article", tagUuid)
+    // 
+    function getArticleUuid(tagUuid) {
+      return new Promise(function(resolve, reject) {
+        connection.query({
+          sql: "SELECT * FROM article_has_resource WHERE resource_uuid=? AND resource=?",
+          values: [tagUuid, "tag"]
+        }, function(error, results, fields) {
+          if (error) {
+            reject(error)
+          } else {
+            resolve(results)
+          }
+        })
+      })
+    }
+    let articleUuid = await getArticleUuid(tagUuid);
+    let tmpArray = null;
+    if (articleUuid.length > 0) {
+      tmpArray = [];
+      await Promise.all(articleUuid.map(async function(item) {
+        tmpArray.push(await database.article.data.get(item.article_uuid))
+      }))
+    }
+    resolve(tmpArray)
   })
 }
 
@@ -76,4 +108,4 @@ function update(articleUuid, tagArray) {
   })
 }
 
-export {getTag, update};
+export {getArticle, getTag, update};

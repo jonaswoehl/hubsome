@@ -23,7 +23,6 @@ try {
         this.parentNode.querySelector("input").value = "";
       }
       let expand = collectionItemCopy.querySelectorAll(".expand")
-      console.log(expand)
       if (expand.length > 0) {
         expand.forEach(function(expandItem) {
           addExpandEventListener(expandItem)
@@ -214,6 +213,31 @@ try {
                 }
               },
               type: "social"
+            })
+            break;
+        case "article":
+            // ----------
+            // setting - core - article
+            // ----------
+            let articleGroup = updateCategoryItem.querySelectorAll('.form_section[data-type="group"] .form-setting-core_item-row:not([data-template="true"])');
+            let articleGroupArray = [];
+            articleGroup.forEach(function(item) {
+              class ArticleGroup {
+                constructor(tagUuid, slug, name) {
+                  this.name = name;
+                  this.slug = slug;
+                  this.tag_uuid = tagUuid
+                }
+              };
+              let name = item.querySelector('input[name="name"').value;
+              let slug = item.querySelector('input[name="slug"').value;
+              let tagUuid = item.querySelector('.select[data-resource="tag"] .select_option-active').dataset.resourceGroupUuid;
+              articleGroupArray.push(new ArticleGroup(tagUuid, slug, name))
+            })
+            socket.emit("backend/setting/core/update", {
+              user_uuid: userUuid,
+              group: articleGroupArray,
+              type: "article"
             })
             break;
         case "mailbox":

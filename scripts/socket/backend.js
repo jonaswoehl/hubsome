@@ -861,6 +861,13 @@ export default function(socket) {
         case "terminology":
           await database.setting.core.terminology.updateResource(data.resource)
           break;
+        case "article":
+          shared.debug("inside socket", data)
+          await database.setting.core.article.updateGroup({
+            user_uuid: data.user_uuid,
+            group: data.group
+          })
+          break;
         case "mailbox":
           if (data.mailbox.length > 0) {
             await Promise.all(data.mailbox.map(async function(item) {

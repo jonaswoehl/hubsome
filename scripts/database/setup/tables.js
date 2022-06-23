@@ -6,6 +6,7 @@ import {Init as SettingCoreLanguageInit} from "../setting/core/language.js";
 import {Init as SettingCoreLinkInit} from "../setting/core/link.js";
 import {Init as SettingCoreSocialInit} from "../setting/core/social.js";
 import {Init as SettingCoreTerminologyInit} from "../setting/core/terminology.js";
+import {Init as memberConfigInit} from "../member/config.js";
 
 // uuid setup
 let uuidRoleAdministrator = shared.uuid.create();
@@ -85,9 +86,6 @@ let userConfig = {
       }
     }
   }
-}
-let memberConfig = {
-  custom: {}
 }
 
 const tables = {
@@ -502,8 +500,8 @@ const tables = {
     `,
     dropQuery: "DROP TABLE IF EXISTS member",
     defaultInsertQuery: `INSERT INTO member (uuid, first_name, last_name, email, active, config, created_by) VALUES
-      ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@elaskon.de', true, '` + JSON.stringify(memberConfig) + `', 'setup'),
-      ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@me.com', true, '` + JSON.stringify(memberConfig) + `', 'setup')
+      ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@elaskon.de', true, '` + JSON.stringify(new memberConfigInit()) + `', 'setup'),
+      ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@me.com', true, '` + JSON.stringify(new memberConfigInit()) + `', 'setup')
     `
   },
   membership: {
@@ -688,12 +686,13 @@ const tables = {
     `,
     dropQuery: "DROP TABLE IF EXISTS setting",
     defaultInsertQuery: `INSERT INTO setting (kind, type, data, created_by) VALUES
-      ('core', 'brand', '${JSON.stringify(new SettingCoreBrandInit)}', 'setup'),
-      ('core', 'language', '${JSON.stringify(new SettingCoreLanguageInit)}', 'setup'),
-      ('core', 'link', '${JSON.stringify(new SettingCoreLinkInit)}', 'setup'),
-      ('core', 'image', '${JSON.stringify(new SettingCoreImageInit)}', 'setup'),
-      ('core', 'social', '${JSON.stringify(new SettingCoreSocialInit)}', 'setup'),
-      ('core', 'terminology', '${JSON.stringify(new SettingCoreTerminologyInit)}', 'setup')
+      ('core', 'brand', '${JSON.stringify(new SettingCoreBrandInit())}', 'setup'),
+      ('core', 'language', '${JSON.stringify(new SettingCoreLanguageInit())}', 'setup'),
+      ('core', 'link', '${JSON.stringify(new SettingCoreLinkInit())}', 'setup'),
+      ('core', 'image', '${JSON.stringify(new SettingCoreImageInit())}', 'setup'),
+      ('core', 'social', '${JSON.stringify(new SettingCoreSocialInit())}', 'setup'),
+      ('core', 'terminology', '${JSON.stringify(new SettingCoreTerminologyInit())}', 'setup')
+      ('core', 'article', '{group:[]}', 'setup')
     `
   },
   share: {

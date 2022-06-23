@@ -141,6 +141,16 @@ router.use(async function(req, res, next) {
       // pages
       // ----------
       res.locals.page = await database.page.all.get();
+      // ----------
+      // articles
+      // ----------
+      res.locals.article = {
+        group: await database.setting.core.article.getGroupAll({
+          extend: {
+            article: true
+          }
+        })
+      }
     }
     if (req.session.advisor) {
       res.locals.advisor = await database.advisor.data.get(req.session.advisor.uuid);
@@ -155,11 +165,14 @@ router.use(async function(req, res, next) {
 // context for use inside the backend editor
 // --------------------------------------------------
 router.use(function(req, res, next) {
-  // construct the data that will be available
+  // construct the data that will be available for the user
+  // can be used inside the backend when writing pages and posts
   let context = {
     advisor: res.locals.advisor,
+    article: res.locals.article,
     member: res.locals.member,
-    membership: res.locals.membership
+    membership: res.locals.membership,
+    page: res.locals.page
   };
   // make the data available for all routes from here
   req.app.locals.context = context;

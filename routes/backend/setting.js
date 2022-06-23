@@ -47,6 +47,12 @@ router.get("/core", async function(req, res) {
       }
     })
   }
+  let articleGroup = await database.setting.core.article.getGroupAll();
+  if (articleGroup.length > 0) {
+    await Promise.all(articleGroup.map(async function(item) {
+      item.tag = await database.tag.data.get(item.tag_uuid)
+    }))
+  }
   res.render("backend/setting/core", {
     title: [{
       name: "Einstellung",
@@ -70,6 +76,9 @@ router.get("/core", async function(req, res) {
     mailbox: mailboxData,
     brand: {
       business: res.locals.core.brand.business,
+    },
+    article: {
+      group: articleGroup
     },
     social: socialData,
     tag_internal: tagInternalData
