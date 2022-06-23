@@ -7,13 +7,20 @@ if (formInquiryReply) {
         event.preventDefault();
         let inquiryUuid = formInquiryReply.dataset.uuid;
         let message = formInquiryReply.querySelector('textarea[name="message').value;
+        let sender = null;
+        let selectSender = formInquiryReply.querySelector("#select_sender");
+        if (selectSender.dataset.resourceGroupUuid !== "") {
+            sender = selectSender.dataset.resourceGroupUuid
+        }
         console.log({
             user_uuid: userUuid,
-            message: message
+            message: message,
+            sender: sender
         })
         socket.emit("backend/inquiry/reply", {
             user_uuid: userUuid,
             inquiry_uuid: inquiryUuid,
+            sender: sender,
             message: message
         })
     })

@@ -1074,7 +1074,8 @@ export default function(socket) {
         resource: "user",
         resource_uuid: data.user_uuid,
         inquiry_uuid: data.inquiry_uuid,
-        message: data.message
+        message: data.message,
+        sender: data.sender
       })
       socket.emit("backend/inquiry/reply", {
         status: "success"

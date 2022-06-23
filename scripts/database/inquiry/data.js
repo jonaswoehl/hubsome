@@ -97,7 +97,13 @@ function updateConversation(data) {
         let inquiry = await get({
             uuid: data.inquiry_uuid
         });
-        inquiry.conversation.push(new Message(data.resource_uuid, data.resource, data.type, data.message))
+        let message;
+        if (data.sender !== null) {
+            message = new Message(data.sender, "advisor", data.type, data.message)
+        } else {
+            message = new Message(data.resource_uuid, data.resource, data.type, data.message)
+        };
+        inquiry.conversation.push(message)
         connection.query({
             sql: "UPDATE inquiry SET conversation=? WHERE uuid=?",
             values: [JSON.stringify(inquiry.conversation), data.inquiry_uuid]
