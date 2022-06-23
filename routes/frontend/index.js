@@ -56,7 +56,6 @@ router.use(async function(req, res, next) {
   let settingCoreLink = await database.setting.core.link.get();
   res.locals.brand = {
     business: await database.business.data.get(coreBusinessUuid),
-    logo: path.join("/media", file.utility.createMediaPathRelative("business", coreBusinessUuid, "avatar"), "avatar_l.png"),
     social: await database.setting.core.social.get()
   }
   let navigation = await database.navigation.all.getByResourceGroup("frontend")

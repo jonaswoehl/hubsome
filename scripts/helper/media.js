@@ -6,7 +6,6 @@ import * as shared from "../shared/index.js";
 import fs from "fs";
 
 export default function(type, options) {
-  shared.debug("media helper options", options)
   let uuid;
   let pathRequest;
   let resource;
@@ -23,6 +22,10 @@ export default function(type, options) {
   }
   if ("uuid" in options.hash) {
     uuid = options.hash.uuid
+  }
+  if (resource == "brand") {
+    resource = "business";
+    uuid = options.data.root._locals.brand.business.uuid;
   }
   let mediaPathRelative = "";
   switch (type) {
