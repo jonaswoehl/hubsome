@@ -886,6 +886,7 @@ selects
   position: relative;
   color: var(--color-elaskon-generic-white);
   border: 1px solid var(--color-elaskon-generic-dark-shade-1);
+  min-width: 15rem;
 }
 .select[data-style="dark"] {
   background-color: var(--color-elaskon-web-darkgrey);
@@ -1504,7 +1505,6 @@ multi select inputs
   border-radius: var(--border-radius-regular);
   flex-grow: 1;
   padding: 0.2rem;
-  overflow-y: auto;
 }
 .multi-select::-webkit-scrollbar {
   display: none;
@@ -3559,6 +3559,11 @@ route: article
 #form_article-update [data-enabled][data-visible="false"] {
   display: none;
 }
+.form_input-container[data-property="description_external"] .editor {
+  padding: 1rem 0;
+  border: 1px solid var(--color-elaskon-generic-dark-shade-1);
+  height: 20rem;
+}
 /* --------------------------------------------------
 route: backup
 -------------------------------------------------- */
@@ -3750,21 +3755,21 @@ route: inquiry
   height: 0.8rem;
 }
 #form_inquiry-reply {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: end;
   gap: 1rem;
 }
-#form_inquiry-reply > div {
-  display: flex;
-  flex-direction: row;
-  gap: 1rem;
+#form_inquiry-reply h2, #form_inquiry-reply textarea {
+  grid-column: 1 / span 3;
 }
-#form_inquiry-reply textarea {
-  flex-grow: 1;
+#form_inquiry-reply .form_input-container {
+  grid-column: 2;
 }
 #form_inquiry-reply button {
   width: 10rem;
   margin-left: auto;
+  height: fit-content;
 }
 
 @media screen and (max-width: 1000px) {
