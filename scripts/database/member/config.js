@@ -5,6 +5,12 @@
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
+class Init {
+  constructor() {
+    this.custom = {}
+  }
+}
+
 function get(memberUuid) {
   return new Promise(function(resolve, reject) {
     connection.query({
@@ -57,4 +63,4 @@ function updateCustom(configCustom, memberUuid) {
   })
 }
 
-export {get, getCustom, updateCustom};
+export {Init, get, getCustom, updateCustom};
