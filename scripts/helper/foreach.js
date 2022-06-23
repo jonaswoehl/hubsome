@@ -23,6 +23,41 @@ export default function(context, options) {
           })
         }
       } else {
+        // ----------
+        // filtering
+        // ----------
+        // make sure that the filter hash was provided and that it looks valid (format [key]:[value] or [key]: [value])
+        if ("filter" in options.hash && /:/g.test(options.hash.filter)) {
+          // strip away the whitespaces and get multiple filter options if present
+          let filterItems = options.hash.filter.replace(" ", "").split(",");
+          // check if multiple filter options where found
+          if (filterItems.length > 0) {
+            // filter for each filter option one by one
+            // the order of the filter queries matters
+            filterItems.forEach(function(item) {
+              filterContext(context, item)
+            })
+          } else {
+            // only filter once
+            filterContext(context, options.hash.filter)
+          }
+          // shared function that applies the detected filter
+          function filterContext(contextModified, filterQuery) {
+            // get each key and value of the individual filter query
+            let components = filterQuery.split(":");
+            let key = components[0];
+            let value = components[1];
+            // enable the use of booleans by converting them from type "string" to "boolean"
+            if (/true|false/g.test(value)) {
+              value = (value === "true")
+            }
+            // filtering
+            context = contextModified.filter(function(item) {
+              return item[key] == value
+            })
+          }
+        }
+        // after all filtering is done
         context.forEach(function(contextItem, contextIndex) {
           data.index = contextIndex;
           data.last = false;
