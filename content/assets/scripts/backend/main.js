@@ -753,11 +753,23 @@ try {
 // --------------------------------------------------
 // file import overlay
 // --------------------------------------------------
-// all valid file extensions for automatic resizing
-let imageResizeExtension = [".jpg", ".jpeg", ".png"];
 try {
   // generic behavior of dropzones, independtend of file type
   let fileDropzone = document.querySelectorAll('*[data-drop-resource="file"]');
+  // ----------
+  // valid resize file formats
+  // ----------
+  // all valid file extensions for automatic resizing
+  // data is requested from the server
+  let imageResizeExtension = [];
+  socket.emit("system/file/thumbnail", {
+    type: "supported_extensions"
+  });
+  socket.on("system/file/thumbnail", function(data) {
+    if (data.status == "success") {
+      imageResizeExtension = data.data
+    }
+  })
   fileDropzone.forEach(function(fileDropzoneItem) {
     // get the file input element
     let importFile = fileDropzoneItem.querySelector('input[name="import_file"]');
@@ -839,7 +851,7 @@ try {
           }
           // if the dropped file is a resizeable image, display the option to do so
           if (imageResizeExtension.some(function(item) {
-            return item == getFileExtension(fileName)
+            return item == getFileExtension(fileName).toLocaleLowerCase();
           })) {
             let imageResize = overlayImportItem.querySelector(".image-resize");
             imageResize.dataset.visible = "true";

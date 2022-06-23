@@ -7,7 +7,22 @@ import * as shared from "../shared/index.js";
 import * as engine from "../engine/index.js";
 import * as session from "../session/index.js";
 
+import {thumbnailSupportedExtensions} from "../file/system.js";
+
 export default function(socket) {
+  // --------------------------------------------------
+  // system information
+  // --------------------------------------------------
+  socket.on("system/file/thumbnail", function(data) {
+    switch (data.type) {
+      case "supported_extensions":
+        socket.emit("system/file/thumbnail", {
+          status: "success",
+          data: thumbnailSupportedExtensions
+        })
+        break;
+    }
+  })
   // --------------------------------------------------
   // signin
   // --------------------------------------------------
