@@ -231,6 +231,54 @@
       </div>
     </section>
   {{/expand}}
+  {{!-- articles --}}
+  <h1 class="form_section-title">Artikel</h1>
+  {{#expand title="Artikel" description="Verwalten der verschiedenen Artikelgruppen" button="Erweitern" type="article"}}
+    <section class="form_section" data-type="group">
+      <h2 class="form_section-title">Artikelgruppen</h2>
+      <p>
+        // to do
+      </p>
+      {{!-- all defined collections --}}
+      {{#each article.group}}
+        <div class="form-setting-core_item-row">
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="tag">Interner Tag</label>
+            {{> shared/input/select targetGroup=this resourceGroup="tag" selectOption=../tag_internal style="dark"}}
+          </div>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="slug">Name</label>
+            <input type="text" name="name" value="{{name}}">
+          </div>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="slug">Slug</label>
+            <input class="input-uuid" type="text" name="slug" value="{{slug}}">
+          </div>
+          <div class="image-size_item-action" data-action="remove">
+            {{{svg "images/icons/bin.svg"}}}
+          </div>
+        </div>
+      {{/each}}
+      {{!-- new line placeholder --}}
+      <div class="form-setting-core_item-row" data-template="true">
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="tag">Interner Tag</label>
+            {{> shared/input/select targetGroup=this resourceGroup="tag" selectOption=tag_internal style="dark"}}
+          </div>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="slug">Bezeichnung</label>
+            <input type="text" name="name" value="">
+          </div>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="slug">Slug</label>
+            <input class="input-uuid" type="text" name="slug">
+          </div>
+          <div class="image-size_item-action" data-action="add">
+            {{{svg "images/icons/add.svg"}}}
+          </div>
+      </div>
+    </section>
+  {{/expand}}
   {{!-- files --}}
   <h1 class="form_section-title">Dateisystem</h1>
   {{#expand title="Bildgrößen" description="Verwalten der verschiedenen Skalierungen, welche im Zuge des Medienuploads automatisch erstellt werden" button="Erweitern" type="image"}}
