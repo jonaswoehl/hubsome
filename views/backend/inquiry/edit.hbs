@@ -11,6 +11,7 @@
       <a class="content-header_icon" href="/backend/page/delete?uuid={{page.data.uuid}}">{{{svg "images/icons/bin.svg"}}}</a>
     </div>
   </div>
+  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_inquiry-update">Speichern</button>
 {{/insert}}
 {{#with inquiry}}
     <div class="inquiry" data-status="{{status}}">
@@ -63,8 +64,11 @@
             <form id="form_inquiry-reply" method="post" data-uuid="{{uuid}}">
                 <h2>Antwort verfassen</h2>
                 <textarea name="message" rows="4" placeholder="Antwort hier eingeben"></textarea>
+                <div class="form_section-element form_input-container">
+                    <label class="form_input-label" for="advisor">Absenden als</label>
+                    {{> shared/input/select targetGroup=this resourceGroup="sender" selectOption=../advisor type="person"}}
+                </div>
                 <button class="button button_main-action" type="submit">{{{svg "images/icons/send.svg"}}}<span>Absenden</span></button>
-                <button class="hidden" type="submit" name="button" form="form_inquiry-reply"></button>
             </form>
         </div>
         {{!-- sidebar --}}
@@ -92,7 +96,6 @@
                         <label class="form_input-label" for="status">Aktueller Status</label>
                         {{> shared/input/select targetGroup=this resourceGroup="status" selectOption=../status type="status"}}
                     </div>
-                    <button class="hidden" type="submit" name="button" form="form_inquiry-update"></button>
                 </form>
             </div>
         </div>
