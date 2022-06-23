@@ -26,6 +26,9 @@ let filePathName = path.join(config.app.root, config.app.file.path, config.app.f
 let mediaPathName = path.join(config.app.root, config.app.media.path, config.app.media.directory);
 let themePathName = path.join(config.app.root, config.app.theme.path, config.app.theme.directory);
 
+// define the file types of the uploaded file that thumbnails can be generated for
+const thumbnailSupportedExtensions = [".jpg", ".jpeg", ".png", ".gif", ".tiff"];
+
 // index all user uploadable and managable files
 // content/files
 function indexFiles() {
@@ -220,8 +223,6 @@ function upload(buffer, data) {
           // -----
           // thumbnail
           // -----
-          // define the file types of the uploaded file that thumbnails can be generated for
-          let thumbnailSupportedExtensions = [".jpg", ".png", ".gif", ".tiff"];
           // function for checking if the upload file type is valid for thumbnail conversion
           function thumbnailSupported(thumbnailExtension) {
             // make sure that all cases are processed, e.g. .JPG instead of .jpg
@@ -521,4 +522,4 @@ function writeFile(buffer, targetPath) {
   })
 }
 
-export {create, indexFiles, move, read, remove, rename, upload, writeFile};
+export {create, indexFiles, move, read, remove, rename, upload, writeFile, thumbnailSupportedExtensions};

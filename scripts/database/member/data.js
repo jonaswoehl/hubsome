@@ -8,6 +8,7 @@ const database = {
   history: history
 }
 import * as shared from "../../shared/index.js";
+import {Init as ConfigInit} from "./config.js";
 
 
 /*
@@ -19,8 +20,8 @@ function create(businessUuid, genderUuid, firstName, lastName, email, emailUpdat
   return new Promise(function(resolve, reject) {
     let uuid = shared.uuid.create();
     connection.query({
-      sql: "INSERT INTO member (uuid, business_uuid, gender_uuid, first_name, last_name, email, email_update, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      values: [uuid, businessUuid, genderUuid, firstName, lastName, email, emailUpdate, active, createdBy]
+      sql: "INSERT INTO member (uuid, business_uuid, gender_uuid, first_name, last_name, email, email_update, config, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      values: [uuid, businessUuid, genderUuid, firstName, lastName, email, emailUpdate, JSON.stringify(new ConfigInit()), active, createdBy]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)
