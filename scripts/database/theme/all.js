@@ -5,6 +5,20 @@
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
+function get() {
+  return new Promise(function(resolve, reject) {
+    connection.query({
+      sql: "SELECT * FROM theme"
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve(results)
+      }
+    })
+  })
+}
+
 function getActive() {
   return new Promise(function(resolve, reject) {
     connection.query({
@@ -25,4 +39,4 @@ function getActive() {
   })
 }
 
-export {getActive};
+export {get, getActive};
