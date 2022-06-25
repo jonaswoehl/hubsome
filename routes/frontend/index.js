@@ -25,6 +25,11 @@ import tagRoute from "./tag.js";
 // executes on every call of https://partner.elaskon.de/[...]
 // --------------------------------------------------
 router.use(async function(req, res, next) {
+  shared.debug("req.headers", req.headers)
+  let locale = req.headers["accept-language"].split(",");
+  shared.debug("locale", locale);
+  let userAgent = req.headers["user-agent"];
+  shared.debug("user agent", userAgent);
   // global boolean in session indicating that the client is signed in (backend or frontend)
   res.locals.signin = req.session.signin;
   if (req.session.signin) {
@@ -48,7 +53,8 @@ router.use(async function(req, res, next) {
   res.locals.connection = {
     request: {
       original_url: req.originalUrl,
-      base_url: req.baseUrl
+      base_url: req.baseUrl,
+      query: req.query
     }
   }
   // get the business that runs the plattform and write it to the session for displaying purpose
@@ -146,10 +152,10 @@ router.use(async function(req, res, next) {
       // ----------
       res.locals.article = await database.article.all.get();
       res.locals.article_group = await database.setting.core.article.getGroupAll({
-          extend: {
-            article: true
-          }
-        })
+        extend: {
+          article: true
+        }
+      })
     }
     if (req.session.advisor) {
       res.locals.advisor = await database.advisor.data.get(req.session.advisor.uuid);
