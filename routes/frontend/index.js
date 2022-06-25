@@ -144,13 +144,12 @@ router.use(async function(req, res, next) {
       // ----------
       // articles
       // ----------
-      res.locals.article = {
-        group: await database.setting.core.article.getGroupAll({
+      res.locals.article = await database.article.all.get();
+      res.locals.article_group = await database.setting.core.article.getGroupAll({
           extend: {
             article: true
           }
         })
-      }
     }
     if (req.session.advisor) {
       res.locals.advisor = await database.advisor.data.get(req.session.advisor.uuid);
@@ -169,7 +168,7 @@ router.use(function(req, res, next) {
   // can be used inside the backend when writing pages and posts
   let context = {
     advisor: res.locals.advisor,
-    article: res.locals.article,
+    article_group: res.locals.article_group,
     member: res.locals.member,
     membership: res.locals.membership,
     page: res.locals.page
