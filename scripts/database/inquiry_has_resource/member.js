@@ -43,7 +43,6 @@ function getInquiry(memberUuid) {
             })
         }
         let inquiryUuid = await getInquiryUuid(memberUuid);
-        shared.debug("inquiry uuid", inquiryUuid)
         if (inquiryUuid.length > 0) {
             let tmpArray = [];
             await Promise.all(inquiryUuid.map(async function(item) {

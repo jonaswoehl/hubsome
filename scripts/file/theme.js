@@ -48,7 +48,6 @@ function validate(buffer) {
       reject("error initializing the zip object: " + error)
     }
     let zipEntries = zip.getEntries();
-    shared.debug("zipEntries", zipEntries);
     // validating the theme contents
     try {
       // ----------

@@ -28,8 +28,6 @@ function clear(articleUuid) {
 
 function getArticle(tagUuid) {
   return new Promise(async function(resolve, reject) {
-    shared.debug("inside get article", tagUuid)
-    // 
     function getArticleUuid(tagUuid) {
       return new Promise(function(resolve, reject) {
         connection.query({

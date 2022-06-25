@@ -32,7 +32,6 @@ router.get("/", async function(req, res) {
       }
     })
   }
-  shared.debug("membership all extended", membershipAllExtended)
   res.render("backend/membership/index", {
     title: [{
       name: "Einstellung",

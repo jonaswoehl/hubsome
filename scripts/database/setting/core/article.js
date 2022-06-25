@@ -25,7 +25,6 @@ class ArticleGroup {
 }
 
 function get() {
-    shared.debug("called get", true)
     return new Promise(function(resolve, reject) {
         connection.query({
             sql: "SELECT * FROM setting WHERE kind=? AND type=?",
