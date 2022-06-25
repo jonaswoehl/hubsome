@@ -78,6 +78,7 @@ export default function(socket) {
         version: data.version,
         description_external: data.description_external,
         description_internal: data.description_internal,
+        property_custom: data.property_custom,
         active: data.active,
         user_uuid: data.user_uuid,
         uuid: data.article_uuid
@@ -107,8 +108,11 @@ export default function(socket) {
       // iterate over all tables and get all records
       await Promise.all(tableAll.map(async function(table, tableIndex) {
         let tableName = Object.values(table)[0];
-        if (tableName in database && tableName !== "session") {
-          backup[tableName] = await database[tableName].all.get();
+        let tableObjectName = tableName.replace(/_./g, function(item) {
+          return item.toUpperCase().replace("_", "")
+        })
+        if (tableObjectName in database && tableName !== "session") {
+          backup[tableName] = await database[tableObjectName].all.get();
         }
       }));
       let timestamp = helper.date(new Date(), "yy-mm-dd_hh-mm-ss");
@@ -852,6 +856,9 @@ export default function(socket) {
           await database.setting.core.link.updateRoot(data.root);
           await database.setting.core.link.updateCollection(data.collection);
           break;
+        case "property":
+          await database.setting.core.property.update(data.property);
+          break;
         case "social":
           await database.setting.core.social.update({
             user_uuid: data.user_uuid,
@@ -862,7 +869,6 @@ export default function(socket) {
           await database.setting.core.terminology.updateResource(data.resource)
           break;
         case "article":
-          shared.debug("inside socket", data)
           await database.setting.core.article.updateGroup({
             user_uuid: data.user_uuid,
             group: data.group

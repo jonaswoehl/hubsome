@@ -53,6 +53,7 @@ router.get("/core", async function(req, res) {
       item.tag = await database.tag.data.get(item.tag_uuid)
     }))
   }
+  let property = await database.setting.core.property.get();
   res.render("backend/setting/core", {
     title: [{
       name: "Einstellung",
@@ -80,6 +81,7 @@ router.get("/core", async function(req, res) {
     article: {
       group: articleGroup
     },
+    property: property,
     social: socialData,
     tag_internal: tagInternalData
   })

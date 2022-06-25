@@ -148,6 +148,36 @@ try {
             type: "language"
           })
           break;
+        case "property":
+          let propertyResource = updateCategoryItem.querySelectorAll('section[data-update="true"]');
+          let propertyHasItem = (updateCategoryItem.querySelectorAll('.form-setting-core_item-row[data-type="property"]:not([data-template="true"])').length > 0);
+          let property = null;
+          if (propertyResource && propertyHasItem) {
+            property = {};
+            propertyResource.forEach(function(propertyResourceItem) {
+              property[propertyResourceItem.dataset.type] = [];
+              let propertyItem = propertyResourceItem.querySelectorAll('.form-setting-core_item-row[data-type="property"]:not([data-template="true"])');
+              propertyItem.forEach(function(item) {
+                let name = item.querySelector('input[name="name"]').value;
+                let code = item.querySelector('input[name="code"]').value;
+                property[propertyResourceItem.dataset.type].push({
+                  name: name,
+                  code: code
+                })
+              })
+            })
+          }
+          console.log({
+            user: userUuid,
+            property: property,
+            type: "property"
+          })
+          socket.emit("backend/setting/core/update", {
+            user: userUuid,
+            property: property,
+            type: "property"
+          })
+          break;
         case "terminology":
           // ----------
           // setting - core - terminology
@@ -304,10 +334,15 @@ try {
           input.forEach(function(inputItem) {
             inputItem.addEventListener("keydown", function() {
               let parentExpand = inputItem.closest(".expand");
+              let parentSection = inputItem.closest(".expand section");
               // mark the parent expand element as updated
               parentExpand.dataset.update = "true";
+              // if there is a section inside the expand, mark it as updated, too
+              if (parentSection) {
+                parentSection.dataset.update = "true";
+              }
               if (parentExpand.dataset.type && parentExpand.dataset.type == "mailbox-item") {
-                inputItem.closest('.expand[data-type="mailbox"]').dataset.update = "true"
+                inputItem.closest('.expand[data-type="mailbox"]').dataset.update = "true";
               }
             })
           })

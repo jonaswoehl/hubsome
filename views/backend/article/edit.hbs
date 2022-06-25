@@ -47,6 +47,13 @@
         <label class="form_input-label" for="description-internal">Beschreibung Intern</label>
         <textarea name="description-internal" rows="3">{{article.description_internal}}</textarea>
       </div>
+      {{!-- custom properties --}}
+      {{#foreach article.config.property}}
+        <div class="form_section-element form_input-container" data-type="property_custom">
+          <label class="form_input-label" for="{{code}}">{{#lookupArray ../core.property.article "code" code}}{{name}}{{/lookupArray}}</label>
+          <input type="text" name="{{code}}" value="{{value}}">
+        </div>
+      {{/foreach}}
     </section>
     <section class="form_section">
       <h1 class="form_section-title">Kategorisierung</h1>

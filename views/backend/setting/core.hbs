@@ -231,14 +231,49 @@
       </div>
     </section>
   {{/expand}}
+  {{!-- categorization --}}
+  <h1 class="form_section-title">Kategorisierung</h1>
+  {{#expand title="Individuelle Eigenschaften" description="to do" button="Erweitern" type="property"}}
+    <section class="form_section" data-type="article">
+      <h2 class="form_section-title">Artikel</h2>
+      <p>Lorem ipsum dolor sit, amet consectetur adipisicing elit. Nobis libero eaque, tempore porro totam, voluptatibus est praesentium cum quis distinctio voluptas eos eligendi ducimus fugit maiores autem dignissimos doloribus quisquam?</p>
+      {{#each property.article}}
+        <div class="form-setting-core_item-row" data-type="property">
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="name">Bezeichnung</label>
+            <input type="text" name="name" placeholder="Name der Eigenschaft" value="{{name}}">
+          </div>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="code">ID</label>
+            <input type="text" name="code" placeholder="ID der Eigenschaft" value="{{code}}">
+          </div>
+          <div class="image-size_item-action" data-action="remove">
+            {{{svg "images/icons/bin.svg"}}}
+          </div>
+        </div>
+      {{/each}}
+      {{!-- new line placeholder --}}
+      <div class="form-setting-core_item-row" data-type="property" data-template="true">
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="name">Bezeichnung</label>
+            <input type="text" name="name" placeholder="Name der Eigenschaft">
+          </div>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="code">ID</label>
+            <input type="text" name="code" placeholder="ID der Eigenschaft">
+          </div>
+          <div class="image-size_item-action" data-action="add">
+            {{{svg "images/icons/add.svg"}}}
+          </div>
+      </div>
+    </section>
+  {{/expand}}
   {{!-- articles --}}
   <h1 class="form_section-title">Artikel</h1>
   {{#expand title="Artikel" description="Verwalten der verschiedenen Artikelgruppen" button="Erweitern" type="article"}}
     <section class="form_section" data-type="group">
       <h2 class="form_section-title">Artikelgruppen</h2>
-      <p>
-        // to do
-      </p>
+      <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Fuga enim aperiam dolores illum, quia adipisci id quidem expedita veniam amet magni nesciunt dolore eius repudiandae. Magni dolore suscipit blanditiis amet?</p>
       {{!-- all defined collections --}}
       {{#each article.group}}
         <div class="form-setting-core_item-row">
