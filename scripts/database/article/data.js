@@ -6,6 +6,12 @@ import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 import * as file from "../../file/index.js";
 
+class InitConfig {
+  constructor() {
+    this.property = null
+  }
+}
+
 function create(data) {
   return new Promise(function(resolve, reject) {
     let uuid;
@@ -36,6 +42,7 @@ function get(uuid) {
       if (error) {
         reject(error)
       } else {
+        results[0].config = JSON.parse(results[0].config);
         resolve(results[0])
       }
     })
@@ -44,6 +51,9 @@ function get(uuid) {
 
 function update(data) {
   return new Promise(function(resolve, reject) {
+    if (data.property_custom !== null) {
+      updatePropertyCustom(data.uuid, data.property_custom)
+    }
     connection.query({
       sql: "UPDATE article SET reference_number=?, name=?, version=?, description_external=?, description_internal=?, active=?, updated_by=? WHERE uuid=?",
       values: [data.reference_number, data.name, data.version, data.description_external, data.description_internal, data.active, data.user_uuid, data.uuid]
@@ -94,4 +104,34 @@ function migrate(fileBuffer, fileType) {
   })
 }
 
-export {create, get, update, migrate};
+function updatePropertyCustom(uuid, property) {
+  return new Promise(async function(resolve, reject) {
+    let articleData = await get(uuid);
+    property.forEach(function(propertyItem) {
+      let index = articleData.config.property.findIndex(function(item) {
+        return item.code == propertyItem.code
+      })
+      if (index !== -1) {
+        articleData.config.property[index].value = propertyItem.value
+      }
+    })
+    await updateConfig(uuid, articleData.config)
+  })
+}
+
+function updateConfig(uuid, config) {
+  return new Promise(function(resolve, reject) {
+    connection.query({
+      sql: "UPDATE article SET config=? WHERE uuid=?",
+      values: [JSON.stringify(config), uuid]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve()
+      }
+    })
+  })
+}
+
+export {InitConfig, create, get, update, migrate, updateConfig};
