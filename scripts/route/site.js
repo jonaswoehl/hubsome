@@ -7,6 +7,7 @@ function getUrl(resourceData, resourceTag, collection) {
       let url;
       // initialize the variable that will be empty or hold the collection slug
       let collectionSlug;
+      let collectionSlugItem = [];
       if (collection.length > 0 && resourceTag.length > 0) {
         // iterate over all defined collections
         collection.forEach(function(collectionItem) {
@@ -14,6 +15,7 @@ function getUrl(resourceData, resourceTag, collection) {
           if (resourceTag.some(function(resourceTagItem) {
             return resourceTagItem.uuid == collectionItem.tag_uuid
           })) {
+            collectionSlugItem.push(collectionItem.slug)
             // write the slug of the collection to the global variable
             collectionSlug = collectionItem.slug
           }
@@ -22,9 +24,9 @@ function getUrl(resourceData, resourceTag, collection) {
       // initialize the variable that may be overwritten with the collection slug, otherwise it remains an empty string
       let collectionUrl = "";
       // check if a collection was found for the page
-      if (collectionSlug) {
+      if (collectionSlugItem.length > 0) {
         // overwrite the empty collection url with the collection slug
-        collectionUrl = "/" + collectionSlug;
+        collectionUrl = "/" + collectionSlugItem.join("/");
       }
       // compose the page url
       url = collectionUrl + "/" + resourceData.slug;

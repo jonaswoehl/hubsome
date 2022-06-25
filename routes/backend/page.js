@@ -17,9 +17,13 @@ router.get("/", async function(req, res) {
   let collectionAll = await database.setting.core.link.getCollectionAll();
   let collection = [];
   pageData.forEach(function(page) {
-    // reconstruct the collection slug (only works for onedimensional collections)
-    let regexReplace = new RegExp("\/|" + page.slug, "g");
-    let collectionSlug = page.url.replace(regexReplace, "");
+    // get only the collection slug for grouping pages by their collection
+    let collectionMatch = page.url.match(/\/.*\//g);
+    let collectionSlug = "";
+    // make sure that a collection was found before overwriting the empty collectionSlug variable
+    if (collectionMatch !== null && collectionMatch.length > 0) {
+      collectionSlug = collectionMatch[0]
+    }
     // ----------
     // sort the pages by collection
     // ----------

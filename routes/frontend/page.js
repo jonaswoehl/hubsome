@@ -14,6 +14,7 @@ import * as config from "../../config.js";
 import * as file from "../../scripts/file/index.js";
 import * as engine from "../../scripts/engine/index.js";
 import * as helper from "../../scripts/helper/index.js";
+import * as route from "../../scripts/route/index.js";
 
 let themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme");
 let themeViewsDirectory = path.join(themeDirectory, "views");
@@ -21,9 +22,10 @@ let themeLayoutsDirectory = path.join(themeViewsDirectory, "layouts");
 // --------------------------------------------------
 // handling of requests via https://partner.elaskon.de/
 // --------------------------------------------------
-router.get("/:identifier?/:nested_slug?", async function(req, res, next) {
+router.get("/*", async function(req, res, next) {
+  let routeItem = req.params[0].split("/");
   // get the requested route/slug
-  let slug;
+  let slug = routeItem.pop();
   // initialize the variable that will hold the compiled html to be insertend in the {{{content}}} block in the view
   let content;
   let title;
@@ -34,14 +36,7 @@ router.get("/:identifier?/:nested_slug?", async function(req, res, next) {
     // publically available pages
     // when public == true and published = true and pageHasMembership == null
     // --------------------
-    if (req.params.identifier !== undefined && req.params.nested_slug !== undefined) {
-      pageData = await database.page.data.getBySlug(req.params.nested_slug);
-      slug = req.params.nested_slug;
-    } else if (req.params.identifier !== undefined ) {
-      pageData = await database.page.data.getBySlug(req.params.identifier);
-      slug = req.params.identifier;
-    }
-    if (slug) {
+    if (slug !== "") {
       switch (slug) {
         case "index":
           res.redirect("/");
@@ -54,17 +49,18 @@ router.get("/:identifier?/:nested_slug?", async function(req, res, next) {
           }
           break;
       }
+      pageData = await database.page.data.getBySlug(slug);
       if (typeof pageData == "object") {
         if (pageData.published == true) {
           if (pageData.restricted == false) {
             // page is marked as publically available
             // check if the page belongs to a collection and re-route if necessary
-            processCollection(pageData)
+            await processCollection(pageData)
             // render the page to the client
             renderPage(pageData)
           } else {
             // check if there is a dedicated signin route and if the member is signed in
-            processSignin()
+            processSignin();
             // ----------
             // access validation
             // ----------
@@ -80,7 +76,7 @@ router.get("/:identifier?/:nested_slug?", async function(req, res, next) {
               }
             }
             // check if the page belongs to a collection and re-route if necessary
-            processCollection(pageData)
+            await processCollection(pageData)
             // render the page to the client
             renderPage(pageData)
           }
@@ -140,34 +136,39 @@ router.get("/:identifier?/:nested_slug?", async function(req, res, next) {
     // if no dedicated signin.hbs view is existent, the default view will be rendered
     if ("member" in req.session == false && fs.existsSync(path.join(themeViewsDirectory, "signin.hbs"))) {
       if (req.path !== "/signin") {
-        res.redirect("/signin?redirect=" + req.originalUrl);
+        let redirectString = "/signin";
+        if (req.originalUrl !== "/") {
+          redirectString += `?redirect=${req.originalUrl}`
+        }
+        res.redirect(redirectString);
       }
     }
   }
   // ----------
   // shared function for checking if a page is part of a collection and needs to be redirected
   // ----------
-  async function processCollection(pageData) {
-    let collectionAll = await database.setting.core.link.getCollectionAll();
-    // evaluate wether there are any collections to process
-    if (collectionAll.length > 0) {
-      let pageTagAll = await database.pageHasResource.tag.getTag(pageData.uuid);
-      if (pageTagAll && pageTagAll.length > 0) {
-        let collectionSlug;
-        if (collectionAll.length > 0) {
-          collectionAll.forEach(function(collectionItem) {
-            if (pageTagAll.some(function(item) {
-              return item.uuid == collectionItem.tag_uuid
-            })) {
-              collectionSlug = collectionItem.slug
+  function processCollection(pageData) {
+    return new Promise(async function(resolve, reject) {
+        // evaluate wether there are any collections to process
+        // to prevent infinite loops, make sure that a collection redirect is only done 
+        if (routeItem.length == 0) {
+          // only fetch the collection data when its really necessary
+          let collectionAll = await database.setting.core.link.getCollectionAll();
+          // make sure there is at least one collection defined
+          if (collectionAll.length > 0) {
+            // get all tags linked to the page
+            let pageTagAll = await database.pageHasResource.tag.getTag(pageData.uuid);
+            // resolve the actual apge url including possible collections
+            let pageURL = await route.site.getUrl(pageData, pageTagAll, collectionAll);
+            // check if the final url contains a collection (2 or more "/")
+            if (/\/.*\//g.test(pageURL)) {
+              // if a collection was detected, redirect to the proper url
+              res.redirect(pageURL)
             }
-          })
-          if (req.params.nested_slug == undefined && typeof collectionSlug == "string" && collectionSlug !== "") {
-            res.redirect("/" + collectionSlug + "/" + slug)
           }
         }
-      }
-    }
+        resolve()
+    })
   }
   // ----------
   // shared function for rendering a regular page
