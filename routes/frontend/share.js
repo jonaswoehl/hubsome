@@ -41,7 +41,7 @@ router.get("/:token", async function(req, res) {
       file: function(options) {
         let data;
         if (options.data) {
-          data = engine.frontend.handlebars.createFrame(options.data);
+          data = engine.frontend().handlebars.createFrame(options.data);
         }
         data.root = resourceData;
         data.request = {
