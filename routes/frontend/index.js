@@ -85,6 +85,9 @@ router.use(async function(req, res, next) {
   }
   // only make the following data available when the member is signed in
   if (req.session.signin) {
+    // --------------------
+    // member
+    // --------------------
     if (req.session.member) {
       res.locals.member = req.session.member;
       res.locals.member.business = await database.business.data.get(req.session.member.business_uuid);
@@ -146,22 +149,47 @@ router.use(async function(req, res, next) {
       // ----------
       // pages
       // ----------
-      res.locals.page = await database.page.all.get();
+      res.locals.member.page = await database.page.all.get();
       // ----------
       // articles
       // ----------
-      res.locals.article = await database.article.all.get();
-      res.locals.article_group = await database.setting.core.article.getGroupAll({
+      res.locals.member.article = await database.article.all.get();
+      res.locals.member.article_group = await database.setting.core.article.getGroupAll({
         extend: {
           article: true
         }
       })
     }
+    // --------------------
+    // advisor
+    // --------------------
     if (req.session.advisor) {
       res.locals.advisor = await database.advisor.data.get(req.session.advisor.uuid);
       res.locals.advisor.business = await database.businessHasResource.advisor.getBusiness(req.session.advisor.uuid);
-      res.locals.page = await database.page.all.get();
-      res.locals.post = await database.post.all.get();
+      // ----------
+      // files
+      // ----------
+      let filePath = "/";
+      if (req.query.path) {
+        filePath = req.query.path
+      }
+      res.locals.advisor.file = await database.file.all.getByPath(filePath);
+      if (res.locals.advisor.file !== null && res.locals.advisor.file.length > 0) {
+        await Promise.all(res.locals.advisor.file.map(async function(item) {
+          item.advisor = await database.fileHasResource.advisor.getAdvisor(item.uuid)
+        }))
+      }
+      // ----------
+      // articles
+      // ----------
+      res.locals.advisor.article = await database.article.all.get();
+      res.locals.advisor.article_group = await database.setting.core.article.getGroupAll({
+        extend: {
+          article: true
+        }
+      })
+      res.locals.advisor.page = await database.page.all.get();
+      res.locals.advisor.post = await database.post.all.get();
     }
   }
   next();

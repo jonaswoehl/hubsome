@@ -67,6 +67,21 @@ function get(advisorUuid) {
   })
 }
 
+function getUuid(advisorEmail) {
+  return new Promise(function(resolve, reject) {
+    connection.query({
+      sql: "SELECT uuid FROM advisor WHERE email=?",
+      values: [advisorEmail]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error);
+      } else {
+        resolve(results[0].uuid);
+      }
+    })
+  })
+}
+
 function update(advisorUuid, genderUuid, title, firstName, lastName, position, biography, email, phoneMobile, phoneLandline, businessUuid, divisionUuid, emailUpdate, active, userUuid) {
   return new Promise(function(resolve, reject) {
     connection.query({
@@ -104,4 +119,4 @@ function verifyEmail(email) {
   })
 }
 
-export {create, remove, get, update, verifyEmail};
+export {create, remove, get, getUuid, update, verifyEmail};

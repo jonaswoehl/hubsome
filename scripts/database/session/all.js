@@ -4,10 +4,12 @@
 // --------------------------------------------------
 import path from "path";
 import connection from "../setup/connection.js";
+import * as advisor from "../advisor/index.js";
 import * as business from "../business/index.js";
 import * as member from "../member/index.js";
 import * as user from "../user/index.js";
 const database = {
+  advisor: advisor,
   business: business,
   member: member,
   user: user
@@ -48,7 +50,7 @@ function getResource(resource) {
         }))
         resolve(resourceArray)
       } else {
-        resolve()
+        resolve(null)
       }
     } catch(error) {
       reject(error)
