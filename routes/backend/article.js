@@ -38,7 +38,7 @@ router.get("/:uuid/edit", async function(req, res) {
   shared.debug("before resource", true)
   // extend the articleData object with its linked data
   articleData.membership = await database.articleHasResource.membership.getMembership(uuid);
-  articleData.article = await database.articleHasResource.article.getArticle(uuid);
+  articleData.article = await database.articleHasResource.article.getArticleChildren(uuid);
   articleData.parent = await database.articleHasResource.article.getArticleParent(uuid);
   shared.debug("after parent", true)
 

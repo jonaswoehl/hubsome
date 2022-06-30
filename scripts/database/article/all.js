@@ -4,29 +4,30 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
-import * as articleData from "./data.js";
+import * as articleShared from "./shared.js";
 import { InitConfig } from "./data.js";
 const database = {
   article: {
-    data: articleData
+    shared: articleShared
   }
 }
 
-import {defaultColumn} from "./index.js";
+import { defaultColumn } from "./shared.js";
 
 function get() {
   return new Promise(function(resolve, reject) {
     connection.query({
       sql: "SELECT * FROM article"
-    }, function(error, results, fields) {
+    }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
         if (results.length > 0) {
-          results.forEach(function(item) {
-            item.config = JSON.parse(item.config)
-          })
+          await Promise.all(results.map(async function(item) {
+            await database.article.shared.extend(item)
+          }))
         }
+        shared.debug("article results", results)
         resolve(results)
       }
     })

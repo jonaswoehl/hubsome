@@ -3,9 +3,11 @@
 // e.g. database
 // --------------------------------------------------
 import connection from "../setup/connection.js";
-import * as article from "../article/index.js";
+import * as articleData from "../article/data.js";
 const database = {
-  article: article
+  article: {
+    data: articleData
+  }
 }
 import * as shared from "../../shared/index.js";
 
@@ -24,9 +26,9 @@ function clear(articleUuid) {
   })
 }
 
-function getArticle(articleUuid) {
+function getArticleChildren(articleUuid) {
   return new Promise(async function(resolve, reject) {
-    function getArticleVersionUuid(articleUuid) {
+    function getArticleChildrenUuid(articleUuid) {
       return new Promise(function(resolve, reject) {
         connection.query({
           sql: "SELECT * FROM article_has_resource WHERE article_uuid=? AND resource=?",
@@ -40,12 +42,14 @@ function getArticle(articleUuid) {
         })
       })
     }
-    let articleVersionUuid = await getArticleVersionUuid(articleUuid);
+    let articleChildrenUuid = await getArticleChildrenUuid(articleUuid);
     let tmpArray = null;
-    if (articleVersionUuid.length > 0) {
+    if (articleChildrenUuid.length > 0) {
       tmpArray = [];
-      await Promise.all(articleVersionUuid.map(async function(item) {
-        tmpArray.push(await database.article.data.get(item.resource_uuid))
+      await Promise.all(articleChildrenUuid.map(async function(item) {
+        tmpArray.push(await database.article.data.get(item.resource_uuid, {
+          relations: false
+        }))
       }))
     }
     resolve(tmpArray)
@@ -69,12 +73,13 @@ function getArticleParent(articleUuid) {
       })
     }
     let articleParentUuid = await getArticleParentUuid(articleUuid);
-    shared.debug("article parent", articleParentUuid)
     let tmpArray = null;
     if (articleParentUuid.length > 0) {
       tmpArray = [];
       await Promise.all(articleParentUuid.map(async function(item) {
-        tmpArray.push(await article.data.get(item.article_uuid))
+        tmpArray.push(await database.article.data.get(item.article_uuid, {
+          relations: false
+        }))
       }))
     }
     resolve(tmpArray)
@@ -105,4 +110,4 @@ function update(articleUuid, articleArray) {
   })
 }
 
-export {getArticle, getArticleParent, update};
+export {getArticleChildren, getArticleParent, update};

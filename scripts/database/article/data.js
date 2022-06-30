@@ -5,8 +5,12 @@
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 import * as file from "../../file/index.js";
-
-import {defaultColumn} from "./index.js";
+import * as articleShared from "./shared.js";
+const database = {
+  article: {
+    shared: articleShared
+  }
+}
 
 class InitConfig {
   constructor() {
@@ -35,18 +39,28 @@ function create(data) {
   })
 }
 
-function get(uuid) {
+function get(uuid, options) {
   return new Promise(function(resolve, reject) {
     connection.query({
       sql: "SELECT * FROM article WHERE uuid=?",
       values: [uuid]
-    }, function(error, results, fields) {
+    }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
         if (results.length > 0) {
-          let resultProcessed = processArticle(results[0]);
-          resolve(resultProcessed);
+          if (typeof options == "object") {
+            if ("relations" in options && options.relations == false) {
+              await database.article.shared.extend(results[0], {
+                relations: false
+              });
+              resolve(results[0])
+            }
+          } else {
+            await database.article.shared.extend(results[0]);
+            resolve(results[0]);
+          }
+          
         } else {
           resolve(null)
         }
@@ -55,31 +69,18 @@ function get(uuid) {
   })
 }
 
-function processArticle(articleItem) {
-    articleItem.config = JSON.parse(articleItem.config);
-    articleItem.custom = [];
-    Object.keys(articleItem).forEach(function(item) {
-      if (item !== "custom" && defaultColumn.some(function(defaultColumnItem) {
-        return defaultColumnItem == item
-      }) == false) {
-        articleItem.custom.push(item)
-      }
-    })
-    return articleItem
-}
-
 function getByReferenceNumber(referenceNumber) {
   return new Promise(function(resolve, reject) {
     connection.query({
       sql: "SELECT * FROM article WHERE reference_number=?",
       values: [referenceNumber]
-    }, function(error, results, fields) {
+    }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
         if (results.length > 0) {
-          let resultProcessed = processArticle(results[0]);
-          resolve(resultProcessed)
+          await database.article.shared.extend(results[0]);
+          resolve(results[0]);
         } else {
           resolve(null)
         }
