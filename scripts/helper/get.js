@@ -9,7 +9,20 @@
 import * as shared from "../shared/index.js";
 
 export default function(resource, options) {
-    let locals = options.data.root._locals;
+    let locals = {};
+    // also process cases where no "_locals" object is present (e.g. when the helper was called via engine.frontend().renderView()) where there is no res.locals context
+    if (typeof options == "object" && "data" in options && "root" in options.data) {
+        if ("_locals" in options.data.root) {
+            locals = options.data.root._locals
+        } else {
+            locals = options.data.root
+        }
+    }
+    // resource="[RESOURCE]" may be provided when calling the helper to overwrite the resource given as first parameter
+    // this may improve the readability of the helper
+    if ("resource" in options.hash) {
+        resource = options.hash.resource
+    }
     let result = "";
     let context;
     // make sure to get the resource from the right place by implementing fallbacks
@@ -47,14 +60,50 @@ export default function(resource, options) {
                 let components = filterQuery.replace(/,|\s/g, "").split(":");
                 let key = components[0];
                 let value = components[1];
-                // enable the use of booleans by converting them from type "string" to "boolean"
-                if (/true|false/g.test(value)) {
-                    value = (value === "true")
+                if (/\./g.test(key)) {
+                    let level = key.split(".");
+                    applyFilter(contextModified, level);
+                } else {
+                    // enable the use of booleans by converting them from type "string" to "boolean"
+                    if (/true|false/g.test(value)) {
+                        value = (value === "true")
+                    }
+                    applyFilter(contextModified, key);
                 }
-                // filtering
-                context = contextModified.filter(function(item) {
-                    return item[key] == value
-                })
+                function applyFilter(contextModified, key) {
+                    // filtering
+                    context = contextModified.filter(function(item) {
+                        if (Array.isArray(key) && typeof item[key[0]] == "object") {
+                            // ----------
+                            // multi dimensional filters
+                            // ----------
+                            try {
+                                let object = item[key[0]];
+                                // start with an offset of one index since the [0] is the identifier of the root object
+                                key.slice(1).forEach(function(keyItem) {
+                                    // check if the current level is present as object key in the current iteration
+                                    if (keyItem in object) {
+                                        // overwrite the root object for the next iteration step
+                                        object = object[keyItem]
+                                    } else {
+                                        // exit the iterations to return false for the filter item
+                                        throw "not found"
+                                    }
+                                })
+                                // when all keys where processed, the array item can be marked as true to remain in the filter
+                                return true
+                            } catch(error) {
+                                // an error was thrown which means that the filter does not apply, so "false" can be returned
+                                return false
+                            }
+                        } else {
+                            // ----------
+                            // one dimensional filter
+                            // ----------
+                            return item[key] == value
+                        }
+                    })
+                }
             }
         }
         if (context.length > 0) {
