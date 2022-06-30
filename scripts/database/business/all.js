@@ -3,8 +3,10 @@
 // e.g. setup.connection
 // --------------------------------------------------
 import connection from "../setup/connection.js";
+import * as membership from "../membership/index.js";
 import * as setup from "../setup/index.js";
 const database = {
+  membership: membership,
   setup: setup
 }
 import * as file from "../../file/index.js";
@@ -18,10 +20,15 @@ function get() {
   return new Promise(function(resolve, reject) {
     connection.query({
       sql: "SELECT * FROM business ORDER BY name ASC"
-    }, function(error, results, fields) {
+    }, async function(error, results, fields) {
       if (error) {
         reject(error);
       } else {
+        await Promise.all(results.map(async function(item) {
+          if (item.membership_uuid !== null) {
+            item.membership = await database.membership.data.get(item.membership_uuid)
+          }
+        }))
         resolve(results);
       }
     })
