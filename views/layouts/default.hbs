@@ -24,16 +24,18 @@
         {{/if}}
         {{!-- main content view--}}
         <div class="site-body-item content-container">
-          {{#has style.content.header.visible "!==" false}}
-            <div class="content-item content-header">
-              <div class="content-header_title">
-                {{#each title}}
-                  <span class="content-header_title-subpath"><a href="{{this.link}}">{{this.name}}</a></span>
-                {{/each}}
+          {{#if signin.backend}}
+            {{#has style.content.header.visible "!==" false}}
+              <div class="content-item content-header">
+                <div class="content-header_title">
+                  {{#each title}}
+                    <span class="content-header_title-subpath"><a href="{{this.link}}">{{this.name}}</a></span>
+                  {{/each}}
+                </div>
+                {{{insert.backend_content-header}}}
               </div>
-              {{{insert.backend_content-header}}}
-            </div>
-          {{/has}}
+            {{/has}}
+          {{/if}}
           {{!-- insert of the views --}}
           {{{body}}}
         </div>
