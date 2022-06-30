@@ -55,6 +55,7 @@ function get(pageUuid) {
       } else {
         if (results.length > 0) {
           results[0].url = await getUrl(results[0])
+          results[0].audience = JSON.parse(results[0].audience)
           resolve(results[0])
         } else {
           resolve()
@@ -84,11 +85,11 @@ function getBySlug(slug) {
   })
 }
 
-function update(pageUuid, slug, title, html, css, js, restricted, published, userUuid) {
+function update(pageUuid, slug, title, html, css, js, audience, restricted, published, userUuid) {
   return new Promise(function(resolve, reject) {
     connection.query({
-      sql: "UPDATE page SET slug=?, title=?, html=?, css=?, js=?, restricted=?, published=?, updated_by=? WHERE uuid=?",
-      values: [slug, title, html, css, js, restricted, published, userUuid, pageUuid]
+      sql: "UPDATE page SET slug=?, title=?, html=?, css=?, js=?, audience=?, restricted=?, published=?, updated_by=? WHERE uuid=?",
+      values: [slug, title, html, css, js, JSON.stringify(audience), restricted, published, userUuid, pageUuid]
     }, function(error, results, fields) {
       if (error) {
         reject(error)

@@ -38,6 +38,14 @@ socket.on("backend/page/add", function(data) {
 // --------------------------------------------------
 try {
   let formPageEdit = document.querySelector("#form_page-edit");
+  // on load
+  updateMultiSelectVisibility(formPageEdit);
+  console.log(formPageEdit.querySelectorAll('.button-multi-select[data-property="audience"] .select-option'))
+  formPageEdit.querySelectorAll('.button-multi-select[data-property="audience"] .select-option').forEach(function(item) {
+    item.addEventListener("click", function() {
+      updateMultiSelectVisibility(formPageEdit)
+    })
+  })
   formPageEdit.addEventListener("submit", function(event) {
     event.preventDefault();
     let pageUuid = formPageEdit.querySelector('input[name="pageUuid"]').value;
@@ -48,15 +56,42 @@ try {
     let js = formPageEdit.querySelector("#editor-code_page-js_input").value;
     let restricted = (formPageEdit.querySelector('.toggle[data-resource="page"][data-attribute="restricted"]').dataset.active === "true");
     let published = (formPageEdit.querySelector('.toggle[data-resource="page"][data-attribute="published"]').dataset.active === "true");
-    let membership = [];
-    formPageEdit.querySelectorAll("#multi-select_membership .multi-select_result").forEach(function(item) {
-      membership.push(item.dataset.uuid)
+    let audience = [];
+    formPageEdit.querySelectorAll('.button-multi-select[data-property="audience"] .select-option[data-active="true"]').forEach(function(item) {
+      audience.push(item.dataset.uuid)
     })
+    let membership = null;
+    if (audience.some(function(item) {
+      return item == "member"
+    })) {
+      membership = [];
+      formPageEdit.querySelectorAll("#multi-select_membership .multi-select_result").forEach(function(item) {
+        membership.push(item.dataset.uuid)
+      })
+    }
+    let division = null;
+    if (audience.some(function(item) {
+      return item == "advisor"
+    })) {
+      division = [];
+      formPageEdit.querySelectorAll("#multi-select_division .multi-select_result").forEach(function(item) {
+        division.push(item.dataset.uuid)
+      })
+    }
+    let role = null;
+    if (audience.some(function(item) {
+      return item == "user"
+    })) {
+      role = []
+      formPageEdit.querySelectorAll("#multi-select_role .multi-select_result").forEach(function(item) {
+        role.push(item.dataset.uuid)
+      })
+    }
     let tag = [];
     formPageEdit.querySelectorAll("#multi-select_tag .multi-select_result").forEach(function(item) {
       tag.push(item.dataset.uuid)
     })
-    let formData = {
+    console.log({
       userUuid: userUuid,
       pageUuid: pageUuid,
       slug: slug,
@@ -67,13 +102,54 @@ try {
       restricted: restricted,
       published: published,
       membership: membership,
-      tag: tag
-    }
-    console.log(formData)
-    socket.emit("backend/page/edit", formData)
+      division: division,
+      role: role,
+      tag: tag,
+      audience: audience
+    })
+    socket.emit("backend/page/edit", {
+      userUuid: userUuid,
+      pageUuid: pageUuid,
+      slug: slug,
+      title: title,
+      html: html,
+      css: css,
+      js: js,
+      restricted: restricted,
+      published: published,
+      membership: membership,
+      division: division,
+      role: role,
+      tag: tag,
+      audience: audience
+    })
   })
 } catch(error) {
   console.log(error)
+}
+
+function updateMultiSelectVisibility(formPageEdit) {
+  let audienceActive = formPageEdit.querySelectorAll('.button-multi-select .select-option');
+  audienceActive.forEach(function(item) {
+    let resource;
+    switch (item.dataset.uuid) {
+      case "advisor":
+        resource = "division";
+        break;
+      case "member":
+        resource = "membership";
+        break;
+      case "user":
+        resource = "role";
+        break;
+    }
+    let multiSelect = formPageEdit.querySelector(`.form_input-container[data-resource="${resource}"]`)
+    if (item.dataset.active == "false") {
+      multiSelect.classList.add("hidden")
+    } else {
+      multiSelect.classList.remove("hidden")
+    }
+  })
 }
 
 try {

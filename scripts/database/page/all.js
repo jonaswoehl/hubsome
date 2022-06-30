@@ -23,7 +23,8 @@ function get() {
         let collection = await database.setting.core.link.getCollectionAll();
         await Promise.all(results.map(async function(item) {
           let pageTag = await database.pageHasResource.tag.getTag(item.uuid);
-          item.url = await route.site.getUrl(item, pageTag, collection)
+          item.url = await route.site.getUrl(item, pageTag, collection);
+          item.audience = JSON.parse(item.audience)
         }))
         resolve(results)
       }

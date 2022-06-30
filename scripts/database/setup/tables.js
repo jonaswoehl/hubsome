@@ -559,6 +559,7 @@ const tables = {
       html LONGTEXT,
       css LONGTEXT,
       js LONGTEXT,
+      audience TEXT,
       published BOOLEAN NOT NULL DEFAULT true,
       restricted BOOLEAN NOT NULL DEFAULT false,
       config TEXT,
@@ -569,14 +570,10 @@ const tables = {
       updated_by VARCHAR(36),
       PRIMARY KEY (id),
       UNIQUE KEY (uuid, slug),
-      CHECK (JSON_VALID(config))
+      CHECK (JSON_VALID(config), JSON_VALID(audience))
     )
     `,
-    dropQuery: "DROP TABLE IF EXISTS page",
-    // defaultInsertQuery: `INSERT INTO page (uuid, slug, title, published, restricted, created_by) VALUES
-    //   ('` + shared.uuid.create() + `', 'testpage1', 'Seitentitel 1', false, false, 'setup'),
-    //   ('` + shared.uuid.create() + `', 'testpage2', 'Seitentitel 2', false, false, 'setup')
-    // `
+    dropQuery: "DROP TABLE IF EXISTS page"
   },
   page_has_resource: {
     createQuery: `CREATE TABLE IF NOT EXISTS page_has_resource (
