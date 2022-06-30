@@ -6,6 +6,7 @@ try {
   let imageSizeDeleteIcon = formSettingCoreEdit.querySelectorAll('.image-size_item-action[data-action="remove"]');
   imageSizeDeleteIcon.forEach(function(imageSizeDeleteIconItem) {
     imageSizeDeleteIconItem.addEventListener("click", function() {
+      this.closest("section").dataset.update = "true";
       this.parentNode.remove();
     })
   })
