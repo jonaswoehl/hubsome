@@ -28,10 +28,6 @@ class Property {
     }
 }
 
-function create() {
-
-}
-
 function get() {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -52,31 +48,14 @@ function update(updatedPropertyData) {
         try {
             // get the currently stored data
             let propertyData = await get();
-            shared.debug("property data before", propertyData)
-            shared.debug("update property data", updatedPropertyData)
             // make sure the provided data is valid
             if (updatedPropertyData !== null && typeof updatedPropertyData == "object") {
                 // iterate over all resources that each may hold n properties
                 await Promise.all(Object.keys(updatedPropertyData).map(async function(resource) {
                     // make sure the provided data is valid
                     if (Array.isArray(updatedPropertyData[resource])) {
-                        // search for new properties to add
-                        if (resource in propertyData && propertyData[resource] !== null) {
-                            updatedPropertyData[resource].forEach(function(item) {
-                                if (propertyData[resource].some(function(propertyItem) {
-                                    return propertyItem.code == item.code
-                                }) == false) {
-                                    propertyData[resource].push(new Property(item.code, item.name, null))
-                                }
-                            })
-                        } else {
-                            propertyData[resource] = [];
-                            // make sure that the new data is inserted in the correct format by using the class
-                            updatedPropertyData[resource].forEach(function(item) {
-                                propertyData[resource].push(new Property(item.code, item.name, null));
-                            })
-                        }
-                        await database[resource].all.updateConfigProperty(propertyData[resource])
+                        await database[resource].all.updateProperty(updatedPropertyData[resource]);
+                        propertyData[resource] = updatedPropertyData[resource]
                     } else {
                         throw "property resource is not of type array"
                     }
@@ -85,7 +64,7 @@ function update(updatedPropertyData) {
                 let possibleResource = new Init();
                 await Promise.all(Object.keys(possibleResource).map(async function(resource) {
                     if (resource in database && "updateConfigProperty" in database[resource].all) {
-                        await database[resource].all.clearConfigProperty();
+                        await database[resource].all.clearProperty();
                     }
                 }))
                 propertyData = new Init();
@@ -113,4 +92,4 @@ function remove() {
 
 }
 
-export {Init, create, get, remove, update}
+export {Init, get, remove, update}

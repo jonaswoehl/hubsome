@@ -6,6 +6,8 @@ import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 import * as file from "../../file/index.js";
 
+import {defaultColumn} from "./index.js";
+
 class InitConfig {
   constructor() {
     this.property = null
@@ -42,21 +44,58 @@ function get(uuid) {
       if (error) {
         reject(error)
       } else {
-        results[0].config = JSON.parse(results[0].config);
-        resolve(results[0])
+        if (results.length > 0) {
+          let resultProcessed = processArticle(results[0]);
+          resolve(resultProcessed);
+        } else {
+          resolve(null)
+        }
       }
     })
   })
 }
 
-function update(data) {
+function processArticle(articleItem) {
+    articleItem.config = JSON.parse(articleItem.config);
+    articleItem.custom = [];
+    Object.keys(articleItem).forEach(function(item) {
+      if (item !== "custom" && defaultColumn.some(function(defaultColumnItem) {
+        return defaultColumnItem == item
+      }) == false) {
+        articleItem.custom.push(item)
+      }
+    })
+    return articleItem
+}
+
+function getByReferenceNumber(referenceNumber) {
   return new Promise(function(resolve, reject) {
-    if (data.property_custom !== null) {
-      updatePropertyCustom(data.uuid, data.property_custom)
+    connection.query({
+      sql: "SELECT * FROM article WHERE reference_number=?",
+      values: [referenceNumber]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        if (results.length > 0) {
+          let resultProcessed = processArticle(results[0]);
+          resolve(resultProcessed)
+        } else {
+          resolve(null)
+        }
+      }
+    })
+  })
+}
+
+function update(uuid, referenceNumber, name, descriptionExternal, descriptionInternal, version, active, property, userUuid) {
+  return new Promise(async function(resolve, reject) {
+    if (property !== null) {
+      await updateProperty(uuid, property)
     }
     connection.query({
-      sql: "UPDATE article SET reference_number=?, name=?, version=?, description_external=?, description_internal=?, active=?, updated_by=? WHERE uuid=?",
-      values: [data.reference_number, data.name, data.version, data.description_external, data.description_internal, data.active, data.user_uuid, data.uuid]
+      sql: "UPDATE article SET reference_number=?, name=?, description_external=?, description_internal=?, version=?, active=?, updated_by=? WHERE uuid=?",
+      values: [referenceNumber, name, descriptionExternal, descriptionInternal, version, active, userUuid, uuid]
     }, function(error, results, fields) {
       if (error) {
         reject(error)
@@ -104,18 +143,33 @@ function migrate(fileBuffer, fileType) {
   })
 }
 
-function updatePropertyCustom(uuid, property) {
+function updateProperty(uuid, property) {
   return new Promise(async function(resolve, reject) {
-    let articleData = await get(uuid);
-    property.forEach(function(propertyItem) {
-      let index = articleData.config.property.findIndex(function(item) {
-        return item.code == propertyItem.code
-      })
-      if (index !== -1) {
-        articleData.config.property[index].value = propertyItem.value
+    let sqlQuery = "UPDATE article SET";
+    let values = [];
+    property.forEach(function(propertyItem, index) {
+      if (index !== 0) {
+        sqlQuery += ","
+      }
+      sqlQuery += ` ${propertyItem.code}=?`;
+      values.push(propertyItem.value)
+    })
+    sqlQuery += " WHERE uuid=?";
+    values.push(uuid)
+    shared.debug("query", {
+      query: sqlQuery,
+      values: values
+    })
+    connection.query({
+      sql: sqlQuery,
+      values: values
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve()
       }
     })
-    await updateConfig(uuid, articleData.config)
   })
 }
 
@@ -134,4 +188,4 @@ function updateConfig(uuid, config) {
   })
 }
 
-export {InitConfig, create, get, update, migrate, updateConfig};
+export {InitConfig, create, get, getByReferenceNumber, update, migrate, updateConfig};

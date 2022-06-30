@@ -12,6 +12,8 @@ const database = {
   }
 }
 
+import {defaultColumn} from "./index.js";
+
 function get() {
   return new Promise(function(resolve, reject) {
     connection.query({
@@ -46,78 +48,124 @@ function getByType(type) {
   })
 }
 
-function updateConfigProperty(propertyCore) {
+// --------------------
+// function to update the custom properties/columns of the table
+// compares the currently set custom properties/columns with the updated ones input from database.setting.core.property.update()
+// --------------------
+function updateProperty(property) {
   return new Promise(async function(resolve, reject) {
-    try {
-      // get all articles
-      let articleAll = await get();
-      // create a deep clone of the property to enable deleting keys without affecting the object to inserted into the "setting" table at the end of the script
-      let property = structuredClone(propertyCore)
-      shared.debug("property core copy", property)
-      // initialize the "value" property for each item
-      property.forEach(function(propertyItem) {
-        // strip away all keys that may be changed afterwords
-        Object.keys(propertyItem).forEach(function(item) {
-          if (item !== "code") {
-            delete propertyItem[item]
-          }
-        })
-        propertyItem.value = null;
-      })
-      // iterate over each article
-      await Promise.all(articleAll.map(async function(articleItem) {
-        // get the individual article data
-        let article = await database.article.data.get(articleItem.uuid);
-        // check if the article already has a config object
-        if (article.config !== null && "property" in article.config && Array.isArray(article.config.property)) {
-          article.config.property.filter(function(originalPropertyItem) {
-            return property.some(function(newPropertyItem) {
-              return originalPropertyItem.code == newPropertyItem.code
-            })
-          })
-          // iterate over all properties to set
-          property.forEach(function(propertyItem) {
-            // check if the property already exists
-            // if yes, skip it
-            if (article.config.property.some(function(configPropertyItem) {
-              return configPropertyItem.code == propertyItem.code
-            }) == false) {
-              // push the empy property item to the articles config
-              article.config.property.push(propertyItem)
-            }
-          })
-        } else {
-          // if no config is present yet, initialize it
-          article.config = new InitConfig();
-          // insert the property object as first property object
-          article.config.property = property;
+    let currentProperty = await getProperty();
+    await Promise.all(property.map(async function(propertyItem) {
+      return new Promise(async function(resolve, reject) {
+        if (currentProperty.length == 0 || currentProperty.some(function(currentPropertyItem) {
+          return currentPropertyItem.Field == propertyItem.code
+        }) == false) {
+          // does not exist yet
+          await insertColumn(propertyItem.code)
         }
-        // update the config of the article item
-        await database.article.data.updateConfig(article.uuid, article.config)
         resolve()
-      }))
-    } catch(error) {
-      reject(error)
-    }
+      })
+    }))
+    await Promise.all(currentProperty.map(async function(currentPropertyItem, index) {
+      let propertyIndex = property.findIndex(function(item) {
+        return item.code == currentPropertyItem.Field
+      })
+      if (propertyIndex == -1) {
+        shared.debug("delete property", index)
+        await deleteColumn(currentProperty[index].Field)
+      }
+    }))
+    resolve()
   })
 }
 
-function clearConfigProperty() {
+// --------------------
+// shared function that resolves all columns in the "article" table
+// --------------------
+function getColumns() {
+  return new Promise(function(resolve, reject) {
+    connection.query({
+      sql: "SHOW COLUMNS FROM ??",
+      values: ["article"]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve(results)
+      }
+    })
+  })
+}
+
+// --------------------
+// function that resolves an array of custom properties/columns
+// --------------------
+function getProperty() {
   return new Promise(async function(resolve, reject) {
-    try {
-      // get all articles
-      let articleAll = await get();
-      await Promise.all(articleAll.map(async function(article) {
-        if ("property" in article.config) {
-          delete article.config.property;
-          await database.article.data.updateConfig(article.uuid, article.config)
-        }
-      }))
-      resolve()
-    } catch(error) {
-      reject(error)
-    }
+    let columns = await getColumns();
+    let currentProperty = columns.filter(function(columnItem) {
+      return defaultColumn.findIndex(function(defaultColumnItem) {
+        return defaultColumnItem == columnItem.Field
+      }) == -1
+    })
+    resolve(currentProperty)
   })
 }
 
-export {get, getByType, updateConfigProperty, clearConfigProperty};
+// --------------------
+// shared function that inserts a new property/column
+// --------------------
+function insertColumn(columnName) {
+  return new Promise(function(resolve, reject) {
+    connection.query({
+      sql: "ALTER TABLE ?? ADD ?? VARCHAR(50)",
+      values: ["article", columnName]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve()
+      }
+    })
+  })
+}
+
+// --------------------
+// shared function that deletes a column by its name
+// --------------------
+function deleteColumn(columnName) {
+  return new Promise(function(resolve, reject) {
+    // make sure that no original columns are deleted
+    if (defaultColumn.some(function(defaultColumnItem) {
+      return defaultColumnItem == columnName
+    })) {
+      reject("trying to delete original column")
+    }
+    // delete the column
+    connection.query({
+      sql: "ALTER TABLE ?? DROP COLUMN ??",
+      values: ["article", columnName]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve()
+      }
+    })
+  })
+}
+
+// --------------------
+// shared function that removes all custom properties/columns from the table
+// --------------------
+function clearProperty() {
+  return new Promise(async function(resolve, reject) {
+    let currentProperty = await getProperty();
+    await Promise.all(currentProperty.map(async function(currentPropertyItem) {
+      await deleteColumn(currentPropertyItem.Field)
+    }))
+    resolve()
+  })
+}
+
+export {get, getByType, updateProperty, clearProperty};

@@ -74,17 +74,17 @@ if (formArticleUpdate) {
     formArticleUpdate.querySelectorAll("#multi-select_results-membership .multi-select_result").forEach(function(item) {
       membership.push(item.dataset.uuid)
     })
-    let propertyCustom = [];
-    formArticleUpdate.querySelectorAll('.form_section-element[data-type="property_custom"]').forEach(function(item) {
+    let property = [];
+    formArticleUpdate.querySelectorAll('.form_section-element[data-type="property"]').forEach(function(item) {
       let input = item.querySelector('input[type="text"]');
-      propertyCustom.push({
+      property.push({
         code: input.name,
         value: input.value
       })
     })
-    console.log(propertyCustom)
+    console.log(property)
     socket.emit("backend/article/update", {
-      article_uuid: uuid,
+      uuid: uuid,
       user_uuid: userUuid,
       reference_number: referenceNumber,
       name: name,
@@ -96,7 +96,7 @@ if (formArticleUpdate) {
       tag_external: tagExternal,
       article: article,
       membership: membership,
-      property_custom: propertyCustom
+      property: property
     })
   });
   socket.on("backend/article/update", function(data) {
