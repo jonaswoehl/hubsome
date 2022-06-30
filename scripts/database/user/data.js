@@ -4,7 +4,9 @@ e.g. database
 */
 import connection from "../setup/connection.js";
 import * as history from "../history/index.js";
+import * as gender from "../gender/index.js";
 const database = {
+  gender: gender,
   history: history
 }
 import * as shared from "../../shared/index.js";
@@ -41,10 +43,13 @@ function get(userUuid) {
     connection.query({
       sql: "SELECT * FROM user WHERE uuid=?",
       values: [userUuid]
-    }, function(error, results, fields) {
+    }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
+        if (results[0].gender_uuid !== null) {
+          results[0].gender = await database.gender.data.get(results[0].gender_uuid)
+        }
         // since the uuid is unique, there can only be one result, which is why the first object of the array is returned
         resolve(results[0])
       }
