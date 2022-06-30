@@ -24,7 +24,7 @@ try {
         this.parentNode.querySelector("input").value = "";
       }
       let expand = collectionItemCopy.querySelectorAll(".expand")
-      if (expand.length > 0) {
+      if (expand.length > 0) {
         expand.forEach(function(expandItem) {
           addExpandEventListener(expandItem)
         })
