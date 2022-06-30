@@ -50,7 +50,8 @@ const mail = {
 }
 
 const security = {
-  token_length: 32
+  token_length: 32,
+  token_durability: 60 // minutes
 }
 
 export {app, database, mail, security}

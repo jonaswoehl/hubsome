@@ -17,7 +17,7 @@ function create(name, resource, resourceUuid, message, userUuid) {
     let tokenUuid = shared.uuid.create();
     let shareUuid = shared.uuid.create();
     let token = shared.token.create(4);
-    await database.token.data.register("share", shareUuid, token, null);
+    await database.token.data.register("share", shareUuid, token, null, null);
     let tokenData = await database.token.data.getByToken(token);
     connection.query({
       sql: "INSERT INTO share (uuid, name, resource, resource_uuid, message, token_uuid, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",

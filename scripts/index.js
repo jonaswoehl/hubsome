@@ -1,3 +1,4 @@
+import * as core from "./core/index.js";
 import * as database from "./database/index.js";
 import * as email from "./email/index.js";
 import * as engine from "./engine/index.js";

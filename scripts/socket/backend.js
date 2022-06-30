@@ -6,6 +6,7 @@ import * as helper from "../helper/index.js";
 import * as shared from "../shared/index.js";
 import * as engine from "../engine/index.js";
 import * as session from "../session/index.js";
+import * as route from "../route/index.js";
 
 import {thumbnailSupportedExtensions} from "../file/system.js";
 
@@ -32,7 +33,7 @@ export default function(socket) {
       // register the token in the database
       await database.token.data.register(data.resource, data.uuid, token, {
         impersonate: true
-      });
+      }, shared.token.getExpiryDate(new Date()));
       let signinUrl = session.signinUrl.create(token);
       socket.emit("backend/signin/create", {
         status: "success",
@@ -72,20 +73,10 @@ export default function(socket) {
   })
   socket.on("backend/article/update", async function(data) {
     try {
-      await database.article.data.update({
-        reference_number: data.reference_number,
-        name: data.name,
-        version: data.version,
-        description_external: data.description_external,
-        description_internal: data.description_internal,
-        property_custom: data.property_custom,
-        active: data.active,
-        user_uuid: data.user_uuid,
-        uuid: data.article_uuid
-      })
-      await database.articleHasResource.tag.update(data.article_uuid, data.tag_internal.concat(data.tag_external));
-      await database.articleHasResource.article.update(data.article_uuid, data.article);
-      await database.articleHasResource.membership.update(data.article_uuid, data.membership);
+      await database.article.data.update(data.uuid, data.reference_number, data.name, data.description_external, data.description_internal, data.version, data.active, data.property, data.user_uuid);
+      await database.articleHasResource.tag.update(data.uuid, data.tag_internal.concat(data.tag_external));
+      await database.articleHasResource.article.update(data.uuid, data.article);
+      await database.articleHasResource.membership.update(data.uuid, data.membership);
       socket.emit("backend/article/update", {
         status: "success"
       })
@@ -1029,6 +1020,7 @@ export default function(socket) {
   // adding of a page
   socket.on("backend/page/add", async function(data) {
     try {
+      route.slug.validate(data.slug);
       await database.page.data.create(data.slug, data.title, null, null, null, false, false, data.user_uuid);
       socket.emit("backend/page/add", {
         status: "success"
@@ -1043,8 +1035,11 @@ export default function(socket) {
   // editing of a page
   socket.on("backend/page/edit", async function(formData) {
     try {
-      await database.page.data.update(formData.pageUuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.restricted, formData.published, formData.userUuid);
+      route.slug.validate(formData.slug);
+      await database.page.data.update(formData.pageUuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.audience, formData.restricted, formData.published, formData.userUuid);
+      await database.pageHasResource.division.update(formData.pageUuid, formData.division);
       await database.pageHasResource.membership.update(formData.pageUuid, formData.membership);
+      await database.pageHasResource.role.update(formData.pageUuid, formData.role);
       await database.pageHasResource.tag.update(formData.pageUuid, formData.tag);
       socket.emit("backend/page/edit", {
         status: "success"
@@ -1063,6 +1058,7 @@ export default function(socket) {
   // adding of a post
   socket.on("backend/post/add", async function(data) {
     try {
+      route.slug.validate(data.slug);
       await database.post.data.create(data.slug, data.title, null, null, null, null, false, false, data.user_uuid);
       socket.emit("backend/post/add", {
         status: "success"
@@ -1077,6 +1073,7 @@ export default function(socket) {
   // editing of a post
   socket.on("backend/post/edit", async function(formData) {
     try {
+      route.slug.validate(formData.slug);
       await database.post.data.update(formData.postUuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.excerpt, formData.active, formData.featured, formData.userUuid);
       await database.postHasResource.membership.update(formData.postUuid, formData.membership);
       await database.postHasResource.tag.update(formData.postUuid, formData.tag);

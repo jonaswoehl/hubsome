@@ -20,4 +20,18 @@ function get() {
   })
 }
 
-export {get};
+function clearExpired() {
+  return new Promise(function(resolve, reject) {
+    connection.query({
+      sql: "DELETE FROM token WHERE NOW() >= expires_at"
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve()
+      }
+    })
+  })
+}
+
+export {get, clearExpired};

@@ -2,6 +2,7 @@ import express from "express";
 import http from 'http'
 import bodyParser from "body-parser";
 import * as config from "./config.js";
+import * as core from "./scripts/core/index.js";
 const app = express();
 const server = http.createServer(app);
 
@@ -27,6 +28,8 @@ socket(server);
 // routing is configured in the routes directory
 import routes from "./routes/index.js";
 routes(app);
+
+core.schedule.executeDefault();
 
 // --------------------------------------------------
 // Starting the app

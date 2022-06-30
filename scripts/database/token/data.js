@@ -50,15 +50,15 @@ function getByToken(token) {
   })
 }
 
-function register(resource, resourceUuid, token, config) {
+function register(resource, resourceUuid, token, config, expiresAt) {
   return new Promise(function(resolve, reject) {
     let uuid = shared.uuid.create();
     if (config !== null && typeof config == "object") {
       config = JSON.stringify(config)
     }
     connection.query({
-      sql: "INSERT INTO token (uuid, resource, resource_uuid, token, config) VALUES (?, ?, ?, ?, ?)",
-      values: [uuid, resource, resourceUuid, token, config]
+      sql: "INSERT INTO token (uuid, resource, resource_uuid, token, config, expires_at) VALUES (?, ?, ?, ?, ?, ?)",
+      values: [uuid, resource, resourceUuid, token, config, expiresAt]
     }, function(error, results, fields) {
       if (error) {
         reject(error);

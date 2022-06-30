@@ -33,7 +33,7 @@ function create(name, description, config, active, userUuid) {
   return new Promise(async function(resolve, reject) {
     let uuid = shared.uuid.create();
     let token = shared.token.create(10);
-    await database.token.data.register("api", uuid, token, null);
+    await database.token.data.register("api", uuid, token, null, null);
     let tokenData = await database.token.data.getByToken(token);
     connection.query({
       sql: "INSERT INTO api (uuid, token_uuid, name, description, config, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
