@@ -41,8 +41,9 @@ function getArticle(articleUuid) {
       })
     }
     let articleVersionUuid = await getArticleVersionUuid(articleUuid);
-    let tmpArray = [];
+    let tmpArray = null;
     if (articleVersionUuid.length > 0) {
+      tmpArray = [];
       await Promise.all(articleVersionUuid.map(async function(item) {
         tmpArray.push(await database.article.data.get(item.resource_uuid))
       }))
@@ -68,8 +69,10 @@ function getArticleParent(articleUuid) {
       })
     }
     let articleParentUuid = await getArticleParentUuid(articleUuid);
-    let tmpArray = [];
+    shared.debug("article parent", articleParentUuid)
+    let tmpArray = null;
     if (articleParentUuid.length > 0) {
+      tmpArray = [];
       await Promise.all(articleParentUuid.map(async function(item) {
         tmpArray.push(await article.data.get(item.article_uuid))
       }))

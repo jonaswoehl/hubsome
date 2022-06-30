@@ -42,8 +42,9 @@ function getMembership(articleUuid) {
       })
     }
     let membershipUuid = await getMembershipUuid(articleUuid);
-    let tmpArray = [];
+    let tmpArray = null;
     if (membershipUuid.length > 0) {
+      tmpArray = [];
       await Promise.all(membershipUuid.map(async function(item) {
         tmpArray.push(await database.membership.data.get(item.resource_uuid))
       }))

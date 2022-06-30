@@ -49,11 +49,15 @@ function get(businessUuid) {
         if (error) {
           reject(error)
         } else {
-          let result = results[0];
-          if ("country_uuid" in result && result.country_uuid !== null) {
-            result.country = await database.country.data.get(result.country_uuid);
+          if (results.length > 0) {
+            let result = results[0];
+            if ("country_uuid" in result && result.country_uuid !== null) {
+              result.country = await database.country.data.get(result.country_uuid);
+            }
+            resolve(result)
+          } else {
+            resolve(null)
           }
-          resolve(result)
         }
       })
     } else {
