@@ -44,6 +44,15 @@ function toggleSidebar(fileBrowserItem, fileUuid) {
     sidebarBody.classList.toggle("transparent");
     sidebar.removeEventListener("transitionend", showsidebarBody);
     sidebar.dataset.visible = "true";
+    // restore the functionality for custom input elements since that is usually done on site load
+    let multiSelect = sidebar.querySelectorAll(".multi-select");
+    multiSelect.forEach(function(multiSelectItem) {
+      addMultiSelectEventlistener(multiSelectItem);
+    })
+    let toggle = sidebar.querySelectorAll(".toggle");
+    toggle.forEach(function(toggleItem) {
+      addToggleEventlistener(toggleItem);
+    })
   }
   // generic function for hiding the content of the file browser sidebar
   function hidesidebarBody() {
@@ -57,15 +66,6 @@ function toggleSidebar(fileBrowserItem, fileUuid) {
     if (data.status == "success") {
       // replace the content in the sidebar with the newly rendered one
       sidebar.innerHTML = data.html;
-      // restore the functionality for custom input elements since that is usually done on site load
-      let multiSelect = sidebar.querySelectorAll(".multi-select");
-      multiSelect.forEach(function(multiSelectItem) {
-        addMultiSelectEventlistener(multiSelectItem);
-      })
-      let toggle = sidebar.querySelectorAll(".toggle");
-      toggle.forEach(function(toggleItem) {
-        addToggleEventlistener(toggleItem);
-      })
       // recreate the functionality for the action icons
       addFileDeleteEventListener(sidebar);
       addFileDownloadEventListener(sidebar);
