@@ -25,7 +25,7 @@ export default function(type, options) {
   }
   if (resource == "brand") {
     resource = "business";
-    if ("_locals" in options.data.root) {
+    if ("_locals" in options.data.root && "brand" in options.data.root._locals && "business" in options.data.root._locals && options.data.root._locals.business !== null) {
       uuid = options.data.root._locals.brand.business.uuid;
     } else if ("brand" in options.data.root && "business" in options.data.root.brand && options.data.root.brand.business !== null) {
       uuid = options.data.root.brand.business.uuid
