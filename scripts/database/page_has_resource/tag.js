@@ -72,7 +72,7 @@ function update(pageUuid, tagArray) {
   return new Promise(async function(resolve, reject) {
     // clear all entries associated with the page uuid
     await clear(pageUuid);
-    if (tagArray.length > 0) {
+    if (tagArray !== null && tagArray.length > 0) {
       // recreate the entries again
       // initialize the array for bulk inserting into the database
       let insertArray = [];
