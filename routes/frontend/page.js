@@ -134,7 +134,7 @@ router.get("/*", async function(req, res, next) {
     // check if the member is already signed in by searching for the member object in the session
     // check if a view called "signin.hbs" exists; if so a redirect to /signin will be done
     // if no dedicated signin.hbs view is existent, the default view will be rendered
-    if ("member" in req.session == false && fs.existsSync(path.join(themeViewsDirectory, "signin.hbs"))) {
+    if (("signin" in req.session == false || "frontend" in req.session.signin == false) && fs.existsSync(path.join(themeViewsDirectory, "signin.hbs"))) {
       if (req.path !== "/signin") {
         let redirectString = "/signin";
         if (req.originalUrl !== "/") {
