@@ -121,6 +121,39 @@ try {
   console.log(error)
 }
 
+// --------------------------------------------------
+// custom toggle button
+// --------------------------------------------------
+let buttonSelect = document.querySelectorAll(".button-select");
+if (buttonSelect) {
+  buttonSelect.forEach(function(buttonSelectItem) {
+    let indicator = buttonSelectItem.querySelector(".indicator");
+    let selectOption = buttonSelectItem.querySelectorAll(".select-option");
+    indicator.style.width = 100 / selectOption.length + "%";
+    selectOption.forEach(function(selectOptionItem, index) {
+      selectOptionItem.addEventListener("click", function() {
+        indicator.style.left = 100 / selectOption.length * index + "%";
+        buttonSelectItem.dataset.uuid = selectOptionItem.dataset.uuid
+      })
+    })
+  })
+}
+
+let buttonMultiSelect = document.querySelectorAll(".button-multi-select");
+if (buttonMultiSelect) {
+  buttonMultiSelect.forEach(function(buttonMultiSelectItem) {
+    let selectOption = buttonMultiSelectItem.querySelectorAll(".select-option");
+    selectOption.forEach(function(selectOptionItem) {
+      selectOptionItem.addEventListener("click", function(event) {
+        if (event.target.dataset.active == "true") {
+          event.target.dataset.active = "false"
+        } else {
+          event.target.dataset.active = "true"
+        }
+      })
+    })
+  })
+}
 
 // --------------------------------------------------
 // custom select element for single values
