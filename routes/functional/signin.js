@@ -137,7 +137,9 @@ router.get("/:token", async function(req, res) {
     }
     // write the data of the member or user into the session
     let resourceData = await database[tokenData.resource].data.get(tokenData.resource_uuid);
-    req.session[tokenData.resource] = resourceData;
+    req.session[tokenData.resource] = {
+      uuid: resourceData.uuid
+    };
     if ("signin" in req.session == false) {
       req.session.signin = {};
     }

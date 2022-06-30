@@ -68,8 +68,8 @@ router.get("/*", async function(req, res, next) {
             let pageMembership = await database.pageHasResource.membership.getMembership(pageData.uuid);
             if (pageMembership !== null && pageMembership.length > 0) {
               // check if the business of the member has the appropriate membership to access the site
-              if ("member" in req.session && req.session.member.business.membership_uuid !== null && pageMembership.some(function(item) {
-                return item.uuid == req.session.member.business.membership_uuid
+              if ("member" in req.session && res.locals.member.business.membership_uuid !== null && pageMembership.some(function(item) {
+                return item.uuid == res.locals.member.business.membership_uuid
               }) == false) {
                 // if the member is not eligible, throw an error
                 throw new shared.error.Create(403)
