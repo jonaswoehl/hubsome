@@ -1,2 +1,3 @@
 import * as site from "./site.js";
-export {site};
+import * as slug from "./slug.js";
+export {site, slug};
