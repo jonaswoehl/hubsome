@@ -38,7 +38,7 @@ router.get("/", async function(req, res) {
   let genderAll = await database.gender.all.get();
   let businessAll = await database.business.all.get();
   // render the site
-  res.render("backend/member/index", {
+  res.render("site/member/index", {
     title: [{
       name: res.locals.terminology.resource.member,
       link: "/backend/member"
@@ -82,7 +82,7 @@ router.get("/:uuid/edit", async function (req, res) {
     updatedBy = await database.user.data.get(memberData.updated_by);
   }
   // render the site
-  res.render("backend/member/edit", {
+  res.render("site/member/edit", {
     title: [{
       name: res.locals.terminology.resource.member,
       link: "/backend/member"

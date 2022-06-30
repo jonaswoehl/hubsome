@@ -51,7 +51,7 @@ router.get("/", async function(req, res) {
   })
   let linkRoot = await database.setting.core.link.getRoot();
   // render the site
-  res.render("backend/page/index", {
+  res.render("site/page/index", {
     title: [{
       name: "Seite",
       link: "/backend/page"
@@ -72,11 +72,25 @@ router.get("/:uuid/edit", async function(req, res) {
   let pageData = await database.page.data.get(pageUuid);
   let membershipData = await database.membership.all.get();
   let pageMembership = await database.pageHasResource.membership.getMembership(pageUuid);
+  let divisionData = await database.division.all.get();
+  let pageDivsion = await database.pageHasResource.division.getDivision(pageUuid);
+  let roleData = await database.role.all.get();
+  let pageRole = await database.pageHasResource.role.getRole(pageUuid);
   let pageTag = await database.pageHasResource.tag.getTag(pageUuid);
   let tagData = await database.tag.all.getInternal();
   let pathData = await database.file.all.getByPath(file.utility.createMediaPathRelative("page", pageUuid, "custom"));
+  let resource = [{
+    uuid: "advisor",
+    name: res.locals.terminology.resource.advisor
+  }, {
+    uuid: "member",
+    name: res.locals.terminology.resource.member
+  }, {
+    uuid: "user",
+    name: res.locals.terminology.resource.user
+  }];
   // render the site
-  res.render("backend/page/edit", {
+  res.render("site/page/edit", {
     title: [{
       name: "Seite",
       link: "/backend/page"
@@ -86,7 +100,9 @@ router.get("/:uuid/edit", async function(req, res) {
     }],
     page: {
       data: pageData,
+      division: pageDivsion,
       membership: pageMembership,
+      role: pageRole,
       tag: pageTag
     },
     file: {
@@ -102,7 +118,10 @@ router.get("/:uuid/edit", async function(req, res) {
       }
     },
     membership: membershipData,
-    tag: tagData
+    division: divisionData,
+    role: roleData,
+    tag: tagData,
+    resource: resource
   })
 })
 

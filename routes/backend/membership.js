@@ -32,7 +32,7 @@ router.get("/", async function(req, res) {
       }
     })
   }
-  res.render("backend/membership/index", {
+  res.render("site/membership/index", {
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
@@ -68,7 +68,7 @@ router.get("/:uuid/edit", async function(req, res) {
     // check if the advisor was created on the database setup
     updatedBy = await database.user.data.get(membershipData.updated_by);
   }
-  res.render("backend/membership/edit", {
+  res.render("site/membership/edit", {
     title: [{
       name: "Einstellung",
       link: "/backend/setting"

@@ -48,11 +48,13 @@
         <textarea name="description-internal" rows="3">{{article.description_internal}}</textarea>
       </div>
       {{!-- custom properties --}}
-      {{#foreach article.config.property}}
-        <div class="form_section-element form_input-container" data-type="property_custom">
-          <label class="form_input-label" for="{{code}}">{{#lookupArray ../core.property.article "code" code}}{{name}}{{/lookupArray}}</label>
-          <input type="text" name="{{code}}" value="{{value}}">
-        </div>
+      {{#foreach article.custom}}
+        {{#lookupArray ../core.property.article "code" this}}
+          <div class="form_section-element form_input-container" data-type="property">
+            <label class="form_input-label" for="{{code}}">{{name}}</label>
+            <input type="text" name="{{code}}" value="{{lookup ../../article code}}">
+          </div>
+        {{/lookupArray}}
       {{/foreach}}
     </section>
     <section class="form_section">
@@ -78,7 +80,7 @@
         {{> shared/input/toggle attribute="version" targetGroup=article resource="article"}}
       </div>
       <ul class="list" data-content="article_version" data-enabled="{{#if article.version}}false{{else}}true{{/if}}" data-visible="{{#if article.parent}}true{{else}}false{{/if}}">
-        <p>Dieser Artikel ist bereits diesen Artikel(n) als Variante zugeordnet.</p>
+        <p> Der Artikel ist bereits  {{#has article.parent.length ">" 1}}diesen Artikeln{{else}}diesem Artikel{{/has}} als Variante zugeordnet.</p>
         <li class="list-header list-item"><div>Artikelbezeichnung</div><div>Artikelnummer</div></li>
         {{#each article.parent}}
           <li class="list-row list-item">

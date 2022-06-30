@@ -4,6 +4,7 @@ const router = express.Router();
 // custom modules
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
+import * as shared from "../../scripts/shared/index.js";
 
 router.get("/:type?", async function(req, res) {
   let articleAll;
@@ -12,7 +13,7 @@ router.get("/:type?", async function(req, res) {
   } else {
     articleAll = await database.article.all.get();
   }
-  res.render("backend/article/index", {
+  res.render("site/article/index", {
     title: [{
       name: "Artikel",
       link: "/backend/article/" + req.params.type
@@ -34,15 +35,19 @@ router.get("/:uuid/edit", async function(req, res) {
   let membershipData = await database.membership.all.get();
   let tagInternalData = await database.tag.all.getInternal();
   let tagExternalData = await database.tag.all.getExternal();
+  shared.debug("before resource", true)
   // extend the articleData object with its linked data
   articleData.membership = await database.articleHasResource.membership.getMembership(uuid);
   articleData.article = await database.articleHasResource.article.getArticle(uuid);
   articleData.parent = await database.articleHasResource.article.getArticleParent(uuid);
+  shared.debug("after parent", true)
+
   let articleTagData = await database.articleHasResource.tag.getTag(uuid);
   articleData.tag = {
     internal: [],
     external: []
   }
+  shared.debug("after resource", true)
   // split the tags into external and internal ones for proper displaying and multi select options
   articleTagData.forEach(function(item) {
     if (item.internal == true) {
@@ -61,7 +66,7 @@ router.get("/:uuid/edit", async function(req, res) {
     // remove the found index from the array
     articleAllData.splice(index, 1)
   }
-  res.render("backend/article/edit", {
+  res.render("site/article/edit", {
     title: [{
       name: "Artikel",
       link: "/backend/article/"

@@ -68,6 +68,32 @@
         </ul>
       {{/if}}
     </div>
+    {{!-- advisors --}}
+    <div class="resource-item">
+      <header>
+        {{{svg "images/icons/advisor.svg"}}}
+        <div class="">
+          <h1>Momentan aktive {{terminology type="resource" term="advisor"}}</h1>
+          <p>Zurzeit sind {{sign_in.advisor.length}} {{terminology type="resource" term="advisor"}} aktiv</p>
+        </div>
+      </header>
+      {{#if sign_in.advisor}}
+        <ul class="list">
+          <li class="list-header list-item">
+            <div class="list-column_main">Name</div>
+            <div class="list-column" data-property="business">Unternehmen</div>
+            <div class="list-column" data-property="created_at">Aktiv seit</div>
+          </li>
+          {{#each sign_in.advisor}}
+            <li class="list-row list-item">
+              <a class="list-column_main" href="/backend/advisor/{{uuid}}/edit">{{first_name}} {{last_name}}</a>
+              <a class="list-column" href="/backend/business/{{business_uuid}}/edit" data-property="business">{{#if business.alias}}{{business.alias}}{{else}}{{business.name}}{{/if}}</a>
+              <div class="list-column" data-property="created_at">{{date session.created_at}}</div>
+            </li>
+          {{/each}}
+        </ul>
+      {{/if}}
+    </div>
     {{!-- users --}}
     <div class="resource-item">
       <header>

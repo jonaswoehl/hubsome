@@ -27,7 +27,7 @@ router.get("/", async function(req, res) {
       }
     })
   }
-  res.render("backend/division/index", {
+  res.render("site/division/index", {
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
@@ -61,7 +61,7 @@ router.get("/edit", async function(req, res) {
     // check if the advisor was created on the database setup
     updatedBy = await database.user.data.get(divisionData.updated_by);
   }
-  res.render("backend/division/edit", {
+  res.render("site/division/edit", {
     title: [{
       name: "Einstellung",
       link: "/backend/setting"

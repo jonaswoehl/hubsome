@@ -30,7 +30,7 @@ router.get("/", async function(req, res) {
       }
     })
   }
-  res.render("backend/tag/index", {
+  res.render("site/tag/index", {
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
@@ -83,7 +83,7 @@ router.get("/edit", async function(req, res) {
     // check if the advisor was created on the database setup
     updatedBy = await database.user.data.get(tagData.updated_by);
   }
-  res.render("backend/tag/edit", {
+  res.render("site/tag/edit", {
     title: [{
       name: "Einstellung",
       link: "/backend/setting"

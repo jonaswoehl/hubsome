@@ -12,7 +12,7 @@ import * as shared from "../../scripts/shared/index.js";
 router.get("/", async function(req, res) {
   let emailData = await database.email.all.get();
   let emailDataExtended = await extendEmailData(emailData);
-  res.render("backend/email/index", {
+  res.render("site/email/index", {
     title: [{
       name: "E-Mail",
       link: "/backend/email"
@@ -43,7 +43,7 @@ router.get("/add", async function(req, res) {
   let businessData = await database.business.all.get();
   let memberData = await database.member.all.get();
   let membershipData = await database.membership.all.get();
-  res.render("backend/email/add", {
+  res.render("site/email/add", {
     title: [{
       name: "E-Mail",
       link: "/backend/email"
@@ -95,7 +95,7 @@ router.get("/:uuid/edit", async function(req, res) {
     // check if the advisor was created on the database setup
     updatedBy = await database.user.data.get(emailData.updated_by);
   }
-  res.render("backend/email/edit", {
+  res.render("site/email/edit", {
     title: [{
       name: "E-Mail",
       link: "/backend/email"

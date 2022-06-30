@@ -108,6 +108,7 @@ router.use(async function(req, res, next) {
 router.get("/", async function(req, res) {
   let sessionUser = await database.session.all.getResource("user");
   let sessionMember = await database.session.all.getResource("member");
+  let sessionAdvisor = await database.session.all.getResource("advisor");
   // api
   let historyApiRequest = await database.history.all.getByResourceAndDate("api", "inquiry", "current_month", "day");
   let historyApiRequestPrevious = await database.history.all.getByResourceAndDate("api", "inquiry", "previous_month", "day");
@@ -163,7 +164,7 @@ router.get("/", async function(req, res) {
     })
     return length;
   }
-  res.render("backend/index", {
+  res.render("site/index", {
     title: [{
       name: "Dashboard",
       link: "/backend/dashboard"
@@ -232,6 +233,7 @@ router.get("/", async function(req, res) {
       }
     },
     sign_in: {
+      advisor: sessionAdvisor,
       member: sessionMember,
       user: sessionUser
     }

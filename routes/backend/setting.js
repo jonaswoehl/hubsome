@@ -11,7 +11,7 @@ import * as shared from "../../scripts/shared/index.js";
 
 router.get("/", function(req, res) {
   // render the site
-  res.render("backend/setting/list", {
+  res.render("site/setting/list", {
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
@@ -54,7 +54,7 @@ router.get("/core", async function(req, res) {
     }))
   }
   let property = await database.setting.core.property.get();
-  res.render("backend/setting/core", {
+  res.render("site/setting/core", {
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
@@ -89,7 +89,7 @@ router.get("/core", async function(req, res) {
 
 router.get("/theme", async function(req, res) {
   let themeActiveData = await database.theme.data.getActive();
-  res.render("backend/setting/theme", {
+  res.render("site/setting/theme", {
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
@@ -105,7 +105,7 @@ router.get("/theme", async function(req, res) {
 
 router.get("/article", async function(req, res) {
   let tagInternalData = await database.tag.all.getInternal();
-  res.render("backend/setting/article", {
+  res.render("site/setting/article", {
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
@@ -119,14 +119,17 @@ router.get("/article", async function(req, res) {
   })
 })
 
-router.get("/email", async function(req, res) {
-  res.render("backend/setting/email", {
+router.get("/email/template", async function(req, res) {
+  res.render("site/email/template", {
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
     }, {
       name: "E-Mail",
       link: "/backend/setting/email"
+    }, {
+      name: "Vorlage",
+      link: "/backend/setting/email/template"
     }]
   })
 })

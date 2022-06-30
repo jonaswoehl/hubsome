@@ -22,7 +22,7 @@ router.get("/", async function(req, res) {
             conversationItem.sender.data = await database[conversationItem.sender.resource].data.get(conversationItem.sender.uuid)
         }))
     }))
-    res.render("backend/inquiry/index", {
+    res.render("site/inquiry/index", {
         title: [{
             name: "Anfrage",
             link: "/backend/inquiry"
@@ -59,7 +59,7 @@ router.get("/:uuid/edit", async function(req, res) {
     }
     let advisorAll = await database.advisor.all.get();
     let memberAll = await database.member.all.get();
-    res.render("backend/inquiry/edit", {
+    res.render("site/inquiry/edit", {
         title: [{
             name: "Anfrage",
             link: "/backend/inquiry"

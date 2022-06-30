@@ -16,7 +16,7 @@ router.get("/", async function(req, res) {
   let divisionAll = await database.division.all.get();
   let genderAll = await database.gender.all.get();
   // render the site
-  res.render("backend/advisor/index", {
+  res.render("site/advisor/index", {
     title: [{
       name: res.locals.terminology.resource.advisor,
       link: "/backend/advisor"
@@ -58,7 +58,7 @@ router.get("/:uuid/edit", async function(req, res) {
     updatedBy = await database.user.data.get(advisorData.updated_by);
   }
   // render the site
-  res.render("backend/advisor/edit", {
+  res.render("site/advisor/edit", {
     title: [{
       name: res.locals.terminology.resource.advisor,
       link: "/backend/advisor"

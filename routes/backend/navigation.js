@@ -11,7 +11,7 @@ import * as shared from "../../scripts/shared/index.js";
 
 router.get("/", async function(req, res) {
   let navigationFrontendAll = await database.navigation.all.getByResourceGroup("frontend");
-  res.render("backend/navigation/index", {
+  res.render("site/navigation/index", {
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
@@ -29,9 +29,10 @@ router.get("/:uuid/edit", async function(req, res) {
   let uuid = req.params.uuid;
   let pageData = await database.page.all.get();
   let membershipData = await database.membership.all.get();
+  let advisorData = await database.advisor.all.get();
   let navigationData = await database.navigation.data.get(uuid);
   // render the site
-  res.render("backend/navigation/edit", {
+  res.render("site/navigation/edit", {
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
@@ -42,6 +43,7 @@ router.get("/:uuid/edit", async function(req, res) {
       name: "Bearbeiten",
       link: "/backend/navigation"
     }],
+    advisor: advisorData,
     membership: membershipData,
     navigation: {
       data: navigationData

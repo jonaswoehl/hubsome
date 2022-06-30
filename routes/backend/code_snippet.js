@@ -11,7 +11,7 @@ import * as database from "../../scripts/database/index.js";
 // --------------------------------------------------
 router.get("/", async function(req, res) {
   let codeSnippetAll = await database.codeSnippet.all.get();
-  res.render("backend/code_snippet/list", {
+  res.render("site/code_snippet/list", {
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
@@ -28,7 +28,7 @@ router.get("/", async function(req, res) {
 router.get("/edit", async function(req, res) {
   let codeSnippetUuid = req.query.uuid;
   let codeSnippetData = await database.codeSnippet.data.get(codeSnippetUuid);
-  res.render("backend/code_snippet/edit", {
+  res.render("site/code_snippet/edit", {
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
@@ -46,7 +46,7 @@ router.get("/edit", async function(req, res) {
 })
 
 router.get("/add", async function(req, res) {
-  res.render("backend/code_snippet/add", {
+  res.render("site/code_snippet/add", {
     title: [{
       name: "Einstellung",
       link: "/backend/setting"

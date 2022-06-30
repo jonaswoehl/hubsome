@@ -10,7 +10,7 @@ import * as database from "../../scripts/database/index.js";
 
 router.get("/", async function(req, res) {
   let fileBackup = await database.file.all.getByKind("backup");
-  res.render("backend/backup/index", {
+  res.render("site/backup/index", {
     title: [{
       name: "Einstellung",
       link: "/backend/setting"

@@ -11,7 +11,7 @@ import * as shared from "../../scripts/shared/index.js";
 
 router.get("/", async function(req, res) {
   let apiData = await database.api.all.get();
-  res.render("backend/api/index", {
+  res.render("site/api/index", {
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
@@ -26,7 +26,7 @@ router.get("/", async function(req, res) {
 })
 
 router.get("/add", async function(req, res) {
-  res.render("backend/api/add", {
+  res.render("site/api/add", {
     title: [{
       name: "Einstellung",
       link: "/backend/setting"
@@ -63,7 +63,7 @@ router.get("/edit", async function(req, res) {
     // check if the advisor was created on the database setup
     updatedBy = await database.user.data.get(apiData.updated_by);
   }
-  res.render("backend/api/edit", {
+  res.render("site/api/edit", {
     title: [{
       name: "API-Zugang",
       link: "/backend/api"

@@ -41,6 +41,11 @@
               <div class="content-editor-slug-preview">{{core.link.root.url}}{{stringReplace page.data.url page.data.slug ""}}<span class="font_strong" id="slug-preview-value">{{page.data.slug}}</span></div>
             </div>
           </div>
+          {{!-- tag multi select --}}
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="referenceNumber">Interne Tags</label>
+            {{> shared/input/multi-select resourceGroup="tag" selectOption=tag selectResult=page.tag}}
+          </div>
           {{!-- published --}}
           <div class="form_section-element">
             <div class="form_section-item-toggle-information">
@@ -48,22 +53,36 @@
             </div>
             {{> shared/input/toggle attribute="published" targetGroup=page.data resource="page"}}
           </div>
+        </section>
+        <section>
+           <h1 class="form_section-title">Zugriffsberechtigungen</h1>
+            {{!-- restricted --}}
+            <div class="form_section-element">
+              <div class="form_section-item-toggle-information">
+                <div class="form_section-item-toggle-header">Eingeschränkter Zugriff</div>
+              </div>
+             {{> shared/input/toggle attribute="restricted" targetGroup=page.data resource="page"}}
+          </div>
+          <h2>Weitere Einschränkungen</h2>
           {{!-- restricted --}}
-          <div class="form_section-element">
-            <div class="form_section-item-toggle-information">
-              <div class="form_section-item-toggle-header">Eingeschränkter Zugriff</div>
-            </div>
-            {{> shared/input/toggle attribute="restricted" targetGroup=page.data resource="page"}}
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="referenceNumber">Zielgruppe</label>
+            {{> shared/input/button-multi-select select_option=resource target=page.data resource="page" property="audience"}}
           </div>
           {{!-- membership multi select --}}
           <div class="form_section-element form_input-container" data-resource="membership">
             <label class="form_input-label" for="referenceNumber">Auf {{terminology type="resource" term="membership"}} beschränken</label>
             {{> shared/input/multi-select this resourceGroup="membership" selectOption=membership selectResult=page.membership}}
           </div>
-          {{!-- tag multi select --}}
-          <div class="form_section-element form_input-container">
-            <label class="form_input-label" for="referenceNumber">Interne Tags</label>
-            {{> shared/input/multi-select resourceGroup="tag" selectOption=tag selectResult=page.tag}}
+          {{!-- division multi select --}}
+          <div class="form_section-element form_input-container" data-resource="division">
+            <label class="form_input-label" for="referenceNumber">Auf {{terminology type="resource" term="division"}} beschränken</label>
+            {{> shared/input/multi-select this resourceGroup="division" selectOption=division selectResult=page.division}}
+          </div>
+          {{!-- role multi select --}}
+          <div class="form_section-element form_input-container" data-resource="role">
+            <label class="form_input-label" for="referenceNumber">Auf {{terminology type="resource" term="role"}} beschränken</label>
+            {{> shared/input/multi-select this resourceGroup="role" selectOption=role selectResult=page.role}}
           </div>
         </section>
         {{!-- section --}}

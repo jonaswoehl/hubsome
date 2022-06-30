@@ -13,7 +13,7 @@ import * as shared from "../../scripts/shared/index.js";
 router.get("/", async function(req, res) {
   // get the business that runs the plattform and write it to the session for displaying purpose
   let coreBusinessUuid = await database.setting.core.brand.getBusiness();
-  res.render("backend/signin", {
+  res.render("site/signin", {
     layout: "site"
   });
 })

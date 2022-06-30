@@ -14,7 +14,7 @@ router.get("/", async function(req, res) {
   let postData = await database.post.all.get();
   let linkRoot = await database.setting.core.link.getRoot();
   // render the site
-  res.render("backend/post/index", {
+  res.render("site/post/index", {
     title: [{
       name: "Beitrag",
       link: "/backend/post"
@@ -39,7 +39,7 @@ router.get("/:uuid/edit", async function(req, res) {
   let postTag = await database.postHasResource.tag.getTag(postUuid);
   let postUser = await database.postHasResource.user.getUser(postUuid);
   // render the site
-  res.render("backend/post/edit", {
+  res.render("site/post/edit", {
     title: [{
       name: "Beitrag",
       link: "/backend/post"

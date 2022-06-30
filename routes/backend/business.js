@@ -37,7 +37,7 @@ router.get("/", async function(req, res) {
     })
   }
   // render the overview of the businesses
-  res.render("backend/business/index", {
+  res.render("site/business/index", {
     title: [{
       name: res.locals.terminology.resource.business,
       link: "/backend/business"
@@ -82,7 +82,7 @@ router.get("/:uuid/edit", async function(req, res) {
     // check if the advisor was created on the database setup
     updatedBy = await database.user.data.get(businessData.updated_by);
   }
-  res.render("backend/business/edit", {
+  res.render("site/business/edit", {
     title: [{
       name: res.locals.terminology.resource.business,
       link: "/backend/business"

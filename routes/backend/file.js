@@ -22,7 +22,7 @@ router.get("/", async function(req, res) {
   let membershipData = await database.membership.all.get();
   let userData = await database.user.all.get();
   let tagData = await database.tag.all.get();
-  res.render("backend/file/index", {
+  res.render("site/file/index", {
     title: [{
       name: "Datei",
       link: "/backend/file"
