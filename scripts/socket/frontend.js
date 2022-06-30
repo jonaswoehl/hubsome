@@ -13,8 +13,12 @@ export default async function(socket, sessionData) {
   function getSessionMember() {
     return new Promise(async function(resolve, reject) {
       try {
-        let member = await database.member.data.get(sessionData.data.member.uuid);
-        resolve(member)
+        if ("member" in sessionData.data) {
+          let member = await database.member.data.get(sessionData.data.member.uuid);
+          resolve(member)
+        } else {
+          resolve(null)
+        }
       } catch(error) {
         reject(error)
       }
@@ -23,8 +27,12 @@ export default async function(socket, sessionData) {
   function getSessionAdvisor() {
     return new Promise(async function(resolve, reject) {
       try {
-        let advisor = await database.advisor.data.get(sessionData.data.advisor.uuid);
-        resolve(advisor)
+        if ("advisor" in sessionData.data) {
+          let advisor = await database.advisor.data.get(sessionData.data.advisor.uuid);
+          resolve(advisor)
+        } else {
+          resolve(null)
+        }
       } catch(error) {
         reject(error)
       }
@@ -146,9 +154,12 @@ export default async function(socket, sessionData) {
     try {
       let addon = addonDirectory[data.id];
       let addonData = null;
-      let options;
+      let options = {
+        member: await getSessionMember(),
+        advisor: await getSessionAdvisor()
+      };
       if ("options" in data) {
-        options = data.options
+        Object.assign(options, data.options)
       }
       if (addon) {
         if (data.async) {
