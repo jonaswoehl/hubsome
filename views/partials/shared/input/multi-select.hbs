@@ -1,4 +1,4 @@
-<div class="multi-select multi-select_{{resourceGroup}}" id="multi-select_{{resourceGroup}}" {{#if limit}}data-limit="{{limit}}"{{/if}}>
+<div class="multi-select multi-select_{{resourceGroup}}" id="multi-select_{{resourceGroup}}" data-resource="{{resourceGroup}}" {{#if limit}}data-limit="{{limit}}"{{/if}}>
   <ul class="multi-select_options" data-visible="false">
     {{#each selectOption}}
       <li class="multi-select_option" data-uuid="{{this.uuid}}"{{#if this.internal}} data-style="dark"{{/if}}>
