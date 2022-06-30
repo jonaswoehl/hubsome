@@ -3,6 +3,8 @@ built in modules
 */
 import express from "express";
 const router = express.Router();
+import path from "path";
+import fs from "fs";
 /*
 custom modules
 */
@@ -11,6 +13,8 @@ import * as email from "../../scripts/email/index.js";
 import * as session from "../../scripts/session/index.js";
 import * as shared from "../../scripts/shared/index.js";
 import * as config from "../../config.js";
+import * as engine from "../../scripts/engine/index.js";
+import * as file from "../../scripts/file/index.js";
 
 /*
 POST request
@@ -43,11 +47,26 @@ router.post("/:target?", async function(req, res, next) {
     resource = "advisor";
     emailAdressIsVerified = await database[resource].data.verifyEmail(emailAddress);
   }
+  // choose the right rendering engine depending on the source of the signin request
+  let renderEngine;
+  let viewDirectory;
+  let viewName = "default.hbs";
+  switch (resource) {
+    case "user":
+      renderEngine = engine.backend();
+      viewDirectory = "views";
+      break;
+    default:
+      renderEngine = engine.frontend();
+      viewDirectory = "content/themes/partner.elaskon.de-theme/views"
+      break;
+  }
   // evaluate the result of the check
   if (emailAdressIsVerified) {
     try {
       // get the uuid of the member or user
       let uuid = await database[resource].data.getUuid(emailAddress);
+      let recipientData = await database[resource].data.get(uuid);
       // generate a token for the sign in event
       let token = shared.token.create(config.security.token_length);
       // ----------
@@ -61,34 +80,38 @@ router.post("/:target?", async function(req, res, next) {
         }
       }
       // register the token in the database
-      await database.token.data.register(resource, uuid, token, tokenConfig);
+      await database.token.data.register(resource, uuid, token, tokenConfig, shared.token.getExpiryDate(new Date()));
+      let tokenData = await database.token.data.getByToken(token)
       // send an email with the sign in token to the successfully verified email address
-      await email.signin.send(emailAddress, token, "context");
+      await email.signin.send(recipientData, tokenData, resource);
       // redirect and render a confirmation site
       // display information of the request as confirmation
-      res.render("site_signin-requested", {
-        style: {
-          content: {
-            header: {
-              visible: false
-            }
-          }
-        },
-        email: emailAddress
+      if (fs.existsSync(path.join(config.app.root, viewDirectory, "success.hbs")) == true) {
+        viewName = "success.hbs"
+      }
+      renderEngine.renderView(path.join(viewDirectory, viewName), {
+        status: "success",
+        route: "signin"
+      }, function(error, html) {
+        res.send(html)
       })
     } catch(error) {
-      res.render("error", {
-        error: {
-          message: error
-        }
-      });
+      renderEngine.renderView(path.join(viewDirectory, viewName), {
+        status: "error",
+        error: new shared.error.Create(404)
+      }, function(error, html) {
+        res.send(html)
+      })
     }
   } else {
-    res.render("error", {
-      error: {
-        message: error
-      }
-    });
+    if (fs.existsSync(path.join(config.app.root, viewDirectory, "error.hbs")) == true) {
+      viewName = "error.hbs"
+    }
+    renderEngine.renderView(path.join(viewDirectory, viewName), {
+      error: new shared.error.Create(403)
+    }, function(error, html) {
+      res.send(html)
+    })
   }
 })
 
