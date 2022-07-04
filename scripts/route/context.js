@@ -8,12 +8,9 @@ function getMember(memberUuid, context, options) {
     return new Promise(async function(resolve, reject) {
         try {
             context.business = await database.business.all.get();
-            shared.debug("context after business", context)
             context.member = await database.member.data.get(memberUuid);
-            shared.debug("context after member", context)
             context.member.business = await database.business.data.get(context.member.business_uuid);
             context.member.advisor = await database.businessHasResource.advisor.getAdvisor(context.member.business_uuid);
-            shared.debug("context after advisor", context)
             if (context.member.advisor !== null && context.member.advisor.length > 0) {
                 await Promise.all(context.member.advisor.map(async function(item) {
                     item.business = await database.business.data.get(item.business_uuid)
@@ -121,6 +118,7 @@ function getAdvisor(advisorUuid, context, options) {
             })
             context.advisor.page = await database.page.all.get();
             context.advisor.post = await database.post.all.get();
+            resolve(context)
         } catch(error) {
             reject(error)
         }
