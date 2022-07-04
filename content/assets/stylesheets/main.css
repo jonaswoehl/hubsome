@@ -3612,7 +3612,7 @@ route: article
 #form_article-update [data-enabled][data-visible="false"] {
   display: none;
 }
-.form_input-container[data-property="description_external"] .editor {
+.form_input-container .editor {
   padding: 1rem 0;
   border: 1px solid var(--color-elaskon-generic-dark-shade-1);
   height: 20rem;
