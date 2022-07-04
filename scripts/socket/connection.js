@@ -18,12 +18,16 @@ export default function(server) {
   // generic function that pulls the current session data of the request and overwrites the globals varials sessionId and sessionData
   function refreshSessionData(socket) {
     return new Promise(async function(resolve, reject) {
-      // get the session id from the header of the socket request
-      sessionId = socket.handshake.headers.cookie.replace(/session_cookie_name=s%3A|\..*/g, "");
-      // get the data for this particular session stored in the database
-      sessionData = await database.session.getBySessionId(sessionId);
-      sessionData.data = JSON.parse(sessionData.data);
-      resolve();
+      try {
+        // get the session id from the header of the socket request
+        sessionId = socket.handshake.headers.cookie.replace(/session_cookie_name=s%3A|\..*/g, "");
+        // get the data for this particular session stored in the database
+        sessionData = await database.session.getBySessionId(sessionId);
+        sessionData.data = JSON.parse(sessionData.data);
+        resolve();
+      } catch(error) {
+        reject(error)
+      }
     })
   }
   // ----------
@@ -31,10 +35,14 @@ export default function(server) {
   // ----------
   let namespaceFrontend = io.of("/");
   namespaceFrontend.use(async function(socket, next) {
-    // update the sessionData variable to get the current data from the correct session
-    await refreshSessionData(socket);
-    // proceed to the next middleware without any permission checks, since the frontend socket should be accessible in general
-    next();
+    try {
+      // update the sessionData variable to get the current data from the correct session
+      await refreshSessionData(socket);
+      // proceed to the next middleware without any permission checks, since the frontend socket should be accessible in general
+      next();
+    } catch(error) {
+     next(new Error(error)) 
+    }
   })
   // no particular verification needed since the socket should also be available in general if no member is signed in
   namespaceFrontend.on("connection", function(socket) {
@@ -59,8 +67,4 @@ export default function(server) {
   namespaceBackend.on("connection", function(socket) {
     socketBackendRoute(socket);
   });
-  // ----------
-  // shared
-  // ----------
-  let namespaceShared = io.of("/frontend");
 };
