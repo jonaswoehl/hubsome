@@ -12,12 +12,9 @@
     <span class="select_option-item-active">
       {{#with (lookup targetGroup resourceGroup)}}
         {{#if ../type}}
-          {{#has ../type "==" "mailbox"}}
-            {{name}} ({{address}})
-          {{/has}}
-          {{#has ../type "==" "status"}}
-            {{this}}
-          {{/has}}
+          {{#has ../type "==" "mailbox"}}{{name}} ({{address}}){{/has}}
+          {{#has ../type "==" "status"}}{{this}}{{/has}}
+          {{#has ../type "==" "property_type"}}{{../this.name}}{{/has}}
         {{else}}
           {{#if this.name}}
             {{this.name}}
@@ -42,6 +39,7 @@
             {{~#has ../type "==" "mailbox"}}{{name}} ({{address}}){{~/has}}
             {{~#has ../type "==" "status"}}{{name}}{{~/has}}
             {{~#has ../type "==" "person"}}{{#if title}}{{title}} {{/if}}{{first_name}} {{last_name}}{{/has}}
+            {{#has ../type "==" "property_type"}}{{this.name}}{{/has}}
           {{~else}}
             {{!-- business, division --}}
             {{#if name}}

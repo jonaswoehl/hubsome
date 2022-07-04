@@ -76,7 +76,7 @@ if (formArticleUpdate) {
     })
     let property = [];
     formArticleUpdate.querySelectorAll('.form_section-element[data-type="property"]').forEach(function(item) {
-      let input = item.querySelector('input[type="text"]');
+      let input = item.querySelector('input[type="text"], input[type="number"], textarea');
       property.push({
         code: input.name,
         value: input.value

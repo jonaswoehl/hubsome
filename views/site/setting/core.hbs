@@ -240,6 +240,12 @@
       {{#each property.article}}
         <div class="form-setting-core_item-row" data-type="property">
           <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="name">Datentyp</label>
+            {{#lookupArray ../property_type "uuid" type}}
+              {{> shared/input/select targetGroup=../this resourceGroup="type" selectOption=../../property_type type="property_type" style="dark"}}
+            {{/lookupArray}}
+          </div>
+          <div class="form_section-element form_input-container">
             <label class="form_input-label" for="name">Bezeichnung</label>
             <input type="text" name="name" placeholder="Name der Eigenschaft" value="{{name}}">
           </div>
@@ -254,6 +260,10 @@
       {{/each}}
       {{!-- new line placeholder --}}
       <div class="form-setting-core_item-row" data-type="property" data-template="true">
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="name">Datentyp</label>
+            {{> shared/input/select resourceGroup="type" selectOption=property_type style="dark"}}
+          </div>
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="name">Bezeichnung</label>
             <input type="text" name="name" placeholder="Name der Eigenschaft">

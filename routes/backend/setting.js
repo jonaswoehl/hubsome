@@ -82,8 +82,9 @@ router.get("/core", async function(req, res) {
       group: articleGroup
     },
     property: property,
+    property_type: database.setting.core.property.type,
     social: socialData,
-    tag_internal: tagInternalData
+    tag_internal: tagInternalData,
   })
 })
 

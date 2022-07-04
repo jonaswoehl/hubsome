@@ -161,9 +161,11 @@ try {
               propertyItem.forEach(function(item) {
                 let name = item.querySelector('input[name="name"]').value;
                 let code = item.querySelector('input[name="code"]').value;
+                let type = item.querySelector('.select_option-active').dataset.resourceGroupUuid;
                 property[propertyResourceItem.dataset.type].push({
                   name: name,
-                  code: code
+                  code: code,
+                  type: type
                 })
               })
             })

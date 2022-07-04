@@ -52,7 +52,10 @@
         {{#lookupArray ../core.property.article "code" this}}
           <div class="form_section-element form_input-container" data-type="property">
             <label class="form_input-label" for="{{code}}">{{name}}</label>
-            <input type="text" name="{{code}}" value="{{lookup ../../article code}}">
+            {{#has type "==" "html"}}{{> shared/input/editor-code input=(lookup ../../article code) language="html" resourceGroup="property" name=code}}{{/has}}
+            {{#has type "==" "text"}}<input type="text" name="{{code}}" value="{{lookup ../../article code}}">{{/has}}
+            {{#has type "==" "variable"}}<input type="text" name="{{code}}" value="{{lookup ../../article code}}">{{/has}}
+            {{#has type "==" "number"}}<input type="number" step=".01" name="{{code}}" value="{{lookup ../../article code}}">{{/has}}
           </div>
         {{/lookupArray}}
       {{/foreach}}

@@ -9,6 +9,29 @@ const database = {
     article: article
 }
 
+const type = [
+    {
+        uuid: "text",
+        name: "Text",
+        sql_type: "TEXT"
+    }, 
+    {
+        uuid: "html",
+        name: "HTML",
+        sql_type: "TEXT"
+    }, 
+    {
+        uuid: "variable",
+        name: "Allgemein",
+        sql_type: "VARCHAR(255)"
+    }, 
+    {
+        uuid: "number",
+        name: "Zahl",
+        sql_type: "DECIMAL(10,4)"
+    }
+]
+
 class Init {
     constructor() {
         this.advisor = null;
@@ -54,6 +77,16 @@ function update(updatedPropertyData) {
                 await Promise.all(Object.keys(updatedPropertyData).map(async function(resource) {
                     // make sure the provided data is valid
                     if (Array.isArray(updatedPropertyData[resource])) {
+                        updatedPropertyData[resource].forEach(function(item) {
+                            let index = type.findIndex(function(typeItem) {
+                                return typeItem.uuid == item.type
+                            });
+                            if (index !== -1) {
+                                item.sql_type = type[index].sql_type
+                            } else {
+                                throw "invalid sql type"
+                            }
+                        })
                         await database[resource].all.updateProperty(updatedPropertyData[resource]);
                         propertyData[resource] = updatedPropertyData[resource]
                     } else {
@@ -63,7 +96,7 @@ function update(updatedPropertyData) {
             } else if (updatedPropertyData == null || (typeof updatedPropertyData == "object" && Object.keys(updatedPropertyData).length == 0)) {
                 let possibleResource = new Init();
                 await Promise.all(Object.keys(possibleResource).map(async function(resource) {
-                    if (resource in database && "updateConfigProperty" in database[resource].all) {
+                    if (resource in database && "updateProperty" in database[resource].all) {
                         await database[resource].all.clearProperty();
                     }
                 }))
@@ -92,4 +125,4 @@ function remove() {
 
 }
 
-export {Init, get, remove, update}
+export {Init, type, get, remove, update}

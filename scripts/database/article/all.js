@@ -62,8 +62,10 @@ function updateProperty(property) {
           return currentPropertyItem.Field == propertyItem.code
         }) == false) {
           // does not exist yet
-          await insertColumn(propertyItem.code)
+          await insertColumn(propertyItem.code, propertyItem.sql_type);  
         }
+        // delete the sql type from the object since it does not need to be inserted into setting/core/property table record
+        delete propertyItem.sql_type;
         resolve()
       })
     }))
@@ -72,7 +74,6 @@ function updateProperty(property) {
         return item.code == currentPropertyItem.Field
       })
       if (propertyIndex == -1) {
-        shared.debug("delete property", index)
         await deleteColumn(currentProperty[index].Field)
       }
     }))
@@ -116,13 +117,18 @@ function getProperty() {
 // --------------------
 // shared function that inserts a new property/column
 // --------------------
-function insertColumn(columnName) {
+function insertColumn(columnName, dataType) {
+  shared.debug("insert column", {
+    name: columnName,
+    type: dataType
+  })
   return new Promise(function(resolve, reject) {
     connection.query({
-      sql: "ALTER TABLE ?? ADD ?? VARCHAR(50)",
+      sql: "ALTER TABLE ?? ADD ?? " + dataType,
       values: ["article", columnName]
     }, function(error, results, fields) {
       if (error) {
+        shared.debug("insert error", error)
         reject(error)
       } else {
         resolve()
