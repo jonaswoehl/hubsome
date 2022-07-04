@@ -88,8 +88,9 @@ function getBusiness(advisorUuid) {
     }
 
     let businessUuid = await getBusinessUuid(advisorUuid);
-    let tmpArray = [];
+    let tmpArray = null;
     if (businessUuid.length > 0) {
+      tmpArray = [];
       await Promise.all(businessUuid.map(async function(item) {
         tmpArray.push(await database.business.data.get(item.business_uuid))
       }))
