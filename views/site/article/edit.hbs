@@ -24,99 +24,114 @@
 <div class="content-item content-profile-body">
   {{!-- main section --}}
   {{!-- article edit --}}
-  <form class="content-form content-profile-form content-profile-item" id="form_article-update" method="post" data-uuid="{{article.uuid}}" data-shortcut="true">
-    {{!-- section --}}
-    {{!-- contact data --}}
-    <section class="form_section">
-      <h1 class="form_section-title">Stammdaten</h1>
-      <div class="form_section-element form_input-container">
-        <label class="form_input-label" for="name">Bezeichnung</label>
-        <input type="text" name="name" value="{{article.name}}">
-      </div>
-      <div class="form_section-element form_input-container">
-        <label class="form_input-label" for="reference_number">Artikelnummer</label>
-        <input type="text" name="reference_number" value="{{article.reference_number}}">
-      </div>
-      {{!-- editor html --}}
-      <div class="form_section-element form_input-container" data-property="description_external">
-        <label class="form_input-label" for="description_external">Beschreibung Extern</label>
-        {{~> shared/input/editor-code input=article.description_external language="html" resourceGroup="article"}}
-      </div>
-      {{!-- internal description --}}
-      <div class="form_section-element form_input-container">
-        <label class="form_input-label" for="description-internal">Beschreibung Intern</label>
-        <textarea name="description-internal" rows="3">{{article.description_internal}}</textarea>
-      </div>
-      {{!-- custom properties --}}
-      {{#foreach article.custom}}
-        {{#lookupArray ../core.property.article "code" this}}
-          <div class="form_section-element form_input-container" data-type="property">
-            <label class="form_input-label" for="{{code}}">{{name}}</label>
-            {{#has type "==" "html"}}{{> shared/input/editor-code input=(lookup ../../article code) language="html" resourceGroup="property" name=code}}{{/has}}
-            {{#has type "==" "text"}}<input type="text" name="{{code}}" value="{{lookup ../../article code}}">{{/has}}
-            {{#has type "==" "variable"}}<input type="text" name="{{code}}" value="{{lookup ../../article code}}">{{/has}}
-            {{#has type "==" "number"}}<input type="number" step=".01" name="{{code}}" value="{{lookup ../../article code}}">{{/has}}
+  <form class="content-form content-profile-form" id="form_article-update" method="post" data-uuid="{{article.uuid}}" data-shortcut="true">
+    <nav>
+      <div class="slide-toggle">Stammdaten</div>
+      <div class="slide-toggle">Kategorisierung</div>
+      <div class="slide-toggle">Sichtbarkeit</div>
+      <div class="indicator"></div>
+    </nav>
+    <main class="content">
+      {{!-- section --}}
+      <div class="content-form-slide">
+        {{!-- main data --}}
+        <section class="form_section">
+          <h1 class="form_section-title">Stammdaten</h1>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="name">Bezeichnung</label>
+            <input type="text" name="name" value="{{article.name}}">
           </div>
-        {{/lookupArray}}
-      {{/foreach}}
-    </section>
-    <section class="form_section">
-      <h1 class="form_section-title">Kategorisierung</h1>
-      {{!-- tag internal multi select --}}
-      <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
-      <div class="form_section-element form_input-container">
-        <label class="form_input-label" for="referenceNumber">Intern(e) Tag(s)</label>
-        {{> shared/input/multi-select resourceGroup="tag-internal" selectOption=tag.internal selectResult=article.tag.internal}}
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="reference_number">Artikelnummer</label>
+            <input type="text" name="reference_number" value="{{article.reference_number}}">
+          </div>
+          {{!-- editor html --}}
+          <div class="form_section-element form_input-container" data-property="description_external">
+            <label class="form_input-label" for="description_external">Beschreibung Extern</label>
+            {{~> shared/input/editor-code input=article.description_external language="html" resourceGroup="article"}}
+          </div>
+          {{!-- internal description --}}
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="description-internal">Beschreibung Intern</label>
+            <textarea name="description-internal" rows="3">{{article.description_internal}}</textarea>
+          </div>
+          {{!-- custom properties --}}
+          {{#foreach article.custom}}
+            {{#lookupArray ../core.property.article "code" this}}
+              <div class="form_section-element form_input-container" data-type="property">
+                <label class="form_input-label" for="{{code}}">{{name}}</label>
+                {{#has type "==" "html"}}{{> shared/input/editor-code input=(lookup ../../article code) language="html" resourceGroup="property" name=code}}{{/has}}
+                {{#has type "==" "text"}}<input type="text" name="{{code}}" value="{{lookup ../../article code}}">{{/has}}
+                {{#has type "==" "variable"}}<input type="text" name="{{code}}" value="{{lookup ../../article code}}">{{/has}}
+                {{#has type "==" "number"}}<input type="number" step=".01" name="{{code}}" value="{{lookup ../../article code}}">{{/has}}
+              </div>
+            {{/lookupArray}}
+          {{/foreach}}
+        </section>
       </div>
-      {{!-- tag external multi select --}}
-      <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
-      <div class="form_section-element form_input-container">
-        <label class="form_input-label" for="referenceNumber">Extern(e) Tag(s)</label>
-        {{> shared/input/multi-select resourceGroup="tag-external" selectOption=tag.external selectResult=article.tag.external}}
+      <div class="content-form-slide">
+        <section class="form_section">
+          <h1 class="form_section-title">Kategorisierung</h1>
+          {{!-- tag internal multi select --}}
+          <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="referenceNumber">Intern(e) Tag(s)</label>
+            {{> shared/input/multi-select resourceGroup="tag-internal" selectOption=tag.internal selectResult=article.tag.internal}}
+          </div>
+          {{!-- tag external multi select --}}
+          <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="referenceNumber">Extern(e) Tag(s)</label>
+            {{> shared/input/multi-select resourceGroup="tag-external" selectOption=tag.external selectResult=article.tag.external}}
+          </div>
+          {{!-- versions --}}
+          <div class="form_section-element">
+            <div class="form_section-item-toggle-information">
+              <div class="form_section-item-toggle-header">Varianten-Artikel</div>
+              <div class="form_section-item-toggle-description">Zu diesem Artikel existieren verschiedene Varianten.</div>
+            </div>
+            {{> shared/input/toggle attribute="version" targetGroup=article resource="article"}}
+          </div>
+          <ul class="list" data-content="article_version" data-enabled="{{#if article.version}}false{{else}}true{{/if}}" data-visible="{{#if article.parent}}true{{else}}false{{/if}}">
+            <p> Der Artikel ist bereits  {{#has article.parent.length ">" 1}}diesen Artikeln{{else}}diesem Artikel{{/has}} als Variante zugeordnet.</p>
+            <li class="list-header list-item"><div>Artikelbezeichnung</div><div>Artikelnummer</div></li>
+            {{#each article.parent}}
+              <li class="list-row list-item">
+                <a href="/backend/article/{{this.uuid}}/edit">
+                  <div>{{name}}</div>
+                  <div>{{reference_number}}</div>
+                </a>
+              </li>
+            {{/each}}
+          </ul>
+          <div class="form_section-element form_input-container" data-enabled="{{#if article.version}}true{{else}}false{{/if}}">
+            <label class="form_input-label" for="referenceNumber">Verknüpfte Variantenartikel</label>
+            {{> shared/input/multi-select resourceGroup="article" selectOption=articleAll selectResult=article.article}}
+          </div>
+        </section>
       </div>
-      {{!-- versions --}}
-      <div class="form_section-element">
-        <div class="form_section-item-toggle-information">
-          <div class="form_section-item-toggle-header">Varianten-Artikel</div>
-          <div class="form_section-item-toggle-description">Zu diesem Artikel existieren verschiedene Varianten.</div>
-        </div>
-        {{> shared/input/toggle attribute="version" targetGroup=article resource="article"}}
+      <div class="content-form-slide">
+        {{!-- section --}}
+        {{!-- factura --}}
+        <section class="form_section">
+          <h1 class="form_section-title">Sichtbarkeit</h1>
+          {{!-- active --}}
+          <div class="form_section-element">
+            <div class="form_section-item-toggle-information">
+              <div class="form_section-item-toggle-header">Status</div>
+              <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der Partner nicht einloggen.</div>
+            </div>
+            {{> shared/input/toggle attribute="active" targetGroup=article resource="article"}}
+          </div>
+          {{!-- membership multi select --}}
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="referenceNumber">Ansprechpartner</label>
+            {{> shared/input/multi-select resourceGroup="membership" selectOption=membership selectResult=article.membership}}
+          </div>
+        </section>
       </div>
-      <ul class="list" data-content="article_version" data-enabled="{{#if article.version}}false{{else}}true{{/if}}" data-visible="{{#if article.parent}}true{{else}}false{{/if}}">
-        <p> Der Artikel ist bereits  {{#has article.parent.length ">" 1}}diesen Artikeln{{else}}diesem Artikel{{/has}} als Variante zugeordnet.</p>
-        <li class="list-header list-item"><div>Artikelbezeichnung</div><div>Artikelnummer</div></li>
-        {{#each article.parent}}
-          <li class="list-row list-item">
-            <a href="/backend/article/{{this.uuid}}/edit">
-              <div>{{name}}</div>
-              <div>{{reference_number}}</div>
-            </a>
-          </li>
-        {{/each}}
-      </ul>
-      <div class="form_section-element form_input-container" data-enabled="{{#if article.version}}true{{else}}false{{/if}}">
-        <label class="form_input-label" for="referenceNumber">Verknüpfte Variantenartikel</label>
-        {{> shared/input/multi-select resourceGroup="article" selectOption=articleAll selectResult=article.article}}
-      </div>
-    </section>
-    {{!-- section --}}
-    {{!-- factura --}}
-    <section class="form_section">
-      <h1 class="form_section-title">Sichtbarkeit</h1>
-      {{!-- active --}}
-      <div class="form_section-element">
-        <div class="form_section-item-toggle-information">
-          <div class="form_section-item-toggle-header">Status</div>
-          <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der Partner nicht einloggen.</div>
-        </div>
-        {{> shared/input/toggle attribute="active" targetGroup=article resource="article"}}
-      </div>
-      {{!-- membership multi select --}}
-      <div class="form_section-element form_input-container">
-        <label class="form_input-label" for="referenceNumber">Ansprechpartner</label>
-        {{> shared/input/multi-select resourceGroup="membership" selectOption=membership selectResult=article.membership}}
-      </div>
-    </section>
+    </main>
+
   </form>
   {{!-- main section --}}
   {{!-- employees of the article --}}

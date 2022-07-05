@@ -536,6 +536,42 @@ generic site structure
 .content-form {
   display: flex;
   flex-direction: column;
+  gap: 2rem;
+  overflow-x: hidden;
+}
+.content-form::-webkit-scrollbar {
+  display: none;
+}
+.content-form nav {
+  display: flex;
+  flex-direction: row;
+  gap: 1.5rem;
+  position: relative;
+  border-bottom: 1px solid hsl(0, 0%, 50%);
+}
+.content-form nav .slide-toggle {
+  cursor: pointer;
+  padding: 1rem 0;
+}
+.content-form nav .indicator {
+  --height: 2px;
+  position: absolute;
+  bottom: calc(-0.5 * var(--height));
+  height: var(--height);
+  background-color: white;
+  transition: all var(--transition-timing-regular);
+}
+.content-form .content {
+  display: flex;
+  flex-direction: row;
+  transition: all var(--transition-timing-regular);
+}
+.content-form-slide {
+  display: flex;
+  flex-direction: column;
+  flex-basis: 100%;
+  flex-shrink: 0;
+  flex-grow: 1;
 }
 /* --------------------------------------------------
 generic classes
@@ -2025,13 +2061,12 @@ account edit (member, user, business, ...)
   justify-content: space-between;
   gap: 2rem;
 }
-.content-profile-form, .backend_content-account-history {
+.backend_content-account-history {
   padding: 2rem;
 }
 .content-profile-form {
   flex-basis: 50%;
-  height: fit-content;
-  background-color: var(--color-elaskon-web-darkgrey);
+  /* height: fit-content; */
 }
 input[type="text"], textarea {
   padding: 0.6rem;

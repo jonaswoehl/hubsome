@@ -1421,3 +1421,38 @@ function convertHexToRgba(hex, alpha){
 socket.on("backend/file/upload", function(data) {
   socketStatusOverlay(data);
 })
+
+let contentForm = document.querySelectorAll(".content-form");
+contentForm.forEach(function(contentFormItem) {
+  let contentFormContent = contentFormItem.querySelector("main");
+  let contentFormSlideToggle = contentFormItem.querySelectorAll("nav .slide-toggle");
+  let indicator = contentFormItem.querySelector("nav .indicator");
+  contentFormSlideToggle.forEach(function(item, index) {
+    if (index !== 0) {
+      item.dataset.active = "false";
+    } else {
+      item.dataset.active = "true"
+      setIndicatorWidth(item)
+    }
+    item.dataset.active = "false";
+    item.addEventListener("click", function() {
+      contentFormSlideToggle.forEach(function(toggleItem) {
+        if (toggleItem !== item) {
+          toggleItem.dataset.active = "false"
+        } else {
+          toggleItem.dataset.active = "true"
+        }
+      })
+      contentFormContent.style.transform = `translateX(-${100 * index}%)`;
+      setIndicatorWidth(item)
+      positionIndicator(item)
+    })
+  })
+  function setIndicatorWidth(slideToggleItem) {
+    indicator.style.width = `${slideToggleItem.clientWidth}px`
+  }
+  function positionIndicator(slideToggleItem) {
+    indicator.style.left = `${slideToggleItem.offsetLeft}px`
+    console.log(slideToggleItem.offsetLeft)
+  }
+})

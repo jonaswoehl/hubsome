@@ -24,103 +24,117 @@
 <div class="content-item content-profile-body">
   {{!-- main section --}}
   {{!-- business edit --}}
-  <form class="content-form content-profile-form content-profile-item" id="form_business-edit" method="post" data-uuid="{{business.data.uuid}}" data-shortcut="true">
-    {{!-- section --}}
-    {{!-- contact data --}}
-    <section class="form_section">
-      <h1 class="form_section-title">Anschrift</h1>
-      <div class="form_section-element form_input-container">
-        <label class="form_input-label" for="name">Firmierung</label>
-        <input type="text" name="name" value="{{business.data.name}}">
+  <form class="content-form content-profile-form" id="form_business-edit" method="post" data-uuid="{{business.data.uuid}}" data-shortcut="true">
+    <nav>
+      <div class="slide-toggle">Stammdaten</div>
+      <div class="slide-toggle">Zugriffsberechtigungen</div>
+      <div class="slide-toggle">Kommunikationseinstellungen</div>
+      <div class="indicator"></div>
+    </nav>
+    <main class="content">
+      <div class="content-form-slide">
+        {{!-- section --}}
+        {{!-- contact data --}}
+        <section class="form_section">
+          <h1 class="form_section-title">Anschrift</h1>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="name">Firmierung</label>
+            <input type="text" name="name" value="{{business.data.name}}">
+          </div>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="alias">Alias</label>
+            <input type="text" name="alias" value="{{business.data.alias}}">
+          </div>
+          {{!-- row --}}
+          <div class="form_section-element form_section-row">
+            {{!-- street --}}
+            <div class="form_section-row-item form_input-container">
+              <label class="form_input-label" for="street">Straße</label>
+              <input type="text" name="street" value="{{business.data.street}}">
+            </div>
+            {{!-- street number --}}
+            <div class="form_section-row-item form_input-container">
+              <label class="form_input-label" for="streetNumber">Hausnummer</label>
+              <input type="text" name="streetNumber" value="{{business.data.street_number}}">
+            </div>
+          </div>
+          {{!-- row --}}
+          <div class="form_section-element form_section-row">
+            {{!-- postal code --}}
+            <div class="form_section-row-item form_input-container">
+              <label class="form_input-label" for="postalCode">Postleitzahl</label>
+              <input type="text" name="postalCode" value="{{business.data.postal_code}}">
+            </div>
+            {{!-- city --}}
+            <div class="form_section-row-item form_input-container">
+              <label class="form_input-label" for="city">Stadt</label>
+              <input type="text" name="city" value="{{business.data.city}}">
+            </div>
+          </div>
+          {{!-- row --}}
+          <div class="form_section-element form_section-row">
+            {{!-- country --}}
+            <div class="form_section-row-item form_input-container">
+              <label class="form_input-label" for="country">Land</label>
+              {{> shared/input/select this targetGroup=business resourceGroup="country" selectOption=country}}
+            </div>
+          </div>
+        </section>
+        {{!-- section --}}
+        {{!-- factura --}}
+        <section class="form_section">
+          <h1 class="form_section-title">Kundendaten</h1>
+          {{!-- row --}}
+          <div class="form_section-element form_section-row">
+            {{!-- reference number --}}
+            <div class="form_section-row-item form_input-container">
+              <label class="form_input-label" for="referenceNumber">Kundennummer</label>
+              <input type="text" name="referenceNumber" value="{{business.data.reference_number}}">
+            </div>
+          </div>
+          {{!-- advisor multi select --}}
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="referenceNumber">Ansprechpartner</label>
+            {{> shared/input/multi-select this resourceGroup="advisor" selectOption=advisor selectResult=business.advisor}}
+          </div>
+        </section>
       </div>
-      <div class="form_section-element form_input-container">
-        <label class="form_input-label" for="alias">Alias</label>
-        <input type="text" name="alias" value="{{business.data.alias}}">
+      <div class="content-form-slide">
+        {{!-- section --}}
+        {{!-- access rights --}}
+        <section class="form_section">
+          <h1 class="form_section-title">Zugriffsberechtigungen</h1>
+          <p class="form_section-description">Die Zugriffsberechtigungen gelten auf globaler Ebene. D.h., eine Änderung hier wird auf alle Partner übertragen, die mit diesem Unternehmen verknüpft sind. Abweichend davon können auf Ebene der einzelnen Partner abweichende Zugriffsberechtigungen definiert werden.</p>
+          {{!-- membership --}}
+          <div class="form_input-container">
+            <label class="form_input-label" for="membership">Gruppe</label>
+            {{> shared/input/select this targetGroup=business resourceGroup="membership" selectOption=membership}}
+          </div>
+          {{!-- active --}}
+          <div class="form_section-element">
+            <div class="form_section-item-toggle-information">
+              <div class="form_section-item-toggle-header">Status</div>
+              <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der Partner nicht einloggen.</div>
+            </div>
+            {{> shared/input/toggle attribute="active" targetGroup=business.data resource="business"}}
+          </div>
+        </section>
       </div>
-      {{!-- row --}}
-      <div class="form_section-element form_section-row">
-        {{!-- street --}}
-        <div class="form_section-row-item form_input-container">
-          <label class="form_input-label" for="street">Straße</label>
-          <input type="text" name="street" value="{{business.data.street}}">
-        </div>
-        {{!-- street number --}}
-        <div class="form_section-row-item form_input-container">
-          <label class="form_input-label" for="streetNumber">Hausnummer</label>
-          <input type="text" name="streetNumber" value="{{business.data.street_number}}">
-        </div>
+      <div class="content-form-slide">
+        {{!-- section --}}
+        {{!-- communication preferences --}}
+        <section class="form_section">
+          <h1 class="form_section-title">Kommunikationseinstellungen</h1>
+          <div class="form_section-element">
+            <div class="form_section-item-toggle-information">
+              <div class="form_section-item-toggle-header">E-Mail-Updates</div>
+              <div class="form_section-item-toggle-description">Ist die Option deaktiviert, erhält der Partner keinerlei E-Mails, außer im Zuge des Login-Prozesses.</div>
+            </div>
+            {{> shared/input/toggle attribute="email_update" targetGroup=business.data resource="business"}}
+          </div>
+        </section>
       </div>
-      {{!-- row --}}
-      <div class="form_section-element form_section-row">
-        {{!-- postal code --}}
-        <div class="form_section-row-item form_input-container">
-          <label class="form_input-label" for="postalCode">Postleitzahl</label>
-          <input type="text" name="postalCode" value="{{business.data.postal_code}}">
-        </div>
-        {{!-- city --}}
-        <div class="form_section-row-item form_input-container">
-          <label class="form_input-label" for="city">Stadt</label>
-          <input type="text" name="city" value="{{business.data.city}}">
-        </div>
-      </div>
-      {{!-- row --}}
-      <div class="form_section-element form_section-row">
-        {{!-- country --}}
-        <div class="form_section-row-item form_input-container">
-          <label class="form_input-label" for="country">Land</label>
-          {{> shared/input/select this targetGroup=business resourceGroup="country" selectOption=country}}
-        </div>
-      </div>
-    </section>
-    {{!-- section --}}
-    {{!-- factura --}}
-    <section class="form_section">
-      <h1 class="form_section-title">Kundendaten</h1>
-      {{!-- row --}}
-      <div class="form_section-element form_section-row">
-        {{!-- reference number --}}
-        <div class="form_section-row-item form_input-container">
-          <label class="form_input-label" for="referenceNumber">Kundennummer</label>
-          <input type="text" name="referenceNumber" value="{{business.data.reference_number}}">
-        </div>
-      </div>
-      {{!-- advisor multi select --}}
-      <div class="form_section-element form_input-container">
-        <label class="form_input-label" for="referenceNumber">Ansprechpartner</label>
-        {{> shared/input/multi-select this resourceGroup="advisor" selectOption=advisor selectResult=business.advisor}}
-      </div>
-    </section>
-    {{!-- section --}}
-    {{!-- access rights --}}
-    <section class="form_section">
-      <h1 class="form_section-title">Zugriffsberechtigungen</h1>
-      <p class="form_section-description">Die Zugriffsberechtigungen gelten auf globaler Ebene. D.h., eine Änderung hier wird auf alle Partner übertragen, die mit diesem Unternehmen verknüpft sind. Abweichend davon können auf Ebene der einzelnen Partner abweichende Zugriffsberechtigungen definiert werden.</p>
-      {{!-- membership --}}
-      <div class="form_input-container">
-        <label class="form_input-label" for="membership">Gruppe</label>
-        {{> shared/input/select this targetGroup=business resourceGroup="membership" selectOption=membership}}
-      </div>
-      {{!-- active --}}
-      <div class="form_section-element">
-        <div class="form_section-item-toggle-information">
-          <div class="form_section-item-toggle-header">Status</div>
-          <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der Partner nicht einloggen.</div>
-        </div>
-        {{> shared/input/toggle attribute="active" targetGroup=business.data resource="business"}}
-      </div>
-    </section>
-    {{!-- section --}}
-    {{!-- communication preferences --}}
-    <section class="form_section">
-      <h1 class="form_section-title">Kommunikationseinstellungen</h1>
-      <div class="form_section-element">
-        <div class="form_section-item-toggle-information">
-          <div class="form_section-item-toggle-header">E-Mail-Updates</div>
-          <div class="form_section-item-toggle-description">Ist die Option deaktiviert, erhält der Partner keinerlei E-Mails, außer im Zuge des Login-Prozesses.</div>
-        </div>
-        {{> shared/input/toggle attribute="email_update" targetGroup=business.data resource="business"}}
-      </div>
-    </section>
+    </main>
   </form>
   {{!-- main section --}}
   {{!-- employees of the business --}}

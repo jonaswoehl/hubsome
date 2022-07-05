@@ -31,96 +31,108 @@
 {{!-- main content --}}
 <div class="content-item content-profile-body">
   {{!-- main section --}}
-  <form class="content-form content-profile-form content-profile-item" id="form_user-edit" method="post" data-shortcut="true">
-    {{!-- form data --}}
-    <input type="hidden" name="userEditUuid" value="{{user.data.uuid}}">
-    {{!-- section --}}
-    {{!-- contact data --}}
-    <section class="form_section">
-      <h1 class="form_section-title">Kontaktdaten</h1>
-      <div class="form_section-element form_section-row">
-        {{!-- gender select --}}
-        <div class="form_section-row-item form_input-container">
-          <label class="form_input-label" for="gender">Geschlecht</label>
-          <div class="form_section-element select">
-            <div class="select_option-active" id="select_gender" data-resource-group-uuid="{{#if user.data.gender_uuid}}{{user.data.gender_uuid}}{{/if}}"><span class="select_option-item-active">{{#if user.data.gender_uuid}}{{user.gender.name_de}}{{else}}-{{/if}}</span><span class="select_toggle">{{{svg "images/icons/arrow.svg"}}}</span></div>
-            <div class="select_option-container">
-              {{#each gender}}
-                <div class="select_option-item" data-resource-group-uuid="{{this.uuid}}">
-                  {{this.name_de}}
+  <form class="content-form content-profile-form" id="form_user-edit" method="post" data-uuid="{{user.data.uuid}}" data-shortcut="true">
+    <nav>
+      <div class="slide-toggle">Stammdaten</div>
+      <div class="slide-toggle">Zugriffsberechtigungen</div>
+      <div class="slide-toggle">Kommunikationseinstellungen</div>
+      <div class="indicator"></div>
+    </nav>
+    <main class="content">
+      <div class="content-form-slide">
+        {{!-- section --}}
+        {{!-- contact data --}}
+        <section class="form_section">
+          <h1 class="form_section-title">Kontaktdaten</h1>
+          <div class="form_section-element form_section-row">
+            {{!-- gender select --}}
+            <div class="form_section-row-item form_input-container">
+              <label class="form_input-label" for="gender">Geschlecht</label>
+              <div class="form_section-element select">
+                <div class="select_option-active" id="select_gender" data-resource-group-uuid="{{#if user.data.gender_uuid}}{{user.data.gender_uuid}}{{/if}}"><span class="select_option-item-active">{{#if user.data.gender_uuid}}{{user.gender.name_de}}{{else}}-{{/if}}</span><span class="select_toggle">{{{svg "images/icons/arrow.svg"}}}</span></div>
+                <div class="select_option-container">
+                  {{#each gender}}
+                    <div class="select_option-item" data-resource-group-uuid="{{this.uuid}}">
+                      {{this.name_de}}
+                    </div>
+                  {{/each}}
                 </div>
-              {{/each}}
+              </div>
             </div>
           </div>
-        </div>
-      </div>
-      <div class="form_section-element form_section-row">
-        {{!-- first name --}}
-        <div class="form_section-row-item form_input-container">
-          <label class="form_input-label" for="firstName">Vorname</label>
-          <input type="text" name="firstName" value="{{user.data.first_name}}">
-        </div>
-        {{!-- last name --}}
-        <div class="form_section-row-item form_input-container">
-          <label class="form_input-label" for="lastName">Nachname</label>
-          <input type="text" name="lastName" value="{{user.data.last_name}}">
-        </div>
-      </div>
-      {{!-- email --}}
-      <div class="form_section-element form_input-container">
-        <label class="form_input-label" for="email">E-Mail</label>
-        <input type="text" name="email" value="{{user.data.email}}">
-      </div>
-    </section>
-    {{!-- section --}}
-    {{!-- business --}}
-    <section class="form_section">
-      <h1 class="form_section-title">{{terminology type="resource" term="business"}}</h1>
-      <div class="form_section-element form_input-container">
-        <label class="form_input-label" for="gender">{{terminology type="resource" term="business"}}</label>
-        {{> shared/input/select this targetGroup=user resourceGroup="business" selectOption=business}}
-      </div>
-    </section>
-    {{!-- section --}}
-    {{!-- access rights --}}
-    <section class="form_section">
-      <h1 class="form_section-title">Zugriffsberechtigungen</h1>
-      <div class="form_section-element form_section-row">
-        {{!-- role select --}}
-        <div class="form_section-row-item form_input-container">
-          <label class="form_input-label" for="gender">{{terminology type="resource" term="role"}}</label>
-          <div class="form_section-element select">
-            <div class="select_option-active" id="select_role" data-resource-group-uuid="{{#if user.data.role_uuid}}{{user.data.role_uuid}}{{/if}}"><span class="select_option-item-active">{{#if user.data.role_uuid}}{{user.role.name}}{{else}}-{{/if}}</span><span class="select_toggle">{{{svg "images/icons/arrow.svg"}}}</span></div>
-            <div class="select_option-container">
-              {{#each role}}
-                <div class="select_option-item" data-resource-group-uuid="{{this.uuid}}">
-                  {{this.name}}
-                </div>
-              {{/each}}
+          <div class="form_section-element form_section-row">
+            {{!-- first name --}}
+            <div class="form_section-row-item form_input-container">
+              <label class="form_input-label" for="firstName">Vorname</label>
+              <input type="text" name="firstName" value="{{user.data.first_name}}">
+            </div>
+            {{!-- last name --}}
+            <div class="form_section-row-item form_input-container">
+              <label class="form_input-label" for="lastName">Nachname</label>
+              <input type="text" name="lastName" value="{{user.data.last_name}}">
             </div>
           </div>
-        </div>
+          {{!-- email --}}
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="email">E-Mail</label>
+            <input type="text" name="email" value="{{user.data.email}}">
+          </div>
+        </section>
+        {{!-- section --}}
+        {{!-- business --}}
+        <section class="form_section">
+          <h1 class="form_section-title">{{terminology type="resource" term="business"}}</h1>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="gender">{{terminology type="resource" term="business"}}</label>
+            {{> shared/input/select this targetGroup=user resourceGroup="business" selectOption=business}}
+          </div>
+        </section>
       </div>
-      <div class="form_section-element">
-        {{!-- active --}}
-        <div class="form_section-item-toggle-information">
-          <div class="form_section-item-toggle-header">Status</div>
-          <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der {{terminology type="resource" term="user"}} nicht einloggen.</div>
-        </div>
-        {{> shared/input/toggle attribute="active" targetGroup=user.data resource="user"}}
-    </section>
-    {{!-- section --}}
-    {{!-- communication preferences --}}
-    <section class="form_section">
-      <h1 class="form_section-title">Kommunikationseinstellungen</h1>
-      <div class="form_section-element">
-        <div class="form_section-item-toggle-information">
-          <div class="form_section-item-toggle-header">E-Mail-Updates</div>
-          <div class="form_section-item-toggle-description">Ist die Option deaktiviert, erhält der {{terminology type="resource" term="user"}} keinerlei E-Mails, außer im Zuge des Login-Prozesses.</div>
-        </div>
-        {{> shared/input/toggle attribute="email_update" targetGroup=user.data resource="user"}}
+      <div class="content-form-slide">
+        {{!-- section --}}
+        {{!-- access rights --}}
+        <section class="form_section">
+          <h1 class="form_section-title">Zugriffsberechtigungen</h1>
+          <div class="form_section-element form_section-row">
+            {{!-- role select --}}
+            <div class="form_section-row-item form_input-container">
+              <label class="form_input-label" for="gender">{{terminology type="resource" term="role"}}</label>
+              <div class="form_section-element select">
+                <div class="select_option-active" id="select_role" data-resource-group-uuid="{{#if user.data.role_uuid}}{{user.data.role_uuid}}{{/if}}"><span class="select_option-item-active">{{#if user.data.role_uuid}}{{user.role.name}}{{else}}-{{/if}}</span><span class="select_toggle">{{{svg "images/icons/arrow.svg"}}}</span></div>
+                <div class="select_option-container">
+                  {{#each role}}
+                    <div class="select_option-item" data-resource-group-uuid="{{this.uuid}}">
+                      {{this.name}}
+                    </div>
+                  {{/each}}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form_section-element">
+            {{!-- active --}}
+            <div class="form_section-item-toggle-information">
+              <div class="form_section-item-toggle-header">Status</div>
+              <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der {{terminology type="resource" term="user"}} nicht einloggen.</div>
+            </div>
+            {{> shared/input/toggle attribute="active" targetGroup=user.data resource="user"}}
+        </section>
       </div>
-    </section>
+      <div class="content-form-slide">
+        {{!-- section --}}
+        {{!-- communication preferences --}}
+        <section class="form_section">
+          <h1 class="form_section-title">Kommunikationseinstellungen</h1>
+          <div class="form_section-element">
+            <div class="form_section-item-toggle-information">
+              <div class="form_section-item-toggle-header">E-Mail-Updates</div>
+              <div class="form_section-item-toggle-description">Ist die Option deaktiviert, erhält der {{terminology type="resource" term="user"}} keinerlei E-Mails, außer im Zuge des Login-Prozesses.</div>
+            </div>
+            {{> shared/input/toggle attribute="email_update" targetGroup=user.data resource="user"}}
+          </div>
+        </section>
+      </div>
+    </main>
   </form>
   {{!-- main section --}}
   {{!-- history of the user --}}
