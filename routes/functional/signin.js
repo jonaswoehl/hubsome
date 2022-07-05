@@ -131,7 +131,7 @@ router.get("/:token", async function(req, res) {
     // mainly for getting the uuid
     let tokenData = await database.token.data.verify(token);
     // avoid tracking of signin event in history if the token was generated as part of the impersonation from the backend
-    if (tokenData.config !== null && "impersonate" in tokenData.config == false) {
+    if (tokenData.config == null || (typeof tokenData.config == "object" && "impersonate" in tokenData.config == false)) {
       // create a record in the history table
       await database.history.data.create(tokenData.resource, tokenData.resource_uuid, "signin");
     }
