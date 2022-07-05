@@ -24,12 +24,12 @@ function getByResource(resource, event, groupBy) {
     connection.query({
       sql: "SELECT * FROM history WHERE resource=? AND event=?",
       values: [resource, event]
-    }, async function(error, results, fields) {
+    }, function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
         if (results.length > 0 && groupBy !== undefined) {
-          resolve(await shared.date.group(results, groupBy))
+          resolve(shared.date.group(results, groupBy))
         } else {
           // when no grouping method was defined
           resolve(results)
