@@ -44,7 +44,11 @@ function getByToken(token) {
       if (error) {
         reject(error)
       } else {
-        resolve(results[0])
+        if (results.length > 0) {
+          resolve(results[0])
+        } else {
+          resolve(null)
+        }
       }
     })
   })
