@@ -35,8 +35,10 @@ router.use(async function(req, res, next) {
   } catch(error) {
 
   }
+  if ("signin" in req.session) {
   // global boolean in session indicating that the client is signed in (backend or frontend)
   res.locals.signin = req.session.signin;
+  }
   next();
 })
 
