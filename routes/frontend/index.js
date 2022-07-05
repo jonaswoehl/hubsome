@@ -36,8 +36,8 @@ router.use(async function(req, res, next) {
 
   }
   if ("signin" in req.session) {
-  // global boolean in session indicating that the client is signed in (backend or frontend)
-  res.locals.signin = req.session.signin;
+    // global boolean in session indicating that the client is signed in (backend or frontend)
+    res.locals.signin = req.session.signin;
   }
   next();
 })
@@ -46,38 +46,9 @@ router.use(async function(req, res, next) {
 // data defined in res.locals is available in every route from here
 // --------------------------------------------------
 router.use(async function(req, res, next) {
-  res.locals.connection = {
-    request: {
-      original_url: req.originalUrl,
-      base_url: req.baseUrl,
-      query: req.query
-    }
-  }
-  // get the business that runs the plattform and write it to the session for displaying purpose
-  let coreBusinessUuid = await database.setting.core.brand.getBusiness();
-  let settingCoreLink = await database.setting.core.link.get();
-  res.locals.brand = {
-    business: await database.business.data.get(coreBusinessUuid),
-    social: await database.setting.core.social.get()
-  }
-  res.locals.navigation = await database.navigation.all.getByResourceGroup("frontend");
-  // get the active theme to retreive its config for the frontend
-  let themeActive = await database.theme.data.getActive();
-  res.locals.theme = {
-    setting: {
-      custom: await database.theme.data.getConfigCustom({
-        theme_uuid: themeActive.uuid
-      })
-    }
-  }
-  res.locals.site = {
-    name: settingCoreLink.root.name,
-    url: {
-      root: settingCoreLink.root,
-      path: req.path,
-      base: req.baseUrl
-    }
-  }
+  await route.context.getPublic(res.locals, {
+    req: req
+  })
   // only make the following data available when the member is signed in
   if (req.session.signin) {
       // --------------------

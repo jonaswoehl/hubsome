@@ -125,4 +125,49 @@ function getAdvisor(advisorUuid, context, options) {
     })
 }
 
-export {getMember, getAdvisor}
+// --------------------
+//  @context is the object that will be extended with the member specific data (typically res.locals)
+// --------------------
+function getPublic(context, options) {
+    return new Promise(async function(resolve, reject) {
+        try {
+            context.connection = {
+                request: {
+                    original_url: "req" in options ? options.req.originalUrl : null,
+                    base_url: "req" in options ? options.req.baseUrl : null,
+                    query: "req" in options ? options.req.query : null
+                }
+            }
+            // get the business that runs the plattform and write it to the session for displaying purpose
+            let coreBusinessUuid = await database.setting.core.brand.getBusiness();
+            let settingCoreLink = await database.setting.core.link.get();
+            context.brand = {
+                business: await database.business.data.get(coreBusinessUuid),
+                social: await database.setting.core.social.get()
+            }
+            context.navigation = await database.navigation.all.getByResourceGroup("frontend");
+            // get the active theme to retreive its config for the frontend
+            let themeActive = await database.theme.data.getActive();
+            context.theme = {
+                setting: {
+                    custom: await database.theme.data.getConfigCustom({
+                            theme_uuid: themeActive.uuid
+                        })
+                }
+            }
+            context.site = {
+                name: settingCoreLink.root.name,
+                url: {
+                    root: settingCoreLink.root,
+                    path: "req" in options ? options.req.path : null,
+                    base: "req" in options ? options.req.baseUrl : null
+                }
+            }
+            resolve(context)
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
+export {getMember, getAdvisor, getPublic}
