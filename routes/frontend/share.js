@@ -18,48 +18,68 @@ let themeLayoutsDirectory = path.join(themeViewsDirectory, "layouts");
 handling of requests via https://partner.elaskon.de/dashboard
 */
 router.get("/:token", async function(req, res) {
-  // request data
-  let token = req.params.token;
-  let pathRequest = req.query.path;
-  // data from database
-  let tokenData = await database.token.data.getByToken(token);
-  let shareData = await database.share.data.get(tokenData.resource_uuid);
-  let resourceData = await database.file.data.get(shareData.resource_uuid);
-  let resourceDataPathTree;
-  if (pathRequest) {
-    let fileName = pathRequest.split("/").pop();
-    let filePathRequest = path.join(resourceData.path, resourceData.name, pathRequest.replace(new RegExp("/" + fileName + "$", "g"), ""));
-    let fileRequestData = await database.file.data.getByNameAndPath(fileName, filePathRequest)
-    resourceDataPathTree = await database.file.all.getRecurring(fileRequestData.uuid)
-  } else {
-    resourceDataPathTree = await database.file.all.getRecurring(shareData.resource_uuid);
-  }
+  try {
+    // request data
+    let token = req.params.token;
+    let pathRequest = req.query.path;
+    // data from database
+    let tokenData = await database.token.data.getByToken(token);
+    if (tokenData == null) {
+      shared.debug("token data is null", true)
+      throw new shared.error.Create(404)
+    }
+    let shareData = await database.share.data.get(tokenData.resource_uuid);
+    if (shareData == null) {
+      throw new shared.error.Create(404)
+    }
+    let resourceData = await database.file.data.get(shareData.resource_uuid);
+    let resourceDataPathTree;
+    if (pathRequest) {
+      let fileName = pathRequest.split("/").pop();
+      let filePathRequest = path.join(resourceData.path, resourceData.name, pathRequest.replace(new RegExp("/" + fileName + "$", "g"), ""));
+      let fileRequestData = await database.file.data.getByNameAndPath(fileName, filePathRequest)
+      resourceDataPathTree = await database.file.all.getRecurring(fileRequestData.uuid)
+    } else {
+      resourceDataPathTree = await database.file.all.getRecurring(shareData.resource_uuid);
+    }
 
-  let context = {
-    share: shareData,
-    helpers: {
-      file: function(options) {
-        let data;
-        if (options.data) {
-          data = engine.frontend().handlebars.createFrame(options.data);
+    let context = {
+      share: shareData,
+      helpers: {
+        file: function(options) {
+          let data;
+          if (options.data) {
+            data = engine.frontend().handlebars.createFrame(options.data);
+          }
+          data.root = resourceData;
+          data.request = {
+            path: pathRequest,
+            token: token
+          }
+          return options.fn(resourceDataPathTree, {
+            data: data
+          })
         }
-        data.root = resourceData;
-        data.request = {
-          path: pathRequest,
-          token: token
-        }
-        return options.fn(resourceDataPathTree, {
-          data: data
-        })
       }
     }
+    if (fs.existsSync(path.join(themeViewsDirectory, "share.hbs")) == true) {
+      res.render("share", context)
+    } else {
+      // render the dashboard
+      res.render("default", context);
+    }
+  } catch(error) {
+    if (fs.existsSync(path.join(themeViewsDirectory, "error.hbs"))) {
+      res.render("error", {
+        error: error
+      })
+    } else {
+      res.render("default", {
+        content: error
+      })
+    }
   }
-  if (fs.existsSync(path.join(themeViewsDirectory, "share.hbs")) == true) {
-    res.render("share", context)
-  } else {
-    // render the dashboard
-    res.render("default", context);
-  }
+
 })
 
 export default router;
