@@ -22,7 +22,7 @@ try {
   formUserEdit.addEventListener("submit", function(event) {
     event.preventDefault();
     // compile the data for the server
-    let userEditUuid = formUserEdit.querySelector('input[name="userEditUuid"]').value;
+    let userEditUuid = formUserEdit.dataset.uuid;
     let genderUuid = formUserEdit.querySelector("#select_gender").dataset.resourceGroupUuid;
     let businessUuid = formUserEdit.querySelector("#select_business").dataset.resourceGroupUuid;
     let firstName = formUserEdit.querySelector('input[name="firstName"]').value;

@@ -51,7 +51,7 @@ try {
   const formAdvisorEdit = document.querySelector("#form_advisor-edit");
   formAdvisorEdit.onsubmit = function(element) {
     element.preventDefault();
-    let advisorUuid = formAdvisorEdit.querySelector('input[name="advisorUuid"]').value;
+    let advisorUuid = formAdvisorEdit.dataset.uuid;
     let genderUuid = formAdvisorEdit.querySelector("#select_gender").dataset.resourceGroupUuid;
     let title = formAdvisorEdit.querySelector('input[name="title"]').value;
     let firstName = formAdvisorEdit.querySelector('input[name="firstName"]').value;
