@@ -7,7 +7,8 @@ export default function(server) {
   // setup for all namespaces
   const io = new Server(server, {
     // allow buffers of up to one gigabyte
-    maxHttpBufferSize: 1e9
+    maxHttpBufferSize: 1e9,
+    allowEIO3: true
   });
   // ----------
   // session id
