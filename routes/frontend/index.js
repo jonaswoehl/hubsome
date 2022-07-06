@@ -22,27 +22,6 @@ import shareRoute from "./share.js";
 import tagRoute from "./tag.js";
 
 // --------------------------------------------------
-// check for active resources and update their data
-// executes on every call of https://partner.elaskon.de/[...]
-// --------------------------------------------------
-router.use(async function(req, res, next) {
-  try {
-    shared.debug("req.headers", req.headers)
-    let locale = req.headers["accept-language"].split(",");
-    shared.debug("locale", locale);
-    let userAgent = req.headers["user-agent"];
-    shared.debug("user agent", userAgent);
-  } catch(error) {
-
-  }
-  if ("signin" in req.session) {
-    // global boolean in session indicating that the client is signed in (backend or frontend)
-    res.locals.signin = req.session.signin;
-  }
-  next();
-})
-
-// --------------------------------------------------
 // data defined in res.locals is available in every route from here
 // --------------------------------------------------
 router.use(async function(req, res, next) {
