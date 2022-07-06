@@ -195,8 +195,13 @@ router.get("/*", async function(req, res, next) {
         }
       })
     }
+    // compile the context for the template rendering
+    // a themePath should be provided in order to ensure the helpers working
+    let context = Object.assign({...req.app.locals.context}, {
+      themePath: themeDirectory
+    })
     // render the template and pass in the custom helpers
-    content = engine.frontend()._renderTemplate(template, req.app.locals.context, templateOptions);
+    content = engine.frontend()._renderTemplate(template, context, templateOptions);
     res.locals.site.title = pageData.title;
     // --------------------
     // regular route

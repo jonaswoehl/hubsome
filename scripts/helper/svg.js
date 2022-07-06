@@ -20,16 +20,18 @@ export default function(subpath, options) {
   // regex to evaluate, wether the helper was called from the backend or the frontend
   let regexTheme = /content\/themes/g;
   // initialize the variable that will hold the relative path (to the app) of the svg to read
-  let assetsPath;
+  // default
+  // called from backend
+  let assetsPath = path.join(config.app.asset.path, config.app.asset.directory);
   // check if the helper was called from the frontend or the backend to construct the correct file path
   // check if options object exists to allow calling the helper from outside of views
-  if (options && "data" in options && "exphbs" in options.data && regexTheme.test(options.data.exphbs.filePath) == true) {
+  if (options && "data" in options && "root" in options.data && "themePath" in options.data.root) {
+    // theme path was provided when compiling the template
+    assetsPath = path.join(options.data.root.themePath, "assets")
+  } else if (options && "data" in options && "exphbs" in options.data && "exphbs" in options.data && regexTheme.test(options.data.exphbs.filePath) == true) {
     // called from frontend
     // extract the relative path from the absolute path of the rendered layout and cut off all unnecessary directories
     assetsPath = path.join(options.data.exphbs.filePath.replace(config.app.root + "/", "").replace(/\/views.*/g, ""), "assets")
-  } else {
-    // called from backend
-    assetsPath = path.join(config.app.asset.path, config.app.asset.directory);
   }
   // construct the path to the file
   let svgPath = path.join(assetsPath, subpath);
