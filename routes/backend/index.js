@@ -35,23 +35,6 @@ import tagRoute from "./tag.js";
 import userRoute from "./user.js";
 
 // --------------------------------------------------
-// check for active resources and update their data
-// executes on every call of https://partner.elaskon.de/[...]
-// --------------------------------------------------
-router.use(async function(req, res, next) {
-  // global boolean in session indicating that the client is signed in (backend or frontend)
-  res.locals.signin = req.session.signin;
-  if (req.session.signin) {
-    if ("user" in req.session) {
-      // update the session data to reflect backend changes immediately
-      req.session.user = await database.user.data.get(req.session.user.uuid);
-    }
-  }
-  // exit this middleware of app.use() and proceed to the next one
-  next();
-})
-
-// --------------------------------------------------
 // data defined in res.locals is available in every route from here
 // --------------------------------------------------
 router.use(async function(req, res, next) {
