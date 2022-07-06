@@ -1,0 +1,20 @@
+export default function(method, string, options) {
+    try {
+        let result;
+        if (!method) {
+            throw "no method provided"
+        }
+        switch (method) {
+            case "substring":
+                if ("start" in options.hash && "end" in options.hash) {
+                    result = string.substring(options.hash.start, options.hash.end)
+                } else {
+                    throw "no start and end provided"
+                }
+                break;
+        }
+        return result;
+    } catch(error) {
+        return error
+    }
+}
