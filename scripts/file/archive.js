@@ -18,9 +18,9 @@ const file = {
 import * as shared from "../shared/index.js";
 
 function compile(fileData) {
-  return new Promise(function(resolve, reject) {
+  return new Promise(async function(resolve, reject) {
     let filePath = [];
-    fileData.forEach(async function(fileItem, index) {
+    await Promise.all(fileData.map(async function(fileItem, index) {
       let fileItemData = await database.file.data.get(fileItem.uuid);
       let pathRelative;
       if (fileItemData.type == "directory") {
@@ -39,10 +39,8 @@ function compile(fileData) {
         name: name,
         path: pathAbsolute
       });
-      if (index == fileData.length - 1) {
-        resolve(filePath)
-      }
-    })
+    }))
+    resolve(filePath)
   })
 }
 
@@ -51,15 +49,19 @@ function create(fileData, dataType) {
     let zip = new AdmZip();
     // get the absolute paths of all uuids inside the fileData array
     let pathAbsolute = await compile(fileData);
-    if (dataType == "buffer") {
-      pathAbsolute.forEach(function(pathItem) {
-        if (pathItem.type == "file") {
-          zip.addLocalFile(pathItem.path, "/")
-        } else {
-          zip.addLocalFolder(pathItem.path, pathItem.name)
-        }
-      })
-      resolve(zip.toBuffer());
+    switch (dataType) {
+      case "buffer":
+        pathAbsolute.forEach(function(pathItem) {
+          if (pathItem.type == "file") {
+            zip.addLocalFile(pathItem.path, "/")
+          } else {
+            zip.addLocalFolder(pathItem.path, pathItem.name)
+          }
+        })
+        resolve(zip.toBuffer());
+        break;
+      default:
+        break;
     }
   })
 }

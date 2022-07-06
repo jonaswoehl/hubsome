@@ -10,6 +10,7 @@ import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 import * as config from "../../config.js";
 import * as file from "../../scripts/file/index.js";
+import fs from "fs";
 
 
 router.get("/:uuid", async function(req, res) {
@@ -20,6 +21,7 @@ router.get("/:uuid", async function(req, res) {
     // evaluate wether a file was found for the uuid
     if ("uuid" in fileData) {
       let pathAbsolute;
+      let deleteAfterDownload = false;
       switch (fileData.kind) {
         case "file":
           switch (fileData.type) {
@@ -30,7 +32,13 @@ router.get("/:uuid", async function(req, res) {
             // requested file is of type "directory"
             // creates an archive
             case "directory":
-              pathAbsolute = file.utility.makePathAbsolute(path.join(fileData.path, fileData.name + fileData.extension), "backup");
+              pathAbsolute =  path.join(config.app.root, `content/temporary/${fileData.name}.zip`)
+              let zipBuffer = await file.archive.create([{
+                uuid: fileData.uuid,
+                type: fileData.type
+              }], "buffer");
+              await file.system.writeFile(zipBuffer, pathAbsolute);
+              deleteAfterDownload = true;
               break;
           }
           break;
@@ -38,7 +46,9 @@ router.get("/:uuid", async function(req, res) {
           pathAbsolute = file.utility.makePathAbsolute(path.join(fileData.path, fileData.name + fileData.extension), "backup");
           break;
       }
-      res.download(pathAbsolute);
+      res.download(pathAbsolute, function(error) {
+        fs.rmSync(pathAbsolute)
+      });
     } else {
       throw new shared.error.Create(404)
     }
