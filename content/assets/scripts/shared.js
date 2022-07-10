@@ -107,19 +107,6 @@ function addToggleEventlistener(toggleItem) {
     }
   })
 }
-try {
-  var toggle = document.querySelectorAll(".toggle");
-  // make the toggles switchable and enable the visual feedback
-  // the state of the toggle needs to be read via the data attribute
-  toggle.forEach(function(toggleItem) {
-    if (toggleItem.dataset.active === "true") {
-      toggleItem.classList.add("toggle_active")
-    }
-    addToggleEventlistener(toggleItem);
-  })
-} catch(error) {
-  console.log(error)
-}
 
 // --------------------------------------------------
 // custom toggle button
@@ -381,14 +368,8 @@ function addMultiSelectEventlistener(multiSelectItem) {
 }
 
 
-try {
-  let multiSelect = document.querySelectorAll(".multi-select");
-  multiSelect.forEach(function (multiSelectItem) {
-    addMultiSelectEventlistener(multiSelectItem);
-  })
-} catch (error) {
-  console.log(error)
-}
+
+
 
 // --------------------------------------------------
 // list search
@@ -471,15 +452,6 @@ try {
           settingNavigationSection.forEach(function(settingNavigationSectionItem) {
             makeDraggable(settingNavigationSectionItem);
             addNavigationSectionToggleEventListener(settingNavigationSectionItem);
-            // enable toggle functionality
-            let toggle = settingNavigationSectionItem.querySelectorAll(".toggle");
-            toggle.forEach(function(toggleItem) {
-              addToggleEventlistener(toggleItem);
-            })
-            let multiSelect = settingNavigationSectionItem.querySelectorAll(".multi-select");
-            multiSelect.forEach(function(multiSelectItem) {
-              addMultiSelectEventlistener(multiSelectItem);
-            })
           })
           let navigationName = copy.querySelector('input[name="navigation-name"]');
           let navigationCode = copy.querySelector('input[name="navigation-code"]');
@@ -492,15 +464,6 @@ try {
         if (copy.classList.contains("setting-navigation-section")) {
           makeDraggable(copy);
           addNavigationSectionToggleEventListener(copy);
-          // enable toggle functionality
-          let toggle = copy.querySelectorAll(".toggle");
-          toggle.forEach(function(toggleItem) {
-            addToggleEventlistener(toggleItem);
-          })
-          let multiSelect = copy.querySelectorAll(".multi-select");
-          multiSelect.forEach(function(multiSelectItem) {
-            addMultiSelectEventlistener(multiSelectItem);
-          })
         }
       })
     })

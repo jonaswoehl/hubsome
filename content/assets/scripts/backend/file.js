@@ -44,15 +44,6 @@ function toggleSidebar(fileBrowserItem, fileUuid) {
     sidebarBody.classList.toggle("transparent");
     sidebar.removeEventListener("transitionend", showsidebarBody);
     sidebar.dataset.visible = "true";
-    // restore the functionality for custom input elements since that is usually done on site load
-    let multiSelect = sidebar.querySelectorAll(".multi-select");
-    multiSelect.forEach(function(multiSelectItem) {
-      addMultiSelectEventlistener(multiSelectItem);
-    })
-    let toggle = sidebar.querySelectorAll(".toggle");
-    toggle.forEach(function(toggleItem) {
-      addToggleEventlistener(toggleItem);
-    })
   }
   // generic function for hiding the content of the file browser sidebar
   function hidesidebarBody() {

@@ -78,9 +78,7 @@ socket.on("backend/render/email/recipient-input", function(data) {
   switch (data.status) {
     case "success":
       let insertHtml = document.createRange().createContextualFragment(data.html);
-      let multiSelect = insertHtml.querySelector(".multi-select");
       emailRecipient.insertBefore(insertHtml, emailRecipientAddToggle);
-      addMultiSelectEventlistener(multiSelect);
       hideOverlay(overlayEmailRecipientAdd)
       break;
     case "error":

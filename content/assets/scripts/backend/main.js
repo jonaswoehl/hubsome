@@ -38,6 +38,89 @@ function toggleAllOtherOverlays(displayOverlay) {
 }
 
 // --------------------------------------------------
+// custom inputs
+// --------------------------------------------------
+// --------------------
+// multi select
+// --------------------
+// ----------
+// visible on site load
+// ----------
+let multiSelect = document.querySelectorAll(".multi-select");
+if (multiSelect) {
+  updateMultiSelectVisibility(multiSelect);
+}
+// --------------------
+// toggle switch
+// --------------------
+// ----------
+// visible on site load
+// ----------
+let toggle = document.querySelectorAll(".toggle");
+// make the toggles switchable and enable the visual feedback
+// the state of the toggle needs to be read via the data attribute
+if (toggle) {
+  toggle.forEach(function(toggleItem) {
+    if (toggleItem.dataset.active === "true") {
+      toggleItem.classList.add("toggle_active")
+    }
+    addToggleEventlistener(toggleItem);
+  })
+}
+// ----------
+// dynamically added
+// ----------
+let observer = new MutationObserver(function(mutationList) {
+  // iterate over all detected changes
+  mutationList.forEach(function(mutationItem) {
+    let multiSelect = mutationItem.target.querySelectorAll(".multi-select");
+    if (multiSelect.length > 0) {
+      updateMultiSelectVisibility(multiSelect)
+    }
+    let toggle = mutationItem.target.querySelectorAll(".toggle");
+    if (toggle) {
+      updateToggleVisibility(toggle)
+    }
+  })
+});
+// start observing the changes
+observer.observe(siteContent, {
+  attributes: false,
+  characterData: false,
+  childList: true,
+  subtree: true
+})
+// ----------
+// shared function that updates all multi select items once they become visible
+// ----------
+function updateMultiSelectVisibility(multiSelect) {
+  multiSelect.forEach(function (multiSelectItem) {
+    let callback = function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          addMultiSelectEventlistener(multiSelectItem);
+        }
+      })
+    }
+    let observer = new IntersectionObserver(callback);
+    observer.observe(multiSelectItem);
+  })
+}
+function updateToggleVisibility(toggle) {
+  toggle.forEach(function(toggleItem) {
+    let callback = function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          addToggleEventlistener(toggleItem);
+        }
+      })
+    }
+    let observer = new IntersectionObserver(callback);
+    observer.observe(toggleItem);
+  })
+}
+
+// --------------------------------------------------
 // backend main navigation
 // --------------------------------------------------
 let navigationContainer = document.querySelector(".navigation-container");
