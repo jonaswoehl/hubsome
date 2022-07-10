@@ -36,7 +36,9 @@ router.use(async function(req, res, next) {
       if (req.session.member) {
         // extend res.locals with the member specific context
         await route.context.getMember(req.session.member.uuid, res.locals, {
-          file_path: "path" in req.query ? req.query.path : null
+          file: {
+            path: "path" in req.query ? req.query.path : null
+          }
         })
       }
     }

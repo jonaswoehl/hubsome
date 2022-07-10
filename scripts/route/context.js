@@ -7,6 +7,9 @@ import * as shared from "../shared/index.js";
 function getMember(memberUuid, context, options) {
     return new Promise(async function(resolve, reject) {
         try {
+            if (typeof options !== "object") {
+                options = null
+            }
             context.business = await database.business.all.get();
             context.member = await database.member.data.get(memberUuid);
             context.member.business = await database.business.data.get(context.member.business_uuid);
@@ -20,14 +23,23 @@ function getMember(memberUuid, context, options) {
             // membership
             // ----------
             context.member.membership = await database.membership.data.get(context.member.business.membership_uuid);
-            let filePath = "/";
-            if (typeof options == "object" && "file_path" in options && options.file_path !== null) {
-                filePath = options.file_path
-            }
             // ----------
             // files
             // ----------
-            context.member.file = await database.fileHasResource.membership.getFileByPath(context.member.business.membership_uuid, filePath);
+            context.member.file = null;
+            if (options !== null && "file" in options) {
+                if ("all" in options.file && options.file.all == true) {
+                    context.member.file = await database.fileHasResource.membership.getFile(context.member.business.membership_uuid);
+                    shared.debug("context member file all", context.member.file)
+                }
+                if ("path" in options.file) {
+                    let filePath = "/";
+                    if (options.file.path !== null) {
+                        filePath = options.file.path
+                    }
+                    context.member.file = await database.fileHasResource.membership.getFileByPath(context.member.business.membership_uuid, filePath);
+                }
+            }
             if (context.member.file !== null && context.member.file.length > 0) {
                 await Promise.all(context.member.file.map(async function(item) {
                     item.advisor = await database.fileHasResource.advisor.getAdvisor(item.uuid)
