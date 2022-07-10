@@ -6,6 +6,7 @@ import * as helper from "../helper/index.js";
 import * as shared from "../shared/index.js";
 import * as engine from "../engine/index.js";
 import * as session from "../session/index.js";
+import * as route from "../route/index.js";
 import * as addonDirectory from "../../content/themes/partner.elaskon.de-theme/addons/index.js";
 
 export default async function(socket, sessionData) {
@@ -41,6 +42,37 @@ export default async function(socket, sessionData) {
   // --------------------------------------------------
   // routes
   // --------------------------------------------------
+  socket.on("advisor/config/get", async function() {
+    try {
+      let advisor = await getSessionAdvisor();
+      let config = await database.advisor.config.getCustom(advisor.uuid);
+      socket.emit("advisor/config/get", {
+        status: "success",
+        config: config
+      })
+    } catch(error) {
+      socket.emit("advisor/config/get", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+  socket.on("advisor/config/update", async function(data) {
+    try {
+      let advisor = await getSessionAdvisor();
+      if (typeof data == "object") {
+        await database.advisor.config.updateCustom(data, advisor.uuid);
+      };
+      socket.emit("advisor/config/update", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("advisor/config/update", {
+        status: "error",
+        error: error
+      })
+    }
+  })
   socket.on("member/config/get", async function() {
     try {
       let member = await getSessionMember();
@@ -147,6 +179,33 @@ export default async function(socket, sessionData) {
       })
     }
   })
+
+  // --------------------------------------------------
+  // search
+  // --------------------------------------------------
+  socket.on("search/index", async function(data) {
+    try {
+      let context = {};
+      const member = await getSessionMember();
+      await route.context.getMember(member.uuid, context, {
+        file: {
+          all: true
+        }
+      });
+      socket.emit("search/index", {
+        status: "success",
+        data: {
+          index: context
+        }
+      })
+    } catch(error) {
+      socket.emit("search/index", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+
   // --------------------------------------------------
   // addons
   // --------------------------------------------------
@@ -158,7 +217,7 @@ export default async function(socket, sessionData) {
         member: await getSessionMember(),
         advisor: await getSessionAdvisor()
       };
-      if ("options" in data) {
+      if ("options" in data && typeof data.options == "object") {
         Object.assign(options, data.options)
       }
       if (addon) {
@@ -170,12 +229,12 @@ export default async function(socket, sessionData) {
       } else {
         throw "addon not found"
       }
-      socket.emit("addon", {
+      socket.emit(`addon/${data.id}/${data.method}`, {
         status: "success",
         data: addonData
       })
     } catch(error) {
-      socket.emit("addon", {
+      socket.emit(`addon/${data.id}`, {
         status: "error",
         error: error
       })

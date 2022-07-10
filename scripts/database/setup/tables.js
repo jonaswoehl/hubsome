@@ -127,12 +127,14 @@ const tables = {
       division_uuid VARCHAR(36),
       email_update BOOLEAN NOT NULL DEFAULT true,
       active BOOLEAN NOT NULL DEFAULT false,
+      config TEXT,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       created_by VARCHAR(36) NOT NULL,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       updated_by VARCHAR(36),
       PRIMARY KEY (id),
-      UNIQUE KEY (uuid, email)
+      UNIQUE KEY (uuid, email),
+      CHECK (JSON_VALID(config))
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS advisor",
