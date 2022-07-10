@@ -114,7 +114,7 @@
         {{!-- section --}}
         {{!-- factura --}}
         <section class="form_section">
-          <h1 class="form_section-title">Sichtbarkeit</h1>
+          <h1 class="form_section-title">Allgemein</h1>
           {{!-- active --}}
           <div class="form_section-element">
             <div class="form_section-item-toggle-information">
@@ -123,11 +123,15 @@
             </div>
             {{> shared/input/toggle attribute="active" targetGroup=article resource="article"}}
           </div>
-          {{!-- membership multi select --}}
-          <div class="form_section-element form_input-container">
-            <label class="form_input-label" for="referenceNumber">Ansprechpartner</label>
-            {{> shared/input/multi-select resourceGroup="membership" selectOption=membership selectResult=article.membership}}
-          </div>
+        </section>
+        <section class="form_section">
+          <h1 class="form_section-title">Einschränkungen</h1>
+            <p>Die Sichtbarkeit des Artikels kann auf {{terminology type="resource" term="membership"}} beschränkt werden. Sind keine {{terminology type="resource" term="membership"}} definiert, ist der Artikel für jeden {{terminology type="resource" term="member"}} sichtbar.</p>
+            {{!-- membership multi select --}}
+            <div class="form_section-element form_input-container">
+              <label class="form_input-label" for="referenceNumber">{{terminology type="resource" term="membership"}}</label>
+              {{> shared/input/multi-select resourceGroup="membership" selectOption=membership selectResult=article.membership}}
+            </div>
         </section>
       </div>
     </main>

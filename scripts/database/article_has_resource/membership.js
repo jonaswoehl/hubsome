@@ -4,7 +4,9 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as membership from "../membership/index.js";
+import * as article from "../article/index.js";
 const database = {
+  article: article,
   membership: membership
 }
 import * as shared from "../../shared/index.js";
@@ -21,6 +23,34 @@ function clear(articleUuid) {
         resolve()
       }
     })
+  })
+}
+
+function getArticle(membershipUuid) {
+  return new Promise(async function(resolve, reject) {
+    function getArticleUuid(membershipUuid) {
+      return new Promise(function(resolve, reject) {
+        connection.query({
+          sql: "SELECT * FROM article_has_resource WHERE resource_uuid=? AND resource=?",
+          values: [membershipUuid, "membership"]
+        }, function(error, results, fields) {
+          if (error) {
+            reject(error)
+          } else {
+            resolve(results)
+          }
+        })
+      })
+    }
+    let articleUuid = await getArticleUuid(membershipUuid);
+    let tmpArray = null;
+    if (articleUuid.length > 0) {
+      tmpArray = [];
+      await Promise.all(articleUuid.map(async function(item) {
+        tmpArray.push(await database.article.data.get(item.article_uuid))
+      }))
+    }
+    resolve(tmpArray)
   })
 }
 
@@ -77,4 +107,4 @@ function update(articleUuid, membershipArray) {
   })
 }
 
-export {getMembership, update};
+export {getArticle, getMembership, update};
