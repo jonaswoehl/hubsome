@@ -45,17 +45,14 @@ function getFile(membershipUuid) {
   return new Promise(async function(resolve, reject) {
     // get all files linked to the membership uuid
     let fileUuid = await getFileUuid(membershipUuid);
-    let tmpArray = [];
+    let tmpArray = null;
     if (fileUuid.length > 0) {
-      fileUuid.forEach(async function(item, index) {
+      tmpArray = [];
+      await Promise.all(fileUuid.map(async function(item, index) {
         tmpArray.push(await database.file.data.get(item.file_uuid));
-        if (index == fileUuid.length - 1) {
-          resolve(tmpArray)
-        }
-      })
-    } else {
-      resolve()
+      }))
     }
+    resolve(tmpArray)
   })
 }
 
