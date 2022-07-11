@@ -187,11 +187,22 @@ export default async function(socket, sessionData) {
     try {
       let context = {};
       const member = await getSessionMember();
-      await route.context.getMember(member.uuid, context, {
-        file: {
-          all: true
+      if (member !== null) {
+        await route.context.getMember(member.uuid, context, {
+          file: {
+            all: true
+          }
+        });
+      } else {
+        const advisor = await getSessionAdvisor();
+        if (advisor !== null) {
+          await route.context.getAdvisor(advisor.uuid, context, {
+            file: {
+              all: true
+            }
+          })
         }
-      });
+      }
       socket.emit("search/index", {
         status: "success",
         data: {
