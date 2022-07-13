@@ -22,15 +22,14 @@ function getMember(memberUuid, context, options) {
             // ----------
             // membership
             // ----------
-            context.member.membership = await database.membership.data.get(context.member.business.membership_uuid);
+            context.member.membership = context.member.business !== null ? await database.membership.data.get(context.member.business.membership_uuid) : null;
             // ----------
             // files
             // ----------
             context.member.file = null;
-            if (options !== null && "file" in options) {
+            if (context.member.membership !== null && options !== null && "file" in options) {
                 if ("all" in options.file && options.file.all == true) {
                     context.member.file = await database.fileHasResource.membership.getFile(context.member.business.membership_uuid);
-                    shared.debug("context member file all", context.member.file)
                 }
                 if ("path" in options.file) {
                     let filePath = "/";
@@ -49,7 +48,10 @@ function getMember(memberUuid, context, options) {
             // posts
             // ----------
             // get only the posts available for the membership
-            context.member.post = await database.postHasResource.membership.getPost(context.member.business.membership_uuid);
+            context.member.post = null;
+            if (context.member.membership !== null) {
+                context.member.post = await database.postHasResource.membership.getPost(context.member.business.membership_uuid);
+            }
             // extend the post data
             if (context.member.post !== null && context.member.post.length > 0) {
                 await Promise.all(context.member.post.map(async function(item) {
@@ -64,17 +66,17 @@ function getMember(memberUuid, context, options) {
             let memberInquiry = await database.inquiryHasResource.member.getInquiry(context.member.uuid);
             // make sure there is at least on inquiry to prevent crashes
             if (memberInquiry !== null && memberInquiry.length > 0) {
-            // iterate over all the inquiries
-            await Promise.all(memberInquiry.map(async function(item) {
-                // extend each conversation item
-                await Promise.all(item.conversation.map(async function(conversationItem) {
-                    conversationItem.sender.data = await database[conversationItem.sender.resource].data.get(conversationItem.sender.uuid)
-                }));
-                // get the advisors linked to the inquiry item
-                item.advisor = await database.inquiryHasResource.advisor.getAdvisor({
-                inquiry_uuid: item.uuid
-                });
-            }))
+                // iterate over all the inquiries
+                await Promise.all(memberInquiry.map(async function(item) {
+                    // extend each conversation item
+                    await Promise.all(item.conversation.map(async function(conversationItem) {
+                        conversationItem.sender.data = await database[conversationItem.sender.resource].data.get(conversationItem.sender.uuid)
+                    }));
+                    // get the advisors linked to the inquiry item
+                    item.advisor = await database.inquiryHasResource.advisor.getAdvisor({
+                    inquiry_uuid: item.uuid
+                    });
+                }))
             };
             context.member.inquiry = memberInquiry;
             // ----------
@@ -97,8 +99,8 @@ function getMember(memberUuid, context, options) {
                     memberArticle.push(articleItem)
                 } else {
                     // if the article has membership restrictions, check if the member meets them
-                    if (articleMembership.some(function(membershipItem) {
-                        return false
+                    if (context.member.membership !== null && articleMembership.some(function(membershipItem) {
+                        return membershipItem.uuid == context.member.business.membership_uuid
                     })) {
                         memberArticle.push(articleItem)
                     }
