@@ -14,7 +14,7 @@ if (formArticleCreate) {
   formArticleCreate.addEventListener("submit", function(event) {
     event.preventDefault();
     let name = formArticleCreate.querySelector('input[name="name"]').value;
-    let referenceNumber = formArticleCreate.querySelector('input[name="reference_number"]').value;
+    let referenceNumber = formArticleCreate.querySelector('input[name="reference_number"]').value ? formArticleCreate.querySelector('input[name="reference_number"]').value : null;
     let type = formArticleCreate.dataset.type;
     socket.emit("backend/article/create", {
       user_uuid: userUuid,
@@ -51,7 +51,7 @@ if (formArticleUpdate) {
   })
   formArticleUpdate.addEventListener("submit", function(event) {
     event.preventDefault();
-    let referenceNumber = formArticleUpdate.querySelector('input[name="reference_number"]').value;
+    let referenceNumber = formArticleUpdate.querySelector('input[name="reference_number"]').value ? formArticleUpdate.querySelector('input[name="reference_number"]').value : null;
     let name = formArticleUpdate.querySelector('input[name="name"]').value;
     let version = (formArticleUpdate.querySelector('.toggle[data-resource="article"][data-attribute="version"]').dataset.active == "true");
     let descriptionExternal = formArticleUpdate.querySelector('textarea[name="editor-code_input"]').value;
