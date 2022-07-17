@@ -11,6 +11,26 @@ const database = {
   history: history,
   shared: shared
 }
+class InitConfig {
+  constructor() {
+    this.access = {
+      edit: false,
+      read: false,
+      write: false
+    }
+    this.resource = {
+      advisor: false,
+      article: false,
+      business: false,
+      division: false,
+      member: false,
+      membership: false,
+      page: false,
+      post: false,
+      tag: false
+    }
+  }
+}
 
 function get(apiUuid) {
   return new Promise(function(resolve, reject) {
@@ -29,7 +49,7 @@ function get(apiUuid) {
   })
 }
 
-function create(name, description, config, active, userUuid) {
+function create(name, description, active, userUuid) {
   return new Promise(async function(resolve, reject) {
     let uuid = shared.uuid.create();
     let token = shared.token.create(10);
@@ -37,7 +57,7 @@ function create(name, description, config, active, userUuid) {
     let tokenData = await database.token.data.getByToken(token);
     connection.query({
       sql: "INSERT INTO api (uuid, token_uuid, name, description, config, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
-      values: [uuid, tokenData.uuid, name, description, JSON.stringify(config), active, userUuid]
+      values: [uuid, tokenData.uuid, name, description, JSON.stringify(new InitConfig()), active, userUuid]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)

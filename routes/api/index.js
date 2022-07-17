@@ -8,8 +8,9 @@ const router = express.Router();
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
+import * as route from "../../scripts/route/index.js";
 
-router.get("/:token/:target/:identifier?/:id?", async function(req, res) {
+router.get("/:token/:resource/:identifier?", async function(req, res) {
   try {
     // ----------
     // permissions
@@ -29,21 +30,29 @@ router.get("/:token/:target/:identifier?/:id?", async function(req, res) {
         // ----------
         // request data
         // ----------
-        // make sure that a target (e.g. a resource) was specified
-        if (req.params.target) {
+        // make sure that a resource (e.g. a resource) was specified
+        if (req.params.resource) {
           // get the resource as string
-          let resource = req.params.target;
+          let resource = req.params.resource;
           // evaluate wether the token was given the necessary permissions in the backend
           if (apiConfig.resource[resource]) {
             // initialize the variable that will hold the data of all or a specific resource item(s)
-            let resourceData;
+            let resourceData = [];
             // check if an identifier (uuid, code, name) was provided in the request
             if (req.params.identifier) {
-              let resourceUuid = req.params.identifier;
-              resourceData = await database[resource].data.get(resourceUuid);
+              switch (resource) {
+                case "article":
+                  resourceData.push(await database.article.data.getByReferenceNumber(req.params.identifier));
+                  break;
+                default:
+                  resourceData.push(await database[resource].data.get(req.params.identifier));
+                  break;
+              }              
             } else {
-              resourceData = await database[resource].all.get();
+              resourceData.push(await database[resource].all.get());
+              resourceData = resourceData.flat();
             }
+            filterInternalProperty(resourceData);
             // write a record to the database for statistics
             await database.history.data.create("api", apiData.uuid, "request_success");
             // send the request result
@@ -59,7 +68,7 @@ router.get("/:token/:target/:identifier?/:id?", async function(req, res) {
         } else {
           // write a record to the database for statistics
           await database.history.data.create("api", apiData.uuid, "request_error-invalid");
-          throw "no target specified";
+          throw "no resource specified";
         }
       } else {
         // write a record to the database for statistics
