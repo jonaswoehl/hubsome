@@ -55,13 +55,17 @@ export default function(server) {
   let namespaceBackend = io.of("/backend");
   // middleware for doing the authorization
   namespaceBackend.use(async function(socket, next) {
-    await refreshSessionData(socket);
-    // check if a user object was created and if it contains a uuid
-    if ("user" in sessionData.data && "uuid" in sessionData.data.user) {
-      // only proceed to the middleware with the actual routes for the backend if the authorization was verified
-      next();
-    } else {
-      next(new Error("access denied"))
+    try {
+      await refreshSessionData(socket);
+      // check if a user object was created and if it contains a uuid
+      if ("user" in sessionData.data && "uuid" in sessionData.data.user) {
+        // only proceed to the middleware with the actual routes for the backend if the authorization was verified
+        next();
+      } else {
+        next(new Error("access denied"))
+      }
+    } catch(error) {
+      next(new Error(error))
     }
   })
   // routing
