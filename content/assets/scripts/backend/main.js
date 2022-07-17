@@ -682,19 +682,17 @@ function generateClosingTag(openingTag) {
 // --------------------------------------------------
 // slug preview
 // --------------------------------------------------
-try {
   let inputSlug = document.querySelector('input[name="slug"]');
+if (inputSlug) {
   inputSlug.addEventListener("input", updateSlugPreview);
-} catch(error) {
-  console.log(error)
 }
 
 // --------------------------------------------------
 // editor sidebar
 // --------------------------------------------------
-try {
+let editorSidebar = document.querySelector("#editor_sidebar");
+if (editorSidebar) {
   let editorSidebarToggle = document.querySelector("#editor_sidebar-toggle");
-  let editorSidebar = document.querySelector("#editor_sidebar");
   let editorSidebarContent = editorSidebar.querySelector(".editor-sidebar-content");
   let editorMain = editorSidebar.parentElement.querySelector(".content-editor-main");
   let editorSidebarSlideWidth;
@@ -753,18 +751,15 @@ try {
       editorSidebarContent.style.transform = "translateX(0)"
     })
   })
-} catch(error) {
-  console.log(error)
 }
 
 // --------------------------------------------------
 // shortcut
 // submit forms with alt + s shortcut
 // --------------------------------------------------
-try {
   // get all forms of the document
   let form = document.querySelectorAll('form[data-shortcut="true"]');
-  console.log(form)
+if (form) {
   // iterate over the forms
   form.forEach(function(formItem) {
     // attach an event listener for when a key is pressed
@@ -791,16 +786,14 @@ try {
       }
     })
   })
-} catch(error) {
-  console.log(error)
 }
 
 // --------------------------------------------------
 // shortcut
 // search list with search functionality by shortcut ctrl + f or cmd + f
 // --------------------------------------------------
-try {
   let searchList = document.querySelectorAll('[data-search="true"]');
+if (searchList) {
   searchList.forEach(function(searchListItem) {
     document.addEventListener("keydown", function() {
       if (event.altKey && event.keyCode == 70) {
@@ -810,17 +803,14 @@ try {
       }
     })
   })
-} catch(error) {
-  console.log(error)
 }
 
 // --------------------------------------------------
 // shortcut
 // open create overlay for resources
 // --------------------------------------------------
-try {
   let createButton = document.querySelectorAll('.button[data-action="create"]');
-  if (createButton.length > 0) {
+if (createButton) {
     document.addEventListener("keydown", function() {
       if (event.altKey && event.keyCode == 78) {
         createButton.forEach(function(item) {
@@ -828,17 +818,14 @@ try {
         })
       }
     })
-  }
-} catch(error) {
-  console.log(error)
 }
 
 // --------------------------------------------------
 // file import overlay
 // --------------------------------------------------
-try {
   // generic behavior of dropzones, independtend of file type
   let fileDropzone = document.querySelectorAll('*[data-drop-resource="file"]');
+if (fileDropzone) {
   // ----------
   // valid resize file formats
   // ----------
@@ -960,8 +947,6 @@ try {
       }
     });
   })
-} catch(error) {
-  console.log(error)
 }
 
 function getActualFileName(fileName) {
