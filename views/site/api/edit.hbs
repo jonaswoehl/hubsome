@@ -57,6 +57,10 @@
     <h1 class="form_section-title">Verfügbare Ressourcen</h1>
     <ul class="list">
       <li class="list-item">
+        <div class="">{{terminology type="resource" term="article" fallback="Artikel"}}</div>
+        {{> shared/input/toggle attribute="article" resource="api" targetGroup=api.data.config.resource}}
+      </li>
+      <li class="list-item">
         <div class="">{{terminology type="resource" term="advisor"}}</div>
         {{> shared/input/toggle attribute="advisor" resource="api" targetGroup=api.data.config.resource}}
       </li>
