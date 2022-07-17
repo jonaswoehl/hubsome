@@ -50,7 +50,7 @@
                         <footer class="conversation-item-footer">
                             <div><strong>{{sender.data.first_name}} {{sender.data.last_name}}</strong> schrieb am {{date created_at}}</div>
                             <div class="conversation-item-icons">
-                                {{#has type "==" "reply"}}{{{svg "images/icons/edit.svg"}}}{{/has}}
+                                {{#has type "==" "response"}}{{{svg "images/icons/edit.svg"}}}{{/has}}
                                 {{{svg "images/icons/download.svg"}}}
                                 {{{svg "images/icons/bin.svg" data-action="delete"}}}
                             </div>

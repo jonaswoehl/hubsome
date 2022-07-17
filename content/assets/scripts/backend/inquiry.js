@@ -52,14 +52,6 @@ if (formInquiryUpdate) {
         formInquiryUpdate.querySelectorAll("#multi-select_member .multi-select_result").forEach(function(item) {
             member.push(item.dataset.uuid)
         })
-        console.log({
-            inquiry_uuid: inquiryUuid,
-            user_uuid: userUuid,
-            title: title,
-            status: status,
-            advisor: advisor,
-            member: member
-        })
         socket.emit("backend/inquiry/update", {
             inquiry_uuid: inquiryUuid,
             user_uuid: userUuid,

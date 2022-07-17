@@ -114,6 +114,9 @@ export default async function(socket, sessionData) {
       let permission = false;
       try {
         let member = await getSessionMember();
+        if (member == null) {
+          throw "no session member found"
+        }
         resource = "member";
         resourceUuid = member.uuid;
         permission = true;
@@ -122,9 +125,12 @@ export default async function(socket, sessionData) {
       }
       try {
         let advisor = await getSessionAdvisor();
+        if (advisor == null) {
+          throw "no session advisor found"
+        }
         resource = "advisor";
         resourceUuid = advisor.uuid;
-        persmission = true;
+        permission = true;
       } catch(error) {
         // to do
       }
@@ -162,10 +168,20 @@ export default async function(socket, sessionData) {
 
   socket.on("inquiry/reply", async function(data) {
     try {
+      let resource;
+      const member = await getSessionMember();
+      resource = member;
+      if (member == null) {
+        const advisor = await getSessionAdvisor();
+        resource = advisor;
+      }
+      if (resource == null) {
+        throw "no resource found in session"
+      }
       await database.inquiry.data.updateConversation({
-        type: "request",
-        resource: "member",
-        resource_uuid: data.member_uuid,
+        type: member !== null ? "request" : "response",
+        resource: member !== null ? "member" : "advisor",
+        resource_uuid: resource.uuid,
         inquiry_uuid: data.inquiry_uuid,
         message: data.message
       })

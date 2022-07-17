@@ -1095,8 +1095,8 @@ export default function(socket) {
   socket.on("backend/inquiry/reply", async function(data) {
     try {
       await database.inquiry.data.updateConversation({
-        type: "reply",
-        resource: "user",
+        type: "response",
+        resource: "advisor",
         resource_uuid: data.user_uuid,
         inquiry_uuid: data.inquiry_uuid,
         message: data.message,

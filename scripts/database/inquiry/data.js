@@ -63,10 +63,10 @@ function create(data) {
             uuid = shared.uuid.create()
         }
         let conversation = [];
-        conversation.push(new Message(data.sender.uuid, data.sender.resource, "inquiry", data.message))
+        conversation.push(new Message(data.sender.uuid, data.sender.resource, "request", data.message))
         connection.query({
-            sql: "INSERT INTO inquiry (uuid, title, conversation, config, status, active) VALUES (?, ?, ?, ?, ?, ?)",
-            values: [uuid, data.title, JSON.stringify(conversation), JSON.stringify(data.config), data.status, data.active]
+            sql: "INSERT INTO inquiry (uuid, title, conversation, config, status) VALUES (?, ?, ?, ?, ?)",
+            values: [uuid, data.title, JSON.stringify(conversation), JSON.stringify(data.config), data.status]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)
@@ -98,8 +98,8 @@ function updateConversation(data) {
             uuid: data.inquiry_uuid
         });
         let message;
-        if (data.sender !== null) {
-            message = new Message(data.sender, "advisor", data.type, data.message)
+        if (typeof data.sender !== "undefined" && data.sender !== null) {
+            message = new Message(data.sender, data.resource, data.type, data.message)
         } else {
             message = new Message(data.resource_uuid, data.resource, data.type, data.message)
         };
