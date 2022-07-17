@@ -73,6 +73,35 @@ router.get("/:token/:target/:identifier?/:id?", async function(req, res) {
       // hand an error message to the global error
       throw "token suspended"
     }
+
+    // ----------
+    // shared function for cleaning up properties only for app internal use
+    // ----------
+    function filterInternalProperty(resourceData) {
+      // properties to be deleted if present
+      const internalProperty = ["id", "uuid", "config", "description_internal", "created_by", "updated_by", "custom", "active"];
+      if (Array.isArray(resourceData)) {
+        resourceData.forEach(function(item) {
+          filterKeys(item)
+      })
+    }
+    // iterate 
+    function filterKeys(item) {
+      if (typeof item == "object") {
+        for (let property in item) {
+          if (internalProperty.some(function(internalPropertyItem) {
+            return internalPropertyItem == property
+          })) {
+            delete item[property]
+          } else {
+            if (typeof item[property] == "object") {
+              filterInternalProperty(item[property])
+            }
+          }
+        }
+      }
+    }
+  }
   } catch(error) {
     // handling of global error
     res.json({
