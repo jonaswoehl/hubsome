@@ -238,20 +238,25 @@ export default async function(socket, sessionData) {
   // --------------------------------------------------
   socket.on("addon", async function(data) {
     try {
-      let addon = addonDirectory[data.id];
+      const addon = addonDirectory[data.id];
       let addonData = null;
-      let options = {
+      const coreContext = {
+        // the "core" object will be available for every addon
         member: await getSessionMember(),
-        advisor: await getSessionAdvisor()
+        advisor: await getSessionAdvisor(),
+        utility: {
+          email: {
+            connection: email.connection,
+            mailbox: await database.mailbox.all.get()
+          },
+          engine: engine.frontend()
+        }
       };
-      if ("options" in data && typeof data.options == "object") {
-        Object.assign(options, data.options)
-      }
       if (addon) {
         if (data.async) {
-          addonData = await addon[data.method](options)
+          addonData = await addon[data.method]("options" in data ? data.options : null, coreContext)
         } else {
-          addonData = addon[data.method](options)
+          addonData = addon[data.method]("options" in data ? data.options : null, coreContext)
         }
       } else {
         throw "addon not found"
@@ -261,7 +266,7 @@ export default async function(socket, sessionData) {
         data: addonData
       })
     } catch(error) {
-      socket.emit(`addon/${data.id}`, {
+      socket.emit(`addon/${data.id}/${data.method}`, {
         status: "error",
         error: error
       })
