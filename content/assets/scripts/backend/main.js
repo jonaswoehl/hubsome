@@ -267,34 +267,35 @@ try {
     editorCodeInput.addEventListener("input", updateEditorPreview);
     // update the HTML preview container by calling this function
     function updateEditorPreview() {
+      let regex;
+      let matches;
+      // get the input of the editor field
+      let inputValue = editorCodeInput.value;
+      editorCodePreview.innerHTML = "";
+      let start = editorCodeInput.selectionStart;
+      let end = editorCodeInput.selectionEnd;
+      let inputUntilStart = inputValue.substring(start, 0);
+      let inputFromStart = inputValue.substring(end);
+      let regexWhiteSpace = /[^\S\t\n\r]/g;
       try {
-        let regex;
-        let matches;
-        // get the input of the editor field
-        let inputValue = editorCodeInput.value;
-        editorCodePreview.innerHTML = "";
+
         switch (editorItem.dataset.language) {
           case "html":
             // ----------
             // HTML
             // ----------
             // auto complete
-            let start = editorCodeInput.selectionStart;
-            let end = editorCodeInput.selectionEnd;
-            let inputUntilStart = inputValue.substring(start, 0);
-            let inputFromStart = inputValue.substring(end);
             let lastTagBeforeCursor = inputUntilStart.substring(inputUntilStart.lastIndexOf("<"), inputUntilStart.lastIndexOf(">") + 1);
             let openTagRegex = new RegExp(lastTagBeforeCursor, "g");
             let closeTagRegex = new RegExp(generateClosingTag(lastTagBeforeCursor), "g");
             let regexTag = /<[^\/].*?>/g;
-            let regexWhiteSpace = /[^\S\t\n\r]/g;
             let regexHandlebars = /\{\{/g;
             let regexQuotationMark = /\"|\'/g;
-            let amountBeforeCursor = Array.from(inputUntilStart.matchAll(openTagRegex)).length;
-            let amountAfterCursor = Array.from(inputFromStart.matchAll(closeTagRegex)).length;
+            let tagAmountBeforeCursor = Array.from(inputUntilStart.matchAll(openTagRegex)).length;
+            let tagAmountAfterCursor = Array.from(inputFromStart.matchAll(closeTagRegex)).length;
             let skipTags = ["<br>", "<img>"];
             // html tags
-            if (regexTag.test(lastTagBeforeCursor) && amountBeforeCursor > amountAfterCursor && skipTags.includes(lastTagBeforeCursor) == false && (regexWhiteSpace.test(inputFromStart.charAt(0)) || inputFromStart.length == 0)) {
+            if (regexTag.test(lastTagBeforeCursor) && tagAmountBeforeCursor > tagAmountAfterCursor && skipTags.includes(lastTagBeforeCursor) == false && (regexWhiteSpace.test(inputFromStart.charAt(0)) || inputFromStart.length == 0)) {
               editorCodeInput.value = editorCodeInput.value.substring(0, start) + generateClosingTag(lastTagBeforeCursor) + editorCodeInput.value.substring(end);
               editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start;
             }
@@ -496,7 +497,20 @@ try {
             });
             break;
           case "css":
-            regex = /(?<space>[^\S\t\n\r])|(?<linebreak>\r\n|\r|\n)|(?<tab>(\t))|\.(?<class>.*?)\s|\#(?<id>.*?)\s|(?<function>.*?)\(|(?<attribute>.*?):|(?<value>.*?);|(?<regular>[a-zA-Z,\.;:-]|\d)/gm;
+            // ----------
+            // CSS
+            // ----------
+            // auto complete
+            // brackets
+            let lastBracketBeforeCursor = inputUntilStart.substring(inputUntilStart.lastIndexOf("{"), inputUntilStart.lastIndexOf("}") + 1);
+            let regexBracket = /{|}/g;
+            let bracketAmountBeforeCursor = Array.from(inputUntilStart.matchAll(/{/g)).length;
+            let bracketAmountAfterCursor = Array.from(inputFromStart.matchAll(/}/g)).length;
+            if (regexBracket.test(lastBracketBeforeCursor) && bracketAmountBeforeCursor > bracketAmountAfterCursor && (regexWhiteSpace.test(inputFromStart.charAt(0)) || inputFromStart.length == 0)) {
+              editorCodeInput.value = editorCodeInput.value.substring(0, start) + "}" + editorCodeInput.value.substring(end);
+              editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start;
+            }
+            regex = /(?<space>[^\S\t\n\r])|(?<linebreak>\r\n|\r|\n)|(?<tab>(\t))|\.(?<class>.*?)|\#(?<id>.*?)\s|(?<function>.*?)\(|(?<bracket>{|})|(?<attribute>.*?):|(?<value>.*?);|(?<regular>[a-zA-Z,\.;:-\s]|\d)/gm;
             matches = inputValue.matchAll(regex);
             Array.from(matches).forEach(function(match, matchIndex) {
               let lastChild = editorCodePreview.lastChild;
@@ -529,6 +543,10 @@ try {
                   span.appendChild(content)
                   editorCodePreview.appendChild(span)
                 }
+              } else if (match.groups.bracket) {
+                span.classList.add("editor-code_css-bracket");
+                span.appendChild(content);
+                editorCodePreview.appendChild(span);
               } else if (match.groups.attribute) {
                 // ----------
                 // regular text
@@ -682,7 +700,7 @@ function generateClosingTag(openingTag) {
 // --------------------------------------------------
 // slug preview
 // --------------------------------------------------
-  let inputSlug = document.querySelector('input[name="slug"]');
+let inputSlug = document.querySelector('input[name="slug"]');
 if (inputSlug) {
   inputSlug.addEventListener("input", updateSlugPreview);
 }
@@ -692,73 +710,73 @@ if (inputSlug) {
 // --------------------------------------------------
 let editorSidebar = document.querySelector("#editor_sidebar");
 if (editorSidebar) {
-  let editorSidebarToggle = document.querySelector("#editor_sidebar-toggle");
-  let editorSidebarContent = editorSidebar.querySelector(".editor-sidebar-content");
-  let editorMain = editorSidebar.parentElement.querySelector(".content-editor-main");
-  let editorSidebarSlideWidth;
-  // ----------
-  // sidebar toggle
-  // ----------
-  editorSidebarToggle.addEventListener("click", function(event) {
-    // check if the sidebar is already opened
-    if (editorSidebar.dataset.visible == "false") {
-      // sidebar is not open yet
-      editorSidebar.dataset.visible = "true";
-      editorSidebar.addEventListener("transitionend", displayEditorSidebarContent);
-      socket.emit("backend/user/config/editor/sidebar/visible", {
-        user_uuid: userUuid,
-        visible: true
-      })
-      // get the width of the first sidebar slide now it is not display: none; anymore
-      editorSidebarSlideWidth = editorSidebar.querySelector(".content-editor-sidebar-slide").offsetWidth;
-    } else {
-      // sidebar is already open
-      editorSidebarContent.dataset.visible = "false";
-      socket.emit("backend/user/config/editor/sidebar/visible", {
-        user_uuid: userUuid,
-        visible: false
-      })
-      editorSidebarContent.addEventListener("transitionend", hideEditorSidebarContent);
-    }
-    function displayEditorSidebarContent() {
-      editorSidebarContent.dataset.visible = "true";
-      editorSidebar.removeEventListener("transitionend", displayEditorSidebarContent)
-    }
-    function hideEditorSidebarContent() {
-      editorSidebar.dataset.visible = "false";
-      editorSidebarContent.removeEventListener("transitionend", hideEditorSidebarContent)
-    }
-  })
-
-  // ----------
-  // jumping to different slides
-  // ----------
-  let editorSidebarButtonSectionCode = editorSidebar.querySelectorAll(".editor_sidebar-button-section-code");
-  editorSidebarButtonSectionCode.forEach(function(item, index) {
-    // when a slide marker is clicked
-    item.addEventListener("click", function() {
-      // set the scroll to the appropriate position
-      editorSidebarContent.style.transform = "translateX(" + ((index + 1) * -100) + "%)";
+    let editorSidebarToggle = document.querySelector("#editor_sidebar-toggle");
+    let editorSidebarContent = editorSidebar.querySelector(".editor-sidebar-content");
+    let editorMain = editorSidebar.parentElement.querySelector(".content-editor-main");
+    let editorSidebarSlideWidth;
+    // ----------
+    // sidebar toggle
+    // ----------
+    editorSidebarToggle.addEventListener("click", function(event) {
+      // check if the sidebar is already opened
+      if (editorSidebar.dataset.visible == "false") {
+        // sidebar is not open yet
+        editorSidebar.dataset.visible = "true";
+        editorSidebar.addEventListener("transitionend", displayEditorSidebarContent);
+        socket.emit("backend/user/config/editor/sidebar/visible", {
+          user_uuid: userUuid,
+          visible: true
+        })
+        // get the width of the first sidebar slide now it is not display: none; anymore
+        editorSidebarSlideWidth = editorSidebar.querySelector(".content-editor-sidebar-slide").offsetWidth;
+      } else {
+        // sidebar is already open
+        editorSidebarContent.dataset.visible = "false";
+        socket.emit("backend/user/config/editor/sidebar/visible", {
+          user_uuid: userUuid,
+          visible: false
+        })
+        editorSidebarContent.addEventListener("transitionend", hideEditorSidebarContent);
+      }
+      function displayEditorSidebarContent() {
+        editorSidebarContent.dataset.visible = "true";
+        editorSidebar.removeEventListener("transitionend", displayEditorSidebarContent)
+      }
+      function hideEditorSidebarContent() {
+        editorSidebar.dataset.visible = "false";
+        editorSidebarContent.removeEventListener("transitionend", hideEditorSidebarContent)
+      }
     })
-  })
-  // ----------
-  // jumping back to the root slide
-  // ----------
-  // allows multiple back buttons (e.g. on each slide besides the root slide)
-  let editorSidebarSectionBack = editorSidebar.querySelectorAll(".form_section-editor-back");
-  editorSidebarSectionBack.forEach(function(item) {
-    item.addEventListener("click", function() {
-      editorSidebarContent.style.transform = "translateX(0)"
+  
+    // ----------
+    // jumping to different slides
+    // ----------
+    let editorSidebarButtonSectionCode = editorSidebar.querySelectorAll(".editor_sidebar-button-section-code");
+    editorSidebarButtonSectionCode.forEach(function(item, index) {
+      // when a slide marker is clicked
+      item.addEventListener("click", function() {
+        // set the scroll to the appropriate position
+        editorSidebarContent.style.transform = "translateX(" + ((index + 1) * -100) + "%)";
+      })
     })
-  })
+    // ----------
+    // jumping back to the root slide
+    // ----------
+    // allows multiple back buttons (e.g. on each slide besides the root slide)
+    let editorSidebarSectionBack = editorSidebar.querySelectorAll(".form_section-editor-back");
+    editorSidebarSectionBack.forEach(function(item) {
+      item.addEventListener("click", function() {
+        editorSidebarContent.style.transform = "translateX(0)"
+      })
+    })
 }
 
 // --------------------------------------------------
 // shortcut
 // submit forms with alt + s shortcut
 // --------------------------------------------------
-  // get all forms of the document
-  let form = document.querySelectorAll('form[data-shortcut="true"]');
+// get all forms of the document
+let form = document.querySelectorAll('form[data-shortcut="true"]');
 if (form) {
   // iterate over the forms
   form.forEach(function(formItem) {
@@ -792,9 +810,9 @@ if (form) {
 // shortcut
 // search list with search functionality by shortcut ctrl + f or cmd + f
 // --------------------------------------------------
-  let searchList = document.querySelectorAll('[data-search="true"]');
+let searchList = document.querySelectorAll('[data-search="true"]');
 if (searchList) {
-  searchList.forEach(function(searchListItem) {
+    searchList.forEach(function(searchListItem) {
     document.addEventListener("keydown", function() {
       if (event.altKey && event.keyCode == 70) {
         event.preventDefault();
@@ -809,22 +827,22 @@ if (searchList) {
 // shortcut
 // open create overlay for resources
 // --------------------------------------------------
-  let createButton = document.querySelectorAll('.button[data-action="create"]');
+let createButton = document.querySelectorAll('.button[data-action="create"]');
 if (createButton) {
-    document.addEventListener("keydown", function() {
-      if (event.altKey && event.keyCode == 78) {
-        createButton.forEach(function(item) {
-          item.click()
-        })
-      }
-    })
+  document.addEventListener("keydown", function() {
+    if (event.altKey && event.keyCode == 78) {
+      createButton.forEach(function(item) {
+        item.click()
+      })
+    }
+  })
 }
 
 // --------------------------------------------------
 // file import overlay
 // --------------------------------------------------
-  // generic behavior of dropzones, independtend of file type
-  let fileDropzone = document.querySelectorAll('*[data-drop-resource="file"]');
+// generic behavior of dropzones, independtend of file type
+let fileDropzone = document.querySelectorAll('*[data-drop-resource="file"]');
 if (fileDropzone) {
   // ----------
   // valid resize file formats
