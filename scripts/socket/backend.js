@@ -253,14 +253,14 @@ export default function(socket) {
   // api
   // --------------------------------------------------
   // adding of an api access
-  socket.on("backend/api/add", async function(data) {
+  socket.on("backend/api/create", async function(data) {
     try {
-      await database.api.data.create(data.name, data.description, data.config, data.active, data.user_uuid);
-      socket.emit("backend/api/add", {
+      await database.api.data.create(data.name, null, false, data.user_uuid);
+      socket.emit("backend/api/create", {
         status: "success"
       })
     } catch(error) {
-      socket.emit("backend/api/add", {
+      socket.emit("backend/api/create", {
         status: "error",
         error: error
       })

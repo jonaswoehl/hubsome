@@ -11,9 +11,7 @@
         <div class="content-header_icon search_toggle search_toggle-list">{{{svg "images/icons/search.svg"}}}</div>
       </div>
     </div>
-    <a class="content-header_item" href="/backend/api/add">
-      <div class="button button_main-action">API-Zugang hinzufügen</div>
-    </a>
+    <div class="button button_main-action" data-resource="api" data-action="create">API hinzufügen</div>
   {{/insert}}
   {{!-- main content --}}
   <ul class="content-item list" data-list-select="true" data-search="true">
@@ -43,17 +41,25 @@
     {{/each}}
   </ul>
 {{else}}
+  {{#insert "backend_content-header"}}
+    <div class="button button_main-action" data-resource="api" data-action="create">API hinzufügen</div>
+  {{/insert}}
   {{!-- no api keys defined yet --}}
-  <a class="content-item list-placeholder" href="/backend/api/add">
+  <diva class="content-item list-placeholder">
     <div class="list-placeholder_icon">
       {{{svg "images/icons/api.svg"}}}
     </div>
     <div class="list-placeholder_description">Fügen Sie Ihren ersten API-Zugang hinzu</div>
-  </a>
+  </div>
 {{/if}}
 
-
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/backend/api.js"}}"></script>
+{{/insert}}
 {{#insert "overlay"}}
   {{!-- pass the data to dynamically create the search overlay --}}
   {{> shared/overlay/search-list this target="API" resourceGroup="api" searchOption=api}}
+  {{> backend/overlay/api_create}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
 {{/insert}}

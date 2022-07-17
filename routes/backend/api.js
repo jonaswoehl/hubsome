@@ -25,21 +25,6 @@ router.get("/", async function(req, res) {
   })
 })
 
-router.get("/add", async function(req, res) {
-  res.render("site/api/add", {
-    title: [{
-      name: "Einstellung",
-      link: "/backend/setting"
-    }, {
-      name: "API-Zugang",
-      link: "/backend/api"
-    }, {
-      name: "Hinzufügen",
-      link: "/backend/api/add"
-    }]
-  })
-})
-
 router.get("/edit", async function(req, res) {
   let apiUuid = req.query.uuid;
   let apiData = await database.api.data.get(apiUuid);

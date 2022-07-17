@@ -1,44 +1,36 @@
-try {
-  let formApiAdd = document.querySelector("#form_api-add");
-  formApiAdd.addEventListener("submit", function(event) {
+let overlayApiCreate = document.querySelector(".overlay-api_create");
+let buttonApiCreate = document.querySelector('.button[data-resource="api"][data-action="create"]');
+if (buttonApiCreate) {
+  buttonApiCreate.addEventListener("click", function() {
+    displayOverlay(overlayApiCreate);
+  })
+}
+
+const listPlaceholder = document.querySelector(".list-placeholder");
+if (listPlaceholder && buttonApiCreate) {
+  listPlaceholder.addEventListener("click", function() {
+    buttonApiCreate.click();
+  })
+}
+
+let formApiCreate = document.querySelector("#form_api-create");
+if (formApiCreate) {
+    formApiCreate.addEventListener("submit", function(event) {
     event.preventDefault();
-    socket.emit("backend/api/add", {
+    socket.emit("backend/api/create", {
       user_uuid: userUuid,
-      name: formApiAdd.querySelector('input[name="name"]').value,
-      description: formApiAdd.querySelector('textarea[name="description"]').value,
-      active: (formApiAdd.querySelector('.toggle[data-resource="api"][data-attribute="active"]').dataset.active == "true"),
-      config: {
-        resource: {
-          advisor: (formApiAdd.querySelector('.toggle[data-resource="api"][data-attribute="advisor"]').dataset.active == "true"),
-          business: (formApiAdd.querySelector('.toggle[data-resource="api"][data-attribute="business"]').dataset.active == "true"),
-          division: (formApiAdd.querySelector('.toggle[data-resource="api"][data-attribute="division"]').dataset.active == "true"),
-          member: (formApiAdd.querySelector('.toggle[data-resource="api"][data-attribute="member"]').dataset.active == "true"),
-          membership: (formApiAdd.querySelector('.toggle[data-resource="api"][data-attribute="membership"]').dataset.active == "true"),
-          page: (formApiAdd.querySelector('.toggle[data-resource="api"][data-attribute="page"]').dataset.active == "true"),
-          post: (formApiAdd.querySelector('.toggle[data-resource="api"][data-attribute="post"]').dataset.active == "true"),
-          tag: (formApiAdd.querySelector('.toggle[data-resource="api"][data-attribute="tag"]').dataset.active == "true")
-        },
-        access: {
-          permission: {
-            read: (formApiAdd.querySelector('.toggle[data-resource="api"][data-attribute="read"]').dataset.active == "true"),
-            write: (formApiAdd.querySelector('.toggle[data-resource="api"][data-attribute="write"]').dataset.active == "true"),
-            edit: (formApiAdd.querySelector('.toggle[data-resource="api"][data-attribute="edit"]').dataset.active == "true")
-          }
-        }
-      }
+      name: formApiCreate.querySelector('input[name="name"]').value
     })
   })
   // listen for server response
-  socket.on("backend/api/add", function(data) {
+  socket.on("backend/api/create", function(data) {
     console.log(data)
     socketStatusOverlay(data);
   })
-} catch(error) {
-  // to do
 }
 
-try {
-  let formApiEdit = document.querySelector("#form_api-edit");
+let formApiEdit = document.querySelector("#form_api-edit");
+if (formApiEdit) {
   formApiEdit.addEventListener("submit", function(event) {
     event.preventDefault();
     socket.emit("backend/api/edit", {
@@ -50,6 +42,7 @@ try {
       config: {
         resource: {
           advisor: (formApiEdit.querySelector('.toggle[data-resource="api"][data-attribute="advisor"]').dataset.active == "true"),
+          article: (formApiEdit.querySelector('.toggle[data-resource="api"][data-attribute="article"]').dataset.active == "true"),
           business: (formApiEdit.querySelector('.toggle[data-resource="api"][data-attribute="business"]').dataset.active == "true"),
           division: (formApiEdit.querySelector('.toggle[data-resource="api"][data-attribute="division"]').dataset.active == "true"),
           member: (formApiEdit.querySelector('.toggle[data-resource="api"][data-attribute="member"]').dataset.active == "true"),
@@ -76,7 +69,6 @@ try {
   // clipboard functionality
   // --------------------
   let clipboardToggle = document.querySelectorAll('.icon-toggle[data-action="clipboard"]');
-  console.log(clipboardToggle)
   clipboardToggle.forEach(function(clipboardToggleItem) {
     clipboardToggleItem.addEventListener("click", function() {
       console.log("click")
@@ -85,6 +77,4 @@ try {
     })
   })
   // listen for server response
-} catch(error) {
-  // to do
 }
