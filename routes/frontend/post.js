@@ -10,6 +10,7 @@ import * as file from "../../scripts/file/index.js";
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 import * as engine from "../../scripts/engine/index.js";
+import * as route from "../../scripts/route/index.js";
 
 let themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme");
 let themeViewsDirectory = path.join(themeDirectory, "views");
@@ -32,6 +33,7 @@ router.get("/:slug", async function(req, res) {
           }
         }
       }
+      res.locals.inject.header += route.inject.getSiteHeader(postData);
       if (fs.existsSync(path.join(themeViewsDirectory, "post.hbs"))) {
         res.render("post", context)
       } else {

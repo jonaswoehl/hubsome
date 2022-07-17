@@ -1,5 +1,6 @@
 import * as database from "../database/index.js";
 import * as shared from "../shared/index.js";
+import * as inject from "./inject.js";
 
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)
@@ -155,6 +156,10 @@ function getAdvisor(advisorUuid, context, options) {
               }))
             }
             // ----------
+            // inquiries
+            // ----------
+            context.advisor.inquiry = await database.inquiryHasResource.advisor.getInquiry(context.advisor.uuid);
+            // ----------
             // articles
             // ----------
             context.advisor.article = await database.article.all.get();
@@ -210,6 +215,13 @@ function getPublic(context, options) {
                     base: "req" in options ? options.req.baseUrl : null
                 }
             }
+            context.inject = {};
+            context.inject.header = `
+                ${await inject.getHeader()}
+            `;
+            context.inject.footer = `
+                ${await inject.getFooter()}
+            `
             resolve(context)
         } catch(error) {
             reject(error)

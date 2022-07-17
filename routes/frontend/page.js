@@ -3,7 +3,7 @@
 // --------------------------------------------------
 import express from "express";
 const router = express.Router();
-import path from "path";
+import path, { resolve } from "path";
 import fs from "fs";
 // --------------------------------------------------
 // custom modules
@@ -173,7 +173,7 @@ router.get("/*", async function(req, res, next) {
   // ----------
   // shared function for rendering a regular page
   // ----------
-  function renderPage(pageData) {
+  async function renderPage(pageData) {
     res.locals.site_current = {
       resource: "page",
       uuid: pageData.uuid
@@ -203,6 +203,8 @@ router.get("/*", async function(req, res, next) {
     // render the template and pass in the custom helpers
     content = engine.frontend()._renderTemplate(template, context, templateOptions);
     res.locals.site.title = pageData.title;
+    res.locals.inject.header += route.inject.getSiteHeader(pageData);
+    res.locals.inject.footer += route.inject.getSiteFooter(pageData);
     // --------------------
     // regular route
     // --------------------
@@ -223,6 +225,7 @@ router.get("/*", async function(req, res, next) {
         }
       })
     }
+    resolve();
   }
 });
 
