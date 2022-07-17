@@ -187,7 +187,7 @@ try {
     // file edit
     // --------------------
     let formFileEdit = sidebar;
-    try {
+    if (formFileEdit) {
       formFileEdit.addEventListener("submit", function(event) {
         event.preventDefault();
         // collect all data to be transmitted
@@ -224,8 +224,6 @@ try {
       socket.on("backend/file/update", function(data) {
         socketStatusOverlay(data);
       })
-    } catch(error) {
-      console.log(error)
     }
 
   })
@@ -411,17 +409,15 @@ function getFileShareListHtml() {
 // --------------------------------------------------
 let fileCreateOverlay = document.querySelector(".overlay-file-create")
 let toggleDirectoryCreate = document.querySelector(".file-browser-icon_directory-create");
-try {
+if (toggleDirectoryCreate) {
   toggleDirectoryCreate.addEventListener("click", function() {
     displayOverlay(fileCreateOverlay)
   })
-} catch(error) {
-  console.log(error)
 }
 
 let formFileCreate = document.querySelector("#form-file_create");
-try {
-  formFileCreate.addEventListener("submit", function() {
+if (formFileCreate) {
+  formFileCreate.addEventListener("submit", function(event) {
     event.preventDefault();
     let name = formFileCreate.querySelector('input[name="name"]').value;
     let type = formFileCreate.dataset.type;
@@ -437,31 +433,24 @@ try {
   socket.on("backend/file/create", function(data) {
     socketStatusOverlay(data);
   })
-} catch(error) {
-  console.log(error)
 }
-
 
 // --------------------------------------------------
 // file upload overlay
 // --------------------------------------------------
 let fileUploadOverlay = document.querySelector('.overlay-file_upload[data-file-kind="file"]');
 let toggleFileUpload = document.querySelector(".file-browser-icon_file-upload");
-try {
+if (toggleFileUpload) {
   toggleFileUpload.addEventListener("click", function() {
     displayOverlay(fileUploadOverlay)
   })
-} catch(error) {
-  console.log(error)
 }
 
 let fileListUploadDescription = document.querySelector('.file-list-description[data-type="upload"]');
-try {
+if (fileListUploadDescription) {
   fileListUploadDescription.addEventListener("click", function() {
     displayOverlay(fileUploadOverlay)
   })
-} catch(error) {
-  console.log(error)
 }
 
 // --------------------------------------------------
@@ -527,7 +516,7 @@ try {
 // file list download (e.g. as archive if multiple list items are selected)
 // --------------------------------------------------
 let toggleListDownload = document.querySelector(".file-browser-icon_file-download-list");
-try {
+if (toggleListDownload) {
   toggleListDownload.addEventListener("click", function() {
     let fileListRow = document.querySelectorAll('.file-list-row[data-select="true"]');
     let resourceData = [];
@@ -550,11 +539,7 @@ try {
       }
     })
   })
-} catch(error) {
-  console.log(error)
 }
-
-
 
 // --------------------------------------------------
 // file batch delete overlay

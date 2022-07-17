@@ -27,7 +27,7 @@ import tagRoute from "./tag.js";
 router.use(async function(req, res, next) {
   await route.context.getPublic(res.locals, {
     req: req
-  })
+  });
   // only make the following data available when the member is signed in
   if (req.session.signin) {
       // --------------------

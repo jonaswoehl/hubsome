@@ -1,18 +1,16 @@
 // --------------------------------------------------
 // page add
 // --------------------------------------------------
-try {
-  let buttonPageCreate = document.querySelector('.button[data-resource="page"][data-action="create"]');
-  buttonPageCreate.addEventListener("click", function() {
+let buttonPageCreate = document.querySelector('.button[data-resource="page"][data-action="create"]');
+if (buttonPageCreate) {
+    buttonPageCreate.addEventListener("click", function() {
     let overlayPageCreate = document.querySelector(".overlay-page_create");
-    displayOverlay(overlayPageCreate);
-  })
-} catch(error) {
-  console.log(error)
+      displayOverlay(overlayPageCreate);
+    })
 }
 
-try {
-  let formPageCreate = document.querySelector("#form_page-create");
+let formPageCreate = document.querySelector("#form_page-create");
+if (formPageCreate) {
   formPageCreate.addEventListener("submit", function(event) {
     event.preventDefault();
     let slug = formPageCreate.querySelector('input[name="slug"]').value;
@@ -24,8 +22,6 @@ try {
     }
     socket.emit("backend/page/add", formData)
   })
-} catch(error) {
-  console.log(error)
 }
 
 // retrieve the status of the request
@@ -36,11 +32,10 @@ socket.on("backend/page/add", function(data) {
 // --------------------------------------------------
 // post edit
 // --------------------------------------------------
-try {
-  let formPageEdit = document.querySelector("#form_page-edit");
+let formPageEdit = document.querySelector("#form_page-edit");
+if (formPageEdit) {
   // on load
   updateMultiSelectVisibility(formPageEdit);
-  console.log(formPageEdit.querySelectorAll('.button-multi-select[data-property="audience"] .select-option'))
   formPageEdit.querySelectorAll('.button-multi-select[data-property="audience"] .select-option').forEach(function(item) {
     item.addEventListener("click", function() {
       updateMultiSelectVisibility(formPageEdit)
@@ -91,22 +86,6 @@ try {
     formPageEdit.querySelectorAll("#multi-select_tag .multi-select_result").forEach(function(item) {
       tag.push(item.dataset.uuid)
     })
-    console.log({
-      userUuid: userUuid,
-      pageUuid: pageUuid,
-      slug: slug,
-      title: title,
-      html: html,
-      css: css,
-      js: js,
-      restricted: restricted,
-      published: published,
-      membership: membership,
-      division: division,
-      role: role,
-      tag: tag,
-      audience: audience
-    })
     socket.emit("backend/page/edit", {
       userUuid: userUuid,
       pageUuid: pageUuid,
@@ -124,8 +103,6 @@ try {
       audience: audience
     })
   })
-} catch(error) {
-  console.log(error)
 }
 
 function updateMultiSelectVisibility(formPageEdit) {
@@ -152,21 +129,19 @@ function updateMultiSelectVisibility(formPageEdit) {
   })
 }
 
-try {
+let overlayFileUpload = document.querySelector('.overlay-file_upload[data-file-kind="media"]');
+if (overlayFileUpload) {
   let fileUploadToggle = document.querySelector('.icon-toggle[data-action="upload"]');
-  let overlayFileUpload = document.querySelector('.overlay-file_upload[data-file-kind="media"]');
   fileUploadToggle.addEventListener("click", function() {
     displayOverlay(overlayFileUpload);
   })
-} catch(error) {
-  console.log(error)
 }
 
 // ----------
 // visual feedback for setting publicity of page
 // ----------
-try {
-  let togglePagePublic = document.querySelector(".toggle#page_restricted");
+let togglePagePublic = document.querySelector(".toggle#page_restricted");
+if (togglePagePublic) {
   let membershipInput = document.querySelector('.form_input-container[data-resource="membership"]');
   togglePagePublic.addEventListener("click", function() {
     toggleRestricted();
@@ -179,8 +154,6 @@ try {
       membershipInput.classList.add("defade");
     }
   }
-} catch(error) {
-
 }
 
 
