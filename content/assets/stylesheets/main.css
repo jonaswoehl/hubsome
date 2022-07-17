@@ -3681,6 +3681,7 @@ route: inquiry
   flex-direction: column;
   gap: 4rem;
   height: 80vh;
+  width: 100%;
 }
 .inquiry-information {
   display: grid;
@@ -3807,7 +3808,7 @@ route: inquiry
   color: var(--color-elaskon-generic-dark);
   position: relative;
 }
-.conversation-item[data-type="inquiry"] {
+.conversation-item[data-type="request"] {
   margin-right: auto;
   border-bottom-left-radius: 0;
 }
