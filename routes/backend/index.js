@@ -62,12 +62,12 @@ router.use(async function(req, res, next) {
   // if the user is already signed
   if (req.session.user) {
     // update the role of a user on every call to make sure that changed roles take effect immediately
-    let userData = await database.user.data.get(req.session.user.uuid);
-    if (userData.role_uuid !== null) {
-      req.session.user.role = await database.role.data.get(userData.role_uuid);
-      req.session.user.component = await database.roleHasResource.component.getComponent(userData.role_uuid);
-      req.session.user.hasComponent = await database.roleHasResource.component.hasComponent(userData.role_uuid);
-      req.session.user.config = await database.user.config.get(req.session.user.uuid);
+    res.locals.session.user = await database.user.data.get(req.session.user.uuid);
+    if (res.locals.session.user.role_uuid !== null) {
+      res.locals.session.user.role = await database.role.data.get(res.locals.session.user.role_uuid);
+      res.locals.session.user.component = await database.roleHasResource.component.getComponent(res.locals.session.user.role_uuid);
+      res.locals.session.user.hasComponent = await database.roleHasResource.component.hasComponent(res.locals.session.user.role_uuid);
+      res.locals.session.user.config = await database.user.config.get(res.locals.session.user.uuid);
     };
     // exit this middleware of app.use() and proceed to the next one
     next();
@@ -75,7 +75,7 @@ router.use(async function(req, res, next) {
     // ignore special cases to prevent infinite loops
     // case "/" is when the user filled out the sign in form and was redirected to the email confirmation
     // case "/signin" is when the user comes from the signin email with the signin link
-    if (req.path === "/backend" || req.path === "/signin") {
+    if (req.path === "/backend" || req.path === "/signin") {
       // exit this middleware of app.use() and proceed to the next one
       next();
     } else {
@@ -92,61 +92,6 @@ router.get("/", async function(req, res) {
   let sessionUser = await database.session.all.getResource("user");
   let sessionMember = await database.session.all.getResource("member");
   let sessionAdvisor = await database.session.all.getResource("advisor");
-  // api
-  let historyApiRequest = await database.history.all.getByResourceAndDate("api", "inquiry", "current_month", "day");
-  let historyApiRequestPrevious = await database.history.all.getByResourceAndDate("api", "inquiry", "previous_month", "day");
-  let historyApiRequestLength = sumEventActions(historyApiRequest);
-  let historyApiRequestLengthPrevious = sumEventActions(historyApiRequestPrevious);
-  // ----------
-  // growth
-  // ----------
-  // business
-  let historyBusinessCreate = await database.history.all.getByResourceAndDate("business", "create", "current_month", "day");
-  let historyBusinessCreatePrevious = await database.history.all.getByResourceAndDate("business", "create", "previous_month", "day");
-  let historyBusinessCreateLength = sumEventActions(historyBusinessCreate);
-  let historyBusinessCreateLengthPrevious = sumEventActions(historyBusinessCreatePrevious);
-  // member
-  let historyMemberCreate = await database.history.all.getByResourceAndDate("member", "create", "current_month", "day");
-  let historyMemberCreatePrevious = await database.history.all.getByResourceAndDate("member", "create", "previous_month", "day");
-  let historyMemberCreateLength = sumEventActions(historyMemberCreate);
-  let historyMemberCreateLengthPrevious = sumEventActions(historyMemberCreatePrevious);
-  // ----------
-  // share
-  // ----------
-  // share
-  let historyShareCreate = await database.history.all.getByResourceAndDate("share", "create", "current_month", "day");
-  let historyShareCreatePrevious = await database.history.all.getByResourceAndDate("share", "create", "previous_month", "day");
-  let historyShareCreateLength = sumEventActions(historyShareCreate);
-  let historyShareCreateLengthPrevious = sumEventActions(historyShareCreatePrevious);
-  // file
-  let historyFileUpload = await database.history.all.getByResourceAndDate("file", "upload", "current_month", "day");
-  let historyFileUploadPrevious = await database.history.all.getByResourceAndDate("file", "upload", "previous_month", "day");
-  let historyFileUploadLength = sumEventActions(historyFileUpload);
-  let historyFileUploadLengthPrevious = sumEventActions(historyFileUploadPrevious);
-  // ----------
-  // usage
-  // ----------
-  // member
-  let historyMemberSignin = await database.history.all.getByResourceAndDate("member", "signin", "current_month", "day");
-  let historyMemberSigninPrevious = await database.history.all.getByResourceAndDate("member", "signin", "previous_month", "day");
-  let historyMemberSigninLength = sumEventActions(historyMemberSignin);
-  let historyMemberSigninLengthPrevious = sumEventActions(historyMemberSigninPrevious);
-  // user
-  let historyUserSignin = await database.history.all.getByResourceAndDate("user", "signin", "current_month", "day");
-  let historyUserSigninPrevious = await database.history.all.getByResourceAndDate("user", "signin", "previous_month", "day");
-  let historyUserSigninLength = sumEventActions(historyUserSignin);
-  let historyUserSigninLengthPrevious = sumEventActions(historyUserSigninPrevious);
-  // ----------
-  // performance
-  // ----------
-  // generic function that iterates over all dates of a history item and returns the sum of data entries
-  function sumEventActions(data) {
-    let length = 0;
-    Object.entries(data).forEach(function(item) {
-      length += item[1].length
-    })
-    return length;
-  }
   res.render("site/index", {
     title: [{
       name: "Dashboard",
@@ -161,58 +106,25 @@ router.get("/", async function(req, res) {
     },
     history: {
       api: {
-        inquiry: {
-          data: historyApiRequest,
-          previous: historyApiRequestPrevious,
-          length: historyApiRequestLength,
-          trend: ((historyApiRequestLength / historyApiRequestLengthPrevious * 100) - 100).toFixed(2)
-        },
+        request: await getDataset("api", "request"),
       },
       business: {
-        create: {
-          data: historyBusinessCreate,
-          previous: historyBusinessCreatePrevious,
-          length: historyBusinessCreateLength,
-          trend: ((historyBusinessCreateLength / historyBusinessCreateLengthPrevious * 100) - 100).toFixed(2)
-        }
+        create: await getDataset("business", "create")
       },
       file: {
-        upload: {
-          data: historyFileUpload,
-          previous: historyFileUploadPrevious,
-          length: historyFileUploadLength,
-          trend: ((historyFileUploadLength / historyFileUploadLengthPrevious * 100) - 100).toFixed(2)
-        }
+        upload: await getDataset("file", "upload")
       },
       member: {
-        create: {
-          data: historyMemberCreate,
-          previous: historyMemberCreatePrevious,
-          length: historyShareCreateLength,
-          trend: ((historyShareCreateLength / historyShareCreateLengthPrevious * 100) - 100).toFixed(2)
-        },
-        signin: {
-          data: historyMemberSignin,
-          previous: historyMemberSigninPrevious,
-          length: historyMemberSigninLength,
-          trend: ((historyMemberSigninLength / historyMemberSigninLengthPrevious * 100) - 100).toFixed(2)
-        }
+        create: await getDataset("member", "create"),
+        signin: await getDataset("member", "signin")
       },
       share: {
-        create: {
-          data: historyShareCreate,
-          previous: historyShareCreatePrevious,
-          length: historyShareCreateLength,
-          trend: ((historyShareCreateLength / historyShareCreateLengthPrevious * 100) - 100).toFixed(2)
-        }
+        create: await getDataset("share", "create"),
+        view: await getDataset("share", "view")
       },
       user: {
-        signin: {
-          data: historyUserSignin,
-          previous: historyUserSigninPrevious,
-          length: historyUserSigninLength,
-          trend: ((historyUserSigninLength / historyUserSigninLengthPrevious * 100) - 100).toFixed(2)
-        }
+        create: await getDataset("user", "create"),
+        signin: await getDataset("user", "signin")
       }
     },
     sign_in: {
@@ -222,6 +134,33 @@ router.get("/", async function(req, res) {
     }
   });
 })
+
+function getDataset(resource, event) {
+  return new Promise(async function(resolve, reject) {
+    try {
+      const data = await database.history.all.getByResourceAndDate(resource, event, "current_month", "day");
+      const previous = await database.history.all.getByResourceAndDate(resource, event, "previous_month", "day");
+      const length = sumEventActions(data);
+      const trend = ((length / sumEventActions(previous) * 100) - 100).toFixed(2);
+
+      function sumEventActions(data) {
+        let length = 0;
+        Object.entries(data).forEach(function(item) {
+          length += item[1].length
+        })
+        return length
+      }
+      resolve({
+        data: data,
+        previous: previous,
+        length: length,
+        trend: trend
+      })
+    } catch(error) {
+      reject(error)
+    }
+  })
+}
 
 
 router.use("/advisor", advisorRoute);
@@ -246,3 +185,4 @@ router.use("/user", userRoute);
 router.use("/setting", settingRoute);
 
 export default router;
+export {getDataset}

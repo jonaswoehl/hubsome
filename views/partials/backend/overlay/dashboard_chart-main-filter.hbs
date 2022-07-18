@@ -1,48 +1,47 @@
 <div class="overlay-static overlay-dashboard_chart-main-filter hidden">
   <form class="content-form form-dashboard_chart-main-filter" id="form-dashboard_chart-main-filter" method="post">
     <h1 class="overlay-title">Sichtbare Daten auswählen</h1>
-    <h2 class="overlay-section-title">Seitenzugriffe</h2>
-    <ul class="list">
-      <li class="list-item">
-        <div class="">Frontend-Anmeldungen</div>
-        {{> shared/input/toggle}}
-      </li>
-      <li class="list-item">
-        <div class="">Backend-Anmeldungen</div>
-        {{> shared/input/toggle}}
-      </li>
-      <li class="list-item">
-        <div class="">API-Abfragen</div>
-        {{> shared/input/toggle}}
-      </li>
-    </ul>
-    <h2 class="overlay-section-title">Freigaben</h2>
-    <ul class="list">
-      <li class="list-item">
-        <div class="">Download von Datei-Freigaben</div>
-        {{> shared/input/toggle}}
-      </li>
-      <li class="list-item">
-        <div class="">Aufruf von Datei-Freigaben</div>
-        {{> shared/input/toggle}}
-      </li>
-      <li class="list-item">
-        <div class="">Erstellung von Datei-Freigaben</div>
-        {{> shared/input/toggle}}
-      </li>
-      <li class="list-item">
-        <div class="">Datei-Uploads</div>
-        {{> shared/input/toggle}}
-      </li>
-    </ul>
-    <h2 class="overlay-section-title">Profile</h2>
-    <ul class="list">
-      <li class="list-item">
-        <div class="">Erstelle Profile</div>
-        {{> shared/input/toggle}}
-      </li>
-    </ul>
-    <h1>Zeitraum</h1>
+    <div class="filter-option">
+      {{!-- file --}}
+      <h2>Dateien</h2>
+      <div class="">Upload</div>
+      {{> shared/input/color-picker attribute="background" resource="dashboard-chart-main-file-upload" targetGroup=session.user.config.dashboard.chart.main.file.upload.color}}
+      {{> shared/input/toggle attribute="visible" resource="dashboard-chart-main-file-upload" targetGroup=session.user.config.dashboard.chart.main.file.upload}}
+      {{!-- share --}}
+      <h2>Freigaben</h2>
+      <div>Erstellt</div>
+      {{> shared/input/color-picker attribute="background" resource="dashboard-chart-main-share-create" targetGroup=session.user.config.dashboard.chart.main.share.create.color}}
+      {{> shared/input/toggle attribute="visible" resource="dashboard-chart-main-share-create" targetGroup=session.user.config.dashboard.chart.main.share.create}}
+      <div>Angesehen</div>
+      {{> shared/input/color-picker attribute="background" resource="dashboard-chart-main-share-view" targetGroup=session.user.config.dashboard.chart.main.share.view.color}}
+      {{> shared/input/toggle attribute="visible" resource="dashboard-chart-main-share-view" targetGroup=session.user.config.dashboard.chart.main.share.view}}
+      {{!-- profiles --}}
+      <h2>Profile</h2>
+      {{!-- business --}}
+      <div class="">Erstellte {{terminology type="resource" term="business"}}</div>
+      {{> shared/input/color-picker attribute="background" resource="dashboard-chart-main-business-create" targetGroup=session.user.config.dashboard.chart.main.business.create.color}}
+      {{> shared/input/toggle attribute="visible" resource="dashboard-chart-main-business-create" targetGroup=session.user.config.dashboard.chart.main.business.create}}
+      {{!-- member --}}
+      <div class="">Erstellte {{terminology type="resource" term="member"}}</div>
+      {{> shared/input/color-picker attribute="background" resource="dashboard-chart-main-member-create" targetGroup=session.user.config.dashboard.chart.main.member.create.color}}
+      {{> shared/input/toggle attribute="visible" resource="dashboard-chart-main-member-create" targetGroup=session.user.config.dashboard.chart.main.member.create}}
+      <div class="">Anmeldungen {{terminology type="resource" term="member"}}</div>
+      {{> shared/input/color-picker attribute="background" resource="dashboard-chart-main-member-signin" targetGroup=session.user.config.dashboard.chart.main.member.signin.color}}
+      {{> shared/input/toggle attribute="visible" resource="dashboard-chart-main-member-signin" targetGroup=session.user.config.dashboard.chart.main.member.signin}}
+      {{!-- user --}}
+      <div class="">Erstellte {{terminology type="resource" term="user"}}</div>
+      {{> shared/input/color-picker attribute="background" resource="dashboard-chart-main-user-create" targetGroup=session.user.config.dashboard.chart.main.user.create.color}}
+      {{> shared/input/toggle attribute="visible" resource="dashboard-chart-main-user-create" targetGroup=session.user.config.dashboard.chart.main.user.create}}
+      <div class="">Anmeldungen {{terminology type="resource" term="user"}}</div>
+      {{> shared/input/color-picker attribute="background" resource="dashboard-chart-main-user-signin" targetGroup=session.user.config.dashboard.chart.main.user.create.color}}
+      {{> shared/input/toggle attribute="visible" resource="dashboard-chart-main-user-signin" targetGroup=session.user.config.dashboard.chart.main.user.signin}}
+      {{!-- traffic --}}
+      <h2>Zugriffe</h2>
+      {{!-- api --}}
+      <div>API-Anfragen</div>
+      {{> shared/input/color-picker attribute="background" resource="dashboard-chart-main-api-request" targetGroup=session.user.config.dashboard.chart.main.api.request.color}}
+      {{> shared/input/toggle attribute="visible" resource="dashboard-chart-main-api-request" targetGroup=session.user.config.dashboard.chart.main.api.request}}
+    </div>
     {{!-- submit button --}}
     <button class="button button_main-action" type="submit" name="button">Aktualisieren</button>
   </form>

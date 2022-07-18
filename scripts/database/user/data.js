@@ -5,11 +5,13 @@ e.g. database
 import connection from "../setup/connection.js";
 import * as history from "../history/index.js";
 import * as gender from "../gender/index.js";
+import { get as userConfigGet } from "./config.js";
 const database = {
   gender: gender,
   history: history
 }
 import * as shared from "../../shared/index.js";
+import { Init as ConfigInit } from "./config.js";
 
 /*
 creates a new user record in the database
@@ -20,8 +22,8 @@ function create(genderUuid, firstName, lastName, email, businessUuid, roleUuid, 
   return new Promise(function(resolve, reject) {
     let uuid = shared.uuid.create();
     connection.query({
-      sql: "INSERT INTO user (uuid, gender_uuid, first_name, last_name, email, busines_uuid, role_uuid, email_update, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      values: [uuid, genderUuid, firstName, lastName, email, businessUuid, roleUuid, emailUpdate, active, userUuid]
+      sql: "INSERT INTO user (uuid, gender_uuid, first_name, last_name, email, busines_uuid, role_uuid, email_update, active, config, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      values: [uuid, genderUuid, firstName, lastName, email, businessUuid, roleUuid, emailUpdate, active, JSON.stringify(new ConfigInit), userUuid]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)
@@ -50,6 +52,7 @@ function get(userUuid) {
         if (results[0].gender_uuid !== null) {
           results[0].gender = await database.gender.data.get(results[0].gender_uuid)
         }
+        results[0].config = await userConfigGet(userUuid)
         // since the uuid is unique, there can only be one result, which is why the first object of the array is returned
         resolve(results[0])
       }

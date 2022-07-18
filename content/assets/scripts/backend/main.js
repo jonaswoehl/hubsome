@@ -1484,23 +1484,6 @@ if (conversation) {
   })
 }
 
-
-// --------------------------------------------------
-// generic function that converts hex color (format "#ffffff") to rgba with a given alpha value
-// --------------------------------------------------
-function convertHexToRgba(hex, alpha){
-  let c;
-  if (/^#([A-Fa-f0-9]{3}){1,2}$/.test(hex) == true) {
-      c = hex.substring(1).split('');
-      if (c.length == 3) {
-        c = [c[0], c[0], c[1], c[1], c[2], c[2]];
-      }
-      c = '0x' +c .join('');
-      return 'rgba('+[(c>>16)&255, (c>>8)&255, c&255].join(',')+',' + alpha + ')';
-  }
-  throw new Error("invalid input");
-}
-
 // --------------------------------------------------
 // socket response handling
 // --------------------------------------------------
@@ -1539,6 +1522,33 @@ contentForm.forEach(function(contentFormItem) {
   }
   function positionIndicator(slideToggleItem) {
     indicator.style.left = `${slideToggleItem.offsetLeft}px`
-    console.log(slideToggleItem.offsetLeft)
   }
 })
+
+let overlayFileUpload = document.querySelector('.overlay-file_upload[data-file-kind="media"]');
+let fileUploadToggle = document.querySelector('.icon-toggle[data-action="upload"]');
+if (overlayFileUpload && fileUploadToggle) {
+  fileUploadToggle.addEventListener("click", function() {
+    displayOverlay(overlayFileUpload);
+  })
+}
+
+const colorPickerHex = document.querySelectorAll('.color-picker[data-type="hex"]');
+if (colorPickerHex) {
+  colorPickerHex.forEach(function(colorPickerHexItem) {
+    const input = colorPickerHexItem.querySelector('input[type="text"]');
+    updateColorPickerPreview(colorPickerHexItem, input.value)
+    input.addEventListener("input", function() {
+      updateColorPickerPreview(colorPickerHexItem, input.value)
+    })
+  })
+}
+function updateColorPickerPreview(colorPickerItem, colorValue) {
+  colorValue = colorValue.toUpperCase();
+  const preview = colorPickerItem.querySelector(".preview");
+  const value = colorValue.replace("#", "");
+  colorPickerItem.querySelector('input[type="text"]').value = value;
+  const hex = value !== "" ? `#${value}`.toUpperCase() : value.toUpperCase();
+  colorPickerItem.dataset.value = hex;
+  preview.style.backgroundColor = hex;
+}

@@ -2,20 +2,6 @@
 // overview chart
 // --------------------------------------------------
 // --------------------
-// fetching the data from the server
-// --------------------
-socket.emit("backend/dashboard/chart", {
-  type: "overview",
-  timescale: "month",
-  segment: "day",
-  range: "current"
-});
-socket.on("backend/dashboard/chart", function(data) {
-  // ----------
-  // chart rendering
-  // ----------
-})
-// --------------------
 // tiles
 // --------------------
 let kpiHeaderTrend = document.querySelectorAll(".kpi-header_trend");
@@ -29,8 +15,105 @@ kpiHeaderTrend.forEach(function(kpiHeaderTrendItem) {
 // --------------------
 let overlayDashboardChartMainFilter = document.querySelector(".overlay-dashboard_chart-main-filter");
 let filterToggle = document.querySelector('.icon-toggle[data-target="chart-main-filter"]');
-filterToggle.addEventListener("click", function() {
-  displayOverlay(overlayDashboardChartMainFilter)
+
+const formDashboardChartMainFilter = document.querySelector("#form-dashboard_chart-main-filter");
+if (formDashboardChartMainFilter) {
+  filterToggle.addEventListener("click", function() {
+    displayOverlay(overlayDashboardChartMainFilter)
+  })
+  formDashboardChartMainFilter.addEventListener("submit", function(event) {
+    event.preventDefault();
+    socket.emit("backend/user/config/dashboard/chart/main", {
+      user_uuid: userUuid,
+      resource: {
+        api: {
+          request: {
+            visible: document.querySelector('.toggle[data-resource="dashboard-chart-main-api-request"][data-attribute="visible"]').dataset.active == "true" ? true : false,
+            color: {
+              background: document.querySelector('.color-picker[data-type="hex"][data-resource="dashboard-chart-main-api-request"][data-attribute="background"]').dataset.value !== "" ? document.querySelector('.color-picker[data-type="hex"][data-resource="dashboard-chart-main-api-request"][data-attribute="background"]').dataset.value : null
+            }
+          }
+        },
+        business: {
+          create: {
+            visible: document.querySelector('.toggle[data-resource="dashboard-chart-main-business-create"][data-attribute="visible"]').dataset.active == "true" ? true : false,
+            color: {
+              background: document.querySelector('.color-picker[data-type="hex"][data-resource="dashboard-chart-main-business-create"][data-attribute="background"]').dataset.value !== "" ? document.querySelector('.color-picker[data-type="hex"][data-resource="dashboard-chart-main-business-create"][data-attribute="background"]').dataset.value : null
+            }
+          }
+        },
+        member: {
+          create: {
+            visible: document.querySelector('.toggle[data-resource="dashboard-chart-main-member-create"][data-attribute="visible"]').dataset.active == "true" ? true : false,
+            color: {
+              background: document.querySelector('.color-picker[data-type="hex"][data-resource="dashboard-chart-main-member-create"][data-attribute="background"]').dataset.value !== "" ? document.querySelector('.color-picker[data-type="hex"][data-resource="dashboard-chart-main-member-create"][data-attribute="background"]').dataset.value : null
+            }
+          },
+          signin: {
+            visible: document.querySelector('.toggle[data-resource="dashboard-chart-main-member-signin"][data-attribute="visible"]').dataset.active == "true" ? true : false,
+            color: {
+              background: document.querySelector('.color-picker[data-type="hex"][data-resource="dashboard-chart-main-member-signin"][data-attribute="background"]').dataset.value !== "" ? document.querySelector('.color-picker[data-type="hex"][data-resource="dashboard-chart-main-member-signin"][data-attribute="background"]').dataset.value : null
+            }
+          }
+        },
+        user: {
+          create: {
+            visible: document.querySelector('.toggle[data-resource="dashboard-chart-main-user-create"][data-attribute="visible"]').dataset.active == "true" ? true : false,
+            color: {
+              background: document.querySelector('.color-picker[data-type="hex"][data-resource="dashboard-chart-main-user-create"][data-attribute="background"]').dataset.value !== "" ? document.querySelector('.color-picker[data-type="hex"][data-resource="dashboard-chart-main-user-create"][data-attribute="background"]').dataset.value : null
+            }
+          },
+          signin: {
+            visible: document.querySelector('.toggle[data-resource="dashboard-chart-main-user-signin"][data-attribute="visible"]').dataset.active == "true" ? true : false,
+            color: {
+              background: document.querySelector('.color-picker[data-type="hex"][data-resource="dashboard-chart-main-user-signin"][data-attribute="background"]').dataset.value !== "" ? document.querySelector('.color-picker[data-type="hex"][data-resource="dashboard-chart-main-user-signin"][data-attribute="background"]').dataset.value : null
+            }
+          }
+        },
+        share: {
+          create: {
+            visible: document.querySelector('.toggle[data-resource="dashboard-chart-main-share-create"][data-attribute="visible"]').dataset.active == "true" ? true : false,
+            color: {
+              background: document.querySelector('.color-picker[data-type="hex"][data-resource="dashboard-chart-main-share-create"][data-attribute="background"]').dataset.value !== "" ? document.querySelector('.color-picker[data-type="hex"][data-resource="dashboard-chart-main-share-create"][data-attribute="background"]').dataset.value : null
+            }
+          },
+          view: {
+            visible: document.querySelector('.toggle[data-resource="dashboard-chart-main-share-view"][data-attribute="visible"]').dataset.active == "true" ? true : false,
+            color: {
+              background: document.querySelector('.color-picker[data-type="hex"][data-resource="dashboard-chart-main-share-view"][data-attribute="background"]').dataset.value !== "" ? document.querySelector('.color-picker[data-type="hex"][data-resource="dashboard-chart-main-share-view"][data-attribute="background"]').dataset.value : null
+            }
+          }
+        },
+        file: {
+          upload: {
+            visible: document.querySelector('.toggle[data-resource="dashboard-chart-main-file-upload"][data-attribute="visible"]').dataset.active == "true" ? true : false,
+            color: {
+              background: document.querySelector('.color-picker[data-type="hex"][data-resource="dashboard-chart-main-file-upload"][data-attribute="background"]').dataset.value !== "" ? document.querySelector('.color-picker[data-type="hex"][data-resource="dashboard-chart-main-file-upload"][data-attribute="background"]').dataset.value : null
+            }
+          }
+        }
+      }
+    })
+  })
+}
+socket.on("backend/user/config/dashboard/chart/main", function(response) {
+  console.log(response)
+  if (response.status == "success") {
+    socket.emit("backend/render/dashboard/chart/main")
+    socket.on("backend/render/dashboard/chart/main", function(response) {
+      if (response.status == "success") {
+        const chartMainCurrent = document.querySelector(".chart-main");
+        if (chartMainCurrent) {
+          chartMainCurrent.remove()
+        }
+        const insertHtml = document.createRange().createContextualFragment(response.html);
+        const chart = document.querySelector(".chart");
+        chart.appendChild(insertHtml);
+        destroyChartMain();
+        socket.off("backend/render/dashboard/chart/main")
+      }
+    })
+  }
 })
 
 let chartMainLabelItem = document.querySelectorAll(".chart-main-label-item");

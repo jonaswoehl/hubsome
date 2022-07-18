@@ -8,9 +8,29 @@ import * as engine from "../engine/index.js";
 import * as session from "../session/index.js";
 import * as route from "../route/index.js";
 
+import {getDataset as getDashboardChartMainDataset} from "../../routes/backend/index.js";
+
+import path from "path";
+import * as url from 'url';
+const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
+
 import {thumbnailSupportedExtensions} from "../file/system.js";
 
-export default function(socket) {
+export default function(socket, sessionData) {
+  function getSessionUser() {
+    return new Promise(async function(resolve, reject) {
+      try {
+        if ("user" in sessionData.data) {
+          const user = await database.user.data.get(sessionData.data.user.uuid);
+          resolve(user)
+        } else {
+          resolve(null)
+        }
+      } catch(error) {
+        reject(error)
+      }
+    })
+  }
   // --------------------------------------------------
   // system information
   // --------------------------------------------------
@@ -182,6 +202,19 @@ export default function(socket) {
       await database.user.config.updateEditorSidebarVisible(data.user_uuid, data.visible);
     } catch(error) {
       // to do
+    }
+  })
+  socket.on("backend/user/config/dashboard/chart/main", async function(data) {
+    try {
+      await database.user.config.updateDashboardChartMainVisibility(data.user_uuid, data.resource);
+      socket.emit("backend/user/config/dashboard/chart/main", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("backend/user/config/dashboard/chart/main", {
+        status: "error",
+        error: error
+      })
     }
   })
 
@@ -1146,6 +1179,55 @@ export default function(socket) {
   // --------------------------------------------------
   // rendering of views and partials
   // --------------------------------------------------
+  socket.on("backend/render/dashboard/chart/main", async function(data) {
+    try {
+      const viewPath = path.join(config.app.root, "views/partials/backend/dashboard_chart-main.hbs");
+      const context = {
+        layout: false,
+        history: {
+          api: {
+            request: await getDashboardChartMainDataset("api", "request")
+          },
+          business: {
+            create: await getDashboardChartMainDataset("business", "create")
+          },
+          file: {
+            upload: await getDashboardChartMainDataset("file", "upload")
+          },
+          member: {
+            create: await getDashboardChartMainDataset("member", "create"),
+            signin: await getDashboardChartMainDataset("member", "signin")
+          },
+          share: {
+            create: await getDashboardChartMainDataset("share", "create"),
+            view: await getDashboardChartMainDataset("share", "view")
+          },
+          user: {
+            create: await getDashboardChartMainDataset("user", "create"),
+            signin: await getDashboardChartMainDataset("user", "signin")
+          }
+        },
+        session: {
+          user: await getSessionUser()
+        }
+      }
+      engine.backend().renderView(viewPath, context, function(error, html) {
+        if (error) {
+          throw error
+        }
+        socket.emit("backend/render/dashboard/chart/main", {
+          status: "success",
+          html: html,
+          context: context
+        })
+      });
+    } catch(error) {
+      socket.emit("backend/render/dashboard/chart/main", {
+        status: "error",
+        error: error
+      })
+    }
+  })
   // ----------
   // file list
   // ----------
