@@ -70,6 +70,6 @@ export default function(server) {
   })
   // routing
   namespaceBackend.on("connection", function(socket) {
-    socketBackendRoute(socket);
+    socketBackendRoute(socket, sessionData);
   });
 };
