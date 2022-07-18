@@ -5,6 +5,7 @@ const router = express.Router();
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
+import * as file from "../../scripts/file/index.js";
 
 router.get("/:type?", async function(req, res) {
   let articleAll;
@@ -40,8 +41,7 @@ router.get("/:uuid/edit", async function(req, res) {
   articleData.membership = await database.articleHasResource.membership.getMembership(uuid);
   articleData.article = await database.articleHasResource.article.getArticleChildren(uuid);
   articleData.parent = await database.articleHasResource.article.getArticleParent(uuid);
-  shared.debug("after parent", true)
-
+  let pathData = await database.file.all.getByPath(file.utility.createMediaPathRelative("article", uuid, "custom"));
   let articleTagData = await database.articleHasResource.tag.getTag(uuid);
   articleData.tag = {
     internal: [],
@@ -80,7 +80,19 @@ router.get("/:uuid/edit", async function(req, res) {
     tag: {
       internal: tagInternalData,
       external: tagExternalData
-    }
+    },
+    file: {
+      path: {
+        data: pathData
+      },
+      view: {
+        hidden: {
+          size: true,
+          sidebar: true,
+          updated_at: true
+        }
+      }
+    },
   })
 })
 

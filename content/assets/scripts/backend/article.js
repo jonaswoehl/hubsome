@@ -82,7 +82,6 @@ if (formArticleUpdate) {
         value: input.value
       })
     })
-    console.log(property)
     socket.emit("backend/article/update", {
       uuid: uuid,
       user_uuid: userUuid,

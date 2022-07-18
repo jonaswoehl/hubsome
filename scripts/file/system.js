@@ -2,14 +2,15 @@ import fs from "fs";
 import path from "path";
 // custom modules
 import * as config from "../../config.js";
-import * as fileDatabase from "../database/file/index.js";
-import * as settingDatabase from "../database/setting/index.js";
-import * as themeDatabase from "../database/theme/index.js";
-const database = {
-  file: fileDatabase,
-  setting: settingDatabase,
-  theme: themeDatabase
-};
+// import * as fileDatabase from "../database/file/index.js";
+// import * as settingDatabase from "../database/setting/index.js";
+// import * as themeDatabase from "../database/theme/index.js";
+// const database = {
+//   file: fileDatabase,
+//   setting: settingDatabase,
+//   theme: themeDatabase
+// };
+import * as database from "../database/index.js";
 import * as shared from "../shared/index.js";
 import * as archive from "./archive.js";
 import * as image from "./image.js";
@@ -328,8 +329,10 @@ function upload(buffer, data) {
                 await writeFile(buffer, targetPath);
                 // get the stats of the newly created file
                 stat = fs.statSync(targetPath);
+                const fileUuid = shared.uuid.create();
                 // create a record for the file in the database
-                await database.file.data.create(data.name, null, null, data.kind, data.type, mediaPathRelative, data.extension, stat.size, true, null, data.user_uuid);
+                await database.file.data.create(data.name, null, null, data.kind, data.type, mediaPathRelative, data.extension, stat.size, null, true, stat.ctime, data.user_uuid, fileUuid);
+                await database[`${data.resource_group}HasResource`].file.create(fileUuid, data.resource_uuid);
               }
               break;
             case "signin-background":
