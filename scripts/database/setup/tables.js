@@ -119,7 +119,6 @@ const tables = {
       first_name VARCHAR(50) NOT NULL,
       last_name VARCHAR(50) NOT NULL,
       position VARCHAR(255),
-      biography TEXT,
       email VARCHAR(255) NOT NULL UNIQUE,
       phone_mobile VARCHAR(50),
       phone_landline VARCHAR(50),
@@ -137,14 +136,7 @@ const tables = {
       CHECK (JSON_VALID(config))
     )
     `,
-    dropQuery: "DROP TABLE IF EXISTS advisor",
-    // defaultInsertQuery: `INSERT INTO advisor (uuid, first_name, last_name, email, phone_mobile, phone_landline, email_update, active, created_by) VALUES
-    //   ('` + shared.uuid.create() + `', 'Michael', 'Kronschnabl', 'michael.kronschnabl@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup'),
-    //   ('` + shared.uuid.create() + `', 'Lars', 'Mohrholz', 'lars.mohrholz@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup'),
-    //   ('` + shared.uuid.create() + `', 'Olaf', 'Pötzsch', 'olaf.poetzsch@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup'),
-    //   ('` + shared.uuid.create() + `', 'Mandy', 'Behnke', 'mandy.behnke@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup'),
-    //   ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@elaskon.de', '+49 1234567890', '+49 1234567890', true, true, 'setup')
-    // `
+    dropQuery: "DROP TABLE IF EXISTS advisor"
   },
   api: {
     createQuery: `CREATE TABLE IF NOT EXISTS api (
