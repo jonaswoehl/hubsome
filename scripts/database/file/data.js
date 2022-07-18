@@ -2,14 +2,27 @@
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
 // e.g. database
 // --------------------------------------------------
+import * as config from "../../../config.js"
 import connection from "../setup/connection.js";
 import * as history from "../history/index.js";
+import * as articleHasResource from "../article_has_resource/index.js";
+import * as businessHasResource from "../business_has_resource/index.js";
+import * as emailHasResource from "../email_has_resource/index.js";
+import * as inquiryHasResource from "../inquiry_has_resource/index.js";
+import * as pageHasResource from "../page_has_resource/index.js";
+import * as postHasResource from "../post_has_resource/index.js";
 const database = {
-  history: history
+  history: history,
+  articleHasResource: articleHasResource,
+  businessHasResource: businessHasResource,
+  emailHasResource: emailHasResource,
+  inquiryHasResource: inquiryHasResource,
+  pageHasResource: pageHasResource,
+  postHasResource: postHasResource
 }
 import * as shared from "../../shared/index.js";
 
-function create(name, displayName, description, kind, type, path, extension, size, config, active, createdAt, userUuid, fileUuid) {
+function create(name, displayName, description, kind, type, path, extension, size, config, active, createdAt, userUuid, fileUuid) {
   return new Promise(function(resolve, reject) {
     let uuid;
     if (fileUuid) {
@@ -118,6 +131,7 @@ function remove(fileUuid) {
       if (error) {
         reject(error)
       } else {
+        await removeResourceLink(fileUuid);
         if (fileDataBefore.type == "directory") {
           if (fileDataBefore.path == "/") {
             await removeNestedFilePath(fileDataBefore.path + fileDataBefore.name)
@@ -146,6 +160,17 @@ function removeNestedFilePath(parrentPath) {
     } else {
       resolve()
     }
+  })
+}
+
+function removeResourceLink(fileUuid) {
+  return new Promise(async function(resolve, reject) {
+    await Promise.all(config.resource.file.linkable.map(async function(item) {
+      try {
+        await database[`${item}HasResource`].file.removeFile(fileUuid);
+      } catch {};
+    }));
+    resolve();
   })
 }
 

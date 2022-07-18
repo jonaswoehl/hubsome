@@ -49,9 +49,15 @@ const mail = {
   }
 }
 
+const resource = {
+  file: {
+    linkable: ["article", "business", "email", "inquiry", "page", "post"]
+  }
+}
+
 const security = {
   token_length: 32,
   token_durability: 60 // minutes
 }
 
-export {app, database, mail, security}
+export {app, database, mail, resource, security}

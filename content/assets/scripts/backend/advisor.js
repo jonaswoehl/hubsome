@@ -62,9 +62,16 @@ try {
     let businessUuid = formAdvisorEdit.querySelector("#select_business").dataset.resourceGroupUuid;
     let divisionUuid = formAdvisorEdit.querySelector("#select_division").dataset.resourceGroupUuid;
     let position = formAdvisorEdit.querySelector('input[name="position"]').value;
-    let biography = formAdvisorEdit.querySelector('textarea[name="biography"]').value;
     let emailUpdate = (formAdvisorEdit.querySelector('.toggle[data-resource="advisor"][data-attribute="email_update"]').dataset.active === "true");
     let active = (formAdvisorEdit.querySelector('.toggle[data-resource="advisor"][data-attribute="active"]').dataset.active === "true");
+    let property = [];
+    formArticleUpdate.querySelectorAll('.form_section-element[data-type="property"]').forEach(function(item) {
+      let input = item.querySelector('input[type="text"], input[type="number"], textarea');
+      property.push({
+        code: input.name,
+        value: input.value
+      })
+    })
     let formData = {
       userUuid: userUuid,
       advisorUuid: advisorUuid,
@@ -78,9 +85,9 @@ try {
       businessUuid: businessUuid,
       divisionUuid: divisionUuid,
       position: position,
-      biography: biography,
       emailUpdate: emailUpdate,
-      active: active
+      active: active,
+      property: property
     }
     console.log(formData)
     socket.emit("backend/advisor/edit", formData)
