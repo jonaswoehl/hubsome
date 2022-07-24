@@ -129,8 +129,6 @@ function updateMultiSelectVisibility(formPageEdit) {
   })
 }
 
-let overlayFileUpload = document.querySelector('.overlay-file_upload[data-file-kind="media"]');
-let fileUploadToggle = document.querySelector('.icon-toggle[data-action="upload"]');
 if (overlayFileUpload && fileUploadToggle) {
   fileUploadToggle.addEventListener("click", function() {
     displayOverlay(overlayFileUpload);
