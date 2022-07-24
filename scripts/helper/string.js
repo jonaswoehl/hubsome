@@ -12,6 +12,11 @@ export default function(method, string, options) {
                     throw "no start and end provided"
                 }
                 break;
+            case "replace":
+                if ("replacement" in options.hash) {
+                    result = string.replace(options.hash.selector, options.hash.replacement)
+                }
+                break;
         }
         return result;
     } catch(error) {
