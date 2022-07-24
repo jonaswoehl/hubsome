@@ -1,3 +1,4 @@
+import * as shared from "../../shared/index.js";
 import connection from "./connection.js";
 
 function getColumn(tableName) {
@@ -15,4 +16,37 @@ function getColumn(tableName) {
   })
 }
 
-export {getColumn};
+function getTableAll() {
+  return new Promise(function(resolve, reject) {
+    connection.query({
+      sql: "SHOW TABLES"
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve(results)
+      }
+    })
+  })
+}
+
+function getPropertyAll() {
+  return new Promise(async function(resolve, reject) {
+    try {
+      const tableAll = await getTableAll();
+      let property = [];
+      await Promise.all(tableAll.map(async function(table) {
+        const tableName = Object.values(table)[0];
+        const column = await getColumn(tableName);
+        column.forEach(function(item) {
+          property.push(item.Field)
+        })
+      }))
+      resolve([...new Set(property)])
+    } catch(error) {
+      reject(error)
+    }
+  })
+}
+
+export {getColumn, getTableAll, getPropertyAll};

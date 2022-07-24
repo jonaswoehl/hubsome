@@ -41,15 +41,33 @@ if (formApiEdit) {
       active: (formApiEdit.querySelector('.toggle[data-resource="api"][data-attribute="active"]').dataset.active == "true"),
       config: {
         resource: {
-          advisor: (formApiEdit.querySelector('.toggle[data-resource="api"][data-attribute="advisor"]').dataset.active == "true"),
-          article: (formApiEdit.querySelector('.toggle[data-resource="api"][data-attribute="article"]').dataset.active == "true"),
-          business: (formApiEdit.querySelector('.toggle[data-resource="api"][data-attribute="business"]').dataset.active == "true"),
-          division: (formApiEdit.querySelector('.toggle[data-resource="api"][data-attribute="division"]').dataset.active == "true"),
-          member: (formApiEdit.querySelector('.toggle[data-resource="api"][data-attribute="member"]').dataset.active == "true"),
-          membership: (formApiEdit.querySelector('.toggle[data-resource="api"][data-attribute="membership"]').dataset.active == "true"),
-          page: (formApiEdit.querySelector('.toggle[data-resource="api"][data-attribute="page"]').dataset.active == "true"),
-          post: (formApiEdit.querySelector('.toggle[data-resource="api"][data-attribute="post"]').dataset.active == "true"),
-          tag: (formApiEdit.querySelector('.toggle[data-resource="api"][data-attribute="tag"]').dataset.active == "true")
+          advisor: {
+           active: (formApiEdit.querySelector('.toggle[data-resource="advisor"][data-attribute="active"]').dataset.active == "true")
+          },
+          article: {
+            active: (formApiEdit.querySelector('.toggle[data-resource="article"][data-attribute="active"]').dataset.active == "true")
+          },
+          business: {
+            active: (formApiEdit.querySelector('.toggle[data-resource="business"][data-attribute="active"]').dataset.active == "true")
+          },
+          division: {
+            active: (formApiEdit.querySelector('.toggle[data-resource="division"][data-attribute="active"]').dataset.active == "true")
+          },
+          member: {
+            active: (formApiEdit.querySelector('.toggle[data-resource="member"][data-attribute="active"]').dataset.active == "true")
+          },
+          membership: {
+            active: (formApiEdit.querySelector('.toggle[data-resource="membership"][data-attribute="active"]').dataset.active == "true")
+          },
+          page: {
+            active: (formApiEdit.querySelector('.toggle[data-resource="page"][data-attribute="active"]').dataset.active == "true")
+          },
+          post: {
+            active: (formApiEdit.querySelector('.toggle[data-resource="post"][data-attribute="active"]').dataset.active == "true")
+          },
+          tag: {
+            active: (formApiEdit.querySelector('.toggle[data-resource="tag"][data-attribute="active"]').dataset.active == "true")
+          }
         },
         access: {
           permission: {
@@ -57,6 +75,11 @@ if (formApiEdit) {
             write: (formApiEdit.querySelector('.toggle[data-resource="api"][data-attribute="write"]').dataset.active == "true"),
             edit: (formApiEdit.querySelector('.toggle[data-resource="api"][data-attribute="edit"]').dataset.active == "true")
           }
+        },
+        property: {
+          exclude: formApiEdit.querySelectorAll('.multi-select[data-resource="exclude"] .multi-select_result').length > 0 ? [...formApiEdit.querySelectorAll('.multi-select[data-resource="exclude"] .multi-select_result')].map(function(item) {
+            return item.dataset.uuid
+          }) : null
         }
       }
     })

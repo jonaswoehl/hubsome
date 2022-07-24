@@ -34,6 +34,7 @@ router.get("/:uuid/edit", async function(req, res) {
   // initialize the variables as empty and with no type (otherwise it would be detected in the handlebars helper in any case)
   let createdBy;
   let updatedBy;
+  const property = await database.setup.utility.getPropertyAll();
   // evaluate which names to display
   if (apiData.created_by !== "setup") {
     // check if the advisor was created on the database setup
@@ -65,6 +66,9 @@ router.get("/:uuid/edit", async function(req, res) {
       token: apiToken,
       created_by: createdBy,
       updated_by: updatedBy
+    },
+    database: {
+      property: property
     }
   })
 })

@@ -16,16 +16,16 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
     // permissions
     // ----------
     // verify that the request is authorized
-    let token = req.params.token;
+    const token = req.params.token;
     await database.token.data.verify(token);
-    let tokenData = await database.token.data.getByToken(token);
+    const tokenData = await database.token.data.getByToken(token);
     // get the api rights linked to the request token
-    let apiData = await database.api.data.get(tokenData.resource_uuid);
+    const apiData = await database.api.data.get(tokenData.resource_uuid);
     // write a record to the database for statistics
     await database.history.data.create("api", apiData.uuid, "request");
     // make sure that the api access is not marked as suspended/inactive
     if (apiData.active == true) {
-      let apiConfig = apiData.config;
+      const apiConfig = apiData.config;
       if (apiConfig.access.permission.read == true) {
         // ----------
         // request data
@@ -35,7 +35,7 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
           // get the resource as string
           let resource = req.params.resource;
           // evaluate wether the token was given the necessary permissions in the backend
-          if (apiConfig.resource[resource]) {
+          if (apiConfig.resource[resource].active == true) {
             // initialize the variable that will hold the data of all or a specific resource item(s)
             let resourceData = [];
             // check if an identifier (uuid, code, name) was provided in the request
@@ -87,8 +87,9 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
     // shared function for cleaning up properties only for app internal use
     // ----------
     function filterInternalProperty(resourceData) {
+      // properties that are not part of the database structure but are created from core scripts
+      const internalProperty = ["custom"];
       // properties to be deleted if present
-      const internalProperty = ["id", "uuid", "config", "description_internal", "created_by", "updated_by", "custom", "active"];
       if (Array.isArray(resourceData)) {
         resourceData.forEach(function(item) {
           filterKeys(item)
@@ -98,8 +99,10 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
     function filterKeys(item) {
       if (typeof item == "object") {
         for (let property in item) {
-          if (internalProperty.some(function(internalPropertyItem) {
-            return internalPropertyItem == property
+          if (apiData.config.property.exclude !== null && apiData.config.property.exclude.some(function(internalPropertyItem) {
+            return internalPropertyItem == property || internalProperty.some(function(item) {
+              return item == property
+            })
           })) {
             delete item[property]
           } else {

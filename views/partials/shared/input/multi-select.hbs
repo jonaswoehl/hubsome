@@ -1,27 +1,39 @@
 <div class="multi-select multi-select_{{resourceGroup}}" id="multi-select_{{resourceGroup}}" data-resource="{{resourceGroup}}" {{#if limit}}data-limit="{{limit}}"{{/if}}>
   <ul class="multi-select_options" data-visible="false">
     {{#each selectOption}}
-      <li class="multi-select_option" data-uuid="{{this.uuid}}"{{#if this.internal}} data-style="dark"{{/if}}>
-        {{#if this.name}}
-          <span>{{this.name}}</span>
-        {{else if this.first_name}}
-          <span>{{this.first_name}} {{this.last_name}}</span>
-        {{else if this.title}}
-          <span>{{this.title}}</span> <span class="font_secondary multi-select_option-description">/{{this.slug}}</span>
+      <li class="multi-select_option" data-uuid="{{#if ../type}}{{#has ../type "==" "this"}}{{this}}{{/has}}{{else}}{{uuid}}{{/if}}"{{#if this.internal}} data-style="dark"{{/if}}>
+        {{#if ../type}}
+          {{#has ../type "==" "this"}}
+            <span>{{this}}</span>
+          {{/has}}
+        {{else}}
+          {{#if name}}
+            <span>{{name}}</span>
+          {{else if first_name}}
+            <span>{{first_name}} {{last_name}}</span>
+          {{else if title}}
+            <span>{{title}}</span> <span class="font_secondary multi-select_option-description">/{{slug}}</span>
+          {{/if}}
         {{/if}}
       </li>
     {{/each}}
   </ul>
   <ul class="multi-select_results" id="multi-select_results-{{resourceGroup}}">
     {{#each selectResult}}
-      <li class="multi-select_result" data-uuid="{{this.uuid}}" data-visible="true"{{#if this.internal}} data-style="dark"{{/if}}>
+      <li class="multi-select_result" data-uuid="{{#if ../type}}{{#has ../type "==" "this"}}{{this}}{{/has}}{{else}}{{uuid}}{{/if}}" data-visible="true"{{#if internal}} data-style="dark"{{/if}}>
         <span class="multi-select_result-value">
-          {{#if this.name}}
-            {{this.name}}
-          {{else if this.first_name}}
-            {{this.first_name}} {{this.last_name}}
-          {{else if this.title}}
-            <span>{{this.title}}</span> <span class="font_secondary multi-select_option-description">/{{this.slug}}</span>
+          {{#if ../type}}
+            {{#has ../type "==" "this"}}
+              {{this}}
+            {{/has}}
+          {{else}}
+            {{#if this.name}}
+              {{this.name}}
+            {{else if this.first_name}}
+              {{this.first_name}} {{this.last_name}}
+            {{else if this.title}}
+              <span>{{this.title}}</span> <span class="font_secondary multi-select_option-description">/{{this.slug}}</span>
+            {{/if}}
           {{/if}}
         </span>
         <span class="multi-select_result-toggle">x</span>

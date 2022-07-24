@@ -14,20 +14,88 @@ const database = {
 class InitConfig {
   constructor() {
     this.access = {
-      edit: false,
-      read: false,
-      write: false
-    }
+      permission: {
+        edit: false,
+        read: false,
+        write: false
+      }
+    };
+    this.property = {
+      exclude: []
+    };
     this.resource = {
-      advisor: false,
-      article: false,
-      business: false,
-      division: false,
-      member: false,
-      membership: false,
-      page: false,
-      post: false,
-      tag: false
+      advisor: {
+        active: false,
+        permission: {
+          edit: true,
+          read: true,
+          write: true
+        }
+      },
+      article: {
+        active: false,
+        permission: {
+          edit: true,
+          read: true,
+          write: true
+        }
+      },
+      business: {
+        active: false,
+        permission: {
+          edit: true,
+          read: true,
+          write: true
+        }
+      },
+      division: {
+        active: false,
+        permission: {
+          edit: true,
+          read: true,
+          write: true
+        }
+      },
+      member: {
+        active: false,
+        permission: {
+          edit: true,
+          read: true,
+          write: true
+        }
+      },
+      membership: {
+        active: false,
+        permission: {
+          edit: true,
+          read: true,
+          write: true
+        }
+      },
+      page: {
+        active: false,
+        permission: {
+          edit: true,
+          read: true,
+          write: true
+        }
+      },
+      post: {
+        active: false,
+        permission: {
+          edit: true,
+          read: true,
+          write: true
+        }
+      },
+      tag: {
+        active: false,
+        permission: {
+          edit: true,
+          read: true,
+          write: true
+        }
+      }
     }
   }
 }
@@ -52,7 +120,7 @@ function get(apiUuid) {
 function create(name, description, active, userUuid) {
   return new Promise(async function(resolve, reject) {
     let uuid = shared.uuid.create();
-    let token = shared.token.create(10);
+    let token = shared.token.create(20);
     await database.token.data.register("api", uuid, token, null, null);
     let tokenData = await database.token.data.getByToken(token);
     connection.query({
