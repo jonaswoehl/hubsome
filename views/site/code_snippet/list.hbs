@@ -40,8 +40,3 @@
     </li>
   {{/each}}
 </ul>
-
-{{#insert "overlay"}}
-  {{!-- pass the data to dynamically create the search overlay --}}
-  {{> shared/overlay/search-list target="Code Fragment" resourceGroup="code-snippet" searchOption=code_snippet.data}}
-{{/insert}}

@@ -57,7 +57,5 @@
 {{#insert "overlay"}}
   {{> shared/overlay/success}}
   {{> shared/overlay/error}}
-  {{!-- pass the data to dynamically create the search overlay --}}
-  {{> shared/overlay/search-list this target="Beitrag" resourceGroup="post" searchOption=post.data}}
   {{> backend/overlay/post_create}}
 {{/insert}}

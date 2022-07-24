@@ -45,6 +45,55 @@ export default function(socket, sessionData) {
     }
   })
   // --------------------------------------------------
+  // search
+  // --------------------------------------------------
+  socket.on("search/index/article", async function() {
+    try {
+      const data = {
+        article: await database.article.all.get(),
+        article_group: await database.setting.core.article.getGroupAll()
+      }
+      socket.emit("search/index/article", {
+        status: "success",
+        data: data
+      })
+    } catch(error) {
+      socket.emit("search/index/article", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+  socket.on("search/index", async function() {
+    try {
+      const data = {
+        article: await database.article.all.get(),
+        article_group: await database.setting.core.article.getGroupAll(),
+        advisor: await database.advisor.all.get(),
+        api: await database.api.all.get(),
+        business: await database.business.all.get(),
+        division: await database.division.all.get(),
+        email: await database.email.all.get(),
+        file: await database.file.all.getByKind("file"),
+        inquiry: await database.inquiry.all.get(),
+        member: await database.member.all.get(),
+        page: await database.page.all.get(),
+        post: await database.post.all.get(),
+        tag: await database.tag.all.get(),
+        user: await database.user.all.get()
+      }
+      socket.emit("search/index", {
+        status: "success",
+        data: data
+      })
+    } catch(error) {
+      socket.emit("search/index", {
+        status: "errror",
+        error: error
+      })
+    }
+  })
+  // --------------------------------------------------
   // signin
   // --------------------------------------------------
   socket.on("backend/signin/create", async function(data) {

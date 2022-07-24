@@ -57,8 +57,6 @@
   <script type="text/javascript" src="{{asset "scripts/backend/api.js"}}"></script>
 {{/insert}}
 {{#insert "overlay"}}
-  {{!-- pass the data to dynamically create the search overlay --}}
-  {{> shared/overlay/search-list this target="API" resourceGroup="api" searchOption=api}}
   {{> backend/overlay/api_create}}
   {{> shared/overlay/success}}
   {{> shared/overlay/error}}

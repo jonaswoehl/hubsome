@@ -808,23 +808,6 @@ if (form) {
 
 // --------------------------------------------------
 // shortcut
-// search list with search functionality by shortcut ctrl + f or cmd + f
-// --------------------------------------------------
-let searchList = document.querySelectorAll('[data-search="true"]');
-if (searchList) {
-    searchList.forEach(function(searchListItem) {
-    document.addEventListener("keydown", function() {
-      if (event.altKey && event.keyCode == 70) {
-        event.preventDefault();
-        let searchToggle = document.querySelector(".search_toggle");
-        searchToggle.click();
-      }
-    })
-  })
-}
-
-// --------------------------------------------------
-// shortcut
 // open create overlay for resources
 // --------------------------------------------------
 let createButton = document.querySelectorAll('.button[data-action="create"]');
@@ -1503,7 +1486,6 @@ contentForm.forEach(function(contentFormItem) {
       item.dataset.active = "true"
       setIndicatorWidth(item)
     }
-    item.dataset.active = "false";
     item.addEventListener("click", function() {
       contentFormSlideToggle.forEach(function(toggleItem) {
         if (toggleItem !== item) {
@@ -1551,4 +1533,281 @@ function updateColorPickerPreview(colorPickerItem, colorValue) {
   const hex = value !== "" ? `#${value}`.toUpperCase() : value.toUpperCase();
   colorPickerItem.dataset.value = hex;
   preview.style.backgroundColor = hex;
+}
+
+
+const searchOverlay = document.querySelector("#search-overlay");
+const searchToggle = document.querySelector("#search-toggle");
+// --------------------------------------------------
+// keyboard shortcuts
+// --------------------------------------------------
+document.addEventListener("keydown", function(event) {
+  if ((event.metaKey || event.ctrlKey) && event.keyCode == 70) {
+    // prevent the default behaviour which would be the file save dialog
+    event.preventDefault();
+    searchToggle.click();
+  }
+})
+
+// --------------------------------------------------
+// main search overlay
+// --------------------------------------------------
+let searchIndex = null;
+if (searchOverlay) {
+  const searchInput = searchOverlay.querySelector('input[type="text"]');
+  searchToggle.addEventListener("click", function() {
+    socket.emit("search/index");
+    socket.on("search/index", function(response) {
+      if (response.status == "success") {
+        searchIndex = response.data;
+        displayOverlay(searchOverlay);
+      }
+    })
+  })
+
+  // ----------
+  // key up/down toggle through seach results
+  // ----------
+  // start value
+  let markCounter = 0;
+  searchInput.addEventListener("keydown", function(event) {
+    const searchResultItem = searchOverlay.querySelectorAll(".search-result-item");
+    if (searchResultItem && searchInput.value !== "") {
+      searchResultItem.forEach(function(item) {
+        delete item.dataset.select
+      })
+      // arrow down key
+      if (event.keyCode == 40 && searchResultItem[markCounter]) {
+        markCounter++;
+      }
+      // arrow up key
+      if (event.keyCode == 38 && searchResultItem[markCounter - 1]) {
+        markCounter--;
+      }
+      // mark the correct search result item as selected
+      if (markCounter > 0) {
+        searchResultItem[markCounter - 1].dataset.select = "true";
+      }
+      // enter key
+      if (event.keyCode == 13) {
+        // get the currently active search result
+        const searchResultItemSelect = searchOverlay.querySelector('.search-result-item[data-select="true"]');
+        // if a search result is selected, click it
+        if (searchResultItemSelect) {
+          searchResultItemSelect.click()
+        }
+      }
+    }
+  })
+
+  searchInput.addEventListener("input", function(event) {
+    try {
+      const searchResult = document.querySelector("#search-result");
+      const searchResultLength = document.querySelector("#search-result-length span");
+      // reset the search results on every query input
+      searchResult.innerHTML = null;
+      searchResultLength.innerHTML = 0;
+      const query = searchInput.value;
+      // do not allow empty search queries (spaces, too)
+      if (query == "") {
+        throw "empty search query"
+      }
+      // initialize the object that will hold all searchable resources and their items
+      let resources = {};
+      // only make properties searchable that are an array of objects
+      // let target = "member";
+      // if ("advisor" in searchIndex) {
+      //   target = "advisor"
+      // }
+      // for (let key in searchIndex[target]) {
+      //   if (Array.isArray(searchIndex[target][key])) {
+      //     resources[key] = searchIndex[target][key]
+      //   }
+      // }
+      
+      // ----------
+      // filtering
+      // ----------
+      // initialize the object that will hold all results ordered by their resources
+      let result = {};
+      for (let parentKey in searchIndex) {
+        // initialize the array in the results object
+        // may be empty after the filtering if not matches where found
+        result[parentKey] = [];
+        // initialize the array that will hold all properties that will be filtered for
+        let targetProperty = [];
+        switch (parentKey) {
+          case "advisor":
+            targetProperty.push("first_name", "last_name", "email", "position")
+            break;
+          case "article":
+            targetProperty.push("name", "reference_number")
+            break;
+          case "article_group":
+            targetProperty.push("name")
+            break;
+          case "api":
+            targetProperty.push("name", "description")
+            break;
+          case "business":
+            targetProperty.push("name", "reference_number")
+            break;
+          case "email":
+            targetProperty.push("subject", "html", "status")
+            break;
+          case "file":
+            targetProperty.push("name", "display_name", "description")
+            break;
+          case "inquiry":
+            targetProperty.push("title")
+            break;
+          case "member":
+            targetProperty.push("first_name", "last_name", "email")
+            break;
+          case "page":
+            targetProperty.push("url", "title", "html")
+            break;
+          case "post":
+            targetProperty.push("url", "title", "html")
+            break;
+          case "user":
+            targetProperty.push("first_name", "last_name", "email")
+            break;
+        }
+        // iterate over the filterable properties to check for matches
+        targetProperty.forEach(function(propertyItem) {
+          // iterate over all searchable resources
+          searchIndex[parentKey].forEach(function(resourceItem) {
+            // check if the desired property is a searchable string and check if the query matches
+            if (typeof resourceItem[propertyItem] == "string" && resourceItem[propertyItem].toLowerCase().includes(query.toLowerCase())) {
+              // if a match was found the respective item appended to the result object
+              result[parentKey].push(resourceItem)
+            }
+          })
+        })
+      }
+      // ----------
+      // compiling the html for the results list
+      // ----------
+      let html = "";
+      let resultLength = 0;
+      // iterate over the resources in the result object
+      for (let key in result) {
+          // check if any match was found for the resource
+          if (result[key].length > 0) {
+            // remove all duplicates that may have been created since multiple target properties where matched
+            result[key] = [...new Set(result[key])];
+            // add the length of the results to the total length count
+            resultLength += result[key].length
+            let htmlResult = "";
+            // iterate over the matches found for the resource
+            result[key].forEach(function(item) {
+              let htmlSearchResultItem;
+              let urlSearchResultItem;
+              // display different properties depending on the processed resource
+              switch (key) {
+                case "advisor":
+                  htmlSearchResultItem = `
+                    <div>${item.first_name} ${item.last_name}</div>
+                    <div>${item.email}</div>
+                  `
+                  urlSearchResultItem = `/backend/advisor/${item.uuid}/edit`
+                  break;
+                case "article":
+                  htmlSearchResultItem = `
+                    <div>${item.name}</div>
+                    <div>${item.reference_number ? item.reference_number : ""}</div>
+                  `
+                  urlSearchResultItem = `/backend/article/${item.uuid}/edit`
+                  break;
+                case "article_group":
+                  htmlSearchResultItem = `
+                    <div>${item.name}</div>
+                  `
+                  urlSearchResultItem = `/barticle`
+                  break;
+                case "api":
+                  htmlSearchResultItem = `
+                    <div>${item.name}</div>
+                  `
+                  urlSearchResultItem = `/backend/api/${item.uuid}/edit`
+                  break;
+                case "business":
+                  htmlSearchResultItem = `
+                    <div>${item.name}</div>
+                    <div>${item.reference_number}</div>
+                  `
+                  urlSearchResultItem = `/backend/business/${item.uuid}/edit`
+                  break;
+                case "email":
+                  htmlSearchResultItem = `
+                    <div>${item.subject}</div>
+                    <div>${item.status !== "" || item.status !== null ? item.status : ""}</div>
+                  `
+                  urlSearchResultItem = `/backend/emal/${item.uuid}/edit`
+                case "file":
+                  htmlSearchResultItem = `
+                    <div>${item.name}${item.extension ? '<span class="file-extension">' + item.extension + '</span>' : ""}</div>
+                    <div>${item.path}</div>
+                  `
+                  urlSearchResultItem = `/backend/file?path=${item.path}`
+                  break;
+                case "inquiry":
+                  htmlSearchResultItem = `
+                    <div>${item.title}</div>
+                    <div>${item.status}</div>
+                  `
+                  urlSearchResultItem = `/backend/inquiry/${item.uuid}/edit`
+                  break;
+                case "member":
+                  htmlSearchResultItem = `
+                    <div>${item.first_name} ${item.last_name}</div>
+                    <div>${item.email}</div>
+                  `
+                  urlSearchResultItem = `/backend/member/${item.uuid}/edit`
+                  break;                 
+                case "page":
+                  htmlSearchResultItem = `
+                    <div>${item.title}</div>
+                    <div>${item.url}</div>
+                  `
+                  urlSearchResultItem = `/backend/page/${item.uuid}/edit`
+                  break;
+                case "post":
+                  htmlSearchResultItem = `
+                    <div>${item.title}</div>
+                    <div>/post/${item.slug}</div>
+                  `
+                  urlSearchResultItem = `/backend/post/${item.uuid}/edit`
+                  break;
+                case "user":
+                  htmlSearchResultItem = `
+                    <div>${item.first_name} ${item.last_name}</div>
+                    <div>${item.email}</div>
+                  `
+                  urlSearchResultItem = `/backend/user/${item.uuid}/edit`
+                  break;
+              }
+              if (typeof htmlSearchResultItem !== "undefined") {
+                htmlResult += `<a href="${urlSearchResultItem}" class="search-result-item">${htmlSearchResultItem}</a>`
+              }
+            });
+            // after all resources where processed, compile the final html
+            html += `
+              <div class="search-resource-result" data-resource="${key}">
+                <h2>${key}</h2>
+                ${htmlResult}
+              </div>
+            `
+          }
+      }
+      // ----------
+      // rendering the html
+      // ----------
+      searchResult.innerHTML = html;
+      searchResultLength.textContent = resultLength;
+    } catch(error) {
+      console.log(error)
+    }
+  })
 }

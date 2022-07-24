@@ -49,8 +49,6 @@
 {{/insert}}
 
 {{#insert "overlay"}}
-  {{!-- pass the data to dynamically create the search overlay --}}
-  {{> shared/overlay/search-list target=(terminology type="resource" term="division") resourceGroup="division" searchOption=division.data}}
   {{> backend/overlay/division_create}}
   {{> shared/overlay/success}}
   {{> shared/overlay/error}}

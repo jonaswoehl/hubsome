@@ -367,49 +367,6 @@ function addMultiSelectEventlistener(multiSelectItem) {
   }
 }
 
-
-
-
-
-// --------------------------------------------------
-// list search
-// --------------------------------------------------
-try {
-  // in case there are multiple lists on the site with multiple search options
-  // get all search toggles
-  let searchToggle = document.querySelectorAll(".search_toggle-list");
-  // get all corresponding search overlays
-  // every overlay needs a toggle with the ".search_toggle-list" class
-  let overlaySearch = document.querySelectorAll(".overlay-search");
-  overlaySearch.forEach(function(overlaySearchItem, index) {
-    // attaching an event listener for each overlay and the corresponding toggle
-    searchToggle[index].addEventListener("click", function() {
-      // display the overlay and blur the rest of the site
-      displayOverlay(overlaySearchItem)
-    });
-    let searchResultContainer = overlaySearchItem.querySelector(".overlay-search-result-container");
-    let searchOption = overlaySearchItem.querySelectorAll(".search-option");
-    // search functionality
-    let searchInput = overlaySearchItem.querySelector('input[name="search-input"]');
-    searchInput.addEventListener("keydown", function() {
-      searchResultContainer.classList.replace("hidden", "visible");
-      let searchInputValue = searchInput.value.toUpperCase();
-      searchOption.forEach(function(searchOptionItem) {
-        let optionValue = searchOptionItem.textContent;
-        if (optionValue.toUpperCase().indexOf(searchInputValue) > -1) {
-          searchOptionItem.classList.remove("hidden")
-        } else {
-          searchOptionItem.classList.add("hidden")
-        }
-      })
-    })
-  })
-
-} catch(error) {
-  console.log(error)
-  console.log("no search toggles")
-}
-
 // --------------------------------------------------
 // form add section
 // --------------------------------------------------
