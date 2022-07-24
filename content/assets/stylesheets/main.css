@@ -1502,13 +1502,15 @@ toggle
   position: absolute;
   left: 0;
   background-color: var(--color-elaskon-generic-white);
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.8);
   border-radius: 50%;
 }
 .toggle * {
   transition: all var(--transition-timing-regular);
 }
 .toggle_active .toggle_body {
-  background-color: var(--color-elaskon-product-accent-green);
+  /* background-color: var(--color-elaskon-product-accent-green); */
+  background-color: var(--color-elaskon-generic-white);
 }
 .toggle_active .toggle_switch {
   left: 50%;
