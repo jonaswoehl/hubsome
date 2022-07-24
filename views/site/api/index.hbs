@@ -24,7 +24,7 @@
     {{#each api.data}}
       <li class="list-row list-item">
         <div class="file-list-column list-column_aside file-list-icon list-row-select icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
-        <a class="list-column_anchor" href="/backend/api/edit?uuid={{this.uuid}}">
+        <a class="list-column_anchor" href="/backend/api/{{uuid}}/edit">
           <div class="list-column_main">
             <div class="list-row_title">
               {{this.name}}
