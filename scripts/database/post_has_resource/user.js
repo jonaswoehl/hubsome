@@ -65,7 +65,7 @@ function update(postUuid, userArray) {
   return new Promise(async function(resolve, reject) {
     // clear all entries associated with the post uuid
     await clear(postUuid);
-    if (userArray.length > 0) {
+    if (Array.isArray(userArray) && userArray.length > 0) {
       // recreate the entries again
       // initialize the array for bulk inserting into the database
       let insertArray = [];

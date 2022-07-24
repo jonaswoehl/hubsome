@@ -99,7 +99,7 @@ function update(postUuid, membershipArray) {
   return new Promise(async function(resolve, reject) {
     // clear all entries associated with the post uuid
     await clear(postUuid);
-    if (membershipArray.length > 0) {
+    if (Array.isArray(membershipArray) && membershipArray.length > 0) {
       // recreate the entries again
       // initialize the array for bulk inserting into the database
       let insertArray = [];
