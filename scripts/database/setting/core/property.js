@@ -29,6 +29,11 @@ const type = [
         uuid: "number",
         name: "Zahl",
         sql_type: "DECIMAL(10,4)"
+    },
+    {
+        uuid: "boolean",
+        name: "Checkbox",
+        sql_type: "BOOLEAN"
     }
 ]
 
