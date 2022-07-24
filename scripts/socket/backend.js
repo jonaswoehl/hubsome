@@ -1156,6 +1156,7 @@ export default function(socket, sessionData) {
   socket.on("backend/post/edit", async function(formData) {
     try {
       route.slug.validate(formData.slug);
+      cleanupClientData(formData);
       await database.post.data.update(formData.postUuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.excerpt, formData.active, formData.featured, formData.userUuid);
       await database.postHasResource.membership.update(formData.postUuid, formData.membership);
       await database.postHasResource.tag.update(formData.postUuid, formData.tag);
@@ -1489,4 +1490,16 @@ export default function(socket, sessionData) {
       })
     }
   })
+}
+
+// ----------
+// shared function to improve data consistency for database inserts
+// ----------
+function cleanupClientData(data) {
+  for (let key in data) {
+    if (data[key] == "") {
+      data[key] = null
+    }
+  }
+  return
 }
