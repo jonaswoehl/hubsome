@@ -48,13 +48,52 @@ export default function(context, options) {
             let key = components[0];
             let value = components[1];
             // enable the use of booleans by converting them from type "string" to "boolean"
-            if (/true|false/g.test(value)) {
-              value = (value === "true")
+            
+            let level = null;
+            if (/\./g.test(key)) {
+              level = key.split(".");
+              applyFilter(contextModified, level)
+            } else {
+              if (/true|false/g.test(value)) {
+                value = (value === "true")
+              }
+              applyFilter(contextModified, key)
             }
-            // filtering
-            context = contextModified.filter(function(item) {
-              return item[key] == value
-            })
+
+            function applyFilter(contextModified, key) {
+              // filtering
+              context = contextModified.filter(function(item) {
+                if (Array.isArray(key) && typeof item[key[0]] == "object") {
+                    // ----------
+                    // multi dimensional filters
+                    // ----------
+                    try {
+                        let object = item[key[0]];
+                        // start with an offset of one index since the [0] is the identifier of the root object
+                        key.slice(1).forEach(function(keyItem) {
+                            // check if the current level is present as object key in the current iteration
+                            if (keyItem in object) {
+                                // overwrite the root object for the next iteration step
+                                object = object[keyItem]
+                            } else {
+                                // exit the iterations to return false for the filter item
+                                throw "not found"
+                            }
+                        })
+                        // when all keys where processed, the array item can be marked as true to remain in the filter
+                        return true
+                    } catch(error) {
+                        // an error was thrown which means that the filter does not apply, so "false" can be returned
+                        return false
+                    }
+                } else {
+                    // ----------
+                    // one dimensional filter
+                    // ----------
+                    return item[key] == value
+                }
+              })
+            }
           }
         }
         // after all filtering is done
