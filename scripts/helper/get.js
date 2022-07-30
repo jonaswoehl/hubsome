@@ -7,8 +7,15 @@
 // --------------------------------------------------
 
 import * as shared from "../shared/index.js";
+import expressHandlebars from "express-handlebars";
+const handlebars = expressHandlebars.create().handlebars;
 
 export default function(resource, options) {
+    // create a handlebars frame to provide additional data inside the {{#get}}{{/get}} helper
+    let data;
+    if (options.data) {
+        data = handlebars.createFrame(options.data);
+    }
     let locals = {};
     // also process cases where no "_locals" object is present (e.g. when the helper was called via engine.frontend().renderView()) where there is no res.locals context
     if (typeof options == "object" && "data" in options && "root" in options.data) {
@@ -21,7 +28,8 @@ export default function(resource, options) {
     // resource="[RESOURCE]" may be provided when calling the helper to overwrite the resource given as first parameter
     // this may improve the readability of the helper
     if ("resource" in options.hash) {
-        resource = options.hash.resource
+        resource = options.hash.resource;
+        // pass information about the retreived context from the get helper
     }
     let result = "";
     let context;
@@ -39,6 +47,8 @@ export default function(resource, options) {
         // resource is assigned to advisor
         context = [...locals.user[resource]]
     }
+    // e.g. used by the media helper to detect the right resource
+    data.context = resource;
     if (Array.isArray(context)) {
         if ("filter" in options.hash) {
             // strip away the whitespaces and get multiple filter options if present
@@ -107,7 +117,9 @@ export default function(resource, options) {
             }
         }
         if (context.length > 0) {
-            result = options.fn(context[0])
+            result = options.fn(context[0], {
+                data: data
+            })
         }
     }
     return result
