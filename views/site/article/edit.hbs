@@ -42,7 +42,10 @@
             <label class="form_input-label" for="name">Bezeichnung</label>
             <input type="text" name="name" value="{{article.name}}">
           </div>
-          <div class="form_section-element form_input-container">
+          {{#if article.version}}
+            <p class="defade-description">Diesem Artikel wurden verschiedene Varianten zugeordnet, weswegen er keine Artikelnummer haben kann.</p>
+          {{/if}}
+          <div class="form_section-element form_input-container{{#if article.version}} defade{{/if}}">
             <label class="form_input-label" for="reference_number">Artikelnummer</label>
             <input type="text" name="reference_number" value="{{article.reference_number}}">
           </div>
