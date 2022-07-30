@@ -1,0 +1,28 @@
+<div class="file-browser" data-kind="media" data-path="{{path}}" data-resource="{{resource_string}}" data-resource-uuid="{{resource.uuid}}">
+    {{!-- header --}}
+    <div class="file-browser-header">
+        {{!-- current path --}}
+        <div class="file-list-path">
+        <div class="file-list-path_subpath file-list-path_root" data-path="/">_</div>
+        <div class="file-list-path_separator">/</div>
+        {{#each file.path.level}}
+            <div class="file-list-path_subpath" data-uuid="{{uuid}}" data-type="{{type}}">{{name}}</div>
+            {{#unless @last}}
+                <div class="file-list-path_separator">/</div>
+            {{/unless}}
+        {{/each}}
+        </div>
+        <div class="file-list-action">
+            <div class="file-list-icon list-select_toggle icon-toggle" data-action="select">{{{svg "images/icons/list-select.svg"}}}</div>
+            <div class="file-list-icon icon-toggle" data-action="upload">{{{svg "images/icons/upload.svg"}}}</div>
+            <div class="file-list-icon list-select_toggle icon-toggle file-browser-icon_directory-create" data-action="create">{{{svg "images/icons/directory.svg"}}}</div>
+            <div class="file-list-icon file-browser-icon_batch-delete icon-toggle" data-action="delete">{{{svg "images/icons/bin.svg"}}}</div>
+        </div>
+        <div class="file-list-layout-toggle">
+            <div class="file-list-icon icon-toggle" data-layout="list" data-active="{{#has session.user.config.file.list.layout "==" "list"}}true{{else}}false{{/has}}">{{{svg "images/icons/list.svg"}}}</div>
+            <div class="file-list-icon icon-toggle" data-layout="grid" data-active="{{#has session.user.config.file.list.layout "==" "grid"}}true{{else}}false{{/has}}">{{{svg "images/icons/grid.svg"}}}</div>
+        </div>
+    </div>
+    {{!-- file list --}}
+    {{> backend/file_list kind="media" resource=resource resource_uuid=resource_uuid path=path type="socket"}}
+</div>

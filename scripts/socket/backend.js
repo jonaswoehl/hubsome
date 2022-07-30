@@ -662,7 +662,7 @@ export default function(socket, sessionData) {
   // creating of a file
   socket.on("backend/file/create", async function(fileData) {
     try {
-      await file.system.create(fileData.name, fileData.resource_group, fileData.type, fileData.path, fileData.user_uuid);
+      await file.system.create(fileData.name, fileData.kind, fileData.type, fileData.path, fileData.resource, fileData.resource_uuid, fileData.user_uuid);
       socket.emit("backend/file/create", {
         status: "success"
       })
@@ -1229,6 +1229,144 @@ export default function(socket, sessionData) {
   // --------------------------------------------------
   // rendering of views and partials
   // --------------------------------------------------
+  socket.on("backend/render/file/browser", async function(data) {
+    try {
+      let viewPath;
+      let context;
+      let fileData = null;
+      let fileRequestPath = null;
+      if (data.file_uuid !== null) {
+        fileData = await database.file.data.get(data.file_uuid);
+        fileRequestPath = path.join(fileData.path, fileData.name);
+      } else {
+        switch (data.kind) {
+          case "media":
+            fileRequestPath = file.utility.createMediaPathRelative(data.resource, data.resource_uuid, "custom");
+            break;
+          case "file":
+            fileRequestPath = "/";
+            break;
+        }
+      }
+      const fileRequestData = await database.file.all.getByPath(fileRequestPath);
+      switch (data.kind) {
+        case "media":
+          viewPath = path.join(config.app.root, "views/partials/backend/file_browser-resource.hbs");
+          context = {
+            layout: false,
+            session: sessionData.data,
+            resource_string: data.resource,
+            resource: {
+              uuid: data.resource_uuid
+            },
+            path: fileData !== null ? `${fileData.path.split("/custom")[1]}/${fileData.name}` : "/",
+            file: {
+              path: {
+                data: fileRequestData,
+                level: data.file_uuid !== null ? await database.file.data.getPathLevel(`/${fileRequestPath.replaceAll(/\/.*?\/.*?\/.*?\//gm, "")}`, `${fileRequestPath.replaceAll(/\/custom\/.*/g, "")}/custom`) : null
+              },
+              view: {
+                hidden: {
+                  size: true,
+                  sidebar: true,
+                  updated_at: true
+                }
+              }
+            }
+          };
+          break;
+        case "file":
+          viewPath = path.join(config.app.root, "views/partials/backend/file_browser.hbs");
+          context = {
+            layout: false,
+            session: sessionData.data,
+            path: fileData !== null ? `${fileData.path !== "/" ? fileData.path : ""}/${fileData.name}` : "/",
+            file: {
+              path: {
+                data: fileRequestData,
+                level: data.file_uuid !== null ? await database.file.data.getPathLevel(fileRequestPath) : null
+              }
+            }
+          }
+          break;
+      }
+      engine.backend().renderView(viewPath, context, function(error, html) {
+        if (error) {
+          throw error
+        } else {
+          socket.emit("backend/render/file/browser", {
+            status: "success",
+            data: {
+              html: html,
+              context: context
+            }
+          })
+        }
+      })
+      
+    } catch(error) {
+      socket.emit("backend/render/file/browser", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+  socket.on("backend/render/file/overlay/upload", async function(data) {
+    try {
+      const viewPath = path.join(config.app.root, "views/partials/backend/overlay/file_upload.hbs");
+      const context = {
+        layout: false,
+        kind: data.kind,
+        path: data.path
+      }
+      engine.backend().renderView(viewPath, context, function(error, html) {
+        if (error) {
+          throw error
+        } else {
+          socket.emit("backend/render/file/overlay/upload", {
+            status: "success",
+            data: {
+              html: html
+            }
+          })
+        }
+      })
+    } catch(error) {
+      socket.emit("backend/render/file/overlay/upload", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+  socket.on("backend/render/file/overlay/create", async function(data) {
+    try {
+      const viewPath = path.join(config.app.root, "views/partials/backend/overlay/file_create.hbs");
+      const context = {
+        layout: false,
+        kind: data.kind,
+        path: data.path,
+        type: "directory"
+      }
+      engine.backend().renderView(viewPath, context, function(error, html) {
+        if (error) {
+          throw error
+        } else {
+          socket.emit("backend/render/file/overlay/create", {
+            status: "success",
+            data: {
+              html: html
+            }
+          })
+        }
+      })
+    } catch(error) {
+      socket.emit("backend/render/file/overlay/create", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+
   socket.on("backend/render/dashboard/chart/main", async function(data) {
     try {
       const viewPath = path.join(config.app.root, "views/partials/backend/dashboard_chart-main.hbs");

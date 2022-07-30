@@ -1,0 +1,25 @@
+<div class="content-item file-browser" data-kind="file" data-path="{{#if path}}{{path}}{{else}}/{{/if}}">
+  {{!-- header --}}
+  <div class="file-browser-header">
+    {{!-- current path --}}
+    <div class="file-list-path">
+      <div class="file-list-path_subpath file-list-path_root" data-path="/">_</div>
+      <div class="file-list-path_separator">/</div>
+      {{#each file.path.level}}
+        <div class="file-list-path_subpath" data-uuid="{{uuid}}" data-type="{{type}}">{{name}}</div>
+        {{#unless @last}}
+          <div class="file-list-path_separator">/</div>
+        {{/unless}}
+      {{/each}}
+    </div>
+    <div class="file-list-layout-toggle">
+      <div class="file-list-icon icon-toggle" data-layout="list" data-active="{{#has session.user.config.file.list.layout "==" "list"}}true{{else}}false{{/has}}">{{{svg "images/icons/list.svg"}}}</div>
+      <div class="file-list-icon icon-toggle" data-layout="grid" data-active="{{#has session.user.config.file.list.layout "==" "grid"}}true{{else}}false{{/has}}">{{{svg "images/icons/grid.svg"}}}</div>
+    </div>
+  </div>
+  <div class="file-browser-body">
+    {{!-- file list --}}
+    {{> backend/file_list type="socket"}}
+    {{!-- sidebar --}}
+    {{> backend/file_sidebar file=this}}
+</div>

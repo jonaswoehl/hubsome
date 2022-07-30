@@ -29,25 +29,25 @@
             {{#unless ../view.hidden.select}}
               <div class="file-list-column list-column_aside file-list-icon list-row-select icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
             {{/unless}}
-            <a class="file-list-column file-list-column_main list-column_anchor" href="/backend/file?path={{#has this.type "==" "directory"}}{{#has this.path "==" "/"}}{{this.path}}{{this.name}}{{else}}{{this.path}}/{{this.name}}{{/has}}{{/has}}">
-              <div class="file-list-column file-list-column_type file-list-icon file-list-icon_{{this.type}}">{{#has this.type "==" "file"}}{{{svg "images/icons/file.svg"}}}{{else}}{{{svg "images/icons/directory.svg"}}}{{/has}}</div>
-              <div class="file-list-column file-list-column_name">{{this.name}}{{this.extension}}{{#if config.resize.original}}{{{svg "images/icons/resize.svg" class="icon-resize"}}}{{/if}}</div>
+            <div class="file-list-column file-list-column_main list-column_anchor">
+              <div class="file-list-column file-list-column_type file-list-icon file-list-icon_{{this.type}}">{{#has type "==" "file"}}{{{svg "images/icons/file.svg"}}}{{else}}{{{svg "images/icons/directory.svg"}}}{{/has}}</div>
+              <div class="file-list-column file-list-column_name">{{name}}{{extension}}{{#if config.resize.original}}{{{svg "images/icons/resize.svg" class="icon-resize"}}}{{/if}}</div>
               {{#unless ../view.hidden.size}}
-                <div class="file-list-column file-list-column_size">{{#has this.type "==" "file"}}{{fileSize this.size}}{{/has}}</div>
+                <div class="file-list-column file-list-column_size">{{#has type "==" "file"}}{{fileSize size}}{{/has}}</div>
               {{/unless}}
               {{#unless ../view.hidden.created_at}}
-                <div class="file-list-column file-list-column_created-at">{{date this.created_at "dd.mm.yyyy hh:mm"}}</div>
+                <div class="file-list-column file-list-column_created-at">{{date created_at "dd.mm.yyyy hh:mm"}}</div>
               {{/unless}}
               {{#unless ../view.hidden.updated_at}}
-                <div class="file-list-column file-list-column_updated-at">{{date this.updated_at "dd.mm.yyyy hh:mm"}}</div>
+                <div class="file-list-column file-list-column_updated-at">{{date updated_at "dd.mm.yyyy hh:mm"}}</div>
               {{/unless}}
-            </a>
+            </div>
             {{#unless ../view.hidden.sidebar}}
               <div class="file-list-column list-column_aside file-list-column_sidebar-toggle sidebar-toggle file-list-icon icon-toggle">{{{svg "images/icons/sidebar.svg"}}}</div>
             {{/unless}}
-            {{#has this.type "==" "file"}}
+            {{#has type "==" "file"}}
               <div class="file-list-thumbnail">
-                <img class="file-thumbnail" src="{{thumbnail type="file" uuid=this.uuid}}" alt="thumbnail for file {{this.name}}{{this.extension}}" loading="lazy">
+                <img class="file-thumbnail" src="{{thumbnail type="file" uuid=uuid}}" alt="thumbnail for file {{name}}{{extension}}" loading="lazy">
               </div>
             {{/has}}
           </div>

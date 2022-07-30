@@ -1,9 +1,8 @@
-<div class="overlay-static overlay-file_upload hidden" data-file-kind="{{#if kind}}{{kind}}{{else}}file{{/if}}">
-  <form class="content-form form-file_upload" id="form-file_upload" method="post" data-uuid="{{#if uuid}}{{uuid}}{{/if}}" {{#if resource-group}}data-resource-group="{{resource-group}}"{{/if}} data-file-resource-group="{{#if kind}}{{kind}}{{else}}file{{/if}}"{{#if media-resource-group}}data-media-resource-group="{{media-resource-group}}"{{/if}}>
-    <input type="hidden" name="path" value="{{#if file.path}}{{file.path.name}}{{else}}/{{/if}}">
+<div class="overlay-static overlay-file_upload hidden" data-kind="{{#if kind}}{{kind}}{{else}}file{{/if}}" data-path="{{path}}">
+  <form class="content-form form-file_upload" id="form-file_upload" method="post" data-uuid="{{#if uuid}}{{uuid}}{{/if}}" {{#if resource-group}}data-resource-group="{{resource-group}}"{{/if}} data-file-resource-group="{{#if kind}}{{kind}}{{else}}file{{/if}}"{{#if media-resource-group}}data-media-resource-group="{{media-resource-group}}"{{/if}} {{#if path}}data-path="{{path}}"{{/if}}>
     <h1 class="overlay-title">Datei hochladen</h1>
     <div class="overlay-description">
-      <p>Aktueller Pfad: <span class="font_secondary">{{#if file.path}}{{file.path.name}}{{else}}/{{/if}}</span></p>
+      <p>Aktueller Pfad: <span class="font_secondary">{{path}}</span></p>
     </div>
     <section class="form_section">
       <div class="form_section-element form_input-container">

@@ -1,8 +1,8 @@
-<div class="overlay-static overlay-file-create hidden" data-autofocus="true">
-  <form class="content-form" id="form-file_create" method="post" data-type="{{type}}" data-path="{{file.path.name}}">
+<div class="overlay-static overlay-file-create hidden" data-autofocus="true" data-kind="{{#if kind}}{{kind}}{{else}}file{{/if}}" data-type="{{type}}" {{#if resource}}data-resource={{resource}} data-resource-uuid="{{resource_uuid}}"{{/if}} data-path="{{#if path}}{{path}}{{else}}/{{/if}}">
+  <form class="content-form" id="form-file_create" method="post">
     <h1 class="overlay-title">{{#has type "==" "directory"}}Verzeichnis{{/has}} erstellen</h1>
     <div class="overlay-description">
-      <p>Pfad: <span class="font_secondary">{{file.path.name}}</span></p>
+      <p>Pfad: <span class="font_secondary">{{path}}</span></p>
     </div>
     <section class="form_section">
       <div class="form_section-element form_input-container">
