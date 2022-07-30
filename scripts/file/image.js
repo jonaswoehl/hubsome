@@ -32,7 +32,7 @@ function resize(buffer, sourceFileType, targetFileType, targetWidth) {
         image = sharp(buffer).resize(targetWidth);
         break;
     }
-    resolve(await image.toFormat(targetFileType).toBuffer())
+    resolve(await image.toFormat(targetFileType.replace(".", "")).toBuffer())
   })
 }
 
