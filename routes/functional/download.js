@@ -4,20 +4,20 @@
 // built in modules
 import express from "express";
 const router = express.Router();
+import fs from "fs";
 import path from "path";
 // custom modules
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 import * as config from "../../config.js";
 import * as file from "../../scripts/file/index.js";
-import fs from "fs";
 
 
 router.get("/:uuid", async function(req, res) {
   let uuid = req.params.uuid;
   try {
     // get the data for the requested file from the database
-    let fileData = await database.file.data.get(uuid);
+    const fileData = await database.file.data.get(uuid);
     // evaluate wether a file was found for the uuid
     if ("uuid" in fileData) {
       let pathAbsolute;
@@ -47,7 +47,9 @@ router.get("/:uuid", async function(req, res) {
           break;
       }
       res.download(pathAbsolute, function(error) {
-        fs.rmSync(pathAbsolute)
+        if (deleteAfterDownload == true) {
+          fs.rmSync(pathAbsolute)
+        }
       });
     } else {
       throw new shared.error.Create(404)
