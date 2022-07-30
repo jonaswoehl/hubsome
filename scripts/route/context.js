@@ -1,6 +1,7 @@
 import * as database from "../database/index.js";
 import * as shared from "../shared/index.js";
 import * as inject from "./inject.js";
+import * as file from "../file/index.js";
 
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)
@@ -88,7 +89,7 @@ function getMember(memberUuid, context, options) {
             // articles
             // ----------
             // get all articles
-            let articleAll = await database.article.all.get();
+            let articleAll = await database.article.all.getActive();
             // initialize the array that will hold all articles visible for the member
             let memberArticle = [];
             // iterate over all article to see if they have membership restrictions and if they are met by the member
@@ -108,7 +109,15 @@ function getMember(memberUuid, context, options) {
                 }
             }))
             // make the filtered articles available for the member
-            context.member.article = memberArticle
+            context.member.article = memberArticle;
+            await Promise.all(context.member.article.map(async function(item) {
+                const regex = file.utility.createMediaPathRelative("article", item.uuid, "custom").replaceAll("\/", "\\/");
+                item.file = {
+                    media: {
+                        custom: await database.file.all.getByPathRegex(file.utility.createMediaPathRelative("article", item.uuid, "custom"))
+                    }
+                }
+            }))
             // get all article groups
             let articleGroup = await database.setting.core.article.getGroupAll({
                 extend: {
