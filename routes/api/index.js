@@ -3,12 +3,17 @@
 // --------------------------------------------------
 import express from "express";
 const router = express.Router();
+import fs from "fs";
+import path from "path";
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 import * as route from "../../scripts/route/index.js";
+import * as config from "../../config.js";
+import * as file from "../../scripts/file/index.js";
+import * as addonDirectory from "../../content/themes/partner.elaskon.de-theme/addons/index.js";
 
 router.get("/:token/:resource/:identifier?", async function(req, res) {
   try {
@@ -19,6 +24,7 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
     const token = req.params.token;
     await database.token.data.verify(token);
     const tokenData = await database.token.data.getByToken(token);
+    const identifier = req.params.identifier ? req.params.identifier : null;
     // get the api rights linked to the request token
     const apiData = await database.api.data.get(tokenData.resource_uuid);
     // write a record to the database for statistics
@@ -33,25 +39,27 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
         // make sure that a resource (e.g. a resource) was specified
         if (req.params.resource) {
           // get the resource as string
-          let resource = req.params.resource;
+          const resource = req.params.resource;
           // evaluate wether the token was given the necessary permissions in the backend
           if (apiConfig.resource[resource].active == true) {
             // initialize the variable that will hold the data of all or a specific resource item(s)
             let resourceData = [];
             // check if an identifier (uuid, code, name) was provided in the request
-            if (req.params.identifier) {
+            if (identifier !== null) {
               switch (resource) {
                 case "article":
-                  resourceData.push(await database.article.data.getByReferenceNumber(req.params.identifier));
+                  resourceData.push(await database.article.data.getByReferenceNumber(identifier));
                   break;
                 default:
-                  resourceData.push(await database[resource].data.get(req.params.identifier));
+                  resourceData.push(await database[resource].data.get(identifier));
                   break;
               }              
             } else {
               resourceData.push(await database[resource].all.get());
               resourceData = resourceData.flat();
             }
+            await extendData(resourceData, resource);
+            await extendAddonData(resourceData, resource);
             filterInternalProperty(resourceData);
             // write a record to the database for statistics
             await database.history.data.create("api", apiData.uuid, "request_success");
@@ -114,6 +122,91 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
       }
     }
   }
+
+  function extendData(resourceData, resource) {
+    return new Promise(async function(resolve, reject) {
+      const rootData = await database.setting.core.link.getRoot();
+      switch (resource) {
+        case "article":
+          resourceData.forEach(function(item) {
+            if ("file" in item == false) {
+              item.file = {
+                main: {
+                  url: `${rootData.url}/media${file.utility.createMediaPathRelative(resource, item.uuid, "avatar")}/avatar.png`
+                }
+              };
+              shared.debug("item after", item)
+            }
+          })
+          break;
+      }
+      resolve()
+    })
+  }
+
+  /**
+   * @param {object} resourceData the object containing the already fetched resource data that will be extended with the addon data
+   * @param {string} resource the resource that is requested, e.g. "article"
+   * @returns the extended resourceData object
+   */
+  function extendAddonData(resourceData, resource) {
+    return new Promise(async function(resolve, reject) {
+      try {
+        // const activeThemeData = await database.theme.data.getActive();
+        // const activeThemeFileData = await database.file.data.get(activeThemeData.file_uuid);
+        // const themePath = path.join(config.app.root, activeThemeData.path);
+        const addon = fs.readdirSync(path.join(config.app.root, "content/themes/partner.elaskon.de-theme/addons/"));
+        await Promise.all(addon.map(async function(addonItem, index) {
+          const addonFilePath = path.join(config.app.root, `content/themes/partner.elaskon.de-theme/addons/${addonItem}`)
+          if (fs.lstatSync(addonFilePath).isDirectory() && fs.existsSync(path.join(addonFilePath, "config.json"))) {
+            const addonConfig = JSON.parse(fs.readFileSync(path.join(addonFilePath, "config.json")));
+            try {
+              if ("core" in addonConfig.setting && "api" in addonConfig.setting.core && resource in addonConfig.setting.core.api && "extend" in addonConfig.setting.core.api[resource]) {
+                const modulePath = path.join(addonFilePath, "index.js");
+                const addonObject = await import(modulePath);
+                let resourceIdentifier;
+                switch (resource) {
+                  case "article":
+                    resourceIdentifier = {
+                      reference_number: identifier
+                    }
+                    break;
+                }
+                await Promise.all(resourceData.map(async function(resourceDataItem) {
+                  await Promise.all(addonConfig.setting.core.api[resource].extend.map(async function(extendItem) {
+                    try {
+                      if (extendItem.async == true) {
+                        resourceDataItem[extendItem.id] = await addonObject[extendItem.method](resourceIdentifier);
+                      } else {
+                        resourceDataItem[extendItem.id] = addonObject[extendItem.method](resourceIdentifier)
+                      }
+                      if (extendItem.property.exclude !== null && Array.isArray(extendItem.property.exclude)) {
+                        extendItem.property.exclude.forEach(function(excludeItem) {
+                          if (excludeItem in resourceDataItem[extendItem.id]) {
+                            delete resourceDataItem[extendItem.id][excludeItem]
+                          }
+                        })
+                      }
+                    } catch(error) {
+
+                    }
+                  }))
+                }))
+              } else {
+                throw "no methods available"
+              }
+            } catch(error) {
+              resolve()
+            }
+          }
+        }))
+        resolve()
+      } catch(error) {
+        resolve()
+      }
+    })
+  }
+
   } catch(error) {
     // handling of global error
     res.json({
