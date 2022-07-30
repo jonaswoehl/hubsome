@@ -91,7 +91,10 @@ router.post("/:target?", async function(req, res, next) {
       }
       renderEngine.renderView(path.join(viewDirectory, viewName), {
         status: "success",
-        route: "signin"
+        route: "signin",
+        signin: {
+          email_address: emailAddress
+        }
       }, function(error, html) {
         res.send(html)
       })

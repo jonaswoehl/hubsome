@@ -3927,3 +3927,45 @@ route: inquiry
     flex-basis: 100%;
   }
 }
+
+/* --------------------------------------------------
+success view
+-------------------------------------------------- */
+#success-message {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2rem;
+  height: 100%;
+  width: 100%;
+}
+#success-message p {
+  font-weight: 200;
+}
+#icon-check {
+  height: min(8rem, 15vh);
+}
+#icon-check * {
+  stroke-width: 0.4;
+}
+:root {
+  --icon-check-animation-duration: 0.5s;
+}
+#icon-check polyline, circle {
+  animation-name: success-check-icon;
+  animation-duration: var(--icon-check-animation-duration);
+  animation-timing-function: var(--transition-timing-regular);
+  animation-fill-mode: forwards;
+  transition: all var(--transition-timing-regular);
+  opacity: 0;
+}
+#icon-check polyline {
+  animation-delay: var(--icon-check-animation-duration);
+}
+@keyframes success-check-icon {
+  to {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
