@@ -136,25 +136,9 @@
         </section>
       </div>
       <div class="content-form-slide">
-        <div class="file-browser">
-            {{!-- header --}}
-            <div class="file-browser-header">
-              <div class="file-list-action">
-                <div class="file-list-icon list-select_toggle icon-toggle" data-action="select">{{{svg "images/icons/list-select.svg"}}}</div>
-                <div class="file-list-icon icon-toggle" data-action="upload">{{{svg "images/icons/upload.svg"}}}</div>
-                <div class="file-list-icon file-browser-icon_batch-delete icon-toggle" data-action="delete">{{{svg "images/icons/bin.svg"}}}</div>
-              </div>
-              <div class="file-list-layout-toggle">
-                <div class="file-list-icon icon-toggle" data-layout="list" data-active="{{#has session.user.config.file.list.layout "==" "list"}}true{{else}}false{{/has}}">{{{svg "images/icons/list.svg"}}}</div>
-                <div class="file-list-icon icon-toggle" data-layout="grid" data-active="{{#has session.user.config.file.list.layout "==" "grid"}}true{{else}}false{{/has}}">{{{svg "images/icons/grid.svg"}}}</div>
-              </div>
-            </div>
-            {{!-- file list --}}
-            {{> backend/file_list}}
-          </div>
+        {{> backend/file_browser-resource resource=article resource_string="article"}}
       </div>
     </main>
-
   </form>
   {{!-- main section --}}
   {{!-- employees of the article --}}
@@ -169,9 +153,10 @@
 {{#insert "overlay"}}
   {{> shared/overlay/success}}
   {{> shared/overlay/error}}
-  {{> backend/overlay/file_upload kind="media" uuid=article.uuid resource-group="article" media-resource-group="custom"}}
+  {{> backend/overlay/file_upload kind="media" uuid=article.uuid resource-group="article" media-resource-group="custom" path=path}}
   {{> backend/overlay/file_batch-delete}}
   {{> backend/overlay/file_delete}}
+  {{> backend/overlay/file_create kind="media" type="directory" resource="article" resource_uuid=article.uuid path=path}}
 {{/insert}}
 {{!-- scripts --}}
 {{#insert "scripts"}}

@@ -92,6 +92,33 @@ function getByPath(path) {
   })
 }
 
+function getByPathRegex(pathRegex) {
+  return new Promise(function(resolve, reject) {
+    connection.query({
+      sql: "SELECT * FROM file WHERE path REGEXP ? ORDER BY type ASC, path ASC, name ASC",
+      values: [pathRegex]
+    }, function(error, results, fields) {
+      if (error) {
+        console.log(error)
+        reject(error)
+      } else {
+        if (results.length > 0) {
+          results.forEach(function(resultItem) {
+            try {
+              resultItem.config = JSON.parse(resultItem.config)
+            } catch(error) {
+              // to do
+            }
+          })
+          resolve(results)
+        } else {
+          resolve(null)
+        }
+      }
+    })
+  })
+}
+
 function getRecurring(fileUuid) {
   return new Promise(async function(resolve, reject) {
     try {
@@ -121,4 +148,4 @@ function extendRecurring(rootData) {
   })
 }
 
-export {clearByResourceGroup, get, getByKind, getByPath, getRecurring};
+export {clearByResourceGroup, get, getByKind, getByPath, getByPathRegex, getRecurring};

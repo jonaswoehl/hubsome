@@ -64,21 +64,19 @@ function get(fileUuid) {
   })
 }
 
-function getPathLevel(pathName) {
-  return new Promise(function(resolve, reject) {
+function getPathLevel(pathName, pathPrefix) {
+  return new Promise(async function(resolve, reject) {
     // get all individual items of the path
     let pathLevel = pathName.split("/");
     // cut off the first element since it is always ""
     pathLevel.shift();
     let result = [];
-    pathLevel.forEach(async function(pathLevelItem, index) {
+    await Promise.all(pathLevel.map(async function(pathLevelItem, index) {
       let pathLevelItemPath = pathLevel.slice(0, index);
-      let pathLevelItemData = await getByNameAndPath(pathLevelItem, "/" + pathLevelItemPath.join("/"));
+      let pathLevelItemData = await getByNameAndPath(pathLevelItem, `${typeof pathPrefix !== "undefined" ? pathPrefix : "/"}${pathLevelItemPath.join("/")}`);
       result.push(pathLevelItemData);
-      if (index == pathLevel.length - 1) {
-        resolve(result)
-      }
-    })
+    }))
+    resolve(result)
   })
 }
 
@@ -102,6 +100,30 @@ function getByNameAndPath(name, pathName) {
     connection.query({
       sql: "SELECT * FROM file WHERE name=? AND path=?",
       values: [name, pathName]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        if (results.length > 0) {
+          try {
+            results[0].config = JSON.parse(results[0].config)
+          } catch(error) {
+            // to do
+          }
+          resolve(results[0])
+        } else {
+          resolve(null)
+        }
+      }
+    })
+  })
+}
+
+function getByNameExtensionAndPath(name, extension, pathName) {
+  return new Promise(function(resolve, reject) {
+    connection.query({
+      sql: "SELECT * FROM file WHERE name=? AND extension=? AND path=?",
+      values: [name, extension, pathName]
     }, function(error, results, fields) {
       if (error) {
         reject(error)
@@ -300,4 +322,4 @@ function updateNestedFilePath(method, parrentPathOld, parrentPathNew, parrentFil
   })
 }
 
-export {create, get, getByNameAndPath, getPathLevel, remove, replace, update, updateNestedFilePath, updatePath};
+export {create, get, getByNameAndPath, getByNameExtensionAndPath, getPathLevel, remove, replace, update, updateNestedFilePath, updatePath};

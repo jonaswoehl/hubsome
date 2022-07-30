@@ -1,5 +1,6 @@
 import express from "express";
 const router = express.Router();
+import path from "path";
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
@@ -36,18 +37,15 @@ router.get("/:uuid/edit", async function(req, res) {
   let membershipData = await database.membership.all.get();
   let tagInternalData = await database.tag.all.getInternal();
   let tagExternalData = await database.tag.all.getExternal();
-  shared.debug("before resource", true)
   // extend the articleData object with its linked data
   articleData.membership = await database.articleHasResource.membership.getMembership(uuid);
   articleData.article = await database.articleHasResource.article.getArticleChildren(uuid);
   articleData.parent = await database.articleHasResource.article.getArticleParent(uuid);
-  let pathData = await database.file.all.getByPath(file.utility.createMediaPathRelative("article", uuid, "custom"));
   let articleTagData = await database.articleHasResource.tag.getTag(uuid);
   articleData.tag = {
     internal: [],
     external: []
   }
-  shared.debug("after resource", true)
   // split the tags into external and internal ones for proper displaying and multi select options
   articleTagData.forEach(function(item) {
     if (item.internal == true) {
@@ -57,6 +55,19 @@ router.get("/:uuid/edit", async function(req, res) {
     }
   })
   let articleAllData = await database.article.all.getByType(articleData.type);
+  // ----------
+  // files
+  // ----------
+  // default path if none was provided as url query
+  let pathName;
+  if (req.query.path) {
+    // get the path from the url query
+    pathName = req.query.path
+  } else {
+    pathName = "/"
+  }
+  const mediaPath = file.utility.createMediaPathRelative("article", uuid, "custom") + (pathName == "/" ? "" : pathName);
+  let pathData = await database.file.all.getByPath(mediaPath);
   // remove the article to be edited from the list of possible versions of it
   if (articleAllData.length > 0) {
     // find the index of the article to be edited by its uuid
@@ -93,6 +104,7 @@ router.get("/:uuid/edit", async function(req, res) {
         }
       }
     },
+    path: pathName
   })
 })
 
