@@ -615,6 +615,11 @@ generic classes
   opacity: 0.2;
   pointer-events: none;
 }
+.defade-description {
+  font-size: 0.8rem;
+  font-weight: 200;
+  opacity: 0.8;
+}
 /* *[data-enabled="false"] {
   filter: grayscale(1);
   opacity: 0.2;
@@ -684,8 +689,8 @@ signin page
   display: flex;
   flex-direction: row;
   gap: 2rem;
-  width: min(50vw, 50rem);
-  height: 50vh;
+  width: min(50rem, 50vw);
+  height: max(30rem, 50vh);
   border-radius: 0.4rem;
   overflow: hidden;
   box-shadow: 0 0 0.4rem hsl(0, 0%, 5%);
@@ -1007,7 +1012,6 @@ search overlay
 }
 .search-result-item > div:not(:first-child) {
   font-weight: 200;
-  opacity: 0.5;
 }
 .search-result-item[data-select="true"] {
   background-color: var(--color-elaskon-primary-dark);
@@ -1053,6 +1057,10 @@ search overlay
 .overlay-description_list {
   margin: 1rem 0 0 1rem;
   list-style-type: none;
+}
+#search-result .patch {
+  width: fit-content;
+  border: 1px solid var(--color-elaskon-generic-white);
 }
 
 /* --------------------------------------------------
@@ -2179,6 +2187,9 @@ input.editor-title {
   height: 100%;
   z-index: 2;
 }
+.editor-input::-webkit-scrollbar, .editor-preview::-webkit-scrollbar {
+  display: none;
+}
 .editor-code_html-tag, .editor-code_html-handlebars {
   color: #ff7b72;
 }
@@ -3192,6 +3203,7 @@ file browser
 .file-browser-header {
   display: flex;
   flex-direction: row;
+  justify-content: flex-end;
   align-items: center;
   margin-bottom: 1rem;
   gap: 2rem;
@@ -3199,6 +3211,7 @@ file browser
 .file-list-path {
   display: flex;
   flex-direction: row;
+  align-items: center;
   gap: 0.5rem;
   flex-grow: 1;
 }
@@ -3212,11 +3225,11 @@ file browser
 .file-list-path a {
   color: inherit;
 }
-.file-list-path_subpath a {
+.file-list-path_subpath {
   --padding: 0.4rem;
   padding: var(--padding);
-  border-radius: 0.2rem;
   transition: all var(--transition-timing-fast);
+  cursor: pointer;
 }
 .file-list-action {
   display: flex;
