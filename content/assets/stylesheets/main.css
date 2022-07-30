@@ -2136,21 +2136,28 @@ input.editor-title {
   border: none;
   margin-bottom: 1rem;
 }
+.editor {
+  display: flex;
+  flex-direction: row;
+  position: relative;
+  flex-grow: 1;
+  overflow-y: scroll;
+  scrollbar-width: 0;
+  font-size: 0.8rem;
+}
+.editor::-webkit-scrollbar {
+  display: none;
+}
 /* needs to be that specific because of the <textarea> definition for the content-form */
 .editor .editor-item {
   width: 100%;
   background-color: transparent;
   color: var(--color-elaskon-logo-primary-white);
   font-family: "Source Code Pro";
-  font-size: 1rem;
+  font-size: inherit;
   border: none;
   tab-size: 2;
-}
-.editor {
-  display: flex;
-  flex-direction: row;
-  position: relative;
-  flex-grow: 1;
+  overflow-y: scroll;
 }
 .editor .editor-input {
   color: transparent;
