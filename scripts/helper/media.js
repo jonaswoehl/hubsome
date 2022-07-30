@@ -10,6 +10,7 @@ export default function(type, options) {
     let uuid;
     let pathRequest;
     let resource;
+    let pathRelative = "";
     if ("resource" in options.hash) {
       resource = options.hash.resource
     } else if ("context" in options.data) {
@@ -51,13 +52,16 @@ export default function(type, options) {
         mediaExists("file")
         break;
       case "custom":
-        mediaExists(resource)
+        if ("path" in options.hash) {
+          pathRelative = options.hash.path
+        }
+        mediaExists(resource, pathRelative)
         break;
       case "favicon":
         mediaPathRelative = "/media/core/favicon/favicon.png";
         break;
       case "signin_background":
-        mediaPathRelative = `/media/core/signin/background_${options.hash.size}.png`
+        mediaPathRelative = `/media/core/signin/background_${options.hash.size}.webp`
         break;
       default:
         break;
@@ -67,40 +71,40 @@ export default function(type, options) {
       switch (options.hash.format) {
         case "url":
           return options.data.root.site.url.root.url + mediaPathRelative;
-          break;
         case "base64":
-          return "data:image/png;base64, " + fs.readFileSync(file.utility.makePathAbsolute(pathRequest, "media"), {
+          return "data:image/webp;base64, " + fs.readFileSync(file.utility.makePathAbsolute(pathRequest, "media"), {
             encoding: "base64"
           })
-          break;
         default:
           return mediaPathRelative;
-          break;
       }
     } else {
       return mediaPathRelative;
     }
     // shared function that checks if the requested media is present
-    function mediaExists(resource) {
+    function mediaExists(resource, pathRelative) {
       try {
         switch (type) {
           case "custom":
             if ("size" in options.hash) {
-              pathRequest = file.utility.createMediaPathRelative(resource, uuid, type) + "/" + options.hash.name + "_" + options.hash.size + ".png";
+              pathRequest = file.utility.createMediaPathRelative(resource, uuid, type) + pathRelative + "/" + options.hash.name + "_" + options.hash.size + ".webp";
             } else {
-              pathRequest = file.utility.createMediaPathRelative(resource, uuid, type) + "/" + options.hash.name;
+              pathRequest = `${file.utility.createMediaPathRelative(resource, uuid, type)}${pathRelative}/${options.hash.name}.webp`;
             }
             break;
           default:
             if ("size" in options.hash) {
-              pathRequest = file.utility.createMediaPathRelative(resource, uuid, type) + "/" + type + "_" + options.hash.size + ".png";
+              pathRequest = file.utility.createMediaPathRelative(resource, uuid, type) + "/" + type + "_" + options.hash.size + ".webp";
             } else {
-              pathRequest = file.utility.createMediaPathRelative(resource, uuid, type) + "/" + type + ".png";
+              pathRequest = file.utility.createMediaPathRelative(resource, uuid, type) + "/" + type + ".webp";
             }
             break;
         }
         if (fs.existsSync(file.utility.makePathAbsolute(pathRequest, "media"))) {
           mediaPathRelative = "/media" + pathRequest;
+          return true
+        } else if (fs.existsSync(file.utility.makePathAbsolute(pathRequest.replace(".webp", ".png"), "media"))) {
+          mediaPathRelative = "/media" + pathRequest.replace(".webp", ".png");
           return true
         } else {
           return false
