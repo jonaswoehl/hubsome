@@ -3,6 +3,7 @@ needs to be defined as object in order to be able to call the scripts the same w
 e.g. database
 */
 import * as all from "./all.js";
+import * as data from "./data.js";
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
@@ -25,4 +26,4 @@ function getBySessionId(sessionId) {
   })
 }
 
-export {all, getBySessionId};
+export {all, data, getBySessionId};
