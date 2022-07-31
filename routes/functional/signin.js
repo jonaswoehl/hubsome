@@ -15,6 +15,7 @@ import * as shared from "../../scripts/shared/index.js";
 import * as config from "../../config.js";
 import * as engine from "../../scripts/engine/index.js";
 import * as file from "../../scripts/file/index.js";
+import * as route from "../../scripts/route/index.js";
 
 /*
 POST request
@@ -61,14 +62,14 @@ router.post("/:target?", async function(req, res, next) {
       viewDirectory = "content/themes/partner.elaskon.de-theme/views"
       break;
   }
-  // evaluate the result of the check
-  if (emailAdressIsVerified) {
-    try {
+  try {
+    // evaluate the result of the check
+    if (emailAdressIsVerified) {
       // get the uuid of the member or user
-      let uuid = await database[resource].data.getUuid(emailAddress);
-      let recipientData = await database[resource].data.get(uuid);
+      const uuid = await database[resource].data.getUuid(emailAddress);
+      const recipientData = await database[resource].data.get(uuid);
       // generate a token for the sign in event
-      let token = shared.token.create(config.security.token_length);
+      const token = shared.token.create(config.security.token_length);
       // ----------
       // enable automatic redirecting after successful signin
       // ----------
@@ -89,28 +90,32 @@ router.post("/:target?", async function(req, res, next) {
       if (fs.existsSync(path.join(config.app.root, viewDirectory, "success.hbs")) == true) {
         viewName = "success.hbs"
       }
-      renderEngine.renderView(path.join(viewDirectory, viewName), {
+      let context = {
         status: "success",
         route: "signin",
         signin: {
           email_address: emailAddress
         }
-      }, function(error, html) {
-        res.send(html)
+      };
+      // get the public available context, e.g. for displaying brand information
+      await route.context.getPublic(context);
+      renderEngine.renderView(path.join(viewDirectory, viewName), context, function(error, html) {
+        if (error) {
+          throw `error rendering success view: ${error}`
+        } else {
+          res.send(html)
+        }
       })
-    } catch(error) {
-      renderEngine.renderView(path.join(viewDirectory, viewName), {
-        status: "error",
-        error: new shared.error.Create(404)
-      }, function(error, html) {
-        res.send(html)
-      })
+    } else {
+      throw "email not verified"
     }
-  } else {
+  } catch(error) {
     if (fs.existsSync(path.join(config.app.root, viewDirectory, "error.hbs")) == true) {
       viewName = "error.hbs"
     }
     renderEngine.renderView(path.join(viewDirectory, viewName), {
+      status: "error",
+      message: error,
       error: new shared.error.Create(403)
     }, function(error, html) {
       res.send(html)
