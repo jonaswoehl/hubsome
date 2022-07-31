@@ -1254,7 +1254,9 @@ export default function(socket, sessionData) {
           viewPath = path.join(config.app.root, "views/partials/backend/file_browser-resource.hbs");
           context = {
             layout: false,
-            session: sessionData.data,
+            session: {
+              user: await database.user.data.get(sessionData.data.user.uuid)
+            },
             resource_string: data.resource,
             resource: {
               uuid: data.resource_uuid
@@ -1279,7 +1281,9 @@ export default function(socket, sessionData) {
           viewPath = path.join(config.app.root, "views/partials/backend/file_browser.hbs");
           context = {
             layout: false,
-            session: sessionData.data,
+            session: {
+              user: await database.user.data.get(sessionData.data.user.uuid)
+            },
             path: fileData !== null ? `${fileData.path !== "/" ? fileData.path : ""}/${fileData.name}` : "/",
             file: {
               path: {
