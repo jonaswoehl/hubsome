@@ -242,8 +242,14 @@ export default function(socket, sessionData) {
   socket.on("backend/user/config/file/list", async function(data) {
     try {
       await database.user.config.updateFileListLayout(data.user_uuid, data.layout);
+      socket.emit("backend/user/config/file/list", {
+        status: "success"
+      })
     } catch(error) {
-      // to do
+      socket.emit("backend/user/config/file/list", {
+        status: "error",
+        error: error
+      })
     }
   })
   socket.on("backend/user/config/editor/sidebar/visible", async function(data) {
