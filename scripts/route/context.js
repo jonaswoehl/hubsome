@@ -194,9 +194,9 @@ function getPublic(context, options) {
         try {
             context.connection = {
                 request: {
-                    original_url: "req" in options ? options.req.originalUrl : null,
-                    base_url: "req" in options ? options.req.baseUrl : null,
-                    query: "req" in options ? options.req.query : null
+                    original_url: typeof options == "object" && "req" in options ? options.req.originalUrl : null,
+                    base_url: typeof options == "object" && "req" in options ? options.req.baseUrl : null,
+                    query: typeof options == "object" && "req" in options ? options.req.query : null
                 }
             }
             // get the business that runs the plattform and write it to the session for displaying purpose
@@ -220,8 +220,8 @@ function getPublic(context, options) {
                 name: settingCoreLink.root.name,
                 url: {
                     root: settingCoreLink.root,
-                    path: "req" in options ? options.req.path : null,
-                    base: "req" in options ? options.req.baseUrl : null
+                    path: typeof options == "object" && "req" in options ? options.req.path : null,
+                    base: typeof options == "object" && "req" in options ? options.req.baseUrl : null
                 }
             }
             context.inject = {};
