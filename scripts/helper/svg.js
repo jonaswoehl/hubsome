@@ -31,7 +31,15 @@ export default function(subpath, options) {
   } else if (options && "data" in options && "exphbs" in options.data && "exphbs" in options.data && regexTheme.test(options.data.exphbs.filePath) == true) {
     // called from frontend
     // extract the relative path from the absolute path of the rendered layout and cut off all unnecessary directories
-    assetsPath = path.join(options.data.exphbs.filePath.replace(config.app.root + "/", "").replace(/\/views.*/g, ""), "assets")
+    const regexViews = /\/views.*/g;
+    const regexAddon = /\/addons.*/g;
+    assetsPath = options.data.exphbs.filePath.replace(config.app.root + "/", "");
+    if (regexViews.test(options.data.exphbs.filePath)) {
+      assetsPath = assetsPath.replace(regexViews, "");
+    } else if (regexAddon.test(options.data.exphbs.filePath)) {
+      assetsPath = assetsPath.replace(regexAddon, "");
+    }
+    assetsPath = path.join(assetsPath, "assets")
   }
   // construct the path to the file
   let svgPath = path.join(assetsPath, subpath);
