@@ -126,7 +126,7 @@ function getMember(memberUuid, context, options) {
             })
             // iterate over the article groups and only keep the articles that where previously marked as available for the member
             articleGroup.forEach(function(articleGroupItem) {
-                if (articleGroupItem.article.length > 0) {
+                if (articleGroupItem.article !== null && articleGroupItem.article.length > 0) {
                     articleGroupItem.article = articleGroupItem.article.filter(function(item) {
                         return memberArticle.some(function(memberArticleItem) {
                             return memberArticleItem.uuid == item.uuid
@@ -152,19 +152,6 @@ function getAdvisor(advisorUuid, context, options) {
             context.advisor = await database.advisor.data.get(advisorUuid);
             context.advisor.business = await database.businessHasResource.advisor.getBusiness(context.advisor.uuid);
             // ----------
-            // files
-            // ----------
-            let filePath = "/";
-            if (typeof options == "object" && "file_path" in options && options.file_path !== null) {
-              filePath = options.file_path
-            }
-            context.advisor.file = await database.file.all.getByPath(filePath);
-            if (context.advisor.file !== null && context.advisor.file.length > 0) {
-              await Promise.all(context.advisor.file.map(async function(item) {
-                item.advisor = await database.fileHasResource.advisor.getAdvisor(item.uuid)
-              }))
-            }
-            // ----------
             // inquiries
             // ----------
             context.advisor.inquiry = await database.inquiryHasResource.advisor.getInquiry(context.advisor.uuid);
@@ -189,16 +176,9 @@ function getAdvisor(advisorUuid, context, options) {
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)
 // --------------------
-function getPublic(context, options) {
+function getPublic(context) {
     return new Promise(async function(resolve, reject) {
         try {
-            context.connection = {
-                request: {
-                    original_url: typeof options == "object" && "req" in options ? options.req.originalUrl : null,
-                    base_url: typeof options == "object" && "req" in options ? options.req.baseUrl : null,
-                    query: typeof options == "object" && "req" in options ? options.req.query : null
-                }
-            }
             // get the business that runs the plattform and write it to the session for displaying purpose
             let coreBusinessUuid = await database.setting.core.brand.getBusiness();
             let settingCoreLink = await database.setting.core.link.get();
@@ -219,9 +199,7 @@ function getPublic(context, options) {
             context.site = {
                 name: settingCoreLink.root.name,
                 url: {
-                    root: settingCoreLink.root,
-                    path: typeof options == "object" && "req" in options ? options.req.path : null,
-                    base: typeof options == "object" && "req" in options ? options.req.baseUrl : null
+                    root: settingCoreLink.root
                 }
             }
             context.inject = {};
@@ -231,6 +209,54 @@ function getPublic(context, options) {
             context.inject.footer = `
                 ${await inject.getFooter()}
             `
+            // ----------
+            // articles
+            // ----------
+            // get all articles
+            let articleAll = await database.article.all.getActive();
+            // initialize the array that will hold all articles visible for the member
+            let publicArticle = [];
+            // iterate over all article to see if they have membership restrictions and if they are met by the member
+            await Promise.all(articleAll.map(async function(articleItem) {
+                // get all memberships linked to the article
+                const articleMembership = await database.articleHasResource.membership.getMembership(articleItem.uuid);
+                // if the article is not restricted to certain memberships, it can be visible for the member
+                if (articleMembership == null) {
+                    publicArticle.push(articleItem)
+                }
+            }))
+            // make the filtered articles available for the member
+            context.article = publicArticle;
+            await Promise.all(context.article.map(async function(item) {
+                const regex = file.utility.createMediaPathRelative("article", item.uuid, "custom").replaceAll("\/", "\\/");
+                item.file = {
+                    media: {
+                        custom: await database.file.all.getByPathRegex(file.utility.createMediaPathRelative("article", item.uuid, "custom"))
+                    }
+                }
+            }))
+            // get all article groups
+            let articleGroup = await database.setting.core.article.getGroupAll({
+                extend: {
+                    article: true
+                }
+            })
+            // iterate over the article groups and only keep the articles that where previously marked as available for the member
+            articleGroup.forEach(function(articleGroupItem) {
+                if (articleGroupItem.article !== null && articleGroupItem.article.length > 0) {
+                    articleGroupItem.article = articleGroupItem.article.filter(function(item) {
+                        return publicArticle.some(function(publicArticleItem) {
+                            console.log({
+                                public: publicArticleItem.uuid,
+                                article_group_item: item.uuid
+                            })
+                            return publicArticleItem.uuid == item.uuid
+                        })
+                    })
+                }
+            })
+            // make the filtered article groups available for the member
+            context.article_group = articleGroup
             resolve(context)
         } catch(error) {
             reject(error)
@@ -238,4 +264,70 @@ function getPublic(context, options) {
     })
 }
 
-export {getMember, getAdvisor, getPublic}
+function getRequestInformation(context, req) {
+    return new Promise(async function(resolve, reject) {
+        try {
+            context.connection = {
+                request: {
+                    original_url: req.originalUrl,
+                    base_url: req.baseUrl,
+                    query: req.query
+                }
+            }
+            context.site.url.path = req.path;
+            context.site.url.base = req.baseUrl;
+
+            const resource = ["advisor", "member"];
+            // ----------
+            // files
+            // ----------
+            if ("path" in req.query) {
+                const filePath = "path" in req.query && req.query.path !== "" ? req.query.path : "/";
+                await Promise.all(resource.map(async function(resourceItem) {
+                    if (resourceItem in req.session) {
+                        switch (resourceItem) {
+                            case "advisor":
+                                context.advisor.file = await database.file.all.getByPath(filePath);
+                                if (context.advisor.file !== null && context.advisor.file.length > 0) {
+                                    await Promise.all(context.advisor.file.map(async function(item) {
+                                      item.advisor = await database.fileHasResource.advisor.getAdvisor(item.uuid)
+                                    }))
+                                  }
+                                break;
+                            case "member":
+                                context.member.file = null;
+                                if (context.member.business !== null && context.member.business.membership_uuid !== null) {
+                                    context.member.file = await database.fileHasResource.membership.getFileByPath(context.member.business.membership_uuid, filePath);
+                                }
+                                if (context.member.file !== null && context.member.file.length > 0) {
+                                    await Promise.all(context.member.file.map(async function(item) {
+                                        item.advisor = await database.fileHasResource.advisor.getAdvisor(item.uuid)
+                                    }))
+                                }
+                                break;
+                        }
+                    }
+                }))
+            } else {
+                resource.forEach(function(resourceItem) {
+                    if (resourceItem in context) {
+                        context[resourceItem].file = null;
+                    }
+                })
+            }
+            // ----------
+            // resource config
+            // ----------
+            await Promise.all(resource.map(async function(resourceItem) {
+                if (resourceItem in context) {
+                    context[resourceItem].config = await database[resourceItem].config.get(context[resourceItem].uuid);
+                }
+            }))
+            resolve(context)
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
+export {getMember, getAdvisor, getPublic, getRequestInformation}
