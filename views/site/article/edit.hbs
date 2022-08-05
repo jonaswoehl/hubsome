@@ -50,14 +50,9 @@
             <input type="text" name="reference_number" value="{{article.reference_number}}">
           </div>
           {{!-- editor html --}}
-          <div class="form_section-element form_input-container" data-property="description_external">
-            <label class="form_input-label" for="description_external">Beschreibung Extern</label>
-            {{~> shared/input/editor-code input=article.description_external language="html" resourceGroup="article"}}
-          </div>
-          {{!-- internal description --}}
-          <div class="form_section-element form_input-container">
-            <label class="form_input-label" for="description-internal">Beschreibung Intern</label>
-            <textarea name="description-internal" rows="3">{{article.description_internal}}</textarea>
+          <div class="form_section-element form_input-container" data-property="description">
+            <label class="form_input-label" for="description">Beschreibung Extern</label>
+            {{~> shared/input/editor-code input=article.description language="html" resourceGroup="article"}}
           </div>
           {{!-- custom properties --}}
           {{#foreach article.custom}}

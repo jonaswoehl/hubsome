@@ -126,10 +126,10 @@ export default function(socket, sessionData) {
         type: data.type,
         config: null,
         active: false,
-        description_external: null,
-        description_internal: null,
+        description: null,
         user_uuid: data.user_uuid
       })
+      await core.cache.clearFrontend();
       socket.emit("backend/article/create", {
         status: "success"
       })

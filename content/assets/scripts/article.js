@@ -54,8 +54,7 @@ if (formArticleUpdate) {
     let referenceNumber = formArticleUpdate.querySelector('input[name="reference_number"]').value ? formArticleUpdate.querySelector('input[name="reference_number"]').value : null;
     let name = formArticleUpdate.querySelector('input[name="name"]').value;
     let version = (formArticleUpdate.querySelector('.toggle[data-resource="article"][data-attribute="version"]').dataset.active == "true");
-    let descriptionExternal = formArticleUpdate.querySelector('textarea[name="editor-code_input"]').value;
-    let descriptionInternal = formArticleUpdate.querySelector('textarea[name="description-internal"]').value;
+    let description = formArticleUpdate.querySelector('textarea[name="editor-code_input"]').value;
     let active = (formArticleUpdate.querySelector('.toggle[data-resource="article"][data-attribute="active"]').dataset.active == "true");
     let uuid = formArticleUpdate.dataset.uuid;
     let tagInternal = [];
@@ -88,8 +87,7 @@ if (formArticleUpdate) {
       reference_number: referenceNumber,
       name: name,
       version: version,
-      description_external: descriptionExternal,
-      description_internal: descriptionInternal,
+      description: description,
       active: active,
       tag_internal: tagInternal,
       tag_external: tagExternal,

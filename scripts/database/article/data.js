@@ -27,8 +27,8 @@ function create(data) {
       uuid = shared.uuid.create()
     }
     connection.query({
-      sql: "INSERT INTO article (uuid, reference_number, name, type, config, active, description_external, description_internal, created_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      values: [uuid, data.reference_number, data.name, data.type, data.config, data.active, data.description_external, data.description_internal, data.user_uuid]
+      sql: "INSERT INTO article (uuid, reference_number, name, type, config, active, description, created_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?)",
+      values: [uuid, data.reference_number, data.name, data.type, data.config, data.active, data.description, data.user_uuid]
     }, function(error, results, fields) {
       if (error) {
         reject(error)
@@ -89,14 +89,14 @@ function getByReferenceNumber(referenceNumber) {
   })
 }
 
-function update(uuid, referenceNumber, name, descriptionExternal, descriptionInternal, version, active, property, userUuid) {
+function update(uuid, referenceNumber, name, description, version, active, property, userUuid) {
   return new Promise(async function(resolve, reject) {
     if (property !== null) {
       await updateProperty(uuid, property)
     }
     connection.query({
-      sql: "UPDATE article SET reference_number=?, name=?, description_external=?, description_internal=?, version=?, active=?, updated_by=? WHERE uuid=?",
-      values: [referenceNumber, name, descriptionExternal, descriptionInternal, version, active, userUuid, uuid]
+      sql: "UPDATE article SET reference_number=?, name=?, description=?, version=?, active=?, updated_by=? WHERE uuid=?",
+      values: [referenceNumber, name, description, version, active, userUuid, uuid]
     }, function(error, results, fields) {
       if (error) {
         reject(error)
@@ -135,7 +135,7 @@ function migrate(fileBuffer, fileType) {
         type: item.type,
         config: null,
         active: true,
-        description_external: null,
+        description: null,
         description_internal: null,
         user_uuid: "import"
       })
