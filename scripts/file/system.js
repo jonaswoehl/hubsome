@@ -28,7 +28,7 @@ const mediaPathName = path.join(config.app.root, config.app.media.path, config.a
 const themePathName = path.join(config.app.root, config.app.theme.path, config.app.theme.directory);
 
 // define the file types of the uploaded file that thumbnails can be generated for
-const thumbnailSupportedExtensions = [".jpg", ".jpeg", ".png", ".gif", ".tiff"];
+const thumbnailSupportedExtensions = [".jpg", ".jpeg", ".png", ".gif", ".tiff", ".pdf"];
 const thumbnailFormat = [".png", ".webp"];
 
 // index all user uploadable and managable files
