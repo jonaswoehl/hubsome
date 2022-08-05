@@ -2,7 +2,7 @@
     <canvas id="chart-main"></canvas>
     <div class="chart-main-label">
     {{#each history.user.signin.data}}
-        <div class="chart-main-label-item"{{#has (date "" "yyyy-mm-dd" create="current") "==" (date @key "yyyy-mm-dd")}}data-day-current="true"{{/has}}>
+        <div class="chart-main-label-item"{{#has (date "now" "yyyy-mm-dd") "==" (date @key "yyyy-mm-dd")}}data-day-current="true"{{/has}}>
         <div class="label">
             <h2>{{date @key "day_name"}}, {{date @key "dd.mm."}}</h2>
             <div class="chart-main-label-data">
