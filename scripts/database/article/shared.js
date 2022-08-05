@@ -4,7 +4,7 @@ const database = {
   articleHasResource: articleHasResource
 }
 
-const defaultColumn = ["id", "uuid", "reference_number", "name", "type", "config", "active", "description_external", "description_internal", "created_at", "created_by", "updated_at", "updated_by", "version"];
+const defaultColumn = ["id", "uuid", "reference_number", "name", "type", "config", "active", "description", "created_at", "created_by", "updated_at", "updated_by", "version"];
 
 function extend(articleItem, options) {
     return new Promise(async function(resolve, reject) {
