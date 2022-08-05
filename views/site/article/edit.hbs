@@ -84,7 +84,7 @@
             {{> shared/input/multi-select resourceGroup="tag-external" selectOption=tag.external selectResult=article.tag.external}}
           </div>
           {{!-- versions --}}
-          <div class="form_section-element">
+          <div class="form_section-element" data-enabled="{{#if article.parent}}false{{else}}true{{/if}}">
             <div class="form_section-item-toggle-information">
               <div class="form_section-item-toggle-header">Varianten-Artikel</div>
               <div class="form_section-item-toggle-description">Zu diesem Artikel existieren verschiedene Varianten.</div>
