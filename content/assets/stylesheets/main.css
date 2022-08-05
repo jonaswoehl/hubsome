@@ -2069,10 +2069,6 @@ account edit (member, user, business, ...)
 .backend_content-account-history {
   padding: 2rem;
 }
-.content-profile-form {
-  flex-basis: 50%;
-  /* height: fit-content; */
-}
 input[type="text"], textarea {
   padding: 0.6rem;
   border-radius: var(--border-radius-regular);
