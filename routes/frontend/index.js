@@ -5,6 +5,8 @@ import express from "express";
 const router = express.Router();
 import path from "path";
 import fs from "fs";
+import NodeCache from "node-cache";
+const cache = new NodeCache();
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
@@ -25,51 +27,47 @@ import tagRoute from "./tag.js";
 // data defined in res.locals is available in every route from here
 // --------------------------------------------------
 router.use(async function(req, res, next) {
-  await route.context.getPublic(res.locals, {
-    req: req
-  });
-  // only make the following data available when the member is signed in
-  if (req.session.signin) {
+  // get the cached context for the session id of the request
+  let cachedContext = cache.get(req.sessionID);
+  // no context is cached yet, build the cache
+  if (cachedContext == undefined) {
+    let contextToCache = {};
+    await route.context.getPublic(contextToCache);
+    // only make the following data available when the member is signed in
+    if (req.session.signin) {
       // --------------------
       // member
       // --------------------
       if (req.session.member) {
         // extend res.locals with the member specific context
-        await route.context.getMember(req.session.member.uuid, res.locals, {
+        await route.context.getMember(req.session.member.uuid, contextToCache, {
           file: {
             path: "path" in req.query ? req.query.path : null
           }
         })
       }
+      // --------------------
+      // advisor
+      // --------------------
+      if (req.session.advisor) {
+        // extend res.locals with the advisor specific context
+        await route.context.getAdvisor(req.session.advisor.uuid, contextToCache, {
+          file_path: "path" in req.query ? req.query.path : null
+        })
+      }
     }
-    // --------------------
-    // advisor
-    // --------------------
-    if (req.session.advisor) {
-      // extend res.locals with the advisor specific context
-      await route.context.getAdvisor(req.session.advisor.uuid, res.locals, {
-        file_path: "path" in req.query ? req.query.path : null
-      })
-    }
-    next();
-  });
-// --------------------------------------------------
-// context for use inside the backend editor
-// --------------------------------------------------
-router.use(function(req, res, next) {
-  // construct the data that will be available for the user
-  // can be used inside the backend when writing pages and posts
-  let context = {
-    advisor: res.locals.advisor,
-    article_group: res.locals.article_group,
-    member: res.locals.member,
-    membership: res.locals.membership,
-    page: res.locals.page
+    // write the compiled context to the cache identified by the session id
+    cache.set(req.sessionID, contextToCache);
+    // if the cache was just built, write the content to the yet undefined variable to avoid an unncecessary fetching from the cache
+    cachedContext = {...contextToCache};
   };
-  // make the data available for all routes from here
-  req.app.locals.context = context;
+  // update the cache with request specific information
+  await route.context.getRequestInformation(cachedContext, req);
+  // make the cached data available for the upcoming routes
+  res.locals = Object.assign(res.locals, cachedContext);
+  // proceed to the next middleware
   next();
-})
+});
 
 // --------------------------------------------------
 // handling of functional routes
@@ -80,3 +78,4 @@ router.use("/tag", tagRoute);
 router.use("/", pageRoute);
 
 export default router;
+export {cache};

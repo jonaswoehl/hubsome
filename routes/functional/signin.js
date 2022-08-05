@@ -16,6 +16,7 @@ import * as config from "../../config.js";
 import * as engine from "../../scripts/engine/index.js";
 import * as file from "../../scripts/file/index.js";
 import * as route from "../../scripts/route/index.js";
+import * as core from "../../scripts/core/index.js";
 
 /*
 POST request
@@ -157,6 +158,8 @@ router.get("/:token", async function(req, res) {
     }
     // destroy the token after it was used successfully for signing in
     await database.token.data.destroy(tokenData.resource, token);
+    // clear the cache for the session id in case one already exists (e.g. already signed in to the backend) and to force a rebuild
+    await core.cache.clearFrontendBySession(req.sessionID);
     // redirect to appropriate landing page
     switch (tokenData.resource) {
       case "advisor":
