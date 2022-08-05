@@ -5,19 +5,16 @@ function getUrl(resourceData, resourceTag, collection) {
     try {
       // initialize the variable that will hold the constructed url (either /[collection slug]/slug or /slug)
       let url;
-      // initialize the variable that will be empty or hold the collection slug
-      let collectionSlug;
       let collectionSlugItem = [];
       if (collection.length > 0 && resourceTag.length > 0) {
-        // iterate over all defined collections
-        collection.forEach(function(collectionItem) {
+        resourceTag.forEach(function(resourceTagItem) {
           // check if the current page item has a tag that marks a collection
-          if (resourceTag.some(function(resourceTagItem) {
-            return resourceTagItem.uuid == collectionItem.tag_uuid
-          })) {
-            collectionSlugItem.push(collectionItem.slug)
-            // write the slug of the collection to the global variable
-            collectionSlug = collectionItem.slug
+          // iterate over all defined collections
+          const index = collection.findIndex(function(collectionItem) {
+            return collectionItem.tag_uuid == resourceTagItem.uuid
+          })
+          if (index !== -1) {
+            collectionSlugItem.push(collection[index].slug);
           }
         })
       }
