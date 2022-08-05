@@ -722,8 +722,6 @@ try {
     const editorCodeInput = editorItem.querySelector(".editor-input");
     const editorCodePreview = editorItem.querySelector(".editor-preview");
     editorCodeInput.addEventListener("scroll", function() {
-      console.log("scroll")
-      console.log(editorCodeInput.scrollTop)
       editorCodePreview.scrollTop = editorCodeInput.scrollTop
     })
     // editorCodePreview.addEventListener("scroll", function() {

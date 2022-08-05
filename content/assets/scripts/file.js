@@ -72,8 +72,8 @@ function toggleSidebar(fileBrowserItem, fileUuid) {
 // file upload
 // --------------------
 const fileUploadToggle = document.querySelector('.icon-toggle[data-action="upload"]');
+const overlayFileUpload = document.querySelector('.overlay-file_upload[data-kind="media"]');
 if (fileUploadToggle) {
-  const overlayFileUpload = document.querySelector('.overlay-file_upload[data-kind="media"]');
   fileUploadToggle.addEventListener("click", function() {
     displayOverlay(overlayFileUpload);
   })
