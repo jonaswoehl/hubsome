@@ -77,6 +77,20 @@ router.get("/:uuid/edit", async function(req, res) {
     // remove the found index from the array
     articleAllData.splice(index, 1)
   }
+  // evaluate which names to display
+  if (articleData.created_by !== "setup") {
+    // check if the advisor was created on the database setup
+    articleData.created_by = await database.user.data.get(articleData.created_by);
+  } else {
+    // display an information that the dataset was created on database creation
+    articleData.created_by = {
+      placeholder: "Setup-Prozess"
+    };
+  }
+  if (articleData.updated_by !== null) {
+    // check if the advisor was created on the database setup
+    articleData.updated_by = await database.user.data.get(articleData.updated_by);
+  }
   res.render("site/article/edit", {
     title: [{
       name: "Artikel",
