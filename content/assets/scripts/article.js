@@ -81,6 +81,20 @@ if (formArticleUpdate) {
         value: input.value
       })
     })
+    console.log({
+      uuid: uuid,
+      user_uuid: userUuid,
+      reference_number: referenceNumber,
+      name: name,
+      version: version,
+      description: description,
+      active: active,
+      tag_internal: tagInternal,
+      tag_external: tagExternal,
+      article: article,
+      membership: membership,
+      property: property
+    })
     socket.emit("backend/article/update", {
       uuid: uuid,
       user_uuid: userUuid,
@@ -96,7 +110,8 @@ if (formArticleUpdate) {
       property: property
     })
   });
-  socket.on("backend/article/update", function(data) {
-    socketStatusOverlay(data)
+  socket.on("backend/article/update", function(response) {
+    console.log(response)
+    socketStatusOverlay(response)
   })
 }

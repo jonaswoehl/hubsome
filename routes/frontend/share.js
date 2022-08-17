@@ -20,12 +20,11 @@ handling of requests via https://partner.elaskon.de/dashboard
 router.get("/:token", async function(req, res) {
   try {
     // request data
-    let token = req.params.token;
-    let pathRequest = req.query.path;
+    const token = req.params.token;
+    const pathRequest = req.query.path;
     // data from database
-    let tokenData = await database.token.data.getByToken(token);
+    const tokenData = await database.token.data.getByToken(token);
     if (tokenData == null) {
-      shared.debug("token data is null", true)
       throw new shared.error.Create(404)
     }
     let shareData = await database.share.data.get(tokenData.resource_uuid);
@@ -34,7 +33,7 @@ router.get("/:token", async function(req, res) {
     }
     let resourceData = await database.file.data.get(shareData.resource_uuid);
     let resourceDataPathTree;
-    if (pathRequest) {
+    if (pathRequest && pathRequest !== "/") {
       let fileName = pathRequest.split("/").pop();
       let filePathRequest = path.join(resourceData.path, resourceData.name, pathRequest.replace(new RegExp("/" + fileName + "$", "g"), ""));
       let fileRequestData = await database.file.data.getByNameAndPath(fileName, filePathRequest)

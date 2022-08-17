@@ -27,7 +27,6 @@ function get() {
             await database.article.shared.extend(item)
           }))
         }
-        shared.debug("article results", results)
         resolve(results)
       }
     })
@@ -138,17 +137,12 @@ function getProperty() {
 // shared function that inserts a new property/column
 // --------------------
 function insertColumn(columnName, dataType) {
-  shared.debug("insert column", {
-    name: columnName,
-    type: dataType
-  })
   return new Promise(function(resolve, reject) {
     connection.query({
       sql: "ALTER TABLE ?? ADD ?? " + dataType,
       values: ["article", columnName]
     }, function(error, results, fields) {
       if (error) {
-        shared.debug("insert error", error)
         reject(error)
       } else {
         resolve()

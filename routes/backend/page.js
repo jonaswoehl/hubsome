@@ -12,13 +12,13 @@ import * as file from "../../scripts/file/index.js";
 
 router.get("/", async function(req, res) {
   // retreive the required information from the database
-  let pageData = await database.page.all.get();
-  let tagInternal = await database.tag.all.getInternal();
-  let collectionAll = await database.setting.core.link.getCollectionAll();
-  let collection = [];
+  const pageData = await database.page.all.get();
+  const tagInternal = await database.tag.all.getInternal();
+  const collectionAll = await database.setting.core.link.getCollectionAll();
+  const collection = [];
   pageData.forEach(function(page) {
     // get only the collection slug for grouping pages by their collection
-    let collectionMatch = page.url.match(/\/.*\//g);
+    const collectionMatch = page.url.match(/\/.*\/.*\//g);
     let collectionSlug = "";
     // make sure that a collection was found before overwriting the empty collectionSlug variable
     if (collectionMatch !== null && collectionMatch.length > 0) {

@@ -33,6 +33,7 @@ try {
       email: email,
       businessUuid: businessUuid,
     }
+    console.log(formData)
     socket.emit("backend/advisor/add", formData)
   }
 } catch(error) {

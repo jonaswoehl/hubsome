@@ -20,12 +20,7 @@ class InitConfig {
 
 function create(data) {
   return new Promise(function(resolve, reject) {
-    let uuid;
-    if (data.uuid) {
-      uuid = data.uuid
-    } else {
-      uuid = shared.uuid.create()
-    }
+    const uuid = "uuid" in data ? data.uuid : shared.uuid.create();
     connection.query({
       sql: "INSERT INTO article (uuid, reference_number, name, type, config, active, description, created_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?)",
       values: [uuid, data.reference_number, data.name, data.type, data.config, data.active, data.description, data.user_uuid]
@@ -156,11 +151,7 @@ function updateProperty(uuid, property) {
       values.push(propertyItem.value)
     })
     sqlQuery += " WHERE uuid=?";
-    values.push(uuid)
-    shared.debug("query", {
-      query: sqlQuery,
-      values: values
-    })
+    values.push(uuid);
     connection.query({
       sql: sqlQuery,
       values: values

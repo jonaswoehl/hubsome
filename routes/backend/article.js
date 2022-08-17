@@ -30,18 +30,18 @@ router.get("/:type?", async function(req, res) {
 
 router.get("/:uuid/edit", async function(req, res) {
   // get the requested uuid
-  let uuid = req.params.uuid;
+  const uuid = req.params.uuid;
   // get the data of the requested article
-  let articleData = await database.article.data.get(uuid);
+  const articleData = await database.article.data.get(uuid);
   // get generic data for selection
-  let membershipData = await database.membership.all.get();
-  let tagInternalData = await database.tag.all.getInternal();
-  let tagExternalData = await database.tag.all.getExternal();
+  const membershipData = await database.membership.all.get();
+  const tagInternalData = await database.tag.all.getInternal();
+  const tagExternalData = await database.tag.all.getExternal();
   // extend the articleData object with its linked data
   articleData.membership = await database.articleHasResource.membership.getMembership(uuid);
   articleData.article = await database.articleHasResource.article.getArticleChildren(uuid);
   articleData.parent = await database.articleHasResource.article.getArticleParent(uuid);
-  let articleTagData = await database.articleHasResource.tag.getTag(uuid);
+  const articleTagData = await database.articleHasResource.tag.getTag(uuid);
   articleData.tag = {
     internal: [],
     external: []
@@ -54,7 +54,7 @@ router.get("/:uuid/edit", async function(req, res) {
       articleData.tag.external.push(item)
     }
   })
-  let articleAllData = await database.article.all.getByType(articleData.type);
+  const articleAllData = await database.article.all.getByType(articleData.type);
   // ----------
   // files
   // ----------
@@ -67,7 +67,7 @@ router.get("/:uuid/edit", async function(req, res) {
     pathName = "/"
   }
   const mediaPath = file.utility.createMediaPathRelative("article", uuid, "custom") + (pathName == "/" ? "" : pathName);
-  let pathData = await database.file.all.getByPath(mediaPath);
+  const pathData = await database.file.all.getByPath(mediaPath);
   // remove the article to be edited from the list of possible versions of it
   if (articleAllData.length > 0) {
     // find the index of the article to be edited by its uuid
