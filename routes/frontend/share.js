@@ -42,7 +42,7 @@ router.get("/:token", async function(req, res) {
       resourceDataPathTree = await database.file.all.getRecurring(shareData.resource_uuid);
     }
 
-    let context = {
+    const context = Object.assign({
       share: shareData,
       helpers: {
         file: function(options) {
@@ -60,7 +60,7 @@ router.get("/:token", async function(req, res) {
           })
         }
       }
-    }
+    }, res.locals);
     if (fs.existsSync(path.join(themeViewsDirectory, "share.hbs")) == true) {
       res.render("share", context)
     } else {
