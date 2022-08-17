@@ -135,7 +135,6 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
                   url: `${rootData.url}/media${file.utility.createMediaPathRelative(resource, item.uuid, "avatar")}/avatar.png`
                 }
               };
-              shared.debug("item after", item)
             }
           })
           break;
@@ -161,7 +160,7 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
           if (fs.lstatSync(addonFilePath).isDirectory() && fs.existsSync(path.join(addonFilePath, "config.json"))) {
             const addonConfig = JSON.parse(fs.readFileSync(path.join(addonFilePath, "config.json")));
             try {
-              if ("core" in addonConfig.setting && "api" in addonConfig.setting.core && resource in addonConfig.setting.core.api && "extend" in addonConfig.setting.core.api[resource]) {
+              if ("setting" in addonConfig && "core" in addonConfig.setting && "api" in addonConfig.setting.core && resource in addonConfig.setting.core.api && "extend" in addonConfig.setting.core.api[resource]) {
                 const modulePath = path.join(addonFilePath, "index.js");
                 const addonObject = await import(modulePath);
                 let resourceIdentifier;
@@ -188,7 +187,8 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
                         })
                       }
                     } catch(error) {
-
+                      resourceDataItem[extendItem.id] = null;
+                      // throw error
                     }
                   }))
                 }))
@@ -196,7 +196,7 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
                 throw "no methods available"
               }
             } catch(error) {
-              resolve()
+              throw error
             }
           }
         }))
