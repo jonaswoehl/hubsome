@@ -33,6 +33,16 @@ export default function(resource, options) {
     }
     let result = "";
     let context;
+    // ----------
+    // nested resource input
+    // ----------
+    if (/\./g.test(resource)) {
+        context = {...locals};
+        const level = resource.split(".");
+        level.map(function(levelItem) {
+            context !== null && levelItem in context ? context = context[levelItem] : context = null
+        })
+    }
     // make sure to get the resource from the right place by implementing fallbacks
     if (resource in locals) {
         // resource is not assigned to a particular resource (e.g. member or user)
