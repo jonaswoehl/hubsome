@@ -40,6 +40,20 @@ export default async function(socket, sessionData) {
       }
     })
   }
+
+  function getReq() {
+    return new Promise(async function(resolve, reject) {
+      const member = await getSessionMember();
+      const advisor = await getSessionAdvisor();
+      const req = {
+        session: {
+          advisor: advisor,
+          member: member
+        }
+      }
+      resolve(req)
+    })
+  }
   // --------------------------------------------------
   // routes
   // --------------------------------------------------
@@ -204,11 +218,8 @@ export default async function(socket, sessionData) {
     try {
       let context = {};
       const member = await getSessionMember();
-      const req = {
-        session: {}
-      }
-      if (member !== null) {
-        req.session.member = member;
+      const req = await getReq();
+      if (req.session.member !== null) {
         await route.context.getMember(member.uuid, context, req, {
           file: {
             all: true
@@ -216,7 +227,6 @@ export default async function(socket, sessionData) {
         });
       } else {
         const advisor = await getSessionAdvisor();
-        req.session.advisor = advisor;
         if (advisor !== null) {
           await route.context.getAdvisor(advisor.uuid, context, req, {
             file: {
@@ -242,6 +252,25 @@ export default async function(socket, sessionData) {
     }
   })
 
+
+  function getContext(context) {
+    return new Promise(async function(resolve, reject) {
+      const member = await getSessionMember();
+      const advisor = await getSessionAdvisor();
+      const req = await getReq();
+      if (typeof context == "undefined") {
+        context = {}
+      }
+      await route.context.getPublic(context, req);
+      if (member !== null) {
+        await route.context.getMember(member.uuid, context, req)
+      }
+      if (advisor !== null) {
+        await route.context.getAdvisor(advisor.uuid, context, req)
+      }
+      resolve(context)
+    })
+  }
   // --------------------------------------------------
   // addons
   // --------------------------------------------------
@@ -256,9 +285,14 @@ export default async function(socket, sessionData) {
         utility: {
           email: {
             connection: email.connection,
-            mailbox: await database.mailbox.all.get()
+            mailbox: async function() {
+              return await database.mailbox.all.get()
+            }
           },
-          engine: engine.frontend()
+          engine: engine.frontend(),
+          context: async function() {
+            return await getContext()
+          }
         }
       };
       if (addon) {
