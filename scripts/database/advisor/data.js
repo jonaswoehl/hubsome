@@ -13,12 +13,12 @@ const database = {
 }
 import * as shared from "../../shared/index.js";
 
-function create(genderUuid, title, firstName, lastName, position, biography, email, phoneMobile, phoneLandline, businessUuid, divisionUuid, emailUpdate, active, userUuid) {
+function create(genderUuid, title, firstName, lastName, position, email, phoneMobile, phoneLandline, businessUuid, divisionUuid, emailUpdate, active, userUuid) {
   return new Promise(function(resolve, reject) {
-    let uuid = shared.uuid.create();
+    const uuid = shared.uuid.create();
     connection.query({
-      sql: "INSERT INTO advisor (uuid, gender_uuid, title, first_name, last_name, position, biography, email, phone_mobile, phone_landline, business_uuid, division_uuid, email_update, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      values: [uuid, genderUuid, title, firstName, lastName, position, biography, email, phoneMobile, phoneLandline, businessUuid, divisionUuid, emailUpdate, active, userUuid]
+      sql: "INSERT INTO advisor (uuid, gender_uuid, title, first_name, last_name, position, email, phone_mobile, phone_landline, business_uuid, division_uuid, email_update, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      values: [uuid, genderUuid, title, firstName, lastName, position, email, phoneMobile, phoneLandline, businessUuid, divisionUuid, emailUpdate, active, userUuid]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)
@@ -82,11 +82,11 @@ function getUuid(advisorEmail) {
   })
 }
 
-function update(advisorUuid, genderUuid, title, firstName, lastName, position, biography, email, phoneMobile, phoneLandline, businessUuid, divisionUuid, emailUpdate, active, userUuid) {
+function update(advisorUuid, genderUuid, title, firstName, lastName, position, email, phoneMobile, phoneLandline, businessUuid, divisionUuid, emailUpdate, active, userUuid) {
   return new Promise(function(resolve, reject) {
     connection.query({
-      sql: "UPDATE advisor SET gender_uuid=?, title=?, first_name=?, last_name=?, position=?, biography=?, email=?, phone_mobile=?, phone_landline=?, business_uuid=?, division_uuid=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
-      values: [genderUuid, title, firstName, lastName, position, biography, email, phoneMobile, phoneLandline, businessUuid, divisionUuid, emailUpdate, active, userUuid, advisorUuid]
+      sql: "UPDATE advisor SET gender_uuid=?, title=?, first_name=?, last_name=?, position=?, email=?, phone_mobile=?, phone_landline=?, business_uuid=?, division_uuid=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
+      values: [genderUuid, title, firstName, lastName, position, email, phoneMobile, phoneLandline, businessUuid, divisionUuid, emailUpdate, active, userUuid, advisorUuid]
     }, function(error, results, fields) {
       if (error) {
         reject(error)
