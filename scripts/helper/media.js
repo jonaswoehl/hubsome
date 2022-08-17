@@ -9,15 +9,17 @@ export default function(type, options) {
   try {
     let uuid;
     let pathRequest;
-    let resource;
+    let resource = null;
     let pathRelative = "";
     if ("resource" in options.hash) {
       resource = options.hash.resource
     } else if ("context" in options.data) {
       resource = options.data.context
+    } else if ("context" in options.data.root) {
+      resource = options.data.root.context
     }
-    if ("site_current" in options.data.root) {
-      uuid = options.data.root.site_current.uuid
+    if ("site" in options.data.root && "current" in options.data.root.site) {
+      uuid = options.data.root.site.current.uuid
     }
     if ("uuid" in this) {
       uuid = this.uuid
@@ -42,7 +44,7 @@ export default function(type, options) {
         mediaExists("post")
         break;
       case "avatar":
-        if ("resource" in options.hash) {
+        if (resource !== null) {
           mediaExists(resource)
         } else {
           mediaExists("advisor")
