@@ -89,7 +89,7 @@ function getArticleParent(articleUuid) {
 function update(articleUuid, articleArray) {
   return new Promise(async function(resolve, reject) {
     await clear(articleUuid);
-    if (articleArray.length > 0) {
+    if (articleArray !== null && articleArray.length > 0) {
       let insertArray = [];
       articleArray.forEach(function(item) {
         insertArray.push([articleUuid, item, "article"])

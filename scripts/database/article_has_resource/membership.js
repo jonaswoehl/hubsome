@@ -86,7 +86,7 @@ function getMembership(articleUuid) {
 function update(articleUuid, membershipArray) {
   return new Promise(async function(resolve, reject) {
     await clear(articleUuid);
-    if (membershipArray.length > 0) {
+    if (membershipArray !== null && membershipArray.length > 0) {
       let insertArray = [];
       membershipArray.forEach(function(item) {
         insertArray.push([articleUuid, item, "membership"])

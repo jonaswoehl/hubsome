@@ -85,10 +85,12 @@ function getTag(articleUuid) {
 function update(articleUuid, tagArray) {
   return new Promise(async function(resolve, reject) {
     await clear(articleUuid);
-    if (tagArray.length > 0) {
+    if (tagArray !== null && tagArray.length > 0) {
       let insertArray = [];
       tagArray.forEach(function(item) {
-        insertArray.push([articleUuid, item, "tag"])
+        if (item !== null) {
+          insertArray.push([articleUuid, item, "tag"])
+        }
       })
       connection.query({
         sql: "INSERT INTO article_has_resource (article_uuid, resource_uuid, resource) VALUES ?",
