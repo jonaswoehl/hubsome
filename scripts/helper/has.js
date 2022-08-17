@@ -62,6 +62,13 @@ export default function(condition1, operator, condition2, options) {
         } else {
           return options.inverse(this);
         };
+      case "regex":
+        const regex = new RegExp(condition2, "g");
+        if (regex.test(condition1)) {
+          return options.fn(this);
+        } else {
+          return options.inverse(this);
+        }
       default :
         return options.inverse(this);
     };
