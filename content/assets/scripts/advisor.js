@@ -66,7 +66,7 @@ try {
     let emailUpdate = (formAdvisorEdit.querySelector('.toggle[data-resource="advisor"][data-attribute="email_update"]').dataset.active === "true");
     let active = (formAdvisorEdit.querySelector('.toggle[data-resource="advisor"][data-attribute="active"]').dataset.active === "true");
     let property = [];
-    formArticleUpdate.querySelectorAll('.form_section-element[data-type="property"]').forEach(function(item) {
+    formAdvisorEdit.querySelectorAll('.form_section-element[data-type="property"]').forEach(function(item) {
       let input = item.querySelector('input[type="text"], input[type="number"], textarea');
       property.push({
         code: input.name,
