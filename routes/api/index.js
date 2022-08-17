@@ -51,11 +51,11 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
                   resourceData.push(await database.article.data.getByReferenceNumber(identifier));
                   break;
                 default:
-                  resourceData.push(await database[resource].data.get(identifier));
+                  resourceData.push(await database[resource].data.getActive(identifier));
                   break;
               }              
             } else {
-              resourceData.push(await database[resource].all.get());
+              resourceData.push(await database[resource].all.getActive());
               resourceData = resourceData.flat();
             }
             await extendData(resourceData, resource);

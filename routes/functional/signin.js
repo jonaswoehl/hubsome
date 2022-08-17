@@ -68,7 +68,15 @@ router.post("/:target?", async function(req, res, next) {
     if (emailAdressIsVerified) {
       // get the uuid of the member or user
       const uuid = await database[resource].data.getUuid(emailAddress);
+      // get the data of the user that requested the signin
       const recipientData = await database[resource].data.get(uuid);
+      // get the business data if the user is assigned to a business
+      const recipientBusiness = recipientData.business_uuid !== null ? await database.business.data.get(recipientData.business_uuid) : null;
+      // check if either the user or the business is not marked as active
+      // if so, deny the signin
+      if (recipientData.active == false || (recipientBusiness !== null && recipientBusiness.active == false)) {
+        throw new shared.error.Create(403)
+      }
       // generate a token for the sign in event
       const token = shared.token.create(config.security.token_length);
       // ----------
@@ -116,8 +124,7 @@ router.post("/:target?", async function(req, res, next) {
     }
     renderEngine.renderView(path.join(viewDirectory, viewName), {
       status: "error",
-      message: error,
-      error: new shared.error.Create(403)
+      error: error
     }, function(error, html) {
       res.send(html)
     })
