@@ -7,6 +7,7 @@ import * as shared from "../shared/index.js";
 import * as engine from "../engine/index.js";
 import * as session from "../session/index.js";
 import * as route from "../route/index.js";
+import * as core from "../core/index.js";
 
 import {getDataset as getDashboardChartMainDataset} from "../../routes/backend/index.js";
 
@@ -142,8 +143,9 @@ export default function(socket, sessionData) {
   })
   socket.on("backend/article/update", async function(data) {
     try {
+      cleanupClientData(data);
       await database.article.data.update(data.uuid, data.reference_number, data.name, data.description, data.version, data.active, data.property, data.user_uuid);
-      await database.articleHasResource.tag.update(data.uuid, data.tag_internal.concat(data.tag_external));
+      await database.articleHasResource.tag.update(data.uuid, data.tag_interal !== null || data.tag_external !== null ? [...data.tag_internal||[], ...data.tag_external||[]] : null);
       await database.articleHasResource.article.update(data.uuid, data.article);
       await database.articleHasResource.membership.update(data.uuid, data.membership);
       await core.cache.clearFrontend();
@@ -315,10 +317,11 @@ export default function(socket, sessionData) {
   // adding of an advisor
   socket.on("backend/advisor/add", async function(formData) {
     try {
-      await database.advisor.data.create(formData.genderUuid, null, formData.firstName, formData.lastName, null, null, formData.email, null, null, formData.businessUuid, null, false, false, formData.user_uuid);
+      await database.advisor.data.create(formData.genderUuid, null, formData.firstName, formData.lastName, null, formData.email, null, null, formData.businessUuid, null, false, false, formData.user_uuid);
       socket.emit("backend/advisor/add", {
         status: "success"
       });
+      await core.cache.clearFrontend();
     } catch(error) {
       socket.emit("backend/advisor/add", error);
     }
@@ -326,7 +329,7 @@ export default function(socket, sessionData) {
   // editing of an advisor
   socket.on("backend/advisor/edit", async function(formData) {
     try {
-      await database.advisor.data.update(formData.advisorUuid, formData.genderUuid, formData.title, formData.firstName, formData.lastName, formData.position, formData.biography, formData.email, formData.phoneMobile, formData.phoneLandline, formData.businessUuid, formData.divisionUuid, formData.emailUpdate, formData.active, formData.userUuid);
+      await database.advisor.data.update(formData.advisorUuid, formData.genderUuid, formData.title, formData.firstName, formData.lastName, formData.position, formData.email, formData.phoneMobile, formData.phoneLandline, formData.businessUuid, formData.divisionUuid, formData.emailUpdate, formData.active, formData.userUuid);
       await core.cache.clearFrontend();
       socket.emit("backend/advisor/edit", {
         status: "success"
@@ -379,6 +382,7 @@ export default function(socket, sessionData) {
     try {
       await database.business.data.update(formData.businessUuid, formData.name, formData.alias, formData.street, formData.streetNumber, formData.postalCode, formData.city, formData.countryUuid, formData.referenceNumber, formData.membershipUuid, formData.emailUpdate, formData.active, formData.userUuid);
       await database.businessHasResource.advisor.update(formData.businessUuid, formData.advisor);
+      await core.cache.clearFrontend();
       socket.emit("backend/business/edit", {
         status: "success"
       });
@@ -393,6 +397,7 @@ export default function(socket, sessionData) {
   socket.on("backend/business/add", async function(formData) {
     try {
       await database.business.data.create(formData.name, formData.alias, null, null, null, null, null, null, null, false, false, formData.userUuid);
+      await core.cache.clearFrontend();
       socket.emit("backend/business/edit", {
         status: "success"
       });
@@ -1652,8 +1657,14 @@ export default function(socket, sessionData) {
 // ----------
 function cleanupClientData(data) {
   for (let key in data) {
-    if (data[key] == "") {
-      data[key] = null
+    if (Array.isArray(data[key]) && data[key].length > 0) {
+      data[key].forEach(function(item) {
+        cleanupClientData(item)
+      })
+    } else {
+      if (data[key] == "" || (Array.isArray(data[key]) && data[key].length == 0)) {
+        data[key] = null
+      }
     }
   }
   return
