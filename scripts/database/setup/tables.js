@@ -236,17 +236,18 @@ const tables = {
       id TINYINT(2) UNSIGNED AUTO_INCREMENT,
       uuid VARCHAR(36) NOT NULL UNIQUE,
       name VARCHAR(255) NOT NULL UNIQUE,
+      continent VARCHAR(50) NOT NULL,
       language VARCHAR(5) NOT NULL,
-      iso_code VARCHAR(2) NOT NULL UNIQUE,
+      iso_code VARCHAR(3) NOT NULL UNIQUE,
       PRIMARY KEY (id),
       UNIQUE KEY (uuid, name, iso_code)
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS country",
-    defaultInsertQuery: `INSERT INTO country (uuid, name, language, iso_code) VALUES
-    ('` + shared.uuid.create() + `', 'Deutschland', 'de', 'de'),
-    ('` + shared.uuid.create() + `', 'Österreich', 'de', 'at'),
-    ('` + shared.uuid.create() + `', 'Schweiz', 'de', 'ch')
+    defaultInsertQuery: `INSERT INTO country (uuid, name, continent, language, iso_code) VALUES
+    ('` + shared.uuid.create() + `', 'Deutschland', 'Europa', 'de', 'deu'),
+    ('` + shared.uuid.create() + `', 'Österreich', 'Europa', 'de', 'aut'),
+    ('` + shared.uuid.create() + `', 'Schweiz', 'Europa', 'de', 'che')
     `
   },
   code_snippet: {

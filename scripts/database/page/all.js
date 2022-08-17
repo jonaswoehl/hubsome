@@ -12,7 +12,7 @@ const database = {
 import * as shared from "../../shared/index.js";
 import * as route from "../../route/index.js";
 
-function get() {
+function get(locale) {
   return new Promise(function(resolve, reject) {
     connection.query({
       sql: "SELECT * FROM page"
@@ -23,7 +23,7 @@ function get() {
         let collection = await database.setting.core.link.getCollectionAll();
         await Promise.all(results.map(async function(item) {
           let pageTag = await database.pageHasResource.tag.getTag(item.uuid);
-          item.url = await route.site.getUrl(item, pageTag, collection);
+          item.url = await route.site.getUrl(item, pageTag, collection, locale);
           item.audience = JSON.parse(item.audience)
         }))
         resolve(results)

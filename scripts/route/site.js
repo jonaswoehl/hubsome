@@ -1,6 +1,5 @@
 import * as shared from "../shared/index.js";
-
-function getUrl(resourceData, resourceTag, collection) {
+function getUrl(resourceData, resourceTag, collection, locale) {
   return new Promise(async function(resolve, reject) {
     try {
       // initialize the variable that will hold the constructed url (either /[collection slug]/slug or /slug)
@@ -23,10 +22,10 @@ function getUrl(resourceData, resourceTag, collection) {
       // check if a collection was found for the page
       if (collectionSlugItem.length > 0) {
         // overwrite the empty collection url with the collection slug
-        collectionUrl = "/" + collectionSlugItem.join("/");
+        collectionUrl = `/${collectionSlugItem.join("/")}`;
       }
       // compose the page url
-      url = collectionUrl + "/" + resourceData.slug;
+      url = `/${typeof locale !== "undefined" ? locale : "de"}${collectionUrl}${resourceData.slug !== "index" ? "/" + resourceData.slug : ""}`;
       resolve(url)
     } catch(error) {
       // to do

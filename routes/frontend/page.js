@@ -5,6 +5,7 @@ import express from "express";
 const router = express.Router();
 import path, { resolve } from "path";
 import fs from "fs";
+import url from "url";
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
@@ -15,6 +16,7 @@ import * as file from "../../scripts/file/index.js";
 import * as engine from "../../scripts/engine/index.js";
 import * as helper from "../../scripts/helper/index.js";
 import * as route from "../../scripts/route/index.js";
+import * as locale from "../../scripts/locale/index.js";
 
 let themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme");
 let themeViewsDirectory = path.join(themeDirectory, "views");
@@ -23,12 +25,22 @@ let themeLayoutsDirectory = path.join(themeViewsDirectory, "layouts");
 // handling of requests via https://partner.elaskon.de/
 // --------------------------------------------------
 router.get("/*", async function(req, res, next) {
-  let routeItem = req.params[0].split("/");
+  // ----------
+  // localization
+  // ----------
+  // get the requested path with possibly containg locale, collection and slug
+  const params = req.params["0"];
+  const localeAssigned = await locale.request.getCurrent(req, res);
+  const regex = new RegExp(`^${localeAssigned}${/\//g.test(params) ? "\/" : ""}`, "g");
+  // ----------
+  // site content
+  // ----------
+  // get all others items of the url and cut off the locale string
+  const routeItem = params.replace(regex, "").split("/");
   // get the requested route/slug
   let slug = routeItem.pop();
   // initialize the variable that will hold the compiled html to be insertend in the {{{content}}} block in the view
   let content;
-  let title;
   let templateOptions;
   let pageData;
   try {
@@ -39,15 +51,13 @@ router.get("/*", async function(req, res, next) {
     if (slug !== "") {
       switch (slug) {
         case "index":
-          res.redirect("/");
-          break;
+          return res.redirect(`/${localeAssigned}`);
         case "signin":
           if (fs.existsSync(path.join(themeViewsDirectory, "signin.hbs"))) {
-            res.render("signin", {})
+            return res.render("signin", {})
           } else {
-            res.render("default", {})
+            return res.render("default", {})
           }
-          break;
       }
       pageData = await database.page.data.getBySlug(slug);
       if (typeof pageData == "object") {
@@ -55,7 +65,7 @@ router.get("/*", async function(req, res, next) {
           if (pageData.restricted == false) {
             // page is marked as publically available
             // check if the page belongs to a collection and re-route if necessary
-            await processCollection(pageData)
+            await processCollection(pageData);
             // render the page to the client
             renderPage(pageData)
           } else {
@@ -90,7 +100,7 @@ router.get("/*", async function(req, res, next) {
       // --------------------
       // routes without a slug
       // --------------------
-      processSignin()
+      processSignin();
       // check if a page with the slug "index" was created
       pageData = await database.page.data.getBySlug("index");
       // make sure that a page with the slug "index" was defined in the backend
@@ -135,12 +145,12 @@ router.get("/*", async function(req, res, next) {
     // check if a view called "signin.hbs" exists; if so a redirect to /signin will be done
     // if no dedicated signin.hbs view is existent, the default view will be rendered
     if (("signin" in req.session == false || "frontend" in req.session.signin == false) && fs.existsSync(path.join(themeViewsDirectory, "signin.hbs"))) {
-      if (req.path !== "/signin") {
-        let redirectString = "/signin";
-        if (req.originalUrl !== "/") {
+      if (req.path !== `/${localeAssigned}/signin`) {
+        let redirectString = `/${localeAssigned}/signin`;
+        if (req.originalUrl !== `/${localeAssigned}`) {
           redirectString += `?redirect=${req.originalUrl}`
         }
-        res.redirect(redirectString);
+        return res.redirect(redirectString);
       }
     }
   }
@@ -153,17 +163,17 @@ router.get("/*", async function(req, res, next) {
         // to prevent infinite loops, make sure that a collection redirect is only done 
         if (routeItem.length == 0) {
           // only fetch the collection data when its really necessary
-          let collectionAll = await database.setting.core.link.getCollectionAll();
+          const collectionAll = await database.setting.core.link.getCollectionAll();
           // make sure there is at least one collection defined
           if (collectionAll.length > 0) {
             // get all tags linked to the page
-            let pageTagAll = await database.pageHasResource.tag.getTag(pageData.uuid);
+            const pageTagAll = await database.pageHasResource.tag.getTag(pageData.uuid);
             // resolve the actual apge url including possible collections
-            let pageURL = await route.site.getUrl(pageData, pageTagAll, collectionAll);
+            let pageURL = await route.site.getUrl(pageData, pageTagAll, collectionAll, localeAssigned);
             // check if the final url contains a collection (2 or more "/")
-            if (/\/.*\//g.test(pageURL)) {
+            if (/\/.*\/.*\//g.test(pageURL)) {
               // if a collection was detected, redirect to the proper url
-              res.redirect(pageURL)
+              return res.redirect(pageURL)
             }
           }
         }
@@ -174,10 +184,7 @@ router.get("/*", async function(req, res, next) {
   // shared function for rendering a regular page
   // ----------
   async function renderPage(pageData) {
-    res.locals.site_current = {
-      resource: "page",
-      uuid: pageData.uuid
-    }
+    res.locals.site.current = {...{resource: "page"}, ...pageData};
     // if pageData is valid, overwrite the content variable
     // compile the html string stored in the database to allow working with handlebars variables
     // the context deferrs from the context in the themes and is defined in the global routing index.js
@@ -202,7 +209,7 @@ router.get("/*", async function(req, res, next) {
     })
     // render the template and pass in the custom helpers
     content = engine.frontend()._renderTemplate(template, context, templateOptions);
-    res.locals.site.title = pageData.title;
+    res.locals.site.request = pageData;
     res.locals.inject.header += route.inject.getSiteHeader(pageData);
     res.locals.inject.footer += route.inject.getSiteFooter(pageData);
     // --------------------

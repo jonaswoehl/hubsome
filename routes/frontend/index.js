@@ -32,7 +32,7 @@ router.use(async function(req, res, next) {
   // no context is cached yet, build the cache
   if (cachedContext == undefined) {
     let contextToCache = {};
-    await route.context.getPublic(contextToCache);
+    await route.context.getPublic(contextToCache, req);
     // only make the following data available when the member is signed in
     if (req.session.signin) {
       // --------------------
@@ -40,7 +40,7 @@ router.use(async function(req, res, next) {
       // --------------------
       if (req.session.member) {
         // extend res.locals with the member specific context
-        await route.context.getMember(req.session.member.uuid, contextToCache, {
+        await route.context.getMember(req.session.member.uuid, contextToCache, req, {
           file: {
             path: "path" in req.query ? req.query.path : null
           }
@@ -51,7 +51,7 @@ router.use(async function(req, res, next) {
       // --------------------
       if (req.session.advisor) {
         // extend res.locals with the advisor specific context
-        await route.context.getAdvisor(req.session.advisor.uuid, contextToCache, {
+        await route.context.getAdvisor(req.session.advisor.uuid, contextToCache, req, {
           file_path: "path" in req.query ? req.query.path : null
         })
       }
@@ -64,7 +64,7 @@ router.use(async function(req, res, next) {
   // update the cache with request specific information
   await route.context.getRequestInformation(cachedContext, req);
   // make the cached data available for the upcoming routes
-  res.locals = Object.assign(res.locals, cachedContext);
+  res.locals = {...res.locals, ...cachedContext};
   // proceed to the next middleware
   next();
 });

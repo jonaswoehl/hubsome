@@ -31,12 +31,12 @@ function create(slug, title, html, css, js, restricted, published, userUuid) {
   })
 }
 
-function getUrl(pageData) {
+function getUrl(pageData, locale) {
   return new Promise(async function(resolve, reject) {
     try {
       let collection = await database.setting.core.link.getCollectionAll();
       let pageTag = await database.pageHasResource.tag.getTag(pageData.uuid);
-      let url = await route.site.getUrl(pageData, pageTag, collection);
+      let url = await route.site.getUrl(pageData, pageTag, collection, locale);
       resolve(url)
     } catch(error) {
       reject(error)
@@ -44,7 +44,7 @@ function getUrl(pageData) {
   })
 }
 
-function get(pageUuid) {
+function get(pageUuid, locale) {
   return new Promise(function(resolve, reject) {
     connection.query({
       sql: "SELECT * FROM page WHERE uuid=?",
@@ -54,7 +54,7 @@ function get(pageUuid) {
         reject(error)
       } else {
         if (results.length > 0) {
-          results[0].url = await getUrl(results[0])
+          results[0].url = await getUrl(results[0], locale)
           results[0].audience = JSON.parse(results[0].audience)
           resolve(results[0])
         } else {

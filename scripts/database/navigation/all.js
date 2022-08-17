@@ -20,7 +20,7 @@ function get() {
   })
 }
 
-function getByResourceGroup(resourceGroup) {
+function getByResourceGroup(resourceGroup, locale) {
   return new Promise(function(resolve, reject) {
     connection.query({
       sql: "SELECT * FROM navigation WHERE resource_group=?",
@@ -35,7 +35,7 @@ function getByResourceGroup(resourceGroup) {
               resultItem.section = JSON.parse(resultItem.section);
               if (resultItem.section.length > 0) {
                 await Promise.all(resultItem.section.map(async function(sectionItem) {
-                  sectionItem = await extendSection(sectionItem);
+                  sectionItem = await extendSection(sectionItem, locale);
                 }))
               }
             }

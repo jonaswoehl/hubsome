@@ -7,6 +7,7 @@ import * as shared from "../shared/index.js";
 import * as engine from "../engine/index.js";
 import * as session from "../session/index.js";
 import * as route from "../route/index.js";
+import * as locale from "../locale/index.js";
 import * as addonDirectory from "../../content/themes/partner.elaskon.de-theme/addons/index.js";
 
 export default async function(socket, sessionData) {
@@ -203,16 +204,21 @@ export default async function(socket, sessionData) {
     try {
       let context = {};
       const member = await getSessionMember();
+      const req = {
+        session: {}
+      }
       if (member !== null) {
-        await route.context.getMember(member.uuid, context, {
+        req.session.member = member;
+        await route.context.getMember(member.uuid, context, req, {
           file: {
             all: true
           }
         });
       } else {
         const advisor = await getSessionAdvisor();
+        req.session.advisor = advisor;
         if (advisor !== null) {
-          await route.context.getAdvisor(advisor.uuid, context, {
+          await route.context.getAdvisor(advisor.uuid, context, req, {
             file: {
               all: true
             }
@@ -222,6 +228,9 @@ export default async function(socket, sessionData) {
       socket.emit("search/index", {
         status: "success",
         data: {
+          request: {
+            locale: await locale.request.getCurrent(req)
+          },
           index: context
         }
       })

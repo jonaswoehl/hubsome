@@ -2,47 +2,49 @@ import * as database from "../database/index.js";
 import * as shared from "../shared/index.js";
 import * as inject from "./inject.js";
 import * as file from "../file/index.js";
+import * as route from "../route/index.js";
+import * as locale from "../locale/index.js";
 
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)
 // --------------------
-function getMember(memberUuid, context, options) {
+function getMember(memberUuid, context, req, options) {
     return new Promise(async function(resolve, reject) {
         try {
             if (typeof options !== "object") {
                 options = null
             }
-            context.business = await database.business.all.get();
-            context.member = await database.member.data.get(memberUuid);
-            context.member.business = await database.business.data.get(context.member.business_uuid);
-            context.member.advisor = await database.businessHasResource.advisor.getAdvisor(context.member.business_uuid);
-            if (context.member.advisor !== null && context.member.advisor.length > 0) {
-                await Promise.all(context.member.advisor.map(async function(item) {
+            context.session = {};
+            context.session.member = await database.member.data.get(memberUuid);
+            context.session.member.business = await database.business.data.get(context.session.member.business_uuid);
+            context.session.member.advisor = await database.businessHasResource.advisor.getAdvisor(context.session.member.business_uuid);
+            if (context.session.member.advisor !== null && context.session.member.advisor.length > 0) {
+                await Promise.all(context.session.member.advisor.map(async function(item) {
                     item.business = await database.business.data.get(item.business_uuid)
                 }))
             }
             // ----------
             // membership
             // ----------
-            context.member.membership = context.member.business !== null ? await database.membership.data.get(context.member.business.membership_uuid) : null;
+            context.session.member.membership = context.session.member.business !== null ? await database.membership.data.get(context.session.member.business.membership_uuid) : null;
             // ----------
             // files
             // ----------
-            context.member.file = null;
-            if (context.member.membership !== null && options !== null && "file" in options) {
+            context.session.member.file = null;
+            if (context.session.member.membership !== null && options !== null && "file" in options) {
                 if ("all" in options.file && options.file.all == true) {
-                    context.member.file = await database.fileHasResource.membership.getFile(context.member.business.membership_uuid);
+                    context.session.member.file = await database.fileHasResource.membership.getFile(context.session.member.business.membership_uuid);
                 }
                 if ("path" in options.file) {
                     let filePath = "/";
                     if (options.file.path !== null) {
                         filePath = options.file.path
                     }
-                    context.member.file = await database.fileHasResource.membership.getFileByPath(context.member.business.membership_uuid, filePath);
+                    context.session.member.file = await database.fileHasResource.membership.getFileByPath(context.session.member.business.membership_uuid, filePath);
                 }
             }
-            if (context.member.file !== null && context.member.file.length > 0) {
-                await Promise.all(context.member.file.map(async function(item) {
+            if (context.session.member.file !== null && context.session.member.file.length > 0) {
+                await Promise.all(context.session.member.file.map(async function(item) {
                     item.advisor = await database.fileHasResource.advisor.getAdvisor(item.uuid)
                 }))
             }
@@ -50,13 +52,13 @@ function getMember(memberUuid, context, options) {
             // posts
             // ----------
             // get only the posts available for the membership
-            context.member.post = null;
-            if (context.member.membership !== null) {
-                context.member.post = await database.postHasResource.membership.getPost(context.member.business.membership_uuid);
+            context.session.member.post = null;
+            if (context.session.member.membership !== null) {
+                context.session.member.post = await database.postHasResource.membership.getPost(context.session.member.business.membership_uuid);
             }
             // extend the post data
-            if (context.member.post !== null && context.member.post.length > 0) {
-                await Promise.all(context.member.post.map(async function(item) {
+            if (context.session.member.post !== null && context.session.member.post.length > 0) {
+                await Promise.all(context.session.member.post.map(async function(item) {
                     item.tag = await database.postHasResource.tag.getTag(item.uuid);
                     item.user = await database.postHasResource.user.getUser(item.uuid);
                 }));
@@ -65,7 +67,7 @@ function getMember(memberUuid, context, options) {
             // inquiries
             // ----------
             // get all inquiries linked to the member
-            let memberInquiry = await database.inquiryHasResource.member.getInquiry(context.member.uuid);
+            let memberInquiry = await database.inquiryHasResource.member.getInquiry(context.session.member.uuid);
             // make sure there is at least on inquiry to prevent crashes
             if (memberInquiry !== null && memberInquiry.length > 0) {
                 // iterate over all the inquiries
@@ -80,11 +82,12 @@ function getMember(memberUuid, context, options) {
                     });
                 }))
             };
-            context.member.inquiry = memberInquiry;
+            context.session.member.inquiry = memberInquiry;
             // ----------
             // pages
             // ----------
-            context.member.page = await database.page.all.get();
+            const localeAssigned = await locale.request.getCurrent(req);
+            context.session.member.page = await database.page.all.get(localeAssigned);
             // ----------
             // articles
             // ----------
@@ -101,16 +104,16 @@ function getMember(memberUuid, context, options) {
                     memberArticle.push(articleItem)
                 } else {
                     // if the article has membership restrictions, check if the member meets them
-                    if (context.member.membership !== null && articleMembership.some(function(membershipItem) {
-                        return membershipItem.uuid == context.member.business.membership_uuid
+                    if (context.session.member.membership !== null && articleMembership.some(function(membershipItem) {
+                        return membershipItem.uuid == context.session.member.business.membership_uuid
                     })) {
                         memberArticle.push(articleItem)
                     }
                 }
             }))
             // make the filtered articles available for the member
-            context.member.article = memberArticle;
-            await Promise.all(context.member.article.map(async function(item) {
+            context.session.member.article = memberArticle;
+            await Promise.all(context.session.member.article.map(async function(item) {
                 const regex = file.utility.createMediaPathRelative("article", item.uuid, "custom").replaceAll("\/", "\\/");
                 item.file = {
                     media: {
@@ -135,7 +138,7 @@ function getMember(memberUuid, context, options) {
                 }
             })
             // make the filtered article groups available for the member
-            context.member.article_group = articleGroup
+            context.session.member.article_group = articleGroup
             resolve(context)
         } catch (error) {
             reject(error)
@@ -146,26 +149,28 @@ function getMember(memberUuid, context, options) {
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)
 // --------------------
-function getAdvisor(advisorUuid, context, options) {
+function getAdvisor(advisorUuid, context, req, options) {
     return new Promise(async function(resolve, reject) {
         try {
-            context.advisor = await database.advisor.data.get(advisorUuid);
-            context.advisor.business = await database.businessHasResource.advisor.getBusiness(context.advisor.uuid);
+            context.session = {};
+            context.session.advisor = await database.advisor.data.get(advisorUuid);
+            context.session.advisor.business = await database.businessHasResource.advisor.getBusiness(context.session.advisor.uuid);
             // ----------
             // inquiries
             // ----------
-            context.advisor.inquiry = await database.inquiryHasResource.advisor.getInquiry(context.advisor.uuid);
+            context.session.advisor.inquiry = await database.inquiryHasResource.advisor.getInquiry(context.session.advisor.uuid);
             // ----------
             // articles
             // ----------
-            context.advisor.article = await database.article.all.get();
-            context.advisor.article_group = await database.setting.core.article.getGroupAll({
+            context.session.advisor.article = await database.article.all.get();
+            context.session.advisor.article_group = await database.setting.core.article.getGroupAll({
               extend: {
                 article: true
               }
             })
-            context.advisor.page = await database.page.all.get();
-            context.advisor.post = await database.post.all.get();
+            const localeAssigned = await locale.request.getCurrent(req);
+            context.session.advisor.page = await database.page.all.get(localeAssigned);
+            context.session.advisor.post = await database.post.all.get();
             resolve(context)
         } catch(error) {
             reject(error)
@@ -176,7 +181,7 @@ function getAdvisor(advisorUuid, context, options) {
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)
 // --------------------
-function getPublic(context) {
+function getPublic(context, req) {
     return new Promise(async function(resolve, reject) {
         try {
             // get the business that runs the plattform and write it to the session for displaying purpose
@@ -186,7 +191,8 @@ function getPublic(context) {
                 business: await database.business.data.get(coreBusinessUuid),
                 social: await database.setting.core.social.get()
             }
-            context.navigation = await database.navigation.all.getByResourceGroup("frontend");
+            const localeAssigned = await locale.request.getCurrent(req);
+            context.navigation = await database.navigation.all.getByResourceGroup("frontend", localeAssigned);
             // get the active theme to retreive its config for the frontend
             let themeActive = await database.theme.data.getActive();
             context.theme = {
@@ -209,6 +215,28 @@ function getPublic(context) {
             context.inject.footer = `
                 ${await inject.getFooter()}
             `
+            // ----------
+            // advisor
+            // ----------
+            const advisorAll = await database.advisor.all.get();
+            await Promise.all(advisorAll.map(async function(advisorItem) {
+                if (advisorItem.business_uuid !== null) {
+                    advisorItem.business = await database.business.data.get(advisorItem.business_uuid)
+                }
+            }))
+            context.advisor = advisorAll;
+            // ----------
+            // business
+            // ----------
+            const businessAll = await database.business.all.get();
+            await Promise.all(businessAll.map(async function(businessItem) {
+                await database.business.shared.extend(businessItem)
+            }))
+            context.business = businessAll;
+            // ----------
+            // country
+            // ----------
+            context.country = await database.country.all.get();
             // ----------
             // articles
             // ----------
@@ -256,7 +284,7 @@ function getPublic(context) {
                 }
             })
             // make the filtered article groups available for the member
-            context.article_group = articleGroup
+            context.article_group = articleGroup;
             resolve(context)
         } catch(error) {
             reject(error)
@@ -271,6 +299,7 @@ function getRequestInformation(context, req) {
                 request: {
                     original_url: req.originalUrl,
                     base_url: req.baseUrl,
+                    path: req.path,
                     query: req.query
                 }
             }
@@ -284,23 +313,23 @@ function getRequestInformation(context, req) {
             if ("path" in req.query) {
                 const filePath = "path" in req.query && req.query.path !== "" ? req.query.path : "/";
                 await Promise.all(resource.map(async function(resourceItem) {
-                    if (resourceItem in req.session) {
+                    if (resourceItem in req.session && "session" in context && resourceItem in context.session) {
                         switch (resourceItem) {
                             case "advisor":
-                                context.advisor.file = await database.file.all.getByPath(filePath);
-                                if (context.advisor.file !== null && context.advisor.file.length > 0) {
-                                    await Promise.all(context.advisor.file.map(async function(item) {
+                                context.session.advisor.file = await database.file.all.getByPath(filePath);
+                                if (context.session.advisor.file !== null && context.session.advisor.file.length > 0) {
+                                    await Promise.all(context.session.advisor.file.map(async function(item) {
                                       item.advisor = await database.fileHasResource.advisor.getAdvisor(item.uuid)
                                     }))
                                   }
                                 break;
                             case "member":
-                                context.member.file = null;
-                                if (context.member.business !== null && context.member.business.membership_uuid !== null) {
-                                    context.member.file = await database.fileHasResource.membership.getFileByPath(context.member.business.membership_uuid, filePath);
+                                context.session.member.file = null;
+                                if (context.session.member.business !== null && context.session.member.business.membership_uuid !== null) {
+                                    context.session.member.file = await database.fileHasResource.membership.getFileByPath(context.session.member.business.membership_uuid, filePath);
                                 }
-                                if (context.member.file !== null && context.member.file.length > 0) {
-                                    await Promise.all(context.member.file.map(async function(item) {
+                                if (context.session.member.file !== null && context.session.member.file.length > 0) {
+                                    await Promise.all(context.session.member.file.map(async function(item) {
                                         item.advisor = await database.fileHasResource.advisor.getAdvisor(item.uuid)
                                     }))
                                 }
@@ -319,8 +348,8 @@ function getRequestInformation(context, req) {
             // resource config
             // ----------
             await Promise.all(resource.map(async function(resourceItem) {
-                if (resourceItem in context) {
-                    context[resourceItem].config = await database[resourceItem].config.get(context[resourceItem].uuid);
+                if ("session" in context && resourceItem in context.session) {
+                    context.session[resourceItem].config = await database[resourceItem].config.get(context.session[resourceItem].uuid);
                 }
             }))
             resolve(context)

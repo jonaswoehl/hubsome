@@ -42,15 +42,12 @@ export default function(app) {
   // ----------
   app.use(async function(req, res, next) {
     try {
-      shared.debug("req.headers", req.headers)
-      let locale = req.headers["accept-language"].split(",");
-      shared.debug("locale", locale);
-      let userAgent = req.headers["user-agent"];
-      shared.debug("user agent", userAgent);
-      req.session.locale = locale;
-    } catch(error) {
-
-    }
+      const locale = req.headers["accept-language"].split(",");
+      const userAgent = req.headers["user-agent"];
+      req.session.locale = {
+        client: locale
+      }
+    } catch(error) {}
     if ("signin" in req.session) {
       // global boolean in session indicating that the client is signed in (backend or frontend)
       res.locals.signin = req.session.signin;
