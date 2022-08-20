@@ -58,11 +58,8 @@ try {
     let firstName = formAdvisorEdit.querySelector('input[name="firstName"]').value;
     let lastName = formAdvisorEdit.querySelector('input[name="lastName"]').value;
     let email = formAdvisorEdit.querySelector('input[name="email"]').value;
-    let phoneMobile = formAdvisorEdit.querySelector('input[name="phoneMobile"]').value;
-    let phoneLandline = formAdvisorEdit.querySelector('input[name="phoneLandline"]').value;
     let businessUuid = formAdvisorEdit.querySelector("#select_business").dataset.resourceGroupUuid;
     let divisionUuid = formAdvisorEdit.querySelector("#select_division").dataset.resourceGroupUuid;
-    let position = formAdvisorEdit.querySelector('input[name="position"]').value;
     let emailUpdate = (formAdvisorEdit.querySelector('.toggle[data-resource="advisor"][data-attribute="email_update"]').dataset.active === "true");
     let active = (formAdvisorEdit.querySelector('.toggle[data-resource="advisor"][data-attribute="active"]').dataset.active === "true");
     let property = [];
@@ -81,11 +78,8 @@ try {
       firstName: firstName,
       lastName: lastName,
       email: email,
-      phoneMobile: phoneMobile,
-      phoneLandline: phoneLandline,
       businessUuid: businessUuid,
       divisionUuid: divisionUuid,
-      position: position,
       emailUpdate: emailUpdate,
       active: active,
       property: property

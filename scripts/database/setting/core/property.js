@@ -4,9 +4,13 @@
 // --------------------------------------------------
 import connection from "../../setup/connection.js";
 import * as shared from "../../../shared/index.js";
+import * as advisor from "../../advisor/index.js";
 import * as article from "../../article/index.js";
+import * as member from "../../member/index.js";
 const database = {
-    article: article
+    advisor: advisor,
+    article: article,
+    member: member
 }
 
 const type = [

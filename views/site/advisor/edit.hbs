@@ -2,7 +2,7 @@
 {{#insert "backend_content-header"}}
   <div class="content-header_item content-header_icons">
     <div class="content-header_icon-section">
-      <a class="content-header_icon" href="/backend/advisor/delete?uuid={{advisor.data.uuid}}">{{{svg "images/icons/bin.svg"}}}</a>
+      <a class="content-header_icon" href="/backend/advisor/delete?uuid={{advisor.uuid}}">{{{svg "images/icons/bin.svg"}}}</a>
     </div>
   </div>
   <button class="content-header_item button button_main-action" type="submit" name="button" form="form_advisor-edit">Speichern</button>
@@ -10,29 +10,17 @@
 
 {{!-- basic advisor information --}}
 <div class="content-item content-profile-header">
-  {{{avatar first_initial=advisor.data.first_name last_initial=advisor.data.last_name update=true resource_group="advisor" resource_uuid=advisor.data.uuid size="s"}}}
+  {{{avatar first_initial=advisor.first_name last_initial=advisor.last_name update=true resource_group="advisor" resource_uuid=advisor.uuid size="s"}}}
   <div class="">
-    <div class="content-profile-header-primary font_strong">{{advisor.data.first_name}} {{advisor.data.last_name}}</div>
-    <div class="content-profile-header-secondary font_light">
-      Erstellt: {{date advisor.data.created_at "dd.mm.yyyy hh:mm"}}
-      {{#if advisor.createdBy}} von
-        {{#if advisor.createdBy.placeholder}}
-          {{advisor.createdBy.placeholder}}{{else}}{{advisor.createdBy.first_name}} {{advisor.createdBy.last_name}}
-        {{/if}}
-      {{/if}}<br>
-      Zuletzt geändert: {{date advisor.data.updated_at "dd.mm.yyyy hh:mm"}}
-      {{#if advisor.updatedBy}} von
-        {{#if advisor.updatedBy.placeholder}}{{advisor.updatedBy.placeholder}}{{else}}{{advisor.updatedBy.first_name}} {{advisor.updatedBy.last_name}}
-        {{/if}}
-      {{/if}}
-    </div>
+    <div class="content-profile-header-primary font_strong">{{advisor.first_name}} {{advisor.last_name}}</div>
+    <div class="content-profile-header-secondary">{{> backend/profile-header_history resource=advisor}}</div>
   </div>
 </div>
 {{!-- main content --}}
 <div class="content-item content-profile-body">
   {{!-- main section --}}
   {{!-- advisor edit --}}
-  <form class="content-form content-profile-form" id="form_advisor-edit" method="post" data-uuid="{{advisor.data.uuid}}" data-shortcut="true">
+  <form class="content-form content-profile-form" id="form_advisor-edit" method="post" data-uuid="{{advisor.uuid}}" data-shortcut="true">
     <nav>
       <div class="slide-toggle">Stammdaten</div>
       <div class="slide-toggle">Kategorisierung</div>
@@ -54,7 +42,7 @@
             </div>
             <div class="form_section-row-item form_input-container">
               <label class="form_input-label" for="title">Titel</label>
-              <input type="text" name="title" value="{{advisor.data.title}}">
+              <input type="text" name="title" value="{{advisor.title}}">
             </div>
           </div>
           {{!-- row --}}
@@ -62,12 +50,12 @@
             {{!-- first name --}}
             <div class="form_section-row-item form_input-container">
               <label class="form_input-label" for="firstName">Vorname</label>
-              <input type="text" name="firstName" value="{{advisor.data.first_name}}">
+              <input type="text" name="firstName" value="{{advisor.first_name}}">
             </div>
             {{!-- last name --}}
             <div class="form_section-row-item form_input-container">
               <label class="form_input-label" for="lastName">Nachname</label>
-              <input type="text" name="lastName" value="{{advisor.data.last_name}}">
+              <input type="text" name="lastName" value="{{advisor.last_name}}">
             </div>
           </div>
           {{!-- row --}}
@@ -75,22 +63,23 @@
             {{!-- email --}}
             <div class="form_section-row-item form_input-container">
               <label class="form_input-label" for="email">E-Mail</label>
-              <input type="text" name="email" value="{{advisor.data.email}}">
+              <input type="text" name="email" value="{{advisor.email}}">
             </div>
           </div>
-          {{!-- row --}}
-          <div class="form_section-element form-section-row">
-            {{!-- phone mobile --}}
-            <div class="form_section-row-item form_input-container">
-              <label class="form_input-label" for="phoneMobile">Telefon Mobil</label>
-              <input type="text" name="phoneMobile" value="{{advisor.data.phone_mobile}}">
-            </div>
-            {{!-- phone landline --}}
-            <div class="form_section-row-item form_input-container">
-              <label class="form_input-label" for="phoneLandline">Telefon Festnetz</label>
-              <input type="text" name="phoneLandline" value="{{advisor.data.phone_landline}}">
-            </div>
-          </div>
+        </section>
+        <section>
+          {{!-- custom properties --}}
+          {{#foreach advisor.custom}}
+            {{#lookupArray ../core.property.advisor "code" this}}
+              <div class="form_section-element form_input-container" data-type="property">
+                <label class="form_input-label" for="{{code}}">{{name}}</label>
+                {{#has type "==" "html"}}{{> shared/input/editor-code input=(lookup ../../advisor code) language="html" resourceGroup="property" name=code}}{{/has}}
+                {{#has type "==" "text"}}<input type="text" name="{{code}}" value="{{lookup ../../advisor code}}">{{/has}}
+                {{#has type "==" "variable"}}<input type="text" name="{{code}}" value="{{lookup ../../advisor code}}">{{/has}}
+                {{#has type "==" "number"}}<input type="number" step=".01" name="{{code}}" value="{{lookup ../../advisor code}}">{{/has}}
+              </div>
+            {{/lookupArray}}
+          {{/foreach}}
         </section>
         {{!-- section --}}
         {{!-- business --}}
@@ -108,28 +97,7 @@
               <label class="form_input-label" for="business">Abteilung</label>
               {{> shared/input/select this targetGroup=advisor resourceGroup="division" selectOption=division}}
             </div>
-            {{!-- position --}}
-            <div class="form_section-row-item form_input-container">
-              <label class="form_input-label" for="position">Stellenbezeichnung</label>
-              <input type="text" name="position" value="{{advisor.data.position}}">
-            </div>
           </div>
-        </section>
-        {{!-- additional information --}}
-        <section class="form_section">
-          <h1 class="form_section-title">Zusatzinformationen</h1>
-          {{!-- custom properties --}}
-          {{#foreach article.custom}}
-            {{#lookupArray ../core.property.article "code" this}}
-              <div class="form_section-element form_input-container" data-type="property">
-                <label class="form_input-label" for="{{code}}">{{name}}</label>
-                {{#has type "==" "html"}}{{> shared/input/editor-code input=(lookup ../../article code) language="html" resourceGroup="property" name=code}}{{/has}}
-                {{#has type "==" "text"}}<input type="text" name="{{code}}" value="{{lookup ../../article code}}">{{/has}}
-                {{#has type "==" "variable"}}<input type="text" name="{{code}}" value="{{lookup ../../article code}}">{{/has}}
-                {{#has type "==" "number"}}<input type="number" step=".01" name="{{code}}" value="{{lookup ../../article code}}">{{/has}}
-              </div>
-            {{/lookupArray}}
-          {{/foreach}}
         </section>
       </div>
       <div class="content-form-slide">
@@ -144,7 +112,7 @@
               <div class="form_section-item-toggle-header">Status</div>
               <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, wird der Kundenberater nicht angezeigt.<br>Kunden, welchen er/sie zugewiesen wurde, wird ein allgemeiner Ansprechpartner angezeigt.</div>
             </div>
-            {{> shared/input/toggle attribute="active" targetGroup=advisor.data resource="advisor"}}
+            {{> shared/input/toggle attribute="active" targetGroup=advisor resource="advisor"}}
           </div>
         </section>
       </div>
@@ -157,7 +125,7 @@
               <div class="form_section-item-toggle-header">E-Mail-Updates</div>
               <div class="form_section-item-toggle-description">Ist die Option deaktiviert, erhält der Partner keinerlei E-Mails, außer im Zuge des Login-Prozesses.</div>
             </div>
-            {{> shared/input/toggle attribute="email_update" targetGroup=advisor.data resource="advisor"}}
+            {{> shared/input/toggle attribute="email_update" targetGroup=advisor resource="advisor"}}
           </div>
         </section>
       </div>
@@ -167,13 +135,13 @@
   {{!-- businesses linked to the advisor --}}
   <div class="backend_content-account-history content-profile-item">
     <h1 class="form_section-title">Verknüpfte Unternehmen</h1>
-    {{#if advisor.hasBusiness}}
-    <p>Insgesamt: {{advisor.hasBusiness.length}}</p>
+    {{#if advisor.has_business}}
+    <p>Insgesamt: {{advisor.has_business.length}}</p>
     <ul class="backend_account-history-list">
       <li class="backend_account-history-list-row backend_account-history-list-header">
         <div class="backend_account-history-list-column-main">Name</div>
       </li>
-      {{#each advisor.hasBusiness}}
+      {{#each advisor.has_business}}
       <li class="backend_account-history-list-row">
         <div class="backend_account-history-list-column-main">
           {{this.name}}

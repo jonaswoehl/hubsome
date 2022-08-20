@@ -329,7 +329,7 @@ export default function(socket, sessionData) {
   // editing of an advisor
   socket.on("backend/advisor/edit", async function(formData) {
     try {
-      await database.advisor.data.update(formData.advisorUuid, formData.genderUuid, formData.title, formData.firstName, formData.lastName, formData.position, formData.email, formData.phoneMobile, formData.phoneLandline, formData.businessUuid, formData.divisionUuid, formData.emailUpdate, formData.active, formData.userUuid);
+      await database.advisor.data.update(formData.advisorUuid, formData.genderUuid, formData.title, formData.firstName, formData.lastName, formData.email, formData.businessUuid, formData.divisionUuid, formData.emailUpdate, formData.active, formData.property, formData.userUuid);
       await core.cache.clearFrontend();
       socket.emit("backend/advisor/edit", {
         status: "success"
@@ -799,7 +799,7 @@ export default function(socket, sessionData) {
   // editing of a member
   socket.on("backend/member/edit", async function(formData) {
     try {
-      await database.member.data.update(formData.memberUuid, formData.genderUuid, formData.firstName, formData.lastName, formData.email, formData.businessUuid, formData.active, formData.emailUpdate, formData.userUuid);
+      await database.member.data.update(formData.memberUuid, formData.genderUuid, formData.firstName, formData.lastName, formData.email, formData.businessUuid, formData.active, formData.emailUpdate, formData.property, formData.userUuid);
       await core.cache.clearFrontend();
       socket.emit("backend/member/edit", {
         status: "success"

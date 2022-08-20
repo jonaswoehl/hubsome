@@ -30,16 +30,16 @@ router.get("/", async function(req, res) {
 
 router.get("/:uuid/edit", async function(req, res) {
   // get the advisor uuid from the url query
-	let advisorUuid = req.params.uuid;
+	const advisorUuid = req.params.uuid;
   // retreive the necessary  data from the database
-	let advisorData = await database.advisor.data.get(advisorUuid);
-  let businessData = await database.business.all.get();
-  let divisionData = await database.division.all.get();
-  let genderData = await database.gender.all.get();
-  let advisorBusiness = await database.business.data.get(advisorData.business_uuid);
-  let advisorHasBusiness = await database.businessHasResource.advisor.getBusiness(advisorUuid);
-  let advisorDivision = await database.division.data.get(advisorData.division_uuid);
-  let advisorGender = await database.gender.data.get(advisorData.gender_uuid);
+	const advisorData = await database.advisor.data.get(advisorUuid);
+  const businessData = await database.business.all.get();
+  const divisionData = await database.division.all.get();
+  const genderData = await database.gender.all.get();
+  advisorData.business = await database.business.data.get(advisorData.business_uuid);
+  advisorData.has_business = await database.businessHasResource.advisor.getBusiness(advisorUuid);
+  advisorData.division = await database.division.data.get(advisorData.division_uuid);
+  advisorData.gender = await database.gender.data.get(advisorData.gender_uuid);
   // initialize the variables as empty and with no type (otherwise it would be detected in the handlebars helper in any case)
   let createdBy;
   let updatedBy;
@@ -66,15 +66,7 @@ router.get("/:uuid/edit", async function(req, res) {
       name: "Bearbeiten",
       link: "/backend/advisor"
     }],
-		advisor: {
-      business: advisorBusiness,
-      createdBy: createdBy,
-			data: advisorData,
-      division: advisorDivision,
-      gender: advisorGender,
-      hasBusiness: advisorHasBusiness,
-      updatedBy: updatedBy
-		},
+		advisor: advisorData,
     business: businessData,
     division: divisionData,
     gender: genderData

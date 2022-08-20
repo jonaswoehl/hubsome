@@ -277,6 +277,92 @@
           </div>
       </div>
     </section>
+    <section class="form_section" data-type="member">
+      <h2 class="form_section-title">{{terminology type="resource" term="member"}}</h2>
+      <p>Lorem ipsum dolor sit, amet consectetur adipisicing elit. Nobis libero eaque, tempore porro totam, voluptatibus est praesentium cum quis distinctio voluptas eos eligendi ducimus fugit maiores autem dignissimos doloribus quisquam?</p>
+      {{#each property.member}}
+        <div class="form-setting-core_item-row" data-type="property">
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="name">Datentyp</label>
+            {{#lookupArray ../property_type "uuid" type}}
+              {{> shared/input/select targetGroup=../this resourceGroup="type" selectOption=../../property_type type="property_type" style="dark"}}
+            {{/lookupArray}}
+          </div>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="name">Bezeichnung</label>
+            <input type="text" name="name" placeholder="Name der Eigenschaft" value="{{name}}">
+          </div>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="code">ID</label>
+            <input type="text" name="code" placeholder="ID der Eigenschaft" value="{{code}}">
+          </div>
+          <div class="image-size_item-action" data-action="remove">
+            {{{svg "images/icons/bin.svg"}}}
+          </div>
+        </div>
+      {{/each}}
+      {{!-- new line placeholder --}}
+      <div class="form-setting-core_item-row" data-type="property" data-template="true">
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="name">Datentyp</label>
+            {{> shared/input/select resourceGroup="type" selectOption=property_type style="dark"}}
+          </div>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="name">Bezeichnung</label>
+            <input type="text" name="name" placeholder="Name der Eigenschaft">
+          </div>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="code">ID</label>
+            <input type="text" name="code" placeholder="ID der Eigenschaft">
+          </div>
+          <div class="image-size_item-action" data-action="add">
+            {{{svg "images/icons/add.svg"}}}
+          </div>
+      </div>
+    </section>
+    <section class="form_section" data-type="advisor">
+      <h2 class="form_section-title">{{terminology type="resource" term="advisor"}}</h2>
+      <p>Lorem ipsum dolor sit, amet consectetur adipisicing elit. Nobis libero eaque, tempore porro totam, voluptatibus est praesentium cum quis distinctio voluptas eos eligendi ducimus fugit maiores autem dignissimos doloribus quisquam?</p>
+      {{#each property.advisor}}
+        <div class="form-setting-core_item-row" data-type="property">
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="name">Datentyp</label>
+            {{#lookupArray ../property_type "uuid" type}}
+              {{> shared/input/select targetGroup=../this resourceGroup="type" selectOption=../../property_type type="property_type" style="dark"}}
+            {{/lookupArray}}
+          </div>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="name">Bezeichnung</label>
+            <input type="text" name="name" placeholder="Name der Eigenschaft" value="{{name}}">
+          </div>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="code">ID</label>
+            <input type="text" name="code" placeholder="ID der Eigenschaft" value="{{code}}">
+          </div>
+          <div class="image-size_item-action" data-action="remove">
+            {{{svg "images/icons/bin.svg"}}}
+          </div>
+        </div>
+      {{/each}}
+      {{!-- new line placeholder --}}
+      <div class="form-setting-core_item-row" data-type="property" data-template="true">
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="name">Datentyp</label>
+            {{> shared/input/select resourceGroup="type" selectOption=property_type style="dark"}}
+          </div>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="name">Bezeichnung</label>
+            <input type="text" name="name" placeholder="Name der Eigenschaft">
+          </div>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="code">ID</label>
+            <input type="text" name="code" placeholder="ID der Eigenschaft">
+          </div>
+          <div class="image-size_item-action" data-action="add">
+            {{{svg "images/icons/add.svg"}}}
+          </div>
+      </div>
+    </section>
   {{/expand}}
   {{!-- articles --}}
   <h1 class="form_section-title">Artikel</h1>

@@ -35,12 +35,14 @@ function getCustom(advisorUuid) {
       if (error) {
         reject(error)
       } else {
-        let config = JSON.parse(results[0].config);
-        if ("custom" in config) {
-          resolve(config.custom)
-        } else {
-          resolve()
+        let result = null;
+        if (results[0].config !== null) {
+          let config = JSON.parse(results[0].config);
+          if ("custom" in config) {
+            result = config.custom
+          }
         }
+        resolve(result)
       }
     })
   })
@@ -49,6 +51,9 @@ function getCustom(advisorUuid) {
 function updateCustom(configCustom, advisorUuid) {
   return new Promise(async function(resolve, reject) {
     let config = await get(advisorUuid);
+    if (config == null) {
+      config = new Init();
+    }
     config.custom = configCustom;
     connection.query({
       sql: "UPDATE advisor SET config=? WHERE uuid=?",
