@@ -54,16 +54,16 @@ setup of further routes
 */
 router.get("/:uuid/edit", async function (req, res) {
   // get the uuid from the query paramter in the request url
-  let memberUuid = req.params.uuid;
+  const memberUuid = req.params.uuid;
   // fetch the needed data from the database
-  let memberData = await database.member.data.get(memberUuid);
-  let memberHistory = await database.history.data.getByResource("member", memberUuid);
-  let memberBusiness = await database.business.data.get(memberData.business_uuid);
-  let businessData = await database.business.all.get();
-  let memberMembership = await database.membership.data.get(memberData.membership_uuid);
-  let membershipData = await database.membership.all.get();
-  let genderData = await database.gender.all.get();
-  let memberGender = await database.gender.data.get(memberData.gender_uuid);
+  const memberData = await database.member.data.get(memberUuid);
+  memberData.business = await database.business.data.get(memberData.business_uuid);
+  memberData.history = await database.history.data.getByResource("member", memberUuid);
+  const businessData = await database.business.all.get();
+  memberData.membership = await database.membership.data.get(memberData.membership_uuid);
+  const membershipData = await database.membership.all.get();
+  const genderData = await database.gender.all.get();
+  memberData.gender = await database.gender.data.get(memberData.gender_uuid);
   // initialize the variables as empty and with no type (otherwise it would be detected in the handlebars helper in any case)
   let createdBy;
   let updatedBy;
@@ -92,15 +92,7 @@ router.get("/:uuid/edit", async function (req, res) {
     }],
     business: businessData,
     gender: genderData,
-    member: {
-      business: memberBusiness,
-      createdBy: createdBy,
-      data: memberData,
-      gender: memberGender,
-      history: memberHistory,
-      membership: memberMembership,
-      updatedBy: updatedBy
-    },
+    member: memberData,
     membership: membershipData
   })
 });

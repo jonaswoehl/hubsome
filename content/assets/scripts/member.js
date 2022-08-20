@@ -66,6 +66,14 @@ try {
     let businessUuid = formMemberEdit.querySelector("#select_business").dataset.resourceGroupUuid;
     let active = (formMemberEdit.querySelector('.toggle[data-resource="member"][data-attribute="active"]').dataset.active === "true");
     let emailUpdate = (formMemberEdit.querySelector('.toggle[data-resource="member"][data-attribute="email_update"]').dataset.active === "true");
+    let property = [];
+    formMemberEdit.querySelectorAll('.form_section-element[data-type="property"]').forEach(function(item) {
+      let input = item.querySelector('input[type="text"], input[type="number"], textarea');
+      property.push({
+        code: input.name,
+        value: input.value
+      })
+    })
     // emit the socket to the server
     socket.emit("backend/member/edit", {
       userUuid: userUuid,
@@ -76,7 +84,8 @@ try {
       email: email,
       businessUuid: businessUuid,
       active: active,
-      emailUpdate: emailUpdate
+      emailUpdate: emailUpdate,
+      property: property
     });
   })
 } catch(error) {

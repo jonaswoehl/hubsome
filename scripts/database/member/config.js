@@ -35,12 +35,14 @@ function getCustom(memberUuid) {
       if (error) {
         reject(error)
       } else {
-        let config = JSON.parse(results[0].config);
-        if ("custom" in config) {
-          resolve(config.custom)
-        } else {
-          resolve()
+        let result = null;
+        if (results[0].config !== null) {
+          let config = JSON.parse(results[0].config);
+          if ("custom" in config) {
+            result = config.custom
+          }
         }
+        resolve(result)
       }
     })
   })
@@ -49,6 +51,9 @@ function getCustom(memberUuid) {
 function updateCustom(configCustom, memberUuid) {
   return new Promise(async function(resolve, reject) {
     let config = await get(memberUuid);
+    if (config == null) {
+      config = new Init();
+    }
     config.custom = configCustom;
     connection.query({
       sql: "UPDATE member SET config=? WHERE uuid=?",

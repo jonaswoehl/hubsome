@@ -5,7 +5,7 @@
       {{{svg "images/icons/impersonate.svg" class="content-header_icon" id="icon-member_impersonate"}}}
     </div>
     <div class="content-header_icon-section">
-      <a class="content-header_icon" href="/backend/member/delete?uuid={{member.data.uuid}}">{{{svg "images/icons/bin.svg"}}}</a>
+      <a class="content-header_icon" href="/backend/member/delete?uuid={{member.uuid}}">{{{svg "images/icons/bin.svg"}}}</a>
     </div>
   </div>
   <button class="content-header_item button button_main-action" type="submit" name="button" form="form_member-edit">Speichern</button>
@@ -13,29 +13,17 @@
 
 {{!-- main content --}}
 <div class="content-item content-profile-header">
-  {{{avatar first_initial=member.data.first_name last_initial=member.data.last_name update=true resource_group="member" resource_uuid=member.data.uuid size="s"}}}
+  {{{avatar first_initial=member.first_name last_initial=member.last_name update=true resource_group="member" resource_uuid=member.uuid size="s"}}}
   <div class="">
-    <div class="content-profile-header-primary font_strong">{{member.data.first_name}} {{member.data.last_name}}</div>
-    <div class="content-profile-header-secondary font_light">
-      Erstellt: {{date member.data.created_at "dd.mm.yyyy hh:mm"}}
-      {{#if member.createdBy}} von
-        {{#if member.createdBy.placeholder}}
-          {{member.createdBy.placeholder}}{{else}}{{member.createdBy.first_name}} {{member.createdBy.last_name}}
-        {{/if}}
-      {{/if}}<br>
-      Zuletzt geändert: {{date member.data.updated_at "dd.mm.yyyy hh:mm"}}
-      {{#if member.updatedBy}} von
-        {{#if member.updatedBy.placeholder}}{{member.updatedBy.placeholder}}{{else}}{{member.updatedBy.first_name}} {{member.updatedBy.last_name}}
-        {{/if}}
-      {{/if}}
-    </div>
+    <div class="content-profile-header-primary font_strong">{{member.first_name}} {{member.last_name}}</div>
+    <div class="content-profile-header-secondary">{{> backend/profile-header_history resource=member}}</div>
   </div>
 </div>
 
 <div class="content-item content-profile-body">
   {{!-- main section --}}
   {{!-- member edit form --}}
-  <form class="content-form content-profile-form" id="form_member-edit" method="post" data-uuid="{{member.data.uuid}}" data-shortcut="true">
+  <form class="content-form content-profile-form" id="form_member-edit" method="post" data-uuid="{{member.uuid}}" data-shortcut="true">
     <nav>
       <div class="slide-toggle">Stammdaten</div>
       <div class="slide-toggle">Zugriffsberechtigungen</div>
@@ -61,19 +49,33 @@
             {{!-- first name --}}
             <div class="form_section-row-item form_input-container">
               <label class="form_input-label" for="firstName">Vorname</label>
-              <input type="text" name="firstName" value="{{member.data.first_name}}">
+              <input type="text" name="firstName" value="{{member.first_name}}">
             </div>
             {{!-- last name --}}
             <div class="form_section-row-item form_input-container">
               <label class="form_input-label" for="lastName">Nachname</label>
-              <input type="text" name="lastName" value="{{member.data.last_name}}">
+              <input type="text" name="lastName" value="{{member.last_name}}">
             </div>
           </div>
           {{!-- email --}}
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="email">E-mail</label>
-            <input type="text" name="email" value="{{member.data.email}}">
+            <input type="text" name="email" value="{{member.email}}">
           </div>
+        </section>
+        <section>
+          {{!-- custom properties --}}
+          {{#foreach member.custom}}
+            {{#lookupArray ../core.property.member "code" this}}
+              <div class="form_section-element form_input-container" data-type="property">
+                <label class="form_input-label" for="{{code}}">{{name}}</label>
+                {{#has type "==" "html"}}{{> shared/input/editor-code input=(lookup ../../member code) language="html" resourceGroup="property" name=code}}{{/has}}
+                {{#has type "==" "text"}}<input type="text" name="{{code}}" value="{{lookup ../../member code}}">{{/has}}
+                {{#has type "==" "variable"}}<input type="text" name="{{code}}" value="{{lookup ../../member code}}">{{/has}}
+                {{#has type "==" "number"}}<input type="number" step=".01" name="{{code}}" value="{{lookup ../../member code}}">{{/has}}
+              </div>
+            {{/lookupArray}}
+          {{/foreach}}
         </section>
         {{!-- section --}}
         {{!-- business --}}
@@ -97,7 +99,7 @@
               <div class="form_section-item-toggle-header">Status</div>
               <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der {{terminology type="resource" term="member"}} nicht einloggen.</div>
             </div>
-            {{> shared/input/toggle attribute="active" targetGroup=member.data resource="member"}}
+            {{> shared/input/toggle attribute="active" targetGroup=member resource="member"}}
           </div>
         </section>
       </div>
@@ -111,7 +113,7 @@
               <div class="form_section-item-toggle-header">E-Mail-Updates</div>
               <div class="form_section-item-toggle-description">Ist die Option deaktiviert, erhält der {{terminology type="resource" term="member"}} keinerlei E-Mails, außer im Zuge des Login-Prozesses.</div>
             </div>
-            {{> shared/input/toggle attribute="email_update" targetGroup=member.data resource="member"}}
+            {{> shared/input/toggle attribute="email_update" targetGroup=member resource="member"}}
           </div>
         </section>
       </div>

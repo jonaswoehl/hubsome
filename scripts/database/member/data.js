@@ -4,7 +4,11 @@ e.g. database
 */
 import connection from "../setup/connection.js";
 import * as history from "../history/index.js";
+import * as memberShared from "./shared.js";
 const database = {
+  member: {
+    shared: memberShared
+  },
   history: history
 }
 import * as shared from "../../shared/index.js";
@@ -43,12 +47,13 @@ function get(memberUuid) {
     connection.query({
       sql: "SELECT * FROM member WHERE uuid=?",
       values: [memberUuid]
-    }, function(error, results, fields) {
+    }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
         if (results.length > 0) {
           results[0].config = JSON.parse(results[0].config);
+          await database.member.shared.extend(results[0]);
           // since the uuid is unique, there can only be one result, which is why the first object of the array is returned
           resolve(results[0])
         } else {
@@ -99,8 +104,11 @@ function remove(memberUuid) {
 
 
 */
-function update(memberUuid, genderUuid, firstName, lastName, email, businessUuid, active, emailUpdate, userUuid) {
-  return new Promise(function(resolve, reject) {
+function update(memberUuid, genderUuid, firstName, lastName, email, businessUuid, active, emailUpdate, property, userUuid) {
+  return new Promise(async function(resolve, reject) {
+    if (property !== null) {
+      await updateProperty(memberUuid, property)
+    }
     connection.query({
       sql: "UPDATE member SET gender_uuid=?, first_name=?, last_name=?, email=?, business_uuid=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
       values: [genderUuid, firstName, lastName, email, businessUuid, emailUpdate, active, userUuid, memberUuid]
@@ -136,4 +144,30 @@ function verifyEmail(email) {
   })
 }
 
-export {create, get, getUuid, remove, update, verifyEmail};
+function updateProperty(uuid, property) {
+  return new Promise(async function(resolve, reject) {
+    let sqlQuery = "UPDATE member SET";
+    let values = [];
+    property.forEach(function(propertyItem, index) {
+      if (index !== 0) {
+        sqlQuery += ","
+      }
+      sqlQuery += ` ${propertyItem.code}=?`;
+      values.push(propertyItem.value)
+    })
+    sqlQuery += " WHERE uuid=?";
+    values.push(uuid);
+    connection.query({
+      sql: sqlQuery,
+      values: values
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve()
+      }
+    })
+  })
+}
+
+export {create, get, getUuid, remove, update, updateProperty, verifyEmail};
