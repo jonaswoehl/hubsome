@@ -55,16 +55,17 @@ router.get("/", async function(req, res) {
 
 router.get("/:uuid/edit", async function(req, res) {
   // get the businessUuid from the url query
-  let businessUuid = req.params.uuid;
+  const businessUuid = req.params.uuid;
   // fetch the necessary data from the database
-  let advisor = await database.advisor.all.get();
-  let businessData = await database.business.data.get(businessUuid);
-  let businessMembership = await database.membership.data.get(businessData.membership_uuid);
-  let memberData = await database.business.data.getMember(businessUuid);
-  let membershipData = await database.membership.all.get();
-  let countryData = await database.country.all.get();
-  let businessCountry = await database.country.data.get(businessData.country_uuid);
-  let businessAdvisor = await database.businessHasResource.advisor.getAdvisor(businessUuid);
+  const advisor = await database.advisor.all.get();
+  const businessData = await database.business.data.get(businessUuid);
+  const businessMembership = await database.membership.data.get(businessData.membership_uuid);
+  const memberData = await database.business.data.getMember(businessUuid);
+  const membershipData = await database.membership.all.get();
+  const countryData = await database.country.all.get();
+  const businessCountry = await database.country.data.get(businessData.country_uuid);
+  const businessAdvisor = await database.businessHasResource.advisor.getAdvisor(businessUuid);
+  const contactData = await database.businessHasResource.contact.getMember(businessUuid);
   // initialize the variables as empty and with no type (otherwise it would be detected in the handlebars helper in any case)
   let createdBy;
   let updatedBy;
@@ -93,6 +94,7 @@ router.get("/:uuid/edit", async function(req, res) {
     advisor: advisor,
     business: {
       advisor: businessAdvisor,
+      contact: contactData,
       country: businessCountry,
       createdBy: createdBy,
       data: businessData,

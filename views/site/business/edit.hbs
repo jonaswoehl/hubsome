@@ -45,6 +45,10 @@
             <label class="form_input-label" for="alias">Alias</label>
             <input type="text" name="alias" value="{{business.data.alias}}">
           </div>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="website">Website</label>
+            <input type="text" name="website" value="{{business.data.website}}">
+          </div>
           {{!-- row --}}
           <div class="form_section-element form_section-row">
             {{!-- street --}}
@@ -92,9 +96,14 @@
               <input type="text" name="referenceNumber" value="{{business.data.reference_number}}">
             </div>
           </div>
+          {{!-- spokesman multi select --}}
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="referenceNumber">Primäre(r) Ansprechpartner</label>
+            {{> shared/input/multi-select this resourceGroup="contact" selectOption=business.member selectResult=business.contact}}
+          </div>
           {{!-- advisor multi select --}}
           <div class="form_section-element form_input-container">
-            <label class="form_input-label" for="referenceNumber">Ansprechpartner</label>
+            <label class="form_input-label" for="referenceNumber">Zuständiger {{terminology type="resource" term="advisor"}}</label>
             {{> shared/input/multi-select this resourceGroup="advisor" selectOption=advisor selectResult=business.advisor}}
           </div>
         </section>

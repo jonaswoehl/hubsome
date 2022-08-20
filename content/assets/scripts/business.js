@@ -14,26 +14,31 @@ try {
 
 try {
   const formBusinessEdit = document.querySelector("#form_business-edit");
-  formBusinessEdit.addEventListener("submit", function() {
+  formBusinessEdit.addEventListener("submit", function(event) {
     event.preventDefault();
     // compile the data for the server
-    let businessUuid = formBusinessEdit.dataset.uuid;
-    let name = formBusinessEdit.querySelector('input[name="name"]').value;
-    let alias = formBusinessEdit.querySelector('input[name="alias"]').value;
-    let street = formBusinessEdit.querySelector('input[name="street"]').value;
-    let streetNumber = formBusinessEdit.querySelector('input[name="streetNumber"]').value;
-    let postalCode = formBusinessEdit.querySelector('input[name="postalCode"]').value;
-    let city = formBusinessEdit.querySelector('input[name="city"]').value;
-    let countryUuid = formBusinessEdit.querySelector("#select_country").dataset.resourceGroupUuid;
-    let referenceNumber = formBusinessEdit.querySelector('input[name="referenceNumber"]').value;
-    let advisor = [];
+    const businessUuid = formBusinessEdit.dataset.uuid;
+    const name = formBusinessEdit.querySelector('input[name="name"]').value;
+    const alias = formBusinessEdit.querySelector('input[name="alias"]').value;
+    const street = formBusinessEdit.querySelector('input[name="street"]').value;
+    const streetNumber = formBusinessEdit.querySelector('input[name="streetNumber"]').value;
+    const postalCode = formBusinessEdit.querySelector('input[name="postalCode"]').value;
+    const city = formBusinessEdit.querySelector('input[name="city"]').value;
+    const countryUuid = formBusinessEdit.querySelector("#select_country").dataset.resourceGroupUuid;
+    const referenceNumber = formBusinessEdit.querySelector('input[name="referenceNumber"]').value;
+    const website = formBusinessEdit.querySelector('input[name="website"]').value;
+    const advisor = [];
     formBusinessEdit.querySelectorAll("#multi-select_results-advisor .multi-select_result").forEach(function(item) {
       advisor.push(item.dataset.uuid)
     })
-    let membershipUuid = formBusinessEdit.querySelector("#select_membership").dataset.resourceGroupUuid;
-    let emailUpdate = (formBusinessEdit.querySelector('.toggle[data-resource="business"][data-attribute="email_update"]').dataset.active === "true");
-    let active = (formBusinessEdit.querySelector('.toggle[data-resource="business"][data-attribute="active"]').dataset.active === "true");
-    let formData = {
+    const contact = [];
+    formBusinessEdit.querySelectorAll("#multi-select_results-contact .multi-select_result").forEach(function(item) {
+      contact.push(item.dataset.uuid)
+    })
+    const membershipUuid = formBusinessEdit.querySelector("#select_membership").dataset.resourceGroupUuid;
+    const emailUpdate = (formBusinessEdit.querySelector('.toggle[data-resource="business"][data-attribute="email_update"]').dataset.active === "true");
+    const active = (formBusinessEdit.querySelector('.toggle[data-resource="business"][data-attribute="active"]').dataset.active === "true");
+    const formData = {
       userUuid: userUuid,
       businessUuid: businessUuid,
       name: name,
@@ -44,10 +49,12 @@ try {
       city: city,
       countryUuid: countryUuid,
       referenceNumber: referenceNumber,
+      website: website,
       membershipUuid: membershipUuid,
       emailUpdate: emailUpdate,
       active: active,
-      advisor: advisor
+      advisor: advisor,
+      contact: contact
     }
     // emit the socket to the server
     socket.emit("backend/business/edit", formData);

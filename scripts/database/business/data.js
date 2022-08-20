@@ -17,12 +17,12 @@ creates a new business in the database
 usage:
   busines.data.get([businessUuid])
 */
-function create(name, alias, street, streetNumber, postalCode, city, countryUuid, referenceNumber, membershipUuid, active, emailUpdate, userUuid) {
+function create(name, alias, street, streetNumber, postalCode, city, countryUuid, referenceNumber, website, membershipUuid, active, emailUpdate, userUuid) {
   return new Promise(function(resolve, reject) {
     let uuid = shared.uuid.create();
     connection.query({
-      sql: "INSERT INTO business (uuid, name, alias, street, street_number, postal_code, city, country_uuid, reference_number, membership_uuid, active, email_update, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      values: [uuid, name, alias, street, streetNumber, postalCode, city, countryUuid, referenceNumber, membershipUuid, active, emailUpdate, userUuid]
+      sql: "INSERT INTO business (uuid, name, alias, street, street_number, postal_code, city, country_uuid, reference_number, website, membership_uuid, active, email_update, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      values: [uuid, name, alias, street, streetNumber, postalCode, city, countryUuid, referenceNumber, website, membershipUuid, active, emailUpdate, userUuid]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)
@@ -153,11 +153,11 @@ function remove(businessUuid) {
 /*
 update the record of a business
 */
-function update(businessUuid, name, alias, street, streetNumber, postalCode, city, countryUuid, referenceNumber, membershipUuid, emailUpdate, active, userUuid) {
+function update(businessUuid, name, alias, street, streetNumber, postalCode, city, countryUuid, referenceNumber, website, membershipUuid, emailUpdate, active, userUuid) {
   return new Promise(function(resolve, reject) {
     connection.query({
-      sql: "UPDATE business SET name=?, alias=?, street=?, street_number=?, postal_code=?, city=?, country_uuid=?, reference_number=?, membership_uuid=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
-      values: [name, alias, street, streetNumber, postalCode, city, countryUuid, referenceNumber, membershipUuid, emailUpdate, active, userUuid, businessUuid]
+      sql: "UPDATE business SET name=?, alias=?, street=?, street_number=?, postal_code=?, city=?, country_uuid=?, reference_number=?, website=?, membership_uuid=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
+      values: [name, alias, street, streetNumber, postalCode, city, countryUuid, referenceNumber, website, membershipUuid, emailUpdate, active, userUuid, businessUuid]
     }, function(error, results, fields) {
       if (error) {
         reject(error)

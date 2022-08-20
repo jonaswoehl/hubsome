@@ -380,8 +380,9 @@ export default function(socket, sessionData) {
   // editing of a business
   socket.on("backend/business/edit", async function(formData) {
     try {
-      await database.business.data.update(formData.businessUuid, formData.name, formData.alias, formData.street, formData.streetNumber, formData.postalCode, formData.city, formData.countryUuid, formData.referenceNumber, formData.membershipUuid, formData.emailUpdate, formData.active, formData.userUuid);
+      await database.business.data.update(formData.businessUuid, formData.name, formData.alias, formData.street, formData.streetNumber, formData.postalCode, formData.city, formData.countryUuid, formData.referenceNumber, formData.website, formData.membershipUuid, formData.emailUpdate, formData.active, formData.userUuid);
       await database.businessHasResource.advisor.update(formData.businessUuid, formData.advisor);
+      await database.businessHasResource.contact.update(formData.businessUuid, formData.contact);
       await core.cache.clearFrontend();
       socket.emit("backend/business/edit", {
         status: "success"
