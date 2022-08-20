@@ -32,12 +32,12 @@ export default function(subpath, options) {
     // called from frontend
     // extract the relative path from the absolute path of the rendered layout and cut off all unnecessary directories
     const regexViews = /\/views.*/g;
-    const regexAddon = /\/addons.*/g;
+    const regexExtension = /\/extensions.*/g;
     assetsPath = options.data.exphbs.filePath.replace(config.app.root + "/", "");
     if (regexViews.test(options.data.exphbs.filePath)) {
       assetsPath = assetsPath.replace(regexViews, "");
-    } else if (regexAddon.test(options.data.exphbs.filePath)) {
-      assetsPath = assetsPath.replace(regexAddon, "");
+    } else if (regexExtension.test(options.data.exphbs.filePath)) {
+      assetsPath = assetsPath.replace(regexExtension, "");
     }
     assetsPath = path.join(assetsPath, "assets")
   }
