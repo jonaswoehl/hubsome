@@ -6,11 +6,11 @@ import { cache as cacheFrontend } from "../../routes/frontend/index.js";
 // --------------------
 // checks every minute for expired tokens and deletes them from the database
 // --------------------
-const tokenExpiryCheck = new CronJob("* * * * * *", async function() {
+const tokenExpiryCheck = new CronJob("* * * * *", async function() {
     await database.token.all.clearExpired();
 })
 
-const cacheExpiryCheck = new CronJob("* * * * * *", async function() {
+const cacheExpiryCheck = new CronJob("* * * * *", async function() {
     // get all stored session ids in the cache
     const cacheAll = cacheFrontend.keys();
     // get all active session ids from the database
