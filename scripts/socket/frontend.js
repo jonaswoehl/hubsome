@@ -88,10 +88,41 @@ export default async function(socket, sessionData) {
       })
     }
   })
+  socket.on("advisor/config/get", async function() {
+    try {
+      const advisor = await getSessionAdvisor();
+      const config = await database.advisor.config.getCustom(advisor.uuid);
+      socket.emit("advisor/config/get", {
+        status: "success",
+        config: config
+      })
+    } catch(error) {
+      socket.emit("advisor/config/get", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+  socket.on("advisor/config/update", async function(data) {
+    try {
+      const advisor = await getSessionAdvisor();
+      if (typeof data == "object") {
+        await database.advisor.config.updateCustom(data, advisor.uuid);
+      };
+      socket.emit("advisor/config/update", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("advisor/config/update", {
+        status: "error",
+        error: error
+      })
+    }
+  })
   socket.on("member/config/get", async function() {
     try {
-      let member = await getSessionMember();
-      let config = await database.member.config.getCustom(member.uuid);
+      const member = await getSessionMember();
+      const config = await database.member.config.getCustom(member.uuid);
       socket.emit("member/config/get", {
         status: "success",
         config: config
