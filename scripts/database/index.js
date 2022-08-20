@@ -10,6 +10,7 @@ import * as country from "./country/index.js";
 import * as division from "./division/index.js";
 import * as email from "./email/index.js";
 import * as emailHasResource from "./email_has_resource/index.js";
+import * as extension from "./extension/index.js";
 import * as file from "./file/index.js";
 import * as fileHasResource from "./file_has_resource/index.js";
 import * as gender from "./gender/index.js";
@@ -34,4 +35,4 @@ import * as tag from "./tag/index.js";
 import * as theme from "./theme/index.js";
 import * as token from "./token/index.js";
 import * as user from "./user/index.js";
-export {advisor, api, article, articleHasResource, business, businessHasResource, codeSnippet, component, country, division, email, emailHasResource, file, fileHasResource, gender, history, inquiry, inquiryHasResource, mailbox, member, membership, navigation, page, pageHasResource, post, postHasResource, role, roleHasResource, session, setting, setup, share, tag, theme, token, user}
+export {advisor, api, article, articleHasResource, business, businessHasResource, codeSnippet, component, country, division, email, emailHasResource, extension, file, fileHasResource, gender, history, inquiry, inquiryHasResource, mailbox, member, membership, navigation, page, pageHasResource, post, postHasResource, role, roleHasResource, session, setting, setup, share, tag, theme, token, user}

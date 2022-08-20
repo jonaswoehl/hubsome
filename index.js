@@ -29,6 +29,7 @@ socket(server);
 import routes from "./routes/index.js";
 routes(app);
 
+core.boot.execute();
 core.schedule.executeDefault();
 
 // --------------------------------------------------

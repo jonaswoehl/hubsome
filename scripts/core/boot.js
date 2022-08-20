@@ -1,0 +1,50 @@
+import * as database from "../database/index.js";
+import * as extensionThemeActive from "../../content/themes/partner.elaskon.de-theme/extensions/index.js";
+import { promises as fs } from "fs";
+import * as shared from "../shared/index.js";
+import url from "url";
+import path from "path";
+import * as config from "../../config.js";
+
+function execute() {
+    return new Promise(async function(resolve, reject) {
+        try {
+            await extensionInitialization();
+            resolve();
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
+function extensionInitialization() {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const pathDirectory = path.join(config.app.root, "content/themes/partner.elaskon.de-theme/extensions/");
+            // get the extensions in the directory
+            const extensionDirectory = await fs.readdir(pathDirectory);
+            // iterate over the extensions
+            extensionDirectory.map(async function(extensionItem) {
+                try {
+                    // construct the path of the expected config.json
+                    const configPath = path.join(pathDirectory, extensionItem, "config.json");
+                    // check if the file exists
+                    // if not, an error is thrown
+                    await fs.access(configPath);
+                    // read the content of the config.json
+                    const configContent = await fs.readFile(configPath);
+                    // parse the content to json
+                    const config = JSON.parse(configContent);
+                    // try to insert the extension to the database
+                    // if it already exists, an error is thrown
+                    await database.extension.data.create(extensionItem, config.information.name, config.information.version, config, null, true);
+                } catch(error) {}
+            });
+            resolve()
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
+export { execute }

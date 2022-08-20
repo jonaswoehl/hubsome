@@ -90,8 +90,8 @@ let userConfig = {
 }
 
 const tables = {
-  addon: {
-    createQuery: `CREATE TABLE IF NOT EXISTS addon (
+  extension: {
+    createQuery: `CREATE TABLE IF NOT EXISTS extension (
       id SMALLINT(4) UNSIGNED AUTO_INCREMENT,
       uuid VARCHAR(36) NOT NULL UNIQUE,
       code VARCHAR(50) NOT NULL UNIQUE,
@@ -108,7 +108,7 @@ const tables = {
       UNIQUE KEY (uuid, code)
     )
     `,
-    dropQuery: "DROP TABLE IF EXISTS addon"
+    dropQuery: "DROP TABLE IF EXISTS extension"
   },
   advisor: {
     createQuery: `CREATE TABLE IF NOT EXISTS advisor (
@@ -118,10 +118,7 @@ const tables = {
       title VARCHAR(25),
       first_name VARCHAR(50) NOT NULL,
       last_name VARCHAR(50) NOT NULL,
-      position VARCHAR(255),
       email VARCHAR(255) NOT NULL UNIQUE,
-      phone_mobile VARCHAR(50),
-      phone_landline VARCHAR(50),
       business_uuid VARCHAR(36) NOT NULL,
       division_uuid VARCHAR(36),
       email_update BOOLEAN NOT NULL DEFAULT true,
@@ -203,6 +200,7 @@ const tables = {
       city VARCHAR(255),
       country_uuid VARCHAR(255),
       reference_number VARCHAR(255),
+      website VARCHAR(50),
       membership_uuid VARCHAR(36),
       email_update BOOLEAN NOT NULL DEFAULT true,
       active BOOLEAN NOT NULL DEFAULT false,
@@ -615,6 +613,37 @@ const tables = {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS post_has_resource"
+  },
+  promotion: {
+    createQuery: `CREATE TABLE IF NOT EXISTS promotion (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL,
+      code VARCHAR(255) NOT NULL UNIQUE,
+      title VARCHAR(255) NOT NULL,
+      description LONGTEXT,
+      start_at TIMESTAMP,
+      end_at TIMESTAMP,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      published_at TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, code),
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS promotion"
+  },
+  promotion_has_resource: {
+    createQuery: `CREATE TABLE IF NOT EXISTS promotion_has_resource (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      promotion_uuid VARCHAR(36) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL,
+      resource VARCHAR(50) NOT NULL,
+      PRIMARY KEY (id)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS promotion_has_resource"
   },
   role: {
     createQuery: `CREATE TABLE IF NOT EXISTS role (
