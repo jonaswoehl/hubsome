@@ -8,7 +8,7 @@ import * as engine from "../engine/index.js";
 import * as session from "../session/index.js";
 import * as route from "../route/index.js";
 import * as locale from "../locale/index.js";
-import * as addonDirectory from "../../content/themes/partner.elaskon.de-theme/addons/index.js";
+import * as extensionDirectory from "../../content/themes/partner.elaskon.de-theme/extensions/index.js";
 
 export default async function(socket, sessionData) {
   // generic function that gets the member data from the member object set in the session data on demand
@@ -272,14 +272,15 @@ export default async function(socket, sessionData) {
     })
   }
   // --------------------------------------------------
-  // addons
+  // extensions
   // --------------------------------------------------
-  socket.on("addon", async function(data) {
+  socket.on("extension", async function(data) {
     try {
-      const addon = addonDirectory[data.id];
-      let addonData = null;
+      const extension = extensionDirectory[data.id];
+      const extensionData = await database.extension.data.getByCode(data.id);
+      let extensionResponse = null;
       const coreContext = {
-        // the "core" object will be available for every addon
+        // the "core" object will be available for every extension
         member: await getSessionMember(),
         advisor: await getSessionAdvisor(),
         utility: {
@@ -292,24 +293,33 @@ export default async function(socket, sessionData) {
           engine: engine.frontend(),
           context: async function() {
             return await getContext()
+          },
+          store: {
+            get: async function() {
+              const extensionData2 = await database.extension.data.get(extensionData.uuid);
+              return extensionData2.data
+            },
+            update: async function(data) {
+              return await database.extension.data.updateData(extensionData.uuid, data)
+            }
           }
         }
       };
-      if (addon) {
+      if (extension) {
         if (data.async) {
-          addonData = await addon[data.method]("options" in data ? data.options : null, coreContext)
+          extensionResponse = await extension[data.method]("options" in data ? data.options : null, coreContext)
         } else {
-          addonData = addon[data.method]("options" in data ? data.options : null, coreContext)
+          extensionResponse = extension[data.method]("options" in data ? data.options : null, coreContext)
         }
       } else {
-        throw "addon not found"
+        throw "extension not found"
       }
-      socket.emit(`addon/${data.id}/${data.method}`, {
+      socket.emit(`extension/${data.id}/${data.method}`, {
         status: "success",
-        data: addonData
+        data: extensionResponse
       })
     } catch(error) {
-      socket.emit(`addon/${data.id}/${data.method}`, {
+      socket.emit(`extension/${data.id}/${data.method}`, {
         status: "error",
         error: error
       })
