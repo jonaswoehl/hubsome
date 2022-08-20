@@ -13,6 +13,7 @@
   "license": "MIT",
   "dependencies": {
     "adm-zip": "^0.5.9",
+    "canvas": "^2.9.3",
     "cron": "^2.0.0",
     "docx": "^7.4.1",
     "exceljs": "^4.3.0",
@@ -21,13 +22,15 @@
     "express-mysql-session": "^2.1.7",
     "express-session": "^1.17.2",
     "mysql": "^2.18.1",
+    "node-cache": "^5.1.2",
     "node-fetch": "^3.2.6",
     "nodemailer": "^6.7.2",
     "pdfjs-dist": "^2.14.305",
     "pptxgenjs": "^3.10.0",
     "progress-stream": "^2.0.0",
     "puppeteer": "^15.1.1",
-    "sharp": "^0.30.3",
-    "socket.io": "^4.4.1"
+    "sharp": "^0.30.7",
+    "socket.io": "^4.4.1",
+    "pdf-to-png-converter": "^2.3.0"
   }
 }
