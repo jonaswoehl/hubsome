@@ -13,7 +13,7 @@ import * as shared from "../../scripts/shared/index.js";
 import * as route from "../../scripts/route/index.js";
 import * as config from "../../config.js";
 import * as file from "../../scripts/file/index.js";
-import * as addonDirectory from "../../content/themes/partner.elaskon.de-theme/addons/index.js";
+import * as extensionDirectory from "../../content/themes/partner.elaskon.de-theme/extensions/index.js";
 
 router.get("/:token/:resource/:identifier?", async function(req, res) {
   try {
@@ -59,7 +59,7 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
               resourceData = resourceData.flat();
             }
             await extendData(resourceData, resource);
-            await extendAddonData(resourceData, resource);
+            await extendExtensionData(resourceData, resource);
             filterInternalProperty(resourceData);
             // write a record to the database for statistics
             await database.history.data.create("api", apiData.uuid, "request_success");
@@ -144,25 +144,25 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
   }
 
   /**
-   * @param {object} resourceData the object containing the already fetched resource data that will be extended with the addon data
+   * @param {object} resourceData the object containing the already fetched resource data that will be extended with the extension data
    * @param {string} resource the resource that is requested, e.g. "article"
    * @returns the extended resourceData object
    */
-  function extendAddonData(resourceData, resource) {
+  function extendExtensionData(resourceData, resource) {
     return new Promise(async function(resolve, reject) {
       try {
         // const activeThemeData = await database.theme.data.getActive();
         // const activeThemeFileData = await database.file.data.get(activeThemeData.file_uuid);
         // const themePath = path.join(config.app.root, activeThemeData.path);
-        const addon = fs.readdirSync(path.join(config.app.root, "content/themes/partner.elaskon.de-theme/addons/"));
-        await Promise.all(addon.map(async function(addonItem, index) {
-          const addonFilePath = path.join(config.app.root, `content/themes/partner.elaskon.de-theme/addons/${addonItem}`)
-          if (fs.lstatSync(addonFilePath).isDirectory() && fs.existsSync(path.join(addonFilePath, "config.json"))) {
-            const addonConfig = JSON.parse(fs.readFileSync(path.join(addonFilePath, "config.json")));
+        const extension = fs.readdirSync(path.join(config.app.root, "content/themes/partner.elaskon.de-theme/extensions/"));
+        await Promise.all(extension.map(async function(extensionItem, index) {
+          const extensionFilePath = path.join(config.app.root, `content/themes/partner.elaskon.de-theme/extensions/${extensionItem}`)
+          if (fs.lstatSync(extensionFilePath).isDirectory() && fs.existsSync(path.join(extensionFilePath, "config.json"))) {
+            const extensionConfig = JSON.parse(fs.readFileSync(path.join(extensionFilePath, "config.json")));
             try {
-              if ("setting" in addonConfig && "core" in addonConfig.setting && "api" in addonConfig.setting.core && resource in addonConfig.setting.core.api && "extend" in addonConfig.setting.core.api[resource]) {
-                const modulePath = path.join(addonFilePath, "index.js");
-                const addonObject = await import(modulePath);
+              if ("setting" in extensionConfig && "core" in extensionConfig.setting && "api" in extensionConfig.setting.core && resource in extensionConfig.setting.core.api && "extend" in extensionConfig.setting.core.api[resource]) {
+                const modulePath = path.join(extensionFilePath, "index.js");
+                const extensionObject = await import(modulePath);
                 let resourceIdentifier;
                 switch (resource) {
                   case "article":
@@ -172,12 +172,12 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
                     break;
                 }
                 await Promise.all(resourceData.map(async function(resourceDataItem) {
-                  await Promise.all(addonConfig.setting.core.api[resource].extend.map(async function(extendItem) {
+                  await Promise.all(extensionConfig.setting.core.api[resource].extend.map(async function(extendItem) {
                     try {
                       if (extendItem.async == true) {
-                        resourceDataItem[extendItem.id] = await addonObject[extendItem.method](resourceIdentifier);
+                        resourceDataItem[extendItem.id] = await extensionObject[extendItem.method](resourceIdentifier);
                       } else {
-                        resourceDataItem[extendItem.id] = addonObject[extendItem.method](resourceIdentifier)
+                        resourceDataItem[extendItem.id] = extensionObject[extendItem.method](resourceIdentifier)
                       }
                       if (extendItem.property.exclude !== null && Array.isArray(extendItem.property.exclude)) {
                         extendItem.property.exclude.forEach(function(excludeItem) {
