@@ -11,5 +11,5 @@ export default mysql.createConnection({
   database: config.database.connection.database,
   user: config.database.connection.user,
   password: config.database.connection.password,
-  timezone: "UTC"
+  timezone: "+02:00"
 });
