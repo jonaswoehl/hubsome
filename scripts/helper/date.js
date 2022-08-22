@@ -37,23 +37,23 @@ export default function(databaseDate, format, options) {
       case "dd":
         return day;
       case "dd.mm.":
-        return day + "." + month + ".";
+        return `${day}.${month}.`;
       case "dd.mm.yyyy":
-        return day + "." + month + "." + year;
+        return `${day}.${month}.${year}`;
       case "dd.mm.yyyy hh:mm":
-        return day + "." + month + "." + year + " " + hour + ":" + minute;
+        return `${day}.${month}.${year} ${hour}:${minute}`;
       case "yyyy-mm-dd":
-        return year + "-" + month + "-" + day;
+        return `${year}-${month}-${day}`;
       case "yy-mm-dd_hh-mm-ss":
-        return year + "-" + month + "-" + day + "_" + hour + "-" + minute + "-" + second;
+        return `${year}-${month}-${day}_${hour}-${minute}-${second}`;
       case "hh-mm-ss":
-        return hour + "-" + minute + "-" + second;
+        return `${hour}-${minute}-${second}`;
       case "hh:mm:ss":
-        return hour + ":" + minute + ":" + second;
+        return `${hour}:${minute}:${second}`;
       case "hh-mm":
-        return hour + "-" + minute;
+        return `${hour}-${minute}`;
       case "hh:mm":
-        return hour + ":" + minute;
+        return `${hour}:${minute}`;
       case "day_name":
         return date.toLocaleDateString("de-DE", {
           weekday: "long"
@@ -61,7 +61,7 @@ export default function(databaseDate, format, options) {
       case "original":
         return date;
       default:
-        return day + "." + month + "." + year + ", " + hour + ":" + minute + ":" + second;
+        return `${day}.${month}.${year}, ${hour}:${minute}:${second}`;
     }
   } catch(error) {
     return `date helper error: ${error}`
