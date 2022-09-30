@@ -23,6 +23,8 @@ import * as page from "./page/index.js";
 import * as pageHasResource from "./page_has_resource/index.js";
 import * as post from "./post/index.js";
 import * as postHasResource from "./post_has_resource/index.js";
+import * as promotion from "./promotion/index.js";
+import * as promotionHasResource from "./promotion_has_resource/index.js";
 import * as inquiry from "./inquiry/index.js";
 import * as inquiryHasResource from "./inquiry_has_resource/index.js";
 import * as role from "./role/index.js";
