@@ -4,6 +4,8 @@ import * as article from "./article/index.js";
 import * as articleHasResource from "./article_has_resource/index.js";
 import * as business from "./business/index.js";
 import * as businessHasResource from "./business_has_resource/index.js";
+import * as cart from "./cart/index.js";
+import * as cartHasResource from "./cart_has_resource/index.js";
 import * as codeSnippet from "./code_snippet/index.js";
 import * as component from "./component/index.js";
 import * as country from "./country/index.js";
@@ -37,4 +39,5 @@ import * as tag from "./tag/index.js";
 import * as theme from "./theme/index.js";
 import * as token from "./token/index.js";
 import * as user from "./user/index.js";
-export {advisor, api, article, articleHasResource, business, businessHasResource, codeSnippet, component, country, division, email, emailHasResource, extension, file, fileHasResource, gender, history, inquiry, inquiryHasResource, mailbox, member, membership, navigation, page, pageHasResource, post, postHasResource, role, roleHasResource, session, setting, setup, share, tag, theme, token, user}
+
+export {advisor, api, article, articleHasResource, business, businessHasResource, cart, cartHasResource, codeSnippet, component, country, division, email, emailHasResource, extension, file, fileHasResource, gender, history, inquiry, inquiryHasResource, mailbox, member, membership, navigation, page, pageHasResource, post, postHasResource, promotion, promotionHasResource, role, roleHasResource, session, setting, setup, share, tag, theme, token, user}

@@ -138,7 +138,7 @@ function getMember(memberUuid, context, req, options) {
                 }
             })
             // make the filtered article groups available for the member
-            context.session.member.article_group = articleGroup
+            context.session.member.article_group = articleGroup;         
             resolve(context)
         } catch (error) {
             reject(error)
@@ -154,7 +154,8 @@ function getAdvisor(advisorUuid, context, req, options) {
         try {
             context.session = {};
             context.session.advisor = await database.advisor.data.get(advisorUuid);
-            context.session.advisor.business = await database.businessHasResource.advisor.getBusiness(context.session.advisor.uuid);
+            // context.session.advisor.business = await database.businessHasResource.advisor.getBusiness(context.session.advisor.uuid);
+            context.session.advisor.business = await database.business.data.get(context.session.advisor.business_uuid);
             // ----------
             // inquiries
             // ----------
@@ -169,7 +170,9 @@ function getAdvisor(advisorUuid, context, req, options) {
               }
             })
             const localeAssigned = await locale.request.getCurrent(req);
-            context.session.advisor.page = await database.page.all.get(localeAssigned);
+            const pageAll = await database.page.all.get(localeAssigned);
+            context.session.advisor.page = pageAll;
+            context.page = pageAll;
             context.session.advisor.post = await database.post.all.get();
             resolve(context)
         } catch(error) {
@@ -230,7 +233,8 @@ function getPublic(context, req) {
             // ----------
             const businessAll = await database.business.all.get();
             await Promise.all(businessAll.map(async function(businessItem) {
-                await database.business.shared.extend(businessItem)
+                await database.business.shared.extend(businessItem);
+                businessItem.contact = await database.businessHasResource.contact.getMember(businessItem.uuid)
             }))
             context.business = businessAll;
             // ----------
@@ -307,6 +311,15 @@ function getRequestInformation(context, req) {
             context.site.url.base = req.baseUrl;
 
             const resource = ["advisor", "member"];
+            let sessionResource = null;
+            resource.forEach(function(resourceItem) {
+                if (resourceItem in req.session && "session" in context && resourceItem in context.session) {
+                    sessionResource = {
+                        resource: resourceItem,
+                        uuid: req.session[resourceItem].uuid
+                    }
+                }
+            })
             // ----------
             // files
             // ----------
@@ -343,6 +356,18 @@ function getRequestInformation(context, req) {
                         context[resourceItem].file = null;
                     }
                 })
+            }
+            // ----------
+            // cart
+            // ----------
+            if (sessionResource !== null) {
+                context.session[sessionResource.resource].cart = await database.cart.data.getByResource(sessionResource.resource, sessionResource.uuid);
+                if (context.session[sessionResource.resource].cart !== null) {
+                    const cartArticle = await database.cartHasResource.article.getArticle(context.session[sessionResource.resource].cart.uuid);
+                    context.session[sessionResource.resource].cart.article = database.cartHasResource.shared.sortByAmount(cartArticle);
+                    context.session[sessionResource.resource].cart.price_total = database.cart.shared.calculateTotal(context.session[sessionResource.resource].cart.article);
+                    context.session[sessionResource.resource].cart.item_amount = cartArticle !== null ? cartArticle.length : 0;
+                }
             }
             // ----------
             // resource config

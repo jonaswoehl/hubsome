@@ -40,6 +40,45 @@ export default async function(socket, sessionData) {
       }
     })
   }
+  /**
+   * 
+   * @returns an object containing the detected resource and its uuid
+   */
+  function getSessionResource() {
+    return new Promise(async function(resolve, reject) {
+      let resource = null;
+      let resourceUuid = null;
+      try {
+        let member = await getSessionMember();
+        if (member == null) {
+          throw "no session member found"
+        }
+        resource = "member";
+        resourceUuid = member.uuid;
+      } catch(error) {
+        // to do
+      }
+      try {
+        let advisor = await getSessionAdvisor();
+        if (advisor == null) {
+          throw "no session advisor found"
+        }
+        resource = "advisor";
+        resourceUuid = advisor.uuid;
+      } catch(error) {
+        // to do
+      }
+      // return the detected resource
+      if (resource !== null && resourceUuid !== null) {
+        resolve({
+          resource: resource,
+          uuid: resourceUuid 
+        })
+      } else {
+        resolve(null)
+      }
+    })
+  }
 
   function getReq() {
     return new Promise(async function(resolve, reject) {
@@ -150,37 +189,68 @@ export default async function(socket, sessionData) {
       })
     }
   })
+
+  // --------------------------------------------------
+  // cart
+  // --------------------------------------------------  
+  socket.on("cart/article/add", async function(data) {
+    try {
+      const sessionResource = await getSessionResource();
+      if (sessionResource == null) {
+        throw "no session resource found"
+      }
+      const sessionCart = await database.cart.data.getByResource(sessionResource.resource, sessionResource.uuid);
+      let cartUuid = null;
+      if (sessionCart == null) {
+        cartUuid = shared.uuid.create();
+        await database.cart.data.create(cartUuid, sessionResource.resource, sessionResource.uuid);
+      } else {
+        cartUuid = sessionCart.uuid;
+      }
+      await database.cartHasResource.article.addArticle(cartUuid, data.article_uuid);
+      socket.emit("cart/article/add", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("cart/article/add", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+
+  socket.on("cart/article/remove", async function(data) {
+    try {
+      const sessionResource = await getSessionResource();
+      if (sessionResource == null) {
+        throw "no session resource found"
+      }
+      const sessionCart = await database.cart.data.getByResource(sessionResource.resource, sessionResource.uuid);
+      if (sessionCart == null) {
+        throw "no session cart found"
+      }
+      await database.cartHasResource.article.removeArticle(sessionCart.uuid, data.article_uuid);
+      socket.emit("cart/article/remove", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("cart/article/remove", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+
   // --------------------------------------------------
   // inquiries
   // --------------------------------------------------
   socket.on("inquiry/create", async function(data) {
     try {
-      let resource = null;
-      let resourceUuid = null;
-      let permission = false;
-      try {
-        let member = await getSessionMember();
-        if (member == null) {
-          throw "no session member found"
-        }
-        resource = "member";
-        resourceUuid = member.uuid;
-        permission = true;
-      } catch(error) {
-        // to do
+      const sessionResource = await getSessionResource();
+      if (sessionResource == null) {
+        throw "no session resource found"
       }
-      try {
-        let advisor = await getSessionAdvisor();
-        if (advisor == null) {
-          throw "no session advisor found"
-        }
-        resource = "advisor";
-        resourceUuid = advisor.uuid;
-        permission = true;
-      } catch(error) {
-        // to do
-      }
-      let uuid = shared.uuid.create();
+      const uuid = shared.uuid.create();
       await database.inquiry.data.create({
         uuid: uuid,
         title: data.title,
@@ -188,19 +258,15 @@ export default async function(socket, sessionData) {
         status: "open",
         active: true,
         sender: {
-          resource: resource,
-          uuid: resourceUuid
+          resource: sessionResource.resource,
+          uuid: sessionResource.uuid
         }
       });
-      if (resource !== null) {
-        await database.inquiryHasResource[resource].update({
-          inquiry_uuid: uuid,
-          resource: [resourceUuid],
-          config: null
-        })
-      } else {
-        throw "error validating permission"
-      }
+      await database.inquiryHasResource[sessionResource.resource].update({
+        inquiry_uuid: uuid,
+        resource: [sessionResource.uuid],
+        config: null
+      })
       socket.emit("inquiry/create", {
         status: "success"
       })

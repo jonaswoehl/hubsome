@@ -229,6 +229,26 @@ const tables = {
     `,
     dropQuery: "DROP TABLE IF EXISTS business_has_resource"
   },
+  cart: {
+    createQuery: `
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      resource_uuid VARCHAR(36) NOT NULL,
+      resource VARCHAR(50) NOT NULL,
+      PRIMARY KEY (id)
+    `,
+    dropQuery: "DROP TABLE IF EXISTS cart"
+  },
+  cart_has_resource: {
+    createQuery: `
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      cart_uuid VARCHAR(36) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL,
+      resource VARCHAR(50) NOT NULL,
+      PRIMARY KEY (id)
+    `,
+    dropQuery: "DROP TABLE IF EXISTS cart_has_resource"
+  },
   country: {
     createQuery: `CREATE TABLE IF NOT EXISTS country (
       id TINYINT(2) UNSIGNED AUTO_INCREMENT,
