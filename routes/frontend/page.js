@@ -46,7 +46,7 @@ router.get("/*", async function(req, res, next) {
   try {
     // --------------------
     // publically available pages
-    // when public == true and published = true and pageHasMembership == null
+    // when public == true and published == true and pageHasMembership == null
     // --------------------
     if (slug !== "") {
       switch (slug) {
@@ -54,9 +54,12 @@ router.get("/*", async function(req, res, next) {
           return res.redirect(`/${localeAssigned}`);
         case "signin":
           if (fs.existsSync(path.join(themeViewsDirectory, "signin.hbs"))) {
-            return res.render("signin", {})
+            res.locals.site.current = {...{resource: "page"}, ...{
+              slug: "signin"
+            }};
+            return res.render("signin", res.locals)
           } else {
-            return res.render("default", {})
+            return res.render("default", res.locals)
           }
       }
       pageData = await database.page.data.getBySlug(slug);
