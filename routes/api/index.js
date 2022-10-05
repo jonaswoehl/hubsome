@@ -16,6 +16,8 @@ import * as file from "../../scripts/file/index.js";
 import * as extensionDirectory from "../../content/themes/partner.elaskon.de-theme/extensions/index.js";
 
 router.get("/:token/:resource/:identifier?", async function(req, res) {
+  // get the current timestamp for calculating the execution time
+  const executionStart = performance.now();
   try {
     // ----------
     // permissions
@@ -66,6 +68,7 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
             // send the request result
             res.json({
               status: "success",
+              time: getExecutionTime(),
               data: resourceData
             })
           } else {
@@ -206,14 +209,23 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
       }
     })
   }
-
   } catch(error) {
     // handling of global error
     res.json({
       status: "error",
+      time: getExecutionTime(),
       error: error
     })
   }
-})
+  /**
+   * 
+   * @returns a string representing the execution time in ms with an accuracy of two digits
+   */
+  function getExecutionTime() {
+    return `${(performance.now() - executionStart).toFixed(2)} ms`
+  }
+});
+
+
 
 export default router;
