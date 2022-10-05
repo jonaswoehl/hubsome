@@ -51,31 +51,33 @@ if (formArticleUpdate) {
   })
   formArticleUpdate.addEventListener("submit", function(event) {
     event.preventDefault();
-    let referenceNumber = formArticleUpdate.querySelector('input[name="reference_number"]').value ? formArticleUpdate.querySelector('input[name="reference_number"]').value : null;
-    let name = formArticleUpdate.querySelector('input[name="name"]').value;
-    let version = (formArticleUpdate.querySelector('.toggle[data-resource="article"][data-attribute="version"]').dataset.active == "true");
-    let description = formArticleUpdate.querySelector('textarea[name="editor-code_input"]').value;
-    let active = (formArticleUpdate.querySelector('.toggle[data-resource="article"][data-attribute="active"]').dataset.active == "true");
-    let uuid = formArticleUpdate.dataset.uuid;
-    let tagInternal = [];
+    const referenceNumber = formArticleUpdate.querySelector('input[name="reference_number"]').value ? formArticleUpdate.querySelector('input[name="reference_number"]').value : null;
+    const name = formArticleUpdate.querySelector('input[name="name"]').value;
+    const version = (formArticleUpdate.querySelector('.toggle[data-resource="article"][data-attribute="version"]').dataset.active == "true");
+    const description = formArticleUpdate.querySelector('textarea[name="editor-code_input"]').value;
+    const priceCost = formArticleUpdate.querySelector('input[name="price_cost"]').value;
+    const priceSales = formArticleUpdate.querySelector('input[name="price_sales"]').value;
+    const active = (formArticleUpdate.querySelector('.toggle[data-resource="article"][data-attribute="active"]').dataset.active == "true");
+    const uuid = formArticleUpdate.dataset.uuid;
+    const tagInternal = [];
     formArticleUpdate.querySelectorAll("#multi-select_results-tag-internal .multi-select_result").forEach(function(item) {
       tagInternal.push(item.dataset.uuid)
     })
-    let tagExternal = [];
+    const tagExternal = [];
     formArticleUpdate.querySelectorAll("#multi-select_results-tag-external .multi-select_result").forEach(function(item) {
       tagExternal.push(item.dataset.uuid)
     })
-    let article = [];
+    const article = [];
     formArticleUpdate.querySelectorAll("#multi-select_results-article .multi-select_result").forEach(function(item) {
       article.push(item.dataset.uuid)
     })
-    let membership = [];
+    const membership = [];
     formArticleUpdate.querySelectorAll("#multi-select_results-membership .multi-select_result").forEach(function(item) {
       membership.push(item.dataset.uuid)
     })
-    let property = [];
+    const property = [];
     formArticleUpdate.querySelectorAll('.form_section-element[data-type="property"]').forEach(function(item) {
-      let input = item.querySelector('input[type="text"], input[type="number"], textarea');
+      const input = item.querySelector('input[type="text"], input[type="number"], textarea');
       property.push({
         code: input.name,
         value: input.value
@@ -88,6 +90,8 @@ if (formArticleUpdate) {
       name: name,
       version: version,
       description: description,
+      price_cost: priceCost,
+      price_sales: priceSales,
       active: active,
       tag_internal: tagInternal,
       tag_external: tagExternal,
@@ -102,6 +106,8 @@ if (formArticleUpdate) {
       name: name,
       version: version,
       description: description,
+      price_cost: priceCost,
+      price_sales: priceSales,
       active: active,
       tag_internal: tagInternal,
       tag_external: tagExternal,

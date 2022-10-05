@@ -114,14 +114,14 @@ function getByReferenceNumber(referenceNumber) {
   })
 }
 
-function update(uuid, referenceNumber, name, description, version, active, property, userUuid) {
+function update(uuid, referenceNumber, name, description, priceCost, priceSales, version, active, property, userUuid) {
   return new Promise(async function(resolve, reject) {
     if (property !== null) {
       await updateProperty(uuid, property)
     }
     connection.query({
-      sql: "UPDATE article SET reference_number=?, name=?, description=?, version=?, active=?, updated_by=? WHERE uuid=?",
-      values: [referenceNumber, name, description, version, active, userUuid, uuid]
+      sql: "UPDATE article SET reference_number=?, name=?, description=?, price_cost=?, price_sales=?, version=?, active=?, updated_by=? WHERE uuid=?",
+      values: [referenceNumber, name, description, priceCost, priceSales, version, active, userUuid, uuid]
     }, function(error, results, fields) {
       if (error) {
         reject(error)

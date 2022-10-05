@@ -144,7 +144,7 @@ export default function(socket, sessionData) {
   socket.on("backend/article/update", async function(data) {
     try {
       cleanupClientData(data);
-      await database.article.data.update(data.uuid, data.reference_number, data.name, data.description, data.version, data.active, data.property, data.user_uuid);
+      await database.article.data.update(data.uuid, data.reference_number, data.name, data.description, data.price_cost, data.price_sales, data.version, data.active, data.property, data.user_uuid);
       await database.articleHasResource.tag.update(data.uuid, data.tag_interal !== null || data.tag_external !== null ? [...data.tag_internal||[], ...data.tag_external||[]] : null);
       await database.articleHasResource.article.update(data.uuid, data.article);
       await database.articleHasResource.membership.update(data.uuid, data.membership);
@@ -800,7 +800,7 @@ export default function(socket, sessionData) {
   // editing of a member
   socket.on("backend/member/edit", async function(formData) {
     try {
-      await database.member.data.update(formData.memberUuid, formData.genderUuid, formData.firstName, formData.lastName, formData.email, formData.businessUuid, formData.active, formData.emailUpdate, formData.property, formData.userUuid);
+      await database.member.data.update(formData.memberUuid, formData.genderUuid, formData.firstName, formData.lastName, formData.email, formData.businessUuid, formData.active, formData.property, formData.userUuid);
       await core.cache.clearFrontend();
       socket.emit("backend/member/edit", {
         status: "success"
@@ -815,7 +815,7 @@ export default function(socket, sessionData) {
   // adding of a member
   socket.on("backend/member/add", async function(formData) {
     try {
-      await database.member.data.create(formData.businessUuid, formData.genderUuid, formData.firstName, formData.lastName, formData.email, false, false, formData.user_uuid);
+      await database.member.data.create(formData.businessUuid, formData.genderUuid, formData.firstName, formData.lastName, formData.email, false, formData.user_uuid);
       socket.emit("backend/member/add", {
         status: "success"
       })
