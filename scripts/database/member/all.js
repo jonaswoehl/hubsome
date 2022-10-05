@@ -39,6 +39,26 @@ function get() {
   })
 }
 
+function getActive() {
+  return new Promise(function(resolve, reject) {
+    connection.query({
+      sql: "SELECT * FROM member WHERE active=?",
+      values: [true]
+    }, async function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        if (results.length > 0) {
+          await Promise.all(results.map(async function(item) {
+            await database.member.shared.extend(item)
+          }))
+        }
+        resolve(results)
+      }
+    })
+  })
+}
+
 function getByBusiness(businessUuid) {
   return new Promise(function(resolve, reject) {
     connection.query({
@@ -175,4 +195,4 @@ function clearProperty() {
   })
 }
 
-export {get, getByBusiness, updateProperty, clearProperty};
+export {get, getActive, getByBusiness, updateProperty, clearProperty};

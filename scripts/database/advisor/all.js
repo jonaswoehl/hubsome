@@ -32,6 +32,26 @@ function get() {
   })
 }
 
+function getActive() {
+  return new Promise(function(resolve, reject) {
+    connection.query({
+      sql: "SELECT * FROM advisor WHERE active=?",
+      values: [true]
+    }, async function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        if (results.length > 0) {
+          await Promise.all(results.map(async function(item) {
+            await database.advisor.shared.extend(item)
+          }))
+        }
+        resolve(results)
+      }
+    })
+  })
+}
+
 function getByDivision(divisionCode) {
   return new Promise(async function(resolve, reject) {
     let divisionUuid = await division.data.getByCode(divisionCode);
@@ -169,4 +189,4 @@ function clearProperty() {
   })
 }
 
-export {get, getByDivision, updateProperty, clearProperty};
+export {get, getActive, getByDivision, updateProperty, clearProperty};

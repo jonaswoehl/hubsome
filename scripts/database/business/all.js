@@ -35,6 +35,25 @@ function get() {
   })
 }
 
+function getActive() {
+  return new Promise(function(resolve, reject) {
+    connection.query({
+      sql: "SELECT * FROM business WHERE active=?",
+      values: [true]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        if (results.length > 0) {
+          resolve(results)
+        } else {
+          resolve(null)
+        }
+      }
+    })
+  })
+}
+
 function getByMembership(membershipUuid) {
   return new Promise(function(resolve, reject) {
     connection.query({
@@ -81,4 +100,4 @@ function toTable(sheetName, fileType) {
   })
 }
 
-export {get, getByMembership, toTable};
+export {get, getActive, getByMembership, toTable};
