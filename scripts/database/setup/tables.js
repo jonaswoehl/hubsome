@@ -257,6 +257,23 @@ const tables = {
     `,
     dropQuery: "DROP TABLE IF EXISTS cart_has_resource"
   },
+  chat: {
+    createQuery: `CREATE TABLE IF NOT EXISTS chat(
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      resource VARCHAR(50) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL,
+      conversation LONGTEXT DEFAULT NULL,
+      config TEXT,
+      active BOOLEAN NOT NULL DEFAULT false,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS chat"
+  },
   country: {
     createQuery: `CREATE TABLE IF NOT EXISTS country (
       id TINYINT(2) UNSIGNED AUTO_INCREMENT,

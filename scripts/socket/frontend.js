@@ -294,6 +294,24 @@ export default async function(socket, sessionData) {
   })
 
   // --------------------------------------------------
+  // chats
+  // --------------------------------------------------
+  socket.on("chat/create", async function(data) {
+    try {
+      const sessionResource = await getSessionResource();
+      await database.chat.data.create(null, sessionResource.resource, sessionResource.uuid);
+      socket.emit("chat/create", {
+        status: "success"
+      })
+    } catch(error) {
+      socket.emit("chat/create", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+
+  // --------------------------------------------------
   // inquiries
   // --------------------------------------------------
   socket.on("inquiry/create", async function(data) {
