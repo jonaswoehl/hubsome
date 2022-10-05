@@ -230,22 +230,28 @@ const tables = {
     dropQuery: "DROP TABLE IF EXISTS business_has_resource"
   },
   cart: {
-    createQuery: `
+    createQuery: `CREATE TABLE IF NOT EXISTS cart (
       id INT(4) UNSIGNED AUTO_INCREMENT,
       uuid VARCHAR(36) NOT NULL UNIQUE,
       resource_uuid VARCHAR(36) NOT NULL,
       resource VARCHAR(50) NOT NULL,
-      PRIMARY KEY (id)
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid)
+    )
     `,
     dropQuery: "DROP TABLE IF EXISTS cart"
   },
   cart_has_resource: {
-    createQuery: `
+    createQuery: `CREATE TABLE IF NOT EXISTS cart_has_resource (
       id INT(4) UNSIGNED AUTO_INCREMENT,
       cart_uuid VARCHAR(36) NOT NULL,
       resource_uuid VARCHAR(36) NOT NULL,
       resource VARCHAR(50) NOT NULL,
-      PRIMARY KEY (id)
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid)
+    )
     `,
     dropQuery: "DROP TABLE IF EXISTS cart_has_resource"
   },

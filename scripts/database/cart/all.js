@@ -5,7 +5,17 @@
 import connection from "../setup/connection.js";
 
 function get() {
-
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "SELECT * FROM cart"
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve(results)
+            }
+        })
+    })
 }
 
 export {get};

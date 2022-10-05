@@ -363,10 +363,7 @@ function getRequestInformation(context, req) {
             if (sessionResource !== null) {
                 context.session[sessionResource.resource].cart = await database.cart.data.getByResource(sessionResource.resource, sessionResource.uuid);
                 if (context.session[sessionResource.resource].cart !== null) {
-                    const cartArticle = await database.cartHasResource.article.getArticle(context.session[sessionResource.resource].cart.uuid);
-                    context.session[sessionResource.resource].cart.article = database.cartHasResource.shared.sortByAmount(cartArticle);
-                    context.session[sessionResource.resource].cart.price_total = database.cart.shared.calculateTotal(context.session[sessionResource.resource].cart.article);
-                    context.session[sessionResource.resource].cart.item_amount = cartArticle !== null ? cartArticle.length : 0;
+                    await database.cart.shared.extend(context.session[sessionResource.resource].cart.uuid, context.session[sessionResource.resource].cart)
                 }
             }
             // ----------
