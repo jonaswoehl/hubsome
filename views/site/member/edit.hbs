@@ -113,7 +113,7 @@
               <div class="form_section-item-toggle-header">E-Mail-Updates</div>
               <div class="form_section-item-toggle-description">Ist die Option deaktiviert, erhält der {{terminology type="resource" term="member"}} keinerlei E-Mails, außer im Zuge des Login-Prozesses.</div>
             </div>
-            {{> shared/input/toggle attribute="email_update" targetGroup=member resource="member"}}
+            {{> shared/input/toggle attribute="all" targetGroup=member.config.email.update resource="member"}}
           </div>
         </section>
       </div>
