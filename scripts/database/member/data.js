@@ -20,12 +20,12 @@ creates a member record
 Usage:
   member.data.create()
 */
-function create(businessUuid, genderUuid, firstName, lastName, email, emailUpdate, active, createdBy) {
+function create(businessUuid, genderUuid, firstName, lastName, email, active, createdBy) {
   return new Promise(function(resolve, reject) {
     let uuid = shared.uuid.create();
     connection.query({
-      sql: "INSERT INTO member (uuid, business_uuid, gender_uuid, first_name, last_name, email, email_update, config, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      values: [uuid, businessUuid, genderUuid, firstName, lastName, email, emailUpdate, JSON.stringify(new ConfigInit()), active, createdBy]
+      sql: "INSERT INTO member (uuid, business_uuid, gender_uuid, first_name, last_name, email, config, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      values: [uuid, businessUuid, genderUuid, firstName, lastName, email, JSON.stringify(new ConfigInit()), active, createdBy]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)
@@ -104,14 +104,14 @@ function remove(memberUuid) {
 
 
 */
-function update(memberUuid, genderUuid, firstName, lastName, email, businessUuid, active, emailUpdate, property, userUuid) {
+function update(memberUuid, genderUuid, firstName, lastName, email, businessUuid, active, property, userUuid) {
   return new Promise(async function(resolve, reject) {
     if (property !== null) {
       await updateProperty(memberUuid, property)
     }
     connection.query({
-      sql: "UPDATE member SET gender_uuid=?, first_name=?, last_name=?, email=?, business_uuid=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
-      values: [genderUuid, firstName, lastName, email, businessUuid, emailUpdate, active, userUuid, memberUuid]
+      sql: "UPDATE member SET gender_uuid=?, first_name=?, last_name=?, email=?, business_uuid=?, active=?, updated_by=? WHERE uuid=?",
+      values: [genderUuid, firstName, lastName, email, businessUuid, active, userUuid, memberUuid]
     }, function(error, results, fields) {
       if (error) {
         reject(error)
