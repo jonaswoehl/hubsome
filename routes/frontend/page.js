@@ -213,6 +213,7 @@ router.get("/*", async function(req, res, next) {
     // render the template and pass in the custom helpers
     content = engine.frontend()._renderTemplate(template, context, templateOptions);
     res.locals.site.request = pageData;
+    res.locals.connection.request.locale = localeAssigned;
     res.locals.inject.header += route.inject.getSiteHeader(pageData);
     res.locals.inject.footer += route.inject.getSiteFooter(pageData);
     // --------------------
