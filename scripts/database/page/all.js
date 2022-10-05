@@ -20,7 +20,7 @@ function get(locale) {
       if (error) {
         reject(error)
       } else {
-        let collection = await database.setting.core.link.getCollectionAll();
+        const collection = await database.setting.core.link.getCollectionAll();
         await Promise.all(results.map(async function(item) {
           let pageTag = await database.pageHasResource.tag.getTag(item.uuid);
           item.url = await route.site.getUrl(item, pageTag, collection, locale);
