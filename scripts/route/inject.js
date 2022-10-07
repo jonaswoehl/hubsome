@@ -27,7 +27,7 @@ function getHeader(options) {
 function getMetaSeo() {
     return new Promise(async function(resolve, reject) {
         try {
-            let metaTag = `
+            const metaTag = `
                 <meta name="robots" content="noindex">
                 <meta name="revisit-after" content="10 days">
             `
@@ -43,7 +43,7 @@ function getMetaAuthor() {
         try {
             const settingCoreBrand = await database.setting.core.brand.get();
             const businessData = await database.business.data.get(settingCoreBrand.business.uuid);
-            let metaTag = `
+            const metaTag = `
                 <meta name="author" content="${businessData.name ? businessData.name : ""}">
             `
             resolve(metaTag)
