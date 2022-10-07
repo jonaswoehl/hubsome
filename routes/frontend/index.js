@@ -15,6 +15,7 @@ import * as shared from "../../scripts/shared/index.js";
 import * as config from "../../config.js";
 import * as file from "../../scripts/file/index.js";
 import * as route from "../../scripts/route/index.js";
+import * as locale from "../../scripts/locale/index.js";
 // --------------------------------------------------
 // routes
 // --------------------------------------------------
@@ -24,15 +25,27 @@ import shareRoute from "./share.js";
 import tagRoute from "./tag.js";
 
 // --------------------------------------------------
+// detect the appropriate locale and redirect, if necessary
+// --------------------------------------------------
+router.use("/*", async function(req, res, next) {
+  // initialize the connection object for further access
+  res.locals.connection = new route.context.ContextRequestInformationConnectionInit();
+  res.locals.connection.request.locale = await locale.request.getCurrent(req, res);
+  next();
+});
+
+// --------------------------------------------------
 // data defined in res.locals is available in every route from here
 // --------------------------------------------------
 router.use(async function(req, res, next) {
+  shared.debug("next route", true)
   // get the cached context for the session id of the request
   let cachedContext = cache.get(req.sessionID);
   // no context is cached yet, build the cache
   if (cachedContext == undefined) {
-    let contextToCache = {};
-    await route.context.getPublic(contextToCache, req);
+    let contextToCache = {...res.locals};
+    await route.context.getPublic(contextToCache, req, res);
+    shared.debug("after public", contextToCache)
     // only make the following data available when the member is signed in
     if (req.session.signin) {
       // --------------------
@@ -61,18 +74,20 @@ router.use(async function(req, res, next) {
     // if the cache was just built, write the content to the yet undefined variable to avoid an unncecessary fetching from the cache
     cachedContext = {...contextToCache};
   };
+  shared.debug("after", true)
   // update the cache with request specific information
   await route.context.getRequestInformation(cachedContext, req);
   // make the cached data available for the upcoming routes
   res.locals = {...res.locals, ...cachedContext};
   // proceed to the next middleware
+  shared.debug("before next", true)
   next();
 });
 
 // --------------------------------------------------
 // handling of functional routes
 // --------------------------------------------------
-router.use("/share", shareRoute);
+router.use("/*/share", shareRoute);
 router.use("/post", postRoute);
 router.use("/tag", tagRoute);
 router.use("/", pageRoute);

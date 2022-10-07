@@ -2,8 +2,6 @@ import * as database from "../database/index.js";
 import * as shared from "../shared/index.js";
 import * as inject from "./inject.js";
 import * as file from "../file/index.js";
-import * as route from "../route/index.js";
-import * as locale from "../locale/index.js";
 
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)
@@ -86,8 +84,7 @@ function getMember(memberUuid, context, req, options) {
             // ----------
             // pages
             // ----------
-            const localeAssigned = await locale.request.getCurrent(req);
-            context.session.member.page = await database.page.all.get(localeAssigned);
+            context.session.member.page = await database.page.all.get(context.connection.request.locale);
             // ----------
             // articles
             // ----------
@@ -169,8 +166,7 @@ function getAdvisor(advisorUuid, context, req, options) {
                 article: true
               }
             })
-            const localeAssigned = await locale.request.getCurrent(req);
-            const pageAll = await database.page.all.get(localeAssigned);
+            const pageAll = await database.page.all.get(context.connection.request.locale);
             context.session.advisor.page = pageAll;
             context.page = pageAll;
             context.session.advisor.post = await database.post.all.get();
@@ -181,23 +177,29 @@ function getAdvisor(advisorUuid, context, req, options) {
     })
 }
 
+class PublicInjectInit {
+    constructor() {
+        this.header = null;
+        this.footer = null;
+    }
+}
+
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)
 // --------------------
-function getPublic(context, req) {
+function getPublic(context, req, res) {
     return new Promise(async function(resolve, reject) {
         try {
             // get the business that runs the plattform and write it to the session for displaying purpose
-            let coreBusinessUuid = await database.setting.core.brand.getBusiness();
-            let settingCoreLink = await database.setting.core.link.get();
+            const coreBusinessUuid = await database.setting.core.brand.getBusiness();
+            const settingCoreLink = await database.setting.core.link.get();
             context.brand = {
                 business: await database.business.data.get(coreBusinessUuid),
                 social: await database.setting.core.social.get()
             }
-            const localeAssigned = await locale.request.getCurrent(req);
-            context.navigation = await database.navigation.all.getByResourceGroup("frontend", localeAssigned);
+            context.navigation = await database.navigation.all.getByResourceGroup("frontend", res.locals.connection.request.locale);
             // get the active theme to retreive its config for the frontend
-            let themeActive = await database.theme.data.getActive();
+            const themeActive = await database.theme.data.getActive();
             context.theme = {
                 setting: {
                     custom: await database.theme.data.getConfigCustom({
@@ -211,7 +213,7 @@ function getPublic(context, req) {
                     root: settingCoreLink.root
                 }
             }
-            context.inject = {};
+            context.inject = new PublicInjectInit();
             context.inject.header = `
                 ${await inject.getHeader()}
             `;
@@ -278,10 +280,6 @@ function getPublic(context, req) {
                 if (articleGroupItem.article !== null && articleGroupItem.article.length > 0) {
                     articleGroupItem.article = articleGroupItem.article.filter(function(item) {
                         return publicArticle.some(function(publicArticleItem) {
-                            console.log({
-                                public: publicArticleItem.uuid,
-                                article_group_item: item.uuid
-                            })
                             return publicArticleItem.uuid == item.uuid
                         })
                     })
@@ -296,17 +294,26 @@ function getPublic(context, req) {
     })
 }
 
+class ContextRequestInformationConnectionInit {
+    constructor() {
+        this.request = {
+            original_url: null,
+            base_url: null,
+            path: null,
+            query: null,
+            locale: null
+        }
+    }
+}
+
 function getRequestInformation(context, req) {
     return new Promise(async function(resolve, reject) {
         try {
-            context.connection = {
-                request: {
-                    original_url: req.originalUrl,
-                    base_url: req.baseUrl,
-                    path: req.path,
-                    query: req.query
-                }
-            }
+            context.connection.request.original_url = req.originalUrl;
+            context.connection.request.base_url = req.baseUrl;
+            context.connection.request.path = req.path;
+            context.connection.request.query = req.query;
+
             context.site.url.path = req.path;
             context.site.url.base = req.baseUrl;
 
@@ -381,4 +388,4 @@ function getRequestInformation(context, req) {
     })
 }
 
-export {getMember, getAdvisor, getPublic, getRequestInformation}
+export {getMember, getAdvisor, getPublic, getRequestInformation, ContextRequestInformationConnectionInit}

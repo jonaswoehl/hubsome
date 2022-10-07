@@ -16,7 +16,6 @@ import * as file from "../../scripts/file/index.js";
 import * as engine from "../../scripts/engine/index.js";
 import * as helper from "../../scripts/helper/index.js";
 import * as route from "../../scripts/route/index.js";
-import * as locale from "../../scripts/locale/index.js";
 
 let themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme");
 let themeViewsDirectory = path.join(themeDirectory, "views");
@@ -25,20 +24,9 @@ let themeLayoutsDirectory = path.join(themeViewsDirectory, "layouts");
 // handling of requests via https://partner.elaskon.de/
 // --------------------------------------------------
 router.get("/*", async function(req, res, next) {
-  // ----------
-  // localization
-  // ----------
-  // get the requested path with possibly containg locale, collection and slug
-  const params = req.params["0"];
-  const localeAssigned = await locale.request.getCurrent(req, res);
-  const regex = new RegExp(`^${localeAssigned}${/\//g.test(params) ? "\/" : ""}`, "g");
-  // ----------
-  // site content
-  // ----------
-  // get all others items of the url and cut off the locale string
-  const routeItem = params.replace(regex, "").split("/");
-  // get the requested route/slug
-  let slug = routeItem.pop();
+  const localeAssigned = res.locals.connection.request.locale;
+  const routeItem = route.slug.getRouteItem(req.params["0"], localeAssigned);
+  let slug = route.slug.extractFromRouteItem(routeItem);
   // initialize the variable that will hold the compiled html to be insertend in the {{{content}}} block in the view
   let content;
   let templateOptions;
@@ -172,7 +160,7 @@ router.get("/*", async function(req, res, next) {
             // get all tags linked to the page
             const pageTagAll = await database.pageHasResource.tag.getTag(pageData.uuid);
             // resolve the actual apge url including possible collections
-            let pageURL = await route.site.getUrl(pageData, pageTagAll, collectionAll, localeAssigned);
+            const pageURL = await route.site.getUrl(pageData, pageTagAll, collectionAll, localeAssigned);
             // check if the final url contains a collection (2 or more "/")
             if (/\/.*\/.*\//g.test(pageURL)) {
               // if a collection was detected, redirect to the proper url
@@ -213,7 +201,6 @@ router.get("/*", async function(req, res, next) {
     // render the template and pass in the custom helpers
     content = engine.frontend()._renderTemplate(template, context, templateOptions);
     res.locals.site.request = pageData;
-    res.locals.connection.request.locale = localeAssigned;
     res.locals.inject.header += route.inject.getSiteHeader(pageData);
     res.locals.inject.footer += route.inject.getSiteFooter(pageData);
     // --------------------
