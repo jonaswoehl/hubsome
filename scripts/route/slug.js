@@ -1,3 +1,5 @@
+import * as shared from "../shared/index.js";
+
 const functional = ["download", "error", "signin", "signout"];
 const frontend = ["post", "preview", "share", "tag"];
 const invalidCharacter = /\s|,|_|\/|\.|[äÄöÖüÜß]/g;
@@ -21,4 +23,25 @@ function validate(slug) {
     return true
 }
 
-export {validate}
+function getRouteItem(requestPath, localeAssigned) {
+    // get the requested path with possibly containg locale, collection and slug
+    const regex = new RegExp(`^${localeAssigned}${/\//g.test(requestPath) ? "\/" : ""}`, "g");
+    // get all others items of the url and cut off the locale string
+    const routeItem = requestPath.replace(regex, "").split("/");
+    return routeItem
+}
+
+function extract(requestPath, localeAssigned) {
+    const routeItem = getRouteItem(requestPath, localeAssigned);
+    // get the requested route/slug
+    const slug = routeItem.pop();
+    return slug
+}
+
+function extractFromRouteItem(routeItem) {
+    // get the requested route/slug
+    const slug = routeItem.pop();
+    return slug
+}
+
+export {validate, extract, extractFromRouteItem, getRouteItem}
