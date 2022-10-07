@@ -39,17 +39,33 @@ import userRoute from "./user.js";
 // data defined in res.locals is available in every route from here
 // --------------------------------------------------
 router.use(async function(req, res, next) {
-  res.locals.core = {};
   // get the business that runs the plattform and write it to the session for displaying purpose
   let coreBusinessUuid = await database.setting.core.brand.getBusiness();
-  res.locals.core.brand = {};
+  class CoreInit {
+    constructor() {
+      this.brand = {
+        business: null
+      };
+      this.link = {
+        root: null
+      };
+      this.property = null;
+    }
+  }
+  res.locals.core = new CoreInit();
   res.locals.core.brand.business = await database.business.data.get(coreBusinessUuid);
-  res.locals.core.link = {};
   res.locals.core.link.root = await database.setting.core.link.getRoot();
-  res.locals.terminology = await database.setting.core.terminology.get();
   res.locals.core.property = await database.setting.core.property.get();
-  res.locals.site = {};
-  res.locals.site.url = {};
+  res.locals.terminology = await database.setting.core.terminology.get();
+  class SiteInit {
+    constructor() {
+      this.url = {
+        path: null,
+        base: null
+      }
+    }
+  }
+  res.locals.site = new SiteInit();
   res.locals.site.url.path = req.path;
   res.locals.site.url.base = req.baseUrl;
   next();
