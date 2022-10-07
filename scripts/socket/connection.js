@@ -14,16 +14,15 @@ export default function(server) {
   // session id
   // ----------
   // global variables for all socket routes
-  let sessionId;
   let sessionData;
   // generic function that pulls the current session data of the request and overwrites the globals varials sessionId and sessionData
   function refreshSessionData(socket) {
     return new Promise(async function(resolve, reject) {
       try {
         // get the session id from the header of the socket request
-        sessionId = socket.handshake.headers.cookie.replace(/session_cookie_name=s%3A|\..*/g, "");
+        const sessionId = socket.handshake.headers.cookie.replace(/.*session_cookie_name=s%3A|\..*/g, "");
         // get the data for this particular session stored in the database
-        sessionData = await database.session.getBySessionId(sessionId);
+        sessionData = await database.session.data.getBySessionId(sessionId);
         sessionData.data = JSON.parse(sessionData.data);
         resolve();
       } catch(error) {
@@ -34,7 +33,7 @@ export default function(server) {
   // ----------
   // frontend
   // ----------
-  let namespaceFrontend = io.of("/");
+  const namespaceFrontend = io.of("/");
   namespaceFrontend.use(async function(socket, next) {
     try {
       // update the sessionData variable to get the current data from the correct session
@@ -52,7 +51,7 @@ export default function(server) {
   // ----------
   // backend
   // ----------
-  let namespaceBackend = io.of("/backend");
+  const namespaceBackend = io.of("/backend");
   // middleware for doing the authorization
   namespaceBackend.use(async function(socket, next) {
     try {
