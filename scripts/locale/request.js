@@ -74,7 +74,7 @@ function getCurrent(req, res) {
             const requestLocale = params !== "" ? params.split("/")[0] : null;
             // check if a locale is in the requested url and if it matches one of the supported ones
             if (typeof res !== "undefined" && requestLocale == null) {
-                resolve(res.redirect(`/${localeFallback}`))
+                return res.redirect(`/${localeFallback}`)
             }
             // check if the provided locale is valid (country in the database)
             const requestLocaleIsValid = await isLocaleValid(requestLocale);
