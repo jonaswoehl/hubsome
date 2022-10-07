@@ -5,9 +5,13 @@
     {{~else if (lookup targetGroup (concat resourceGroup "_uuid"))}}
       {{~lookup targetGroup (concat resourceGroup "_uuid")}}
     {{~else if (lookup targetGroup resourceGroup)}}
-      {{~lookup targetGroup resourceGroup}}
+      {{~#if (lookup (lookup targetGroup resourceGroup) "uuid")}}
+        {{~lookup (lookup targetGroup resourceGroup) "uuid"}}
+      {{~else}}
+        {{~lookup targetGroup resourceGroup}}
+      {{~/if}}
     {{~else if (lookup targetGroup resourceGroup)}}
-      {{~#with (lookup targetGroup resourceGroup)}}{{this.uuid}}{{/with}}
+      {{~#with (lookup targetGroup resourceGroup)}}{{uuid}}{{/with}}
     {{~/if}}">
     <span class="select_option-item-active">
       {{#with (lookup targetGroup resourceGroup)}}
@@ -16,12 +20,12 @@
           {{#has ../type "==" "status"}}{{this}}{{/has}}
           {{#has ../type "==" "property_type"}}{{../this.name}}{{/has}}
         {{else}}
-          {{#if this.name}}
-            {{this.name}}
-          {{else if this.name_de}}
-            {{this.name_de}}
-          {{else if this.title}}
-            {{this.title}} {{first_name}} {{last_name}}
+          {{#if name}}
+            {{name}}
+          {{else if name_de}}
+            {{name_de}}
+          {{else if title}}
+            {{title}} {{first_name}} {{last_name}}
           {{/if}}
         {{/if}}
 
