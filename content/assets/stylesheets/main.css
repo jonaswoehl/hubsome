@@ -3985,3 +3985,49 @@ success view
     stroke-dashoffset: 0;
   }
 }
+
+/* --------------------------------------------------
+pagination
+-------------------------------------------------- */
+.pagination {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+.pagination header {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+}
+.pagination nav {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2rem;
+  width: 100%;
+}
+.pagination a {
+  color: white;
+  padding: 0.5rem;
+}
+.pagination a.current {
+  background-color: white;
+  color: black;
+}
+.pagination-previous-next {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+}
+.pagination-previous-next a {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+.pagination-previous-next svg {
+  height: 1rem;
+}
+.pagination-previous-next [data-type="previous"] {
+  transform: scaleX(-1);
+}
