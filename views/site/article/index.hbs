@@ -42,7 +42,7 @@
       </li>
     {{/foreach}}
   </ul>
-
+  {{> backend/pagination pagination=pagination resource="article"}}
 {{else}}
   Bisher sind keine Artikel vorhanden.
 {{/if}}
