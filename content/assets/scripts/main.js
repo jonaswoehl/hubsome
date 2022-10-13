@@ -787,186 +787,47 @@ try {
     editorCodeInput.addEventListener("input", updateEditorPreview);
     // update the HTML preview container by calling this function
     function updateEditorPreview() {
-      let regex;
-      let matches;
       // get the input of the editor field
-      let inputValue = editorCodeInput.value;
-      editorCodePreview.innerHTML = "";
-      let start = editorCodeInput.selectionStart;
-      let end = editorCodeInput.selectionEnd;
-      let inputUntilStart = inputValue.substring(start, 0);
-      let inputFromStart = inputValue.substring(end);
-      let regexWhiteSpace = /[^\S\t\n\r]/g;
+      const inputValue = editorCodeInput.value;
+      const start = editorCodeInput.selectionStart;
+      const end = editorCodeInput.selectionEnd;
+      const inputUntilStart = inputValue.substring(start, 0);
+      const inputFromStart = inputValue.substring(end);
+      const regexWhiteSpace = /[^\S\t\n\r]/g;
       try {
-
         switch (editorItem.dataset.language) {
           case "html":
             // ----------
             // HTML
             // ----------
             // auto complete
-            let lastTagBeforeCursor = inputUntilStart.substring(inputUntilStart.lastIndexOf("<"), inputUntilStart.lastIndexOf(">") + 1);
-            let openTagRegex = new RegExp(lastTagBeforeCursor, "g");
-            let closeTagRegex = new RegExp(generateClosingTag(lastTagBeforeCursor), "g");
-            let regexTag = /<[^\/].*?>/g;
-            let regexHandlebars = /\{\{/g;
-            let regexQuotationMark = /\"|\'/g;
-            let tagAmountBeforeCursor = Array.from(inputUntilStart.matchAll(openTagRegex)).length;
-            let tagAmountAfterCursor = Array.from(inputFromStart.matchAll(closeTagRegex)).length;
-            let skipTags = ["<br>", "<img>"];
+            const lastTagBeforeCursor = inputUntilStart.substring(inputUntilStart.lastIndexOf("<"), inputUntilStart.lastIndexOf(">") + 1);
+            const openTagRegex = new RegExp(lastTagBeforeCursor, "gm");
+            const closeTagRegex = new RegExp(generateClosingTag(lastTagBeforeCursor), "gm");
+            const regexTag = /<[^\/].*?>/g;
+            const tagAmountBeforeCursor = [...inputUntilStart.match(openTagRegex)].length;
+            const tagAmountAfterCursor = inputFromStart.match(closeTagRegex) !== null ? [...inputFromStart.match(closeTagRegex)].length : 0;
+            const skipTags = ["<br>", "<img>"];
             // html tags
-            if (regexTag.test(lastTagBeforeCursor) && tagAmountBeforeCursor > tagAmountAfterCursor && skipTags.includes(lastTagBeforeCursor) == false && (regexWhiteSpace.test(inputFromStart.charAt(0)) || inputFromStart.length == 0)) {
+            if (inputUntilStart.slice(-1) === ">" && regexTag.test(lastTagBeforeCursor) && tagAmountBeforeCursor > tagAmountAfterCursor && skipTags.includes(lastTagBeforeCursor) == false) {
               editorCodeInput.value = editorCodeInput.value.substring(0, start) + generateClosingTag(lastTagBeforeCursor) + editorCodeInput.value.substring(end);
               editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start;
             }
+            const regexHandlebars = /\{\{/g;
             // handlebars brackets
             if (regexHandlebars.test(inputUntilStart.substring(inputUntilStart.length - 2, inputUntilStart.length))) {
               editorCodeInput.value = editorCodeInput.value.substring(0, start) + "}}" + editorCodeInput.value.substring(end);
               editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start;
             }
-            // quotation marks
-            if (regexQuotationMark.test(inputUntilStart.substring(inputUntilStart.length - 1, inputUntilStart.length))) {
-              editorCodeInput.value = editorCodeInput.value.substring(0, start) + '"' + editorCodeInput.value.substring(end);
-              editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start;
-            }
-            // define the regex rules for all tags
-            regex = /(?<space>[^\S\t\n\r])|(?<linebreak>\r\n|\r|\n)|(?<tab>(\t))|(?<comment>\{\{!--.*?--\}\}|<!--.*?-->)|(?<tag><(?<tagname>.*?)>|<\/.*?>)|(?<function>#.*?[^\s]+|\/.*?[^\}\}]+|else)|(?<handlebars>\{\{|\}\})|(?<regular>.)/g;
-            matches = inputValue.matchAll(regex);
-            Array.from(matches).forEach(function(match, matchIndex) {
-              let lastChild = editorCodePreview.lastChild;
-              let span = document.createElement("span");
-              let directMatch = match[0];
-              let content = document.createTextNode(directMatch);
-              if (match.groups.regular) {
-                // ----------
-                // regular text
-                // ----------
-                if (lastChild && lastChild.classList.contains("editor-code_html-regular")) {
-                  // if the last node was a text element, expand it for a nicer DOM-structure
-                  lastChild.innerHTML += directMatch
-                } else {
-                  span.classList.add("editor-code_html-regular");
-                  content = document.createTextNode(directMatch);
-                  span.appendChild(content)
-                  editorCodePreview.appendChild(span)
-                }
-              } else if (match.groups.comment) {
-                span.classList.add("editor-code_html-comment");
-                content = document.createTextNode(directMatch);
-                span.appendChild(content);
-                editorCodePreview.appendChild(span);
-              } else if (match.groups.handlebars) {
-                span.classList.add("editor-code_html-handlebars");
-                content = document.createTextNode(directMatch);
-                span.appendChild(content);
-                editorCodePreview.appendChild(span);
-              } else if (match.groups.function) {
-                span.classList.add("editor-code_html-function");
-                content = document.createTextNode(directMatch);
-                span.appendChild(content);
-                editorCodePreview.appendChild(span);
-              } else if (match.groups.space) {
-                // ----------
-                // spaces
-                // ----------
-                span.classList.add("editor-code_html-space");
-                span.innerHTML = "<pre>&nbsp;</pre>"
-                editorCodePreview.appendChild(span)
-              } else if (match.groups.linebreak) {
-                // ----------
-                // line linebreaks
-                // ----------
-                let linebreak = document.createElement("br");
-                span.classList.add("editor-code_html-linebreak");
-                span.appendChild(linebreak);
-                editorCodePreview.appendChild(span);
-              } else if (match.groups.tab) {
-                // ----------
-                // tabs
-                // ----------
-                span.classList.add("editor-code_html-tab");
-                span.innerHTML = "<pre>&#9;</pre>";
-                editorCodePreview.appendChild(span)
-              } else if (match.groups.tag) {
-                // ----------
-                // tags
-                // ----------
-                let tagName = directMatch.replace(/<|>|\//g, "").split(" ");
-                // prepare the parent <span>
-                span.classList.add("editor-code_html-tag");
-                if (tagName.length > 0) {
-                  span.classList.add("editor-code_html-tag-" + tagName[0]);
-                }
-                content = document.createTextNode(directMatch);
-                // ----------
-                // extract the attributes from the tag, if available
-                // ----------
-                // get an array of all attributes in the tag block
-                let attributeBlock = directMatch.split(/\s/g);
-                if (attributeBlock.length > 1) {
-                  // get the actual tag name
-                  let tagStart = document.createTextNode(attributeBlock[0]);
-                  // start constructing the span
-                  span.appendChild(tagStart);
-                  // remove the first element which is the tag name
-                  attributeBlock.shift();
-                  // re-concat strings that where split by a whitespace but belong together (e.g. inline styles)
-                  attributeBlock.forEach(function(item, index) {
-                    if (/\:/g.test(item.slice(-1))) {
-                      // get the index where the quotation mark is closed again to identify the area where the whitespaces should be processed
-                      let indexEnd = attributeBlock.findIndex(function(item2, index2) {
-                        // make sure that the index to be found comes after the index of the current match
-                        return index2 > index && /\"/g.test(item2)
-                      })
-                      // concat the items where the whitespaces should be processed
-                      for (let i = index; i < indexEnd; i++) {
-                        item += " " + attributeBlock[i + 1]
-                      }
-                      // delete the processed items so they are not rendered twice
-                      attributeBlock.splice(index, indexEnd - index + 1, item)
-                    }
-                  })
-                  // construct an own span group for each attribute
-                  attributeBlock.forEach(function(attributeItem) {
-                    // initialize the <span> objects per attribute
-                    let spanAttribute = document.createElement("span");
-                    let spanValue = document.createElement("span");
-                    // cut off the quotation marks of the definitions to be able to style them differently
-                    attributeItem.replace(/\"/g, " ");
-                    // split the attribute definitions into an array containing the attribute and its value
-                    let tmp = attributeItem.replace(/\"|<|>/g, "").split("=");
-                    // create the span for the name of the attribute
-                    let spanAttributeContent = document.createTextNode(" " + tmp[0]);
-                    spanAttribute.classList.add("editor-code_html-attribute");
-                    spanAttribute.appendChild(spanAttributeContent);
-                    // append the attribute and its value as separate <span>s to the actual <span>
-                    span.appendChild(spanAttribute);
-                    // create the span for the value of the attribute
-                    let spanValueContent = document.createTextNode("");
-                    if (tmp[1]) {
-                      spanValueContent = document.createTextNode(tmp[1]);
-                    }
-                    spanValue.classList.add("editor-code_html-attribute-value");
-                    if (span.lastChild.classList.contains("editor-code_html-attribute-value") == false) {
-                      span.appendChild(document.createTextNode('="'))
-                    }
-                    spanValue.appendChild(spanValueContent);
-                    span.appendChild(spanValue);
-                    if (span.lastChild.classList.contains("editor-code_html-attribute-value") == true) {
-                      span.appendChild(document.createTextNode('"'))
-                    }
-
-
-                  });
-                  // close the tag again
-                  span.appendChild(document.createTextNode(">"));
-                } else {
-                  // if no attributes where found just append the <tag>
-                  span.appendChild(content)
-                }
-                // apend the span for the whole match
-                editorCodePreview.appendChild(span);
-              }
+            socket.emit("editor/preview", {
+              language: "html",
+              input: inputValue
+            });
+            socket.on("editor/preview/html", function(response) {
+              const html = document.createRange().createContextualFragment(response.data)
+              editorCodePreview.innerHTML = "";
+              editorCodePreview.appendChild(html)
+              socket.off("editor/preview/html")
             })
             break;
           case "text":
@@ -1022,156 +883,25 @@ try {
             // ----------
             // auto complete
             // brackets
-            let lastBracketBeforeCursor = inputUntilStart.substring(inputUntilStart.lastIndexOf("{"), inputUntilStart.lastIndexOf("}") + 1);
-            let regexBracket = /{|}/g;
-            let bracketAmountBeforeCursor = Array.from(inputUntilStart.matchAll(/{/g)).length;
-            let bracketAmountAfterCursor = Array.from(inputFromStart.matchAll(/}/g)).length;
+            const lastBracketBeforeCursor = inputUntilStart.substring(inputUntilStart.lastIndexOf("{"), inputUntilStart.lastIndexOf("}") + 1);
+            const regexBracket = /{|}/g;
+            const bracketAmountBeforeCursor = Array.from(inputUntilStart.matchAll(/{/g)).length;
+            const bracketAmountAfterCursor = Array.from(inputFromStart.matchAll(/}/g)).length;
             if (regexBracket.test(lastBracketBeforeCursor) && bracketAmountBeforeCursor > bracketAmountAfterCursor && (regexWhiteSpace.test(inputFromStart.charAt(0)) || inputFromStart.length == 0)) {
               editorCodeInput.value = editorCodeInput.value.substring(0, start) + "}" + editorCodeInput.value.substring(end);
               editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start;
             }
-            regex = /(?<space>[^\S\t\n\r])|(?<linebreak>\r\n|\r|\n)|(?<tab>(\t))|\.(?<class>.*?)|\#(?<id>.*?)\s|(?<function>.*?)\(|(?<bracket>{|})|(?<attribute>.*?):|(?<value>.*?);|(?<regular>[a-zA-Z,\.;:-\s]|\d)/gm;
-            matches = inputValue.matchAll(regex);
-            Array.from(matches).forEach(function(match, matchIndex) {
-              let lastChild = editorCodePreview.lastChild;
-              let span = document.createElement("span");
-              let directMatch = match[0];
-              let content = document.createTextNode(directMatch);
-              if (match.groups.class) {
-                // ----------
-                // regular text
-                // ----------
-                if (lastChild && lastChild.classList.contains("editor-code_css-class")) {
-                  // if the last node was a text element, expand it for a nicer DOM-structure
-                  lastChild.innerHTML += directMatch
-                } else {
-                  span.classList.add("editor-code_css-class");
-                  content = document.createTextNode(directMatch);
-                  span.appendChild(content)
-                  editorCodePreview.appendChild(span)
-                }
-              } else if (match.groups.id) {
-                // ----------
-                // regular text
-                // ----------
-                if (lastChild && lastChild.classList.contains("editor-code_css-id")) {
-                  // if the last node was a text element, expand it for a nicer DOM-structure
-                  lastChild.innerHTML += directMatch
-                } else {
-                  span.classList.add("editor-code_css-id");
-                  content = document.createTextNode(directMatch);
-                  span.appendChild(content)
-                  editorCodePreview.appendChild(span)
-                }
-              } else if (match.groups.bracket) {
-                span.classList.add("editor-code_css-bracket");
-                span.appendChild(content);
-                editorCodePreview.appendChild(span);
-              } else if (match.groups.attribute) {
-                // ----------
-                // regular text
-                // ----------
-                if (lastChild && lastChild.classList.contains("editor-code_css-attribute")) {
-                  // if the last node was a text element, expand it for a nicer DOM-structure
-                  lastChild.innerHTML += directMatch
-                } else {
-                  span.classList.add("editor-code_css-attribute");
-                  content = document.createTextNode(directMatch);
-                  span.appendChild(content)
-                  editorCodePreview.appendChild(span)
-                }
-              } else if (match.groups.value) {
-                // ----------
-                // regular text
-                // ----------
-                if (lastChild && lastChild.classList.contains("editor-code_css-value")) {
-                  // if the last node was a text element, expand it for a nicer DOM-structure
-                  lastChild.innerHTML += directMatch
-                } else {
-                  span.classList.add("editor-code_css-value");
-                  content = document.createTextNode(directMatch);
-                  span.appendChild(content)
-                  editorCodePreview.appendChild(span)
-                }
-              } else if (match.groups.regular) {
-                // ----------
-                // regular text
-                // ----------
-                if (lastChild && lastChild.classList.contains("editor-code_html-regular")) {
-                  // if the last node was a text element, expand it for a nicer DOM-structure
-                  lastChild.innerHTML += directMatch
-                } else {
-                  span.classList.add("editor-code_html-regular");
-                  content = document.createTextNode(directMatch);
-                  span.appendChild(content)
-                  editorCodePreview.appendChild(span)
-                }
-              } else if (match.groups.space) {
-                // ----------
-                // spaces
-                // ----------
-                if (lastChild && lastChild.classList.contains("editor-code_html-regular")) {
-                  // if the last node was a text element, expand it for a nicer DOM-structure
-                  lastChild.innerHTML += "&nbsp;"
-                } else {
-                  span.classList.add("editor-code_html-space");
-                  span.innerHTML = "<pre>&nbsp;</pre>"
-                  editorCodePreview.appendChild(span)
-                }
-              } else if (match.groups.tab) {
-                // ----------
-                // tabs
-                // ----------
-                span.classList.add("editor-code_html-tab");
-                span.innerHTML = "<pre>&#9;</pre>";
-                editorCodePreview.appendChild(span)
-              } else if (match.groups.linebreak) {
-                // ----------
-                // line linebreaks
-                // ----------
-                let linebreak = document.createElement("br");
-                span.classList.add("editor-code_html-linebreak");
-                span.appendChild(linebreak);
-                editorCodePreview.appendChild(span);
-              };
-            });
-            break;
+            socket.emit("editor/preview", {
+              language: "css",
+              input: inputValue
+            })
+            socket.on("editor/preview/css", function(response) {
+              const html = document.createRange().createContextualFragment(response.data)
+              editorCodePreview.innerHTML = "";
+              editorCodePreview.appendChild(html)
+              socket.off("editor/preview/css")
+            })
         }
-        // sort to rows
-        let currentNodes = editorCodePreview.childNodes;
-        let rowArray = [];
-        let lineDiv = document.createElement("div");
-        let divRowNumber = document.createElement("div");
-        divRowNumber.classList.add("editor-code_html-line_number");
-        let divRowContent = document.createElement("div");
-        divRowContent.classList.add("editor-code_html-line_content");
-        lineDiv.classList.add("editor-code_html-line");
-        lineDiv.appendChild(divRowNumber);
-        lineDiv.appendChild(divRowContent);
-        let lineNumber = 1;
-        divRowNumber.textContent = lineNumber;
-        if (currentNodes.length > 0) {
-          currentNodes.forEach(function(nodeItem, index) {
-            divRowNumber.textContent = lineNumber;
-            divRowContent.appendChild(nodeItem.cloneNode(true));
-            if (nodeItem.classList.contains("editor-code_html-linebreak")) {
-              lineNumber++;
-              rowArray.push(lineDiv.cloneNode(true));
-              divRowNumber.textContent = lineNumber;
-              divRowContent.innerHTML = "";
-            }
-            if (index == currentNodes.length - 1) {
-              rowArray.push(lineDiv.cloneNode(true));
-            }
-          })
-        } else {
-          divRowNumber.textContent = lineNumber;
-          rowArray.push(lineDiv.cloneNode(true));
-        }
-        editorCodePreview.innerHTML = "";
-        rowArray.forEach(function(item) {
-          editorCodePreview.appendChild(item);
-        });
         if (editorCodePreview.offsetHeight > 0) {
           editorCodeInput.style.height = editorCodePreview.offsetHeight + "px";
         }

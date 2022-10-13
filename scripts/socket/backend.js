@@ -32,6 +32,96 @@ export default function(socket, sessionData) {
       }
     })
   }
+  socket.on("editor/preview", function(data) {
+    let html = "";
+    const lines = [];
+    let regex;
+    switch (data.language) {
+      case "css":
+          regex = /(?<linebreak>\r\n|\r|\n)|(?<tab>\t)|(?<space>[^\S\t\n\r])|(?<class>\..*?(?=\s))|(?<id>#.*?(?=\s))|(?<attribute>.*?(?=:))|(?<value>(?<=:\s).*(?=;))|(?<bracket>\{\})|(?<regular>.*)/gm;
+          [...data.input.matchAll(regex)].forEach(function(match) {
+            const directMatch = match[0];
+            if (match.groups.id) {
+              html += `<span class="editor-code_css-id">${directMatch}</span>`
+            }
+            if (match.groups.class) {
+              html += `<span class="editor-code_css-class">${directMatch}</span>`
+            }
+            if (match.groups.attribute) {
+              html += `<span class="editor-code_css-attribute">${directMatch}:</span>`
+            }
+            if (match.groups.value) {
+              html += `<span class="editor-code_css-value">${directMatch}</span>`
+            }
+            if (match.groups.regular) {
+              html += `<span class="editor-code_css-regular">${directMatch}</span>`
+            }
+            if (match.groups.tab) {
+              html += `<span class="editor-code_html-tab"><pre>&#9;</pre></span>`
+            }
+            if (match.groups.space) {
+              html += `<span class="editor-code_html-space"><pre>&nbsp;</pre></span>`
+            }
+            if (match.groups.linebreak) {
+              html += `<span class="editor-code_css-linebreak"><br></span>`
+              lines.push(html)
+              html = "";
+            }
+        })
+        break;
+      case "html":
+        regex = /(?<linebreak>\r\n|\r|\n)|(?<tab>\t)|(?<space>[^\S\t\n\r])|(?<tag><.*?>)|(?<attribute>(?<=\s).*?(?=\=))|(?<value>(?<=\=\").*?(?=\"))|(?<handlebars>\{\{|\}\})|(?<regular>.)/gm;
+        [...data.input.matchAll(regex)].forEach(function(match) {
+          const directMatch = escapeHtmlString(match[0]);
+          if (match.groups.attribute) {
+            html += `<span class="editor-code_html-attribute">${directMatch}</span>`
+          }
+          if (match.groups.tag) {
+            html += `<span class="editor-code_html-tag">${directMatch}</span>`
+          }
+          if (match.groups.handlebars) {
+            html += `<span class="editor-code_html-handlebars">${directMatch}</span>`
+          }
+          if (match.groups.regular) {
+            html += `<span class="editor-code_html-regular">${directMatch}</span>`
+          }
+          if (match.groups.tab) {
+            html += `<span class="editor-code_html-tab"><pre>&#9;</pre></span>`
+          }
+          if (match.groups.space) {
+            html += `<span class="editor-code_html-space"><pre>&nbsp;</pre></span>`
+          }
+          if (match.groups.linebreak) {
+            html += `<span class="editor-code_html-linebreak"><br></span>`
+            lines.push(html)
+            html = "";
+          }
+        })
+        break;
+    }
+    if (html !== "") {
+      lines.push(html)
+    }
+    let htmlCompiled = "";
+    lines.forEach(function(item, index) {
+      htmlCompiled += `
+        <div class="editor-code_html-line">
+          <div class="editor-code_html-line_number">${index +1}</div>
+          <div class="editor-code_html-line_content">${item}</div>
+        </div>
+        `
+    })
+    socket.emit(`editor/preview/${data.language}`, {
+      status: "success",
+      data: htmlCompiled
+    })
+  })
+
+  function escapeHtmlString(string) {
+    return string
+      .replace("<", "&lt;")
+      .replace(">", "&gt;")
+  }
   // --------------------------------------------------
   // system information
   // --------------------------------------------------

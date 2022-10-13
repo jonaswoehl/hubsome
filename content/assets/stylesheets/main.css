@@ -2214,7 +2214,7 @@ input.editor-title {
   color: var(--color-elaskon-generic-hyperlink);
 }
 .editor-code_css-attribute {
-  color: var(--color-elaskon-generic-dark-shade-3)
+  color: var(--color-elaskon-generic-hyperlink);
 }
 .editor-code_css-value {
   color: green;
