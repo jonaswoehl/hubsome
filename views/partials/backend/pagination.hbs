@@ -1,0 +1,19 @@
+  <div class="pagination">
+    {{#with pagination}}
+      <header>
+        <div>Seite {{page.current}} von {{page.total}}</div>
+        <div>({{item.total}} {{terminology type="resource" term=../resource}} insgesamt)</div>
+      </header>
+      <nav>
+        <div>
+          {{#foreach page.item}}
+            <a href="?page={{index}}" class="icon-toggle {{#if current}}current{{/if}}">{{index}}</a>
+          {{/foreach}}          
+        </div>
+        <div class="pagination-previous-next">
+          {{#if page.previous}}<a href="?page={{page.previous}}" class="icon-toggle" data-type="previous">{{{svg "images/icons/arrow.svg"}}}</a>{{/if}}
+          {{#if page.next}}<a href="?page={{page.next}}" class="icon-toggle" data-type="next">{{{svg "images/icons/arrow.svg"}}}</a>{{/if}}
+        </div>
+      </nav>
+    {{/with}}
+  </div>
