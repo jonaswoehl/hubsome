@@ -2239,11 +2239,27 @@ input.editor-title {
 .editor-code_html-regular {
   line-break: anywhere;
 }
+.editor-code_js-declaration {
+  color: var(--color-elaskon-generic-hyperlink);
+}
+.editor-code_js-const {
+  color: #ff7b72;
+}
 .content-editor-sidebar {
   flex-direction: row;
   overflow: hidden;
-  background-color: var(--color-elaskon-web-darkgrey);
   transition: all var(--transition-timing-regular);
+  position: relative;
+}
+.content-editor-sidebar::before {
+  display: block;
+  position: absolute;
+  content: "";
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 1px;
+  background-color: var(--color-elaskon-generic-dark-shade-1);
 }
 .editor-sidebar-content {
   display: flex;

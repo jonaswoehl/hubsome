@@ -98,6 +98,73 @@ export default function(socket, sessionData) {
           }
         })
         break;
+      case "js":
+        regex = /(?<linebreak>\r\n|\r|\n)|(?<tab>\t)|(?<space>[^\S\t\n\r])|(?<declaration>(const|var|let|function|class)(?=\s))|(?<const>(?<=const\s).*?(?=\s))|(?<regular>.)/gm;
+        const variableConst = [];
+        [...data.input.matchAll(regex)].forEach(function(match) {
+          const directMatch = escapeHtmlString(match[0]);
+          if (match.groups.declaration) {
+            html += `<span class="editor-code_js-declaration">${directMatch}</span>`
+          }
+          if (match.groups.const) {
+            html += `<span class="editor-code_js-const">${directMatch}</span>`
+            variableConst.push(directMatch)
+          }
+          if (match.groups.regular) {
+            // const regex = /<span class="editor-code_js-regular">.*?<\/span>$/gm;
+            const regex = /(<span class="editor-code_js-regular">.*?<\/span>)/gm;
+            try {
+              if (regex.test(html) === true) {
+                let lastIndex = null;
+                for (const matchNew of html.matchAll(regex)) {
+                  // shared.debug(`match at index ${matchNew.index}`, matchNew)
+                  lastIndex = matchNew.index
+                }
+                if (lastIndex !== null) {
+                  // const lastIndex = html.search(regex);
+                  const textBefore = html.substring(0, lastIndex);
+                  const textAfter = html.substring(lastIndex, html.length);
+                  const regularContent = textAfter.match(/(?<=<span class="editor-code_js-regular">).*?(?=<\/span>)/gm)[0];
+                  const textRemaining = textAfter.replaceAll(`<span class="editor-code_js-regular">${regularContent}</span>`, "");
+                  const textModified = `<span class="editor-code_js-regular">${regularContent + directMatch}</span>`
+                  html = textBefore + textModified + textRemaining;           
+                } else {
+                  throw "no regular content found after regex.test()"  
+                }
+              } else {
+                throw "no regular content found"             
+              }
+            } catch(error) {
+              html += `<span class="editor-code_js-regular">${directMatch}</span>`
+            }
+          }
+          if (match.groups.tab) {
+            html += `<span class="editor-code_js-tab"><pre>&#9;</pre></span>`
+          }
+          if (match.groups.space) {
+            html += `<span class="editor-code_js-space"><pre>&nbsp;</pre></span>`
+          }
+          if (match.groups.linebreak) {
+            html += `<span class="editor-code_js-linebreak"><br></span>`
+            lines.push(html)
+            html = "";
+          }
+        });
+        // highlight all used const variables
+        variableConst.forEach(function(variableConstItem) {
+          const regexRegular = /(?<=<span class="editor-code_js-regular">).*(?=<\/span>)/gm
+          html = html.replaceAll(regexRegular, function(match) {
+            let result = match;
+            if (match.includes(variableConstItem)) {
+              const index = match.indexOf(variableConstItem);
+              const before = match.substring(0, index);
+              const after = match.substring(index, match.length);
+              result = `<span class="editor-code_js-regular">${before}</span><span class="editor-code_js-const">${variableConstItem}</span><span class="editor-code_js-regular">${after.replace(variableConstItem, "")}</span>`
+            }
+            return result
+          })
+        })
+        break;
     }
     if (html !== "") {
       lines.push(html)
@@ -110,7 +177,7 @@ export default function(socket, sessionData) {
           <div class="editor-code_html-line_content">${item}</div>
         </div>
         `
-    })
+    });
     socket.emit(`editor/preview/${data.language}`, {
       status: "success",
       data: htmlCompiled

@@ -770,7 +770,6 @@ try {
           if (lastTagBeforeCursor.includes("/") == true) {
             addRegularLinebreak();
           } else {
-            console.log("here")
             // insert a linebreak and a tab for nicer code formatting
             this.value = this.value.substring(0, start) + "\r\t\r" + this.value.substring(end);
             // re-position the cursor
@@ -820,6 +819,12 @@ try {
       const inputUntilStart = inputValue.substring(start, 0);
       const inputFromStart = inputValue.substring(end);
       try {
+        // auto complete
+        // brackets
+        const regexOpenBracket = /\{/gm;
+        const regexCloseBracket = /\}/gm;
+        const bracketAmountBeforeCursor = inputUntilStart.match(regexOpenBracket) !== null ? [...inputUntilStart.match(/{/gm)].length : 0;
+        const bracketAmountAfterCursor = inputFromStart.match(regexCloseBracket) !== null ? [...inputFromStart.match(/}/gm)].length : 0;
         switch (editorItem.dataset.language) {
           case "html":
             // ----------
@@ -859,13 +864,6 @@ try {
             // ----------
             // CSS
             // ----------
-            // auto complete
-            // brackets
-            const lastBracketBeforeCursor = inputUntilStart.substring(inputUntilStart.lastIndexOf("{"), inputUntilStart.lastIndexOf("}") + 1);
-            const regexOpenBracket = /\{/gm;
-            const regexCloseBracket = /\}/gm;
-            const bracketAmountBeforeCursor = inputUntilStart.match(regexOpenBracket) !== null ? [...inputUntilStart.match(/{/gm)].length : 0;
-            const bracketAmountAfterCursor = inputFromStart.match(regexCloseBracket) !== null ? [...inputFromStart.match(/}/gm)].length : 0;
             if (inputUntilStart.slice(-1) == "{" && bracketAmountBeforeCursor > bracketAmountAfterCursor) {
               editorCodeInput.value = editorCodeInput.value.substring(0, start) + "}" + editorCodeInput.value.substring(end);
               editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start;
@@ -879,7 +877,25 @@ try {
               editorCodePreview.innerHTML = "";
               editorCodePreview.appendChild(html)
               socket.off("editor/preview/css")
+            });
+            break;
+          case "js":
+            if (inputUntilStart.slice(-1) == "{" && bracketAmountBeforeCursor > bracketAmountAfterCursor) {
+              editorCodeInput.value = editorCodeInput.value.substring(0, start) + "}" + editorCodeInput.value.substring(end);
+              editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start;
+            }
+            socket.emit("editor/preview", {
+              language: "js",
+              input: inputValue
+            });
+            socket.on("editor/preview/js", function(response) {
+              console.log(response)
+              const html = document.createRange().createContextualFragment(response.data)
+              editorCodePreview.innerHTML = "";
+              editorCodePreview.appendChild(html)
+              socket.off("editor/preview/js")
             })
+            break;
         }
         if (editorCodePreview.offsetHeight > 0) {
           editorCodeInput.style.height = editorCodePreview.offsetHeight + "px";
