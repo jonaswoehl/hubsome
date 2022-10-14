@@ -7,14 +7,23 @@ import path from "path";
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 import * as file from "../../scripts/file/index.js";
+import * as route from "../../scripts/route/index.js";
 
 router.get("/:type?", async function(req, res) {
   let articleAll;
+  let pagination;
+  const queryLimit = "limit" in req.query ? parseInt(req.query.limit) : 25;
+  const queryOrderBy = "order_by" in req.query ? req.query.order_by : "name";
+  const queryPage = "page" in req.query ? parseInt(req.query.page) : 1;
+  const queryOffset = queryPage * queryLimit;
   if (req.params.type) {
-    articleAll = await database.article.all.getByType(req.params.type)
+    articleAll = await database.article.all.getByType(req.params.type);
   } else {
     articleAll = await database.article.all.get();
   }
+  pagination = new route.pagination.ResourcePagination(articleAll, queryLimit, queryPage, queryOrderBy);
+  route.pagination.orderAlphabetically(articleAll, "name");
+  articleAll = route.pagination.trimArray(articleAll, queryLimit, queryOffset);
   res.render("site/article/index", {
     title: [{
       name: "Artikel",
@@ -24,7 +33,8 @@ router.get("/:type?", async function(req, res) {
       link: "/backend/article/" + req.params.type
     }],
     type: req.params.type,
-    article: articleAll
+    article: articleAll,
+    pagination: pagination
   })
 })
 

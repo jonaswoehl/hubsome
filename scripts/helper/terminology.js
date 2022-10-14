@@ -16,28 +16,22 @@ export default function(options) {
       switch (options.hash.term) {
         case "advisor":
           return "Berater";
-          break;
+        case "article":
+          return "Artikel";
         case "business":
           return "Unternehmen";
-          break;
         case "division":
           return "Abteilung";
-          break;
         case "member":
           return "Mitglied";
-          break;
         case "membership":
           return "Mitgliedschaft";
-          break;
         case "role":
           return "Rolle";
-          break;
         case "user":
           return "Benutzer";
-          break;
         default:
           return "error (undefined)";
-          break;
       }
     }
   }
