@@ -751,29 +751,55 @@ try {
         let start = this.selectionStart;
         let end = this.selectionEnd;
         // get the text before the cursor position for further processing
-        let textBefore = editorCodeInput.value.substring(0, start);
-        if (textBefore.slice(-1) == ">") {
+        const textBefore = editorCodeInput.value.substring(0, start);
+        if (textBefore.slice(-1) == ">" || textBefore.slice(-1) == "{") {
+          let identifier;
+          switch (textBefore.slice(-1)) {
+            case ">":
+              identifier = "<"
+              break;
+            case "{":
+              identifier = "}"
+              break;
+          }
           // get the index of the last occurence of the "<" indicating a a tag (opening or closing)
-          let lastIndex = textBefore.lastIndexOf("<");
+          const lastIndex = textBefore.lastIndexOf(identifier);
           // extract the actual string of the tag
-          let lastTagBeforeCursor = textBefore.substring(lastIndex, start);
+          const lastTagBeforeCursor = textBefore.substring(lastIndex, start);
           // check if the tag is an opening tag
           if (lastTagBeforeCursor.includes("/") == true) {
             addRegularLinebreak();
           } else {
+            console.log("here")
             // insert a linebreak and a tab for nicer code formatting
             this.value = this.value.substring(0, start) + "\r\t\r" + this.value.substring(end);
             // re-position the cursor
             this.selectionStart = this.selectionEnd = start + 2;
           }
-        } else {
+        } else {
           addRegularLinebreak();
+          addTab();
         }
         function addRegularLinebreak() {
           // only insert a regular line break
-          editorCodeInput.value = editorCodeInput.value.substring(0, start) + "\r" + editorCodeInput.value.substring(end);
+          editorCodeInput.value = editorCodeInput.value.substring(0, start) + "\r\n" + editorCodeInput.value.substring(end);
+          // update the selection locations
+          start = end = start + 1;
           // re-position the cursor
-          editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start + 1;
+          editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start;
+        }
+        function addTab() {
+          // get the previous line of the input
+          const previousLine = textBefore.split("\n").pop();
+          const regexTab = /\t/g;
+          // count how many leading tabs are in the previous line
+          const tabAmount = previousLine.match(regexTab) !== null ? [...previousLine.match(regexTab)].length : 0;
+          // build the tab string to align the new rows intendention with the previous one
+          const tabString = "\t".repeat(tabAmount);
+          // insert the tabs into the new row
+          editorCodeInput.value = editorCodeInput.value.substring(0, start) + tabString + editorCodeInput.value.substring(end);
+          // update the cursor position
+          editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start + tabAmount;
         }
         updateEditorPreview();
       }
@@ -793,7 +819,6 @@ try {
       const end = editorCodeInput.selectionEnd;
       const inputUntilStart = inputValue.substring(start, 0);
       const inputFromStart = inputValue.substring(end);
-      const regexWhiteSpace = /[^\S\t\n\r]/g;
       try {
         switch (editorItem.dataset.language) {
           case "html":
@@ -830,53 +855,6 @@ try {
               socket.off("editor/preview/html")
             })
             break;
-          case "text":
-            // ----------
-            // regular text
-            // ----------
-            regex = /(?<space>[^\S\t\n\r])|(?<linebreak>\r\n|\r|\n)|(?<tab>(\t))|(?<regular>[a-zA-Z,\.;-]|\d)/g;
-            matches = inputValue.matchAll(regex);
-            Array.from(matches).forEach(function(match, matchIndex) {
-              let lastChild = editorCodePreview.lastChild;
-              let span = document.createElement("span");
-              let directMatch = match[0];
-              let content = document.createTextNode(directMatch);
-              if (match.groups.regular) {
-                // ----------
-                // regular text
-                // ----------
-                if (lastChild && lastChild.classList.contains("editor-code_html-regular")) {
-                  // if the last node was a text element, expand it for a nicer DOM-structure
-                  lastChild.innerHTML += directMatch
-                } else {
-                  span.classList.add("editor-code_html-regular");
-                  content = document.createTextNode(directMatch);
-                  span.appendChild(content)
-                  editorCodePreview.appendChild(span)
-                }
-              } else if (match.groups.space) {
-                // ----------
-                // spaces
-                // ----------
-                if (lastChild && lastChild.classList.contains("editor-code_html-regular")) {
-                  // if the last node was a text element, expand it for a nicer DOM-structure
-                  lastChild.innerHTML += "&nbsp;"
-                } else {
-                  span.classList.add("editor-code_html-space");
-                  span.innerHTML = "<pre>&nbsp;</pre>"
-                  editorCodePreview.appendChild(span)
-                }
-              } else if (match.groups.linebreak) {
-                // ----------
-                // line linebreaks
-                // ----------
-                let linebreak = document.createElement("br");
-                span.classList.add("editor-code_html-linebreak");
-                span.appendChild(linebreak);
-                editorCodePreview.appendChild(span);
-              };
-            });
-            break;
           case "css":
             // ----------
             // CSS
@@ -884,10 +862,11 @@ try {
             // auto complete
             // brackets
             const lastBracketBeforeCursor = inputUntilStart.substring(inputUntilStart.lastIndexOf("{"), inputUntilStart.lastIndexOf("}") + 1);
-            const regexBracket = /{|}/g;
-            const bracketAmountBeforeCursor = Array.from(inputUntilStart.matchAll(/{/g)).length;
-            const bracketAmountAfterCursor = Array.from(inputFromStart.matchAll(/}/g)).length;
-            if (regexBracket.test(lastBracketBeforeCursor) && bracketAmountBeforeCursor > bracketAmountAfterCursor && (regexWhiteSpace.test(inputFromStart.charAt(0)) || inputFromStart.length == 0)) {
+            const regexOpenBracket = /\{/gm;
+            const regexCloseBracket = /\}/gm;
+            const bracketAmountBeforeCursor = inputUntilStart.match(regexOpenBracket) !== null ? [...inputUntilStart.match(/{/gm)].length : 0;
+            const bracketAmountAfterCursor = inputFromStart.match(regexCloseBracket) !== null ? [...inputFromStart.match(/}/gm)].length : 0;
+            if (inputUntilStart.slice(-1) == "{" && bracketAmountBeforeCursor > bracketAmountAfterCursor) {
               editorCodeInput.value = editorCodeInput.value.substring(0, start) + "}" + editorCodeInput.value.substring(end);
               editorCodeInput.selectionStart = editorCodeInput.selectionEnd = start;
             }
