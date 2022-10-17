@@ -22,6 +22,8 @@ import * as mailbox from "./mailbox/index.js";
 import * as member from "./member/index.js";
 import * as membership from "./membership/index.js";
 import * as navigation from "./navigation/index.js";
+import * as order from "./order/index.js";
+import * as orderHasResource from "./order_has_resource/index.js";
 import * as page from "./page/index.js";
 import * as pageHasResource from "./page_has_resource/index.js";
 import * as post from "./post/index.js";
@@ -41,4 +43,4 @@ import * as theme from "./theme/index.js";
 import * as token from "./token/index.js";
 import * as user from "./user/index.js";
 
-export {advisor, api, article, articleHasResource, business, businessHasResource, cart, cartHasResource, chat, codeSnippet, component, country, division, email, emailHasResource, extension, file, fileHasResource, gender, history, inquiry, inquiryHasResource, mailbox, member, membership, navigation, page, pageHasResource, post, postHasResource, promotion, promotionHasResource, role, roleHasResource, session, setting, setup, share, tag, theme, token, user}
+export {advisor, api, article, articleHasResource, business, businessHasResource, cart, cartHasResource, chat, codeSnippet, component, country, division, email, emailHasResource, extension, file, fileHasResource, gender, history, inquiry, inquiryHasResource, mailbox, member, membership, navigation, order, orderHasResource, page, pageHasResource, post, postHasResource, promotion, promotionHasResource, role, roleHasResource, session, setting, setup, share, tag, theme, token, user}

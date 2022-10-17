@@ -159,7 +159,7 @@ const tables = {
     createQuery: `CREATE TABLE IF NOT EXISTS article (
       id INT(4) UNSIGNED AUTO_INCREMENT,
       uuid VARCHAR(36) NOT NULL UNIQUE,
-      reference_number VARCHAR(255) UNIQUE,
+      reference_number VARCHAR(255) NOT NULL UNIQUE,
       name VARCHAR(255) NOT NULL,
       type VARCHAR(50) NOT NULL,
       config TEXT,
@@ -585,6 +585,31 @@ const tables = {
     //   ('` + shared.uuid.create() + `', 'frontend', 'frontend_main', 'Frontend Primär', 'setup'),
     //   ('` + shared.uuid.create() + `', 'frontend', 'frontend_footer', 'Frontend Footer', 'setup')
     // `
+  },
+  order: {
+    createQuery: `CREATE TABLE IF NOT EXISTS order (
+      id BIGINT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      reference_number VARCHAR(255) NOT NULL UNIQUE,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, reference_number)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS order"
+  },
+  order_has_resource: {
+    createQuery: `CREATE TABLE IF NOT EXISTS order_has_resource (
+      id BIGINT(4) NOT NULL UNIQUE,
+      order_uuid VARCHAR(36) NOT NULL,
+      resource_uuid VARcHAR(36) NOT NULL,
+      resource VARCHAR(50) NOT NULL,
+      PRIMARY KEY (id)
+    )
+    `
   },
   page: {
     createQuery: `CREATE TABLE IF NOT EXISTS page (

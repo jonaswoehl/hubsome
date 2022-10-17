@@ -76,4 +76,19 @@ function updateTimestamp(uuid) {
     })
 }
 
-export {create, get, getByResource, updateTimestamp};
+function remove(cartUuid) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "DELETE FROM cart WHERE uuid=?",
+            values: [cartUuid]
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+export {create, get, getByResource, updateTimestamp, remove};
