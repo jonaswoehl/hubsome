@@ -751,7 +751,8 @@ const tables = {
   session: {
     createQuery: `CREATE TABLE IF NOT EXISTS session (
       id INT(4) UNSIGNED AUTO_INCREMENT,
-      session_id VARCHAR(255) NOT NULL,
+      session_id VARCHAR(255) NOT NULL UNIQUE,
+      socket_id VARCHAR(50) UNIQUE,
       data TEXT NOT NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       expires_at INT(11) UNSIGNED,

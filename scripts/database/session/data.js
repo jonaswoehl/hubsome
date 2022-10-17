@@ -24,4 +24,19 @@ function getBySessionId(sessionId) {
     })
 }
 
-export {getBySessionId}
+function updateSocketId(sessionId, socketId) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "UPDATE session SET socket_id=? WHERE session_id=?",
+            values: [socketId, sessionId]
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+export {getBySessionId, updateSocketId}
