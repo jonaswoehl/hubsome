@@ -1,0 +1,100 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+  <div class="content-header_item content-header_icons">
+    <div class="content-header_icon-section">
+      <div class="content-header_icon icon-toggle" id="editor_sidebar-toggle">{{{svg "images/icons/sidebar.svg"}}}</div>
+    </div>
+    <div class="content-header_icon-section">
+      <div class="content-header_icon file-browser-icon_batch-edit icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
+    </div>
+    <div class="content-header_icon-section">
+      <a class="content-header_icon" href="/backend/page/delete?uuid={{page.data.uuid}}">{{{svg "images/icons/bin.svg"}}}</a>
+    </div>
+  </div>
+  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_chat-update">Speichern</button>
+{{/insert}}
+{{#with chat}}
+    <div class="chat" data-status="{{status}}" data-uuid="{{uuid}}">
+        <div class="chat-content">
+            <div class="chat-information">
+                <div class="chat-profile">
+                    {{!-- avatars and profile links for each linked member --}}
+                    <div data-resource="member">
+                        {{#foreach member}}
+                            <a href="/backend/member/{{uuid}}/edit">
+                                {{{avatar first_initial=first_name last_initial=last_name resource_group="member" resource_uuid=uuid size="s"}}}
+                            </a>
+                        {{/foreach}}
+                    </div>
+                    <div data-resource="advisor">
+                        {{#foreach advisor}}
+                            <a href="/backend/advisor/{{uuid}}/edit" data-resource="advisor">
+                                {{{avatar first_initial=first_name last_initial=last_name resource_group="advisor" resource_uuid=uuid size="s"}}}
+                            </a>
+                        {{/foreach}}
+                    </div>
+                </div>
+                <div class="chat-title">
+                    <h2>{{title}}</h2>
+                    <div>{{conversation.length}} Nachrichten insgesamt</div>
+                    <div>ID: {{uuid}}</div>
+                </div>
+                <div class="chat-status">
+                    <span>Aktueller Status</span>
+                    <div class="patch" data-status="{{status}}">{{status}}</div>
+                </div>
+            </div>
+            <div class="conversation">
+                {{> backend/chat_conversation conversation=conversation}}
+            </div>
+            <form id="form_chat-reply" method="post" data-uuid="{{uuid}}">
+                <h2>Antwort verfassen</h2>
+                <textarea name="message" rows="4" placeholder="Antwort hier eingeben"></textarea>
+                <div class="form_section-element form_input-container">
+                    <label class="form_input-label" for="advisor">Absenden als</label>
+                    {{> shared/input/select targetGroup=this resourceGroup="sender" selectOption=../advisor type="person"}}
+                </div>
+                <button class="button button_main-action" type="submit">{{{svg "images/icons/send.svg"}}}<span>Absenden</span></button>
+            </form>
+        </div>
+        {{!-- sidebar --}}
+        <div class="content-editor-sidebar" id="editor_sidebar" data-visible="{{#if session.user.config.editor.sidebar.visible}}{{session.user.config.editor.sidebar.visible}}{{else}}false{{/if}}">
+            <div class="editor-sidebar-content" data-visible="{{#if session.user.config.editor.sidebar.visible}}{{session.user.config.editor.sidebar.visible}}{{else}}false{{/if}}">
+                {{!-- main section --}}
+                {{!-- slide 1 --}}
+                <form id="form_chat-update" class="content-editor-sidebar-slide" data-uuid="{{uuid}}" data-shortcut="true">
+                    <h1 class="form_section-title">Überschrift</h1>
+                    <div class="form_section-element form_input-container">
+                        <label class="form_input-label" for="title">Betreff</label>
+                        <input type="text" name="title" value="{{title}}">
+                    </div>
+                    {{!-- member multi select --}}
+                    <div class="form_section-element form_input-container">
+                        <label class="form_input-label" for="advisor">Verknüpfte {{terminology type="resource" term="member"}}</label>
+                        {{> shared/input/multi-select resourceGroup="member" selectOption=../member selectResult=member}}
+                    </div>
+                    {{!-- advisor multi select --}}
+                    <div class="form_section-element form_input-container">
+                        <label class="form_input-label" for="advisor">Zuständige {{terminology type="resource" term="advisor"}}</label>
+                        {{> shared/input/multi-select resourceGroup="advisor" selectOption=../advisor selectResult=advisor}}
+                    </div>
+                     <div class="form_section-element form_input-container">
+                        <label class="form_input-label" for="status">Aktueller Status</label>
+                        {{> shared/input/select targetGroup=this resourceGroup="status" selectOption=../status type="status"}}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{{/with}}
+
+{{!-- inserts --}}
+{{!-- overlays --}}
+{{#insert "overlay"}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
+{{/insert}}
+{{!-- scripts --}}
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/chat.js"}}"></script>
+{{/insert}}

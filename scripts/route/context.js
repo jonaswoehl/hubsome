@@ -374,6 +374,13 @@ function getRequestInformation(context, req) {
                 }
             }
             // ----------
+            // chats
+            // ----------
+            if (sessionResource !== null) {
+                const resourceChat = await database.chat.data.getByResource(context.session[sessionResource.resource].uuid, sessionResource.resource);
+                context.session[sessionResource.resource].chat = resourceChat;                
+            }
+            // ----------
             // resource config
             // ----------
             await Promise.all(resource.map(async function(resourceItem) {

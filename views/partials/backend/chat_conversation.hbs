@@ -1,0 +1,15 @@
+{{#foreach conversation}}
+    <div class="conversation-item" data-uuid="{{uuid}}" data-type="{{#has type "==" "request"}}request{{else}}response{{/has}}">
+        <footer class="conversation-item-footer">
+            <div><strong>{{sender.data.first_name}} {{sender.data.last_name}}</strong> schrieb am {{date created_at}}</div>
+            <div class="conversation-item-icons">
+                {{#has type "==" "response"}}{{{svg "images/icons/edit.svg"}}}{{/has}}
+                {{{svg "images/icons/download.svg"}}}
+                {{{svg "images/icons/bin.svg" data-action="delete"}}}
+            </div>
+        </footer>
+        <div class="conversation-content">
+            <p>{{message}}</p>
+        </div>
+    </div>
+{{/foreach}}

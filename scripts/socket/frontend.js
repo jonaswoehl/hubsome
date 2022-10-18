@@ -10,7 +10,7 @@ import * as route from "../route/index.js";
 import * as locale from "../locale/index.js";
 import * as extensionDirectory from "../../content/themes/partner.elaskon.de-theme/extensions/index.js";
 
-export default async function(socket, sessionData) {
+export default async function(io, socket, sessionData) {
   // generic function that gets the member data from the member object set in the session data on demand
   function getSessionMember() {
     return new Promise(async function(resolve, reject) {
@@ -299,12 +299,59 @@ export default async function(socket, sessionData) {
   socket.on("chat/create", async function(data) {
     try {
       const sessionResource = await getSessionResource();
-      await database.chat.data.create(null, sessionResource.resource, sessionResource.uuid);
+      const chatUuid = shared.uuid.create();
+      await database.chat.data.create(chatUuid, sessionResource.resource, sessionResource.uuid);
+      await database.chat.data.setActive(chatUuid, true);
       socket.emit("chat/create", {
+        status: "success",
+        uuid: chatUuid
+      })
+      socket.join(`chat/${chatUuid}`);
+    } catch(error) {
+      socket.emit("chat/create", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+
+  socket.on("chat/request", async function(data) {
+    try {
+      if ("chat_uuid" in data == false) {
+        throw "no chat uuid provided"
+      }
+      const chatUuid = data.chat_uuid;
+      const sessionResource = await getSessionResource();
+      const permission = await database.chat.data.validateResource(chatUuid, sessionResource.resource, sessionResource.uuid);
+      if (permission == false) {
+        throw "permission denied"
+      }
+      const message = await database.chat.data.updateConversation(chatUuid, sessionResource.uuid, sessionResource.resource, "request", data.message);
+      socket.join(`chat/${chatUuid}`);
+      await database.chat.shared.extendConversationItem(message);
+      socket.to(`chat/${chatUuid}`).emit(`chat/${chatUuid}`, {
+        status: "success",
+        data: message
+      })
+      socket.emit("chat/request", {
+        status: "success"
+      });
+    } catch(error) {
+      socket.emit("chat/request", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+
+  socket.on("chat/room/connect", function(data) {
+    try {
+      socket.join(`chat/${data.chat_uuid}`)
+      socket.emit("chat/room/connect", {
         status: "success"
       })
     } catch(error) {
-      socket.emit("chat/create", {
+      socket.emit("chat/room/connect", {
         status: "error",
         error: error
       })
@@ -419,23 +466,46 @@ export default async function(socket, sessionData) {
     }
   })
 
+  // --------------------------------------------------
+  // rendering
+  // --------------------------------------------------
+  socket.on("render/partial", async function(data) {
+    try {
+      // const context = await getContext();
 
-  function getContext(context) {
+      const context = await getContext()
+      engine.frontend().renderView(`content/themes/partner.elaskon.de-theme/views/partials/${data.path}.hbs`, {...context, ...{
+        layout: false
+      }}, function(error, html) {
+        if (error) {
+          throw error
+        } else {
+          socket.emit("render/partial", {
+            status: "success",
+            data: html
+          })
+        }
+      })
+    } catch(error) {
+      socket.emit("render/partial", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+
+
+  function getContext() {
     return new Promise(async function(resolve, reject) {
-      const member = await getSessionMember();
-      const advisor = await getSessionAdvisor();
-      const req = await getReq();
-      if (typeof context == "undefined") {
-        context = {}
+      try {
+        const { sessionContext, sessionExpress } = await import("../../routes/frontend/index.js");
+        const expressData = sessionExpress[sessionData.session_id];
+        let context = {...sessionContext[sessionData.session_id]};
+        await route.context.getRequestInformation(context, expressData.req)
+        resolve(context)
+      } catch(error) {
+        reject(`error getting socket context: ${error}`)
       }
-      await route.context.getPublic(context, req);
-      if (member !== null) {
-        await route.context.getMember(member.uuid, context, req)
-      }
-      if (advisor !== null) {
-        await route.context.getAdvisor(advisor.uuid, context, req)
-      }
-      resolve(context)
     })
   }
   // --------------------------------------------------

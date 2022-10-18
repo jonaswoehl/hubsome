@@ -872,6 +872,18 @@ lists
 .patch_status-external {
   background-color: var(--color-elaskon-product-accent-green);
 }
+.patch_notification {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  height: 1.8rem;
+  font-size: 0.8rem;
+  aspect-ratio: 1;
+  background-color: white;
+  color: black;
+}
 .patch_resource {
   background-color: var(--color-elaskon-generic-dark-shade-1);
   color: var(--color-elaskon-generic-white);
