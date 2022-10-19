@@ -344,6 +344,18 @@ const tables = {
       ('` + uuidComponentSetting + `', 'setting', 'Einstellungen', 'setup')
     `
   },
+  currency: {
+    createQuery: `CREATE TABLE IF NOT EXISTS currency (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      name VARCHAR(50) NOT NULL UNIQUE,
+      iso_code VARCHAR(3) NOT NULL UNIQUE,
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, name, iso_code)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS currency"
+  },
   division: {
     createQuery: `CREATE TABLE IF NOT EXISTS division (
       id SMALLINT(2) UNSIGNED AUTO_INCREMENT,
@@ -752,7 +764,6 @@ const tables = {
     createQuery: `CREATE TABLE IF NOT EXISTS session (
       id INT(4) UNSIGNED AUTO_INCREMENT,
       session_id VARCHAR(255) NOT NULL UNIQUE,
-      socket_id VARCHAR(50) UNIQUE,
       data TEXT NOT NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       expires_at INT(11) UNSIGNED,
