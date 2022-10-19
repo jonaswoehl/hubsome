@@ -1,12 +1,14 @@
 const socketFrontend = io("/");
 
+// --------------------------------------------------
+// conversation view
+// --------------------------------------------------
 const chat = document.querySelector(".chat");
 if (chat) {
     try {
         const chatUuid = chat.dataset.uuid;
         connectToRoom(chatUuid);
         socketFrontend.on(`chat/${chatUuid}`, async function(response) {
-            console.log(response)
             if (response.status === "success") {
                 displayMessageNotification(response.data)
                  await renderConversation(chatUuid);
@@ -16,6 +18,11 @@ if (chat) {
         console.log(error)
     }
 
+    /**
+     * 
+     * @param {*} chatUuid 
+     * @returns 
+     */
     function renderConversation(chatUuid) {
         return new Promise(function(resolve, reject) {
             socket.emit("backend/render/chat/conversation", {
@@ -35,6 +42,10 @@ if (chat) {
             })
         })
     }
+    /**
+     * 
+     * @param {*} conversationItem 
+     */
     async function displayMessageNotification(conversationItem) {
         try {
             await getNotificationPermission();
@@ -46,7 +57,6 @@ if (chat) {
         }
 
     }
-
     /**
      * 
      * @returns resolves when the permission was granted
@@ -83,16 +93,40 @@ if (chat) {
         return new Promise(function(resolve, reject) {
             socketFrontend.emit("chat/room/connect", {
                 chat_uuid: chatUuid
-            });
-            socketFrontend.on("chat/room/connect", function(response) {
+            }, function(response) {
                 if (response.status === "success") {
+                    console.log("connected")
                     resolve()
                 } else {
                     reject(`error when joining chat room: ${response.error}`)
                 }
-                socket.off("chat/room/connect")
-            })
+                socketFrontend.off("chat/room/connect")
+            });
         })
     }
 }
 
+// --------------------------------------------------
+// reply form
+// --------------------------------------------------
+const formChatReply = document.querySelector("#form_chat-reply");
+if (formChatReply) {
+    formChatReply.addEventListener("submit", function(event) {
+        event.preventDefault();
+        const chatUuid = chat.dataset.uuid;
+        const message = formChatReply.querySelector('textarea[name="message').value;
+        let sender = null;
+        const selectSender = formChatReply.querySelector("#select_sender");
+        if (selectSender.dataset.resourceGroupUuid !== "") {
+            sender = selectSender.dataset.resourceGroupUuid
+        }
+        socketFrontend.emit("chat/response", {
+            user_uuid: userUuid,
+            chat_uuid: chatUuid,
+            advisor_uuid: sender,
+            message: message
+        }, function(response) {
+            console.log(response)
+        })
+    })
+}

@@ -1,3 +1,4 @@
+import * as core from "../core/index.js";
 import * as database from "../database/index.js";
 import * as config from "../../config.js";
 import * as email from "../email/index.js";
@@ -11,12 +12,15 @@ import * as locale from "../locale/index.js";
 import * as extensionDirectory from "../../content/themes/partner.elaskon.de-theme/extensions/index.js";
 
 export default async function(io, socket, sessionData) {
-  // generic function that gets the member data from the member object set in the session data on demand
+  /**
+   * 
+   * @returns 
+   */
   function getSessionMember() {
     return new Promise(async function(resolve, reject) {
       try {
         if ("member" in sessionData.data) {
-          let member = await database.member.data.get(sessionData.data.member.uuid);
+          const member = await database.member.data.get(sessionData.data.member.uuid);
           resolve(member)
         } else {
           resolve(null)
@@ -26,12 +30,34 @@ export default async function(io, socket, sessionData) {
       }
     })
   }
+  /**
+   * 
+   * @returns 
+   */
   function getSessionAdvisor() {
     return new Promise(async function(resolve, reject) {
       try {
         if ("advisor" in sessionData.data) {
-          let advisor = await database.advisor.data.get(sessionData.data.advisor.uuid);
+          const advisor = await database.advisor.data.get(sessionData.data.advisor.uuid);
           resolve(advisor)
+        } else {
+          resolve(null)
+        }
+      } catch(error) {
+        reject(error)
+      }
+    })
+  }
+  /**
+   * 
+   * @returns 
+   */
+  function getSessionUser() {
+    return new Promise(async function(resolve, reject) {
+      try {
+        if ("user" in sessionData.data) {
+          const user = await database.user.data.get(sessionData.data.user.uuid);
+          resolve(user)
         } else {
           resolve(null)
         }
@@ -49,7 +75,7 @@ export default async function(io, socket, sessionData) {
       let resource = null;
       let resourceUuid = null;
       try {
-        let member = await getSessionMember();
+        const member = await getSessionMember();
         if (member == null) {
           throw "no session member found"
         }
@@ -59,12 +85,22 @@ export default async function(io, socket, sessionData) {
         // to do
       }
       try {
-        let advisor = await getSessionAdvisor();
+        const advisor = await getSessionAdvisor();
         if (advisor == null) {
           throw "no session advisor found"
         }
         resource = "advisor";
         resourceUuid = advisor.uuid;
+      } catch(error) {
+        // to do
+      }
+      try {
+        const user = await getSessionUser();
+        if (user == null) {
+          throw "no session user found"
+        }
+        resource = "user";
+        resourceUuid = user.uuid;
       } catch(error) {
         // to do
       }
@@ -296,25 +332,24 @@ export default async function(io, socket, sessionData) {
   // --------------------------------------------------
   // chats
   // --------------------------------------------------
-  socket.on("chat/create", async function(data) {
+  socket.on("chat/create", async function(callback) {
     try {
       const sessionResource = await getSessionResource();
       const chatUuid = shared.uuid.create();
       await database.chat.data.create(chatUuid, sessionResource.resource, sessionResource.uuid);
       await database.chat.data.setActive(chatUuid, true);
-      socket.emit("chat/create", {
+      socket.join(`chat/${chatUuid}`);
+      callback({
         status: "success",
         uuid: chatUuid
       })
-      socket.join(`chat/${chatUuid}`);
     } catch(error) {
-      socket.emit("chat/create", {
+      callback({
         status: "error",
         error: error
       })
     }
   })
-
   socket.on("chat/request", async function(data) {
     try {
       if ("chat_uuid" in data == false) {
@@ -343,15 +378,44 @@ export default async function(io, socket, sessionData) {
       })
     }
   })
-
-  socket.on("chat/room/connect", function(data) {
+  socket.on("chat/response", async function(data, callback) {
     try {
-      socket.join(`chat/${data.chat_uuid}`)
-      socket.emit("chat/room/connect", {
+      if ("chat_uuid" in data == false) {
+        throw "no chat uuid provided"
+      }
+      const chatUuid = data.chat_uuid;
+      const sessionResource = await getSessionResource();
+      let message = null;
+      if (sessionResource.resource === "user") {
+        message = await database.chat.data.updateConversation(chatUuid, data.advisor_uuid, "advisor", "response", data.message);
+      } else {
+        message = await database.chat.data.updateConversation(chatUuid, sessionResource.uuid, sessionResource.resource, "response", data.message)
+      }
+      socket.join(`chat/${chatUuid}`);
+      await database.chat.shared.extendConversationItem(message);
+      socket.to(`chat/${chatUuid}`).emit(`chat/${chatUuid}`, {
+        status: "success",
+        data: message
+      })
+      callback({
         status: "success"
       })
     } catch(error) {
-      socket.emit("chat/room/connect", {
+      callback({
+        status: "error",
+        error: error
+      })
+    }
+  })
+
+  socket.on("chat/room/connect", function(data, callback) {
+    try {
+      socket.join(`chat/${data.chat_uuid}`);
+      callback({
+        status: "success"
+      })
+    } catch(error) {
+      callback({
         status: "error",
         error: error
       })

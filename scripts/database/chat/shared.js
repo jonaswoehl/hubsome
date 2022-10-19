@@ -11,7 +11,6 @@ const database = {
 function extend(chatItem, options) {
     return new Promise(async function(resolve, reject) {
         try {
-            chatItem[chatItem.resource] = await database[chatItem.resource].data.get(chatItem.resource_uuid);
             if (typeof chatItem.conversation === "string") {
                 chatItem.conversation = JSON.parse(chatItem.conversation);
             }
@@ -23,14 +22,34 @@ function extend(chatItem, options) {
                 response: 0
             }
             if (chatItem.conversation !== null) {
-                await Promise.all(chatItem.conversation.map(async function(conversationItem) {
-                    await extendConversationItem(conversationItem);
+                chatItem.conversation.forEach(function(conversationItem) {
                     if (conversationItem.seen == false) {
                         chatItem.unseen[conversationItem.type]++;
+                    }                    
+                })
+                if (typeof options !== "undefined") {
+                    if ("conversation" in options) {
+                        await extendConversation(chatItem.conversation)
                     }
-                }))
+                }
             }
+            chatItem[chatItem.resource] = await database[chatItem.resource].data.get(chatItem.resource_uuid);
             resolve(chatItem)
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
+function extendConversation(conversation) {
+    return new Promise(async function(resolve, reject) {
+        try {
+            if (conversation !== null) {
+                await Promise.all(conversation.map(async function(conversationItem) {
+                    await extendConversationItem(conversationItem)
+                }))                
+            }
+            resolve(conversation)
         } catch(error) {
             reject(error)
         }
@@ -41,7 +60,6 @@ function extendConversationItem(conversationItem, options) {
     return new Promise(async function(resolve, reject) {
         try {
             conversationItem.sender.data = await database[conversationItem.sender.resource].data.get(conversationItem.sender.uuid);
-
             resolve(conversationItem)
         } catch(error) {
             reject(error)
@@ -49,4 +67,4 @@ function extendConversationItem(conversationItem, options) {
     })
 }
 
-export {extend, extendConversationItem}
+export {extend, extendConversation, extendConversationItem}

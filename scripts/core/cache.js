@@ -23,4 +23,18 @@ function clearFrontendBySession(sessionId) {
     })
 }
 
-export {clearFrontend, clearFrontendBySession}
+function get(sessionId) {
+    return new Promise(function(resolve, reject) {
+        try {
+            const cache = cacheFrontend.get(sessionId);
+            if (cache == undefined) {
+                throw `no cache for session_id ${sessionId}`
+            }
+            resolve(cache) 
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
+export {clearFrontend, clearFrontendBySession, get}

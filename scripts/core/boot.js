@@ -1,3 +1,7 @@
+import * as coreCache from "./cache.js";
+const core = {
+    cache: coreCache
+}
 import * as database from "../database/index.js";
 import * as extensionThemeActive from "../../content/themes/partner.elaskon.de-theme/extensions/index.js";
 import { promises as fs } from "fs";
@@ -9,6 +13,7 @@ import * as config from "../../config.js";
 function execute() {
     return new Promise(async function(resolve, reject) {
         try {
+            await cacheClearing();
             await extensionInitialization();
             resolve();
         } catch(error) {
@@ -41,6 +46,16 @@ function extensionInitialization() {
                 } catch(error) {}
             });
             resolve()
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
+function cacheClearing() {
+    return new Promise(async function(resolve, reject) {
+        try {
+            await core.cache.clearFrontend();
         } catch(error) {
             reject(error)
         }

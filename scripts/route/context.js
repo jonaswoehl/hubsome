@@ -378,6 +378,9 @@ function getRequestInformation(context, req) {
             // ----------
             if (sessionResource !== null) {
                 const resourceChat = await database.chat.data.getByResource(context.session[sessionResource.resource].uuid, sessionResource.resource);
+                if (resourceChat !== null) {
+                    await database.chat.shared.extendConversation(resourceChat.conversation);                    
+                }
                 context.session[sessionResource.resource].chat = resourceChat;                
             }
             // ----------

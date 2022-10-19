@@ -36,7 +36,7 @@ function get(chatUuid) {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    await database.chat.shared.extend(results[0])
+                    await database.chat.shared.extend(results[0]);
                     resolve(results[0])
                 } else {
                     resolve(null)

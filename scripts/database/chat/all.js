@@ -19,8 +19,8 @@ function get() {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    await Promise.all(results.map(async function(resultItem) {
-                        await database.chat.shared.extend(resultItem)
+                    await Promise.all(results.map(async function(chatItem) {
+                        await database.chat.shared.extend(chatItem)
                     }))
                     resolve(results)
                 } else {

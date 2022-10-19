@@ -21,7 +21,6 @@ export default function(server) {
       try {
         // get the session id from the header of the socket request
         const sessionId = socket.handshake.headers.cookie.replace(/.*session_cookie_name=s%3A|\..*/g, "");
-        await database.session.data.updateSocketId(sessionId, socket.id);
         // get the data for this particular session stored in the database
         sessionData = await database.session.data.getBySessionId(sessionId);
         sessionData.data = JSON.parse(sessionData.data);
@@ -47,7 +46,7 @@ export default function(server) {
   })
   // no particular verification needed since the socket should also be available in general if no member is signed in
   namespaceFrontend.on("connection", function(socket) {
-    socketFrontendRoute(socket, sessionData);
+    socketFrontendRoute(io, socket, sessionData);
   })
   // ----------
   // backend
@@ -70,6 +69,6 @@ export default function(server) {
   })
   // routing
   namespaceBackend.on("connection", function(socket) {
-    socketBackendRoute(socket, sessionData);
+    socketBackendRoute(io, socket, sessionData);
   });
 };

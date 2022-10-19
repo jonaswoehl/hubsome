@@ -17,7 +17,7 @@ const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 
 import {thumbnailSupportedExtensions} from "../file/system.js";
 
-export default function(socket, sessionData) {
+export default function(io, socket, sessionData) {
   function getSessionUser() {
     return new Promise(async function(resolve, reject) {
       try {
@@ -70,7 +70,7 @@ export default function(socket, sessionData) {
         })
         break;
       case "html":
-        regex = /(?<linebreak>\r\n|\r|\n)|(?<tab>\t)|(?<space>[^\S\t\n\r])|(?<tag><.*?>)|(?<attribute>(?<=\s).*?(?=\=))|(?<value>(?<=\=\").*?(?=\"))|(?<handlebars>\{\{|\}\})|(?<regular>.)/gm;
+        regex = /(?<linebreak>\r\n|\r|\n)|(?<tab>\t)|(?<space>[^\S\t\n\r])|(?<tag><.*?>)|(?<attribute>(?<=\s).*?(?=\=))|(?<value>(?<=\=\").*?(?=\"))|(?<handlebars>\{\{|\}\})|(?<handlebars_expression>(?<=\{\{).*?(?=\}\}))|(?<regular>.)/gm;
         [...data.input.matchAll(regex)].forEach(function(match) {
           const directMatch = escapeHtmlString(match[0]);
           if (match.groups.attribute) {
@@ -81,6 +81,9 @@ export default function(socket, sessionData) {
           }
           if (match.groups.handlebars) {
             html += `<span class="editor-code_html-handlebars">${directMatch}</span>`
+          }
+          if (match.groups.handlebars_expression) {
+            html += `<span class="editor-code_html-handlebars-expression">${directMatch}</span>`
           }
           if (match.groups.regular) {
             html += `<span class="editor-code_html-regular">${directMatch}</span>`
@@ -99,7 +102,7 @@ export default function(socket, sessionData) {
         })
         break;
       case "js":
-        regex = /(?<linebreak>\r\n|\r|\n)|(?<tab>\t)|(?<space>[^\S\t\n\r])|(?<declaration>(const|var|let|function|class)(?=\s))|(?<const>(?<=const\s).*?(?=\s))|(?<regular>.)/gm;
+        regex = /(?<linebreak>\r\n|\r|\n)|(?<tab>\t)|(?<space>[^\S\t\n\r])|(?<declaration>(const|var|let|function|class)(?=\s))|(?<const>(?<=const\s).*?(?=\s))|(?<comment>\/\/.*$|\/\*[^*]*?\*\/)|(?<regular>.)/gm;
         const variableConst = [];
         [...data.input.matchAll(regex)].forEach(function(match) {
           const directMatch = escapeHtmlString(match[0]);
@@ -137,6 +140,9 @@ export default function(socket, sessionData) {
             } catch(error) {
               html += `<span class="editor-code_js-regular">${directMatch}</span>`
             }
+          }
+          if (match.groups.comment) {
+            html += `<span class="editor-code_js-comment">${directMatch}</span>`
           }
           if (match.groups.tab) {
             html += `<span class="editor-code_js-tab"><pre>&#9;</pre></span>`
@@ -1784,8 +1790,7 @@ export default function(socket, sessionData) {
   })
   socket.on("backend/render/email/send", async function(data) {
     try {
-      let html;
-      let emailData = await database.email.data.get(data.email_uuid);
+      const emailData = await database.email.data.get(data.email_uuid);
       emailData.mailbox = await database.mailbox.data.get(emailData.mailbox_uuid);
       engine.backend().renderView("views/partials/backend/overlay/email_send.hbs", {
         layout: false,
@@ -1803,6 +1808,32 @@ export default function(socket, sessionData) {
       })
     } catch(error) {
       socket.emit("backend/render/email/send", {
+        status: "error",
+        error: error
+      })
+    }
+  })
+  // ----------
+  // chats
+  // ----------
+  socket.on("backend/render/chat/conversation", async function(data) {
+    try {
+      const chatData = await database.chat.data.get(data.chat_uuid);
+      await database.chat.shared.extend(chatData);
+      engine.backend().renderView("views/partials/backend/chat_conversation.hbs", {
+        layout: false,
+        conversation: chatData.conversation
+      }, function(error, html) {
+        if (error) {
+          throw error
+        }
+        socket.emit("backend/render/chat/conversation", {
+          status: "success",
+          data: html
+        })
+      })
+    } catch(error) {
+      socket.emit("backend/render/chat/conversation", {
         status: "error",
         error: error
       })
