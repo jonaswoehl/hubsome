@@ -492,66 +492,90 @@ export default async function(io, socket, sessionData) {
   // --------------------------------------------------
   // search
   // --------------------------------------------------
-  socket.on("search/index", async function(data) {
+  socket.on("search", async function(data, callback) {
+    const query = data.query;
     try {
-      let context = {};
-      const member = await getSessionMember();
-      const req = await getReq();
-      if (req.session.member !== null) {
-        await route.context.getMember(member.uuid, context, req, {
-          file: {
-            all: true
-          }
-        });
+      const cache = await core.cache.get(sessionData.session_id);
+      const result = {};
+      if (shared.regex.validSearchCharacter.test(query) === false) {
+        throw "invalid search query"
       } else {
-        const advisor = await getSessionAdvisor();
-        if (advisor !== null) {
-          await route.context.getAdvisor(advisor.uuid, context, req, {
-            file: {
-              all: true
-            }
+        for (let parentKey in cache) {
+          // initialize the array in the results object
+          // may be empty after the filtering if not matches where found
+          result[parentKey] = [];
+          // initialize the array that will hold all properties that will be filtered for
+          const targetProperty = [];
+          switch (parentKey) {
+            case "advisor":
+              targetProperty.push("first_name", "last_name", "position")
+              break;
+            case "article":
+              targetProperty.push("name", "reference_number", "description")
+              break;
+            case "article_group":
+              targetProperty.push("name")
+              break;
+            case "file":
+              targetProperty.push("name", "display_name", "description")
+              break;
+            case "inquiry":
+              targetProperty.push("title")
+              break;
+            case "page":
+              targetProperty.push("url", "title", "html")
+              break;
+            case "post":
+              targetProperty.push("url", "title", "html")
+              break;
+          }
+          // iterate over the filterable properties to check for matches
+          targetProperty.forEach(function(propertyItem) {
+            // iterate over all searchable resources
+            cache[parentKey].forEach(function(cacheItem) {
+              // check if the desired property is a searchable string and check if the query matches
+              if (typeof cacheItem[propertyItem] == "string" && cacheItem[propertyItem].toLowerCase().includes(query.toLowerCase())) {
+                // if a match was found the respective item appended to the result object
+                result[parentKey].push(cacheItem)
+              }
+            })
           })
-        }
+        }        
       }
-      socket.emit("search/index", {
+      callback({
         status: "success",
-        data: {
-          request: {
-            locale: await locale.request.getCurrent(req)
-          },
-          index: context
-        }
+        query: query,
+        data: result
       })
     } catch(error) {
-      socket.emit("search/index", {
+      callback({
         status: "error",
         error: error
       })
     }
   })
+  
 
   // --------------------------------------------------
   // rendering
   // --------------------------------------------------
-  socket.on("render/partial", async function(data) {
+  socket.on("render/partial", async function(data, callback) {
     try {
-      // const context = await getContext();
-
-      const context = await getContext()
+      const context = await getContext();
       engine.frontend().renderView(`content/themes/partner.elaskon.de-theme/views/partials/${data.path}.hbs`, {...context, ...{
         layout: false
       }}, function(error, html) {
         if (error) {
           throw error
         } else {
-          socket.emit("render/partial", {
+          callback({
             status: "success",
             data: html
           })
         }
       })
     } catch(error) {
-      socket.emit("render/partial", {
+      callback({
         status: "error",
         error: error
       })
