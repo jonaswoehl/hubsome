@@ -38,10 +38,9 @@ function getResource(resource) {
   return new Promise(async function(resolve, reject) {
     try {
       // get all registered sessions
-      let sessionAll = await get();
-      let resourceArray = null;
+      const sessionAll = await get();
       if (sessionAll.length > 0) {
-        resourceArray = [];
+        const resourceArray = [];
         await Promise.all(sessionAll.map(async function(sessionItem) {
           sessionItem.data = JSON.parse(sessionItem.data);
           if (resource in sessionItem.data) {
@@ -53,8 +52,10 @@ function getResource(resource) {
             resourceArray.push(resourceData)
           }
         }))
+        resolve(resourceArray)
+      } else {
+        resolve(null)
       }
-      resolve(resourceArray)
     } catch(error) {
       reject(error)
     }
