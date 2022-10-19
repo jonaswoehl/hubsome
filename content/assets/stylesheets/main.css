@@ -2201,6 +2201,9 @@ input.editor-title {
 .editor-code_html-tag, .editor-code_html-handlebars {
   color: #ff7b72;
 }
+.editor-code_html-handlebars-expression {
+  color: var(--color-elaskon-generic-hyperlink);
+}
 .editor-code_html-tag-h1, .editor-code_html-tag-h2, .editor-code_html-tag-h3, .editor-code_html-tag-h4, .editor-code_html-tag-h5, .editor-code_html-tag-h6, .editor-code_html-tag-p {
   color: #79c0ff;
 }
@@ -2256,6 +2259,9 @@ input.editor-title {
 }
 .editor-code_js-const {
   color: #ff7b72;
+}
+.editor-code_js-comment {
+  color: hsl(0, 0%, 50%);
 }
 .content-editor-sidebar {
   flex-direction: row;
