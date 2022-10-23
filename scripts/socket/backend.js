@@ -1096,12 +1096,14 @@ export default function(io, socket, sessionData) {
       switch (data.type) {
         case "brand":
           await database.setting.core.brand.updateBusiness(data.business.uuid);
+          await core.cache.clearFrontend();
           break;
         case "image":
           await database.setting.core.image.updateSize(data.size);
           break;
         case "language":
           await database.setting.core.language.updateAvailable(data.language.available);
+          await core.cache.clearFrontend();
           break;
         case "link":
           await database.setting.core.link.updateRoot(data.root);
@@ -1109,21 +1111,24 @@ export default function(io, socket, sessionData) {
           break;
         case "property":
           await database.setting.core.property.update(data.property);
+          await core.cache.clearFrontend();
           break;
         case "social":
           await database.setting.core.social.update({
             user_uuid: data.user_uuid,
             social: data.social
-          })
+          });
+          await core.cache.clearFrontend();
           break;
         case "terminology":
-          await database.setting.core.terminology.updateResource(data.resource)
+          await database.setting.core.terminology.updateResource(data.resource);
           break;
         case "article":
           await database.setting.core.article.updateGroup({
             user_uuid: data.user_uuid,
             group: data.group
-          })
+          });
+          await core.cache.clearFrontend();
           break;
         case "mailbox":
           if (data.mailbox.length > 0) {
@@ -1180,7 +1185,8 @@ export default function(io, socket, sessionData) {
         setting: data.setting,
         theme_uuid: data.theme_uuid,
         user_uuid: data.user_uuid
-      })
+      });
+      await core.cache.clearFrontend();
       socket.emit("backend/theme/update", {
         status: "success"
       })
