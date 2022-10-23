@@ -25,9 +25,9 @@ usage in html forms:
 */
 router.post("/:target?", async function(req, res, next) {
   // get the target dynamically from the post URL
-  let target = req.params.target;
+  const target = req.params.target;
   // get the input email address from the <input name="email"> tag
-  let emailAddress = req.body.email;
+  const emailAddress = req.body.email;
   // evaluate wether user or member data needs to be fetched from the database
   // default
   let resource = "member";
@@ -89,7 +89,7 @@ router.post("/:target?", async function(req, res, next) {
       }
       // register the token in the database
       await database.token.data.register(resource, uuid, token, tokenConfig, shared.token.getExpiryDate(new Date()));
-      let tokenData = await database.token.data.getByToken(token)
+      const tokenData = await database.token.data.getByToken(token)
       // send an email with the sign in token to the successfully verified email address
       await email.signin.send(recipientData, tokenData, resource);
       // redirect and render a confirmation site
@@ -97,16 +97,16 @@ router.post("/:target?", async function(req, res, next) {
       if (fs.existsSync(path.join(config.app.root, viewDirectory, "success.hbs")) == true) {
         viewName = "success.hbs"
       }
-      let context = {
+      const context = {
         status: "success",
         route: "signin",
         signin: {
-          email_address: emailAddress
+          resource: resource,
+          resource_data: recipientData
         }
       };
-      // get the public available context, e.g. for displaying brand information
-      await route.context.getPublic(context);
-      renderEngine.renderView(path.join(viewDirectory, viewName), context, function(error, html) {
+      const cache = await core.cache.get(req.sessionID);
+      renderEngine.renderView(path.join(viewDirectory, viewName), {...cache, ...context}, function(error, html) {
         if (error) {
           throw `error rendering success view: ${error}`
         } else {
@@ -114,9 +114,10 @@ router.post("/:target?", async function(req, res, next) {
         }
       })
     } else {
-      throw "email not verified"
+      throw "email address not verified"
     }
   } catch(error) {
+    console.log(error)
     if (fs.existsSync(path.join(config.app.root, viewDirectory, "error.hbs")) == true) {
       viewName = "error.hbs"
     }
