@@ -140,18 +140,18 @@ Usage:
 */
 router.get("/:token", async function(req, res) {
   // get the token from the URL query
-  let token = req.params.token;
+  const token = req.params.token;
   try {
     // get the data associated with the token
     // mainly for getting the uuid
-    let tokenData = await database.token.data.verify(token);
+    const tokenData = await database.token.data.verify(token);
     // avoid tracking of signin event in history if the token was generated as part of the impersonation from the backend
     if (tokenData.config == null || (typeof tokenData.config == "object" && "impersonate" in tokenData.config == false)) {
       // create a record in the history table
       await database.history.data.create(tokenData.resource, tokenData.resource_uuid, "signin");
     }
     // write the data of the member or user into the session
-    let resourceData = await database[tokenData.resource].data.get(tokenData.resource_uuid);
+    const resourceData = await database[tokenData.resource].data.get(tokenData.resource_uuid);
     req.session[tokenData.resource] = {
       uuid: resourceData.uuid
     };
