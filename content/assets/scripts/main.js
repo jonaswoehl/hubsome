@@ -852,13 +852,11 @@ try {
             socket.emit("editor/preview", {
               language: "html",
               input: inputValue
-            });
-            socket.on("editor/preview/html", function(response) {
+            }, function(response) {
               const html = document.createRange().createContextualFragment(response.data)
               editorCodePreview.innerHTML = "";
               editorCodePreview.appendChild(html)
-              socket.off("editor/preview/html")
-            })
+            });
             break;
           case "css":
             // ----------
@@ -871,13 +869,11 @@ try {
             socket.emit("editor/preview", {
               language: "css",
               input: inputValue
-            })
-            socket.on("editor/preview/css", function(response) {
+            }, function(response) {
               const html = document.createRange().createContextualFragment(response.data)
               editorCodePreview.innerHTML = "";
               editorCodePreview.appendChild(html)
-              socket.off("editor/preview/css")
-            });
+            })
             break;
           case "js":
             if (inputUntilStart.slice(-1) == "{" && bracketAmountBeforeCursor > bracketAmountAfterCursor) {
@@ -887,14 +883,11 @@ try {
             socket.emit("editor/preview", {
               language: "js",
               input: inputValue
-            });
-            socket.on("editor/preview/js", function(response) {
-              console.log(response)
+            }, function(response) {
               const html = document.createRange().createContextualFragment(response.data)
               editorCodePreview.innerHTML = "";
               editorCodePreview.appendChild(html)
-              socket.off("editor/preview/js")
-            })
+            });
             break;
         }
         if (editorCodePreview.offsetHeight > 0) {
