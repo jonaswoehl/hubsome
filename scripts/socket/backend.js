@@ -32,29 +32,68 @@ export default function(io, socket, sessionData) {
       }
     })
   }
-  socket.on("editor/preview", function(data) {
-    let html = "";
-    const lines = [];
-    let regex;
-    switch (data.language) {
-      case "css":
-          regex = /(?<linebreak>\r\n|\r|\n)|(?<tab>\t)|(?<space>[^\S\t\n\r])|(?<class>\..*?(?=\s))|(?<id>#.*?(?=\s))|(?<attribute>.*?(?=:))|(?<value>(?<=:\s).*(?=;))|(?<bracket>\{\})|(?<regular>.*)/gm;
+  socket.on("editor/preview", function(data, callback) {
+    try {
+      let html = "";
+      const lines = [];
+      let regex;
+      switch (data.language) {
+        case "css":
+            regex = /(?<linebreak>\r\n|\r|\n)|(?<tab>\t)|(?<space>[^\S\t\n\r])|(?<class>\..*?(?=\s))|(?<id>#.*?(?=\s))|(?<unit>(?<=\:.[0-9])[^0-9|;|\.|(|)].*?(?=;|\s))|(?<attribute>.*?(?=:))|(?<value>(?<=:\s).*(?=;))|(?<comment>\/\*(.|\n)*?\*\/)|(?<bracket>\{\})|(?<regular>.*)/gm;
+            [...data.input.matchAll(regex)].forEach(function(match) {
+              const directMatch = match[0];
+              if (match.groups.id) {
+                html += `<span class="editor-code_css-id">${directMatch}</span>`
+              }
+              if (match.groups.class) {
+                html += `<span class="editor-code_css-class">${directMatch}</span>`
+              }
+              if (match.groups.attribute) {
+                html += `<span class="editor-code_css-attribute">${directMatch}:</span>`
+              }
+              if (match.groups.value) {
+                html += `<span class="editor-code_css-value">${directMatch}</span>`
+              }
+              if (match.groups.comment) {
+                html += `<span class="editor-code_css-comment">${directMatch}</span>`
+              }
+              if (match.groups.unit) {
+                html += `<span class="editor-code_css-unit">${directMatch}</span>`
+              }
+              if (match.groups.regular) {
+                html += `<span class="editor-code_css-regular">${directMatch}</span>`
+              }
+              if (match.groups.tab) {
+                html += `<span class="editor-code_html-tab"><pre>&#9;</pre></span>`
+              }
+              if (match.groups.space) {
+                html += `<span class="editor-code_html-space"><pre>&nbsp;</pre></span>`
+              }
+              if (match.groups.linebreak) {
+                html += `<span class="editor-code_css-linebreak"><br></span>`
+                lines.push(html)
+                html = "";
+              }
+          })
+          break;
+        case "html":
+          regex = /(?<linebreak>\r\n|\r|\n)|(?<tab>\t)|(?<space>[^\S\t\n\r])|(?<tag><.*?>)|(?<attribute>(?<=\s).*?(?=\=))|(?<value>(?<=\=\").*?(?=\"))|(?<handlebars>\{\{|\}\})|(?<handlebars_comment>(?<=\{\{!--).*?(?=--\}\}))|(?<handlebars_expression>(?<=\{\{).*?(?=\}\}))|(?<regular>.)/gm;
           [...data.input.matchAll(regex)].forEach(function(match) {
-            const directMatch = match[0];
-            if (match.groups.id) {
-              html += `<span class="editor-code_css-id">${directMatch}</span>`
-            }
-            if (match.groups.class) {
-              html += `<span class="editor-code_css-class">${directMatch}</span>`
-            }
+            const directMatch = escapeHtmlString(match[0]);
             if (match.groups.attribute) {
-              html += `<span class="editor-code_css-attribute">${directMatch}:</span>`
+              html += `<span class="editor-code_html-attribute">${directMatch}</span>`
             }
-            if (match.groups.value) {
-              html += `<span class="editor-code_css-value">${directMatch}</span>`
+            if (match.groups.tag) {
+              html += `<span class="editor-code_html-tag">${directMatch}</span>`
+            }
+            if (match.groups.handlebars) {
+              html += `<span class="editor-code_html-handlebars">${directMatch}</span>`
+            }
+            if (match.groups.handlebars_expression) {
+              html += `<span class="editor-code_html-handlebars-expression">${directMatch}</span>`
             }
             if (match.groups.regular) {
-              html += `<span class="editor-code_css-regular">${directMatch}</span>`
+              html += `<span class="editor-code_html-regular">${directMatch}</span>`
             }
             if (match.groups.tab) {
               html += `<span class="editor-code_html-tab"><pre>&#9;</pre></span>`
@@ -63,131 +102,105 @@ export default function(io, socket, sessionData) {
               html += `<span class="editor-code_html-space"><pre>&nbsp;</pre></span>`
             }
             if (match.groups.linebreak) {
-              html += `<span class="editor-code_css-linebreak"><br></span>`
+              html += `<span class="editor-code_html-linebreak"><br></span>`
               lines.push(html)
               html = "";
             }
-        })
-        break;
-      case "html":
-        regex = /(?<linebreak>\r\n|\r|\n)|(?<tab>\t)|(?<space>[^\S\t\n\r])|(?<tag><.*?>)|(?<attribute>(?<=\s).*?(?=\=))|(?<value>(?<=\=\").*?(?=\"))|(?<handlebars>\{\{|\}\})|(?<handlebars_expression>(?<=\{\{).*?(?=\}\}))|(?<regular>.)/gm;
-        [...data.input.matchAll(regex)].forEach(function(match) {
-          const directMatch = escapeHtmlString(match[0]);
-          if (match.groups.attribute) {
-            html += `<span class="editor-code_html-attribute">${directMatch}</span>`
-          }
-          if (match.groups.tag) {
-            html += `<span class="editor-code_html-tag">${directMatch}</span>`
-          }
-          if (match.groups.handlebars) {
-            html += `<span class="editor-code_html-handlebars">${directMatch}</span>`
-          }
-          if (match.groups.handlebars_expression) {
-            html += `<span class="editor-code_html-handlebars-expression">${directMatch}</span>`
-          }
-          if (match.groups.regular) {
-            html += `<span class="editor-code_html-regular">${directMatch}</span>`
-          }
-          if (match.groups.tab) {
-            html += `<span class="editor-code_html-tab"><pre>&#9;</pre></span>`
-          }
-          if (match.groups.space) {
-            html += `<span class="editor-code_html-space"><pre>&nbsp;</pre></span>`
-          }
-          if (match.groups.linebreak) {
-            html += `<span class="editor-code_html-linebreak"><br></span>`
-            lines.push(html)
-            html = "";
-          }
-        })
-        break;
-      case "js":
-        regex = /(?<linebreak>\r\n|\r|\n)|(?<tab>\t)|(?<space>[^\S\t\n\r])|(?<declaration>(const|var|let|function|class)(?=\s))|(?<const>(?<=const\s).*?(?=\s))|(?<comment>\/\/.*$|\/\*[^*]*?\*\/)|(?<regular>.)/gm;
-        const variableConst = [];
-        [...data.input.matchAll(regex)].forEach(function(match) {
-          const directMatch = escapeHtmlString(match[0]);
-          if (match.groups.declaration) {
-            html += `<span class="editor-code_js-declaration">${directMatch}</span>`
-          }
-          if (match.groups.const) {
-            html += `<span class="editor-code_js-const">${directMatch}</span>`
-            variableConst.push(directMatch)
-          }
-          if (match.groups.regular) {
-            // const regex = /<span class="editor-code_js-regular">.*?<\/span>$/gm;
-            const regex = /(<span class="editor-code_js-regular">.*?<\/span>)/gm;
-            try {
-              if (regex.test(html) === true) {
-                let lastIndex = null;
-                for (const matchNew of html.matchAll(regex)) {
-                  // shared.debug(`match at index ${matchNew.index}`, matchNew)
-                  lastIndex = matchNew.index
-                }
-                if (lastIndex !== null) {
-                  // const lastIndex = html.search(regex);
-                  const textBefore = html.substring(0, lastIndex);
-                  const textAfter = html.substring(lastIndex, html.length);
-                  const regularContent = textAfter.match(/(?<=<span class="editor-code_js-regular">).*?(?=<\/span>)/gm)[0];
-                  const textRemaining = textAfter.replaceAll(`<span class="editor-code_js-regular">${regularContent}</span>`, "");
-                  const textModified = `<span class="editor-code_js-regular">${regularContent + directMatch}</span>`
-                  html = textBefore + textModified + textRemaining;           
-                } else {
-                  throw "no regular content found after regex.test()"  
-                }
-              } else {
-                throw "no regular content found"             
-              }
-            } catch(error) {
-              html += `<span class="editor-code_js-regular">${directMatch}</span>`
-            }
-          }
-          if (match.groups.comment) {
-            html += `<span class="editor-code_js-comment">${directMatch}</span>`
-          }
-          if (match.groups.tab) {
-            html += `<span class="editor-code_js-tab"><pre>&#9;</pre></span>`
-          }
-          if (match.groups.space) {
-            html += `<span class="editor-code_js-space"><pre>&nbsp;</pre></span>`
-          }
-          if (match.groups.linebreak) {
-            html += `<span class="editor-code_js-linebreak"><br></span>`
-            lines.push(html)
-            html = "";
-          }
-        });
-        // highlight all used const variables
-        variableConst.forEach(function(variableConstItem) {
-          const regexRegular = /(?<=<span class="editor-code_js-regular">).*(?=<\/span>)/gm
-          html = html.replaceAll(regexRegular, function(match) {
-            let result = match;
-            if (match.includes(variableConstItem)) {
-              const index = match.indexOf(variableConstItem);
-              const before = match.substring(0, index);
-              const after = match.substring(index, match.length);
-              result = `<span class="editor-code_js-regular">${before}</span><span class="editor-code_js-const">${variableConstItem}</span><span class="editor-code_js-regular">${after.replace(variableConstItem, "")}</span>`
-            }
-            return result
           })
-        })
-        break;
+          break;
+        case "js":
+          regex = /(?<linebreak>\r\n|\r|\n)|(?<tab>\t)|(?<space>[^\S\t\n\r])|(?<declaration>(const|var|let|function|class)(?=\s))|(?<const>(?<=const\s).*?(?=\s))|(?<comment>\/\/.*$|\/\*[^*]*?\*\/)|(?<regular>.)/gm;
+          const variableConst = [];
+          [...data.input.matchAll(regex)].forEach(function(match) {
+            const directMatch = escapeHtmlString(match[0]);
+            if (match.groups.declaration) {
+              html += `<span class="editor-code_js-declaration">${directMatch}</span>`
+            }
+            if (match.groups.const) {
+              html += `<span class="editor-code_js-const">${directMatch}</span>`
+              variableConst.push(directMatch)
+            }
+            if (match.groups.regular) {
+              // const regex = /<span class="editor-code_js-regular">.*?<\/span>$/gm;
+              const regex = /(<span class="editor-code_js-regular">.*?<\/span>)/gm;
+              try {
+                if (regex.test(html) === true) {
+                  let lastIndex = null;
+                  for (const matchNew of html.matchAll(regex)) {
+                    // shared.debug(`match at index ${matchNew.index}`, matchNew)
+                    lastIndex = matchNew.index
+                  }
+                  if (lastIndex !== null) {
+                    // const lastIndex = html.search(regex);
+                    const textBefore = html.substring(0, lastIndex);
+                    const textAfter = html.substring(lastIndex, html.length);
+                    const regularContent = textAfter.match(/(?<=<span class="editor-code_js-regular">).*?(?=<\/span>)/gm)[0];
+                    const textRemaining = textAfter.replaceAll(`<span class="editor-code_js-regular">${regularContent}</span>`, "");
+                    const textModified = `<span class="editor-code_js-regular">${regularContent + directMatch}</span>`
+                    html = textBefore + textModified + textRemaining;           
+                  } else {
+                    throw "no regular content found after regex.test()"  
+                  }
+                } else {
+                  throw "no regular content found"             
+                }
+              } catch(error) {
+                html += `<span class="editor-code_js-regular">${directMatch}</span>`
+              }
+            }
+            if (match.groups.comment) {
+              html += `<span class="editor-code_js-comment">${directMatch}</span>`
+            }
+            if (match.groups.tab) {
+              html += `<span class="editor-code_js-tab"><pre>&#9;</pre></span>`
+            }
+            if (match.groups.space) {
+              html += `<span class="editor-code_js-space"><pre>&nbsp;</pre></span>`
+            }
+            if (match.groups.linebreak) {
+              html += `<span class="editor-code_js-linebreak"><br></span>`
+              lines.push(html)
+              html = "";
+            }
+          });
+          // highlight all used const variables
+          variableConst.forEach(function(variableConstItem) {
+            const regexRegular = /(?<=<span class="editor-code_js-regular">).*(?=<\/span>)/gm
+            html = html.replaceAll(regexRegular, function(match) {
+              let result = match;
+              if (match.includes(variableConstItem)) {
+                const index = match.indexOf(variableConstItem);
+                const before = match.substring(0, index);
+                const after = match.substring(index, match.length);
+                result = `<span class="editor-code_js-regular">${before}</span><span class="editor-code_js-const">${variableConstItem}</span><span class="editor-code_js-regular">${after.replace(variableConstItem, "")}</span>`
+              }
+              return result
+            })
+          })
+          break;
+      }
+      if (html !== "") {
+        lines.push(html)
+      }
+      let htmlCompiled = "";
+      lines.forEach(function(item, index) {
+        htmlCompiled += `
+          <div class="editor-code_html-line">
+            <div class="editor-code_html-line_number">${index +1}</div>
+            <div class="editor-code_html-line_content">${item}</div>
+          </div>
+          `
+      });
+      callback({
+        status: "success",
+        data: htmlCompiled
+      })
+    } catch(error) {
+      callback({
+        status: "error",
+        error: error
+      })
     }
-    if (html !== "") {
-      lines.push(html)
-    }
-    let htmlCompiled = "";
-    lines.forEach(function(item, index) {
-      htmlCompiled += `
-        <div class="editor-code_html-line">
-          <div class="editor-code_html-line_number">${index +1}</div>
-          <div class="editor-code_html-line_content">${item}</div>
-        </div>
-        `
-    });
-    socket.emit(`editor/preview/${data.language}`, {
-      status: "success",
-      data: htmlCompiled
-    })
   })
 
   function escapeHtmlString(string) {
@@ -328,21 +341,22 @@ export default function(io, socket, sessionData) {
   socket.on("backend/backup/create", async function(data) {
     try {
       // get all custom created tables from the database
-      let tableAll = await database.setup.backup.getTableAll();
+      const tableAll = await database.setup.backup.getTableAll();
       // initialize the object that will hold all tables as keys and their inserts as values
-      let backup = {};
+      const backup = {};
       // iterate over all tables and get all records
-      await Promise.all(tableAll.map(async function(table, tableIndex) {
-        let tableName = Object.values(table)[0];
-        let tableObjectName = tableName.replace(/_./g, function(item) {
+      await Promise.all(tableAll.map(async function(table) {
+        const tableName = Object.values(table)[0];
+        const tableObjectName = tableName.replace(/_./g, function(item) {
           return item.toUpperCase().replace("_", "")
         })
         if (tableObjectName in database && tableName !== "session") {
           backup[tableName] = await database[tableObjectName].all.get();
+          console.log(`success: ${tableName}`)
         }
       }));
-      let timestamp = helper.date(new Date(), "yy-mm-dd_hh-mm-ss");
-      let buffer = Buffer.from(JSON.stringify(backup));
+      const timestamp = helper.date(new Date(), "yy-mm-dd_hh-mm-ss");
+      const buffer = Buffer.from(JSON.stringify(backup));
       await file.system.upload(buffer, {
         kind: "backup",
         type: "file",
@@ -358,6 +372,7 @@ export default function(io, socket, sessionData) {
         buffer: buffer
       })
     } catch(error) {
+      console.log(`error creating backup: ${error}`)
       socket.emit("backend/backup/create", {
         status: "error",
         error: error
