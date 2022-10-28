@@ -7,7 +7,7 @@ import connection from "../setup/connection.js";
 function get() {
     return new Promise(function(resolve, reject) {
         connection.query({
-            sql: "SELECT * FROM order"
+            sql: "SELECT * FROM `order`"
         }, function(error, results, fields) {
             if (error) {
                 reject(error)

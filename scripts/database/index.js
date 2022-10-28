@@ -10,6 +10,7 @@ import * as chat from "./chat/index.js";
 import * as codeSnippet from "./code_snippet/index.js";
 import * as component from "./component/index.js";
 import * as country from "./country/index.js";
+import * as currency from "./currency/index.js";
 import * as division from "./division/index.js";
 import * as email from "./email/index.js";
 import * as emailHasResource from "./email_has_resource/index.js";
@@ -38,9 +39,10 @@ import * as setting from "./setting/index.js";
 import * as setup from "./setup/index.js";
 import * as share from "./share/index.js";
 import * as session from "./session/index.js";
+import * as survey from "./survey/index.js";
 import * as tag from "./tag/index.js";
 import * as theme from "./theme/index.js";
 import * as token from "./token/index.js";
 import * as user from "./user/index.js";
 
-export {advisor, api, article, articleHasResource, business, businessHasResource, cart, cartHasResource, chat, codeSnippet, component, country, division, email, emailHasResource, extension, file, fileHasResource, gender, history, inquiry, inquiryHasResource, mailbox, member, membership, navigation, order, orderHasResource, page, pageHasResource, post, postHasResource, promotion, promotionHasResource, role, roleHasResource, session, setting, setup, share, tag, theme, token, user}
+export {advisor, api, article, articleHasResource, business, businessHasResource, cart, cartHasResource, chat, codeSnippet, component, country, currency, division, email, emailHasResource, extension, file, fileHasResource, gender, history, inquiry, inquiryHasResource, mailbox, member, membership, navigation, order, orderHasResource, page, pageHasResource, post, postHasResource, promotion, promotionHasResource, role, roleHasResource, session, setting, setup, share, survey, tag, theme, token, user}
