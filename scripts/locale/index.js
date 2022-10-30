@@ -1,3 +1,5 @@
+import * as dictionary from "./dictionary.js";
+import * as localize from "./localize.js";
 import * as request from "./request.js";
 
-export {request}
+export {dictionary, localize, request}

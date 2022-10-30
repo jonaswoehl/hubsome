@@ -43,7 +43,7 @@ router.use(async function(req, res, next) {
   // get the cached context for the session id of the request
   let cachedContext = cache.get(req.sessionID);
   // no context is cached yet, build the cache
-  if (cachedContext == undefined) {
+  if (cachedContext === undefined) {
     let contextToCache = {...res.locals};
     await route.context.getPublic(contextToCache, req, res);
     // only make the following data available when the member is signed in
@@ -82,7 +82,7 @@ router.use(async function(req, res, next) {
   // update the cache with request specific information
   await route.context.getRequestInformation(cachedContext, req);
   // make the cached data available for the upcoming routes
-  res.locals = {...res.locals, ...cachedContext};
+  res.locals = {...cachedContext, ...res.locals};
   next();
 });
 

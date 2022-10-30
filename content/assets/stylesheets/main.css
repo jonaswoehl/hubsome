@@ -3764,6 +3764,22 @@ route: article
   height: 20rem;
 }
 /* --------------------------------------------------
+route: locale
+-------------------------------------------------- */
+#form_locale-update {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+.locale-item {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 4rem;
+}
+.locale-item input[type="text"] {
+  width: 100%;
+}
+/* --------------------------------------------------
 route: backup
 -------------------------------------------------- */
 .quick-action {

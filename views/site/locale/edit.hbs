@@ -1,0 +1,38 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+  <div class="content-header_item">
+    <div class="content-header_icons">
+      <div class="content-header_icon-section">
+        <a class="content-header_icon" href="/backend/article/delete?uuid={{article.data.uuid}}">
+          {{{svg "images/icons/bin.svg"}}}
+        </a>
+      </div>
+    </div>
+  </div>
+  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_locale-update">Speichern</button>
+{{/insert}}
+
+<form id="form_locale-update">
+  <div>
+    {{locale.length}} Elemente
+  </div>
+    {{#foreach locale}}
+        <div class="locale-item" data-uuid="{{uuid}}">
+            <div>{{de}}</div>
+            <div>
+                <input type="text" value="{{#lookup this ../language}}{{this}}{{/lookup}}" placeholder="Übersetzung für {{de}} hier eintragen" data-language="{{../language}}">
+            </div>
+        </div>
+    {{/foreach}}
+</form>
+
+{{!-- custom inserts into layout --}}
+{{!-- overlays --}}
+{{#insert "overlay"}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
+{{/insert}}
+{{!-- scripts --}}
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/locale.js"}}"></script>
+{{/insert}}

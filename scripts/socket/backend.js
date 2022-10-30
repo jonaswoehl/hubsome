@@ -336,6 +336,28 @@ export default function(io, socket, sessionData) {
     }
   })
   // --------------------------------------------------
+  // locale
+  // --------------------------------------------------
+  socket.on("backend/locale/update", async function(data, callback) {
+    try {
+      await Promise.all(data.map(async function(localeDataset) {
+        for (let key in localeDataset) {
+          if (key !== "uuid") {
+            await database.locale.data.update(localeDataset.uuid, key, localeDataset[key] !== "" ? localeDataset[key] : null)
+          }
+        }
+      }))
+      callback({
+        status: "success"
+      })
+    } catch(error) {
+      callback({
+        status: "error",
+        error: error
+      })
+    }
+  })
+  // --------------------------------------------------
   // backup
   // --------------------------------------------------
   socket.on("backend/backup/create", async function(data) {

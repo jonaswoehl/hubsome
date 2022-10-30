@@ -12,14 +12,13 @@ import url from "url";
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 import * as config from "../../config.js";
-import * as file from "../../scripts/file/index.js";
 import * as engine from "../../scripts/engine/index.js";
 import * as helper from "../../scripts/helper/index.js";
 import * as route from "../../scripts/route/index.js";
+import * as locale from "../../scripts/locale/index.js";
 
-let themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme");
-let themeViewsDirectory = path.join(themeDirectory, "views");
-let themeLayoutsDirectory = path.join(themeViewsDirectory, "layouts");
+const themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme");
+const themeViewsDirectory = path.join(themeDirectory, "views");
 // --------------------------------------------------
 // handling of requests via https://partner.elaskon.de/
 // --------------------------------------------------
@@ -175,6 +174,7 @@ router.get("/*", async function(req, res, next) {
   // shared function for rendering a regular page
   // ----------
   async function renderPage(pageData) {
+    await locale.localize.resource(pageData, "page", localeAssigned);
     res.locals.site.current = {...{resource: "page"}, ...pageData};
     // if pageData is valid, overwrite the content variable
     // compile the html string stored in the database to allow working with handlebars variables

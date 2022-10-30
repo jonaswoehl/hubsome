@@ -2,6 +2,7 @@ import * as coreCache from "./cache.js";
 const core = {
     cache: coreCache
 }
+import * as locale from "../locale/index.js";
 import * as database from "../database/index.js";
 import * as extensionThemeActive from "../../content/themes/partner.elaskon.de-theme/extensions/index.js";
 import { promises as fs } from "fs";
@@ -15,8 +16,10 @@ function execute() {
         try {
             await cacheClearing();
             await extensionInitialization();
+            await localeIndexing();
             resolve();
         } catch(error) {
+            console.log(`error booting: ${error}`)
             reject(error)
         }
     })
@@ -56,6 +59,18 @@ function cacheClearing() {
     return new Promise(async function(resolve, reject) {
         try {
             await core.cache.clearFrontend();
+            resolve();
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
+function localeIndexing() {
+    return new Promise(async function(resolve, reject) {
+        try {
+            await locale.dictionary.index();
+            resolve();
         } catch(error) {
             reject(error)
         }
