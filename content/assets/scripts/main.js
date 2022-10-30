@@ -946,12 +946,11 @@ if (inputSlug) {
 // --------------------------------------------------
 // editor sidebar
 // --------------------------------------------------
-let editorSidebar = document.querySelector("#editor_sidebar");
+const editorSidebar = document.querySelector("#editor_sidebar");
 if (editorSidebar) {
-    let editorSidebarToggle = document.querySelector("#editor_sidebar-toggle");
-    let editorSidebarContent = editorSidebar.querySelector(".editor-sidebar-content");
-    let editorMain = editorSidebar.parentElement.querySelector(".content-editor-main");
-    let editorSidebarSlideWidth;
+    const editorSidebarToggle = document.querySelector("#editor_sidebar-toggle");
+    const editorSidebarContent = document.querySelector("#editor_sidebar > *");
+    console.log(editorSidebarContent)
     // ----------
     // sidebar toggle
     // ----------
@@ -965,8 +964,6 @@ if (editorSidebar) {
           user_uuid: userUuid,
           visible: true
         })
-        // get the width of the first sidebar slide now it is not display: none; anymore
-        editorSidebarSlideWidth = editorSidebar.querySelector(".content-editor-sidebar-slide").offsetWidth;
       } else {
         // sidebar is already open
         editorSidebarContent.dataset.visible = "false";
@@ -984,28 +981,6 @@ if (editorSidebar) {
         editorSidebar.dataset.visible = "false";
         editorSidebarContent.removeEventListener("transitionend", hideEditorSidebarContent)
       }
-    })
-  
-    // ----------
-    // jumping to different slides
-    // ----------
-    let editorSidebarButtonSectionCode = editorSidebar.querySelectorAll(".editor_sidebar-button-section-code");
-    editorSidebarButtonSectionCode.forEach(function(item, index) {
-      // when a slide marker is clicked
-      item.addEventListener("click", function() {
-        // set the scroll to the appropriate position
-        editorSidebarContent.style.transform = "translateX(" + ((index + 1) * -100) + "%)";
-      })
-    })
-    // ----------
-    // jumping back to the root slide
-    // ----------
-    // allows multiple back buttons (e.g. on each slide besides the root slide)
-    let editorSidebarSectionBack = editorSidebar.querySelectorAll(".form_section-editor-back");
-    editorSidebarSectionBack.forEach(function(item) {
-      item.addEventListener("click", function() {
-        editorSidebarContent.style.transform = "translateX(0)"
-      })
     })
 }
 
