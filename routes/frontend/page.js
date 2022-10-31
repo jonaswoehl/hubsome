@@ -65,7 +65,7 @@ router.get("/*", async function(req, res, next) {
             // access validation
             // ----------
             // get all memberships that are linked to the page (access is only restricted to certain memberships if any membership was linked)
-            let pageMembership = await database.pageHasResource.membership.getMembership(pageData.uuid);
+            const pageMembership = await database.pageHasResource.membership.getMembership(pageData.uuid);
             if (pageMembership !== null && pageMembership.length > 0) {
               // check if the business of the member has the appropriate membership to access the site
               if ("member" in req.session && res.locals.member.business.membership_uuid !== null && pageMembership.some(function(item) {
@@ -174,13 +174,15 @@ router.get("/*", async function(req, res, next) {
   // shared function for rendering a regular page
   // ----------
   async function renderPage(pageData) {
-    await locale.localize.resource(pageData, "page", localeAssigned);
+    try {
+      await locale.localize.resource(pageData, "page", localeAssigned);
+    } catch(error) {};
     res.locals.site.current = {...{resource: "page"}, ...pageData};
     // if pageData is valid, overwrite the content variable
     // compile the html string stored in the database to allow working with handlebars variables
     // the context deferrs from the context in the themes and is defined in the global routing index.js
     // compile the template string
-    let template = engine.frontend()._compileTemplate(pageData.html);
+    const template = engine.frontend()._compileTemplate(pageData.html);
     // --------------------
     // parameters for compiling
     // --------------------
@@ -195,8 +197,12 @@ router.get("/*", async function(req, res, next) {
     }
     // compile the context for the template rendering
     // a themePath should be provided in order to ensure the helpers working
-    let context = Object.assign({...res.locals}, {
-      themePath: themeDirectory
+    const context = Object.assign({...res.locals}, {
+      themePath: themeDirectory,
+      context: "page",
+      data: {
+        context: "page"
+      }
     })
     // render the template and pass in the custom helpers
     content = engine.frontend()._renderTemplate(template, context, templateOptions);
