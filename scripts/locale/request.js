@@ -1,5 +1,9 @@
 import * as database from "../database/index.js";
 
+/**
+ * 
+ * @returns an array containing all languages set by the user as available for the app in the backend
+ */
 function getSupported() {
     return new Promise(async function(resolve, reject) {
         try {
@@ -14,6 +18,10 @@ function getSupported() {
     })
 }
 
+/**
+ * 
+ * @returns all languages generally supported by the cms
+ */
 function getValid() {
     return new Promise(async function(resolve, reject) {
         try {
@@ -28,6 +36,11 @@ function getValid() {
     })
 }
 
+/**
+ * 
+ * @param {String} locale string representation of the locale to be checked for validity (e.g. "de")
+ * @returns a boolean
+ */
 function isLocaleValid(locale) {
     return new Promise(async function(resolve, reject) {
         const localeValid = await getValid();
@@ -38,6 +51,11 @@ function isLocaleValid(locale) {
     })
 }
 
+/**
+ * 
+ * @param {String} locale string representation of the locale to be checked for the support by the app (set by the user via the backend)
+ * @returns a boolean
+ */
 function isLocaleSupported(locale) {
     return new Promise(async function(resolve, reject) {
         const localeSupported = await getSupported();
@@ -48,10 +66,16 @@ function isLocaleSupported(locale) {
     })
 }
 
+/**
+ * 
+ * @param {Object} req the req object of the express route request
+ * @param {Object} res the res object of the express route request
+ * @returns 
+ */
 function getCurrent(req, res) {
     return new Promise(async function(resolve, reject) {
         try {
-            // get the requested path with possibly containg locale, collection and slug
+            // get the requested path with possibly containing locale, collection and slug
             const params = "params" in req && "0" in req.params ? req.params["0"] : "";
             // define the supported locales
             const localeSupported = await getSupported();
@@ -89,7 +113,8 @@ function getCurrent(req, res) {
             // if the requested locale was not valid, redirect to the assigned locale
             if (typeof res !== "undefined" && requestLocaleIsSupported == false) {
                 if (regex.test(params) == false) {
-                    resolve(res.redirect(`/${localeAssigned}/${params.replace(new RegExp("^" + requestLocale + "/"), "")}`))
+                    const redirectUrl = `/${localeAssigned}/${requestLocaleIsValid ? params.replace(new RegExp("^" + requestLocale + "/"), "") : params}`
+                    resolve(res.redirect(redirectUrl))
                 }
             }
             resolve(localeAssigned)
