@@ -490,6 +490,23 @@ export default async function(io, socket, sessionData) {
   })
 
   // --------------------------------------------------
+  // cookie
+  // --------------------------------------------------
+  socket.on("cookie/consent", async function(data, callback) {
+    try {
+      await database.session.data.updateCookieConsent(sessionData.session_id, data.consent);
+      callback({
+        status: "success"
+      })
+    } catch(error) {
+      callback({
+        status: "error",
+        error: error
+      })
+    }
+  })  
+
+  // --------------------------------------------------
   // search
   // --------------------------------------------------
   socket.on("search", async function(data, callback) {
@@ -599,7 +616,7 @@ export default async function(io, socket, sessionData) {
   // --------------------------------------------------
   // extensions
   // --------------------------------------------------
-  socket.on("extension", async function(data) {
+  socket.on("extension", async function(data, callback) {
     try {
       const extension = extensionDirectory[data.id];
       const extensionData = await database.extension.data.getByCode(data.id);

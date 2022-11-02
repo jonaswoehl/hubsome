@@ -1,32 +1,34 @@
 import session from "express-session";
 import MYSQLStore from "express-mysql-session";
 MYSQLStore(session);
+// store the session data inside the main database
+const sessionStore = new MYSQLStore({
+    host: config.database.connection.host,
+    port: config.database.connection.port,
+    user: config.database.connection.user,
+    password: config.database.connection.password,
+    database: config.database.connection.database,
+    createDatabaseTable: false,
+    clearExpired: true,
+    // use the existing table and map the columns
+    schema: {
+      tableName: "session",
+      columnNames: {
+        session_id: "session_id",
+        expires: "expires_at",
+        data: "data"
+      }
+    }
+});
+
+const sessionCookieName = "session";
 
 import * as config from "../../../config.js";
 
 export default function(app) {
-  // store the session data inside the main database
-  var sessionStore = new MYSQLStore({
-      host: config.database.connection.host,
-      port: config.database.connection.port,
-      user: config.database.connection.user,
-      password: config.database.connection.password,
-      database: config.database.connection.database,
-      createDatabaseTable: false,
-      clearExpired: true,
-      // use the existing table and map the columns
-      schema: {
-        tableName: "session",
-        columnNames: {
-          session_id: "session_id",
-          expires: "expires_at",
-          data: "data"
-        }
-      }
-  });
   // set the session on every request
   app.use(session({
-    key: "session_cookie_name",
+    key: sessionCookieName,
     secret: "session_cookie_secret",
     store: sessionStore,
     resave: true,
@@ -39,7 +41,10 @@ export default function(app) {
   }));
   // make the session object available in the template
   app.use(function(req, res, next) {
-    res.locals.session = req.session;
+    // create a shallow copy of the session object to prevent overloading the session store with the extended information
+    res.locals.session = {...req.session};
     next();
   })
 }
+
+export {sessionCookieName, sessionStore}

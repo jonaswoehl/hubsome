@@ -344,6 +344,24 @@ const tables = {
       ('` + uuidComponentSetting + `', 'setting', 'Einstellungen', 'setup')
     `
   },
+  cookie: {
+    createQuery: `CREATE TABLE IF NOT EXISTS cookie (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      type VARCHAR(50) NOT NULL,
+      name VARCHAR(255) NOT NULL,
+      description TEXT,
+      business_uuid VARCHAR(36),
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS cookie"
+  },
   currency: {
     createQuery: `CREATE TABLE IF NOT EXISTS currency (
       id INT(4) UNSIGNED AUTO_INCREMENT,

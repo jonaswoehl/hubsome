@@ -244,6 +244,14 @@ function getPublic(context, req, res) {
             // ----------
             context.country = await database.country.all.get();
             // ----------
+            // cookie
+            // ----------
+            const cookie = await database.cookie.all.get();
+            await Promise.all(cookie.map(async function(cookieItem) {
+                await database.cookie.shared.extend(cookieItem)
+            }));
+            context.cookie = database.cookie.shared.groupByType(cookie);
+            // ----------
             // articles
             // ----------
             // get all articles
@@ -306,13 +314,14 @@ class ContextRequestInformationConnectionInit {
     }
 }
 
-function getRequestInformation(context, req) {
+function getRequestInformation(context, req, res) {
     return new Promise(async function(resolve, reject) {
         try {
             context.connection.request.original_url = req.originalUrl;
             context.connection.request.base_url = req.baseUrl;
             context.connection.request.path = req.path;
             context.connection.request.query = req.query;
+            context.connection.request.locale = res.locals.connection.request.locale;
 
             context.site.url.path = req.path;
             context.site.url.base = req.baseUrl;
@@ -391,6 +400,24 @@ function getRequestInformation(context, req) {
                     context.session[resourceItem].config = await database[resourceItem].config.get(context.session[resourceItem].uuid);
                 }
             }))
+            // ----------
+            // cookie consent
+            // ----------
+            if ("cookie_consent" in req.session === false) {
+                // set the essential cookies as accepted by default
+                req.session.cookie_consent = {
+                    submit: false,
+                    consent: null
+                }
+                const cookieEssential = await database.cookie.all.getByType("essential");
+                if (cookieEssential !== null) {
+                    req.session.cookie_consent.consent = cookieEssential.map(function(cookieItem) {
+                        return cookieItem.uuid
+                    })
+                }
+            }
+            // write the currently accepted cookies to res.locals
+            context.session.cookie_consent = req.session.cookie_consent;
             resolve(context)
         } catch(error) {
             reject(error)

@@ -1,7 +1,8 @@
 import * as database from "../database/index.js";
-import {Server} from "socket.io";
+import { Server } from "socket.io";
 import socketFrontendRoute from "./frontend.js";
 import socketBackendRoute from "./backend.js";
+import { sessionCookieName } from "../session/setup/index.js";
 
 export default function(server) {
   // setup for all namespaces
@@ -20,10 +21,10 @@ export default function(server) {
     return new Promise(async function(resolve, reject) {
       try {
         // get the session id from the header of the socket request
-        const sessionId = socket.handshake.headers.cookie.replace(/.*session_cookie_name=s%3A|\..*/g, "");
+        const regex = new RegExp(`.*${sessionCookieName}=s%3A|\\..*`, "g");
+        const sessionId = socket.handshake.headers.cookie.replace(regex, "");
         // get the data for this particular session stored in the database
         sessionData = await database.session.data.getBySessionId(sessionId);
-        sessionData.data = JSON.parse(sessionData.data);
         resolve();
       } catch(error) {
         reject(error)

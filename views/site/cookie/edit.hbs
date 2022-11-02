@@ -1,0 +1,58 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+  <div class="content-header_item">
+    <div class="content-header_icons">
+      <div class="content-header_icon-section">
+        <a class="content-header_icon" href="/backend/cookie/delete?uuid={{cookie.uuid}}">
+          {{{svg "images/icons/bin.svg"}}}
+        </a>
+      </div>
+    </div>
+  </div>
+  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_cookie-update">Speichern</button>
+{{/insert}}
+
+{{!-- main content --}}
+<div class="content-item content-profile-header">
+  {{{avatar first_initial=cookie.name update=false resource_group="cookie" resource_uuid=cookie.uuid size="s"}}}
+  <div class="">
+    <div class="content-profile-header-primary">{{cookie.name}}</div>
+    <div class="content-profile-header-secondary">{{> backend/profile-header_history resource=cookie}}</div>
+  </div>
+</div>
+
+<div class="content-item content-profile-body">
+    <form id="form_cookie-update" method="post" data-uuid="{{cookie.uuid}}">
+        <div class="form_section-element form_input-container">
+            <label for="type">Typ</label>
+            {{> shared/input/select resourceGroup="type" selectOption=type targetGroup=cookie type="status"}}
+        </div>
+        <div class="form_section-element form_input-container">
+            <label for="code">ID</label>
+            <input type="text" name="code" value="{{cookie.code}}">
+        </div>
+        <div class="form_section-element form_input-container">
+            <label for="name">Bezeichnung</label>
+            <input type="text" name="name" value="{{cookie.name}}">
+        </div>
+        <div class="form_section-element form_input-container">
+            <label for="description">Beschreibung</label>
+            <textarea name="description" rows="4">{{description}}</textarea>
+        </div>
+        <div class="form_section-element form_input-container">
+            <label for="type">Anbieter</label>
+            {{> shared/input/select resourceGroup="business" selectOption=business targetGroup=cookie type="business"}}
+        </div>
+    </form>
+</div>
+
+
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/cookie.js"}}"></script>
+{{/insert}}
+
+{{#insert "overlay"}}
+  {{> backend/overlay/cookie_create}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
+{{/insert}}

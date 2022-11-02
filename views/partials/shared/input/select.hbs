@@ -17,6 +17,7 @@
       {{#with (lookup targetGroup resourceGroup)}}
         {{#if ../type}}
           {{#has ../type "==" "mailbox"}}{{name}} ({{address}}){{/has}}
+          {{#has ../type "==" "business"}}{{name}}{{/has}}
           {{#has ../type "==" "status"}}{{this}}{{/has}}
           {{#has ../type "==" "property_type"}}{{../this.name}}{{/has}}
         {{else}}
@@ -42,6 +43,7 @@
           {{~#if ../type}}
             {{~#has ../type "==" "mailbox"}}{{name}} ({{address}}){{~/has}}
             {{~#has ../type "==" "status"}}{{name}}{{~/has}}
+            {{~#has ../type "==" "business"}}{{name}}{{~/has}}
             {{~#has ../type "==" "person"}}{{#if title}}{{title}} {{/if}}{{first_name}} {{last_name}}{{/has}}
             {{#has ../type "==" "property_type"}}{{this.name}}{{/has}}
           {{~else}}

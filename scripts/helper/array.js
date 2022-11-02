@@ -23,8 +23,15 @@ export default function(array, method, options) {
           })
         }
         break;
+      case "includes":
+        if (Array.isArray(array)) {
+          return array.includes(options.hash.match)
+        } else {
+          throw "input is not array"
+        }
+        break;
     }
   } catch(error) {
-    return error
+    return false
   }
 }
