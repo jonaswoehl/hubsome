@@ -7,7 +7,6 @@ import * as businessHasResource from "./business_has_resource/index.js";
 import * as cart from "./cart/index.js";
 import * as cartHasResource from "./cart_has_resource/index.js";
 import * as chat from "./chat/index.js";
-import * as codeSnippet from "./code_snippet/index.js";
 import * as cookie from "./cookie/index.js";
 import * as component from "./component/index.js";
 import * as country from "./country/index.js";
@@ -47,4 +46,4 @@ import * as theme from "./theme/index.js";
 import * as token from "./token/index.js";
 import * as user from "./user/index.js";
 
-export {advisor, api, article, articleHasResource, business, businessHasResource, cart, cartHasResource, chat, codeSnippet, cookie, component, country, currency, division, email, emailHasResource, extension, file, fileHasResource, gender, history, inquiry, inquiryHasResource, locale, mailbox, member, membership, navigation, order, orderHasResource, page, pageHasResource, post, postHasResource, promotion, promotionHasResource, role, roleHasResource, session, setting, setup, share, survey, tag, theme, token, user}
+export {advisor, api, article, articleHasResource, business, businessHasResource, cart, cartHasResource, chat, cookie, component, country, currency, division, email, emailHasResource, extension, file, fileHasResource, gender, history, inquiry, inquiryHasResource, locale, mailbox, member, membership, navigation, order, orderHasResource, page, pageHasResource, post, postHasResource, promotion, promotionHasResource, role, roleHasResource, session, setting, setup, share, survey, tag, theme, token, user}

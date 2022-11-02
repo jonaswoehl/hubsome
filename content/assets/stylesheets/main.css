@@ -2337,19 +2337,6 @@ input[name="slug"] {
   transform: scaleX(-1);
   margin: 0 1.2rem 0 0;
 }
-.editor-insert {
-  display: flex;
-  flex-direction: column;
-  height: 80vh;
-  width: 50vw;
-  background-color: var(--color-elaskon-web-darkgrey);
-}
-.editor-insert_input {
-  background-color: var(--color-elaskon-generic-dark);
-  color: var(--color-elaskon-generic-white);
-  padding: 1rem;
-  margin-bottom: 2rem;
-}
 
 /* --------------------------------------------------
 email editor

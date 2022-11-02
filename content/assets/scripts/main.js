@@ -802,12 +802,6 @@ try {
         }
         updateEditorPreview();
       }
-      // toggle code snippet importer
-      if (event.altKey && event.keyCode == 32) {
-        event.preventDefault();
-        let editorInsert = document.querySelector("#editor-insert");
-        displayOverlay(editorInsert);
-      }
     })
     editorCodeInput.addEventListener("input", updateEditorPreview);
     // update the HTML preview container by calling this function

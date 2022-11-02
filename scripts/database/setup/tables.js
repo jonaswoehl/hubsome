@@ -293,32 +293,6 @@ const tables = {
     ('` + shared.uuid.create() + `', 'Schweiz', 'Europa', 'de', 'che')
     `
   },
-  code_snippet: {
-    createQuery: `CREATE TABLE IF NOT EXISTS code_snippet (
-      id TINYINT(2) UNSIGNED AUTO_INCREMENT,
-      uuid VARCHAR(36) NOT NULL UNIQUE,
-      code VARCHAR(50) NOT NULL UNIQUE,
-      name VARCHAR(255) NOT NULL UNIQUE,
-      description VARCHAR(255),
-      html LONGTEXT,
-      css LONGTEXT,
-      js LONGTEXT,
-      active BOOLEAN NOT NULL DEFAULT false,
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-      created_by VARCHAR(36) NOT NULL,
-      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-      updated_by VARCHAR(36),
-      PRIMARY KEY (id),
-      UNIQUE KEY (uuid, name)
-    )
-    `,
-    dropQuery: "DROP TABLE IF EXISTS code_snippet",
-    // defaultInsertQuery: `INSERT INTO code_snippet (uuid, code, name, description, html, active, created_by) VALUES
-    // ('` + shared.uuid.create() + `', 'basic <div> snippet', 'div_test', 'first description', '<div class="test-class">first snippet</div>', true, 'setup'),
-    // ('` + shared.uuid.create() + `', 'basic <span> snippet', 'span_test', 'second description', '<span class="another-class">second snippet</span>', true, 'setup'),
-    // ('` + shared.uuid.create() + `', 'basic list', 'third description', 'list_test', '<ul class="snippet-list"><li>first bullet</li><li>second bullet</li></ul>', false, 'setup')
-    // `
-  },
   component: {
     createQuery: `CREATE TABLE IF NOT EXISTS component (
       id SMALLINT(2) UNSIGNED AUTO_INCREMENT,
@@ -519,6 +493,16 @@ const tables = {
       PRIMARY KEY (id)
     )`,
     dropQuery: `DROP TABLE IF EXISTS inquiry_has_resource`
+  },
+  locale: {
+    createQuery: `CREATE TABLE IF NOT EXISTS locale (
+      id BIGINT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      resource VARCHAR(50) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS locale"
   },
   mailbox: {
     createQuery: `CREATE TABLE IF NOT EXISTS mailbox (
