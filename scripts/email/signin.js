@@ -1,7 +1,7 @@
 import * as config from "../../config.js";
 import connection from "./connection.js";
 import * as session from "../session/index.js";
-import * as engine from "../engine/index.js";
+import * as core from "../core/index.js";
 import * as shared from "../shared/index.js";
 import * as database from "../database/index.js";
 import * as file from "../file/index.js";
@@ -17,7 +17,7 @@ function send(recipientData, tokenData, resource) {
       // default view path from core
       let viewPath = "views/email/signin.hbs";
       // default rendering engine
-      let renderEngine = engine.backend();
+      let renderEngine = core.engine.backend;
       let layout = "email";
       // ----------
       // custom template
@@ -28,7 +28,7 @@ function send(recipientData, tokenData, resource) {
       // check if the theme comes with a custom template
       // if yes, use it
       if (fs.existsSync(path.join(themeRootDirectory, "views/email_signin.hbs")) == true) {
-        renderEngine = engine.frontend();
+        renderEngine = core.engine.frontend;
         viewPath = "content/themes/partner.elaskon.de-theme/views/email_signin.hbs"
       }
       if (fs.existsSync(path.join(themeRootDirectory, "views/layouts/email.hbs")) == false) {

@@ -7,9 +7,9 @@ import path from "path";
 // --------------------------------------------------
 import * as config from "../../config.js";
 import * as file from "../../scripts/file/index.js";
+import * as core from "../../scripts/core/index.js";
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
-import * as engine from "../../scripts/engine/index.js";
 import * as route from "../../scripts/route/index.js";
 
 let themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme");
@@ -24,7 +24,7 @@ router.get("/:slug", async function(req, res) {
   try {
     let postData = await database.post.data.getBySlug(slug);
     // compile the html from the database with the globally accessible context
-    postData.content = engine.frontend().handlebars.compile(postData.html)(req.app.locals.context)
+    postData.content = core.engine.frontend.handlebars.compile(postData.html)(req.app.locals.context)
     if (postData) {
       let context = {
         helpers: {

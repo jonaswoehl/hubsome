@@ -5,7 +5,6 @@ import * as email from "../email/index.js";
 import * as file from "../file/index.js";
 import * as helper from "../helper/index.js";
 import * as shared from "../shared/index.js";
-import * as engine from "../engine/index.js";
 import * as session from "../session/index.js";
 import * as route from "../route/index.js";
 import * as locale from "../locale/index.js";
@@ -579,7 +578,7 @@ export default async function(io, socket, sessionData) {
   socket.on("render/partial", async function(data, callback) {
     try {
       const context = await getContext();
-      engine.frontend().renderView(`content/themes/partner.elaskon.de-theme/views/partials/${data.path}.hbs`, {...context, ...{
+      core.engine.frontend.renderView(`content/themes/partner.elaskon.de-theme/views/partials/${data.path}.hbs`, {...context, ...{
         layout: false
       }}, function(error, html) {
         if (error) {
@@ -632,7 +631,7 @@ export default async function(io, socket, sessionData) {
               return await database.mailbox.all.get()
             }
           },
-          engine: engine.frontend(),
+          engine: core.engine.frontend,
           context: async function() {
             return await getContext()
           },

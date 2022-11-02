@@ -4,7 +4,6 @@ import * as email from "../email/index.js";
 import * as file from "../file/index.js";
 import * as helper from "../helper/index.js";
 import * as shared from "../shared/index.js";
-import * as engine from "../engine/index.js";
 import * as session from "../session/index.js";
 import * as route from "../route/index.js";
 import * as core from "../core/index.js";
@@ -127,7 +126,6 @@ export default function(io, socket, sessionData) {
                 if (regex.test(html) === true) {
                   let lastIndex = null;
                   for (const matchNew of html.matchAll(regex)) {
-                    // shared.debug(`match at index ${matchNew.index}`, matchNew)
                     lastIndex = matchNew.index
                   }
                   if (lastIndex !== null) {
@@ -347,6 +345,39 @@ export default function(io, socket, sessionData) {
           }
         }
       }))
+      callback({
+        status: "success"
+      })
+    } catch(error) {
+      callback({
+        status: "error",
+        error: error
+      })
+    }
+  })
+  // --------------------------------------------------
+  // cookie
+  // --------------------------------------------------
+  socket.on("backend/cookie/create", async function(data, callback) {
+    try {
+      const uuid = shared.uuid.create();
+      await database.cookie.data.create(uuid, data.type, data.code, data.name, null, null, data.user_uuid);
+      callback({
+        status: "success",
+        cookie: {
+          uuid: uuid
+        }
+      })
+    } catch(error) {
+      callback({
+        status: "error",
+        error: error
+      })
+    }
+  })
+  socket.on("backend/cookie/update", async function(data, callback) {
+    try {
+      await database.cookie.data.update(data.cookie_uuid, data.type, data.code, data.name, data.description, data.business_uuid, data.user_uuid);
       callback({
         status: "success"
       })
@@ -637,38 +668,6 @@ export default function(io, socket, sessionData) {
       socket.emit("backend/business/export", fileData);
     } catch(error) {
       socket.emit("backend/business/export", {
-        status: "error",
-        error: error
-      })
-    }
-  });
-
-  // --------------------------------------------------
-  // code snippet
-  // --------------------------------------------------
-  // editing of a divsion
-  socket.on("backend/code-snippet/edit", async function(formData) {
-    try {
-      await database.codeSnippet.data.update(formData.code_snippet_uuid, formData.code, formData.name, formData.description, formData.html, formData.css, formData.js, formData.active, formData.user_uuid);
-      socket.emit("backend/code-snippet/edit", {
-        status: "success"
-      });
-    } catch(error) {
-      socket.emit("backend/code-snippet/edit", {
-        status: "error",
-        error: error
-      })
-    }
-  });
-  // adding of a member
-  socket.on("backend/code-snippet/add", async function(formData) {
-    try {
-      await database.codeSnippet.data.create(formData.code, formData.name, formData.description, formData.html, formData.css, formData.js, formData.active, formData.user_uuid);
-      socket.emit("backend/code-snippet/add", {
-        status: "success"
-      })
-    } catch(error) {
-      socket.emit("backend/code-snippet/add", {
         status: "error",
         error: error
       })
@@ -1519,7 +1518,7 @@ export default function(io, socket, sessionData) {
           }
           break;
       }
-      engine.backend().renderView(viewPath, context, function(error, html) {
+      core.engine.backend.renderView(viewPath, context, function(error, html) {
         if (error) {
           throw error
         } else {
@@ -1548,7 +1547,7 @@ export default function(io, socket, sessionData) {
         kind: data.kind,
         path: data.path
       }
-      engine.backend().renderView(viewPath, context, function(error, html) {
+      core.engine.backend.renderView(viewPath, context, function(error, html) {
         if (error) {
           throw error
         } else {
@@ -1576,7 +1575,7 @@ export default function(io, socket, sessionData) {
         path: data.path,
         type: "directory"
       }
-      engine.backend().renderView(viewPath, context, function(error, html) {
+      core.engine.backend.renderView(viewPath, context, function(error, html) {
         if (error) {
           throw error
         } else {
@@ -1628,7 +1627,7 @@ export default function(io, socket, sessionData) {
           user: await getSessionUser()
         }
       }
-      engine.backend().renderView(viewPath, context, function(error, html) {
+      core.engine.backend.renderView(viewPath, context, function(error, html) {
         if (error) {
           throw error
         }
@@ -1816,8 +1815,8 @@ export default function(io, socket, sessionData) {
       let context = {
         recipient: recipient[0]
       };
-      let template = engine.frontend()._compileTemplate(data.html);
-      let html = engine.frontend()._renderTemplate(template, context);
+      let template = core.engine.frontend._compileTemplate(data.html);
+      let html = core.engine.frontend._renderTemplate(template, context);
       socket.emit("backend/render/email/preview", {
         status: "success",
         html: html,
@@ -1835,7 +1834,7 @@ export default function(io, socket, sessionData) {
     try {
       const emailData = await database.email.data.get(data.email_uuid);
       emailData.mailbox = await database.mailbox.data.get(emailData.mailbox_uuid);
-      engine.backend().renderView("views/partials/backend/overlay/email_send.hbs", {
+      core.engine.backend.renderView("views/partials/backend/overlay/email_send.hbs", {
         layout: false,
         email: emailData,
         recipient: await database.email.data.getRecipient(data.email_uuid)
@@ -1863,7 +1862,7 @@ export default function(io, socket, sessionData) {
     try {
       const chatData = await database.chat.data.get(data.chat_uuid);
       await database.chat.shared.extend(chatData);
-      engine.backend().renderView("views/partials/backend/chat_conversation.hbs", {
+      core.engine.backend.renderView("views/partials/backend/chat_conversation.hbs", {
         layout: false,
         conversation: chatData.conversation
       }, function(error, html) {

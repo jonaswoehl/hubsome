@@ -12,7 +12,6 @@ import * as database from "../../scripts/database/index.js";
 import * as email from "../../scripts/email/index.js";
 import * as shared from "../../scripts/shared/index.js";
 import * as config from "../../config.js";
-import * as engine from "../../scripts/engine/index.js";
 import * as route from "../../scripts/route/index.js";
 import * as core from "../../scripts/core/index.js";
 
@@ -53,11 +52,11 @@ router.post("/:target?", async function(req, res, next) {
   let viewName = "default.hbs";
   switch (resource) {
     case "user":
-      renderEngine = engine.backend();
+      renderEngine = core.engine.backend;
       viewDirectory = "views";
       break;
     default:
-      renderEngine = engine.frontend();
+      renderEngine = core.engine.frontend;
       viewDirectory = "content/themes/partner.elaskon.de-theme/views"
       break;
   }

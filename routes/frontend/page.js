@@ -12,7 +12,7 @@ import url from "url";
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 import * as config from "../../config.js";
-import * as engine from "../../scripts/engine/index.js";
+import * as core from "../../scripts/core/index.js";
 import * as helper from "../../scripts/helper/index.js";
 import * as route from "../../scripts/route/index.js";
 import * as locale from "../../scripts/locale/index.js";
@@ -182,7 +182,7 @@ router.get("/*", async function(req, res, next) {
     // compile the html string stored in the database to allow working with handlebars variables
     // the context deferrs from the context in the themes and is defined in the global routing index.js
     // compile the template string
-    const template = engine.frontend()._compileTemplate(pageData.html);
+    const template = core.engine.frontend._compileTemplate(pageData.html);
     // --------------------
     // parameters for compiling
     // --------------------
@@ -199,13 +199,10 @@ router.get("/*", async function(req, res, next) {
     // a themePath should be provided in order to ensure the helpers working
     const context = Object.assign({...res.locals}, {
       themePath: themeDirectory,
-      context: "page",
-      data: {
-        context: "page"
-      }
+      context: "page"
     })
     // render the template and pass in the custom helpers
-    content = engine.frontend()._renderTemplate(template, context, templateOptions);
+    content = core.engine.frontend._renderTemplate(template, context, templateOptions);
     res.locals.site.request = pageData;
     res.locals.inject.header += route.inject.getSiteHeader(pageData);
     res.locals.inject.footer += route.inject.getSiteFooter(pageData);

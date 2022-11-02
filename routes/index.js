@@ -9,7 +9,7 @@ import path from "path";
 import * as config from "../config.js";
 import * as shared from "../scripts/shared/index.js";
 import * as database from "../scripts/database/index.js";
-import * as engine from "../scripts/engine/index.js";
+import * as core from "../scripts/core/index.js";
 // --------------------------------------------------
 // routes
 // --------------------------------------------------
@@ -69,8 +69,8 @@ export default function(app) {
   // ----------
   app.use("/api", apiRoute);
   global.engineInstance = {
-    backend: engine.backend(),
-    frontend: engine.frontend()
+    backend: core.engine.backend,
+    frontend: core.engine.frontend
   };
   // ----------
   // backend
@@ -81,7 +81,7 @@ export default function(app) {
     // the views directory needs to be reset since it will be overwritten after a frontend route call
     app.set("views", path.join(config.app.root, "views"));
     // create an express handlebars instance dedicated to the backend
-    app.engine(".hbs", engine.backend().engine);
+    app.engine(".hbs", core.engine.backend.engine);
     // global variable appInstance should only be used for rendering tasks
     global.appInstance = app;
     // proceed to the next middleware which does the actual routing
@@ -99,7 +99,7 @@ export default function(app) {
     // set the default views path to the /views directory inside the currently active theme folder
     app.set("views", path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme", "views"));
     // create an express handlebars instance dedicated to the frontend
-    app.engine(".hbs", engine.frontend().engine);
+    app.engine(".hbs", core.engine.frontend.engine);
     // proceed to the next middleware which does the actual routing
     next();
   });
