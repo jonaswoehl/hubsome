@@ -4,6 +4,7 @@
 import * as file from "../file/index.js";
 import * as shared from "../shared/index.js";
 import fs from "fs";
+import { cacheCore } from "../core/cache.js";
 
 export default function(type, options) {
   try {
@@ -41,17 +42,17 @@ export default function(type, options) {
     let mediaPathRelative = "";
     switch (type) {
       case "cover":
-        mediaExists("post")
+        mediaExists("post", pathRelative)
         break;
       case "avatar":
         if (resource !== null) {
-          mediaExists(resource)
+          mediaExists(resource, pathRelative)
         } else {
-          mediaExists("advisor")
+          mediaExists("advisor", pathRelative)
         }
         break;
       case "thumbnail":
-        mediaExists("file")
+        mediaExists("file", pathRelative)
         break;
       case "custom":
         if ("path" in options.hash) {
@@ -68,7 +69,7 @@ export default function(type, options) {
       default:
         break;
     }
-    // returning of the resukt
+    // returning of the result
     if ("format" in options.hash) {
       switch (options.hash.format) {
         case "url":
@@ -77,41 +78,56 @@ export default function(type, options) {
           return "data:image/webp;base64, " + fs.readFileSync(file.utility.makePathAbsolute(pathRequest, "media"), {
             encoding: "base64"
           })
-        default:
-          return mediaPathRelative;
       }
-    } else {
-      return mediaPathRelative;
     }
-    // shared function that checks if the requested media is present
+    // if no explicite format was provided, return the path string
+    return mediaPathRelative;
+    
+    /**
+     * shared function to check if a file is indexed in the database and therefore exists
+     * @param {String} resource a string representing the media resource, e.g. "article" or "page"
+     * @param {String} pathRelative an optional string for media of type "custom" that allows subpaths
+     * @returns 
+     */
     function mediaExists(resource, pathRelative) {
       try {
+        let fileName; 
+        const fileExtension = "format" in options.hash ? "." + options.hash.format : ".webp";
         switch (type) {
           case "custom":
-            if ("size" in options.hash) {
-              pathRequest = file.utility.createMediaPathRelative(resource, uuid, type) + pathRelative + "/" + options.hash.name + "_" + options.hash.size + ".webp";
-            } else {
-              pathRequest = `${file.utility.createMediaPathRelative(resource, uuid, type)}${pathRelative}/${options.hash.name}.webp`;
-            }
+            fileName = "size" in options.hash ? `${options.hash.name}_${options.hash.size}` : options.hash.name;
+            pathRequest = file.utility.createMediaPathRelative(resource, uuid, type) + pathRelative;
             break;
           default:
-            if ("size" in options.hash) {
-              pathRequest = file.utility.createMediaPathRelative(resource, uuid, type) + "/" + type + "_" + options.hash.size + ".webp";
-            } else {
-              pathRequest = file.utility.createMediaPathRelative(resource, uuid, type) + "/" + type + ".webp";
-            }
+            fileName = "size" in options.hash ? `${type}_${options.hash.size}` : type;
+            pathRequest = file.utility.createMediaPathRelative(resource, uuid, type);
             break;
         }
-        if (fs.existsSync(file.utility.makePathAbsolute(pathRequest, "media"))) {
-          mediaPathRelative = "/media" + pathRequest;
-          return true
-        } else if (fs.existsSync(file.utility.makePathAbsolute(pathRequest.replace(".webp", ".png"), "media"))) {
-          mediaPathRelative = "/media" + pathRequest.replace(".webp", ".png");
-          return true
+        // since it adds up to 500 ms processing time, only use validation via cache if requested explicitly
+        if ("validation" in options.hash && options.hash.validation === "true") {
+          const cacheCoreFile = cacheCore.get("file");
+          if (cacheCoreFile === undefined) {
+            throw "no files cached yet"
+          }
+          if (cacheCoreFile === null) {
+            throw "no filed indexed yet"
+          }
+          // search in the core file cache for a matching item
+          const cacheCoreFileMatch = cacheCoreFile.filter(function(cacheFileItem) {
+            return cacheFileItem.path == pathRequest && cacheFileItem.name == fileName && cacheFileItem.extension == fileExtension
+          });
+          // if there is a match, it can only be one due to the combination of path, name and extension
+          if (cacheCoreFileMatch.length > 0) {
+            mediaPathRelative = `/media${cacheCoreFileMatch[0].path}/${cacheCoreFileMatch[0].name}${cacheCoreFileMatch[0].extension}`
+          } else {
+            throw "media not found"
+          }          
         } else {
-          return false
+          mediaPathRelative = `/media${pathRequest}/${fileName}${fileExtension}`
         }
+        return true
       } catch(error) {
+        console.log("MEDIA HELPER ERROR at mediaExists", error)
         return false
       }
     }
