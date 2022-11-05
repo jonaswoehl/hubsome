@@ -5,8 +5,6 @@
 // gets the first item that matches the requested resource and the provided filters
 // creates a new context inside
 // --------------------------------------------------
-
-import * as shared from "../shared/index.js";
 import expressHandlebars from "express-handlebars";
 const handlebars = expressHandlebars.create().handlebars;
 

@@ -3,19 +3,12 @@
 // --------------------------------------------------
 import express from "express";
 const router = express.Router();
-import path from "path";
-import fs from "fs";
-import NodeCache from "node-cache";
-const cache = new NodeCache();
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-import * as database from "../../scripts/database/index.js";
-import * as shared from "../../scripts/shared/index.js";
-import * as config from "../../config.js";
-import * as file from "../../scripts/file/index.js";
 import * as route from "../../scripts/route/index.js";
 import * as locale from "../../scripts/locale/index.js";
+import * as core from "../../scripts/core/index.js"
 const sessionContext = {};
 const sessionExpress = {};
 // --------------------------------------------------
@@ -41,7 +34,7 @@ router.use("/*", async function(req, res, next) {
 // --------------------------------------------------
 router.use(async function(req, res, next) {
   // get the cached context for the session id of the request
-  let cachedContext = cache.get(req.sessionID);
+  let cachedContext = core.cache.cacheFrontend.get(req.sessionID);
   // no context is cached yet, build the cache
   if (cachedContext === undefined) {
     const contextToCache = {...res.locals};
@@ -70,7 +63,7 @@ router.use(async function(req, res, next) {
       }
     }
     // write the compiled context to the cache identified by the session id
-    cache.set(req.sessionID, contextToCache);
+    core.cache.cacheFrontend.set(req.sessionID, contextToCache);
     // if the cache was just built, write the content to the yet undefined variable to avoid an unncecessary fetching from the cache
     cachedContext = {...contextToCache};
     sessionContext[req.sessionID] = {...contextToCache};
@@ -94,4 +87,4 @@ router.use("/tag", tagRoute);
 router.use("/", pageRoute);
 
 export default router;
-export {cache, sessionContext, sessionExpress};
+export {sessionContext, sessionExpress};

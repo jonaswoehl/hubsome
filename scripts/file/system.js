@@ -332,7 +332,6 @@ function upload(buffer, data) {
                 // update the file name
                 fileName = data.name;
                 await Promise.all(thumbnailFormat.map(async function(thumbnailFormatItem) {
-                  console.log(`thumbnail format original ${thumbnailFormatItem}`)
                   // update the absolute file path
                   targetPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + thumbnailFormatItem), data.kind);
                   // write the file to disk

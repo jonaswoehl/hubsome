@@ -26,9 +26,12 @@ router.get("/", async function(req, res) {
 })
 
 router.get("/:uuid/edit", async function(req, res) {
-  let uuid = req.params.uuid;
-  let pageData = await database.page.all.get();
-  let navigationData = await database.navigation.data.get(uuid);
+  const uuid = req.params.uuid;
+  const pageData = await database.page.all.get();
+  await Promise.all(pageData.map(async function(pageItem) {
+    await database.page.shared.extend(pageItem, "de")
+  }))
+  const navigationData = await database.navigation.data.get(uuid);
   // render the site
   res.render("site/navigation/edit", {
     title: [{

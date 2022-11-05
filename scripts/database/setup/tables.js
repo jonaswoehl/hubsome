@@ -10,11 +10,11 @@ import {Init as MemberConfigInit} from "../member/config.js";
 import {Init as SettingCorePropertyInit} from "../setting/core/property.js";
 
 // uuid setup
-let uuidRoleAdministrator = shared.uuid.create();
-let uuidUserMain = shared.uuid.create();
-let uuidComponentSite = shared.uuid.create();
-let uuidComponentSetting = shared.uuid.create();
-let userConfig = {
+const uuidRoleAdministrator = shared.uuid.create();
+const uuidUserMain = shared.uuid.create();
+const uuidComponentSite = shared.uuid.create();
+const uuidComponentSetting = shared.uuid.create();
+const userConfig = {
   dashboard: {
     chart: {
       main: {
@@ -761,6 +761,36 @@ const tables = {
       defaultInsertQuery: `INSERT INTO role_has_resource (role_uuid, resource_uuid, resource) VALUES
         ('` + uuidRoleAdministrator + `', '` + uuidComponentSetting + `', 'component')
       `
+  },
+  script: {
+    createQuery: `CREATE TABLE IF NOT EXISTS script (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      code VARCHAR(50) NOT NULL UNIQUE,
+      name VARCHAR(255) NOT NULL,
+      description TEXT,
+      js TEXT,
+      active BOOLEAN NOT NULL DEFAULT false,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, code)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS script"
+  },
+  scrip_has_resource: {
+    createQuery: `CREATE TABLE IF NOT EXISTS script_has_resource (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      script_uuid VARCHAR(36) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL,
+      resource VARCHAR(50) NOT NULL,
+      PRIMARY KEY (id)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS script_has_resource"
   },
   session: {
     createQuery: `CREATE TABLE IF NOT EXISTS session (

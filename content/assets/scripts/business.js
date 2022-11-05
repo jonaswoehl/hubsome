@@ -83,13 +83,14 @@ try {
   formBusinessCreate.onsubmit = function(element) {
     element.preventDefault();
     // compile the data for the server
-    let name = formBusinessCreate.querySelector('input[name="name"]').value;
-    let alias = formBusinessCreate.querySelector('input[name="alias"]').value;
-    let formData = {
+    const name = formBusinessCreate.querySelector('input[name="name"]').value;
+    const alias = formBusinessCreate.querySelector('input[name="alias"]').value;
+    const formData = {
       userUuid: userUuid,
       name: name,
       alias: alias
     }
+    console.log(formData)
     // emit the socket to the server
     socket.emit("backend/business/add", formData);
   }

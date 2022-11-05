@@ -41,13 +41,13 @@ export default function(app) {
   // locales
   // ----------
   app.use(async function(req, res, next) {
-    try {
-      const locale = req.headers["accept-language"].split(",");
-      const userAgent = req.headers["user-agent"];
-      req.session.locale = {
-        client: locale
-      }
-    } catch(error) {}
+    // try {
+    //   const locale = req.headers["accept-language"].split(",");
+    //   const userAgent = req.headers["user-agent"];
+    //   req.session.locale = {
+    //     client: locale
+    //   }
+    // } catch(error) {}
     if ("signin" in req.session) {
       // global boolean in session indicating that the client is signed in (backend or frontend)
       res.locals.signin = req.session.signin;

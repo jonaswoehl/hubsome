@@ -74,7 +74,11 @@ function getUuid(userEmail) {
       if (error) {
         reject(error);
       } else {
-        resolve(results[0].uuid);
+        if (results.length > 0) {
+          resolve(results[0].uuid)
+        } else {
+          resolve(null)
+        }
       }
     })
   })

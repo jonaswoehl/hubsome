@@ -33,9 +33,9 @@ function get() {
 function getAvailable() {
   return new Promise(async function(resolve, reject) {
     try {
-      let languageData = await get();
-      let countryUuid = languageData.available;
-      let tmpArray = [];
+      const languageData = await get();
+      const countryUuid = languageData.available;
+      const tmpArray = [];
       if (countryUuid.length > 0) {
         await Promise.all(countryUuid.map(async function(countryUuidItem) {
           tmpArray.push(await database.country.data.get(countryUuidItem))
