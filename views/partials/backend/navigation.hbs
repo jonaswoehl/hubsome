@@ -1,16 +1,18 @@
 {{!-- header --}}
 <div class="navigation-header">
-  {{#if core.brand.business}}
-    {{{avatar first_initial=core.brand.business.name update=false resource_group="business" style="square" resource_uuid=core.brand.business.uuid size="s"}}}
-  {{else}}
-    {{!-- to do --}}
-  {{/if}}
-  <div class="navigation-header_name">
-    {{#if core.brand.business.alias}}
-      {{core.brand.business.alias}}
+  <div id="navigation-logo">
+    {{#if core.brand.business}}
+      {{{avatar first_initial=core.brand.business.name update=false resource_group="business" style="square" resource_uuid=core.brand.business.uuid size="s"}}}
     {{else}}
-      {{core.brand.business.name}}
+      {{!-- to do --}}
     {{/if}}
+    <div class="navigation-header_name">
+      {{#if core.brand.business.alias}}
+        {{core.brand.business.alias}}
+      {{else}}
+        {{core.brand.business.name}}
+      {{/if}}
+    </div>    
   </div>
   <div id="search-toggle" class="icon-toggle">{{{svg "images/icons/search.svg"}}}</div>
 </div>
@@ -31,7 +33,7 @@
         <span>Inhalte</span>
         {{{svg "images/icons/arrow.svg" class="navigation-group-icon"}}}
       </div>
-      <ul class="navigation navigation-group-item">
+      <ul class="navigation-group-item">
         <h2>Inhalte</h2>
         <li class="navigation-item">
           <a href="/backend/post">
@@ -58,7 +60,7 @@
         <span>Profile</span>
         {{{svg "images/icons/arrow.svg" class="navigation-group-icon"}}}
       </div>
-      <ul class="navigation navigation-group-item">
+      <ul class="navigation-group-item">
         <h2>Profile</h2>
         <li class="navigation-item">
           <a href="/backend/business">
@@ -98,7 +100,7 @@
       <span>Artikel</span>
       {{{svg "images/icons/arrow.svg" class="navigation-group-icon"}}}
     </div>
-    <ul class="navigation navigation-group-item">
+    <ul class="navigation-group-item">
       <h2>Artikel</h2>
       <li class="navigation-item">
         <a href="/backend/article/product">
@@ -129,7 +131,7 @@
       <span>Verkauf</span>
       {{{svg "images/icons/arrow.svg" class="navigation-group-icon"}}}
     </div>
-    <ul class="navigation navigation-group-item">
+    <ul class="navigation-group-item">
       <h2>Verkauf</h2>
       <li class="navigation-item">
         <a href="/backend/cart">
@@ -153,7 +155,7 @@
     <div class="navigation-group-title">
       <span>Kommunikation</span>
       {{{svg "images/icons/arrow.svg" class="navigation-group-icon"}}}
-      <ul class="navigation navigation-group-item">
+      <ul class="navigation-group-item">
         <h2>Kommunikation</h2>
         {{#if session.user.hasComponent.email}}
           <li class="navigation-item">

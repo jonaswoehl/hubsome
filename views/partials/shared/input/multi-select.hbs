@@ -1,11 +1,10 @@
 <div class="multi-select multi-select_{{resourceGroup}}" id="multi-select_{{resourceGroup}}" data-resource="{{resourceGroup}}" {{#if limit}}data-limit="{{limit}}"{{/if}}>
   <ul class="multi-select_options" data-visible="false">
     {{#each selectOption}}
-      <li class="multi-select_option" data-uuid="{{#if ../type}}{{#has ../type "==" "this"}}{{this}}{{/has}}{{else}}{{uuid}}{{/if}}"{{#if this.internal}} data-style="dark"{{/if}}>
+      <li class="multi-select_option" data-uuid="{{#if ../type}}{{#if uuid}}{{uuid}}{{else}}{{#has ../type "==" "this"}}{{this}}{{/has}}{{/if}}{{else}}{{uuid}}{{/if}}"{{#if this.internal}} data-style="dark"{{/if}}>
         {{#if ../type}}
-          {{#has ../type "==" "this"}}
-            <span>{{this}}</span>
-          {{/has}}
+          {{#has ../type "==" "this"}}<span>{{this}}</span>{{/has}}
+          {{#has ../type "==" "code"}}<span>{{code}}</span>{{/has}}
         {{else}}
           {{#if name}}
             <span>{{name}}</span>
@@ -20,12 +19,11 @@
   </ul>
   <ul class="multi-select_results" id="multi-select_results-{{resourceGroup}}">
     {{#each selectResult}}
-      <li class="multi-select_result" data-uuid="{{#if ../type}}{{#has ../type "==" "this"}}{{this}}{{/has}}{{else}}{{uuid}}{{/if}}" data-visible="true"{{#if internal}} data-style="dark"{{/if}}>
+      <li class="multi-select_result" data-uuid="{{#if ../type}}{{#if uuid}}{{uuid}}{{else}}{{#has ../type "==" "this"}}{{this}}{{/has}}{{/if}}{{else}}{{uuid}}{{/if}}" data-visible="true"{{#if internal}} data-style="dark"{{/if}}>
         <span class="multi-select_result-value">
           {{#if ../type}}
-            {{#has ../type "==" "this"}}
-              {{this}}
-            {{/has}}
+            {{#has ../type "==" "this"}}{{this}}{{/has}}
+            {{#has ../type "==" "code"}}{{code}}{{/has}}
           {{else}}
             {{#if this.name}}
               {{this.name}}
