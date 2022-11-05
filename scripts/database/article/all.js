@@ -23,11 +23,10 @@ function get() {
         reject(error)
       } else {
         if (results.length > 0) {
-          await Promise.all(results.map(async function(item) {
-            await database.article.shared.extend(item)
-          }))
+          resolve(results)
+        } else {
+          resolve(null)
         }
-        resolve(results)
       }
     })
   })
@@ -43,11 +42,10 @@ function getActive() {
         reject(error)
       } else {
         if (results.length > 0) {
-          await Promise.all(results.map(async function(item) {
-            await database.article.shared.extend(item)
-          }))
+          resolve(results)
+        } else {
+          resolve(null)
         }
-        resolve(results)
       }
     })
   })
