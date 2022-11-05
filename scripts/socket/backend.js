@@ -395,6 +395,41 @@ export default function(io, socket, sessionData) {
     }
   })
   // --------------------------------------------------
+  // script
+  // --------------------------------------------------
+  socket.on("backend/script/create", async function(data, callback) {
+    try {
+      const uuid = shared.uuid.create();
+      await database.script.data.create(uuid, data.code, data.name, null, null, false, data.user_uuid);
+      callback({
+        status: "success",
+        script: {
+          uuid: uuid
+        }
+      })
+    } catch(error) {
+      callback({
+        status: "error",
+        error: error
+      })
+    }
+  })
+  socket.on("backend/script/update", async function(data, callback) {
+    try {
+      await database.script.data.update(data.script_uuid, data.code, data.name, data.description, data.js, data.active, data.user_uuid);
+      await database.scriptHasResource.cookie.update(data.script_uuid, data.cookie);
+      // await core.cache.clearFrontend();
+      callback({
+        status: "success"
+      })
+    } catch(error) {
+      callback({
+        status: "error",
+        error: error
+      })
+    }
+  })
+  // --------------------------------------------------
   // backup
   // --------------------------------------------------
   socket.on("backend/backup/create", async function(data) {
