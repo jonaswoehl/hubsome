@@ -38,12 +38,13 @@ function resize(buffer, sourceFileType, targetFileType, targetWidth) {
           image = sharp(pngBuffer[0].content).resize(targetWidth);
           break;
         default:
-          image = sharp(buffer).resize(targetWidth);
+          image = sharp(buffer, {
+            failOnError: false
+          }).resize(targetWidth);
           break;
       }
       resolve(await image.toFormat(targetFileType.replace(".", "")).toBuffer())
     } catch(error) {
-      shared.debug("conversion error", error)
       reject(error)
     }
   })
