@@ -4,10 +4,14 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as history from "../history/index.js";
+import * as pageShared from "./shared.js";
 import * as pageHasResource from "../page_has_resource/index.js";
 import * as setting from "../setting/index.js";
 const database = {
   history: history,
+  page: {
+    shared: pageShared
+  },
   pageHasResource: pageHasResource,
   setting: setting
 }
@@ -31,19 +35,6 @@ function create(slug, title, html, css, js, restricted, published, userUuid) {
   })
 }
 
-function getUrl(pageData, locale) {
-  return new Promise(async function(resolve, reject) {
-    try {
-      let collection = await database.setting.core.link.getCollectionAll();
-      let pageTag = await database.pageHasResource.tag.getTag(pageData.uuid);
-      let url = await route.site.getUrl(pageData, pageTag, collection, locale);
-      resolve(url)
-    } catch(error) {
-      reject(error)
-    }
-  })
-}
-
 function get(pageUuid, locale) {
   return new Promise(function(resolve, reject) {
     connection.query({
@@ -54,11 +45,10 @@ function get(pageUuid, locale) {
         reject(error)
       } else {
         if (results.length > 0) {
-          results[0].url = await getUrl(results[0], locale)
-          results[0].audience = JSON.parse(results[0].audience)
+          await database.page.shared.extend(results[0])
           resolve(results[0])
         } else {
-          resolve()
+          resolve(null)
         }
       }
     })
@@ -75,10 +65,10 @@ function getBySlug(slug) {
         reject(error)
       } else {
         if (results.length > 0) {
-          results[0].url = await getUrl(results[0])
+          await database.page.shared.extend(results[0])
           resolve(results[0])
         } else {
-          resolve()
+          resolve(null)
         }
       }
     })
@@ -87,6 +77,9 @@ function getBySlug(slug) {
 
 function update(pageUuid, slug, title, html, css, js, audience, restricted, published, userUuid) {
   return new Promise(function(resolve, reject) {
+    if (Array.isArray(audience) === false || audience.length === 0) {
+      audience = null
+    }
     connection.query({
       sql: "UPDATE page SET slug=?, title=?, html=?, css=?, js=?, audience=?, restricted=?, published=?, updated_by=? WHERE uuid=?",
       values: [slug, title, html, css, js, JSON.stringify(audience), restricted, published, userUuid, pageUuid]

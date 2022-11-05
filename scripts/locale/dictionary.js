@@ -1,22 +1,25 @@
 import * as database from "../database/index.js";
+import { cacheCore } from "../core/cache.js";
 
 function index() {
     return new Promise(async function(resolve, reject) {
         try {
             await database.locale.data.updateLanguageAvailable();
             // pages
-            const pageAll = await database.page.all.get();
-            await Promise.all(pageAll.map(async function(pageItem) {
-                if (pageItem.html !== null || pageItem.html !== "") {
-                    const term = extractTermFromHtml(pageItem.html);
-                    await Promise.all(term.map(async function(termItem) {
-                        const existingLocale = await database.locale.data.getByResourceAndLocale("page", pageItem.uuid, "de", termItem);
-                        if (existingLocale === null) {
-                            await database.locale.data.create(null, "page", pageItem.uuid, "de", termItem)
-                        }
-                    }))
-                }
-            }))
+            const pageAll = cacheCore.get("page");
+            if (pageAll !== null) {
+                await Promise.all(pageAll.map(async function(pageItem) {
+                    if (pageItem.html !== null || pageItem.html !== "") {
+                        const term = extractTermFromHtml(pageItem.html);
+                        await Promise.all(term.map(async function(termItem) {
+                            const existingLocale = await database.locale.data.getByResourceAndLocale("page", pageItem.uuid, "de", termItem);
+                            if (existingLocale === null) {
+                                await database.locale.data.create(null, "page", pageItem.uuid, "de", termItem)
+                            }
+                        }))
+                    }
+                }))                
+            }
             resolve()
         } catch(error) {
             reject(error)

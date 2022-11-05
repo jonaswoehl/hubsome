@@ -11,11 +11,15 @@ import * as emailHasResource from "../email_has_resource/index.js";
 import * as inquiryHasResource from "../inquiry_has_resource/index.js";
 import * as pageHasResource from "../page_has_resource/index.js";
 import * as postHasResource from "../post_has_resource/index.js";
+import * as fileShared from "./shared.js";
 const database = {
   history: history,
   articleHasResource: articleHasResource,
   businessHasResource: businessHasResource,
   emailHasResource: emailHasResource,
+  file: {
+    shared: fileShared
+  },
   inquiryHasResource: inquiryHasResource,
   pageHasResource: pageHasResource,
   postHasResource: postHasResource
@@ -49,16 +53,16 @@ function get(fileUuid) {
     connection.query({
       sql: "SELECT * FROM file WHERE uuid=?",
       values: [fileUuid]
-    }, function(error, results, fields) {
+    }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
-        try {
-          results[0].config = JSON.parse(results[0].config)
-        } catch(error) {
-          // to do
+        if (results.length > 0) {
+          results[0] = await database.file.shared.extend(results[0])
+          resolve(results[0])
+        } else {
+          resolve(null)
         }
-        resolve(results[0])
       }
     })
   })
@@ -100,16 +104,12 @@ function getByNameAndPath(name, pathName) {
     connection.query({
       sql: "SELECT * FROM file WHERE name=? AND path=?",
       values: [name, pathName]
-    }, function(error, results, fields) {
+    }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
         if (results.length > 0) {
-          try {
-            results[0].config = JSON.parse(results[0].config)
-          } catch(error) {
-            // to do
-          }
+          results[0] = await database.file.shared.extend(results[0])
           resolve(results[0])
         } else {
           resolve(null)
@@ -124,16 +124,12 @@ function getByNameExtensionAndPath(name, extension, pathName) {
     connection.query({
       sql: "SELECT * FROM file WHERE name=? AND extension=? AND path=?",
       values: [name, extension, pathName]
-    }, function(error, results, fields) {
+    }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
         if (results.length > 0) {
-          try {
-            results[0].config = JSON.parse(results[0].config)
-          } catch(error) {
-            // to do
-          }
+          results[0] = await database.file.shared.extend(results[0])
           resolve(results[0])
         } else {
           resolve(null)

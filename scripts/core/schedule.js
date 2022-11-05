@@ -1,7 +1,7 @@
 import {CronJob} from "cron";
 import * as database from "../database/index.js";
 import * as shared from "../shared/index.js";
-import { cache as cacheFrontend } from "../../routes/frontend/index.js";
+import { cacheFrontend } from "./cache.js";
 
 // --------------------
 // checks every minute for expired tokens and deletes them from the database

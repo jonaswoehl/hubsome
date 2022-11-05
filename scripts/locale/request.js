@@ -1,4 +1,5 @@
 import * as database from "../database/index.js";
+import { cacheCore } from "../core/cache.js";
 
 /**
  * 
@@ -7,11 +8,23 @@ import * as database from "../database/index.js";
 function getSupported() {
     return new Promise(async function(resolve, reject) {
         try {
-            const countryActive = await database.setting.core.language.getAvailable();
-            const localeSupported = [...new Set(countryActive.map(function(item) {
+            const cacheCoreSetting = cacheCore.get("setting");
+            const languageAvailable = cacheCoreSetting !== undefined ? cacheCoreSetting.core.language : await database.setting.core.language.getAvailable() ;
+            const localeSupported = [...new Set(languageAvailable.map(function(item) {
               return item.language
             }))];
             resolve(localeSupported)
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
+function getDefault() {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const localeSupported = await getSupported();
+            resolve(localeSupported[0])
         } catch(error) {
             reject(error)
         }
@@ -25,7 +38,8 @@ function getSupported() {
 function getValid() {
     return new Promise(async function(resolve, reject) {
         try {
-            const countryAll = await database.country.all.get();
+            const cacheCoreCountry = cacheCore.get("country");
+            const countryAll = cacheCoreCountry !== undefined ? cacheCoreCountry : await database.country.all.get();
             const localeValid = [...new Set(countryAll.map(function(item) {
                 return item.language
             }))]
@@ -84,13 +98,21 @@ function getCurrent(req, res) {
                 const resource = ["member", "advisor"];
                 let resourceActive = null;
                 resource.forEach(function(item) {
-                if (item in req.session) {
-                    resourceActive = item
-                }
+                    if (item in req.session) {
+                        resourceActive = item
+                    }
                 })
-                const resourceData = await database[resourceActive].data.get(req.session[resourceActive].uuid);
-                if (resourceData.business_uuid !== null) {
-                    const businessData = await database.business.data.get(resourceData.business_uuid);
+                const cacheCoreResource = cacheCore.get(resourceActive);
+                const indexResource = cacheCoreResource.findIndex(function(resourceItem) {
+                    return resourceItem.uuid === req.session[resourceActive].uuid
+                });
+                const resourceData = cacheCoreResource !== null && indexResource !== -1 ? cacheCoreResource[indexResource] : null;
+                if (resourceData !== null && resourceData.business_uuid !== null) {
+                    const cacheCoreBusiness = cacheCore.get("business");
+                    const indexBusiness = cacheCoreBusiness.findIndex(function(businessItem) {
+                        return businessItem.uuid === resourceData.business_uuid
+                    })
+                    const businessData = cacheCoreBusiness !== null && indexBusiness !== -1 ? cacheCoreBusiness[indexBusiness] : null;
                     "country" in businessData ? localeSessionMember = businessData.country.language : localeSessionMember = null;
                 }
             }
@@ -108,12 +130,13 @@ function getCurrent(req, res) {
             }) : false;
             // evaluate which locale to use from here on
             const localeAssigned = requestLocaleIsSupported ? requestLocale : localeFallback;
-            // construct the regex to distinguish to locale from the collection and slug part of the url
+            // construct the regex to distinguish the locale from the collection and slug part of the url
             const regex = new RegExp(`^${localeAssigned}${/\//g.test(params) ? "\/" : ""}`, "g");
             // if the requested locale was not valid, redirect to the assigned locale
             if (typeof res !== "undefined" && requestLocaleIsSupported == false) {
                 if (regex.test(params) == false) {
                     const redirectUrl = `/${localeAssigned}/${requestLocaleIsValid ? params.replace(new RegExp("^" + requestLocale + "/"), "") : params}`
+                    // const redirectUrl = `/${localeAssigned}/${params.replace(new RegExp("^" + requestLocale + "/"), "")}`
                     resolve(res.redirect(redirectUrl))
                 }
             }
@@ -124,4 +147,4 @@ function getCurrent(req, res) {
     })
 }
 
-export {getSupported, getValid, getCurrent}
+export {getSupported, getValid, getCurrent, getDefault}

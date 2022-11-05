@@ -2,25 +2,37 @@
 // needs to be defined as object in order to be able to call the scripts the same way as inside the routes
 // e.g. database
 // --------------------------------------------------
-import {extendSection} from "./data.js";
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
+import * as navigationShared from "./shared.js";
+const database = {
+  navigation: {
+    shared: navigationShared
+  }
+}
 
 function get() {
   return new Promise(function(resolve, reject) {
     connection.query({
       sql: "SELECT * FROM navigation"
-    }, function(error, results, fields) {
+    }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
-        resolve(results)
+        if (results.length > 0) {
+          await Promise.all(results.map(async function(resultItem) {
+            await database.navigation.shared.extendNavigaion(resultItem);
+          }))
+          resolve(results)
+        } else {
+          resolve(null)
+        }
       }
     })
   })
 }
 
-function getByResourceGroup(resourceGroup, locale) {
+function getByResourceGroup(resourceGroup) {
   return new Promise(function(resolve, reject) {
     connection.query({
       sql: "SELECT * FROM navigation WHERE resource_group=?",
@@ -31,14 +43,7 @@ function getByResourceGroup(resourceGroup, locale) {
       } else {
         if (results.length > 0) {
           await Promise.all(results.map(async function(resultItem) {
-            if (resultItem.section !== null) {
-              resultItem.section = JSON.parse(resultItem.section);
-              if (resultItem.section.length > 0) {
-                await Promise.all(resultItem.section.map(async function(sectionItem) {
-                  sectionItem = await extendSection(sectionItem, locale);
-                }))
-              }
-            }
+            await database.navigation.shared.extendNavigaion(resultItem);
           }))
           resolve(results)
         } else {

@@ -36,17 +36,25 @@ function extend(cookieItem) {
 }
 
 function groupByType(cookieAll) {
-    const sorted = {};
-    typeValid.forEach(function(typeItem) {
-        sorted[typeItem.uuid] = null;
-    });
-    cookieAll.forEach(function(cookieItem) {
-        if (sorted[cookieItem.type] === null) {
-            sorted[cookieItem.type] = [];
+    try {
+        if (Array.isArray(cookieAll)) {
+            const sorted = {};
+            typeValid.forEach(function(typeItem) {
+                sorted[typeItem.uuid] = null;
+            });
+            cookieAll.forEach(function(cookieItem) {
+                if (sorted[cookieItem.type] === null) {
+                    sorted[cookieItem.type] = [];
+                }
+                sorted[cookieItem.type].push(cookieItem);
+            })
+            return sorted            
+        } else {
+            throw `database.cookie.shared.groupByType expects input of type "array"`
         }
-        sorted[cookieItem.type].push(cookieItem);
-    })
-    return sorted
+    } catch(error) {
+        reject(error)
+    }
 }
 
 export {typeValid, extend, groupByType}

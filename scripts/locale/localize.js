@@ -1,4 +1,8 @@
 import * as database from "../database/index.js";
+import * as localeRequest from "./request.js";
+const locale = {
+    request: localeRequest
+}
 
 /**
  * 
@@ -10,8 +14,12 @@ import * as database from "../database/index.js";
 function resource(resourceData, resource, targetLocale) {
     return new Promise(async function(resolve, reject) {
         try {
-            if (resourceData === undefined || resource === undefined || targetLocale === undefined) {
+            if (resourceData === undefined || resource === undefined) {
                 throw "invalid input for localizing"
+            }
+            if (targetLocale === undefined) {
+                const localeDefault = await locale.request.getDefault();
+                targetLocale = localeDefault.language;
             }
             if (resourceData.html === null || resourceData.html === "") {
                 throw `nothing to localize for ${resource} ${resourceData.uuid}`

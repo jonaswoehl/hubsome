@@ -21,6 +21,11 @@ router.get("/:type?", async function(req, res) {
   } else {
     articleAll = await database.article.all.get();
   }
+  if (articleAll !== null) {
+    await Promise.all(articleAll.map(async function(articleItem) {
+      await database.article.shared.extend(articleItem);
+    }))
+  }
   pagination = new route.pagination.ResourcePagination(articleAll, queryLimit, queryPage, queryOrderBy);
   route.pagination.orderAlphabetically(articleAll, "name");
   articleAll = route.pagination.trimArray(articleAll, queryLimit, queryOffset);
@@ -65,6 +70,9 @@ router.get("/:uuid/edit", async function(req, res) {
     }
   })
   const articleAllData = await database.article.all.getByType(articleData.type);
+  await Promise.all(articleAllData.map(async function(articleItem) {
+    await database.article.shared.extend(articleItem)
+  }))
   // ----------
   // files
   // ----------

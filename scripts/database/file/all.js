@@ -4,9 +4,13 @@
 // --------------------------------------------------
 import path from "path";
 import connection from "../setup/connection.js";
-import * as file from "../file/index.js";
+import * as fileData from "./data.js";
+import * as fileShared from "./shared.js";
 const database = {
-  file: file
+  file: {
+    data: fileData,
+    shared: fileShared
+  }
 }
 import * as shared from "../../shared/index.js";
 
@@ -33,14 +37,14 @@ function get() {
       if (error) {
         reject(error)
       } else {
-        results.forEach(function(resultItem) {
-          try {
-            resultItem.config = JSON.parse(resultItem.config)
-          } catch(error) {
-            // to do
-          }
-        })
-        resolve(results)
+        if (results.length > 0) {
+          results.map(async function(resultItem) {
+            await database.file.shared.extend(resultItem)
+          })
+          resolve(results)
+        } else {
+          resolve(null)
+        }
       }
     })
   })
@@ -55,14 +59,14 @@ function getByKind(kind) {
       if (error) {
         reject(error)
       } else {
-        results.forEach(function(resultItem) {
-          try {
-            resultItem.config = JSON.parse(resultItem.config)
-          } catch(error) {
-            // to do
-          }
-        })
-        resolve(results)
+        if (results.length > 0) {
+          results.map(async function(resultItem) {
+            await database.file.shared.extend(resultItem)
+          })
+          resolve(results)
+        } else {
+          resolve(null)
+        }
       }
     })
   })
@@ -78,15 +82,13 @@ function getByPath(path) {
         reject(error)
       } else {
         if (results.length > 0) {
-          results.forEach(function(resultItem) {
-            try {
-              resultItem.config = JSON.parse(resultItem.config)
-            } catch(error) {
-              // to do
-            }
+          results.map(async function(resultItem) {
+            await database.file.shared.extend(resultItem)
           })
+          resolve(results)
+        } else {
+          resolve(null)
         }
-        resolve(results)
       }
     })
   })
@@ -103,12 +105,8 @@ function getByPathRegex(pathRegex) {
         reject(error)
       } else {
         if (results.length > 0) {
-          results.forEach(function(resultItem) {
-            try {
-              resultItem.config = JSON.parse(resultItem.config)
-            } catch(error) {
-              // to do
-            }
+          results.map(async function(resultItem) {
+            await database.file.shared.extend(resultItem)
           })
           resolve(results)
         } else {
@@ -122,7 +120,7 @@ function getByPathRegex(pathRegex) {
 function getRecurring(fileUuid) {
   return new Promise(async function(resolve, reject) {
     try {
-      let rootData = await database.file.data.get(fileUuid);
+      const rootData = await database.file.data.get(fileUuid);
       resolve(await extendRecurring(rootData));
     } catch(error) {
       reject(error);

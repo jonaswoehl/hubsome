@@ -9,12 +9,20 @@ const router = express.Router();
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 import * as file from "../../scripts/file/index.js";
+import * as route from "../../scripts/route/index.js";
 
 router.get("/", async function(req, res) {
   // retreive the required information from the database
   const pageData = await database.page.all.get();
-  const tagInternal = await database.tag.all.getInternal();
-  const collectionAll = await database.setting.core.link.getCollectionAll();
+  await Promise.all(pageData.map(async function(pageItem) {
+    pageItem.division = await database.pageHasResource.division.getDivision(pageItem.uuid);
+    pageItem.file = await database.pageHasResource.file.getFile(pageItem.uuid);
+    pageItem.membership = await database.pageHasResource.membership.getMembership(pageItem.uuid);
+    pageItem.role = await database.pageHasResource.role.getRole(pageItem.uuid);
+    pageItem.tag = await database.pageHasResource.tag.getTag(pageItem.uuid);
+    pageItem.url = route.site.getUrl(pageItem);
+    await database.page.shared.extend(pageItem);
+  }))
   const collection = [];
   pageData.forEach(function(page) {
     // get only the collection slug for grouping pages by their collection
@@ -49,7 +57,7 @@ router.get("/", async function(req, res) {
   collection.sort(function(a, b) {
     return a.collection.localeCompare(b.collection)
   })
-  let linkRoot = await database.setting.core.link.getRoot();
+  const linkRoot = await database.setting.core.link.getRoot();
   // render the site
   res.render("site/page/index", {
     title: [{
@@ -70,6 +78,14 @@ router.get("/:uuid/edit", async function(req, res) {
   let pageUuid = req.params.uuid;
   // retreive the required information from the database
   let pageData = await database.page.data.get(pageUuid);
+
+  pageData.division = await database.pageHasResource.division.getDivision(pageData.uuid);
+  pageData.file = await database.pageHasResource.file.getFile(pageData.uuid);
+  pageData.membership = await database.pageHasResource.membership.getMembership(pageData.uuid);
+  pageData.role = await database.pageHasResource.role.getRole(pageData.uuid);
+  pageData.tag = await database.pageHasResource.tag.getTag(pageData.uuid);
+  pageData.url = route.site.getUrl(pageData);
+  await database.page.shared.extend(pageData);
   let membershipData = await database.membership.all.get();
   let pageMembership = await database.pageHasResource.membership.getMembership(pageUuid);
   let divisionData = await database.division.all.get();

@@ -16,6 +16,7 @@ import * as core from "../../scripts/core/index.js";
 import * as helper from "../../scripts/helper/index.js";
 import * as route from "../../scripts/route/index.js";
 import * as locale from "../../scripts/locale/index.js";
+import { cacheCore } from "../../scripts/core/cache.js";
 
 const themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme");
 const themeViewsDirectory = path.join(themeDirectory, "views");
@@ -25,6 +26,7 @@ const themeViewsDirectory = path.join(themeDirectory, "views");
 router.get("/*", async function(req, res, next) {
   const localeAssigned = res.locals.connection.request.locale;
   const routeItem = route.slug.getRouteItem(req.params["0"], localeAssigned);
+  const cacheCorePage = cacheCore.get("page");
   let slug = route.slug.extractFromRouteItem(routeItem);
   // initialize the variable that will hold the compiled html to be insertend in the {{{content}}} block in the view
   let content;
@@ -49,8 +51,11 @@ router.get("/*", async function(req, res, next) {
             return res.render("default", res.locals)
           }
       }
-      pageData = await database.page.data.getBySlug(slug);
-      if (typeof pageData == "object") {
+      const pageIndex = cacheCorePage.findIndex(function(pageItem) {
+        return pageItem.slug === slug
+      })
+      pageData = pageIndex !== -1 ? cacheCorePage[pageIndex] : null;
+      if (pageData !== null) {
         if (pageData.published == true) {
           if (pageData.restricted == false) {
             // page is marked as publically available
@@ -64,11 +69,9 @@ router.get("/*", async function(req, res, next) {
             // ----------
             // access validation
             // ----------
-            // get all memberships that are linked to the page (access is only restricted to certain memberships if any membership was linked)
-            const pageMembership = await database.pageHasResource.membership.getMembership(pageData.uuid);
-            if (pageMembership !== null && pageMembership.length > 0) {
+            if (pageData.membership !== null && pageData.membership.length > 0) {
               // check if the business of the member has the appropriate membership to access the site
-              if ("member" in req.session && res.locals.member.business.membership_uuid !== null && pageMembership.some(function(item) {
+              if ("member" in req.session && res.locals.member.business.membership_uuid !== null && pageData.membership.some(function(item) {
                 return item.uuid == res.locals.member.business.membership_uuid
               }) == false) {
                 // if the member is not eligible, throw an error
@@ -92,7 +95,10 @@ router.get("/*", async function(req, res, next) {
       // --------------------
       processSignin();
       // check if a page with the slug "index" was created
-      pageData = await database.page.data.getBySlug("index");
+      const pageIndex = cacheCorePage.findIndex(function(pageItem) {
+        return pageItem.slug === "index"
+      })
+      pageData = pageIndex !== -1 ? cacheCorePage[pageIndex] : null;
       // make sure that a page with the slug "index" was defined in the backend
       if (typeof pageData == "object" && "html" in pageData) {
         slug = "index";
@@ -152,20 +158,13 @@ router.get("/*", async function(req, res, next) {
         // evaluate wether there are any collections to process
         // to prevent infinite loops, make sure that a collection redirect is only done 
         if (routeItem.length == 0) {
-          // only fetch the collection data when its really necessary
-          const collectionAll = await database.setting.core.link.getCollectionAll();
-          // make sure there is at least one collection defined
-          if (collectionAll.length > 0) {
-            // get all tags linked to the page
-            const pageTagAll = await database.pageHasResource.tag.getTag(pageData.uuid);
             // resolve the actual apge url including possible collections
-            const pageURL = await route.site.getUrl(pageData, pageTagAll, collectionAll, localeAssigned);
+            const pageURL = route.site.getUrl(pageData, localeAssigned);
             // check if the final url contains a collection (2 or more "/")
             if (/\/.*\/.*\//g.test(pageURL)) {
               // if a collection was detected, redirect to the proper url
               return res.redirect(pageURL)
             }
-          }
         }
         resolve()
     })

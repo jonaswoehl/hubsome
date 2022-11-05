@@ -3,16 +3,14 @@
 // e.g. database
 // --------------------------------------------------
 import connection from "../setup/connection.js";
-import * as pageHasResource from "../page_has_resource/index.js";
-import * as setting from "../setting/index.js";
+import * as pageShared from "./shared.js";
 const database = {
-  pageHasResource: pageHasResource,
-  setting: setting
+  page: {
+    shared: pageShared
+  }
 }
-import * as shared from "../../shared/index.js";
-import * as route from "../../route/index.js";
 
-function get(locale) {
+function get() {
   return new Promise(function(resolve, reject) {
     connection.query({
       sql: "SELECT * FROM page"
@@ -20,16 +18,33 @@ function get(locale) {
       if (error) {
         reject(error)
       } else {
-        const collection = await database.setting.core.link.getCollectionAll();
-        await Promise.all(results.map(async function(item) {
-          let pageTag = await database.pageHasResource.tag.getTag(item.uuid);
-          item.url = await route.site.getUrl(item, pageTag, collection, locale);
-          item.audience = JSON.parse(item.audience)
-        }))
-        resolve(results)
+        if (results.length > 0) {
+          resolve(results)
+        } else {
+          resolve(null)
+        }
       }
     })
   })
 }
 
-export {get};
+function getPublic() {
+  return new Promise(function(resolve, reject) {
+    connection.query({
+      sql: "SELECT * FROM page WHERE published=? AND restricted=?",
+      values: [true, false]
+    }, async function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        if (results.length > 0) {
+          resolve(results)
+        } else {
+          resolve(null)
+        }
+      }
+    })
+  })
+}
+
+export {get, getPublic};

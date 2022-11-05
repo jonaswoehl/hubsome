@@ -14,7 +14,7 @@ import * as config from "../../config.js";
 function execute() {
     return new Promise(async function(resolve, reject) {
         try {
-            await cacheClearing();
+            await cacheInitialization();
             await extensionInitialization();
             await localeIndexing();
             resolve();
@@ -55,10 +55,12 @@ function extensionInitialization() {
     })
 }
 
-function cacheClearing() {
+function cacheInitialization() {
     return new Promise(async function(resolve, reject) {
         try {
             await core.cache.clearFrontend();
+            await core.cache.clearCore();
+            await core.cache.initializeCore();
             resolve();
         } catch(error) {
             reject(error)

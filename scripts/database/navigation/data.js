@@ -5,7 +5,11 @@
 import connection from "../setup/connection.js";
 import * as page from "../page/index.js";
 import * as post from "../post/index.js";
+import * as navigationShared from "./shared.js";
 const database = {
+  navigation: {
+    shared: navigationShared
+  },
   page: page,
   post: post
 }
@@ -29,53 +33,20 @@ function create(resourceGroup, code, name, userUuid, uuid) {
   })
 }
 
-function extendSection(sectionData, locale) {
-  return new Promise(async function(resolve, reject) {
-    if (sectionData.subsection == true) {
-      // has a subsection assigned
-      if (sectionData.resource.length > 0) {
-        await Promise.all(sectionData.resource.map(async function(subsectionItem) {
-          Object.assign(subsectionItem, await database[subsectionItem.group].data.get(subsectionItem.uuid, locale));
-        }))
-      }
-      resolve(sectionData);
-    } else {
-      // is a singular item
-      if (sectionData.resource[0].uuid !== null) {
-        Object.assign(sectionData.resource[0], await database[sectionData.resource[0].group].data.get(sectionData.resource[0].uuid, locale))
-      } else {
-        // overwrite the array as null so the multi select does not detect is as item
-        sectionData.resource = null;
-      }
-      resolve(sectionData);
-    }
-  })
-}
-
 function get(navigationUuid) {
   return new Promise(function(resolve, reject) {
     connection.query({
       sql: "SELECT * FROM navigation WHERE uuid=?",
       values: [navigationUuid]
-    }, function(error, results, fields) {
+    }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
-        let result = results[0];
-        if (result.section !== null) {
-          let section = JSON.parse(result.section);
-          result.section = section;
-          if (section.length > 0) {
-            section.forEach(async function(sectionItem, sectionIndex) {
-              let sectionExtended = await extendSection(sectionItem);
-              result.section[sectionIndex] = sectionExtended;
-              if (sectionIndex == section.length - 1) {
-                resolve(result)
-              }
-            })
-          }
+        if (results.length > 0) {
+          await database.navigation.shared.extendNavigaion(results[0]);
+          resolve(results[0])
         } else {
-          resolve(result)
+          resolve(null)
         }
       }
     })
@@ -87,11 +58,16 @@ function getByCode(code) {
     connection.query({
       sql: "SELECT * FROM navigation WHERE code=?",
       values: [code]
-    }, function(error, results, fields) {
+    }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
-        resolve(results[0])
+        if (results.length > 0) {
+          await database.navigation.shared.extendNavigaion(results[0]);
+          resolve(results[0])
+        } else {
+          resolve(null)
+        }
       }
     })
   })
@@ -128,4 +104,4 @@ function update(navigationUuid, resourceGroup, code, name, section, userUuid) {
   })
 }
 
-export {create, extendSection, get, getByCode, remove, update};
+export {create, get, getByCode, remove, update};

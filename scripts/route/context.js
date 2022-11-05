@@ -2,6 +2,9 @@ import * as database from "../database/index.js";
 import * as shared from "../shared/index.js";
 import * as inject from "./inject.js";
 import * as file from "../file/index.js";
+import * as locale from "../locale/index.js";
+import * as route from "../route/index.js";
+import { cacheCore } from "../core/cache.js";
 
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)
@@ -84,12 +87,15 @@ function getMember(memberUuid, context, req, options) {
             // ----------
             // pages
             // ----------
-            context.session.member.page = await database.page.all.get(context.connection.request.locale);
+            context.session.member.page = cacheCore.get("page");
             // ----------
             // articles
             // ----------
             // get all articles
-            let articleAll = await database.article.all.getActive();
+            const articleAll = await database.article.all.getActive();
+            await Promise.all(articleAll.map(async function(articleItem) {
+                await database.article.shared.extend(articleItem)
+            }))
             // initialize the array that will hold all articles visible for the member
             let memberArticle = [];
             // iterate over all article to see if they have membership restrictions and if they are met by the member
@@ -160,13 +166,17 @@ function getAdvisor(advisorUuid, context, req, options) {
             // ----------
             // articles
             // ----------
-            context.session.advisor.article = await database.article.all.get();
+            const articleAll = await database.article.all.get();
+            await Promise.all(articleAll.map(async function(articleItem) {
+                await database.article.shared.extend(articleItem)
+            }))
+            context.session.advisor.article = articleAll;
             context.session.advisor.article_group = await database.setting.core.article.getGroupAll({
               extend: {
                 article: true
               }
             })
-            const pageAll = await database.page.all.get(context.connection.request.locale);
+            const pageAll = cacheCore.get("page");
             context.session.advisor.page = pageAll;
             context.page = pageAll;
             context.session.advisor.post = await database.post.all.get();
@@ -197,7 +207,28 @@ function getPublic(context, req, res) {
                 business: await database.business.data.get(coreBusinessUuid),
                 social: await database.setting.core.social.get()
             }
-            context.navigation = await database.navigation.all.getByResourceGroup("frontend", res.locals.connection.request.locale);
+            const coreCacheNavigation = cacheCore.get("navigation");
+            if (coreCacheNavigation !== null) {
+                await Promise.all(coreCacheNavigation.map(async function(navigationItem) {
+                    await Promise.all(navigationItem.section.map(async function(sectionItem) {
+                        await Promise.all(sectionItem.resource.map(async function(resourceItem, index) {
+                            const cacheCorePage = cacheCore.get("page");
+                            const cacheCorePageIndex = cacheCorePage.findIndex(function(pageItem) {
+                                return pageItem.uuid == resourceItem.uuid
+                            })
+                            if (cacheCorePageIndex !== -1) {
+                                resourceItem = {...resourceItem, ...cacheCorePage[cacheCorePageIndex]}
+                            }
+                            resourceItem.url = route.site.getUrl(resourceItem, res.locals.connection.request.locale);
+                            try {
+                                await locale.localize.resource(cacheItem, resourceItem.group, res.locals.connection.request.locale)
+                            } catch(error) {}
+                            sectionItem.resource[index] = resourceItem
+                        }))
+                    }))
+                }))
+            }
+            context.navigation = coreCacheNavigation;
             // get the active theme to retreive its config for the frontend
             const themeActive = await database.theme.data.getActive();
             context.theme = {
@@ -223,62 +254,40 @@ function getPublic(context, req, res) {
             // ----------
             // advisor
             // ----------
-            const advisorAll = await database.advisor.all.get();
-            await Promise.all(advisorAll.map(async function(advisorItem) {
-                if (advisorItem.business_uuid !== null) {
-                    advisorItem.business = await database.business.data.get(advisorItem.business_uuid)
-                }
-            }))
-            context.advisor = advisorAll;
+            context.advisor = cacheCore.get("advisor");
             // ----------
             // business
             // ----------
-            const businessAll = await database.business.all.get();
-            await Promise.all(businessAll.map(async function(businessItem) {
-                await database.business.shared.extend(businessItem);
-                businessItem.contact = await database.businessHasResource.contact.getMember(businessItem.uuid)
-            }))
-            context.business = businessAll;
+            context.business = cacheCore.get("business");
             // ----------
             // country
             // ----------
-            context.country = await database.country.all.get();
+            context.country = cacheCore.get("country");
             // ----------
             // cookie
             // ----------
-            const cookie = await database.cookie.all.get();
-            await Promise.all(cookie.map(async function(cookieItem) {
-                await database.cookie.shared.extend(cookieItem)
-            }));
-            context.cookie = database.cookie.shared.groupByType(cookie);
+            const cookie = cacheCore.get("cookie");
+            context.cookie = cookie !== undefined ? database.cookie.shared.groupByType(cookie) : null;
+            context.cookie.all = cookie !== undefined ? cookie : null;
+            // ----------
+            // pages
+            // ----------
+            const page = cacheCore.get("page");
+            const pagePublic = page !== null ? page.filter(function(pageItem) {
+                return pageItem.published == true && pageItem.restricted == false
+            }) : null;
+            context.page = pagePublic;
             // ----------
             // articles
             // ----------
             // get all articles
-            let articleAll = await database.article.all.getActive();
-            // initialize the array that will hold all articles visible for the member
-            let publicArticle = [];
-            // iterate over all article to see if they have membership restrictions and if they are met by the member
-            await Promise.all(articleAll.map(async function(articleItem) {
-                // get all memberships linked to the article
-                const articleMembership = await database.articleHasResource.membership.getMembership(articleItem.uuid);
-                // if the article is not restricted to certain memberships, it can be visible for the member
-                if (articleMembership == null) {
-                    publicArticle.push(articleItem)
-                }
-            }))
-            // make the filtered articles available for the member
-            context.article = publicArticle;
-            await Promise.all(context.article.map(async function(item) {
-                const regex = file.utility.createMediaPathRelative("article", item.uuid, "custom").replaceAll("\/", "\\/");
-                item.file = {
-                    media: {
-                        custom: await database.file.all.getByPathRegex(file.utility.createMediaPathRelative("article", item.uuid, "custom"))
-                    }
-                }
-            }))
+            const article = cacheCore.get("article");
+            const articlePublic = article.filter(function(articleItem) {
+                return articleItem.active == true && articleItem.membership == null
+            })
+            context.article = articlePublic;
             // get all article groups
-            let articleGroup = await database.setting.core.article.getGroupAll({
+            const articleGroup = await database.setting.core.article.getGroupAll({
                 extend: {
                     article: true
                 }
@@ -287,7 +296,7 @@ function getPublic(context, req, res) {
             articleGroup.forEach(function(articleGroupItem) {
                 if (articleGroupItem.article !== null && articleGroupItem.article.length > 0) {
                     articleGroupItem.article = articleGroupItem.article.filter(function(item) {
-                        return publicArticle.some(function(publicArticleItem) {
+                        return articlePublic.some(function(publicArticleItem) {
                             return publicArticleItem.uuid == item.uuid
                         })
                     })
@@ -373,25 +382,26 @@ function getRequestInformation(context, req, res) {
                     }
                 })
             }
-            // ----------
-            // cart
-            // ----------
-            if (sessionResource !== null) {
-                context.session[sessionResource.resource].cart = await database.cart.data.getByResource(sessionResource.resource, sessionResource.uuid);
-                if (context.session[sessionResource.resource].cart !== null) {
-                    await database.cart.shared.extend(context.session[sessionResource.resource].cart.uuid, context.session[sessionResource.resource].cart)
-                }
-            }
-            // ----------
-            // chats
-            // ----------
-            if (sessionResource !== null) {
-                const resourceChat = await database.chat.data.getByResource(context.session[sessionResource.resource].uuid, sessionResource.resource);
-                if (resourceChat !== null) {
-                    await database.chat.shared.extendConversation(resourceChat.conversation);                    
-                }
-                context.session[sessionResource.resource].chat = resourceChat;                
-            }
+            // TO DO
+            // // ----------
+            // // cart
+            // // ----------
+            // if (sessionResource !== null) {
+            //     context.session[sessionResource.resource].cart = await database.cart.data.getByResource(sessionResource.resource, sessionResource.uuid);
+            //     if (context.session[sessionResource.resource].cart !== null) {
+            //         await database.cart.shared.extend(context.session[sessionResource.resource].cart.uuid, context.session[sessionResource.resource].cart)
+            //     }
+            // }
+            // // ----------
+            // // chats
+            // // ----------
+            // if (sessionResource !== null) {
+            //     const resourceChat = await database.chat.data.getByResource(context.session[sessionResource.resource].uuid, sessionResource.resource);
+            //     if (resourceChat !== null) {
+            //         await database.chat.shared.extendConversation(resourceChat.conversation);                    
+            //     }
+            //     context.session[sessionResource.resource].chat = resourceChat;                
+            // }
             // ----------
             // resource config
             // ----------
@@ -400,7 +410,7 @@ function getRequestInformation(context, req, res) {
                     context.session[resourceItem].config = await database[resourceItem].config.get(context.session[resourceItem].uuid);
                 }
             }))
-            // ----------
+            // // ----------
             // cookie consent
             // ----------
             if ("cookie_consent" in req.session === false) {
@@ -409,7 +419,11 @@ function getRequestInformation(context, req, res) {
                     submit: false,
                     consent: null
                 }
-                const cookieEssential = await database.cookie.all.getByType("essential");
+                const cookie = cacheCore.get("cookie");
+                const cookieEssential = cookie !== null ? cookie.filter(function(cookieItem) {
+                    return cookieItem.type === "essential"
+                }) : null;
+                // write the essential cookies as consented into the session
                 if (cookieEssential !== null) {
                     req.session.cookie_consent.consent = cookieEssential.map(function(cookieItem) {
                         return cookieItem.uuid
@@ -418,6 +432,27 @@ function getRequestInformation(context, req, res) {
             }
             // write the currently accepted cookies to res.locals
             context.session.cookie_consent = req.session.cookie_consent;
+            // ----------
+            // scripts depending on cookie consent
+            // ----------
+            const scriptCache = cacheCore.get("script");
+            context.session.script = null;
+            if (scriptCache !== null) {
+                context.session.script = [...scriptCache].filter(function(scriptItem) {
+                    try {
+                        if (scriptItem.cookie !== null) {
+                            scriptItem.cookie.forEach(function(cookieItem) {
+                                if (context.session.cookie_consent.consent.includes(cookieItem.uuid) === false) {
+                                    throw "cookie permission missing"
+                                }
+                            })
+                        }
+                        return true
+                    } catch(error) {
+                        return false
+                    }
+                });      
+            }
             resolve(context)
         } catch(error) {
             reject(error)
