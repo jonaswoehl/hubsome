@@ -8,6 +8,9 @@ const handlebars = expressHandlebars.create().handlebars;
 export default function(context, options) {
   try {
     let result = "";
+    if (typeof context === "object") {
+      context = Object.values(context)
+    }
     if (context && context.length > 0) {
       let data;
       if (options.data) {
