@@ -37,6 +37,9 @@ router.get("/:uuid/edit", async function(req, res) {
     }
     res.render("site/cookie/edit", {
         title: [{
+            name: "Einstellung",
+            link: "/backend/setting"
+        }, {
             name: "Cookie",
             link: "/backend/cookie"
         }, {

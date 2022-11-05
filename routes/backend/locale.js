@@ -26,6 +26,9 @@ router.get("/:language?/:resource?/:resource_uuid?/edit", async function(req, re
     const localeResourceAll = await database.locale.all.getByResource(resourceUuid, resource);
     res.render("site/locale/edit", {
         title: [{
+            name: "Einstellung",
+            link: "/backend/setting"
+        }, {
             name: "Übersetzung",
             link: "/backend/locale"
         }],
