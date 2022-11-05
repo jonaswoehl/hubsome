@@ -1,0 +1,62 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+  <div class="content-header_item">
+    <div class="content-header_icons">
+      <div class="content-header_icon-section">
+        <a class="content-header_icon" href="/backend/script/delete?uuid={{script.uuid}}">
+          {{{svg "images/icons/bin.svg"}}}
+        </a>
+      </div>
+    </div>
+  </div>
+  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_script-update">Speichern</button>
+{{/insert}}
+
+{{!-- main content --}}
+<div class="content-item content-profile-header">
+  {{{avatar first_initial=script.name update=false resource_group="script" resource_uuid=script.uuid size="s"}}}
+  <div class="">
+    <div class="content-profile-header-primary">{{script.name}}</div>
+    <div class="content-profile-header-secondary">{{> backend/profile-header_history resource=script}}</div>
+  </div>
+</div>
+
+<div class="content-item content-profile-body">
+    <form id="form_script-update" method="post" data-uuid="{{script.uuid}}">
+        <div class="form_input-container" data-property="code">
+            <label for="code">ID</label>
+            <input type="text" name="code" value="{{script.code}}">
+        </div>
+        <div class="form_input-container" data-property="name">
+            <label for="name">Bezeichnung</label>
+            <input type="text" name="name" value="{{script.name}}">
+        </div>
+        <div class="form_input-container" data-property="cookie">
+            <label for="cookie">Erforderliche Cookies</label>
+            {{> shared/input/multi-select resourceGroup="cookie" selectOption=cookie selectResult=script.cookie type="code"}}
+        </div>
+        <div class="form_input-container" data-property="description">
+            <label for="description">Beschreibung</label>
+            <textarea type="text" name="description">{{script.description}}</textarea>
+        </div>
+        <div class="form_input-container" data-property="js">
+            <label for="js">Beschreibung</label>
+            {{> shared/input/editor-code input=script.js language="js" resourceGroup="script" name=code}}
+        </div>
+        <div class="form_input-container" data-property="active">
+            <label for="description">Aktiv</label>
+            {{> shared/input/toggle attribute="active" targetGroup=script resource="script"}}
+        </div>
+    </form>
+</div>
+
+
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/script.js"}}"></script>
+{{/insert}}
+
+{{#insert "overlay"}}
+  {{> backend/overlay/script_create}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
+{{/insert}}

@@ -36,6 +36,8 @@ import * as inquiry from "./inquiry/index.js";
 import * as inquiryHasResource from "./inquiry_has_resource/index.js";
 import * as role from "./role/index.js";
 import * as roleHasResource from "./role_has_resource/index.js";
+import * as script from "./script/index.js";
+import * as scriptHasResource from "./script_has_resource/index.js";
 import * as setting from "./setting/index.js";
 import * as setup from "./setup/index.js";
 import * as share from "./share/index.js";
@@ -46,4 +48,4 @@ import * as theme from "./theme/index.js";
 import * as token from "./token/index.js";
 import * as user from "./user/index.js";
 
-export {advisor, api, article, articleHasResource, business, businessHasResource, cart, cartHasResource, chat, cookie, component, country, currency, division, email, emailHasResource, extension, file, fileHasResource, gender, history, inquiry, inquiryHasResource, locale, mailbox, member, membership, navigation, order, orderHasResource, page, pageHasResource, post, postHasResource, promotion, promotionHasResource, role, roleHasResource, session, setting, setup, share, survey, tag, theme, token, user}
+export {advisor, api, article, articleHasResource, business, businessHasResource, cart, cartHasResource, chat, cookie, component, country, currency, division, email, emailHasResource, extension, file, fileHasResource, gender, history, inquiry, inquiryHasResource, locale, mailbox, member, membership, navigation, order, orderHasResource, page, pageHasResource, post, postHasResource, promotion, promotionHasResource, role, roleHasResource, script, scriptHasResource, session, setting, setup, share, survey, tag, theme, token, user}
