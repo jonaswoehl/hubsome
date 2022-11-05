@@ -76,17 +76,23 @@ export default function(io, socket, sessionData) {
           })
           break;
         case "html":
-          regex = /(?<linebreak>\r\n|\r|\n)|(?<tab>\t)|(?<space>[^\S\t\n\r])|(?<tag><.*?>)|(?<attribute>(?<=\s).*?(?=\=))|(?<value>(?<=\=\").*?(?=\"))|(?<handlebars>\{\{|\}\})|(?<handlebars_comment>(?<=\{\{!--).*?(?=--\}\}))|(?<handlebars_expression>(?<=\{\{).*?(?=\}\}))|(?<regular>.)/gm;
+          regex = /(?<linebreak>\r\n|\r|\n)|(?<tab>\t)|(?<space>[^\S\t\n\r])|(?<handlebars_comment>\{\{!--.*?--\}\})|(?<handlebars_expression>\{\{#.*?\}\})|(?<handlebars>\{\{\{|\}\}\})|(?<tag><.*?>)|(?<attribute>(?<=\s).*?(?=\=))|(?<value>(?<=\=\").*?(?=\"))|\{\{|\}\}|(?<regular>.)/gm;
           [...data.input.matchAll(regex)].forEach(function(match) {
             const directMatch = escapeHtmlString(match[0]);
             if (match.groups.attribute) {
               html += `<span class="editor-code_html-attribute">${directMatch}</span>`
+            }
+            if (match.groups.value) {
+              html += `<span class="editor-code_html-value">${directMatch}</span>`
             }
             if (match.groups.tag) {
               html += `<span class="editor-code_html-tag">${directMatch}</span>`
             }
             if (match.groups.handlebars) {
               html += `<span class="editor-code_html-handlebars">${directMatch}</span>`
+            }
+            if (match.groups.handlebars_comment) {
+              html += `<span class="editor-code_html-handlebars-comment">${directMatch}</span>`
             }
             if (match.groups.handlebars_expression) {
               html += `<span class="editor-code_html-handlebars-expression">${directMatch}</span>`
