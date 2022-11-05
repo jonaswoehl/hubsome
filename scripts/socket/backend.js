@@ -230,8 +230,12 @@ export default function(io, socket, sessionData) {
   // --------------------------------------------------
   socket.on("search/index/article", async function() {
     try {
+      const articleAll = await database.article.all.get();
+      await Promise.all(articleAll.map(async function(articleItem) {
+        await database.article.shared.extend(articleItem)
+      }))
       const data = {
-        article: await database.article.all.get(),
+        article: articleAll,
         article_group: await database.setting.core.article.getGroupAll()
       }
       socket.emit("search/index/article", {
@@ -247,8 +251,16 @@ export default function(io, socket, sessionData) {
   })
   socket.on("search/index", async function() {
     try {
+      const articleAll = await database.article.all.get();
+      await Promise.all(articleAll.map(async function(articleItem) {
+        await database.article.shared.extend(articleItem)
+      }))
+      const pageAll = await database.page.all.get();
+      await Promise.all(pageAll.map(async function(pageItem) {
+        await database.page.shared.extend(pageItem)
+      }))
       const data = {
-        article: await database.article.all.get(),
+        article: articleAll,
         article_group: await database.setting.core.article.getGroupAll(),
         advisor: await database.advisor.all.get(),
         api: await database.api.all.get(),
@@ -258,7 +270,7 @@ export default function(io, socket, sessionData) {
         file: await database.file.all.getByKind("file"),
         inquiry: await database.inquiry.all.get(),
         member: await database.member.all.get(),
-        page: await database.page.all.get(),
+        page: pageAll,
         post: await database.post.all.get(),
         tag: await database.tag.all.get(),
         user: await database.user.all.get()
@@ -593,6 +605,7 @@ export default function(io, socket, sessionData) {
       socket.emit("backend/advisor/add", {
         status: "success"
       });
+      await core.cache.initializeDatabaseAdvisor();
       await core.cache.clearFrontend();
     } catch(error) {
       socket.emit("backend/advisor/add", error);
@@ -602,6 +615,7 @@ export default function(io, socket, sessionData) {
   socket.on("backend/advisor/edit", async function(formData) {
     try {
       await database.advisor.data.update(formData.advisorUuid, formData.genderUuid, formData.title, formData.firstName, formData.lastName, formData.email, formData.businessUuid, formData.divisionUuid, formData.emailUpdate, formData.active, formData.property, formData.userUuid);
+      await core.cache.initializeDatabaseAdvisor();
       await core.cache.clearFrontend();
       socket.emit("backend/advisor/edit", {
         status: "success"
@@ -960,6 +974,7 @@ export default function(io, socket, sessionData) {
       } else {
         // data is sent as a whole which does not allow upload progress tracking
         await file.system.upload(data.buffer, data);
+        await core.cache.initializeDatabaseFile();
         socket.emit("backend/file/upload", {
           status: "success"
         })
@@ -1365,6 +1380,7 @@ export default function(io, socket, sessionData) {
     try {
       route.slug.validate(data.slug);
       await database.page.data.create(data.slug, data.title, null, null, null, false, false, data.user_uuid);
+      await core.cache.initializeDatabasePage();
       await core.cache.clearFrontend();
       socket.emit("backend/page/add", {
         status: "success"
@@ -1385,6 +1401,7 @@ export default function(io, socket, sessionData) {
       await database.pageHasResource.membership.update(formData.pageUuid, formData.membership);
       await database.pageHasResource.role.update(formData.pageUuid, formData.role);
       await database.pageHasResource.tag.update(formData.pageUuid, formData.tag);
+      await core.cache.initializeDatabasePage();
       await core.cache.clearFrontend();
       socket.emit("backend/page/edit", {
         status: "success"
