@@ -1,0 +1,149 @@
+<div id="system">
+    <article id="system-storage" class="system-item">
+        <h1>Speichernutzung</h1>
+        <section class="system-item">
+            <div class="bar-quota system-storage-bar">
+                {{#each storage}}
+                    {{#has @key "!==" "total"}}
+                        <div class="bar-quota-item" data-type="{{@key}}" style="width: {{total.quota}}%">
+                            {{@key}}
+                        </div>
+                    {{/has}}
+                {{/each}}
+            </div>
+            <div class="table">
+                <div class="table-header">
+                    <div>Speichertyp</div>
+                    <div>Beschreibung</div>
+                    <div>Verwendeter Speicher (absolut)</div>
+                    <div>Verwendeter Speicher (relativ)</div>
+                </div>
+                <div class="table-body">
+                    {{#each storage}}
+                        {{#has @key "!==" "total"}}
+                            <div>{{name}}</div>
+                            <div>lorem ipsum</div>
+                            <div>{{fileSize total.size}}</div>
+                            <div>{{math "round" total.quota decimal=2}} %</div>
+                        {{/has}}
+                    {{/each}}
+                </div>
+            </div>            
+        </section>
+        <section class="system-item">
+            <h2>Dateisystem</h2>
+            <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Voluptatibus neque aperiam, quis perferendis deserunt optio. Possimus accusantium quisquam nostrum quod delectus est cupiditate aliquid dolores, ut natus eos quis ab?</p>
+            <div class="bar-quota system-storage-bar">
+                {{#foreach storage.file.item}}
+                    <div class="bar-quota-item" data-type="{{name}}" style="width: {{quota.relative}}%">
+                        {{name}}
+                    </div>
+                {{/foreach}}
+            </div>
+            {{#expand title="Details" description="Weitere Informationen zur Speicherverteilung und -auslastung erhalten." button="Mehr anzeigen"}}
+                <div class="table">
+                    <div class="table-header">
+                        <div>Bezeichnung</div>
+                        <div>Anzahl Datensätze</div>
+                        <div>Verwendeter Speicher (absolut)</div>
+                        <div>Verwendeter Speicher (relativ)</div>
+                    </div>
+                    <div class="table-body">
+                        {{#foreach storage.file.item}}
+                            <div>{{name}}</div>
+                            <div>{{amount}}</div>
+                            <div>{{fileSize size}}</div>
+                            <div>{{math "round" quota.relative decimal=2}} %</div>
+                        {{/foreach}}
+                    </div>
+                </div>
+            {{/expand}}            
+        </section>
+        <section class="system-item">
+            <h2>Datenbank</h2>
+            <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Asperiores veritatis autem dolorem, doloremque, at ut consectetur hic sint excepturi ullam sequi vero odit rem a pariatur et nam impedit ex!</p>
+            <div class="bar-quota system-storage-bar">
+                {{#foreach storage.table.item}}
+                    <div class="bar-quota-item" data-type="{{name}}" style="width: {{quota.relative}}%">
+                        {{name}}
+                    </div>
+                {{/foreach}}
+            </div>
+            {{#expand title="Details" description="Weitere Informationen zur Speicherverteilung und -auslastung erhalten." button="Mehr anzeigen"}}
+                <div class="table">
+                    <div class="table-header">
+                        <div>Bezeichnung</div>
+                        <div>Anzahl Datensätze</div>
+                        <div>Verwendeter Speicher (absolut)</div>
+                        <div>Verwendeter Speicher (relativ)</div>
+                    </div>
+                    <div class="table-body">
+                        {{#foreach storage.table.item}}
+                            <div>{{name}}</div>
+                            <div>{{amount}}</div>
+                            <div>{{fileSize size}}</div>
+                            <div>{{math "round" quota.relative decimal=2}} %</div>
+                        {{/foreach}}
+                    </div>
+                </div>
+            {{/expand}}            
+        </section>
+    </article>
+    {{!-- system --}}
+    <article id="system-system" class="system-item">
+        <h1>System</h1>
+        <section class="system-item">
+            <h2>Betriebssystem</h2>
+            {{system.type}}
+            <h2>CPU</h2>
+            <div>Kerne: {{system.cpu.length}}</div>
+            {{#foreach system.cpu}}
+                <div>{{model}}</div>
+            {{/foreach}}
+        </section>
+        <section class="system-item">
+            {{!-- system memory --}}
+            <h2>Arbeitsspeicher</h2>
+            {{#with system.memory}}
+                <div class="bar-quota system-storage-bar">
+                    <div class="bar-quota-item" data-subsection="true" style="width: {{used.relative}}%">
+                        <div style="width: {{app.relative}}%">Prozess</div>
+                    </div>
+                    <div class="bar-quota-item" style="width: {{free.relative}}%">Frei</div>
+                </div>
+                <div class="table">
+                    <div class="table-header">
+                        <div>Bezeichnung</div>
+                        <div>Beschreibung</div>
+                        <div>Verwendeter Speicher (absolut)</div>
+                        <div>Verwendeter Speicher (relativ)</div>
+                    </div>
+                    <div class="table-body">
+                        <div>Belegt</div>
+                        <div>lorem ipsum</div>
+                        <div>{{fileSize used.absolute}}</div>
+                        <div>{{math "round" used.relative decimal=2}} %</div>
+                        <div class="table-subitem">davon Prozess</div>
+                        <div class="table-subitem">lorem ipsum</div>
+                        <div class="table-subitem">{{fileSize app.absolute}}</div>
+                        <div class="table-subitem">{{math "round" app.relative decimal=2}} %</div>
+                        <div class="table-subitem" data-level="2">davon Core Cache</div>
+                        <div class="table-subitem" data-level="2">Aktuell befinden sich <strong>{{app.cache.core.amount}}</strong> Element(e) im Cache.</div>
+                        <div class="table-subitem" data-level="2">{{fileSize app.cache.core.total.absolute}}</div>
+                        <div class="table-subitem" data-level="2">{{math "round" app.cache.core.total.relative decimal=2}} %</div>
+                        <div class="table-subitem" data-level="2">davon Frontend Cache</div>
+                        <div class="table-subitem" data-level="2">Aktuell befinden sich <strong>{{app.cache.frontend.amount}}</strong> Element(e) im Cache.</div>
+                        <div class="table-subitem" data-level="2">{{fileSize app.cache.frontend.total.absolute}}</div>
+                        <div class="table-subitem" data-level="2">{{math "round" app.cache.frontend.total.relative decimal=2}} %</div>
+                        <div>Frei</div>
+                        <div>lorem ipsum</div>
+                        <div>{{fileSize free.absolute}}</div>
+                        <div>{{math "round" free.relative decimal=2}} %</div>
+                    </div>
+                </div>
+            {{/with}}
+        </section>
+    </article>
+</div>
+
+
