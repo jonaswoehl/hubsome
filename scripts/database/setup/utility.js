@@ -49,4 +49,34 @@ function getPropertyAll() {
   })
 }
 
-export {getColumn, getTableAll, getPropertyAll};
+function getTableSize(tableName) {
+  return new Promise(function(resolve, reject) {
+    connection.query({
+      sql: "SELECT TABLE_NAME AS ?, ROUND(DATA_LENGTH + INDEX_LENGTH) AS ? FROM information_schema.TABLES WHERE TABLE_SCHEMA=? AND TABLE_NAME=?",
+      values: ["name", "size", "partner.elaskon.de", tableName]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve(results)
+      }
+    })
+  })
+}
+
+function getTableAllSize() {
+  return new Promise(function(resolve, reject) {
+    connection.query({
+      sql: "SELECT TABLE_NAME AS ?, ROUND(DATA_LENGTH + INDEX_LENGTH) AS ?, TABLE_ROWS AS ? FROM information_schema.TABLES WHERE TABLE_SCHEMA=?",
+      values: ["name", "size", "amount", "partner.elaskon.de"]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve(results)
+      }
+    })
+  })
+}
+
+export {getColumn, getTableAll, getPropertyAll, getTableSize, getTableAllSize};
