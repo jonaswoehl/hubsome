@@ -1,7 +1,4 @@
 import * as database from "../database/index.js";
-import * as shared from "../shared/index.js";
-import * as file from "../file/index.js";
-import * as route from "../route/index.js";
 import NodeCache from "node-cache";
 const cacheFrontend = new NodeCache();
 const cacheCore = new NodeCache();
@@ -78,19 +75,7 @@ function initializeDatabaseArticle() {
             const article = await database.article.all.get();
             await Promise.all(article.map(async function(articleItem) {
                 await database.article.shared.extend(articleItem);
-                articleItem.file = await database.articleHasResource.file.getFile(articleItem.uuid);
-                if (articleItem.file === null) {
-                    articleItem.file = {
-                        media: {
-                            custom: null
-                        }
-                    }
-                }
-                articleItem.file.media = {
-                    custom: await database.file.all.getByPathRegex(file.utility.createMediaPathRelative("article", articleItem.uuid, "custom"))
-                };
-                articleItem.membership = await database.articleHasResource.membership.getMembership(articleItem.uuid);
-                articleItem.tag = await database.articleHasResource.tag.getTag(articleItem.uuid);
+                await database.article.shared.extendWithResource(articleItem);
             }))
             cacheCore.del("article");
             cacheCore.set("article", article);
@@ -106,11 +91,26 @@ function initializeDatabaseBusiness() {
         try {
             const business = await database.business.all.get();
             await Promise.all(business.map(async function(businessItem) {
-                await database.business.shared.extend(businessItem);
-                businessItem.contact = await database.businessHasResource.contact.getMember(businessItem.uuid);
+                await database.business.shared.extendResource(businessItem);
             }))
             cacheCore.del("business");
             cacheCore.set("business", business);
+            resolve();
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
+function initializeDatabaseCart() {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const cart = await database.cart.all.get();
+            await Promise.all(cart.map(async function(cartItem) {
+                await database.cart.shared.extendResource(cartItem);
+            }))
+            cacheCore.del("cart");
+            cacheCore.set("cart", cart);
             resolve();
         } catch(error) {
             reject(error)
@@ -196,6 +196,9 @@ function initializeDatabaseNavigation() {
     return new Promise(async function(resolve, reject) {
         try {
             const navigation = await database.navigation.all.getByResourceGroup("frontend");
+            await Promise.all(navigation.map(async function(navigationItem) {
+                await database.navigation.shared.extendNavigaion(navigationItem)
+            }))
             cacheCore.del("navigation");
             cacheCore.set("navigation", navigation);
             resolve();
@@ -210,13 +213,8 @@ function initializeDatabasePage() {
         try {
             const page = await database.page.all.get();
             await Promise.all(page.map(async function(pageItem) {
-                pageItem.division = await database.pageHasResource.division.getDivision(pageItem.uuid);
-                pageItem.file = await database.pageHasResource.file.getFile(pageItem.uuid);
-                pageItem.membership = await database.pageHasResource.membership.getMembership(pageItem.uuid);
-                pageItem.role = await database.pageHasResource.role.getRole(pageItem.uuid);
-                pageItem.tag = await database.pageHasResource.tag.getTag(pageItem.uuid);
-                pageItem.url = route.site.getUrl(pageItem);
                 await database.page.shared.extend(pageItem);
+                await database.page.shared.extendWithResource(pageItem);
             }))
             cacheCore.del("page");
             cacheCore.set("page", page);
@@ -263,6 +261,22 @@ function initializeDatabaseScript() {
     })
 }
 
+function initializeDatabaseRole() {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const role = await database.role.all.get();
+            await Promise.all(role.map(async function(roleItem) {
+                await database.role.shared.extendWithResource(roleItem);
+            }))
+            cacheCore.del("role");
+            cacheCore.set("role", role);
+            resolve();
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
 function initializeDatabaseUser() {
     return new Promise(async function(resolve, reject) {
         try {
@@ -288,6 +302,8 @@ function initializeCore() {
             await initializeDatabaseArticle();
             // business
             await initializeDatabaseBusiness();
+            // cart
+            await initializeDatabaseCart();
             // collection
             await initializeDatabaseCollection();
             // cookie
@@ -302,6 +318,8 @@ function initializeCore() {
             await initializeDatabaseNavigation();
             // page
             await initializeDatabasePage();
+            // role
+            await initializeDatabaseRole();
             // setting
             await initializeDatabaseSetting();
             // script

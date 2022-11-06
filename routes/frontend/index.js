@@ -65,8 +65,8 @@ router.use(async function(req, res, next) {
     // write the compiled context to the cache identified by the session id
     core.cache.cacheFrontend.set(req.sessionID, contextToCache);
     // if the cache was just built, write the content to the yet undefined variable to avoid an unncecessary fetching from the cache
-    cachedContext = {...contextToCache};
-    sessionContext[req.sessionID] = {...contextToCache};
+    cachedContext = contextToCache;
+    sessionContext[req.sessionID] = contextToCache;
     sessionExpress[req.sessionID] = {
       req: req,
       res: res

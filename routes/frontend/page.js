@@ -5,11 +5,9 @@ import express from "express";
 const router = express.Router();
 import path, { resolve } from "path";
 import fs from "fs";
-import url from "url";
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 import * as config from "../../config.js";
 import * as core from "../../scripts/core/index.js";
@@ -60,7 +58,7 @@ router.get("/*", async function(req, res, next) {
           if (pageData.restricted == false) {
             // page is marked as publically available
             // check if the page belongs to a collection and re-route if necessary
-            await processCollection(pageData);
+            processCollection(pageData);
             // render the page to the client
             renderPage(pageData)
           } else {
@@ -79,7 +77,7 @@ router.get("/*", async function(req, res, next) {
               }
             }
             // check if the page belongs to a collection and re-route if necessary
-            await processCollection(pageData)
+            processCollection(pageData)
             // render the page to the client
             renderPage(pageData)
           }
@@ -154,20 +152,18 @@ router.get("/*", async function(req, res, next) {
   // shared function for checking if a page is part of a collection and needs to be redirected
   // ----------
   function processCollection(pageData) {
-    return new Promise(async function(resolve, reject) {
-        // evaluate wether there are any collections to process
-        // to prevent infinite loops, make sure that a collection redirect is only done 
-        if (routeItem.length == 0) {
-            // resolve the actual apge url including possible collections
-            const pageURL = route.site.getUrl(pageData, localeAssigned);
-            // check if the final url contains a collection (2 or more "/")
-            if (/\/.*\/.*\//g.test(pageURL)) {
-              // if a collection was detected, redirect to the proper url
-              return res.redirect(pageURL)
-            }
-        }
-        resolve()
-    })
+    // evaluate wether there are any collections to process
+    // to prevent infinite loops, make sure that a collection redirect is only done 
+    if (routeItem.length == 0) {
+      // resolve the actual apge url including possible collections
+      const pageURL = route.site.getUrl(pageData, localeAssigned);
+      // check if the final url contains a collection (2 or more "/")
+      if (/\/.*\/.*\//g.test(pageURL)) {
+        // if a collection was detected, redirect to the proper url
+        return res.redirect(pageURL)
+      }
+    }
+    return true
   }
   // ----------
   // shared function for rendering a regular page

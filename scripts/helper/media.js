@@ -103,27 +103,30 @@ export default function(type, options) {
             pathRequest = file.utility.createMediaPathRelative(resource, uuid, type);
             break;
         }
+        // WIP
+        options.hash.validation = "false"
         // since it adds up to 500 ms processing time, only use validation via cache if requested explicitly
-        if ("validation" in options.hash && options.hash.validation === "true") {
+        if ("validation" in options.hash && options.hash.validation == "false") {
+          mediaPathRelative = `/media${pathRequest}/${fileName}${fileExtension}` 
+        } else {
           const cacheCoreFile = cacheCore.get("file");
           if (cacheCoreFile === undefined) {
             throw "no files cached yet"
           }
           if (cacheCoreFile === null) {
-            throw "no filed indexed yet"
+            throw "no files indexed yet"
           }
           // search in the core file cache for a matching item
-          const cacheCoreFileMatch = cacheCoreFile.filter(function(cacheFileItem) {
+          const cacheCoreFileIndex = cacheCoreFile.findIndex(function(cacheFileItem) {
             return cacheFileItem.path == pathRequest && cacheFileItem.name == fileName && cacheFileItem.extension == fileExtension
           });
+          const cacheCoreFileMatch = cacheCoreFileIndex !== -1 ? cacheCoreFile[cacheCoreFileIndex] : null;
           // if there is a match, it can only be one due to the combination of path, name and extension
-          if (cacheCoreFileMatch.length > 0) {
-            mediaPathRelative = `/media${cacheCoreFileMatch[0].path}/${cacheCoreFileMatch[0].name}${cacheCoreFileMatch[0].extension}`
+          if (cacheCoreFileMatch !== null) {
+            mediaPathRelative = `/media${cacheCoreFileMatch.path}/${cacheCoreFileMatch.name}${cacheCoreFileMatch.extension}`
           } else {
             throw "media not found"
-          }          
-        } else {
-          mediaPathRelative = `/media${pathRequest}/${fileName}${fileExtension}`
+          }         
         }
         return true
       } catch(error) {
