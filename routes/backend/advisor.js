@@ -10,11 +10,14 @@ import * as database from "../../scripts/database/index.js";
 
 router.get("/", async function(req, res) {
   // retreive the necessary data from the database
-  let advisorData = await database.advisor.all.get();
+  const advisorData = await database.advisor.all.get();
   // retreive the necessary data from the database
-  let businessAll = await database.business.all.get();
-  let divisionAll = await database.division.all.get();
-  let genderAll = await database.gender.all.get();
+  const businessAll = await database.business.all.get();
+  await businessAll.map(async function(businessItem) {
+    await database.business.shared.extendResource(businessItem)
+  })
+  const divisionAll = await database.division.all.get();
+  const genderAll = await database.gender.all.get();
   // render the site
   res.render("site/advisor/index", {
     title: [{

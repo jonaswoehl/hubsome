@@ -35,8 +35,8 @@ router.get("/", async function(req, res) {
       }
     })
   }
-  let genderAll = await database.gender.all.get();
-  let businessAll = await database.business.all.get();
+  const genderAll = await database.gender.all.get();
+  const businessAll = await database.business.all.get();
   // render the site
   res.render("site/member/index", {
     title: [{

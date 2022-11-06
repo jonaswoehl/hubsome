@@ -59,11 +59,11 @@ router.get("/add", async function(req, res) {
 })
 
 router.get("/:uuid/edit", async function(req, res) {
-  let roleUuid = req.params.uuid;
-  let roleData = await database.role.data.get(roleUuid);
-  let roleUser = await database.role.data.getUser(roleUuid);
-  let roleComponent = await database.roleHasResource.component.getComponent(roleUuid);
-  let componentData = await database.component.all.get();
+  const roleUuid = req.params.uuid;
+  const roleData = await database.role.data.get(roleUuid);
+  const roleUser = await database.role.data.getUser(roleUuid);
+  const roleComponent = await database.roleHasResource.component.getComponent(roleUuid);
+  const componentData = await database.component.all.get();
   res.render("site/role/edit", {
     title: [{
       name: "Einstellung",

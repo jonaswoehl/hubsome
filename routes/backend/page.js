@@ -75,27 +75,19 @@ router.get("/", async function(req, res) {
 })
 
 router.get("/:uuid/edit", async function(req, res) {
-  let pageUuid = req.params.uuid;
+  const pageUuid = req.params.uuid;
   // retreive the required information from the database
-  let pageData = await database.page.data.get(pageUuid);
-
-  pageData.division = await database.pageHasResource.division.getDivision(pageData.uuid);
-  pageData.file = await database.pageHasResource.file.getFile(pageData.uuid);
-  pageData.membership = await database.pageHasResource.membership.getMembership(pageData.uuid);
-  pageData.role = await database.pageHasResource.role.getRole(pageData.uuid);
-  pageData.tag = await database.pageHasResource.tag.getTag(pageData.uuid);
-  pageData.url = route.site.getUrl(pageData);
-  await database.page.shared.extend(pageData);
-  let membershipData = await database.membership.all.get();
-  let pageMembership = await database.pageHasResource.membership.getMembership(pageUuid);
-  let divisionData = await database.division.all.get();
-  let pageDivsion = await database.pageHasResource.division.getDivision(pageUuid);
-  let roleData = await database.role.all.get();
-  let pageRole = await database.pageHasResource.role.getRole(pageUuid);
-  let pageTag = await database.pageHasResource.tag.getTag(pageUuid);
-  let tagData = await database.tag.all.getInternal();
-  let pathData = await database.file.all.getByPath(file.utility.createMediaPathRelative("page", pageUuid, "custom"));
-  let resource = [{
+  const pageData = await database.page.data.get(pageUuid);
+  const membershipData = await database.membership.all.get();
+  const pageMembership = await database.pageHasResource.membership.getMembership(pageUuid);
+  const divisionData = await database.division.all.get();
+  const pageDivsion = await database.pageHasResource.division.getDivision(pageUuid);
+  const roleData = await database.role.all.get();
+  const pageRole = await database.pageHasResource.role.getRole(pageUuid);
+  const pageTag = await database.pageHasResource.tag.getTag(pageUuid);
+  const tagData = await database.tag.all.getInternal();
+  const pathData = await database.file.all.getByPath(file.utility.createMediaPathRelative("page", pageUuid, "custom"));
+  const resource = [{
     uuid: "advisor",
     name: res.locals.terminology.resource.advisor
   }, {

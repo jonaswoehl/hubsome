@@ -50,16 +50,16 @@ router.get("/", async function(req, res) {
 
 router.get("/:uuid/edit", async function(req, res) {
   // get the uuid from the query paramter in the request url
-  let userUuid = req.params.uuid;
+  const userUuid = req.params.uuid;
   // fetch the needed data from the database
-  let genderData = await database.gender.all.get();
-  let businessData = await database.business.all.get();
-  let roleData = await database.role.all.get();
-  let userData = await database.user.data.get(userUuid);
-  let userGender = await database.gender.data.get(userData.gender_uuid);
-  let userBusiness = await database.business.data.get(userData.business_uuid);
-  let userRole = await database.role.data.get(userData.role_uuid);
-  let userHistory = await database.history.data.getByResource("user", userUuid);
+  const genderData = await database.gender.all.get();
+  const businessData = await database.business.all.get();
+  const roleData = await database.role.all.get();
+  const userData = await database.user.data.get(userUuid);
+  const userGender = await database.gender.data.get(userData.gender_uuid);
+  const userBusiness = await database.business.data.get(userData.business_uuid);
+  const userRole = await database.role.data.get(userData.role_uuid);
+  const userHistory = await database.history.data.getByResource("user", userUuid);
   // initialize the variables as empty and with no type (otherwise it would be detected in the handlebars helper in any case)
   let createdBy;
   let updatedBy;

@@ -39,10 +39,10 @@ function extendEmailData(emailData) {
 }
 
 router.get("/add", async function(req, res) {
-  let advisorData = await database.advisor.all.get();
-  let businessData = await database.business.all.get();
-  let memberData = await database.member.all.get();
-  let membershipData = await database.membership.all.get();
+  const advisorData = await database.advisor.all.get();
+  const businessData = await database.business.all.get();
+  const memberData = await database.member.all.get();
+  const membershipData = await database.membership.all.get();
   res.render("site/email/add", {
     title: [{
       name: "E-Mail",
@@ -59,25 +59,25 @@ router.get("/add", async function(req, res) {
 })
 
 router.get("/:uuid/edit", async function(req, res) {
-  let emailUuid = req.params.uuid;
-  let emailData = await database.email.data.get(emailUuid);
-  let mailboxData = await database.mailbox.all.get();
+  const emailUuid = req.params.uuid;
+  const emailData = await database.email.data.get(emailUuid);
+  const mailboxData = await database.mailbox.all.get();
   emailData.recipient = await database.emailHasResource.all.getByEmail(emailUuid, "extended");
   emailData.mailbox = await database.mailbox.data.get(emailData.mailbox_uuid);
-  let advisorData = await database.advisor.all.get();
-  let businessData = await database.business.all.get();
-  let divisionData = await database.division.all.get();
-  let memberData = await database.member.all.get();
-  let membershipData = await database.membership.all.get();
-  let roleData = await database.role.all.get();
-  let userData = await database.user.all.get();
-  let emailAdvisor = await database.emailHasResource.advisor.getAdvisor(emailUuid);
-  let emailBusiness = await database.emailHasResource.business.getBusiness(emailUuid);
-  let emailDivision = await database.emailHasResource.division.getDivision(emailUuid);
-  let emailMember = await database.emailHasResource.member.getMember(emailUuid);
-  let emailMembership = await database.emailHasResource.membership.getMembership(emailUuid);
-  let emailRole = await database.emailHasResource.role.getRole(emailUuid);
-  let emailUser = await database.emailHasResource.user.getUser(emailUuid);
+  const advisorData = await database.advisor.all.get();
+  const businessData = await database.business.all.get();
+  const divisionData = await database.division.all.get();
+  const memberData = await database.member.all.get();
+  const membershipData = await database.membership.all.get();
+  const roleData = await database.role.all.get();
+  const userData = await database.user.all.get();
+  const emailAdvisor = await database.emailHasResource.advisor.getAdvisor(emailUuid);
+  const emailBusiness = await database.emailHasResource.business.getBusiness(emailUuid);
+  const emailDivision = await database.emailHasResource.division.getDivision(emailUuid);
+  const emailMember = await database.emailHasResource.member.getMember(emailUuid);
+  const emailMembership = await database.emailHasResource.membership.getMembership(emailUuid);
+  const emailRole = await database.emailHasResource.role.getRole(emailUuid);
+  const emailUser = await database.emailHasResource.user.getUser(emailUuid);
   // initialize the variables as empty and with no type (otherwise it would be detected in the handlebars helper in any case)
   let createdBy;
   let updatedBy;

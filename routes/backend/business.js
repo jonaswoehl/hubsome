@@ -10,7 +10,7 @@ import * as database from "../../scripts/database/index.js";
 
 router.get("/", async function(req, res) {
   // get all businesses
-  let businessAll = await database.business.all.get();
+  const businessAll = await database.business.all.get();
   // initialize the array that will hold the business data and additional information
   let businessAllExtended = await extendBusiness(businessAll);
   function extendBusiness(businessAll) {

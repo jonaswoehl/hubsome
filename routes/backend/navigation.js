@@ -10,7 +10,7 @@ import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 
 router.get("/", async function(req, res) {
-  let navigationFrontendAll = await database.navigation.all.getByResourceGroup("frontend");
+  const navigationFrontendAll = await database.navigation.all.getByResourceGroup("frontend");
   res.render("site/navigation/index", {
     title: [{
       name: "Einstellung",
