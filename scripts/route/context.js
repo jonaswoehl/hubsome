@@ -139,9 +139,20 @@ function getMember(memberUuid, context, req, options) {
                         })
                     })
                 }
-            })
+            })     
             // make the filtered article groups available for the member
-            context.session.member.article_group = articleGroup;         
+            context.session.member.article_group = articleGroup;          
+            // ----------
+            // cart
+            // ----------
+            context.session.member.cart = null;
+            const cacheCoreCart = cacheCore.get("cart");
+            const cacheCoreCartIndex = cacheCoreCart.findIndex(function(cartItem) {
+                return cartItem.resource == "member" && cartItem.resource_uuid == context.session.member.uuid
+            })
+            if (cacheCoreCartIndex !== -1) {
+                context.session.member.cart = cacheCoreCart[cacheCoreCartIndex]
+            }
             resolve(context)
         } catch (error) {
             reject(error)
@@ -383,15 +394,6 @@ function getRequestInformation(context, req, res) {
                 })
             }
             // TO DO
-            // // ----------
-            // // cart
-            // // ----------
-            // if (sessionResource !== null) {
-            //     context.session[sessionResource.resource].cart = await database.cart.data.getByResource(sessionResource.resource, sessionResource.uuid);
-            //     if (context.session[sessionResource.resource].cart !== null) {
-            //         await database.cart.shared.extend(context.session[sessionResource.resource].cart.uuid, context.session[sessionResource.resource].cart)
-            //     }
-            // }
             // // ----------
             // // chats
             // // ----------
