@@ -7,21 +7,13 @@ const router = express.Router();
 // custom modules
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
-import * as shared from "../../scripts/shared/index.js";
 import * as file from "../../scripts/file/index.js";
-import * as route from "../../scripts/route/index.js";
 
 router.get("/", async function(req, res) {
   // retreive the required information from the database
   const pageData = await database.page.all.get();
   await Promise.all(pageData.map(async function(pageItem) {
-    pageItem.division = await database.pageHasResource.division.getDivision(pageItem.uuid);
-    pageItem.file = await database.pageHasResource.file.getFile(pageItem.uuid);
-    pageItem.membership = await database.pageHasResource.membership.getMembership(pageItem.uuid);
-    pageItem.role = await database.pageHasResource.role.getRole(pageItem.uuid);
-    pageItem.tag = await database.pageHasResource.tag.getTag(pageItem.uuid);
-    pageItem.url = route.site.getUrl(pageItem);
-    await database.page.shared.extend(pageItem);
+    await database.page.shared.extendWithResource(pageItem)
   }))
   const collection = [];
   pageData.forEach(function(page) {
@@ -78,6 +70,7 @@ router.get("/:uuid/edit", async function(req, res) {
   const pageUuid = req.params.uuid;
   // retreive the required information from the database
   const pageData = await database.page.data.get(pageUuid);
+  await database.page.shared.extendWithResource(pageData)
   const membershipData = await database.membership.all.get();
   const pageMembership = await database.pageHasResource.membership.getMembership(pageUuid);
   const divisionData = await database.division.all.get();

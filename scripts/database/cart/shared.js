@@ -29,23 +29,22 @@ function getItemAmount(cartArticle) {
 
 /**
  * 
- * @param {*} cartUuid the uuid of the requested cart
- * @param {*} cartObject the object that should be extended with the additional information
+ * @param {Object} cartItem the cart item object that should be extended with the additional information
  * @returns the extended cart object
  */
-function extend(cartUuid, cartObject) {
+function extendResource(cartItem) {
     return new Promise(async function(resolve, reject) {
         try {
-            const cartArticle = await database.cartHasResource.article.getArticle(cartUuid);
-            cartObject.article = database.cartHasResource.shared.sortByAmount(cartArticle);
-            cartObject.price_total = calculateTotal(cartObject.article);
-            cartObject.item_amount = cartArticle !== null ? cartArticle.length : 0;
-            cartObject.owner = await database[cartObject.resource].data.get(cartObject.resource_uuid);
-            resolve(cartObject);
+            const cartArticle = await database.cartHasResource.article.getArticle(cartItem.uuid);
+            cartItem.article = database.cartHasResource.shared.sortByAmount(cartArticle);
+            cartItem.price_total = calculateTotal(cartItem.article);
+            cartItem.item_amount = cartArticle !== null ? cartArticle.length : 0;
+            cartItem.owner = await database[cartItem.resource].data.get(cartItem.resource_uuid);
+            resolve(cartItem);
         } catch(error) {
             reject(error)
         }
     })
 }
 
-export {calculateTotal, getItemAmount, extend};
+export {calculateTotal, getItemAmount, extendResource};

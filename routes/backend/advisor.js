@@ -37,6 +37,9 @@ router.get("/:uuid/edit", async function(req, res) {
   // retreive the necessary  data from the database
 	const advisorData = await database.advisor.data.get(advisorUuid);
   const businessData = await database.business.all.get();
+  await Promise.all(businessData.map(async function(businessItem) {
+    await database.business.shared.extendResource(businessItem)
+  }))
   const divisionData = await database.division.all.get();
   const genderData = await database.gender.all.get();
   advisorData.business = await database.business.data.get(advisorData.business_uuid);

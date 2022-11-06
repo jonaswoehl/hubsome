@@ -27,6 +27,9 @@ router.get("/:uuid/edit", async function(req, res) {
         cookieData.business = await database.business.data.get(cookieData.business_uuid)
     }
     const businessAll = await database.business.all.get();
+    await Promise.all(businessAll.map(async function(businessItem) {
+        await database.business.shared.extendResource(businessItem)
+    }))
     if (cookieData !== null) {
         if (cookieData.created_by !== "setup") {
             cookieData.created_by = await database.user.data.get(cookieData.created_by)

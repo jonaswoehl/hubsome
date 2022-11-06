@@ -29,4 +29,23 @@ function get() {
   })
 }
 
-export {get};
+function getByRole(roleUuid) {
+  return new Promise(function(resolve, reject) {
+    connection.query({
+      sql: "SELECT * FROM user WHERE role_uuid=?",
+      values: [roleUuid]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        if (results.length > 0) {
+          resolve(results)
+        } else {
+          resolve(null)
+        }
+      }
+    })
+  })
+}
+
+export {get, getByRole};

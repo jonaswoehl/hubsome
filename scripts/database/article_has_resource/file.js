@@ -62,7 +62,9 @@ function getArticle(fileUuid) {
     if (articleUuid.length > 0) {
       tmpArray = [];
       await Promise.all(articleUuid.map(async function(item) {
-        tmpArray.push(await database.article.data.get(item.article_uuid))
+        const articleData = await database.article.data.get(item.article_uuid);
+        await database.article.shared.extend(articleData);
+        tmpArray.push(articleData)
       }))
     }
     resolve(tmpArray)

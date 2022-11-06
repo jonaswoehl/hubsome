@@ -34,7 +34,7 @@ function create(data) {
   })
 }
 
-function get(uuid, options) {
+function get(uuid) {
   return new Promise(function(resolve, reject) {
     connection.query({
       sql: "SELECT * FROM article WHERE uuid=?",
@@ -44,18 +44,7 @@ function get(uuid, options) {
         reject(error)
       } else {
         if (results.length > 0) {
-          if (typeof options == "object") {
-            if ("relations" in options && options.relations == false) {
-              await database.article.shared.extend(results[0], {
-                relations: false
-              });
-              resolve(results[0])
-            }
-          } else {
-            await database.article.shared.extend(results[0]);
-            resolve(results[0]);
-          }
-          
+          resolve(results[0])
         } else {
           resolve(null)
         }
@@ -64,7 +53,7 @@ function get(uuid, options) {
   })
 }
 
-function getActive(uuid, options) {
+function getActive(uuid) {
   return new Promise(function(resolve, reject) {
     connection.query({
       sql: "SELECT * FROM article WHERE uuid=? AND active=?",
@@ -74,18 +63,7 @@ function getActive(uuid, options) {
         reject(error)
       } else {
         if (results.length > 0) {
-          if (typeof options == "object") {
-            if ("relations" in options && options.relations == false) {
-              await database.article.shared.extend(results[0], {
-                relations: false
-              });
-              resolve(results[0])
-            }
-          } else {
-            await database.article.shared.extend(results[0]);
-            resolve(results[0]);
-          }
-          
+          resolve(results[0])
         } else {
           resolve(null)
         }
@@ -104,7 +82,6 @@ function getByReferenceNumber(referenceNumber) {
         reject(error)
       } else {
         if (results.length > 0) {
-          await database.article.shared.extend(results[0]);
           resolve(results[0]);
         } else {
           resolve(null)

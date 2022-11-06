@@ -50,12 +50,17 @@ function hasComponent(roleUuid) {
 
 function getComponent(roleUuid) {
   return new Promise(async function(resolve, reject) {
-    let componentUuid = await getComponentUuid(roleUuid);
-    let tmpArray = [];
-    componentUuid.forEach(async function(item, index) {
-      tmpArray.push(await database.component.data.get(item.resource_uuid));
-    })
-    resolve(tmpArray)
+    const componentUuid = await getComponentUuid(roleUuid);
+    if (componentUuid !== null) {
+      const tmpArray = [];
+      await Promise.all(componentUuid.map(async function(item) {
+        const componentData = await database.component.data.get(item.resource_uuid);
+        tmpArray.push(componentData)
+      }));
+      resolve(tmpArray)
+    } else {
+      resolve(null)
+    }
   })
 }
 
@@ -68,7 +73,11 @@ function getComponentUuid(roleUuid) {
       if (error) {
         reject(error)
       } else {
-        resolve(results)
+        if (results.length > 0) {
+          resolve(results)
+        } else {
+          resolve(null)
+        }
       }
     })
   })

@@ -47,7 +47,9 @@ function getArticle(cartUuid) {
           const tmpArray = [];
           if (articleUuid.length > 0) {
             await Promise.all(articleUuid.map(async function(item) {
-              tmpArray.push(await database.article.data.get(item.resource_uuid))
+              const articleData = await database.article.data.get(item.resource_uuid);
+              await database.article.shared.extend(articleData);
+              tmpArray.push(articleData)
             }))
           }
           resolve(tmpArray);

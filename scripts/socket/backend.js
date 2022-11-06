@@ -259,12 +259,16 @@ export default function(io, socket, sessionData) {
       await Promise.all(pageAll.map(async function(pageItem) {
         await database.page.shared.extend(pageItem)
       }))
+      const businessAll = await database.business.all.get();
+      await Promise.all(businessAll.map(async function(businessItem) {
+        await database.business.shared.extendResource(businessItem)
+      }))
       const data = {
         article: articleAll,
         article_group: await database.setting.core.article.getGroupAll(),
         advisor: await database.advisor.all.get(),
         api: await database.api.all.get(),
-        business: await database.business.all.get(),
+        business: businessAll,
         division: await database.division.all.get(),
         email: await database.email.all.get(),
         file: await database.file.all.getByKind("file"),
@@ -458,7 +462,6 @@ export default function(io, socket, sessionData) {
         })
         if (tableObjectName in database && tableName !== "session") {
           backup[tableName] = await database[tableObjectName].all.get();
-          console.log(`success: ${tableName}`)
         }
       }));
       const timestamp = helper.date(new Date(), "yy-mm-dd_hh-mm-ss");
@@ -1561,10 +1564,12 @@ export default function(io, socket, sessionData) {
           break;
         case "file":
           viewPath = path.join(config.app.root, "views/partials/backend/file_browser.hbs");
+          const sessionUserData = await database.user.data.get(sessionData.data.user.uuid);
+          await database.user.shared.extend(sessionUserData);
           context = {
             layout: false,
             session: {
-              user: await database.user.data.get(sessionData.data.user.uuid)
+              user: sessionUserData
             },
             path: fileData !== null ? `${fileData.path !== "/" ? fileData.path : ""}/${fileData.name}` : "/",
             file: {

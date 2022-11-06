@@ -10,6 +10,9 @@ import * as database from "../../scripts/database/index.js";
 
 router.get("/", async function(req, res) {
     const chatAll = await database.chat.all.get();
+    await Promise.all(chatAll.map(async function(chatItem) {
+        await database.chat.shared.extend(chatItem)
+    }))
     if (chatAll !== null) {
         await Promise.all(chatAll.map(async function(chatItem) {
             await database.chat.shared.extend(chatItem)

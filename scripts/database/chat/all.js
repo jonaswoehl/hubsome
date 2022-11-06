@@ -14,14 +14,11 @@ function get() {
     return new Promise(function(resolve, reject) {
         connection.query({
             sql: "SELECT * FROM chat"
-        }, async function(error, results, fields) {
+        }, function(error, results, fields) {
             if (error) {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    await Promise.all(results.map(async function(chatItem) {
-                        await database.chat.shared.extend(chatItem)
-                    }))
                     resolve(results)
                 } else {
                     resolve(null)

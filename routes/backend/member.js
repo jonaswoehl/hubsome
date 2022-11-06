@@ -37,6 +37,9 @@ router.get("/", async function(req, res) {
   }
   const genderAll = await database.gender.all.get();
   const businessAll = await database.business.all.get();
+  await Promise.all(businessAll.map(async function(businessItem) {
+    await database.business.shared.extendResource(businessItem)
+  }))
   // render the site
   res.render("site/member/index", {
     title: [{
@@ -60,6 +63,9 @@ router.get("/:uuid/edit", async function (req, res) {
   memberData.business = await database.business.data.get(memberData.business_uuid);
   memberData.history = await database.history.data.getByResource("member", memberUuid);
   const businessData = await database.business.all.get();
+  await Promise.all(businessData.map(async function(businessItem) {
+    await database.business.shared.extendResource(businessItem)
+  }))
   memberData.membership = await database.membership.data.get(memberData.membership_uuid);
   const membershipData = await database.membership.all.get();
   const genderData = await database.gender.all.get();

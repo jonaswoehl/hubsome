@@ -11,6 +11,9 @@ import * as shared from "../../scripts/shared/index.js";
 
 router.get("/", async function(req, res) {
   const navigationFrontendAll = await database.navigation.all.getByResourceGroup("frontend");
+  await Promise.all(navigationFrontendAll.map(async function(navigationItem) {
+    await database.navigation.shared.extendNavigaion(navigationItem)
+  }))
   res.render("site/navigation/index", {
     title: [{
       name: "Einstellung",

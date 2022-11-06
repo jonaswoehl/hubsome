@@ -15,14 +15,11 @@ function get() {
   return new Promise(function(resolve, reject) {
     connection.query({
       sql: "SELECT * FROM navigation"
-    }, async function(error, results, fields) {
+    }, function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
         if (results.length > 0) {
-          await Promise.all(results.map(async function(resultItem) {
-            await database.navigation.shared.extendNavigaion(resultItem);
-          }))
           resolve(results)
         } else {
           resolve(null)
@@ -37,14 +34,11 @@ function getByResourceGroup(resourceGroup) {
     connection.query({
       sql: "SELECT * FROM navigation WHERE resource_group=?",
       values: [resourceGroup]
-    }, async function(error, results, fields) {
+    }, function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
         if (results.length > 0) {
-          await Promise.all(results.map(async function(resultItem) {
-            await database.navigation.shared.extendNavigaion(resultItem);
-          }))
           resolve(results)
         } else {
           resolve(null)

@@ -22,19 +22,22 @@ router.get("/", function(req, res) {
 })
 
 router.get("/core", async function(req, res) {
-  let businessData = await database.business.all.get();
-  let tagInternalData = await database.tag.all.getInternal();
-  let countryData = await database.country.all.get();
-  let imageSize = await database.setting.core.image.getSize();
-  let mailboxData = await database.mailbox.all.get();
+  const businessData = await database.business.all.get();
+  await Promise.all(businessData.map(async function(businessItem) {
+    await database.business.shared.extendResource(businessItem)
+  }))
+  const tagInternalData = await database.tag.all.getInternal();
+  const countryData = await database.country.all.get();
+  const imageSize = await database.setting.core.image.getSize();
+  const mailboxData = await database.mailbox.all.get();
   // language data
-  let languageAvailable = await database.setting.core.language.getAvailable();
+  const languageAvailable = await database.setting.core.language.getAvailable();
   // link data
-  let linkRoot = await database.setting.core.link.getRoot();
-  let collectionAll = await database.setting.core.link.getCollectionAll();
-  let collectionAllExtended = await extendCollectionAll(collectionAll);
+  const linkRoot = await database.setting.core.link.getRoot();
+  const collectionAll = await database.setting.core.link.getCollectionAll();
+  const collectionAllExtended = await extendCollectionAll(collectionAll);
   // social data
-  let socialData = await database.setting.core.social.get();
+  const socialData = await database.setting.core.social.get();
   function extendCollectionAll(collectionAll) {
     return new Promise(async function(resolve, reject) {
       if (collectionAll.length > 0) {

@@ -4,9 +4,11 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as articleData from "../article/data.js";
+import * as articleShared from "../article/shared.js";
 const database = {
   article: {
-    data: articleData
+    data: articleData,
+    shared: articleShared
   }
 }
 import * as shared from "../../shared/index.js";
@@ -47,9 +49,9 @@ function getArticleChildren(articleUuid) {
     if (articleChildrenUuid.length > 0) {
       tmpArray = [];
       await Promise.all(articleChildrenUuid.map(async function(item) {
-        tmpArray.push(await database.article.data.get(item.resource_uuid, {
-          relations: false
-        }))
+        const articleData = await database.article.data.get(item.resource_uuid);
+        await database.article.shared.extend(articleData);
+        tmpArray.push(articleData)
       }))
     }
     resolve(tmpArray)
@@ -77,9 +79,9 @@ function getArticleParent(articleUuid) {
     if (articleParentUuid.length > 0) {
       tmpArray = [];
       await Promise.all(articleParentUuid.map(async function(item) {
-        tmpArray.push(await database.article.data.get(item.article_uuid, {
-          relations: false
-        }))
+        const articleData = await database.article.data.get(item.resource_uuid);
+        await database.article.shared.extend(articleData);
+        tmpArray.push(articleData)
       }))
     }
     resolve(tmpArray)
