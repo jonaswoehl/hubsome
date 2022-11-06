@@ -1860,6 +1860,7 @@ backend navigation
   width: 50%;
   padding: 0.8rem;
   background-color: var(--color-elaskon-web-darkgrey);
+  border-radius: 6px;
 }
 .navigation-group-icon {
   height: 0.6rem;
