@@ -278,7 +278,9 @@ function getPublic(context, req, res) {
             // ----------
             const cookie = cacheCore.get("cookie");
             context.cookie = cookie !== undefined ? database.cookie.shared.groupByType(cookie) : null;
-            context.cookie.all = cookie !== undefined ? cookie : null;
+            if (context.cookie !== null) {
+                context.cookie.all = cookie;
+            }
             // ----------
             // pages
             // ----------
