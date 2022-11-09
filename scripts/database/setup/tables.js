@@ -827,7 +827,7 @@ export default {
       ('core', 'image', '${JSON.stringify(new SettingCoreImageInit())}', 'setup'),
       ('core', 'language', '${JSON.stringify(new SettingCoreLanguageInit())}', 'setup'),
       ('core', 'link', '${JSON.stringify(new SettingCoreLinkInit())}', 'setup'),
-      ('core, 'property', '${JSON.stringify(new SettingCorePropertyInit())}', 'setup'),
+      ('core', 'property', '${JSON.stringify(new SettingCorePropertyInit())}', 'setup'),
       ('core', 'social', '${JSON.stringify(new SettingCoreSocialInit())}', 'setup'),
       ('core', 'terminology', '${JSON.stringify(new SettingCoreTerminologyInit())}', 'setup')
     `
