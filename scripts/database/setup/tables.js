@@ -714,7 +714,7 @@ export default {
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       updated_by VARCHAR(36),
       PRIMARY KEY (id),
-      UNIQUE KEY (uuid, code),
+      UNIQUE KEY (uuid, code)
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS promotion"
