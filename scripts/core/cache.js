@@ -54,12 +54,14 @@ function initializeDatabaseAdvisor() {
     return new Promise(async function(resolve, reject) {
         try {
             const advisor = await database.advisor.all.get();
-            await Promise.all(advisor.map(async function(advisorItem) {
-                advisorItem.business = null;
-                if (advisorItem.business_uuid !== null) {
-                    advisorItem.business = await database.business.data.get(advisorItem.business_uuid)
-                }
-            }))
+            if (advisor !== null) {
+                await Promise.all(advisor.map(async function(advisorItem) {
+                    advisorItem.business = null;
+                    if (advisorItem.business_uuid !== null) {
+                        advisorItem.business = await database.business.data.get(advisorItem.business_uuid)
+                    }
+                }))                
+            }
             cacheCore.del("advisor");
             cacheCore.set("advisor", advisor);
             resolve();
@@ -73,10 +75,12 @@ function initializeDatabaseArticle() {
     return new Promise(async function(resolve, reject) {
         try {
             const article = await database.article.all.get();
-            await Promise.all(article.map(async function(articleItem) {
-                await database.article.shared.extend(articleItem);
-                await database.article.shared.extendWithResource(articleItem);
-            }))
+            if (article !== null) {
+                await Promise.all(article.map(async function(articleItem) {
+                    await database.article.shared.extend(articleItem);
+                    await database.article.shared.extendWithResource(articleItem);
+                }))                
+            }
             cacheCore.del("article");
             cacheCore.set("article", article);
             resolve();
@@ -90,9 +94,11 @@ function initializeDatabaseBusiness() {
     return new Promise(async function(resolve, reject) {
         try {
             const business = await database.business.all.get();
-            await Promise.all(business.map(async function(businessItem) {
-                await database.business.shared.extendResource(businessItem);
-            }))
+            if (business !== null) {
+                await Promise.all(business.map(async function(businessItem) {
+                    await database.business.shared.extendResource(businessItem);
+                }))                
+            }
             cacheCore.del("business");
             cacheCore.set("business", business);
             resolve();
@@ -106,9 +112,11 @@ function initializeDatabaseCart() {
     return new Promise(async function(resolve, reject) {
         try {
             const cart = await database.cart.all.get();
-            await Promise.all(cart.map(async function(cartItem) {
-                await database.cart.shared.extendResource(cartItem);
-            }))
+            if (cart !== null) {
+                await Promise.all(cart.map(async function(cartItem) {
+                    await database.cart.shared.extendResource(cartItem)
+                }))                
+            }
             cacheCore.del("cart");
             cacheCore.set("cart", cart);
             resolve();
@@ -135,9 +143,11 @@ function initializeDatabaseCookie() {
     return new Promise(async function(resolve, reject) {
         try {
             const cookie = await database.cookie.all.get();
-            await Promise.all(cookie.map(async function(cookieItem) {
-                await database.cookie.shared.extend(cookieItem)
-            }));
+            if (cookie !== null) {
+                await Promise.all(cookie.map(async function(cookieItem) {
+                    await database.cookie.shared.extend(cookieItem)
+                }));                
+            }
             cacheCore.del("cookie");
             cacheCore.set("cookie", cookie);
             resolve();
@@ -164,9 +174,11 @@ function initializeDatabaseFile() {
     return new Promise(async function(resolve, reject) {
         try {
             const databaseFile = await database.file.all.get();
-            await Promise.all(databaseFile.map(async function(fileItem) {
-                await database.file.shared.extend(fileItem)
-            }))
+            if (databaseFile !== null) {
+                await Promise.all(databaseFile.map(async function(fileItem) {
+                    await database.file.shared.extend(fileItem)
+                }))                
+            }
             cacheCore.del("file");
             cacheCore.set("file", databaseFile);
             resolve();
@@ -180,9 +192,11 @@ function initializeDatabaseMember() {
     return new Promise(async function(resolve, reject) {
         try {
             const member = await database.member.all.get();
-            await Promise.all(member.map(async function(memberItem) {
-                await database.member.shared.extend(memberItem)
-            }))
+            if (member !== null) {
+                await Promise.all(member.map(async function(memberItem) {
+                    await database.member.shared.extend(memberItem)
+                }))                
+            }
             cacheCore.del("member");
             cacheCore.set("member", member);
             resolve();
@@ -196,9 +210,11 @@ function initializeDatabaseNavigation() {
     return new Promise(async function(resolve, reject) {
         try {
             const navigation = await database.navigation.all.getByResourceGroup("frontend");
-            await Promise.all(navigation.map(async function(navigationItem) {
-                await database.navigation.shared.extendNavigaion(navigationItem)
-            }))
+            if (navigation !== null) {
+                await Promise.all(navigation.map(async function(navigationItem) {
+                    await database.navigation.shared.extendNavigaion(navigationItem)
+                }))                
+            }
             cacheCore.del("navigation");
             cacheCore.set("navigation", navigation);
             resolve();
@@ -212,10 +228,12 @@ function initializeDatabasePage() {
     return new Promise(async function(resolve, reject) {
         try {
             const page = await database.page.all.get();
-            await Promise.all(page.map(async function(pageItem) {
-                await database.page.shared.extend(pageItem);
-                await database.page.shared.extendWithResource(pageItem);
-            }))
+            if (page !== null) {
+                await Promise.all(page.map(async function(pageItem) {
+                    await database.page.shared.extend(pageItem);
+                    await database.page.shared.extendWithResource(pageItem);
+                }))                
+            }
             cacheCore.del("page");
             cacheCore.set("page", page);
             resolve();
@@ -249,9 +267,11 @@ function initializeDatabaseScript() {
     return new Promise(async function(resolve, reject) {
         try {
             const script = await database.script.all.get();
-            await Promise.all(script.map(async function(scriptItem) {
-                scriptItem.cookie = await database.scriptHasResource.cookie.getCookie(scriptItem.uuid);
-            }))
+            if (script !== null) {
+                await Promise.all(script.map(async function(scriptItem) {
+                    scriptItem.cookie = await database.scriptHasResource.cookie.getCookie(scriptItem.uuid);
+                }))                
+            }
             cacheCore.del("script");
             cacheCore.set("script", script);
             resolve();
@@ -265,9 +285,11 @@ function initializeDatabaseRole() {
     return new Promise(async function(resolve, reject) {
         try {
             const role = await database.role.all.get();
-            await Promise.all(role.map(async function(roleItem) {
-                await database.role.shared.extendWithResource(roleItem);
-            }))
+            if (role !== null) {
+                await Promise.all(role.map(async function(roleItem) {
+                    await database.role.shared.extendWithResource(roleItem);
+                }))                
+            }
             cacheCore.del("role");
             cacheCore.set("role", role);
             resolve();
@@ -281,9 +303,11 @@ function initializeDatabaseUser() {
     return new Promise(async function(resolve, reject) {
         try {
             const user = await database.user.all.get();
-            await Promise.all(user.map(async function(userItem) {
-                await database.user.shared.extend(userItem)
-            }))
+            if (user !== null) {
+                await Promise.all(user.map(async function(userItem) {
+                    await database.user.shared.extend(userItem)
+                }))                
+            }
             cacheCore.del("user");
             cacheCore.set("user", user);
             resolve();
