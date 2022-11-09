@@ -7,7 +7,7 @@ const database = {
   file: databaseFile
 }
 
-const defaultColumn = ["id", "uuid", "reference_number", "name", "type", "config", "active", "description", "created_at", "created_by", "updated_at", "updated_by", "version"];
+const defaultColumn = ["id", "uuid", "reference_number", "name", "type", "config", "active", "description", "price_cost", "price_sales", "created_at", "created_by", "updated_at", "updated_by", "version"];
 
 function extend(articleItem) {
     return new Promise(async function(resolve, reject) {
