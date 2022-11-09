@@ -396,6 +396,7 @@ function getRequestInformation(context, req, res) {
             } else {
                 resource.forEach(function(resourceItem) {
                     if (resourceItem in context) {
+                        console.log(context[resourceItem])
                         context[resourceItem].file = null;
                     }
                 })
