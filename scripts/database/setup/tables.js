@@ -614,7 +614,7 @@ export default {
       UNIQUE KEY (uuid, reference_number)
     )
     `,
-    dropQuery: "DROP TABLE IF EXISTS 'order'"
+    dropQuery: "DROP TABLE IF EXISTS `order`"
   },
   order_has_resource: {
     createQuery: `CREATE TABLE IF NOT EXISTS order_has_resource (
