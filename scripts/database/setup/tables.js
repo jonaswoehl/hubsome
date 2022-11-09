@@ -623,7 +623,8 @@ export default {
       resource VARCHAR(50) NOT NULL,
       PRIMARY KEY (id)
     )
-    `
+    `,
+    dropQuery: "DROP TABLE IF EXISTS order_has_resource"
   },
   page: {
     createQuery: `CREATE TABLE IF NOT EXISTS page (
