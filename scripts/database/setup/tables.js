@@ -954,7 +954,7 @@ export default {
     dropQuery: "DROP TABLE IF EXISTS user",
     defaultInsertQuery: `INSERT INTO user (uuid, first_name, last_name, email, role_uuid, email_update, active, config, created_by) VALUES
       ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@elaskon.de', '` + uuidRoleAdministrator + `', true, true, '` + JSON.stringify(userConfig) + `', 'setup'),
-      ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@me.com', '` + uuidRoleAdministrator + `', true, null, '` + JSON.stringify(userConfig) + `', 'setup')
+      ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@me.com', '` + uuidRoleAdministrator + `', true, true, '` + JSON.stringify(userConfig) + `', 'setup')
     `
   },
 }
