@@ -516,7 +516,7 @@ export default {
       server VARCHAR(50) NOT NULL,
       user VARCHAR(50) NOT NULL,
       password VARCHAR(50) NOT NULL,
-      default BOOLEAN NOT NULL DEFAULT false,
+      \`default\` BOOLEAN NOT NULL DEFAULT false,
       active BOOLEAN NOT NULL DEFAULT false,
       config TEXT,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
