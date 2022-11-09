@@ -1,5 +1,5 @@
 import * as setup from "./index.js";
-import { tables } from "./tables.js";
+import tables from "./tables.js";
 
 Object.keys(tables).forEach(async function(tableName) {
   // drop the current table
