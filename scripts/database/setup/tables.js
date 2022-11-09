@@ -602,7 +602,7 @@ export default {
     // `
   },
   order: {
-    createQuery: `CREATE TABLE IF NOT EXISTS order (
+    createQuery: `CREATE TABLE IF NOT EXISTS \`order\` (
       id BIGINT(4) UNSIGNED AUTO_INCREMENT,
       uuid VARCHAR(36) NOT NULL UNIQUE,
       reference_number VARCHAR(255) NOT NULL UNIQUE,
