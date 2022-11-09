@@ -30,7 +30,7 @@ function get() {
 
 function getBusiness() {
   return new Promise(async function(resolve, reject) {
-    let brandData = await get();
+    const brandData = await get();
     if ("uuid" in brandData.business) {
       resolve(brandData.business.uuid)
     } else {
