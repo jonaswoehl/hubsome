@@ -568,7 +568,7 @@ export default {
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       updated_by VARCHAR(36),
       PRIMARY KEY (id),
-      UNIQUE KEY (uuid, code, name)
+      UNIQUE KEY (uuid, name)
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS membership",
