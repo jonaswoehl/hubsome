@@ -647,7 +647,7 @@ export default {
       updated_by VARCHAR(36),
       PRIMARY KEY (id),
       UNIQUE KEY (uuid, slug),
-      CHECK (JSON_VALID(config), JSON_VALID(audience))
+      CHECK (JSON_VALID(config) AND JSON_VALID(audience))
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS page"
