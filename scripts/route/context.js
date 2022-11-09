@@ -242,11 +242,10 @@ function getPublic(context, req, res) {
             context.navigation = coreCacheNavigation;
             // get the active theme to retreive its config for the frontend
             const themeActive = await database.theme.data.getActive();
+            const themeConfigCustom = themeActive !== null ? await database.theme.data.getConfigCustom(themeActive.uuid) : null;
             context.theme = {
                 setting: {
-                    custom: await database.theme.data.getConfigCustom({
-                            theme_uuid: themeActive.uuid
-                        })
+                    custom: themeConfigCustom
                 }
             }
             context.site = {

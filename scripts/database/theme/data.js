@@ -62,14 +62,14 @@ function getConfig(themeUuid) {
     })
 }
 
-function getConfigCustom(data) {
+function getConfigCustom(themeUuid) {
     return new Promise(async function(resolve, reject) {
       try {
         // get all theme config data
-        let configData = await getConfig(data.theme_uuid);
+        const configData = await getConfig(themeUuid);
         if ("custom" in configData) {
           // initialize the object that will hold a flat reference to all custom theme settings
-          let settingData = {};
+          const settingData = {};
           // iterate over the categories
           configData.custom.forEach(function(categoryItem) {
             // iterate over the setting items inside the category item
