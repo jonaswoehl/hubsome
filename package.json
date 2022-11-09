@@ -6,7 +6,6 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "database_create": "node ./scripts/database/setup/create.js",
     "database_recreate": "node ./scripts/database/setup/recreate.js"
   },
   "author": "Jonas Woehl",
@@ -16,6 +15,7 @@
     "canvas": "^2.9.3",
     "cron": "^2.0.0",
     "docx": "^7.4.1",
+    "dotenv": "^16.0.3",
     "exceljs": "^4.3.0",
     "express": "^4.17.2",
     "express-handlebars": "^6.0.2",
@@ -25,12 +25,12 @@
     "node-cache": "^5.1.2",
     "node-fetch": "^3.2.6",
     "nodemailer": "^6.7.2",
+    "pdf-to-png-converter": "^2.3.0",
     "pdfjs-dist": "^2.14.305",
     "pptxgenjs": "^3.10.0",
     "progress-stream": "^2.0.0",
     "puppeteer": "^15.1.1",
     "sharp": "^0.30.7",
-    "socket.io": "^4.4.1",
-    "pdf-to-png-converter": "^2.3.0"
+    "socket.io": "^4.4.1"
   }
 }

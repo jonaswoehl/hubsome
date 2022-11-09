@@ -1,10 +1,13 @@
+// load the environment variables from the .env file in the root directory
+import * as dotenv from "dotenv";
+dotenv.config();
 import * as url from 'url';
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 
 const app = {
-  name: "partner.elaskon.de",
-  port: process.env.PORT,
-  url: "https://partner.elaskon.de",
+  name: process.env.APP_NAME,
+  port: process.env.APP_PORT,
+  url: process.env.APP_URL,
   root: __dirname,
   asset: {
     path: "content",
@@ -40,12 +43,12 @@ const database = {
 
 const mail = {
   connection: {
-    server: "elaskon.de.cloud7-vm356.de-nserver.de",
-    user: "partner@elaskon.de",
-    password: "QNiLa*a9w?CsQ1v?p9h1lFsx"
+    server: process.env.SMTP_SERVER,
+    user: process.env.SMTP_USER,
+    password: process.env.SMTP_PASSWORD
   },
   sender: {
-    signin: "ELASKON Partner <partner@elaskon.de>"
+    signin: `${process.env.SMTP_SENDER_NAME} <${process.env.SMTP_SENDER_NAME}>`
   }
 }
 
