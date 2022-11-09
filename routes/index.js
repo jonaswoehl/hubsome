@@ -7,8 +7,6 @@ import path from "path";
 // custom modules
 // --------------------------------------------------
 import * as config from "../config.js";
-import * as shared from "../scripts/shared/index.js";
-import * as database from "../scripts/database/index.js";
 import * as core from "../scripts/core/index.js";
 // --------------------------------------------------
 // routes

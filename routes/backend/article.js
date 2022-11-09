@@ -1,21 +1,18 @@
 import express from "express";
 const router = express.Router();
-import path from "path";
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
-import * as shared from "../../scripts/shared/index.js";
 import * as file from "../../scripts/file/index.js";
 import * as route from "../../scripts/route/index.js";
 
 router.get("/:type?", async function(req, res) {
-  let articleAll;
-  let pagination;
   const queryLimit = "limit" in req.query ? parseInt(req.query.limit) : 25;
   const queryOrderBy = "order_by" in req.query ? req.query.order_by : "name";
   const queryPage = "page" in req.query ? parseInt(req.query.page) : 1;
   const queryOffset = queryPage * queryLimit;
+  let articleAll;
   if (req.params.type) {
     articleAll = await database.article.all.getByType(req.params.type);
   } else {
@@ -26,7 +23,7 @@ router.get("/:type?", async function(req, res) {
       await database.article.shared.extend(articleItem);
     }))
   }
-  pagination = new route.pagination.ResourcePagination(articleAll, queryLimit, queryPage, queryOrderBy);
+  const pagination = new route.pagination.ResourcePagination(articleAll, queryLimit, queryPage, queryOrderBy);
   route.pagination.orderAlphabetically(articleAll, "name");
   articleAll = route.pagination.trimArray(articleAll, queryLimit, queryOffset);
   res.render("site/article/index", {
@@ -48,6 +45,7 @@ router.get("/:uuid/edit", async function(req, res) {
   const uuid = req.params.uuid;
   // get the data of the requested article
   const articleData = await database.article.data.get(uuid);
+  await database.article.shared.extend(articleData);
   // get generic data for selection
   const membershipData = await database.membership.all.get();
   const tagInternalData = await database.tag.all.getInternal();
