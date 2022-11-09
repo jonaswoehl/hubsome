@@ -89,7 +89,7 @@ const userConfig = {
   }
 }
 
-export default tables = {
+export default {
   extension: {
     createQuery: `CREATE TABLE IF NOT EXISTS extension (
       id SMALLINT(4) UNSIGNED AUTO_INCREMENT,
