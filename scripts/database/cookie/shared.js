@@ -53,7 +53,8 @@ function groupByType(cookieAll) {
             throw `database.cookie.shared.groupByType expects input of type "array"`
         }
     } catch(error) {
-        reject(error)
+        console.log(`error in scripts.database.cookie.shared.groupByType: ${error}`)
+        return null
     }
 }
 
