@@ -50,7 +50,7 @@ function groupByType(cookieAll) {
             })
             return sorted            
         } else {
-            throw `database.cookie.shared.groupByType expects input of type "array"`
+            throw `expects input of type "array"`
         }
     } catch(error) {
         console.log(`error in scripts.database.cookie.shared.groupByType: ${error}`)

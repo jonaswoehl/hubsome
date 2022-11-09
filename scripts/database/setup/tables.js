@@ -1,5 +1,6 @@
 import * as shared from "../../shared/index.js";
 
+import {Init as SettingCoreArticleInit} from "../setting/core/article.js";
 import {Init as SettingCoreBrandInit} from "../setting/core/brand.js";
 import {Init as SettingCoreImageInit} from "../setting/core/image.js";
 import {Init as SettingCoreLanguageInit} from "../setting/core/language.js";
@@ -822,7 +823,7 @@ export default {
     `,
     dropQuery: "DROP TABLE IF EXISTS setting",
     defaultInsertQuery: `INSERT INTO setting (kind, type, data, created_by) VALUES
-      ('core', 'article', '{group:[]}', 'setup'),
+      ('core', 'article', '${JSON.stringify(new SettingCoreArticleInit())}', 'setup'),
       ('core', 'brand', '${JSON.stringify(new SettingCoreBrandInit())}', 'setup'),
       ('core', 'image', '${JSON.stringify(new SettingCoreImageInit())}', 'setup'),
       ('core', 'language', '${JSON.stringify(new SettingCoreLanguageInit())}', 'setup'),
