@@ -479,7 +479,7 @@ export default {
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       PRIMARY KEY (id),
       UNIQUE KEY (uuid),
-      CHECK (JSON_VALID(conversation), JSON_VALID(config))
+      CHECK (JSON_VALID(conversation) AND JSON_VALID(config))
     )`,
     dropQuery: `DROP TABLE IF EXISTS inquiry`
   },
