@@ -43,7 +43,7 @@ function getMetaAuthor() {
         try {
             let metaTag = "";
             const settingCoreBrand = await database.setting.core.brand.get();
-            if (settingCoreBrand !== null) {
+            if (settingCoreBrand.business !== null) {
                 const businessData = await database.business.data.get(settingCoreBrand.business.uuid);
                 metaTag = `
                     <meta name="author" content="${businessData.name ? businessData.name : ""}">
