@@ -184,18 +184,20 @@ router.get("/*", async function(req, res, next) {
     // the options object for the handlebars compiling
     templateOptions = {
       // combine the custom helpers and the page specific ones
-      helpers: Object.assign({...helper}, {
+      helpers: {...helper, ...{
         page: function(options) {
           return options.fn(pageData)
         }
-      })
-    }
+      }}
+    };
+    const t1 = performance.now();
     // compile the context for the template rendering
     // a themePath should be provided in order to ensure the helpers working
-    const context = Object.assign({...res.locals}, {
+    const context = {...res.locals, ...{
       themePath: themeDirectory,
       context: "page"
-    })
+    }}
+    // console.log(`PERFORMANCE USING SPREAD: ${performance.now() - t1} ms`)
     // render the template and pass in the custom helpers
     content = core.engine.frontend._renderTemplate(template, context, templateOptions);
     res.locals.site.request = pageData;
