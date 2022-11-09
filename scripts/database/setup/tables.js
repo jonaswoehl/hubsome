@@ -90,26 +90,6 @@ const userConfig = {
 }
 
 export default {
-  extension: {
-    createQuery: `CREATE TABLE IF NOT EXISTS extension (
-      id SMALLINT(4) UNSIGNED AUTO_INCREMENT,
-      uuid VARCHAR(36) NOT NULL UNIQUE,
-      code VARCHAR(50) NOT NULL UNIQUE,
-      name VARCHAR(255) NOT NULL,
-      version VARCHAR(50) NOT NULL,
-      author VARCHAR(50),
-      data LONGTEXT,
-      active BOOLEAN NOT NULL DEFAULT false,
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-      created_by VARCHAR(36) NOT NULL,
-      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-      updated_by VARCHAR(36),
-      PRIMARY KEY (id),
-      UNIQUE KEY (uuid, code)
-    )
-    `,
-    dropQuery: "DROP TABLE IF EXISTS extension"
-  },
   advisor: {
     createQuery: `CREATE TABLE IF NOT EXISTS advisor (
       id SMALLINT(4) UNSIGNED AUTO_INCREMENT,
@@ -251,8 +231,7 @@ export default {
       cart_uuid VARCHAR(36) NOT NULL,
       resource_uuid VARCHAR(36) NOT NULL,
       resource VARCHAR(50) NOT NULL,
-      PRIMARY KEY (id),
-      UNIQUE KEY (uuid)
+      PRIMARY KEY (id)
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS cart_has_resource"
@@ -402,6 +381,26 @@ export default {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS email_has_resource"
+  },
+  extension: {
+    createQuery: `CREATE TABLE IF NOT EXISTS extension (
+      id SMALLINT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      code VARCHAR(50) NOT NULL UNIQUE,
+      name VARCHAR(255) NOT NULL,
+      version VARCHAR(50) NOT NULL,
+      author VARCHAR(50),
+      data LONGTEXT,
+      active BOOLEAN NOT NULL DEFAULT false,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, code)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS extension"
   },
   file: {
     createQuery: `CREATE TABLE IF NOT EXISTS file (
