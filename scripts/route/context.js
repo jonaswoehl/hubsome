@@ -284,20 +284,26 @@ function getPublic(context, req, res) {
             // ----------
             // pages
             // ----------
+            context.page = null;
             const page = cacheCore.get("page");
-            const pagePublic = page !== null ? page.filter(function(pageItem) {
-                return pageItem.published == true && pageItem.restricted == false
-            }) : null;
-            context.page = pagePublic;
+            if (page !== null) {
+                const pagePublic = page.filter(function(pageItem) {
+                    return pageItem.published == true && pageItem.restricted == false
+                });
+                context.page = pagePublic;                
+            }
             // ----------
             // articles
             // ----------
             // get all articles
+            context.article = null;
             const article = cacheCore.get("article");
-            const articlePublic = article.filter(function(articleItem) {
-                return articleItem.active == true && articleItem.membership == null
-            })
-            context.article = articlePublic;
+            if (article !== null) {
+                const articlePublic = article.filter(function(articleItem) {
+                    return articleItem.active == true && articleItem.membership == null
+                })
+                context.article = articlePublic;                
+            }
             // get all article groups
             const articleGroup = await database.setting.core.article.getGroupAll({
                 extend: {
