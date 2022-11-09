@@ -133,7 +133,6 @@ export default function(resource, options) {
         }
         return result
     } catch(error) {
-        console.log(error);
         return false
     }
 }
