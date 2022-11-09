@@ -1,5 +1,5 @@
 import connection from "./connection.js";
-import * as tables from "./tables.js";
+import tables from "./tables.js";
 
 /*
 creates the database itself

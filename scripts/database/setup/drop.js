@@ -1,5 +1,5 @@
 import connection from "./connection.js";
-import * as tables from "./tables.js";
+import tables from "./tables.js";
 
 // drop a table with a given name
 function table(tableName) {
