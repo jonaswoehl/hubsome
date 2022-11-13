@@ -350,7 +350,7 @@ function getRequestInformation(context, req, res) {
             context.connection.request.base_url = req.baseUrl;
             context.connection.request.path = req.path;
             context.connection.request.query = req.query;
-            context.connection.request.locale = res.locals.connection.request.locale;
+            context.connection.request.locale = res !== undefined ? res.locals.connection.request.locale : null;
 
             context.site.url.path = req.path;
             context.site.url.base = req.baseUrl;
