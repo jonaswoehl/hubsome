@@ -1,5 +1,4 @@
 import nodemailer from "nodemailer";
-import path from "path";
 import * as config from "../../config.js";
 
 // configure the connection details
