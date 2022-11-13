@@ -44,7 +44,7 @@ function getArticleChildren(articleUuid) {
         })
       })
     }
-    let articleChildrenUuid = await getArticleChildrenUuid(articleUuid);
+    const articleChildrenUuid = await getArticleChildrenUuid(articleUuid);
     let tmpArray = null;
     if (articleChildrenUuid.length > 0) {
       tmpArray = [];
@@ -74,12 +74,12 @@ function getArticleParent(articleUuid) {
         })
       })
     }
-    let articleParentUuid = await getArticleParentUuid(articleUuid);
+    const articleParentUuid = await getArticleParentUuid(articleUuid);
     let tmpArray = null;
     if (articleParentUuid.length > 0) {
       tmpArray = [];
       await Promise.all(articleParentUuid.map(async function(item) {
-        const articleData = await database.article.data.get(item.resource_uuid);
+        const articleData = await database.article.data.get(item.article_uuid);
         await database.article.shared.extend(articleData);
         tmpArray.push(articleData)
       }))
