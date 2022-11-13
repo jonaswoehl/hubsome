@@ -658,12 +658,12 @@ export default async function(io, socket, sessionData) {
       } else {
         throw "extension not found"
       }
-      socket.emit(`extension/${data.id}/${data.method}`, {
+      callback({
         status: "success",
         data: extensionResponse
       })
     } catch(error) {
-      socket.emit(`extension/${data.id}/${data.method}`, {
+      callback({
         status: "error",
         error: error
       })
