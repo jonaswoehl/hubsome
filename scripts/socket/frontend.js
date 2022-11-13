@@ -578,7 +578,10 @@ export default async function(io, socket, sessionData) {
   socket.on("render/partial", async function(data, callback) {
     try {
       const context = await getContext();
-      core.engine.frontend.renderView(`content/themes/partner.elaskon.de-theme/views/partials/${data.path}.hbs`, {...context, ...{
+      if ("options" in data === false || typeof data.options !== "object") {
+        data.options = {};
+      }
+      core.engine.frontend.renderView(`content/themes/partner.elaskon.de-theme/views/partials/${data.path}.hbs`, {...context, ...data.options, ...{
         layout: false
       }}, function(error, html) {
         if (error) {
