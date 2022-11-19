@@ -3,11 +3,13 @@ import * as dotenv from "dotenv";
 dotenv.config();
 import * as url from 'url';
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
+import * as packageJson from "./package.json" assert { type: "json" };
 
 const app = {
   name: process.env.APP_NAME,
   port: process.env.APP_PORT,
   url: process.env.APP_URL,
+  version: packageJson.default.version,
   root: __dirname,
   asset: {
     path: "content",
@@ -63,4 +65,12 @@ const security = {
   token_durability: 60 // minutes
 }
 
-export {app, database, mail, resource, security}
+const ssh2 = {
+  server: {
+    user: process.env.SSH2_SERVER_USER,
+    password: process.env.SSH2_SERVER_PASSWORD,
+    port: process.env.SSH2_SERVER_PORT
+  }
+}
+
+export {app, database, mail, resource, security, ssh2}

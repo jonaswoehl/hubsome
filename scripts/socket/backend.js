@@ -450,31 +450,7 @@ export default function(io, socket, sessionData) {
   // --------------------------------------------------
   socket.on("backend/backup/create", async function(data) {
     try {
-      // get all custom created tables from the database
-      const tableAll = await database.setup.backup.getTableAll();
-      // initialize the object that will hold all tables as keys and their inserts as values
-      const backup = {};
-      // iterate over all tables and get all records
-      await Promise.all(tableAll.map(async function(table) {
-        const tableName = Object.values(table)[0];
-        const tableObjectName = tableName.replace(/_./g, function(item) {
-          return item.toUpperCase().replace("_", "")
-        })
-        if (tableObjectName in database && tableName !== "session") {
-          backup[tableName] = await database[tableObjectName].all.get();
-        }
-      }));
-      const timestamp = helper.date(new Date(), "yy-mm-dd_hh-mm-ss");
-      const buffer = Buffer.from(JSON.stringify(backup));
-      await file.system.upload(buffer, {
-        kind: "backup",
-        type: "file",
-        path: "/database",
-        name: timestamp + "_backup",
-        display_name: "Database Backup (" + timestamp + ")",
-        extension: ".json",
-        user_uuid: data.user_uuid
-      });
+      const buffer = await core.backup.create(data.user_uuid);
       // send a json as buffer back to the client
       socket.emit("backend/backup/create", {
         status: "success",
