@@ -44,7 +44,6 @@ async function startServer() {
             }).on("ready", function() {
                 console.log("SSH2 CLIENT AUTHENTICATED")
                 client.on("session", function(accept, reject) {
-                    console.log("CLIENT ON SESSION")
                     const session = accept();
                     session.on("pty", function(accept, reject) {
                         accept();
@@ -52,7 +51,7 @@ async function startServer() {
                     session.on("shell", function(accept, reject) {
                         const shell = accept();
                         shell.write(messageAuthSuccess);
-                        shell.end();
+                        // shell.end();
                     })
                 });
             }).on("close", function() {

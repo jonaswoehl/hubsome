@@ -67,10 +67,10 @@ const security = {
 
 const ssh2 = {
   server: {
-    host: process.env.SSH2_SERVER_HOST,
-    user: process.env.SSH2_SERVER_USER,
-    password: process.env.SSH2_SERVER_PASSWORD,
-    port: process.env.SSH2_SERVER_PORT
+    host: process.env.SSH2_SERVER_HOST || "0.0.0.0",
+    user: process.env.SSH2_SERVER_USER || "root",
+    password: process.env.SSH2_SERVER_PASSWORD || "default",
+    port: process.env.SSH2_SERVER_PORT || "2200"
   }
 }
 
