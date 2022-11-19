@@ -268,7 +268,8 @@ function upload(buffer, data) {
                 const thumbnailBuffer = await file.image.resize(buffer, data.extension, thumbnailFormatItem, width);
                 const thumbnailPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + thumbnailFormatItem), "media")
                 await writeFile(thumbnailBuffer, thumbnailPath);
-                await database.file.data.create(fileName, null, null, "media", "file", mediaPathRelative, thumbnailFormatItem, fs.statSync(thumbnailPath), null, true, new Date.now(), "core")
+                stat = fs.statSync(thumbnailPath); 
+                await database.file.data.create(fileName, null, null, "media", "file", mediaPathRelative, thumbnailFormatItem, stat.size, null, true, new Date.now(), "core")
               }));
             }))
           }
