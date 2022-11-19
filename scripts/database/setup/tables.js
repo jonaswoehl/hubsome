@@ -958,4 +958,24 @@ export default {
       ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@me.com', '` + uuidRoleAdministrator + `', true, true, '` + JSON.stringify(userConfig) + `', 'setup')
     `
   },
+  voucher: {
+    createQuery: `CREATE TABLE IF NOT EXISTS voucher (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      code VARCHAR(50) NOT NULL UNIQUE,
+      type VARCHAR(50) NOT NULL,
+      value DECIMAL(2) NOT NULL,
+      description TEXT,
+      active BOOLEAN NOT NULL DEFAULT false,
+      config TEXT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, code),
+      CHECK (JSON_VALID(config))
+    )`,
+    dropQuery: "DROP TABLE IF EXISTS voucher"
+  }
 }

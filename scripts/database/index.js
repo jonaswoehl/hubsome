@@ -47,5 +47,6 @@ import * as tag from "./tag/index.js";
 import * as theme from "./theme/index.js";
 import * as token from "./token/index.js";
 import * as user from "./user/index.js";
+import * as voucher from "./voucher/index.js";
 
-export {advisor, api, article, articleHasResource, business, businessHasResource, cart, cartHasResource, chat, cookie, component, country, currency, division, email, emailHasResource, extension, file, fileHasResource, gender, history, inquiry, inquiryHasResource, locale, mailbox, member, membership, navigation, order, orderHasResource, page, pageHasResource, post, postHasResource, promotion, promotionHasResource, role, roleHasResource, script, scriptHasResource, session, setting, setup, share, survey, tag, theme, token, user}
+export {advisor, api, article, articleHasResource, business, businessHasResource, cart, cartHasResource, chat, cookie, component, country, currency, division, email, emailHasResource, extension, file, fileHasResource, gender, history, inquiry, inquiryHasResource, locale, mailbox, member, membership, navigation, order, orderHasResource, page, pageHasResource, post, postHasResource, promotion, promotionHasResource, role, roleHasResource, script, scriptHasResource, session, setting, setup, share, survey, tag, theme, token, user, voucher}
