@@ -1,8 +1,8 @@
 {
   "name": "partner.elaskon.de",
-  "version": "1.0.0",
+  "version": "0.0.1",
   "type": "module",
-  "description": "A platform for ELASKON to manage affiliate relations",
+  "description": "A business orientated cms for managing websites and stakeholder relations",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
@@ -31,6 +31,7 @@
     "progress-stream": "^2.0.0",
     "puppeteer": "^15.1.1",
     "sharp": "^0.30.7",
-    "socket.io": "^4.4.1"
+    "socket.io": "^4.4.1",
+    "ssh2": "^1.11.0"
   }
 }
