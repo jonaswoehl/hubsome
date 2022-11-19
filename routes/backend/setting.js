@@ -193,17 +193,19 @@ router.get("/system", async function(req, res) {
   // files
   // ----------
   const fileAll = await database.file.all.get();
-  fileAll.forEach(function(fileItem) {
-      if (fileItem.kind in storage.file.item === false) {
-          storage.file.item[fileItem.kind] = new StorageItemInit(fileItem.kind)
-      }
-      storage.file.item[fileItem.kind].size += fileItem.size;
-      storage.file.total.size += fileItem.size;
-      storage.total.size += fileItem.size;
-      storage.file.item[fileItem.kind].amount++;
-      storage.file.total.amount++;
-      storage.total.amount++;
-  })
+  if (fileAll !== null) {
+    fileAll.forEach(function(fileItem) {
+        if (fileItem.kind in storage.file.item === false) {
+            storage.file.item[fileItem.kind] = new StorageItemInit(fileItem.kind)
+        }
+        storage.file.item[fileItem.kind].size += fileItem.size;
+        storage.file.total.size += fileItem.size;
+        storage.total.size += fileItem.size;
+        storage.file.item[fileItem.kind].amount++;
+        storage.file.total.amount++;
+        storage.total.amount++;
+    })    
+  }
   // --------------------
   // system
   // --------------------
