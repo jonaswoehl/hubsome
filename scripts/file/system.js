@@ -265,9 +265,10 @@ function upload(buffer, data) {
                 width = parseInt(imageSizeItem.width)
               }
               await Promise.all(thumbnailFormat.map(async function(thumbnailFormatItem) {
-                let thumbnailBuffer = await file.image.resize(buffer, data.extension, thumbnailFormatItem, width);
-                let thumbnailPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + thumbnailFormatItem), "media")
+                const thumbnailBuffer = await file.image.resize(buffer, data.extension, thumbnailFormatItem, width);
+                const thumbnailPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + thumbnailFormatItem), "media")
                 await writeFile(thumbnailBuffer, thumbnailPath);
+                await database.file.data.create(fileName, null, null, "media", "file", mediaPathRelative, thumbnailFormatItem, fs.statSync(thumbnailPath), null, true, new Date.now(), "core")
               }));
             }))
           }

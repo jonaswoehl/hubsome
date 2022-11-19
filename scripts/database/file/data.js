@@ -28,12 +28,7 @@ import * as shared from "../../shared/index.js";
 
 function create(name, displayName, description, kind, type, path, extension, size, config, active, createdAt, userUuid, fileUuid) {
   return new Promise(function(resolve, reject) {
-    let uuid;
-    if (fileUuid) {
-      uuid = fileUuid
-    } else {
-      uuid = shared.uuid.create() 
-    }
+    const uuid = fileUuid !== undefined ? fileUuid : shared.uuid.create();
     connection.query({
       sql: "INSERT INTO file (uuid, name, display_name, description, kind, type, path, extension, size, config, active, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       values: [uuid, name, displayName, description, kind, type, path, extension, size, JSON.stringify(config), active, createdAt, userUuid]
