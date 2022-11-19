@@ -58,8 +58,8 @@ async function startServer() {
             }).on("close", function() {
                 console.log("SSH2 SESSION CLOSED")
             })
-        }).listen(config.ssh2.server.port, "localhost", function() {
-            console.log(`SSH SERVER LISTENING ON PORT ${config.ssh2.server.port}`)
+        }).listen(config.ssh2.server.port, config.ssh2.server.host, function() {
+            console.log(`SSH SERVER LISTENING ON HOST ${config.ssh2.server.host} AND PORT ${config.ssh2.server.port}`)
         })
     } catch(error) {
         console.log("Error ssh2 script: " + error)
