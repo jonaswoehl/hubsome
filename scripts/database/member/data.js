@@ -106,9 +106,9 @@ function remove(memberUuid) {
 */
 function update(memberUuid, genderUuid, firstName, lastName, email, businessUuid, active, property, userUuid) {
   return new Promise(async function(resolve, reject) {
-    if (property !== null) {
-      await updateProperty(memberUuid, property)
-    }
+    try {
+      await updateProperty(memberUuid, property);      
+    } catch(error) {};
     connection.query({
       sql: "UPDATE member SET gender_uuid=?, first_name=?, last_name=?, email=?, business_uuid=?, active=?, updated_by=? WHERE uuid=?",
       values: [genderUuid, firstName, lastName, email, businessUuid, active, userUuid, memberUuid]
@@ -146,27 +146,34 @@ function verifyEmail(email) {
 
 function updateProperty(uuid, property) {
   return new Promise(async function(resolve, reject) {
-    let sqlQuery = "UPDATE member SET";
-    let values = [];
-    property.forEach(function(propertyItem, index) {
-      if (index !== 0) {
-        sqlQuery += ","
+    try {
+      if (property === undefined || property === null || property.length === 0) {
+        throw "invalid property input"
       }
-      sqlQuery += ` ${propertyItem.code}=?`;
-      values.push(propertyItem.value)
-    })
-    sqlQuery += " WHERE uuid=?";
-    values.push(uuid);
-    connection.query({
-      sql: sqlQuery,
-      values: values
-    }, function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
-        resolve()
-      }
-    })
+      let sqlQuery = "UPDATE member SET";
+      let values = [];
+      property.forEach(function(propertyItem, index) {
+        if (index !== 0) {
+          sqlQuery += ","
+        }
+        sqlQuery += ` ${propertyItem.code}=?`;
+        values.push(propertyItem.value)
+      })
+      sqlQuery += " WHERE uuid=?";
+      values.push(uuid);
+      connection.query({
+        sql: sqlQuery,
+        values: values
+      }, function(error, results, fields) {
+        if (error) {
+          reject(error)
+        } else {
+          resolve()
+        }
+      })
+    } catch(error) {
+      reject(error)
+    }
   })
 }
 
