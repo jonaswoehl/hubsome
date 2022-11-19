@@ -10,6 +10,7 @@ import * as shared from "../shared/index.js";
 import url from "url";
 import path from "path";
 import * as config from "../../config.js";
+import * as ssh2 from "../ssh2/index.js";
 
 function execute() {
     return new Promise(async function(resolve, reject) {
@@ -17,6 +18,7 @@ function execute() {
             await cacheInitialization();
             await extensionInitialization();
             await localeIndexing();
+            ssh2.startServer();
             resolve();
         } catch(error) {
             console.log(`error booting: ${error}`)
