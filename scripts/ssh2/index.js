@@ -98,7 +98,13 @@ async function startServer() {
                             if (pageAll !== null) {
                                 pageAll.forEach(function(pageItem) {
                                     name.push({
-                                        filename: pageItem.slug
+                                        filename: `${pageItem.slug}.hbs`
+                                    })
+                                    name.push({
+                                        filename: `${pageItem.slug}.css`
+                                    })
+                                    name.push({
+                                        filename: `${pageItem.slug}.js`
                                     })
                                 })
                             }
