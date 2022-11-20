@@ -3,6 +3,8 @@ import { promises as fs } from "fs";
 import * as config from "../../config.js";
 import path from "path";
 
+const {sftp: {STATUS_CODE}} = ssh2;
+
 const user = "root";
 const password = "test_password_123";
 
@@ -81,8 +83,7 @@ async function startServer() {
                             console.log(`SSH2 SFTP reading path ${handle} with reqId ${reqId}`);
                             if (listSent) {
                                 console.log(`setting sftp status for request id ${reqId}`)
-                                sftp.status(reqId, 1)
-                                return
+                                return sftp.status(reqId, STATUS_CODE.EOF)
                             }
                             const name = [
                                 {
