@@ -3,7 +3,13 @@ import { promises as fs } from "fs";
 import * as config from "../../config.js";
 import path from "path";
 
-const STATUS_CODE = ssh2.sftp.STATUS_CODE;
+const {
+    utils: {
+        sftp: {
+            STATUS_CODE
+        }
+    }
+} = ssh2;
 
 const user = "root";
 const password = "test_password_123";
