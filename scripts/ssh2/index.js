@@ -42,7 +42,7 @@ async function startServer() {
         }, function(client, info) {
             console.log(`SSH2 connection requested by ${info.ip}`)
             client.on("authentication", function(connection) {
-                console.log(`SSH2: user ${connection.username} from ip ${info.ip} attempting to authenticate with method= ${connection.method}`);
+                console.log(`SSH2 user ${connection.username} from ip ${info.ip} attempting to authenticate with method= ${connection.method}`);
                 let accessPermitted = true;
                 if (connection.username !== user) {
                     accessPermitted = false;
@@ -65,7 +65,7 @@ async function startServer() {
                 }
             });
             client.on("ready", function() {
-                console.log("SSH2 CLIENT AUTHENTICATED")
+                console.log("SSH2 client authenticated")
                 client.on("session", function(accept, reject) {
                     const session = accept();
                     session.on("pty", function(accept, reject) {
