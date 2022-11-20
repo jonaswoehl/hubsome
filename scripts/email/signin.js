@@ -22,9 +22,9 @@ function send(recipientData, tokenData, resource) {
       // ----------
       // custom template
       // ----------
-      let activeThemeData = await database.theme.data.getActive();
-      let themeFile = await database.file.data.get(activeThemeData.file_uuid);
-      let themeRootDirectory = file.utility.makePathAbsolute("partner.elaskon.de-theme", "theme");
+      const activeThemeData = await database.theme.data.getActive();
+      const themeFile = await database.file.data.get(activeThemeData.file_uuid);
+      const themeRootDirectory = file.utility.makePathAbsolute("partner.elaskon.de-theme", "theme");
       // check if the theme comes with a custom template
       // if yes, use it
       if (fs.existsSync(path.join(themeRootDirectory, "views/email_signin.hbs")) == true) {
@@ -37,9 +37,9 @@ function send(recipientData, tokenData, resource) {
       // ----------
       // final rendering
       // ----------
-      let coreBusinessUuid = await database.setting.core.brand.getBusiness();
-      let themeActive = await database.theme.data.getActive();
-      let settingCoreLink = await database.setting.core.link.get();
+      const coreBusinessUuid = await database.setting.core.brand.getBusiness();
+      const themeActive = await database.theme.data.getActive();
+      const settingCoreLink = await database.setting.core.link.get();
       recipientData.resource = resource
       renderEngine.renderView(viewPath, {
         layout: layout,
