@@ -11,16 +11,30 @@ const messageAuthSuccess = `
 Welcome to the SSH2 interface for
 - core url: ${config.app.url}
 - core name: ${config.app.name}
+- core version: ${config.app.version}
+----------------------------------------
+`;
+
+const messageGreeting = `
+----------------------------------------
+Welcome to the SFTP interface for
+- core url: ${config.app.url}
+- core name: ${config.app.name}
+- core version: ${config.app.version}
 ----------------------------------------
 `;
 
 async function startServer() {
     try {
         return new ssh2.Server({
-            hostKeys: [await fs.readFile(path.join(config.app.root, "test.key"))]
-        }, function(client) {
+            banner: "",
+            greeting: messageGreeting,
+            hostKeys: [await fs.readFile(path.join(config.app.root, "test.key"))],
+            // debug: console.log
+        }, function(client, info) {
+            console.log(`SSH2 connection requested by ${info.ip}`)
             client.on("authentication", function(connection) {
-                console.log("SSH2", "AUTHENTICATION", connection.username, connection.password, connection.method)
+                console.log(`SSH2: user ${connection.username} from ip ${info.ip} attempting to authenticate with method= ${connection.method}`);
                 let accessPermitted = true;
                 if (connection.username !== user) {
                     accessPermitted = false;
@@ -41,22 +55,60 @@ async function startServer() {
                 } else {
                     connection.reject()
                 }
-            }).on("ready", function() {
+            });
+            client.on("ready", function() {
                 console.log("SSH2 CLIENT AUTHENTICATED")
                 client.on("session", function(accept, reject) {
                     const session = accept();
                     session.on("pty", function(accept, reject) {
                         accept();
-                    })
+                    });
                     session.on("shell", function(accept, reject) {
                         const shell = accept();
                         shell.write(messageAuthSuccess);
-                        // shell.end();
-                    })
+                        shell.exit(0);
+                    });
+                    session.on("sftp", function(accept, reject) {
+                        let listSent = false;
+                        console.log(`OPENED SSH2 SFTP SESSION`)
+                        const sftp = accept();
+                        sftp.on("OPENDIR", function(reqId, path) {
+                            listSent = false;
+                            console.log(`SSH2 SFTP opening path ${path} with reqId ${reqId}`);
+                            sftp.handle(new Buffer());
+                        })
+                        sftp.on("READDIR", function(reqId, handle) {
+                            console.log(`SSH2 SFTP reading path ${handle} with reqId ${reqId}`);
+                            if (listSent) {
+                                sftp.status(reqId, 1)
+                                return
+                            }
+                            const name = [
+                                {
+                                    filename: "/test.md",
+                                    longname: "-rwxrwxrwx 1 test test 3 Dec 8 2009 test.md",
+                                    attr: {}
+                                },
+                                {
+                                    filename: "/test_2.md",
+                                    longname: "-rwxrwxrwx 1 test test 3 Dec 8 2009 test_2.md",
+                                    attr: {}
+                                }
+                            ]
+                            sftp.name(reqId, name);
+                            listSent = true;
+                            console.log("SSH2 LIST SENT")
+                        })
+
+                    });
                 });
-            }).on("close", function() {
-                console.log("SSH2 SESSION CLOSED")
-            })
+            });
+            client.on("close", function() {
+                console.log("SSH2 session closed")
+            });
+            client.on("error", function(error) {
+                throw error
+            });
         }).listen(config.ssh2.server.port, config.ssh2.server.host, function() {
             console.log(`SSH SERVER LISTENING ON HOST ${config.ssh2.server.host} AND PORT ${config.ssh2.server.port}`)
         })
