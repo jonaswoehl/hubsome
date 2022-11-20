@@ -1,1 +1,8 @@
+# environment variables
 .env
+# vs code
+.vscode/
+# dependencies
+node_modules/
+# ssh keys
+*.key
