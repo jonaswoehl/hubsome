@@ -2,6 +2,7 @@ import ssh2 from "ssh2";
 import { promises as fs } from "fs";
 import * as config from "../../config.js";
 import path from "path";
+import * as database from "../database/index.js";
 
 const {
     utils: {
@@ -38,7 +39,7 @@ async function startServer() {
             banner: "",
             greeting: messageGreeting,
             hostKeys: [await fs.readFile(path.join(config.app.root, "test.key"))],
-            // debug: console.log
+            debug: console.log
         }, function(client, info) {
             console.log(`SSH2 connection requested by ${info.ip}`)
             client.on("authentication", function(connection) {
@@ -83,29 +84,30 @@ async function startServer() {
                         sftp.on("OPENDIR", function(reqId, path) {
                             listSent = false;
                             console.log(`SSH2 SFTP opening path ${path} with reqId ${reqId}`);
-                            sftp.handle(reqId, new Buffer("/"));
+                            sftp.handle(reqId, new Buffer(path));
                         })
-                        sftp.on("READDIR", function(reqId, handle) {
+                        sftp.on("READDIR", async function(reqId, handle) {
                             console.log(`SSH2 SFTP reading path ${handle} with reqId ${reqId}`);
                             if (listSent) {
-                                console.log(`setting sftp status for request id ${reqId}`)
-                                return sftp.status(reqId, STATUS_CODE.EOF)
+                                console.log(`setting sftp status for request id ${reqId}`);
+                                sftp.status(reqId, STATUS_CODE.EOF);
+                                return
                             }
-                            const name = [
-                                {
-                                    filename: "test.md",
-                                    longname: "-rwxrwxrwx 1 root root 3 Dec 8 2009 test.md",
-                                    attr: {}
-                                },
-                                {
-                                    filename: "test_2.md",
-                                    longname: "-rwxrwxrwx 1 root root 3 Dec 8 2009 test_2.md",
-                                    attr: {}
-                                }
-                            ]
+                            const name = [];
+                            const pageAll = await database.page.all.get();
+                            if (pageAll !== null) {
+                                pageAll.forEach(function(pageItem) {
+                                    name.push({
+                                        filename: pageItem.slug
+                                    })
+                                })
+                            }
                             sftp.name(reqId, name);
                             listSent = true;
                             console.log("SSH2 list sent")
+                        })
+                        sftp.on("CLOSE", function(reqId, handle) {
+                            sftp.status(reqId, STATUS_CODE.OK)
                         })
 
                     });
