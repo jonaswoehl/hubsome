@@ -93,19 +93,19 @@ async function startServer() {
                             }
                             const name = [
                                 {
-                                    filename: "/test.md",
-                                    longname: "-rwxrwxrwx 1 test test 3 Dec 8 2009 test.md",
+                                    filename: "test.md",
+                                    longname: "-rwxrwxrwx 1 root root 3 Dec 8 2009 test.md",
                                     attr: {}
                                 },
                                 {
-                                    filename: "/test_2.md",
-                                    longname: "-rwxrwxrwx 1 test test 3 Dec 8 2009 test_2.md",
+                                    filename: "test_2.md",
+                                    longname: "-rwxrwxrwx 1 root root 3 Dec 8 2009 test_2.md",
                                     attr: {}
                                 }
                             ]
                             sftp.name(reqId, name);
                             listSent = true;
-                            console.log("SSH2 LIST SENT")
+                            console.log("SSH2 list sent")
                         })
 
                     });
