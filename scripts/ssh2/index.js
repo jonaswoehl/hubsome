@@ -75,7 +75,7 @@ async function startServer() {
                         sftp.on("OPENDIR", function(reqId, path) {
                             listSent = false;
                             console.log(`SSH2 SFTP opening path ${path} with reqId ${reqId}`);
-                            sftp.handle(new Buffer());
+                            sftp.handle(reqId, new Buffer());
                         })
                         sftp.on("READDIR", function(reqId, handle) {
                             console.log(`SSH2 SFTP reading path ${handle} with reqId ${reqId}`);
