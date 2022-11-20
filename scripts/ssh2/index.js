@@ -81,7 +81,6 @@ async function startServer() {
                             console.log(`SSH2 SFTP reading path ${handle} with reqId ${reqId}`);
                             if (listSent) {
                                 console.log(`setting sftp status for request id ${reqId}`)
-                                sftp.status(1)
                                 sftp.status(reqId, 1)
                                 return
                             }
