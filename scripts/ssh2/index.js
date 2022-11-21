@@ -43,7 +43,8 @@ async function startServer() {
         }, function(client, info) {
             console.log(`SSH2 connection requested by ${info.ip}`)
             client.on("authentication", function(connection) {
-                console.log(`SSH2 user ${connection.username} from ip ${info.ip} attempting to authenticate with method ${connection.method} and password ${connection.password}`);
+                console.log(connection)
+                // console.log(`SSH2 user ${connection.username} from ip ${info.ip} attempting to authenticate with method ${connection.method} and password ${connection.password}`);
                 let accessPermitted = true;
                 if (connection.username !== user) {
                     accessPermitted = false;
@@ -56,13 +57,7 @@ async function startServer() {
                         }
                         break;
                     case "none":
-                        if ("password" in connection) {
-                            if (connection.password !== password) {
-                                accessPermitted = false
-                            }
-                        } else {
-                            accessPermitted = false
-                        }
+                        connection.reject(["password"], true)
                         break;
                     default:
                         accessPermitted = false
@@ -97,6 +92,14 @@ async function startServer() {
                             listSent = false;
                             console.log(`SSH2 SFTP opening path ${path} with reqId ${reqId}`);
                             sftp.handle(reqId, new Buffer(path));
+                        })
+                        sftp.on("REALPATH", function(reqId, path) {
+                            console.log(`SSH2 REALPATH and path ${path} with reqId ${reqId} `)
+                            sftp.name(reqId, [
+                                {
+                                    filename: "/"
+                                }
+                            ])
                         })
                         sftp.on("READDIR", async function(reqId, handle) {
                             console.log(`SSH2 SFTP reading path ${handle} with reqId ${reqId}`);
@@ -174,14 +177,6 @@ async function startServer() {
                             console.log("SSH2 list sent")
                         })
                         sftp.on("OPEN", function(reqId, filename, flags) {
-                            // const maxLength = 200;
-                            // const currentPosition = handleCount * maxLength;
-                            // const chunk = fileContent.slice(currentPosition, currentPosition + maxLength);
-                            // console.log(`CHUNK ${handleCount}: ${chunk}`)
-                            // console.log(`CHUNK LENGTH: ${chunk.length}`)
-                            // const handle = Buffer.from(chunk)
-                            // console.log(`HANDLE LENGTH: ${handle.length}`)
-                            // handleCount++
                             openFiles.set(handleCount, {
                                 read: false
                             });
