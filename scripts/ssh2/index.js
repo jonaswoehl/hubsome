@@ -43,7 +43,7 @@ async function startServer() {
         }, function(client, info) {
             console.log(`SSH2 connection requested by ${info.ip}`)
             client.on("authentication", function(connection) {
-                console.log(`SSH2 user ${connection.username} from ip ${info.ip} attempting to authenticate with method= ${connection.method}`);
+                console.log(`SSH2 user ${connection.username} from ip ${info.ip} attempting to authenticate with method ${connection.method} and password ${connection.password}`);
                 let accessPermitted = true;
                 if (connection.username !== user) {
                     accessPermitted = false;
@@ -55,8 +55,18 @@ async function startServer() {
                             return connection.reject();
                         }
                         break;
+                    case "none":
+                        if ("password" in connection) {
+                            if (connection.password !== password) {
+                                accessPermitted = false
+                            }
+                        } else {
+                            accessPermitted = false
+                        }
+                        break;
                     default:
-                        return connection.reject();
+                        accessPermitted = false
+                        break;
                 }
 
                 if (accessPermitted === true) {
@@ -79,6 +89,8 @@ async function startServer() {
                     });
                     session.on("sftp", function(accept, reject) {
                         let listSent = false;
+                        let handleCount = 0;
+                        const openFiles = new Map();
                         console.log(`OPENED SSH2 SFTP SESSION`)
                         const sftp = accept();
                         sftp.on("OPENDIR", function(reqId, path) {
@@ -93,29 +105,128 @@ async function startServer() {
                                 sftp.status(reqId, STATUS_CODE.EOF);
                                 return
                             }
-                            const name = [];
-                            const pageAll = await database.page.all.get();
-                            if (pageAll !== null) {
-                                pageAll.forEach(function(pageItem) {
-                                    name.push({
-                                        filename: `${pageItem.slug}.hbs`
+                            // will have the entries of the currently requested directory inside
+                            const directoryEntry = [];
+                            switch (handle.toString()) {
+                                case "/":
+                                    directoryEntry.push({
+                                        filename: "page",
+                                        attrs: {
+                                            mode: 16895
+                                        }
                                     })
-                                    name.push({
-                                        filename: `${pageItem.slug}.css`
+                                    directoryEntry.push({
+                                        filename: "post",
+                                        attrs: {
+                                            mode: 16895
+                                        }
                                     })
-                                    name.push({
-                                        filename: `${pageItem.slug}.js`
+                                    break;
+                                case "/page":
+                                    const pageAll = await database.page.all.get();
+                                    if (pageAll !== null) {
+                                        pageAll.forEach(function(pageItem) {
+                                            directoryEntry.push({
+                                                filename: pageItem.slug,
+                                                attrs: {
+                                                    mode: 16895
+                                                }
+                                            })
+                                        })
+                                    }
+                                    break;
+                                case "/post":
+                                    const postAll = await database.post.all.get();
+                                    if (postAll !== null) {
+                                        postAll.forEach(function(postItem) {
+                                            directoryEntry.push({
+                                                filename: postItem.slug,
+                                                attrs: {
+                                                    mode: 16895
+                                                }
+                                            })
+                                        })
+                                    }
+                                    break;
+                                default:
+                                    directoryEntry.push({
+                                        filename: "main.hbs",
+                                        attrs: {
+                                            mode: 511
+                                        }
                                     })
-                                })
+                                    directoryEntry.push({
+                                        filename: "main.css",
+                                        attrs: {
+                                            mode: 511
+                                        }
+                                    })
+                                    directoryEntry.push({
+                                        filename: "main.js",
+                                        attrs: {
+                                            mode: 511
+                                        }
+                                    })
+                                    break;
                             }
-                            sftp.name(reqId, name);
+                            sftp.name(reqId, directoryEntry);
                             listSent = true;
                             console.log("SSH2 list sent")
                         })
-                        sftp.on("CLOSE", function(reqId, handle) {
+                        sftp.on("OPEN", function(reqId, filename, flags) {
+                            // const maxLength = 200;
+                            // const currentPosition = handleCount * maxLength;
+                            // const chunk = fileContent.slice(currentPosition, currentPosition + maxLength);
+                            // console.log(`CHUNK ${handleCount}: ${chunk}`)
+                            // console.log(`CHUNK LENGTH: ${chunk.length}`)
+                            // const handle = Buffer.from(chunk)
+                            // console.log(`HANDLE LENGTH: ${handle.length}`)
+                            // handleCount++
+                            openFiles.set(handleCount, {
+                                read: false
+                            });
+                            sftp.handle(reqId, Buffer.from(filename))
+                        })
+                        sftp.on("READ", async function(reqId, handle, offset, length) {
+                            const fileName = handle.toString();
+                            console.log("SSH2 OPEN FILENAME " + fileName)
+                            const pathComponent = fileName.split("/");
+                            const resource = pathComponent[1];
+                            const slug = pathComponent[pathComponent.length - 2];
+                            const pageData = await database[resource].data.getBySlug(slug);
+                            const format = pathComponent.pop().split(".").pop();          
+                            let fileContent = ""; 
+                            switch (format) {
+                                case "hbs":
+                                    fileContent = pageData.html
+                                    break;
+                                case "css":
+                                    fileContent = pageData.css
+                                    break;
+                                case "js":
+                                    fileContent = pageData.js
+                                    break;
+                            }
+                            if (fileContent === null) {
+                                fileContent = ""
+                            }
+                            const state = openFiles.get(handleCount);
+                            if (state.read === true) {
+                                sftp.status(reqId, STATUS_CODE.EOF);
+                            } else {
+                                state.read = true
+                                sftp.data(reqId, Buffer.from(fileContent))
+                            }
+                        })
+                        sftp.on("WRITE", function(reqId, handle, offset, data) {
+                            console.log("WRITE DATA", data.toString())
                             sftp.status(reqId, STATUS_CODE.OK)
                         })
-
+                        sftp.on("CLOSE", function(reqId, handle) {
+                            handleCount = 0;
+                            openFiles.clear();
+                            sftp.status(reqId, STATUS_CODE.OK)
+                        })
                     });
                 });
             });
