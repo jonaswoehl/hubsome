@@ -2,6 +2,7 @@ import ssh2 from "ssh2";
 import { promises as fs } from "fs";
 import * as config from "../../config.js";
 import path from "path";
+import { Blob } from 'node:buffer';
 import * as database from "../database/index.js";
 
 const {
@@ -152,21 +153,26 @@ async function startServer() {
                                     }
                                     break;
                                 default:
+                                    const requestResourceData = await getRequestResourceData(handle.toString() + "/main.placeholder");
+                                    console.log("REQUESTED RESOURCE DATA", requestResourceData)
                                     directoryEntry.push({
                                         filename: "main.hbs",
                                         attrs: {
+                                            size: new Blob([requestResourceData.resource_data.html]).size,
                                             mode: 511
                                         }
                                     })
                                     directoryEntry.push({
                                         filename: "main.css",
                                         attrs: {
+                                            size: new Blob([requestResourceData.resource_data.css]).size,
                                             mode: 511
                                         }
                                     })
                                     directoryEntry.push({
                                         filename: "main.js",
                                         attrs: {
+                                            size: new Blob([requestResourceData.resource_data.js]).size,
                                             mode: 511
                                         }
                                     })
@@ -183,34 +189,13 @@ async function startServer() {
                             sftp.handle(reqId, Buffer.from(filename))
                         })
                         sftp.on("READ", async function(reqId, handle, offset, length) {
-                            const fileName = handle.toString();
-                            console.log("SSH2 OPEN FILENAME " + fileName)
-                            const pathComponent = fileName.split("/");
-                            const resource = pathComponent[1];
-                            const slug = pathComponent[pathComponent.length - 2];
-                            const pageData = await database[resource].data.getBySlug(slug);
-                            const format = pathComponent.pop().split(".").pop();          
-                            let fileContent = ""; 
-                            switch (format) {
-                                case "hbs":
-                                    fileContent = pageData.html
-                                    break;
-                                case "css":
-                                    fileContent = pageData.css
-                                    break;
-                                case "js":
-                                    fileContent = pageData.js
-                                    break;
-                            }
-                            if (fileContent === null) {
-                                fileContent = ""
-                            }
+                            const requestResourceData = await getRequestResourceData(handle.toString());
                             const state = openFiles.get(handleCount);
                             if (state.read === true) {
                                 sftp.status(reqId, STATUS_CODE.EOF);
                             } else {
                                 state.read = true
-                                sftp.data(reqId, Buffer.from(fileContent))
+                                sftp.data(reqId, Buffer.from(requestResourceData.content))
                             }
                         })
                         sftp.on("WRITE", function(reqId, handle, offset, data) {
@@ -237,6 +222,42 @@ async function startServer() {
     } catch(error) {
         console.log("Error ssh2 script: " + error)
     }
+}
+
+/**
+ * 
+ * @param {String} path requested file path in the format /{resource}/{slug}/main.{format}
+ * @returns {Object} containing various information about the requested resource and the requested content (hbs, css or js)
+ */
+function getRequestResourceData(path) {
+    return new Promise(async function(resolve, reject) {
+        console.log("GET REQUEST RESOURCE PATH", path)
+        const pathComponent = path.split("/");
+        const resource = pathComponent[1];
+        const slug = pathComponent[pathComponent.length - 2];
+        const pageData = await database[resource].data.getBySlug(slug);
+        const format = pathComponent.pop().split(".").pop();          
+        let fileContent = ""; 
+        switch (format) {
+            case "hbs":
+                fileContent = pageData.html
+                break;
+            case "css":
+                fileContent = pageData.css
+                break;
+            case "js":
+                fileContent = pageData.js
+                break;
+        }
+        if (fileContent === null) {
+            fileContent = ""
+        }
+        resolve({
+            resource: resource,
+            resource_data: pageData,
+            content: fileContent
+        })
+    })
 }
 
 export {startServer}
