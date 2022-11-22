@@ -4,11 +4,13 @@ import * as config from "../../config.js";
 import path from "path";
 import { Blob } from 'node:buffer';
 import * as database from "../database/index.js";
+import * as core from "../core/index.js";
 
 const {
     utils: {
         sftp: {
-            STATUS_CODE
+            STATUS_CODE,
+            flagsToString
         }
     }
 } = ssh2;
@@ -40,11 +42,11 @@ async function startServer() {
             banner: "",
             greeting: messageGreeting,
             hostKeys: [await fs.readFile(path.join(config.app.root, "test.key"))],
-            // debug: console.log
+            debug: console.log
         }, function(client, info) {
             console.log(`SSH2 connection requested by ${info.ip}`)
             client.on("authentication", function(connection) {
-                console.log(connection)
+                // console.log(connection)
                 // console.log(`SSH2 user ${connection.username} from ip ${info.ip} attempting to authenticate with method ${connection.method} and password ${connection.password}`);
                 let accessPermitted = true;
                 if (connection.username !== user) {
@@ -89,113 +91,109 @@ async function startServer() {
                         const openFiles = new Map();
                         console.log(`OPENED SSH2 SFTP SESSION`)
                         const sftp = accept();
-                        sftp.on("OPENDIR", function(reqId, path) {
+                        sftp.on("OPENDIR", function(reqId, pathRequest) {
                             listSent = false;
-                            console.log(`SSH2 SFTP opening path ${path} with reqId ${reqId}`);
-                            sftp.handle(reqId, Buffer.from(path));
+                            console.log(`SSH2 OPENDIR opening path ${pathRequest} with reqId ${reqId}`);
+                            const regexSlashAtEnd = /\/$/gm;
+                            if (pathRequest !== "/" && regexSlashAtEnd.test(pathRequest)) {
+                                pathRequest = pathRequest.slice(0, -1)
+                            }
+                            sftp.handle(reqId, Buffer.from(pathRequest));
                         })
-                        sftp.on("REALPATH", function(reqId, path) {
-                            console.log(`SSH2 REALPATH path ${path} with reqId ${reqId} `)
+                        sftp.on("REALPATH", function(reqId, pathRequest) {
+                            console.log(`SSH2 REALPATH path ${pathRequest} with reqId ${reqId} `)
                             sftp.name(reqId, [
                                 {
-                                    filename: "/"
+                                    filename: pathRequest !== "." ? path.resolve(pathRequest) : "/"
                                 }
                             ])
                         })
-                        sftp.on("READDIR", async function(reqId, handle) {
-                            console.log(`SSH2 SFTP reading path ${handle} with reqId ${reqId}`);
+                        sftp.on("READDIR", function(reqId, handle) {
+                            console.log(`SSH2 READDIR path ${handle} with reqId ${reqId}`);
                             if (listSent) {
-                                console.log(`setting sftp status for request id ${reqId}`);
-                                sftp.status(reqId, STATUS_CODE.EOF);
-                                return
+                                listSent = false;
+                                return sftp.status(reqId, STATUS_CODE.EOF);
                             }
                             // will have the entries of the currently requested directory inside
                             const directoryEntry = [];
                             switch (handle.toString()) {
+                                case "/.":
                                 case "/":
                                     directoryEntry.push({
                                         filename: "page",
-                                        longname: "drwxrwxrwx root root 0 Nov 18 15:03 page",
-                                        attrs: {
-                                            mode: 16895
-                                        }
+                                        longname: getFileLongname("page", "directory"),
+                                        attrs: getFileAttributes("", "directory")
                                     })
                                     directoryEntry.push({
                                         filename: "post",
-                                        longname: "drwxrwxrwx root root 0 Nov 18 15:03 post",
-                                        attrs: {
-                                            mode: 16895
-                                        }
+                                        longname: getFileLongname("post", "directory"),
+                                        attrs: getFileAttributes("", "directory")
                                     })
                                     break;
                                 case "/page":
-                                    const pageAll = await database.page.all.get();
+                                    const pageAll = core.cache.cacheCore.get("page");
                                     if (pageAll !== null) {
                                         pageAll.forEach(function(pageItem) {
                                             directoryEntry.push({
                                                 filename: pageItem.slug,
-                                                longname: `drwxrwxrwx root root 0 Nov 18 15:03 ${pageItem.slug}`,
-                                                attrs: {
-                                                    mode: 16895
-                                                }
+                                                longname: getFileLongname(pageItem.slug, "directory"),
+                                                attrs: getFileAttributes("", "directory")
                                             })
                                         })
                                     }
                                     break;
                                 case "/post":
-                                    const postAll = await database.post.all.get();
+                                    const postAll = core.cache.cacheCore.get("post");
                                     if (postAll !== null) {
                                         postAll.forEach(function(postItem) {
                                             directoryEntry.push({
                                                 filename: postItem.slug,
-                                                longname: `drwxrwxrwx root root 0 Nov 18 15:03 ${postItem.slug}`,
-                                                attrs: {
-                                                    mode: 16895
-                                                }
+                                                longname: getFileLongname(postItem.slug, "directory"),
+                                                attrs: getFileAttributes("", "directory")
                                             })
                                         })
                                     }
                                     break;
                                 default:
-                                    const requestResourceData = await getRequestResourceData(handle.toString() + "/main.placeholder");
-                                    console.log("REQUESTED RESOURCE DATA", requestResourceData)
-                                    directoryEntry.push({
-                                        filename: "main.hbs",
-                                        longname: "-rwxrwxrwx root root 0 Nov 18 15:03 main.hbs",
-                                        attrs: {
-                                            size: new Blob([requestResourceData.resource_data.html]).size,
-                                            mode: 511
-                                        }
-                                    })
-                                    directoryEntry.push({
-                                        filename: "main.css",
-                                        longname: "-rwxrwxrwx root root 0 Nov 18 15:03 main.css",
-                                        attrs: {
-                                            size: new Blob([requestResourceData.resource_data.css]).size,
-                                            mode: 511
-                                        }
-                                    })
-                                    directoryEntry.push({
-                                        filename: "main.js",
-                                        longname: "-rwxrwxrwx root root 0 Nov 18 15:03 main.js",
-                                        attrs: {
-                                            size: new Blob([requestResourceData.resource_data.js]).size,
-                                            mode: 511
-                                        }
-                                    })
+                                    const requestResourceData = getRequestResourceData(handle.toString() + "/main.placeholder");
+                                    if (requestResourceData !== null) {
+                                        directoryEntry.push({
+                                            filename: "main.hbs",
+                                            longname: getFileLongname("main.hbs", "file"),
+                                            attrs: getFileAttributes(requestResourceData.resource_data.html, "file")
+                                        })
+                                        directoryEntry.push({
+                                            filename: "main.css",
+                                            longname: getFileLongname("main.css", "file"),
+                                            attrs: getFileAttributes(requestResourceData.resource_data.css, "file")
+                                        })
+                                        directoryEntry.push({
+                                            filename: "main.js",
+                                            longname: getFileLongname("main.js", "file"),
+                                            attrs: getFileAttributes(requestResourceData.resource_data.js, "file")
+                                        })                                        
+                                    }
                                     break;
                             }
-                            sftp.name(reqId, directoryEntry);
                             listSent = true;
                             console.log("SSH2 list sent")
+                            sftp.name(reqId, directoryEntry);
+                        })
+                        sftp.on("STAT", function(reqId, path) {
+                            const requestResourceData = getRequestResourceData(path);
+                            sftp.attrs(reqId, getFileAttributes(requestResourceData.content, "file"))
                         })
                         sftp.on("OPEN", function(reqId, filename, flags) {
+                            console.log(`SSH2 OPEN ${filename} with reqId ${reqId}`)
+                            console.log(`SSH2 OPEN flag ${flags}`)
+                            console.log(`SSH2 OPEN FLAGS converted ${flagsToString(flags)}`)
                             openFiles.set(handleCount, {
                                 read: false
                             });
                             sftp.handle(reqId, Buffer.from(filename))
                         })
                         sftp.on("READ", async function(reqId, handle, offset, length) {
+                            console.log(`SSH2 READ handle ${handle.toString()}`)
                             const requestResourceData = await getRequestResourceData(handle.toString());
                             const state = openFiles.get(handleCount);
                             if (state.read === true) {
@@ -205,8 +203,24 @@ async function startServer() {
                                 sftp.data(reqId, Buffer.from(requestResourceData.content))
                             }
                         })
-                        sftp.on("WRITE", function(reqId, handle, offset, data) {
-                            console.log("WRITE DATA", data.toString())
+                        sftp.on("WRITE", async function(reqId, handle, offset, data) {
+                            console.log(`SSH2 WRITE handle ${handle.toString()} and data ${data.toString()} with reqId ${reqId}`)
+                            const requestResourceData = getRequestResourceData(handle.toString());
+                            console.log(requestResourceData)
+                            if (requestResourceData.resource_data !== null) {
+                                switch (requestResourceData.format) {
+                                    case "hbs":
+                                        await database[requestResourceData.resource].data.updateHtml(requestResourceData.resource_data.uuid, data.toString());
+                                        break;
+                                    case "css":
+                                        await database[requestResourceData.resource].data.updateCss(requestResourceData.resource_data.uuid, data.toString());
+                                        break;
+                                    case "js":
+                                        await database[requestResourceData.resource].data.updateJs(requestResourceData.resource_data.uuid, data.toString());
+                                        break;
+                                }
+                                
+                            }
                             sftp.status(reqId, STATUS_CODE.OK)
                         })
                         sftp.on("CLOSE", function(reqId, handle) {
@@ -218,7 +232,7 @@ async function startServer() {
                 });
             });
             client.on("close", function() {
-                console.log("SSH2 session closed")
+                console.log("SSH2 CLOSE")
             });
             client.on("error", function(error) {
                 throw error
@@ -237,13 +251,20 @@ async function startServer() {
  * @returns {Object} containing various information about the requested resource and the requested content (hbs, css or js)
  */
 function getRequestResourceData(path) {
-    return new Promise(async function(resolve, reject) {
+    try {
         console.log("GET REQUEST RESOURCE PATH", path)
         const pathComponent = path.split("/");
         const resource = pathComponent[1];
         const slug = pathComponent[pathComponent.length - 2];
-        const pageData = await database[resource].data.getBySlug(slug);
-        const format = pathComponent.pop().split(".").pop();          
+        const format = pathComponent.pop().split(".").pop(); 
+        const pageAll = core.cache.cacheCore.get(resource);
+        const indexSlug = Array.isArray(pageAll) ? pageAll.findIndex(function(pageItem) {
+            return pageItem.slug == slug
+        }) : -1;
+        if (indexSlug === -1) {
+            throw "page not found"
+        }
+        const pageData = pageAll[indexSlug]
         let fileContent = ""; 
         switch (format) {
             case "hbs":
@@ -259,12 +280,28 @@ function getRequestResourceData(path) {
         if (fileContent === null) {
             fileContent = ""
         }
-        resolve({
+        return {
             resource: resource,
             resource_data: pageData,
-            content: fileContent
-        })
-    })
+            content: fileContent,
+            format: format
+        }
+    } catch(error) {
+        console.log(`error at getRequestResourceData: ${error}`)
+        return null
+    }
+}
+function getFileLongname(fileName, fileType) {
+    const prefix = fileType === "directory" ? "d" : "-";
+    return `${prefix}rwxrwxrwx root root 0 Jan 1 00:00 ${fileName}`
+}
+
+function getFileAttributes(fileContent, fileType) {
+    const mode = fileType === "directory" ? 16895 : 511;
+    return {
+        size: new Blob([fileContent]).size,
+        mode: mode
+    }
 }
 
 export {startServer}
