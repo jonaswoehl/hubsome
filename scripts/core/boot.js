@@ -15,9 +15,20 @@ import * as ssh2 from "../ssh2/index.js";
 function execute() {
     return new Promise(async function(resolve, reject) {
         try {
+            const t1 = performance.now();
+            // caches
             await cacheInitialization();
+            const t2 = performance.now() - t1;
+            console.log(`[performance/boot] cache initialized within ${t2.toFixed(2)} ms`)
+            // extensions
             await extensionInitialization();
+            const t3 = performance.now() - t2;
+            console.log(`[performance/boot] extensions initialized within ${t3.toFixed(2)} ms`)
+            // locales
             await localeIndexing();
+            const t4 = performance.now() - t3;
+            console.log(`[performance/boot] locales initialized within ${t4.toFixed(2)} ms`);
+            // ssh2
             ssh2.startServer();
             resolve();
         } catch(error) {
