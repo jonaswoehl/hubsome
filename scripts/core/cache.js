@@ -243,6 +243,19 @@ function initializeDatabasePage() {
     })
 }
 
+function initializeDatabasePost() {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const post = await database.post.all.get();
+            cacheCore.del("post");
+            cacheCore.set("post", post);
+            resolve();
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
 function initializeDatabaseSetting() {
     return new Promise(async function(resolve, reject) {
         try {
@@ -342,6 +355,8 @@ function initializeCore() {
             await initializeDatabaseNavigation();
             // page
             await initializeDatabasePage();
+            // post
+            await initializeDatabasePost();
             // role
             await initializeDatabaseRole();
             // setting
