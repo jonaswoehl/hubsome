@@ -40,7 +40,7 @@ async function startServer() {
             banner: "",
             greeting: messageGreeting,
             hostKeys: [await fs.readFile(path.join(config.app.root, "test.key"))],
-            debug: console.log
+            // debug: console.log
         }, function(client, info) {
             console.log(`SSH2 connection requested by ${info.ip}`)
             client.on("authentication", function(connection) {
@@ -92,10 +92,10 @@ async function startServer() {
                         sftp.on("OPENDIR", function(reqId, path) {
                             listSent = false;
                             console.log(`SSH2 SFTP opening path ${path} with reqId ${reqId}`);
-                            sftp.handle(reqId, new Buffer(path));
+                            sftp.handle(reqId, Buffer.from(path));
                         })
                         sftp.on("REALPATH", function(reqId, path) {
-                            console.log(`SSH2 REALPATH and path ${path} with reqId ${reqId} `)
+                            console.log(`SSH2 REALPATH path ${path} with reqId ${reqId} `)
                             sftp.name(reqId, [
                                 {
                                     filename: "/"
@@ -115,12 +115,14 @@ async function startServer() {
                                 case "/":
                                     directoryEntry.push({
                                         filename: "page",
+                                        longname: "drwxrwxrwx root root 0 Nov 18 15:03 page",
                                         attrs: {
                                             mode: 16895
                                         }
                                     })
                                     directoryEntry.push({
                                         filename: "post",
+                                        longname: "drwxrwxrwx root root 0 Nov 18 15:03 post",
                                         attrs: {
                                             mode: 16895
                                         }
@@ -132,6 +134,7 @@ async function startServer() {
                                         pageAll.forEach(function(pageItem) {
                                             directoryEntry.push({
                                                 filename: pageItem.slug,
+                                                longname: `drwxrwxrwx root root 0 Nov 18 15:03 ${pageItem.slug}`,
                                                 attrs: {
                                                     mode: 16895
                                                 }
@@ -145,6 +148,7 @@ async function startServer() {
                                         postAll.forEach(function(postItem) {
                                             directoryEntry.push({
                                                 filename: postItem.slug,
+                                                longname: `drwxrwxrwx root root 0 Nov 18 15:03 ${postItem.slug}`,
                                                 attrs: {
                                                     mode: 16895
                                                 }
@@ -157,6 +161,7 @@ async function startServer() {
                                     console.log("REQUESTED RESOURCE DATA", requestResourceData)
                                     directoryEntry.push({
                                         filename: "main.hbs",
+                                        longname: "-rwxrwxrwx root root 0 Nov 18 15:03 main.hbs",
                                         attrs: {
                                             size: new Blob([requestResourceData.resource_data.html]).size,
                                             mode: 511
@@ -164,6 +169,7 @@ async function startServer() {
                                     })
                                     directoryEntry.push({
                                         filename: "main.css",
+                                        longname: "-rwxrwxrwx root root 0 Nov 18 15:03 main.css",
                                         attrs: {
                                             size: new Blob([requestResourceData.resource_data.css]).size,
                                             mode: 511
@@ -171,6 +177,7 @@ async function startServer() {
                                     })
                                     directoryEntry.push({
                                         filename: "main.js",
+                                        longname: "-rwxrwxrwx root root 0 Nov 18 15:03 main.js",
                                         attrs: {
                                             size: new Blob([requestResourceData.resource_data.js]).size,
                                             mode: 511
