@@ -71,4 +71,58 @@ function update(postUuid, slug, title, html, css, js, excerpt, active, featured,
   })
 }
 
-export {create, get, getBySlug, update};
+function updateHtml(postUuid, html) {
+  return new Promise(function(resolve, reject) {
+    if (html === "") {
+      html = null
+    }
+    connection.query({
+      sql: "UPDATE post SET html=? WHERE uuid=?",
+      values: [html, postUuid]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve()
+      }
+    })
+  })
+}
+
+function updateCss(postUuid, css) {
+  return new Promise(function(resolve, reject) {
+    if (css === "") {
+      css = null
+    }
+    connection.query({
+      sql: "UPDATE post SET css=? WHERE uuid=?",
+      values: [css, postUuid]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve()
+      }
+    })
+  })
+}
+
+function updateJs(postUuid, js) {
+  return new Promise(function(resolve, reject) {
+    if (js === "") {
+      js = null
+    }
+    connection.query({
+      sql: "UPDATE post SET js=? WHERE uuid=?",
+      values: [js, postUuid]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve()
+      }
+    })
+  })
+}
+
+export {create, get, getBySlug, update, updateHtml, updateCss, updateJs};
