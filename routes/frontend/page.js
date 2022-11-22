@@ -11,7 +11,6 @@ import fs from "fs";
 import * as shared from "../../scripts/shared/index.js";
 import * as config from "../../config.js";
 import * as core from "../../scripts/core/index.js";
-import * as helper from "../../scripts/helper/index.js";
 import * as route from "../../scripts/route/index.js";
 import * as locale from "../../scripts/locale/index.js";
 import { cacheCore } from "../../scripts/core/cache.js";
@@ -184,7 +183,7 @@ router.get("/*", async function(req, res, next) {
     // the options object for the handlebars compiling
     templateOptions = {
       // combine the custom helpers and the page specific ones
-      helpers: {...helper, ...{
+      helpers: {...core.engine.helperBackend, ...core.engine.helperFrontend, ...{
         page: function(options) {
           return options.fn(pageData)
         }
