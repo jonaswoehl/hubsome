@@ -9,13 +9,10 @@ import path from "path";
 // custom modules
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
-import * as shared from "../../scripts/shared/index.js";
-import * as route from "../../scripts/route/index.js";
 import * as config from "../../config.js";
-import * as file from "../../scripts/file/index.js";
-import * as extensionDirectory from "../../content/themes/partner.elaskon.de-theme/extensions/index.js";
+import * as shared from "../../scripts/shared/index.js";
 
-router.get("/:token/:resource/:identifier?", async function(req, res) {
+router.get("/:resource/:identifier?", async function(req, res) {
   // get the current timestamp for calculating the execution time
   const executionStart = performance.now();
   try {
@@ -23,7 +20,10 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
     // permissions
     // ----------
     // verify that the request is authorized
-    const token = req.params.token;
+    if ("token" in req.query === false) {
+      throw "no api token provided"
+    }
+    const token = req.query.token;
     await database.token.data.verify(token);
     const tokenData = await database.token.data.getByToken(token);
     const identifier = req.params.identifier ? req.params.identifier : null;
@@ -48,20 +48,29 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
             let resourceData = [];
             // check if an identifier (uuid, code, name) was provided in the request
             if (identifier !== null) {
+              let articleData = null;
               switch (resource) {
                 case "article":
-                  resourceData.push(await database.article.data.getByReferenceNumber(identifier));
+                  if (shared.uuid.verify(identifier) === true) {
+                    articleData = await database.article.data.get(identifier)
+                  } else {
+                    articleData = await database.article.data.getByReferenceNumber(identifier);                    
+                  }
+                  await database.article.shared.extend(articleData);
+                  await database.article.shared.extendWithResource(articleData);
+                  resourceData.push(articleData);
                   break;
                 default:
                   resourceData.push(await database[resource].data.getActive(identifier));
                   break;
-              }              
+              }          
             } else {
               resourceData.push(await database[resource].all.getActive());
               resourceData = resourceData.flat();
             }
-            await extendData(resourceData, resource);
             await extendExtensionData(resourceData, resource);
+            console.log("AFTER EXTEND");
+            console.log(resourceData)
             filterInternalProperty(resourceData);
             // write a record to the database for statistics
             await database.history.data.create("api", apiData.uuid, "request_success");
@@ -119,6 +128,7 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
           } else {
             if (typeof item[property] == "object") {
               filterInternalProperty(item[property])
+              filterKeys(item[property])
             }
           }
         }
@@ -126,25 +136,9 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
     }
   }
 
-  function extendData(resourceData, resource) {
-    return new Promise(async function(resolve, reject) {
-      const rootData = await database.setting.core.link.getRoot();
-      switch (resource) {
-        case "article":
-          resourceData.forEach(function(item) {
-            if ("file" in item == false) {
-              item.file = {
-                main: {
-                  url: `${rootData.url}/media${file.utility.createMediaPathRelative(resource, item.uuid, "avatar")}/avatar.png`
-                }
-              };
-            }
-          })
-          break;
-      }
-      resolve()
-    })
-  }
+  process.on("unhandledRejection", function(reason, promise) {
+    console.log(`unhandled rejection at ${promise} with reason ${reason}`)
+  })
 
   /**
    * @param {object} resourceData the object containing the already fetched resource data that will be extended with the extension data
@@ -159,10 +153,10 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
         // const themePath = path.join(config.app.root, activeThemeData.path);
         const extension = fs.readdirSync(path.join(config.app.root, "content/themes/partner.elaskon.de-theme/extensions/"));
         await Promise.all(extension.map(async function(extensionItem, index) {
-          const extensionFilePath = path.join(config.app.root, `content/themes/partner.elaskon.de-theme/extensions/${extensionItem}`)
-          if (fs.lstatSync(extensionFilePath).isDirectory() && fs.existsSync(path.join(extensionFilePath, "config.json"))) {
-            const extensionConfig = JSON.parse(fs.readFileSync(path.join(extensionFilePath, "config.json")));
-            try {
+          try {
+            const extensionFilePath = path.join(config.app.root, `content/themes/partner.elaskon.de-theme/extensions/${extensionItem}`)
+            if (fs.lstatSync(extensionFilePath).isDirectory() && fs.existsSync(path.join(extensionFilePath, "config.json"))) {
+              const extensionConfig = JSON.parse(fs.readFileSync(path.join(extensionFilePath, "config.json")));
               if ("setting" in extensionConfig && "core" in extensionConfig.setting && "api" in extensionConfig.setting.core && resource in extensionConfig.setting.core.api && "extend" in extensionConfig.setting.core.api[resource]) {
                 const modulePath = path.join(extensionFilePath, "index.js");
                 const extensionObject = await import(modulePath);
@@ -198,14 +192,14 @@ router.get("/:token/:resource/:identifier?", async function(req, res) {
               } else {
                 throw "no methods available"
               }
-            } catch(error) {
-              throw error
             }
+          } catch(error) {
+            console.log(`[api/extension] error at extendExtensionData for extension ${extensionItem}: ${error}`)
           }
         }))
         resolve()
       } catch(error) {
-        resolve()
+        reject(error)
       }
     })
   }
