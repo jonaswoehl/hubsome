@@ -517,9 +517,10 @@ export default async function(io, socket, sessionData) {
         throw "invalid search query"
       } else {
         for (let parentKey in cache) {
-          // initialize the array in the results object
+          // initialize the set inside the results object
+          // needs to be a set since an item can match for multiple properties (e.g. "name", "description" if they both contain the article name)
           // may be empty after the filtering if not matches where found
-          result[parentKey] = [];
+          result[parentKey] = new Set();
           // initialize the array that will hold all properties that will be filtered for
           const targetProperty = [];
           switch (parentKey) {
@@ -552,10 +553,11 @@ export default async function(io, socket, sessionData) {
               // check if the desired property is a searchable string and check if the query matches
               if (typeof cacheItem[propertyItem] == "string" && cacheItem[propertyItem].toLowerCase().includes(query.toLowerCase())) {
                 // if a match was found the respective item appended to the result object
-                result[parentKey].push(cacheItem)
+                result[parentKey].add(cacheItem)
               }
             })
           })
+          result[parentKey] = [...result[parentKey]]
         }        
       }
       callback({
