@@ -13,7 +13,10 @@ import path from "path";
 // custom modules
 // --------------------------------------------------
 import * as config from "../../config.js";
-import * as shared from "../../scripts/shared/index.js";
+import NodeCache from "node-cache";
+const cacheHelperSvgFrontend = new NodeCache();
+const cacheHelperSvgBackend = new NodeCache();
+let target = "frontend";
 
 
 export default function(subpath, options) {
@@ -40,28 +43,31 @@ export default function(subpath, options) {
       assetsPath = assetsPath.replace(regexExtension, "");
     }
     assetsPath = path.join(assetsPath, "assets")
+  } else {
+    target = "backend"
   }
   // construct the path to the file
   let svgPath = path.join(assetsPath, subpath);
   try {
-    // read the file content
-    let svgContent = fs.readFileSync(svgPath, "utf8");
-    let svgString = svgContent.toString();
+    const cacheTarget = target === "frontend" ? cacheHelperSvgFrontend : cacheHelperSvgBackend;
+    const svgCached = cacheTarget.get(svgPath);
+    const svgContent = svgCached !== undefined ? svgCached : fs.readFileSync(svgPath, "utf8");
+    cacheTarget.set(svgPath, svgContent)
     let svgAttributes = "";
     if (options.hash.id) {
-      svgAttributes += 'id="' + options.hash.id + '"'
+      svgAttributes += `id="${options.hash.id}"`
     }
     if (options.hash.class) {
-      svgAttributes += 'class="' + options.hash.class + '"'
+      svgAttributes += `class="${options.hash.class}"`
     }
     Object.keys(options.hash).forEach(function(item) {
-      let regexData = /data-/gm;
+      const regexData = /data-/gm;
       if (item.match(regexData)) {
-        svgAttributes += (item + '="' + options.hash[item] + '" ')
+        svgAttributes += `${item}"="${options.hash[item]}" `
       }
     })
     // return the svg code to the layout engine
-    return svgString.replace(/<svg/g, "<svg " + svgAttributes + " ");
+    return svgContent.replace(/<svg/g, "<svg " + svgAttributes + " ");
   } catch(error) {
     return null;
   }
