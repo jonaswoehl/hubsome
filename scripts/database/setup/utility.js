@@ -34,7 +34,9 @@ function getPropertyAll() {
   return new Promise(async function(resolve, reject) {
     try {
       const tableAll = await getTableAll();
-      let property = [];
+      const propertyResource = ["file", "membership", "tag"]
+      const propertyRelationship = ["children", "parent"];
+      const property = [...propertyResource, ...propertyRelationship];
       await Promise.all(tableAll.map(async function(table) {
         const tableName = Object.values(table)[0];
         const column = await getColumn(tableName);
