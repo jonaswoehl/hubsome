@@ -219,7 +219,15 @@ async function startServer() {
                                         await database[requestResourceData.resource].data.updateJs(requestResourceData.resource_data.uuid, data.toString());
                                         break;
                                 }
-                                
+                                switch (requestResourceData.resource) {
+                                    case "page":
+                                        await core.cache.initializeDatabasePage();
+                                        break;
+                                    case "post":
+                                        await core.cache.initializeDatabasePost();
+                                        break;
+                                }
+                                await core.cache.clearFrontend()
                             }
                             sftp.status(reqId, STATUS_CODE.OK)
                         })
