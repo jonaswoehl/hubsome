@@ -293,11 +293,11 @@ function getRequestResourceData(path) {
 }
 function getFileLongname(fileName, fileType) {
     const prefix = fileType === "directory" ? "d" : "-";
-    return `${prefix}rwxrwxrwx root root 0 Jan 1 00:00 ${fileName}`
+    return `${prefix}rw-rw-rw- root root 0 Jan 1 00:00 ${fileName}`
 }
 
 function getFileAttributes(fileContent, fileType) {
-    const mode = fileType === "directory" ? 16895 : 511;
+    const mode = fileType === "directory" ? 16822 : 438;
     return {
         size: new Blob([fileContent]).size,
         mode: mode
