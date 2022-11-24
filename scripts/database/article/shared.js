@@ -1,10 +1,12 @@
 import * as articleHasResource from "../article_has_resource/index.js";
 import * as databaseFile from "../file/index.js";
+import * as databaseSetting from "../setting/index.js";
 import * as file from "../../file/index.js";
 import * as shared from "../../shared/index.js";
 const database = {
   articleHasResource: articleHasResource,
-  file: databaseFile
+  file: databaseFile,
+  setting: databaseSetting
 }
 
 const defaultColumn = ["id", "uuid", "reference_number", "name", "type", "config", "active", "description", "price_cost", "price_sales", "created_at", "created_by", "updated_at", "updated_by", "version"];
@@ -24,7 +26,18 @@ function extend(articleItem) {
 function extendWithResource(articleItem) {
   return new Promise(async function(resolve, reject) {
     try {
-      articleItem.parent = await database.articleHasResource.article.getArticleParent(articleItem.uuid);
+      const settingCoreArticle = await database.setting.core.article.get();
+      const parentData = await database.articleHasResource.article.getArticleParent(articleItem.uuid);
+      if (parentData !== null && settingCoreArticle.relationship.parent.inherit == true) {
+        if (settingCoreArticle.relationship.parent.overwrite == true) {
+          for (let key in articleItem) {
+            if (articleItem[key] == null || articleItem[key] == "") {
+              articleItem[key] = parentData[key]
+            }
+          }
+        }
+      }
+      articleItem.parent = parentData;
       articleItem.children = await database.articleHasResource.article.getArticleChildren(articleItem.uuid);
       articleItem.file = await database.articleHasResource.file.getFile(articleItem.uuid);
       if (articleItem.file === null) {

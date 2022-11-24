@@ -12,7 +12,13 @@ const database = {
 
 class Init {
   constructor() {
-    this.group = [{}]
+    this.group = [{}];
+    this.relationship = {
+        parent: {
+            inherit: true,
+            overwrite: true
+        }
+    }
   }
 }
 
@@ -93,4 +99,4 @@ function updateGroup(data) {
 }
 
 
-export {Init, ArticleGroup, getGroupAll, updateGroup}
+export {Init, ArticleGroup, get, getGroupAll, updateGroup}

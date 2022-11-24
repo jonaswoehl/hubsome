@@ -69,22 +69,21 @@ function getArticleParent(articleUuid) {
           if (error) {
             reject(error)
           } else {
-            resolve(results)
+            if (results.length > 0) {
+              resolve(results[0].article_uuid)
+            } else {
+              resolve(null)
+            }
           }
         })
       })
     }
     const articleParentUuid = await getArticleParentUuid(articleUuid);
-    let tmpArray = null;
-    if (articleParentUuid.length > 0) {
-      tmpArray = [];
-      await Promise.all(articleParentUuid.map(async function(item) {
-        const articleData = await database.article.data.get(item.article_uuid);
-        await database.article.shared.extend(articleData);
-        tmpArray.push(articleData)
-      }))
+    const articleData = await database.article.data.get(articleParentUuid);
+    if (articleData !== null) {
+      await database.article.shared.extend(articleData);
     }
-    resolve(tmpArray)
+    resolve(articleData)
   })
 }
 

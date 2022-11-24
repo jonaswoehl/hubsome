@@ -105,16 +105,16 @@
             {{> shared/input/toggle attribute="version" targetGroup=article resource="article"}}
           </div>
           <ul class="list" data-content="article_version" data-enabled="{{#if article.version}}false{{else}}true{{/if}}" data-visible="{{#if article.parent}}true{{else}}false{{/if}}">
-            <p> Der Artikel ist bereits  {{#has article.parent.length ">" 1}}diesen Artikeln{{else}}diesem Artikel{{/has}} als Variante zugeordnet.</p>
+            <p> Der Artikel ist bereits  {{#if article.parent}}diesen Artikeln{{else}}diesem Artikel{{/if}} als Variante zugeordnet.</p>
             <li class="list-header list-item"><div>Artikelbezeichnung</div><div>Artikelnummer</div></li>
-            {{#each article.parent}}
+            {{#with article.parent}}
               <li class="list-row list-item">
                 <a href="/backend/article/{{this.uuid}}/edit">
                   <div>{{name}}</div>
                   <div>{{reference_number}}</div>
                 </a>
               </li>
-            {{/each}}
+            {{/with}}
           </ul>
           <div class="form_section-element form_input-container" data-enabled="{{#if article.version}}true{{else}}false{{/if}}">
             <label class="form_input-label" for="referenceNumber">Verknüpfte Variantenartikel</label>

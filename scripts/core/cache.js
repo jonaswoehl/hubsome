@@ -261,8 +261,10 @@ function initializeDatabaseSetting() {
         try {
             const settingCoreLink = await database.setting.core.link.get();
             const settingCoreLanguageAvailable = await database.setting.core.language.getAvailable();
+            const settingCoreArticle = await database.setting.core.article.get();
             const setting = {
                 core: {
+                    article: settingCoreArticle,
                     language: settingCoreLanguageAvailable,
                     link: settingCoreLink
                 }
@@ -372,4 +374,4 @@ function initializeCore() {
     })
 }
 
-export {cacheCore, cacheFrontend, clearCore, clearFrontend, clearFrontendBySession, get, initializeCore, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseFile, initializeDatabaseMember, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabaseScript, initializeDatabaseSetting, initializeDatabaseUser}
+export {cacheCore, cacheFrontend, clearCore, clearFrontend, clearFrontendBySession, get, initializeCore, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseFile, initializeDatabaseMember, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseSetting, initializeDatabaseUser}
