@@ -1,4 +1,4 @@
-import {CronJob} from "cron";
+import { CronJob } from "cron";
 import * as database from "../database/index.js";
 import * as shared from "../shared/index.js";
 import { cacheFrontend } from "./cache.js";

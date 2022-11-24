@@ -4,10 +4,7 @@ const core = {
 }
 import * as locale from "../locale/index.js";
 import * as database from "../database/index.js";
-import * as extensionThemeActive from "../../content/themes/partner.elaskon.de-theme/extensions/index.js";
 import { promises as fs } from "fs";
-import * as shared from "../shared/index.js";
-import url from "url";
 import path from "path";
 import * as config from "../../config.js";
 import * as ssh2 from "../ssh2/index.js";
