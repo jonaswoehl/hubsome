@@ -560,6 +560,7 @@ generic site structure
 .content-form > main {
   display: flex;
   flex-direction: row;
+  flex-grow: 1;
   transition: all var(--transition-timing-regular);
 }
 .content-form > main > * {
@@ -2131,7 +2132,6 @@ account add (member, user, business, ...)
 post, page editor
 -------------------------------------------------- */
 .content-editor {
-  flex-direction: row;
   flex-grow: 1;
 }
 .content-editor .file-list {
