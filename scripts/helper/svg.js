@@ -63,7 +63,7 @@ export default function(subpath, options) {
     Object.keys(options.hash).forEach(function(item) {
       const regexData = /data-/gm;
       if (item.match(regexData)) {
-        svgAttributes += `${item}"="${options.hash[item]}" `
+        svgAttributes += `${item}="${options.hash[item]}" `
       }
     })
     // return the svg code to the layout engine
