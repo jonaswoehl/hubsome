@@ -1,7 +1,7 @@
 import { CronJob } from "cron";
 import * as database from "../database/index.js";
 import * as shared from "../shared/index.js";
-import { cacheFrontend } from "./cache.js";
+import { cache as cacheSession } from "./cache/session.js";
 
 // --------------------
 // checks every minute for expired tokens and deletes them from the database
@@ -12,7 +12,7 @@ const tokenExpiryCheck = new CronJob("* * * * *", async function() {
 
 const cacheExpiryCheck = new CronJob("* * * * *", async function() {
     // get all stored session ids in the cache
-    const cacheAll = cacheFrontend.keys();
+    const cacheAll = cacheSession.keys();
     // get all active session ids from the database
     const sessionAll = await database.session.all.get();
     if (cacheAll.length > 0 && sessionAll !== null) {
@@ -24,7 +24,7 @@ const cacheExpiryCheck = new CronJob("* * * * *", async function() {
                 return sessionItem.session_id == cacheItem
             }) == false) {
                 // delete the session data from the cache
-                cacheFrontend.del(cacheItem)
+                cacheSession.del(cacheItem)
             }
         })
     }

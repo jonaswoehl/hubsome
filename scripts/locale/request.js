@@ -1,5 +1,5 @@
 import * as database from "../database/index.js";
-import { cacheCore } from "../core/cache.js";
+import { cache as cacheCore } from "../core/cache/core.js";
 
 /**
  * 

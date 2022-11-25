@@ -104,7 +104,7 @@ router.post("/:target?", async function(req, res, next) {
           resource_data: recipientData
         }
       };
-      const cache = await core.cache.get(req.sessionID);
+      const cache = core.cache.session.get(req.sessionID);
       renderEngine.renderView(path.join(viewDirectory, viewName), {...cache, ...context}, function(error, html) {
         if (error) {
           throw `error rendering success view: ${error}`
@@ -164,7 +164,7 @@ router.get("/:token", async function(req, res) {
     // destroy the token after it was used successfully for signing in
     await database.token.data.destroy(tokenData.resource, token);
     // clear the cache for the session id in case one already exists (e.g. already signed in to the backend) and to force a rebuild
-    await core.cache.clearFrontendBySession(req.sessionID);
+    core.cache.session.clearBySession(req.sessionID);
     // redirect to appropriate landing page
     switch (tokenData.resource) {
       case "advisor":

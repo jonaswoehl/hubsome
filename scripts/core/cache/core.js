@@ -1,53 +1,27 @@
-import * as database from "../database/index.js";
 import NodeCache from "node-cache";
-const cacheFrontend = new NodeCache();
-const cacheCore = new NodeCache();
+import * as database from "../../database/index.js";
+const cache = new NodeCache();
 
-function clearCore() {
-    return new Promise(function(resolve, reject) {
-        try {
-            cacheCore.flushAll();
-            resolve();
-        } catch(error) {
-            reject(error)
+function get(key) {
+    try {
+        const cacheCore = cache.get(key);
+        if (cacheCore === undefined) {
+            return null
+        } else {
+            return cacheCore
         }
-    })
+    } catch(error) {
+        throw error
+    }
 }
 
-function clearFrontend() {
-    return new Promise(function(resolve, reject) {
-       try {
-            cacheFrontend.flushAll();
-            resolve();
-        } catch(error) {
-            reject(error);
-        }
-    })
-}
-
-function clearFrontendBySession(sessionId) {
-    return new Promise(function(resolve, reject) {
-        try {
-            cacheFrontend.del(sessionId);
-            resolve();
-        } catch(error) {
-            reject(error)
-        }
-    })
-}
-
-function get(sessionId) {
-    return new Promise(function(resolve, reject) {
-        try {
-            const cache = cacheFrontend.get(sessionId);
-            if (cache == undefined) {
-                throw `no cache for session_id ${sessionId}`
-            }
-            resolve(cache) 
-        } catch(error) {
-            reject(error)
-        }
-    })
+function clear() {
+    try {
+        cache.flushAll();
+        return true
+    } catch(error) {
+        throw error
+    }
 }
 
 function initializeDatabaseAdvisor() {
@@ -62,8 +36,8 @@ function initializeDatabaseAdvisor() {
                     }
                 }))                
             }
-            cacheCore.del("advisor");
-            cacheCore.set("advisor", advisor);
+            cache.del("advisor");
+            cache.set("advisor", advisor);
             resolve();
         } catch(error) {
             reject(error)
@@ -81,8 +55,8 @@ function initializeDatabaseArticle() {
                     await database.article.shared.extendWithResource(articleItem);
                 }))                
             }
-            cacheCore.del("article");
-            cacheCore.set("article", article);
+            cache.del("article");
+            cache.set("article", article);
             resolve();
         } catch(error) {
             reject(error)
@@ -99,8 +73,8 @@ function initializeDatabaseBusiness() {
                     await database.business.shared.extendResource(businessItem);
                 }))                
             }
-            cacheCore.del("business");
-            cacheCore.set("business", business);
+            cache.del("business");
+            cache.set("business", business);
             resolve();
         } catch(error) {
             reject(error)
@@ -117,8 +91,8 @@ function initializeDatabaseCart() {
                     await database.cart.shared.extendResource(cartItem)
                 }))                
             }
-            cacheCore.del("cart");
-            cacheCore.set("cart", cart);
+            cache.del("cart");
+            cache.set("cart", cart);
             resolve();
         } catch(error) {
             reject(error)
@@ -130,8 +104,8 @@ function initializeDatabaseCollection() {
     return new Promise(async function(resolve, reject) {
         try {
             const collection = await database.setting.core.link.getCollectionAll();
-            cacheCore.del("collection");
-            cacheCore.set("collection", collection);
+            cache.del("collection");
+            cache.set("collection", collection);
             resolve();
         } catch(error) {
             reject(error)
@@ -148,8 +122,8 @@ function initializeDatabaseCookie() {
                     await database.cookie.shared.extend(cookieItem)
                 }));                
             }
-            cacheCore.del("cookie");
-            cacheCore.set("cookie", cookie);
+            cache.del("cookie");
+            cache.set("cookie", cookie);
             resolve();
         } catch(error) {
             reject(error)
@@ -161,8 +135,8 @@ function initializeDatabaseCountry() {
     return new Promise(async function(resolve, reject) {
         try {
             const country = await database.country.all.get();
-            cacheCore.del("country");
-            cacheCore.set("country", country);
+            cache.del("country");
+            cache.set("country", country);
             resolve();
         } catch(error) {
             reject(error)
@@ -179,8 +153,8 @@ function initializeDatabaseFile() {
                     await database.file.shared.extend(fileItem)
                 }))                
             }
-            cacheCore.del("file");
-            cacheCore.set("file", databaseFile);
+            cache.del("file");
+            cache.set("file", databaseFile);
             resolve();
         } catch(error) {
             reject(error)
@@ -197,8 +171,8 @@ function initializeDatabaseMember() {
                     await database.member.shared.extend(memberItem)
                 }))                
             }
-            cacheCore.del("member");
-            cacheCore.set("member", member);
+            cache.del("member");
+            cache.set("member", member);
             resolve();
         } catch(error) {
             reject(error)
@@ -215,8 +189,8 @@ function initializeDatabaseNavigation() {
                     await database.navigation.shared.extendNavigaion(navigationItem)
                 }))                
             }
-            cacheCore.del("navigation");
-            cacheCore.set("navigation", navigation);
+            cache.del("navigation");
+            cache.set("navigation", navigation);
             resolve();
         } catch(error) {
             reject(error)
@@ -234,8 +208,8 @@ function initializeDatabasePage() {
                     await database.page.shared.extendWithResource(pageItem);
                 }))                
             }
-            cacheCore.del("page");
-            cacheCore.set("page", page);
+            cache.del("page");
+            cache.set("page", page);
             resolve();
         } catch(error) {
             reject(error)
@@ -247,8 +221,8 @@ function initializeDatabasePost() {
     return new Promise(async function(resolve, reject) {
         try {
             const post = await database.post.all.get();
-            cacheCore.del("post");
-            cacheCore.set("post", post);
+            cache.del("post");
+            cache.set("post", post);
             resolve();
         } catch(error) {
             reject(error)
@@ -269,8 +243,8 @@ function initializeDatabaseSetting() {
                     link: settingCoreLink
                 }
             }
-            cacheCore.del("setting");
-            cacheCore.set("setting", setting);
+            cache.del("setting");
+            cache.set("setting", setting);
             resolve();
         } catch(error) {
             reject(error)
@@ -287,8 +261,8 @@ function initializeDatabaseScript() {
                     scriptItem.cookie = await database.scriptHasResource.cookie.getCookie(scriptItem.uuid);
                 }))                
             }
-            cacheCore.del("script");
-            cacheCore.set("script", script);
+            cache.del("script");
+            cache.set("script", script);
             resolve();
         } catch(error) {
             reject(error)
@@ -305,8 +279,8 @@ function initializeDatabaseRole() {
                     await database.role.shared.extendWithResource(roleItem);
                 }))                
             }
-            cacheCore.del("role");
-            cacheCore.set("role", role);
+            cache.del("role");
+            cache.set("role", role);
             resolve();
         } catch(error) {
             reject(error)
@@ -323,8 +297,8 @@ function initializeDatabaseUser() {
                     await database.user.shared.extend(userItem)
                 }))                
             }
-            cacheCore.del("user");
-            cacheCore.set("user", user);
+            cache.del("user");
+            cache.set("user", user);
             resolve();
         } catch(error) {
             reject(error)
@@ -332,7 +306,7 @@ function initializeDatabaseUser() {
     })
 }
 
-function initializeCore() {
+function initialize() {
     return new Promise(async function(resolve, reject) {
         try {
             // advisor
@@ -374,4 +348,4 @@ function initializeCore() {
     })
 }
 
-export {cacheCore, cacheFrontend, clearCore, clearFrontend, clearFrontendBySession, get, initializeCore, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseFile, initializeDatabaseMember, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseSetting, initializeDatabaseUser}
+export {cache, get, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseFile, initializeDatabaseMember, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseSetting, initializeDatabaseUser}

@@ -326,7 +326,7 @@ export default function(io, socket, sessionData) {
         description: null,
         user_uuid: data.user_uuid
       })
-      await core.cache.clearFrontend();
+      core.cache.session.clear();
       socket.emit("backend/article/create", {
         status: "success"
       })
@@ -344,7 +344,7 @@ export default function(io, socket, sessionData) {
       await database.articleHasResource.tag.update(data.uuid, data.tag_interal !== null || data.tag_external !== null ? [...data.tag_internal||[], ...data.tag_external||[]] : null);
       await database.articleHasResource.article.update(data.uuid, data.article);
       await database.articleHasResource.membership.update(data.uuid, data.membership);
-      await core.cache.clearFrontend();
+      core.cache.session.clear();
       socket.emit("backend/article/update", {
         status: "success"
       })
@@ -434,7 +434,6 @@ export default function(io, socket, sessionData) {
     try {
       await database.script.data.update(data.script_uuid, data.code, data.name, data.description, data.js, data.active, data.user_uuid);
       await database.scriptHasResource.cookie.update(data.script_uuid, data.cookie);
-      // await core.cache.clearFrontend();
       callback({
         status: "success"
       })
@@ -580,12 +579,12 @@ export default function(io, socket, sessionData) {
   // adding of an advisor
   socket.on("backend/advisor/add", async function(formData) {
     try {
-      await database.advisor.data.create(formData.genderUuid, null, formData.firstName, formData.lastName, null, formData.email, null, null, formData.businessUuid, null, false, false, formData.user_uuid);
+      await database.advisor.data.create(formData.genderUuid, null, formData.firstName, formData.lastName, formData.email, formData.businessUuid, null, false, false, formData.user_uuid);
       socket.emit("backend/advisor/add", {
         status: "success"
       });
-      await core.cache.initializeDatabaseAdvisor();
-      await core.cache.clearFrontend();
+      await core.cache.core.initializeDatabaseAdvisor();
+      core.cache.session.clear();
     } catch(error) {
       socket.emit("backend/advisor/add", error);
     }
@@ -594,8 +593,8 @@ export default function(io, socket, sessionData) {
   socket.on("backend/advisor/edit", async function(formData) {
     try {
       await database.advisor.data.update(formData.advisorUuid, formData.genderUuid, formData.title, formData.firstName, formData.lastName, formData.email, formData.businessUuid, formData.divisionUuid, formData.emailUpdate, formData.active, formData.property, formData.userUuid);
-      await core.cache.initializeDatabaseAdvisor();
-      await core.cache.clearFrontend();
+      await core.cache.core.initializeDatabaseAdvisor();
+      core.cache.session.clear();
       socket.emit("backend/advisor/edit", {
         status: "success"
       });
@@ -648,7 +647,7 @@ export default function(io, socket, sessionData) {
       await database.business.data.update(formData.businessUuid, formData.name, formData.alias, formData.street, formData.streetNumber, formData.postalCode, formData.city, formData.countryUuid, formData.referenceNumber, formData.website, formData.membershipUuid, formData.emailUpdate, formData.active, formData.userUuid);
       await database.businessHasResource.advisor.update(formData.businessUuid, formData.advisor);
       await database.businessHasResource.contact.update(formData.businessUuid, formData.contact);
-      await core.cache.clearFrontend();
+      core.cache.session.clear();
       socket.emit("backend/business/edit", {
         status: "success"
       });
@@ -663,7 +662,7 @@ export default function(io, socket, sessionData) {
   socket.on("backend/business/add", async function(formData) {
     try {
       await database.business.data.create(formData.name, formData.alias, null, null, null, null, null, null, null, false, false, formData.userUuid);
-      await core.cache.clearFrontend();
+      core.cache.session.clear();
       socket.emit("backend/business/edit", {
         status: "success"
       });
@@ -953,7 +952,7 @@ export default function(io, socket, sessionData) {
       } else {
         // data is sent as a whole which does not allow upload progress tracking
         await file.system.upload(data.buffer, data);
-        await core.cache.initializeDatabaseFile();
+        await core.cache.core.initializeDatabaseFile();
         socket.emit("backend/file/upload", {
           status: "success"
         })
@@ -1035,7 +1034,7 @@ export default function(io, socket, sessionData) {
   socket.on("backend/member/edit", async function(formData) {
     try {
       await database.member.data.update(formData.memberUuid, formData.genderUuid, formData.firstName, formData.lastName, formData.email, formData.businessUuid, formData.active, formData.property, formData.userUuid);
-      await core.cache.clearFrontend();
+      core.cache.session.clear();
       socket.emit("backend/member/edit", {
         status: "success"
       });
@@ -1167,14 +1166,14 @@ export default function(io, socket, sessionData) {
       switch (data.type) {
         case "brand":
           await database.setting.core.brand.updateBusiness(data.business.uuid);
-          await core.cache.clearFrontend();
+          core.cache.session.clear();
           break;
         case "image":
           await database.setting.core.image.updateSize(data.size);
           break;
         case "language":
           await database.setting.core.language.updateAvailable(data.language.available);
-          await core.cache.clearFrontend();
+          core.cache.session.clear();
           break;
         case "link":
           await database.setting.core.link.updateRoot(data.root);
@@ -1182,14 +1181,14 @@ export default function(io, socket, sessionData) {
           break;
         case "property":
           await database.setting.core.property.update(data.property);
-          await core.cache.clearFrontend();
+          core.cache.session.clear();
           break;
         case "social":
           await database.setting.core.social.update({
             user_uuid: data.user_uuid,
             social: data.social
           });
-          await core.cache.clearFrontend();
+          core.cache.session.clear();
           break;
         case "terminology":
           await database.setting.core.terminology.updateResource(data.resource);
@@ -1199,7 +1198,7 @@ export default function(io, socket, sessionData) {
             user_uuid: data.user_uuid,
             group: data.group
           });
-          await core.cache.clearFrontend();
+          core.cache.session.clear();
           break;
         case "mailbox":
           if (data.mailbox.length > 0) {
@@ -1257,7 +1256,7 @@ export default function(io, socket, sessionData) {
         theme_uuid: data.theme_uuid,
         user_uuid: data.user_uuid
       });
-      await core.cache.clearFrontend();
+      core.cache.session.clear();
       socket.emit("backend/theme/update", {
         status: "success"
       })
@@ -1359,8 +1358,8 @@ export default function(io, socket, sessionData) {
     try {
       route.slug.validate(data.slug);
       await database.page.data.create(data.slug, data.title, null, null, null, false, false, data.user_uuid);
-      await core.cache.initializeDatabasePage();
-      await core.cache.clearFrontend();
+      await core.cache.core.initializeDatabasePage();
+      core.cache.session.clear();
       socket.emit("backend/page/add", {
         status: "success"
       })
@@ -1380,8 +1379,8 @@ export default function(io, socket, sessionData) {
       await database.pageHasResource.membership.update(formData.pageUuid, formData.membership);
       await database.pageHasResource.role.update(formData.pageUuid, formData.role);
       await database.pageHasResource.tag.update(formData.pageUuid, formData.tag);
-      await core.cache.initializeDatabasePage();
-      await core.cache.clearFrontend();
+      await core.cache.core.initializeDatabasePage();
+      core.cache.session.clear();
       socket.emit("backend/page/edit", {
         status: "success"
       })
@@ -1401,7 +1400,7 @@ export default function(io, socket, sessionData) {
     try {
       route.slug.validate(data.slug);
       await database.post.data.create(data.slug, data.title, null, null, null, null, false, false, data.user_uuid);
-      await core.cache.clearFrontend();
+      core.cache.session.clear();
       socket.emit("backend/post/add", {
         status: "success"
       })
@@ -1421,7 +1420,7 @@ export default function(io, socket, sessionData) {
       await database.postHasResource.membership.update(formData.postUuid, formData.membership);
       await database.postHasResource.tag.update(formData.postUuid, formData.tag);
       await database.postHasResource.user.update(formData.postUuid, formData.user);
-      await core.cache.clearFrontend();
+      core.cache.session.clear();
       socket.emit("backend/post/edit", {
         status: "success"
       })

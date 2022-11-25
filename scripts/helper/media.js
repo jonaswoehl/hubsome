@@ -4,7 +4,7 @@
 import * as file from "../file/index.js";
 import * as shared from "../shared/index.js";
 import fs from "fs";
-import { cacheCore } from "../core/cache.js";
+import { cache as cacheCore } from "../core/cache/core.js"
 
 export default function(type, options) {
   try {

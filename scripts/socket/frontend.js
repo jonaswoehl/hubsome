@@ -511,7 +511,7 @@ export default async function(io, socket, sessionData) {
   socket.on("search", async function(data, callback) {
     const query = data.query;
     try {
-      const cache = await core.cache.get(sessionData.session_id);
+      const cache = await core.cache.session.get(sessionData.session_id);
       const result = {};
       if (shared.regex.validSearchCharacter.test(query) === false) {
         throw "invalid search query"

@@ -131,10 +131,10 @@
                         <div class="table-subitem" data-level="2">Aktuell befinden sich <strong>{{app.cache.core.amount}}</strong> Element(e) im Cache.</div>
                         <div class="table-subitem" data-level="2">{{fileSize app.cache.core.total.absolute}}</div>
                         <div class="table-subitem" data-level="2">{{math "round" app.cache.core.total.relative decimal=2}} %</div>
-                        <div class="table-subitem" data-level="2">davon Frontend Cache</div>
-                        <div class="table-subitem" data-level="2">Aktuell befinden sich <strong>{{app.cache.frontend.amount}}</strong> Element(e) im Cache.</div>
-                        <div class="table-subitem" data-level="2">{{fileSize app.cache.frontend.total.absolute}}</div>
-                        <div class="table-subitem" data-level="2">{{math "round" app.cache.frontend.total.relative decimal=2}} %</div>
+                        <div class="table-subitem" data-level="2">davon Session Cache</div>
+                        <div class="table-subitem" data-level="2">Aktuell befinden sich <strong>{{app.cache.session.amount}}</strong> Element(e) im Cache.</div>
+                        <div class="table-subitem" data-level="2">{{fileSize app.cache.session.total.absolute}}</div>
+                        <div class="table-subitem" data-level="2">{{math "round" app.cache.session.total.relative decimal=2}} %</div>
                         <div>Frei</div>
                         <div>lorem ipsum</div>
                         <div>{{fileSize free.absolute}}</div>

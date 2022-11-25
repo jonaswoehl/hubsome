@@ -4,7 +4,7 @@ import * as inject from "./inject.js";
 import * as file from "../file/index.js";
 import * as locale from "../locale/index.js";
 import * as route from "../route/index.js";
-import { cacheCore } from "../core/cache.js";
+import { cache as cacheCore } from "../core/cache/core.js";
 
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)

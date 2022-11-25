@@ -4,7 +4,6 @@
 import express from "express";
 const router = express.Router();
 import path, { resolve } from "path";
-import fs from "fs";
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
@@ -13,7 +12,8 @@ import * as config from "../../config.js";
 import * as core from "../../scripts/core/index.js";
 import * as route from "../../scripts/route/index.js";
 import * as locale from "../../scripts/locale/index.js";
-import { cacheCore } from "../../scripts/core/cache.js";
+import { cache as cacheCore } from "../../scripts/core/cache/core.js";
+import { cache as cacheTheme } from "../../scripts/core/cache/theme.js";
 
 const themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme");
 const themeViewsDirectory = path.join(themeDirectory, "views");
@@ -24,6 +24,7 @@ router.get("/*", async function(req, res, next) {
   const localeAssigned = res.locals.connection.request.locale;
   const routeItem = route.slug.getRouteItem(req.params["0"], localeAssigned);
   const cacheCorePage = cacheCore.get("page");
+  const cacheThemeView = cacheTheme.get("view");
   let slug = route.slug.extractFromRouteItem(routeItem);
   // initialize the variable that will hold the compiled html to be insertend in the {{{content}}} block in the view
   let content;
@@ -39,7 +40,7 @@ router.get("/*", async function(req, res, next) {
         case "index":
           return res.redirect(`/${localeAssigned}`);
         case "signin":
-          if (fs.existsSync(path.join(themeViewsDirectory, "signin.hbs"))) {
+          if (cacheThemeView.includes("signin")) {
             res.locals.site.current = {...{resource: "page"}, ...{
               slug: "signin"
             }};
@@ -102,7 +103,7 @@ router.get("/*", async function(req, res, next) {
         renderPage(pageData);
       } else {
         // check if the theme contains a dedicated index.hbs view
-        if (fs.existsSync(path.join(themeViewsDirectory, "index.hbs"))) {
+        if (cacheThemeView.includes("index")) {
           // index.hbs exists
           res.render("index", {
             slug: slug,
@@ -118,7 +119,7 @@ router.get("/*", async function(req, res, next) {
       }
     }
   } catch(error) {
-    if (fs.existsSync(path.join(themeViewsDirectory, "error.hbs"))) {
+    if (cacheThemeView.includes("error")) {
       res.render("error", {
         slug: slug,
         error: error
@@ -137,7 +138,7 @@ router.get("/*", async function(req, res, next) {
     // check if the member is already signed in by searching for the member object in the session
     // check if a view called "signin.hbs" exists; if so a redirect to /signin will be done
     // if no dedicated signin.hbs view is existent, the default view will be rendered
-    if (("signin" in req.session == false || "frontend" in req.session.signin == false) && fs.existsSync(path.join(themeViewsDirectory, "signin.hbs"))) {
+    if (("signin" in req.session == false || "frontend" in req.session.signin == false) && cacheThemeView.includes("signin")) {
       if (req.path !== `/${localeAssigned}/signin`) {
         let redirectString = `/${localeAssigned}/signin`;
         if (req.originalUrl !== `/${localeAssigned}`) {
@@ -187,7 +188,8 @@ router.get("/*", async function(req, res, next) {
         page: function(options) {
           return options.fn(pageData)
         }
-      }}
+      }},
+      partials: await core.engine.frontend.getPartials()
     };
     const t1 = performance.now();
     // compile the context for the template rendering
@@ -205,7 +207,7 @@ router.get("/*", async function(req, res, next) {
     // --------------------
     // regular route
     // --------------------
-    if (fs.existsSync(path.join(themeViewsDirectory, slug + ".hbs"))) {
+    if (cacheThemeView.includes(slug)) {
       res.render(slug, {
         slug: slug,
         content: content,

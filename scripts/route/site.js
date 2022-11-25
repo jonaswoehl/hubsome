@@ -1,5 +1,5 @@
 import * as shared from "../shared/index.js";
-import { cacheCore } from "../core/cache.js";
+import { cache as cacheCore } from "../core/cache/core.js";
 
 function getUrl(resourceData, locale) {
   try {
@@ -28,7 +28,7 @@ function getUrl(resourceData, locale) {
     const url = `/${typeof locale !== "undefined" ? locale : "de"}${collectionUrl}${resourceData.slug !== "index" ? "/" + resourceData.slug : ""}`;
     return url
   } catch(error) {
-    throw `error at route.site.getUrl: ${error}`
+    throw `[route/site] error at getUrl(): ${error}`
   }
 }
 

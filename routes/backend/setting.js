@@ -213,8 +213,8 @@ router.get("/system", async function(req, res) {
   const systemMemoryFree = os.freemem();
   const appMemmory = process.memoryUsage();
   // caches
-  const cacheFrontendStat = core.cache.cacheFrontend.getStats();
-  const cacheCoreStat = core.cache.cacheCore.getStats();
+  const cacheSessionStat = core.cache.session.cache.getStats();
+  const cacheCoreStat = core.cache.core.cache.getStats();
   const systemMemory = process.memoryUsage();
   class CacheStatInit {
     constructor(cacheItem) {
@@ -239,7 +239,7 @@ router.get("/system", async function(req, res) {
       },
       app: {
         cache: {
-          frontend: new CacheStatInit(cacheFrontendStat),
+          session: new CacheStatInit(cacheSessionStat),
           core: new CacheStatInit(cacheCoreStat)
         },
         absolute: appMemmory.rss,
