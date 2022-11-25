@@ -56,8 +56,6 @@ router.get("/:resource/:identifier?", async function(req, res) {
                   } else {
                     articleData = await database.article.data.getByReferenceNumber(identifier);                    
                   }
-                  await database.article.shared.extend(articleData);
-                  await database.article.shared.extendWithResource(articleData);
                   resourceData.push(articleData);
                   break;
                 default:
@@ -68,9 +66,15 @@ router.get("/:resource/:identifier?", async function(req, res) {
               resourceData.push(await database[resource].all.getActive());
               resourceData = resourceData.flat();
             }
+            switch (resource) {
+              case "article":
+                await Promise.all(resourceData.map(async function(articleItem) {
+                  await database.article.shared.extend(articleItem);
+                  await database.article.shared.extendWithResource(articleItem);
+                }))
+                break;
+            }
             await extendExtensionData(resourceData, resource);
-            console.log("AFTER EXTEND");
-            console.log(resourceData)
             filterInternalProperty(resourceData);
             // write a record to the database for statistics
             await database.history.data.create("api", apiData.uuid, "request_success");
