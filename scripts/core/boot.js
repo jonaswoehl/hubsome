@@ -89,4 +89,15 @@ function localeIndexing() {
     })
 }
 
+function themeIndexing() {
+    return new Promise(async function(resolve, reject) {
+        try {
+            await core.cache.theme.initialize();
+            resolve();
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
 export { execute }
