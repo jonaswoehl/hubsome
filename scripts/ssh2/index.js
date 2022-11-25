@@ -39,7 +39,7 @@ Welcome to the SFTP interface for
 async function startServer() {
     try {
         return new ssh2.Server({
-            banner: "",
+            banner: "example banner text",
             greeting: messageGreeting,
             hostKeys: [await fs.readFile(path.join(config.app.root, "test.key"))],
             debug: console.log
@@ -131,7 +131,7 @@ async function startServer() {
                                     })
                                     break;
                                 case "/page":
-                                    const pageAll = core.cache.cacheCore.get("page");
+                                    const pageAll = core.cache.core.get("page");
                                     if (pageAll !== null) {
                                         pageAll.forEach(function(pageItem) {
                                             directoryEntry.push({
@@ -143,7 +143,7 @@ async function startServer() {
                                     }
                                     break;
                                 case "/post":
-                                    const postAll = core.cache.cacheCore.get("post");
+                                    const postAll = core.cache.core.get("post");
                                     if (postAll !== null) {
                                         postAll.forEach(function(postItem) {
                                             directoryEntry.push({
@@ -155,21 +155,21 @@ async function startServer() {
                                     }
                                     break;
                                 default:
-                                    const requestResourceData = getRequestResourceData(handle.toString() + "/main.placeholder");
+                                    const requestResourceData = getRequestResourceData(handle.toString() + "/index.placeholder");
                                     if (requestResourceData !== null) {
                                         directoryEntry.push({
-                                            filename: "main.hbs",
-                                            longname: getFileLongname("main.hbs", "file"),
+                                            filename: "index.hbs",
+                                            longname: getFileLongname("index.hbs", "file"),
                                             attrs: getFileAttributes(requestResourceData.resource_data.html, "file")
                                         })
                                         directoryEntry.push({
-                                            filename: "main.css",
-                                            longname: getFileLongname("main.css", "file"),
+                                            filename: "index.css",
+                                            longname: getFileLongname("index.css", "file"),
                                             attrs: getFileAttributes(requestResourceData.resource_data.css, "file")
                                         })
                                         directoryEntry.push({
-                                            filename: "main.js",
-                                            longname: getFileLongname("main.js", "file"),
+                                            filename: "index.js",
+                                            longname: getFileLongname("index.js", "file"),
                                             attrs: getFileAttributes(requestResourceData.resource_data.js, "file")
                                         })                                        
                                     }
@@ -221,13 +221,13 @@ async function startServer() {
                                 }
                                 switch (requestResourceData.resource) {
                                     case "page":
-                                        await core.cache.initializeDatabasePage();
+                                        await core.cache.core.initializeDatabasePage();
                                         break;
                                     case "post":
-                                        await core.cache.initializeDatabasePost();
+                                        await core.cache.core.initializeDatabasePost();
                                         break;
                                 }
-                                await core.cache.clearFrontend()
+                                core.cache.session.clear();
                             }
                             sftp.status(reqId, STATUS_CODE.OK)
                         })
@@ -265,7 +265,7 @@ function getRequestResourceData(path) {
         const resource = pathComponent[1];
         const slug = pathComponent[pathComponent.length - 2];
         const format = pathComponent.pop().split(".").pop(); 
-        const pageAll = core.cache.cacheCore.get(resource);
+        const pageAll = core.cache.core.get(resource);
         const indexSlug = Array.isArray(pageAll) ? pageAll.findIndex(function(pageItem) {
             return pageItem.slug == slug
         }) : -1;
