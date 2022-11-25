@@ -1,4 +1,4 @@
-import * as coreCache from "./cache.js";
+import * as coreCache from "./cache/index.js";
 const core = {
     cache: coreCache
 }
@@ -25,6 +25,10 @@ function execute() {
             await localeIndexing();
             const t4 = performance.now() - t3;
             console.log(`[performance/boot] locales initialized within ${t4.toFixed(2)} ms`);
+            // theme
+            const t5 = performance.now() - t4;
+            await themeIndexing();
+            console.log(`[performance/boot] themes initialized within ${t5.toFixed(2)} ms`);
             // ssh2
             ssh2.startServer();
             resolve();
