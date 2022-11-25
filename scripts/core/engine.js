@@ -16,7 +16,7 @@ const frontend = expressHandlebars.create({
   // Inside the "render" call another layout can be specified (res.render("index", {layout: "other"}))
   defaultLayout: "default",
   // Set the path of the partials
-  partialsDir: [path.join(config.app.root, "views/partials/"), path.join(config.app.root, config.app.theme.path, config.app.theme.directory, themeId, "views/partials")],
+  partialsDir: path.join(config.app.root, config.app.theme.path, config.app.theme.directory, themeId, "views/partials"),
   // Globally available helpers
   helpers: {...helperBackend, ...helperFrontend}
 });
