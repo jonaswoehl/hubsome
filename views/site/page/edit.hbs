@@ -15,22 +15,40 @@
   <button class="content-header_item button button_main-action" type="submit" name="button" form="form_page-edit">Speichern</button>
 {{/insert}}
 
-<form class="content-item content-editor" id="form_page-edit" method="post" data-shortcut="true">
-  <div class="content-editor-item content-editor-main">
-    <input type="hidden" name="pageUuid" value="{{page.data.uuid}}">
-    <input class="editor-title" type="text" name="title" value="{{page.data.title}}" placeholder="Titel der Seite">
-    {{!-- editor html --}}
-    {{~> shared/input/editor-code input=page.data.html language="html" resourceGroup="page"}}
+<form class="content-item" id="form_page-edit" method="post" data-shortcut="true">
+  <div class="content-form content-editor">
+    <nav>
+      <div class="slide-toggle">HTML</div>
+      <div class="slide-toggle">JS</div>
+      <div class="slide-toggle">CSS</div>
+        <div class="indicator"></div>
+    </nav>
+    <main class="content">
+      <div class="content-form-slide">
+        <div class="content-editor-item content-editor-main">
+          <input type="hidden" name="pageUuid" value="{{page.data.uuid}}">
+          <input class="editor-title" type="text" name="title" value="{{page.data.title}}" placeholder="Titel der Seite">
+          {{!-- editor html --}}
+          {{~> shared/input/editor-code input=page.data.html language="html" resourceGroup="page"}}
+        </div>
+
+      </div>
+      <div class="content-form-slide">
+        {{~> shared/input/editor-code input=page.data.js language="js" resourceGroup="page"}}
+
+      </div>
+      <div class="content-form-slide">
+        {{~> shared/input/editor-code input=page.data.css language="css" resourceGroup="page"}}
+      </div>
+    </main>
   </div>
   {{!-- main section --}}
   {{!-- sidebar --}}
-  <div class="content-editor-item content-form content-editor-sidebar" id="editor_sidebar" data-visible="{{#if session.user.config.editor.sidebar.visible}}{{session.user.config.editor.sidebar.visible}}{{else}}false{{/if}}">
+  <div class="content-editor-item content-editor-sidebar" id="editor_sidebar" data-visible="{{#if session.user.config.editor.sidebar.visible}}{{session.user.config.editor.sidebar.visible}}{{else}}false{{/if}}">
     <div class="content-form">
       <nav>
         <div class="slide-toggle">Allgemein</div>
         <div class="slide-toggle">Dateien</div>
-        <div class="slide-toggle">Javascript</div>
-        <div class="slide-toggle">CSS</div>
         <div class="slide-toggle">Sprachen</div>
         <div class="indicator"></div>
       </nav>
@@ -59,6 +77,7 @@
               </div>
               {{> shared/input/toggle attribute="published" targetGroup=page.data resource="page"}}
             </div>
+            <p>Sofern aktiv, ist der Inhalt unter Berücksichtigung eventueller weiterer Einschränkungen sichtbar.</p>
           </section>
           <section>
             <h1 class="form_section-title">Zugriffsberechtigungen</h1>
@@ -69,12 +88,14 @@
                 </div>
               {{> shared/input/toggle attribute="restricted" targetGroup=page.data resource="page"}}
             </div>
+            <p>Sofern aktiv, ist der Inhalt lediglich für eingeloggte Nutzer sichtbar.</p>
             <h2>Weitere Einschränkungen</h2>
             {{!-- restricted --}}
             <div class="form_section-element form_input-container">
               <label class="form_input-label" for="referenceNumber">Zielgruppe</label>
               {{> shared/input/button-multi-select select_option=resource target=page.data resource="page" property="audience"}}
             </div>
+            <p>Werden keine Einschränkungen hinsichtlich der Zielgruppe definiert, ist der Inhalt für alle Zielgruppen sichtbar.</p>
             {{!-- membership multi select --}}
             <div class="form_section-element form_input-container" data-resource="membership">
               <label class="form_input-label" for="referenceNumber">Auf {{terminology type="resource" term="membership"}} beschränken</label>
@@ -112,12 +133,6 @@
               {{> backend/file_list}}
             </div>
           </section>
-        </div>
-        <div class="content-form-slide">
-            {{~> shared/input/editor-code input=page.data.js language="js" resourceGroup="page"}}
-        </div>
-        <div class="content-form-slide">
-            {{~> shared/input/editor-code input=page.data.css language="css" resourceGroup="page"}}
         </div>
         <div class="content-form-slide">
           <a href="/backend/locale/en/page/{{page.data.uuid}}/edit">EN</a>
