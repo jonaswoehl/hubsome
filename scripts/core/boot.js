@@ -68,9 +68,9 @@ function extensionInitialization() {
 function cacheInitialization() {
     return new Promise(async function(resolve, reject) {
         try {
-            await core.cache.clearFrontend();
-            await core.cache.clearCore();
-            await core.cache.initializeCore();
+            core.cache.session.clear();
+            core.cache.core.clear();
+            await core.cache.core.initialize();
             resolve();
         } catch(error) {
             reject(error)
