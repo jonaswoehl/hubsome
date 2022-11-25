@@ -8,7 +8,7 @@ class BackupInit {
         this.information = {
             app: config.app,
             database: config.database,
-            mail: config.mail,
+            mail: config.email,
             security: config.security,
             ssh: config.ssh2
         }

@@ -43,14 +43,14 @@ const database = {
   }
 }
 
-const mail = {
+const email = {
   connection: {
     server: process.env.SMTP_SERVER,
     user: process.env.SMTP_USER,
     password: process.env.SMTP_PASSWORD
   },
   sender: {
-    signin: `${process.env.SMTP_SENDER_NAME} <${process.env.SMTP_SENDER_NAME}>`
+    signin: `${process.env.SMTP_SENDER_ADDRESS} <${process.env.SMTP_SENDER_NAME}>`
   }
 }
 
@@ -74,4 +74,4 @@ const ssh2 = {
   }
 }
 
-export {app, database, mail, resource, security, ssh2}
+export {app, database, email, resource, security, ssh2}

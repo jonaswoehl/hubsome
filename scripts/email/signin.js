@@ -2,7 +2,6 @@ import * as config from "../../config.js";
 import connection from "./connection.js";
 import * as session from "../session/index.js";
 import * as core from "../core/index.js";
-import * as shared from "../shared/index.js";
 import * as database from "../database/index.js";
 import * as file from "../file/index.js";
 import fs from "fs";
@@ -70,7 +69,7 @@ function send(recipientData, tokenData, resource) {
           throw error
         } else {
           await connection.sendMail({
-            from: config.mail.sender.signin,
+            from: config.email.sender.signin,
             to: recipientData.email,
             subject: "Ihr Login-Link",
             text: "Textversion",
