@@ -183,6 +183,10 @@ async function startServer() {
                             const requestResourceData = getRequestResourceData(path);
                             sftp.attrs(reqId, getFileAttributes(requestResourceData.content, "file"))
                         })
+                        sftp.on("FSTAT", function(reqId, path) {
+                            const requestResourceData = getRequestResourceData(path);
+                            sftp.attrs(reqId, getFileAttributes(requestResourceData.content, "file"))
+                        })
                         sftp.on("OPEN", function(reqId, filename, flags) {
                             console.log(`SSH2 OPEN ${filename} with reqId ${reqId}`)
                             console.log(`SSH2 OPEN flag ${flags}`)
@@ -232,8 +236,8 @@ async function startServer() {
                             sftp.status(reqId, STATUS_CODE.OK)
                         })
                         sftp.on("CLOSE", function(reqId, handle) {
-                            handleCount = 0;
-                            openFiles.clear();
+                            // handleCount = 0;
+                            // openFiles.clear();
                             sftp.status(reqId, STATUS_CODE.OK)
                         })
                     });
@@ -264,6 +268,16 @@ async function startServer() {
 function getRequestResourceData(path) {
     try {
         console.log("GET REQUEST RESOURCE PATH", path)
+        // "path" may be a buffer, so it needs to be converted to a string in this case
+        if (typeof path !== "string") {
+            path = path.toString()
+        }
+        // regex to detect and cut off "/." prefixes provided by some sftp clients
+        const regex = /^\/\./gm;
+        if (regex.test(path)) {
+            path = path.replace(regex, "")
+        }
+        console.log("GET REQUEST RESOURCE PATH CLEANED", path)
         const pathComponent = path.split("/");
         const resource = pathComponent[1];
         const slug = pathComponent[pathComponent.length - 2];
