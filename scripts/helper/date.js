@@ -14,6 +14,16 @@ export default function(databaseDate, format, options) {
           case "now":
             date = new Date();
             break;
+          case "month":
+            const monthDate = new Date(options.hash.year, parseInt(options.hash.month) - 1, "01");
+            const monthCurrentDayCount = new Date(monthDate.getFullYear(), monthDate.getMonth() - 1, 0).getDate();
+            const resultArray = [];
+            let i = 1;
+            while (i <= monthCurrentDayCount) {
+              resultArray.push(new Date(monthDate.getFullYear(), monthDate.getMonth() - 1, i))
+              i++;
+            }
+            return resultArray;
           default:
             date = new Date(databaseDate);
             break;
@@ -55,7 +65,8 @@ export default function(databaseDate, format, options) {
       case "hh:mm":
         return `${hour}:${minute}`;
       case "day_name":
-        return date.toLocaleDateString("de-DE", {
+        const localeString = "locale" in options.hash ? options.hash.locale : "de-DE"
+        return date.toLocaleDateString(localeString, {
           weekday: "long"
         })
       case "original":
