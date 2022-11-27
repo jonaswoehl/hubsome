@@ -49,24 +49,6 @@ export default async function(io, socket, sessionData) {
   }
   /**
    * 
-   * @returns 
-   */
-  function getSessionUser() {
-    return new Promise(async function(resolve, reject) {
-      try {
-        if ("user" in sessionData.data) {
-          const user = await database.user.data.get(sessionData.data.user.uuid);
-          resolve(user)
-        } else {
-          resolve(null)
-        }
-      } catch(error) {
-        reject(error)
-      }
-    })
-  }
-  /**
-   * 
    * @returns an object containing the detected resource and its uuid
    */
   function getSessionResource() {
@@ -90,16 +72,6 @@ export default async function(io, socket, sessionData) {
         }
         resource = "advisor";
         resourceUuid = advisor.uuid;
-      } catch(error) {
-        // to do
-      }
-      try {
-        const user = await getSessionUser();
-        if (user == null) {
-          throw "no session user found"
-        }
-        resource = "user";
-        resourceUuid = user.uuid;
       } catch(error) {
         // to do
       }
@@ -295,6 +267,8 @@ export default async function(io, socket, sessionData) {
         cartUuid = sessionCart.uuid;
       }
       await database.cartHasResource.article.addArticle(cartUuid, data.article_uuid);
+      await core.cache.session.updateCart(sessionResource.uuid, sessionResource.resource, sessionData.session_id);
+      core.cache.session.clearBySession(sessionData.session_id);
       socket.emit("cart/article/add", {
         status: "success"
       })
@@ -317,6 +291,8 @@ export default async function(io, socket, sessionData) {
         throw "no session cart found"
       }
       await database.cartHasResource.article.removeArticle(sessionCart.uuid, data.article_uuid);
+      await core.cache.session.updateCart(sessionResource.uuid, sessionResource.resource, sessionData.session_id);
+      core.cache.session.clearBySession(sessionData.session_id);
       socket.emit("cart/article/remove", {
         status: "success"
       })
@@ -384,12 +360,7 @@ export default async function(io, socket, sessionData) {
       }
       const chatUuid = data.chat_uuid;
       const sessionResource = await getSessionResource();
-      let message = null;
-      if (sessionResource.resource === "user") {
-        message = await database.chat.data.updateConversation(chatUuid, data.advisor_uuid, "advisor", "response", data.message);
-      } else {
-        message = await database.chat.data.updateConversation(chatUuid, sessionResource.uuid, sessionResource.resource, "response", data.message)
-      }
+      const message = await database.chat.data.updateConversation(chatUuid, sessionResource.uuid, sessionResource.resource, "response", data.message)
       socket.join(`chat/${chatUuid}`);
       await database.chat.shared.extendConversationItem(message);
       socket.to(`chat/${chatUuid}`).emit(`chat/${chatUuid}`, {
