@@ -34,12 +34,12 @@ Welcome to the SFTP interface for
 - core name: ${config.app.name}
 - core version: ${config.app.version}
 ----------------------------------------
-`;
+`.replace(/^\n|\n$/gm, "");
 
 async function startServer() {
     try {
         return new ssh2.Server({
-            banner: "example banner text",
+            banner: messageGreeting,
             greeting: messageGreeting,
             hostKeys: [await fs.readFile(path.join(config.app.root, "test.key"))],
             debug: console.log
@@ -133,25 +133,25 @@ async function startServer() {
                                 case "/page":
                                     const pageAll = core.cache.core.get("page");
                                     if (pageAll !== null) {
-                                        pageAll.forEach(function(pageItem) {
+                                        for (const pageItem of pageAll) {
                                             directoryEntry.push({
                                                 filename: pageItem.slug,
                                                 longname: getFileLongname(pageItem.slug, "directory"),
                                                 attrs: getFileAttributes("", "directory")
-                                            })
-                                        })
+                                            })                                            
+                                        }
                                     }
                                     break;
                                 case "/post":
                                     const postAll = core.cache.core.get("post");
                                     if (postAll !== null) {
-                                        postAll.forEach(function(postItem) {
+                                        for (const postItem of postAll) {
                                             directoryEntry.push({
                                                 filename: postItem.slug,
                                                 longname: getFileLongname(postItem.slug, "directory"),
                                                 attrs: getFileAttributes("", "directory")
-                                            })
-                                        })
+                                            })                                            
+                                        }
                                     }
                                     break;
                                 default:
