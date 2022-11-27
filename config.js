@@ -50,7 +50,7 @@ const email = {
     password: process.env.SMTP_PASSWORD
   },
   sender: {
-    signin: `${process.env.SMTP_SENDER_ADDRESS} <${process.env.SMTP_SENDER_NAME}>`
+    signin: `${process.env.SMTP_SENDER_NAME} <${process.env.SMTP_SENDER_ADDRESS}>`
   }
 }
 
