@@ -3,7 +3,7 @@
 // --------------------------------------------------
 import express from "express";
 const router = express.Router();
-import path, { resolve } from "path";
+import path from "path";
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
@@ -224,7 +224,6 @@ router.get("/*", async function(req, res, next) {
         }
       })
     }
-    resolve();
   }
 });
 

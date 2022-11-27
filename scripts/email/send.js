@@ -2,9 +2,7 @@
 require the needed custom scripts
 */
 import * as database from "../database/index.js";
-import * as config from "../../config.js";
 import connection from "./connection.js";
-import * as session from "../session/index.js";
 import * as core from "../core/index.js";
 
 export default function(data) {
