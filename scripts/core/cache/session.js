@@ -1,5 +1,6 @@
 import NodeCache from "node-cache";
 const cache = new NodeCache();
+import * as database from "../../database/index.js";
 
 function get(sessionId) {
     try {
@@ -41,4 +42,19 @@ function clearBySession(sessionId) {
     }
 }
 
-export {cache, get, set, clear, clearBySession}
+function updateCart(resourceUuid, resource, sessionId) {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const cartData = await database.cart.data.getByResource(resource, resourceUuid);
+            await database.cart.shared.extendResource(cartData);
+            const cacheSession = get(sessionId);
+            cacheSession.cart = cartData;
+            set(sessionId, cacheSession);
+            resolve();
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
+export {cache, get, set, clear, clearBySession, updateCart}
