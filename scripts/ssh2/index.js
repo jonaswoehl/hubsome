@@ -192,9 +192,9 @@ async function startServer() {
                             });
                             sftp.handle(reqId, Buffer.from(filename))
                         })
-                        sftp.on("READ", async function(reqId, handle, offset, length) {
+                        sftp.on("READ", function(reqId, handle, offset, length) {
                             console.log(`SSH2 READ handle ${handle.toString()}`)
-                            const requestResourceData = await getRequestResourceData(handle.toString());
+                            const requestResourceData = getRequestResourceData(handle.toString());
                             const state = openFiles.get(handleCount);
                             if (state.read === true) {
                                 sftp.status(reqId, STATUS_CODE.EOF);
@@ -203,28 +203,28 @@ async function startServer() {
                                 sftp.data(reqId, Buffer.from(requestResourceData.content))
                             }
                         })
-                        sftp.on("WRITE", async function(reqId, handle, offset, data) {
+                        sftp.on("WRITE", function(reqId, handle, offset, data) {
                             console.log(`SSH2 WRITE handle ${handle.toString()} and data ${data.toString()} with reqId ${reqId}`)
                             const requestResourceData = getRequestResourceData(handle.toString());
                             console.log(requestResourceData)
                             if (requestResourceData.resource_data !== null) {
                                 switch (requestResourceData.format) {
                                     case "hbs":
-                                        await database[requestResourceData.resource].data.updateHtml(requestResourceData.resource_data.uuid, data.toString());
+                                        database[requestResourceData.resource].data.updateHtml(requestResourceData.resource_data.uuid, data.toString());
                                         break;
                                     case "css":
-                                        await database[requestResourceData.resource].data.updateCss(requestResourceData.resource_data.uuid, data.toString());
+                                        database[requestResourceData.resource].data.updateCss(requestResourceData.resource_data.uuid, data.toString());
                                         break;
                                     case "js":
-                                        await database[requestResourceData.resource].data.updateJs(requestResourceData.resource_data.uuid, data.toString());
+                                        database[requestResourceData.resource].data.updateJs(requestResourceData.resource_data.uuid, data.toString());
                                         break;
                                 }
                                 switch (requestResourceData.resource) {
                                     case "page":
-                                        await core.cache.core.initializeDatabasePage();
+                                        core.cache.core.initializeDatabasePage();
                                         break;
                                     case "post":
-                                        await core.cache.core.initializeDatabasePost();
+                                        core.cache.core.initializeDatabasePost();
                                         break;
                                 }
                                 core.cache.session.clear();
@@ -242,6 +242,9 @@ async function startServer() {
             client.on("close", function() {
                 console.log("SSH2 CLOSE")
             });
+            client.on("end", function() {
+                console.log("SSH2 END")
+            })
             client.on("error", function(error) {
                 throw error
             });
