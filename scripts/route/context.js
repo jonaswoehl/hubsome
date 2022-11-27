@@ -68,7 +68,7 @@ function getMember(memberUuid, context, req, options) {
             // inquiries
             // ----------
             // get all inquiries linked to the member
-            let memberInquiry = await database.inquiryHasResource.member.getInquiry(context.session.member.uuid);
+            const memberInquiry = await database.inquiryHasResource.member.getInquiry(context.session.member.uuid);
             // make sure there is at least on inquiry to prevent crashes
             if (memberInquiry !== null && memberInquiry.length > 0) {
                 // iterate over all the inquiries
@@ -97,7 +97,7 @@ function getMember(memberUuid, context, req, options) {
                 await database.article.shared.extend(articleItem)
             }))
             // initialize the array that will hold all articles visible for the member
-            let memberArticle = [];
+            const memberArticle = [];
             // iterate over all article to see if they have membership restrictions and if they are met by the member
             await Promise.all(articleAll.map(async function(articleItem) {
                 // get all memberships linked to the article
@@ -125,7 +125,7 @@ function getMember(memberUuid, context, req, options) {
                 }
             }))
             // get all article groups
-            let articleGroup = await database.setting.core.article.getGroupAll({
+            const articleGroup = await database.setting.core.article.getGroupAll({
                 extend: {
                     article: true
                 }
