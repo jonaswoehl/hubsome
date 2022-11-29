@@ -573,21 +573,15 @@ export default {
       UNIQUE KEY (uuid, name)
     )
     `,
-    dropQuery: "DROP TABLE IF EXISTS membership",
-    // defaultInsertQuery: `INSERT INTO membership (uuid, name, created_by) VALUES
-    //   ('` + shared.uuid.create() + `',  'Pflegestation', 'setup'),
-    //   ('` + shared.uuid.create() + `', 'Distributor', 'setup'),
-    //   ('` + shared.uuid.create() + `', 'Exklusiver Distributor', 'setup')
-    // `
+    dropQuery: "DROP TABLE IF EXISTS membership"
   },
   navigation: {
     createQuery: `CREATE TABLE IF NOT EXISTS navigation (
       id SMALLINT(2) UNSIGNED AUTO_INCREMENT,
       uuid VARCHAR(36) NOT NULL UNIQUE,
-      resource_group VARCHAR(50) NOT NULL,
+      type VARCHAR(50) NOT NULL,
       code VARCHAR(50) NOT NULL UNIQUE,
       name VARCHAR(50) NOT NULL,
-      section LONGTEXT,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       created_by VARCHAR(36) NOT NULL,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -596,12 +590,18 @@ export default {
       UNIQUE KEY (uuid, code)
     )
     `,
-    dropQuery: "DROP TABLE IF EXISTS navigation",
-    // defaultInsertQuery: `INSERT INTO navigation (uuid, resource_group, code, name, created_by) VALUES
-    //   ('` + shared.uuid.create() + `', 'backend', 'backend_main', 'Backend Primär', 'setup'),
-    //   ('` + shared.uuid.create() + `', 'frontend', 'frontend_main', 'Frontend Primär', 'setup'),
-    //   ('` + shared.uuid.create() + `', 'frontend', 'frontend_footer', 'Frontend Footer', 'setup')
-    // `
+    dropQuery: "DROP TABLE IF EXISTS navigation"
+  },
+  navigation_has_resource: {
+    createQuery: `CREATE TABLE IF NOT EXISTS navigation_has_resource (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      navigation_uuid VARCHAR(36) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL,
+      resource VARCHAR(50) NOT NULL,
+      PRIMARY KEY (id)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS navigation_has_resource"
   },
   order: {
     createQuery: `CREATE TABLE IF NOT EXISTS \`order\` (
@@ -785,7 +785,7 @@ export default {
     `,
     dropQuery: "DROP TABLE IF EXISTS script"
   },
-  scrip_has_resource: {
+  script_has_resource: {
     createQuery: `CREATE TABLE IF NOT EXISTS script_has_resource (
       id INT(4) UNSIGNED AUTO_INCREMENT,
       script_uuid VARCHAR(36) NOT NULL,
@@ -795,6 +795,33 @@ export default {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS script_has_resource"
+  },
+  section: {
+    createQuery: `CREATE TABLE IF NOT EXISTS section (
+      id SMALLINT(2) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      title VARCHAR(255),
+      subdivided BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS session"
+  },
+  section_has_resource: {
+    createQuery: `CREATE TABLE IF NOT EXISTS section_has_resource (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      section_uuid VARCHAR(36) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL,
+      resource VARCHAR(50) NOT NULL,
+      PRIMARY KEY (id)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS section_has_resource"
   },
   session: {
     createQuery: `CREATE TABLE IF NOT EXISTS session (

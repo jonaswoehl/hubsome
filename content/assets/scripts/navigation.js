@@ -1,205 +1,150 @@
 // --------------------------------------------------
-// navigation create
+// navigation add
 // --------------------------------------------------
-let overlayNavigationCreate = document.querySelector(".overlay-navigation_create");
-let buttonNavigationCreate = document.querySelector('.button[data-resource="navigation"][data-action="create"]');
-try {
-  buttonNavigationCreate.addEventListener("click", function() {
-    displayOverlay(overlayNavigationCreate);
+const overlayNavigationAdd = document.querySelector(".overlay-navigation_create");
+if (overlayNavigationAdd) {
+  const buttonNavigationAdd = document.querySelector('.button[data-resource="navigation"][data-action="create"]');
+  buttonNavigationAdd.addEventListener("click", function() {
+    displayOverlay(overlayNavigationAdd);
   })
-} catch(error) {
-  console.log(error)
 }
 
-const formNavigationCreate = document.querySelector("#form_navigation-create");
-if (formNavigationCreate) {
-  formNavigationCreate.addEventListener("submit", function(event) {
+const formNavigationAdd = document.querySelector("#form_navigation-create");
+if (formNavigationAdd) {
+  formNavigationAdd.addEventListener("submit", function(event) {
     event.preventDefault();
-
-    let name = formNavigationCreate.querySelector('input[name="name"]').value;
-    let code = formNavigationCreate.querySelector('input[name="code"]').value;
-    console.log("submit", {
-      user_uuid: userUuid,
+    const name = formNavigationAdd.querySelector('input[name="name"]').value;
+    const code = formNavigationAdd.querySelector('input[name="code"]').value;
+    socket.emit("backend/navigation/add", {
       name: name,
       code: code
+    }, function(response) {
+      socketStatusOverlay(response)
     })
-    socket.emit("backend/navigation/create", {
-      user_uuid: userUuid,
-      name: name,
-      code: code
-    })
-    socket.on("backend/navigation/create", function(data) {
-      socketStatusOverlay(data);
-    })
-  })
-}
-
-// --------------------------------------------------
-// navigation edit
-// --------------------------------------------------
-// handling of the section state
-function toggleSection(sectionItem, options) {
-  // get the name element in case the navigation element is a section
-  let navigationSectionName = sectionItem.querySelector(".navigation-section-name");
-  // get the item element in case the navigation element is a singular item
-  let navigationItemName = sectionItem.querySelector(".navigation-item-name");
-  let navigationSectionResource = sectionItem.querySelector(".navigation-section-resource");
-  if (options !== undefined && options.initialize == true) {
-    if (sectionItem.dataset.navigationSubsection == "true") {
-      displaySubsection();
-    } else {
-      hideSubsection();
-    }
-  } else {
-    if (sectionItem.dataset.navigationSubsection == "false") {
-      displaySubsection()
-      sectionItem.dataset.navigationSubsection = "true";
-    } else {
-      hideSubsection()
-      sectionItem.dataset.navigationSubsection = "false";
-    }
-  }
-  function displaySubsection() {
-    navigationSectionName.dataset.visible = "true";
-    navigationItemName.dataset.visible = "false";
-    navigationSectionResource.dataset.enabled = "true";
-  }
-  function hideSubsection() {
-    navigationSectionName.dataset.visible = "false";
-    navigationItemName.dataset.visible = "true";
-    navigationSectionResource.dataset.enabled = "false";
-  }
-}
-// needs to be global to be able to attach the event listeners to a new navigation section item
-function addNavigationSectionToggleEventListener(sectionItem) {
-  // get the toggle that enables giving a navigation item sub items
-  let navigationSectionToggle = sectionItem.querySelector('.toggle[data-resource="navigation_section"][data-attribute="subsection"]');
-  // change the visual section state when the toggle is switched
-  navigationSectionToggle.addEventListener("click", function() {
-    toggleSection(sectionItem);
   })
 }
 
 function addNavigationSectionDeleteEventListener(sectionItem) {
-  let deleteIcon = sectionItem.querySelector('.navigation-section-icon[data-action="delete"]');
+  const deleteIcon = sectionItem.querySelector('.icon-toggle[data-action="delete"]');
   deleteIcon.addEventListener("click", function() {
+    console.log("click")
     sectionItem.remove();
   })
 }
 
-try {
-  let formNavigationEdit = document.querySelector("#form_navigation-edit");
+
+const formNavigationEdit = document.querySelector("#form_navigation-edit");
+if (formNavigationEdit) {
   // --------------------------------------------------
   // section toggle
   // --------------------------------------------------
-  let settingNavigationSection = formNavigationEdit.querySelectorAll(".setting-navigation-section");
+  const settingNavigationSection = formNavigationEdit.querySelectorAll(".expand");
   // process each element of a particular navigation individually
-  settingNavigationSection.forEach(function(sectionItem) {
-    addNavigationSectionToggleEventListener(sectionItem);
+  for (const sectionItem of settingNavigationSection) {
     addNavigationSectionDeleteEventListener(sectionItem);
-    // make section draggable
-    makeDraggable(sectionItem);
-    // initialize the state of the section
-    toggleSection(sectionItem, {
-      initialize: true
-    });
-  })
+    makeDraggable(sectionItem);    
+  }
   // --------------------------------------------------
   // navigation update
   // --------------------------------------------------
-  formNavigationEdit.addEventListener("submit", function(event) {
+  formNavigationEdit.addEventListener("submit", async function(event) {
     event.preventDefault();
-    // ----------
-    // navigation
-    // ----------
-      // get the data of the particular navigation item
-      let navigationUuid = formNavigationEdit.dataset.uuid;
-      let navigationCode = formNavigationEdit.querySelector('input[name="navigation-code"]').value;
-      let navigationName = formNavigationEdit.querySelector('input[name="navigation-name"]').value;
-      // get all sections inside the navigation
-      let settingNavigationSection = formNavigationEdit.querySelectorAll(".setting-navigation-section");
-      // initialize the data of particular navigation
-      let navigationData = {};
-      if (navigationUuid === "") {
-        navigationData.uuid = null;
-      } else {
-        navigationData.uuid = navigationUuid;
-      }
-      navigationData.code = navigationCode;
-      navigationData.name = navigationName;
-      navigationData.section = [];
-      // iterate over the sections of the individual navigation
-      // ----------
-      // navigation section
-      // ----------
-      settingNavigationSection.forEach(function(settingNavigationSectionItem) {
-        console.log(settingNavigationSectionItem)
-        let navigationSectionData = {};
-        // check if the navigation sections is a section or links to a single resource
-        if (settingNavigationSectionItem.dataset.navigationSubsection === "true") {
-          let navigationSectionName = settingNavigationSectionItem.querySelector('input[name="navigation-section-name"]').value;
-          let navigationSectionResourceUuid = settingNavigationSectionItem.querySelectorAll(".multi-select_navigation-section-page .multi-select_result");
-          let tmpArray = [];
-          navigationSectionResourceUuid.forEach(function(navigationSectionResourceUuidItem) {
-            let navigationSectionResourceData = {};
-            navigationSectionResourceData.group = "page";
-            navigationSectionResourceData.uuid = navigationSectionResourceUuidItem.dataset.uuid;
-            tmpArray.push(navigationSectionResourceData);
-          });
-          navigationSectionData.subsection = true;
-          navigationSectionData.name = navigationSectionName;
-          navigationSectionData.resource = tmpArray;
-        } else {
-          let tmpArray = [];
-          let navigationResourceUuid = null;
-          try {
-            navigationResourceUuid = settingNavigationSectionItem.querySelector(".multi-select_navigation-page .multi-select_result").dataset.uuid;
-          } catch(error) {
-            console.log(error)
-          }
-          navigationSectionData.subsection = false;
-          let navigationResourceData = {
-            group: "page",
-            uuid: navigationResourceUuid
-          };
-          tmpArray.push(navigationResourceData);
-          navigationSectionData.resource = tmpArray;
+    const section = [];
+    const navigationSection = formNavigationEdit.querySelectorAll(".expand");
+    const avatarUpdated = [];
+    for (const sectionItem of navigationSection) {
+      const navigationSectionItem = sectionItem.querySelectorAll('.multi-select[data-resource="item"] .multi-select_result[data-visible="true"]');
+      const itemUuid = [];
+      for (const item of navigationSectionItem) {
+        if (item.offsetParent !== null) {
+          itemUuid.push(item.dataset.uuid)
         }
-        navigationData.section.push(navigationSectionData);
-      });
-    // compile the data for the server
-    let formData = {
-      userUuid: userUuid,
-      navigation: navigationData
+      }
+      section.push({
+        uuid: "uuid" in sectionItem.dataset ? sectionItem.dataset.uuid : null,
+        title: sectionItem.querySelector(".expand-header_title").textContent,
+        subdivided: sectionItem.querySelector('.toggle[data-attribute="subdivided"]').dataset.active === "true",
+        item: itemUuid
+      })
+      const fileDropzoneUpdated = sectionItem.querySelector('.file-dropzone[data-update="true"]');
+      console.log(fileDropzoneUpdated)
+      if (fileDropzoneUpdated) {
+        await uploadFile(fileDropzoneUpdated, {
+          progress: {
+            overlay: true
+          }
+        })
+      }
     }
-    console.log(formData);
-    // pass the data to the server
-    socket.emit("backend/navigation/edit", formData);
+    const navigation = {
+      uuid: formNavigationEdit.dataset.uuid,
+      code: formNavigationEdit.querySelector('input[name="code"]').value,
+      name: formNavigationEdit.querySelector('input[name="name"]').value
+    }
+    console.log(section)
+    socket.emit("backend/navigation/update", {
+      navigation: navigation,
+      section: section
+    }, function(response) {
+      socketStatusOverlay(response)
+    });
   })
-} catch(error) {
-  console.log(error)
+
+   // --------------------------------------------------
+   // section add
+   // --------------------------------------------------
+   const sectionAddToggle = formNavigationEdit.querySelector("#section-add-toggle");
+   let insertCount = 0;
+   sectionAddToggle.addEventListener("click", function() {
+      const expandLast = formNavigationEdit.querySelectorAll(".expand");
+      const expandTemplate = expandLast[expandLast.length - 1].cloneNode(true);
+      delete expandTemplate.dataset.uuid;
+      expandTemplate.querySelector(".expand-header_title").textContent = "{insert section title}";
+      expandTemplate.querySelector(".expand-header_description").textContent = expandTemplate.querySelector(".expand-header_description").textContent.replace(/[0-9]/gm, "0")
+      addExpandEventListener(expandTemplate);
+      // clear default values
+      expandTemplate.querySelectorAll(".multi-select_option").forEach(function(item) {
+         item.dataset.visible = "false"
+      })
+      expandTemplate.querySelectorAll(".multi-select_results").forEach(function(item) {
+         item.innerHTML = "";
+      })
+      expandTemplate.querySelectorAll('input[type="text"]').forEach(function(item) {
+         console.log(item)
+         item.value = "";
+      })
+      expandTemplate.querySelectorAll('img').forEach(function(item) {
+         console.log(item)
+         item.src = "";
+      })
+      const dropIndicator = document.createElement("div");
+      dropIndicator.classList.add("drop-indicator");
+      if (insertCount !== 0) {
+         formNavigationEdit.insertBefore(dropIndicator, sectionAddToggle)         
+      }
+      formNavigationEdit.insertBefore(expandTemplate, sectionAddToggle)
+      insertCount++;
+      console.log(expandTemplate)
+   })
 }
 
-// retrieve the status of the request
-socket.on("backend/navigation/edit", function(data) {
-  socketStatusOverlay(data);
-})
 
 // --------------------------------------------------
 // title edit of expand
 // --------------------------------------------------
-let expandHeaderTitle = document.querySelectorAll(".expand-header_title");
+const expandHeaderTitle = document.querySelectorAll(".expand-header_title");
 expandHeaderTitle.forEach(function(item) {
   item.addEventListener("input", function() {
-    let navigationSectionName = item.closest(".expand").querySelector('input[name="navigation-section-name"]');
+    const navigationSectionName = item.closest(".expand").querySelector('input[name="name"]');
     navigationSectionName.value = item.textContent
   })
 })
 
-let navigationSectionName = document.querySelectorAll('input[name="navigation-section-name"]');
+const navigationSectionName = document.querySelectorAll('input[name="name"]');
 navigationSectionName.forEach(function(item) {
   item.addEventListener("input", function() {
-    let expandHeaderTitle = item.closest(".expand").querySelector(".expand-header_title");
+    const expandHeaderTitle = item.closest(".expand").querySelector(".expand-header_title");
     expandHeaderTitle.textContent = item.value;
   })
 })
+

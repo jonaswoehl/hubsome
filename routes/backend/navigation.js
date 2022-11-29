@@ -10,10 +10,10 @@ import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 
 router.get("/", async function(req, res) {
-  const navigationFrontendAll = await database.navigation.all.getByResourceGroup("frontend");
-  await Promise.all(navigationFrontendAll.map(async function(navigationItem) {
-    await database.navigation.shared.extendNavigaion(navigationItem)
-  }))
+  const navigationFrontendAll = await database.navigation.all.getByType("frontend");
+  for (const navigationItem of navigationFrontendAll) {
+    await database.navigation.shared.extend(navigationItem)
+  }
   res.render("site/navigation/index", {
     title: [{
       name: "Einstellung",
@@ -30,11 +30,12 @@ router.get("/", async function(req, res) {
 
 router.get("/:uuid/edit", async function(req, res) {
   const uuid = req.params.uuid;
-  const pageData = await database.page.all.get();
-  await Promise.all(pageData.map(async function(pageItem) {
-    await database.page.shared.extend(pageItem, "de")
-  }))
+  const pageAll = await database.page.all.get();
+  for (const pageItem of pageAll) {
+    await database.page.shared.extend(pageItem)
+  }
   const navigationData = await database.navigation.data.get(uuid);
+  await database.navigation.shared.extend(navigationData);
   // render the site
   res.render("site/navigation/edit", {
     title: [{
@@ -47,10 +48,8 @@ router.get("/:uuid/edit", async function(req, res) {
       name: "Bearbeiten",
       link: "/backend/navigation"
     }],
-    navigation: {
-      data: navigationData
-    },
-    page: pageData
+    navigation: navigationData,
+    page: pageAll
   })
 })
 

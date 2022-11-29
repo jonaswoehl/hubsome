@@ -43,7 +43,6 @@ function get(navigationUuid) {
         reject(error)
       } else {
         if (results.length > 0) {
-          await database.navigation.shared.extendNavigaion(results[0]);
           resolve(results[0])
         } else {
           resolve(null)
@@ -63,7 +62,6 @@ function getByCode(code) {
         reject(error)
       } else {
         if (results.length > 0) {
-          await database.navigation.shared.extendNavigaion(results[0]);
           resolve(results[0])
         } else {
           resolve(null)
@@ -88,11 +86,11 @@ function remove(navigationUuid) {
   })
 }
 
-function update(navigationUuid, resourceGroup, code, name, section, userUuid) {
+function update(navigationUuid, type, code, name, userUuid) {
   return new Promise(async function(resolve, reject) {
     connection.query({
-      sql: "UPDATE navigation SET resource_group=?, code=?, name=?, section=?, updated_by=? WHERE uuid=?",
-      values: [resourceGroup, code, name, JSON.stringify(section), userUuid, navigationUuid]
+      sql: "UPDATE navigation SET type=?, code=?, name=?, updated_by=? WHERE uuid=?",
+      values: [type, code, name, userUuid, navigationUuid]
     }, function(error, results, fields) {
       if (error) {
         reject(error)

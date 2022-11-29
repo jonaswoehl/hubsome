@@ -29,11 +29,11 @@ function get() {
   })
 }
 
-function getByResourceGroup(resourceGroup) {
+function getByType(type) {
   return new Promise(function(resolve, reject) {
     connection.query({
-      sql: "SELECT * FROM navigation WHERE resource_group=?",
-      values: [resourceGroup]
+      sql: "SELECT * FROM navigation WHERE type=?",
+      values: [type]
     }, function(error, results, fields) {
       if (error) {
         reject(error)
@@ -48,4 +48,4 @@ function getByResourceGroup(resourceGroup) {
   })
 }
 
-export {get, getByResourceGroup};
+export {get, getByType};

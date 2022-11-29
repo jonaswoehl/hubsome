@@ -183,10 +183,10 @@ function initializeDatabaseMember() {
 function initializeDatabaseNavigation() {
     return new Promise(async function(resolve, reject) {
         try {
-            const navigation = await database.navigation.all.getByResourceGroup("frontend");
+            const navigation = await database.navigation.all.getByType("frontend");
             if (navigation !== null) {
                 await Promise.all(navigation.map(async function(navigationItem) {
-                    await database.navigation.shared.extendNavigaion(navigationItem)
+                    await database.navigation.shared.extend(navigationItem)
                 }))                
             }
             cache.del("navigation");
