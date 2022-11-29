@@ -17,20 +17,24 @@ const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 import {thumbnailSupportedExtensions} from "../file/system.js";
 
 export default function(io, socket, sessionData) {
+  /**
+   * 
+   * @returns an object representing the database entry for the currently signed in user
+   */
   function getSessionUser() {
     return new Promise(async function(resolve, reject) {
       try {
-        if ("user" in sessionData.data) {
-          const user = await database.user.data.get(sessionData.data.user.uuid);
-          resolve(user)
-        } else {
-          resolve(null)
+        if ("user" in sessionData.data === false) {
+          throw "no session user found"
         }
+        const user = await database.user.data.get(sessionData.data.user.uuid);
+        resolve(user)
       } catch(error) {
         reject(error)
       }
     })
   }
+  
   socket.on("editor/preview", function(data, callback) {
     try {
       let html = "";
