@@ -1128,33 +1128,57 @@ export default function(io, socket, sessionData) {
   });
 
   // --------------------------------------------------
-  // setting
+  // navigation
   // --------------------------------------------------
-  socket.on("backend/navigation/create", async function(data) {
+  socket.on("backend/navigation/add", async function(data, callback) {
     try {
-      await database.navigation.data.create("frontend", data.code, data.name, data.user_uuid);
-      socket.emit("backend/navigation/create", {
+      const sessionUser = await getSessionUser();
+      await database.navigation.data.create("frontend", data.code, data.name, sessionUser.uuid);
+      callback({
         status: "success"
       })
     } catch(error) {
-      socket.emit("backend/navigation/create", {
+      callback({
         status: "error",
         error: error
       })
     }
   })
   // update of navigation
-  socket.on("backend/navigation/edit", async function(formData) {
+  socket.on("backend/navigation/update", async function(formData, callback) {
     try {
+      const sessionUser = await getSessionUser();
       // ----------
       // updating of existing navigation
       // ----------
-      await database.navigation.data.update(formData.navigation.uuid, "frontend", formData.navigation.code, formData.navigation.name, formData.navigation.section, formData.userUuid);
-      socket.emit("backend/navigation/edit", {
+      const navigationSectionOriginal = await database.navigationHasResource.section.getSectionUuid(formData.navigation.uuid);
+      await database.navigation.data.update(formData.navigation.uuid, "frontend", formData.navigation.code, formData.navigation.name, sessionUser.uuid);
+      for (const sectionItem of formData.section) {
+        if (sectionItem.uuid === null) {
+            sectionItem.uuid = shared.uuid.create();
+            await database.section.data.create(sectionItem.uuid, sectionItem.title, sectionItem.subdivided, sessionUser.uuid);
+            await database.navigationHasResource.section.create(formData.navigation.uuid, sectionItem.uuid)
+        } else {
+            await database.section.data.update(sectionItem.uuid, sectionItem.title, sectionItem.subdivided, sessionUser.uuid);          
+        }
+        await database.sectionHasResource.page.update(sectionItem.uuid, sectionItem.item);
+      }
+      // check for deleted sections by comparing the previously stored and the newly submitted
+      for (const sectionOriginalItem of navigationSectionOriginal) {
+         const index = formData.section.findIndex(function(item) {
+            return item.uuid === sectionOriginalItem.resource_uuid
+         })
+         if (index === -1) {
+            await database.section.data.remove(sectionOriginalItem.resource_uuid);
+            await database.navigationHasResource.section.removeSection(formData.navigation.uuid, sectionOriginalItem.resource_uuid);
+            await database.sectionHasResource.data.removeSection(sectionOriginalItem.resource_uuid);
+         }
+      }
+      callback({
         status: "success"
       })
     } catch(error) {
-      socket.emit("backend/navigation/edit", {
+      callback({
         status: "error",
         error: error
       })
