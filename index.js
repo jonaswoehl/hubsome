@@ -36,5 +36,5 @@ core.schedule.executeDefault();
 // Starting the app
 // --------------------------------------------------
 server.listen(config.app.port, function() {
-  console.log("Example app listening at port: " + config.app.port);
+  console.log(`App listening at ${config.app.port}`);
 })
