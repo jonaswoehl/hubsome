@@ -9,9 +9,12 @@ const database = {
 }
 import * as shared from "../../../shared/index.js";
 
+const methodSupported = ["parameter", "query", "session"];
+
 class Init {
   constructor() {
-    this.available = []
+    this.available = [];
+    this.method = "parameter";
   }
 }
 
