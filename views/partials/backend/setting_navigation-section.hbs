@@ -1,49 +1,28 @@
-{{#expand class="setting-navigation-section" draggable=true data-form-section=true data-navigation-subsection=section.subsection title=section.name description=(concat section.resource.length " verknüpfte Ressourcen") button="Erweitern" headerEditable=true}}
-  <header class="navigation-section-icons">
-    <div class="setting-navigation-section-item navigation-section-item-icon">
-      <div class="navigation-section-icon" data-action="delete">{{{svg "images/icons/bin.svg"}}}</div>
-    </div>
-  </header>
-  <section>
-    <h2>Inhalte</h2>
-    <div class="">
-      <div class="subsection-toggle">
-        <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-        {{!-- navigation section toggle --}}
-        <div class="setting-navigation-section-item navigation-section-toggle">
-          <label class="form_input-label" for="navigation-section-name">Unterabschnitte aktivieren</label>
-          <div class="navigation-subsection-toggle">
-            {{> shared/input/toggle attribute="subsection" targetGroup=section resource="navigation_section"}}
-          </div>
-        </div>
-      </div>
-      <div class="setting-navigation-section-item navigation-section-title">
-        {{!-- is section --}}
-        <div class="navigation-section-name form_input-container">
-          <label class="form_input-label" for="navigation-section-name">Name der Kategorie</label>
-          <input type="text" name="navigation-section-name" placeholder="Name eingeben" value="{{#unless template}}{{section.name}}{{/unless}}">
-        </div>
-        {{!-- is singular link --}}
-        <div class="navigation-item-name form_input-container">
-          <label class="form_input-label" for="navigation-section-name">Name des Elements</label>
-          {{#if section.subsection}}
-            {{> shared/input/multi-select resourceGroup="navigation-page" selectOption=page limit=1}}
-          {{else}}
-            {{> shared/input/multi-select resourceGroup="navigation-page" selectOption=page selectResult=section.resource limit=1}}
-          {{/if}}
-        </div>
-      </div>
-      {{!-- navigation section items --}}
-      <div class="setting-navigation-section-item navigation-section-resource">
-        <div class="form_section-element form_input-container">
-          <label class="form_input-label">Navigationselemente</label>
-          {{#if section.subsection}}
-            {{> shared/input/multi-select resourceGroup="navigation-section-page" selectOption=page selectResult=section.resource}}
-          {{else}}
-            {{> shared/input/multi-select resourceGroup="navigation-section-page" selectOption=page}}
-          {{/if}}
-        </div>
-      </div>
-    </div>
-  </section>
+{{#expand draggable=true data-uuid=uuid title=title description=(concat item.length " verknüpfte Ressourcen") button="Erweitern" headerEditable=true}}
+   <header>
+      <div class="icon-toggle" data-action="delete">{{{svg "images/icons/bin.svg"}}}</div>
+   </header>
+   <div class="file-dropzone" data-drop-resource="file" data-drop-resource-group="media" data-drop-media-resource-group="avatar" data-file-resource-group="media" data-media-resource-group="avatar" data-resource-group="section" data-resource-uuid="{{uuid}}">
+      <div class="import_file-icon">{{{svg "images/icons/upload.svg"}}}</div>
+      <img class="import_file-preview" src="/media/section/{{uuid}}/avatar/avatar_l.png">
+      <input type="file" name="import_file" value="">
+   </div>
+   <div class="form_input-container">
+      <label for="">Unterabschnitte aktivieren</label>
+      {{> shared/input/toggle attribute="subdivided" targetGroup=section resource="section"}}
+   </div>
+   {{!-- not subdivided --}}
+   <div class="form_input-container" data-property="item" data-subdivided="false">
+      <label for="">Zugeordnete Seite</label>
+      {{> shared/input/multi-select resourceGroup="item" selectOption=page selectResult=item limit=1}}
+   </div>
+   {{!-- subdivided --}}
+   <div class="form_input-container" data-property="title" data-subdivided="true">
+      <label for="title">Abschnittstitel</label>
+      <input type="text" name="title" placeholder="Abschnittstitel" value="{{title}}">
+   </div>
+   <div class="form_input-container" data-property="item" data-subdivided="true">
+      <label for="">Zugeordnete Seiten</label>
+      {{> shared/input/multi-select resourceGroup="item" selectOption=page selectResult=item}}
+   </div>
 {{/expand}}
