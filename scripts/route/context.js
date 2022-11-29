@@ -220,24 +220,28 @@ function getPublic(context, req, res) {
             }
             const coreCacheNavigation = cacheCore.get("navigation");
             if (coreCacheNavigation !== null) {
-                await Promise.all(coreCacheNavigation.map(async function(navigationItem) {
-                    await Promise.all(navigationItem.section.map(async function(sectionItem) {
-                        await Promise.all(sectionItem.resource.map(async function(resourceItem, index) {
-                            const cacheCorePage = cacheCore.get("page");
-                            const cacheCorePageIndex = cacheCorePage.findIndex(function(pageItem) {
-                                return pageItem.uuid == resourceItem.uuid
-                            })
-                            if (cacheCorePageIndex !== -1) {
-                                resourceItem = {...resourceItem, ...cacheCorePage[cacheCorePageIndex]}
-                            }
-                            resourceItem.url = route.site.getUrl(resourceItem, res.locals.connection.request.locale);
-                            try {
-                                await locale.localize.resource(cacheItem, resourceItem.group, res.locals.connection.request.locale)
-                            } catch(error) {}
-                            sectionItem.resource[index] = resourceItem
-                        }))
-                    }))
-                }))
+                for (const navigationItem of coreCacheNavigation) {
+                    if (navigationItem.section !== null) {
+                        for (const sectionItem of navigationItem.section) {
+                            if (sectionItem.item !== null) {
+                                await Promise.all(sectionItem.item.map(async function(resourceItem, index) {
+                                    const cacheCorePage = cacheCore.get("page");
+                                    const cacheCorePageIndex = cacheCorePage.findIndex(function(pageItem) {
+                                        return pageItem.uuid == resourceItem.uuid
+                                    })
+                                    if (cacheCorePageIndex !== -1) {
+                                        resourceItem = {...resourceItem, ...cacheCorePage[cacheCorePageIndex]}
+                                    }
+                                    resourceItem.url = route.site.getUrl(resourceItem, res.locals.connection.request.locale);
+                                    try {
+                                        await locale.localize.resource(cacheItem, "page", res.locals.connection.request.locale)
+                                    } catch(error) {}
+                                    sectionItem.item[index] = resourceItem
+                                }))                                
+                            }                            
+                        }                     
+                    }                    
+                }
             }
             context.navigation = coreCacheNavigation;
             // get the active theme to retreive its config for the frontend
