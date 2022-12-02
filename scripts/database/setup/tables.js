@@ -692,7 +692,14 @@ export default {
       CHECK (JSON_VALID(config) AND JSON_VALID(audience))
     )
     `,
-    dropQuery: "DROP TABLE IF EXISTS page"
+    dropQuery: "DROP TABLE IF EXISTS page",
+    defaultInsertQuery: `INSERT INTO page (uuid, slug, title, created_by) VALUES 
+      ('${shared.uuid.create()}', 'index', 'Start', 'setup'),
+      ('${shared.uuid.create()}', 'signin', 'Anmelden', 'setup'),
+      ('${shared.uuid.create()}', 'error', 'Fehler', 'setup'),
+      ('${shared.uuid.create()}', 'success', 'Geschafft', 'setup'),
+      ('${shared.uuid.create()}', 'share', 'Freigabe', 'setup'),
+    `
   },
   page_has_resource: {
     createQuery: `CREATE TABLE IF NOT EXISTS page_has_resource (
