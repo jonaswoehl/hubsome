@@ -60,12 +60,6 @@ function get(advisorUuid) {
       } else {
         if (results.length > 0) {
           const result = results[0];
-          if (result.division_uuid) {
-            result.division = await database.division.data.get(result.division_uuid)
-          }
-          if (result.busines_uuid) {
-            result.business = await database.business.data.get(result.business_uuid)
-          }
           await database.advisor.shared.extend(result);
           resolve(result)          
         } else {
