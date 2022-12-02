@@ -4,7 +4,9 @@ import * as inject from "./inject.js";
 import * as file from "../file/index.js";
 import * as locale from "../locale/index.js";
 import * as route from "../route/index.js";
+import * as core from "../core/index.js";
 import { cache as cacheCore } from "../core/cache/core.js";
+import { cache as cacheSession } from "../core/cache/session.js";
 
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)
@@ -406,17 +408,10 @@ function getRequestInformation(context, req, res) {
                     }
                 })
             }
-            // TO DO
-            // // ----------
-            // // chats
-            // // ----------
-            // if (sessionResource !== null) {
-            //     const resourceChat = await database.chat.data.getByResource(context.session[sessionResource.resource].uuid, sessionResource.resource);
-            //     if (resourceChat !== null) {
-            //         await database.chat.shared.extendConversation(resourceChat.conversation);                    
-            //     }
-            //     context.session[sessionResource.resource].chat = resourceChat;                
-            // }
+            if (sessionResource !== null) {
+                const sessionResourceCache = cacheSession.get(req.sessionID);
+                context.session[sessionResource.resource].chat = "chat" in sessionResourceCache === false ? await core.cache.session.updateChat(sessionResource.uuid, sessionResource.resource, req.sessionID) : sessionResourceCache.chat;
+            }
             // ----------
             // resource config
             // ----------

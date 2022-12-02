@@ -255,6 +255,17 @@ export default {
     `,
     dropQuery: "DROP TABLE IF EXISTS chat"
   },
+  chat_has_resource: {
+    createQuery: `CREATE TABLE IF NOT EXISTS chat_has_resource (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      chat_uuid VARCHAR(36) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL,
+      resource VARCHAR(50) NOT NULL,
+      PRIMARY KEY (id)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS chat_has_resource"
+  },
   country: {
     createQuery: `CREATE TABLE IF NOT EXISTS country (
       id TINYINT(2) UNSIGNED AUTO_INCREMENT,
@@ -574,6 +585,35 @@ export default {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS membership"
+  },
+  message: {
+    createQuery: `CREATE TABLE IF NOT EXISTS message (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      resource_uuid VARCHAR(36) NOT NULL,
+      resource VARCHAR(50) NOT NULL,
+      html TEXT NOT NULL,
+      sent BOOLEAN NOT NULL DEFAULT false,
+      seen BOOLEAN NOT NULL DEFAULT false,
+      seen_at DATETIME,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS message"
+  },
+  message_has_resource: {
+    createQuery: `CREATE TABLE IF NOT EXISTS message_has_resource (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      message_uuid VARCHAR(36) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL,
+      resource VARCHAR(50) NOT NULL,
+      PRIMARY KEY (id)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS message_has_resource"
   },
   navigation: {
     createQuery: `CREATE TABLE IF NOT EXISTS navigation (

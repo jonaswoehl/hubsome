@@ -7,6 +7,7 @@ import * as businessHasResource from "./business_has_resource/index.js";
 import * as cart from "./cart/index.js";
 import * as cartHasResource from "./cart_has_resource/index.js";
 import * as chat from "./chat/index.js";
+import * as chatHasResource from "./chat_has_resource/index.js";
 import * as cookie from "./cookie/index.js";
 import * as component from "./component/index.js";
 import * as country from "./country/index.js";
@@ -23,6 +24,8 @@ import * as locale from "./locale/index.js";
 import * as mailbox from "./mailbox/index.js";
 import * as member from "./member/index.js";
 import * as membership from "./membership/index.js";
+import * as message from "./message/index.js";
+import * as messageHasResource from "./message_has_resource/index.js";
 import * as navigation from "./navigation/index.js";
 import * as navigationHasResource from "./navigation_has_resource/index.js";
 import * as order from "./order/index.js";
@@ -52,4 +55,4 @@ import * as token from "./token/index.js";
 import * as user from "./user/index.js";
 import * as voucher from "./voucher/index.js";
 
-export {advisor, api, article, articleHasResource, business, businessHasResource, cart, cartHasResource, chat, cookie, component, country, currency, division, email, emailHasResource, extension, file, fileHasResource, gender, history, inquiry, inquiryHasResource, locale, mailbox, member, membership, navigation, navigationHasResource, order, orderHasResource, page, pageHasResource, post, postHasResource, promotion, promotionHasResource, role, roleHasResource, script, scriptHasResource, section, sectionHasResource, session, setting, setup, share, survey, tag, theme, token, user, voucher}
+export {advisor, api, article, articleHasResource, business, businessHasResource, cart, cartHasResource, chat, chatHasResource, cookie, component, country, currency, division, email, emailHasResource, extension, file, fileHasResource, gender, history, inquiry, inquiryHasResource, locale, mailbox, member, membership, message, messageHasResource, navigation, navigationHasResource, order, orderHasResource, page, pageHasResource, post, postHasResource, promotion, promotionHasResource, role, roleHasResource, script, scriptHasResource, section, sectionHasResource, session, setting, setup, share, survey, tag, theme, token, user, voucher}

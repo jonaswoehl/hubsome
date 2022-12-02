@@ -100,6 +100,24 @@ function initializeDatabaseCart() {
     })
 }
 
+function initializeDatabaseChat() {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const chat = await database.chat.all.get();
+            if (chat !== null) {
+                await Promise.all(chat.map(async function(chatItem) {
+                    await database.chat.shared.extend(chatItem)
+                }))                
+            }
+            cache.del("chat");
+            cache.set("chat", chat);
+            resolve();
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
 function initializeDatabaseCollection() {
     return new Promise(async function(resolve, reject) {
         try {
@@ -317,6 +335,8 @@ function initialize() {
             await initializeDatabaseBusiness();
             // cart
             await initializeDatabaseCart();
+            // chat
+            await initializeDatabaseChat();
             // collection
             await initializeDatabaseCollection();
             // cookie
@@ -348,4 +368,4 @@ function initialize() {
     })
 }
 
-export {cache, get, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseFile, initializeDatabaseMember, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseSetting, initializeDatabaseUser}
+export {cache, get, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseChat, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseFile, initializeDatabaseMember, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseSetting, initializeDatabaseUser}

@@ -14,12 +14,10 @@ function get() {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    results.forEach(function(item) {
-                        item.conversation = JSON.parse(item.conversation);
-                        item.config = JSON.parse(item.config);
-                    })
+                    resolve(results)
+                } else {
+                    resolve(null)
                 }
-                resolve(results)
             }
         })
     })

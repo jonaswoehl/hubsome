@@ -57,7 +57,7 @@ function getInquiry(memberUuid) {
     })
 }
 
-function getMember(data) {
+function getMember(inquiryUuid) {
     return new Promise(async function(resolve, reject) {
         function getMemberUuid(inquiryUuid) {
             return new Promise(function(resolve, reject) {
@@ -73,12 +73,14 @@ function getMember(data) {
                 })
             })
         }
-        let memberUuid = await getMemberUuid(data.inquiry_uuid);
+        const memberUuid = await getMemberUuid(inquiryUuid);
         if (memberUuid.length > 0) {
-            let tmpArray = [];
-            await Promise.all(memberUuid.map(async function(item) {
-                tmpArray.push(await database.member.data.get(item.resource_uuid))
-            }))
+            const tmpArray = [];
+            for (const memberUuidItem of memberUuid) {
+                const memberData = await database.member.data.get(memberUuidItem.resource_uuid);
+                await database.member.shared.extend(memberData);
+                tmpArray.push(memberData);
+            }
             resolve(tmpArray);
         } else {
             resolve(null)

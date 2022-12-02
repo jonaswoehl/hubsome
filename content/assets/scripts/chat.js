@@ -27,19 +27,17 @@ if (chat) {
         return new Promise(function(resolve, reject) {
             socket.emit("backend/render/chat/conversation", {
                 chat_uuid: chatUuid
-            });
-            socket.on("backend/render/chat/conversation", function(response) {
+            }, function(response) {
                 if (response.status === "success") {
                     const insertHtml = document.createRange().createContextualFragment(response.data);
                     const conversation = chat.querySelector(".conversation");
                     conversation.innerHTML = "";
-                    conversation.appendChild(insertHtml)
+                    conversation.appendChild(insertHtml);
                     resolve()
                 } else {
                     reject(response.error)
-                }
-                socket.off("backend/render/chat/conversation")
-            })
+                }                
+            });
         })
     }
     /**
@@ -104,29 +102,31 @@ if (chat) {
             });
         })
     }
-}
 
-// --------------------------------------------------
-// reply form
-// --------------------------------------------------
-const formChatReply = document.querySelector("#form_chat-reply");
-if (formChatReply) {
-    formChatReply.addEventListener("submit", function(event) {
-        event.preventDefault();
-        const chatUuid = chat.dataset.uuid;
-        const message = formChatReply.querySelector('textarea[name="message').value;
-        let sender = null;
-        const selectSender = formChatReply.querySelector("#select_sender");
-        if (selectSender.dataset.resourceGroupUuid !== "") {
-            sender = selectSender.dataset.resourceGroupUuid
-        }
-        socketFrontend.emit("chat/response", {
-            user_uuid: userUuid,
-            chat_uuid: chatUuid,
-            advisor_uuid: sender,
-            message: message
-        }, function(response) {
-            console.log(response)
+    // --------------------------------------------------
+    // reply form
+    // --------------------------------------------------
+    const formChatReply = document.querySelector("#form_chat-reply");
+    if (formChatReply) {
+        formChatReply.addEventListener("submit", function(event) {
+            event.preventDefault();
+            const chatUuid = chat.dataset.uuid;
+            const message = formChatReply.querySelector('textarea[name="message').value;
+            let sender = null;
+            const selectSender = formChatReply.querySelector("#select_sender");
+            if (selectSender.dataset.resourceGroupUuid !== "") {
+                sender = selectSender.dataset.resourceGroupUuid
+            }
+            socketFrontend.emit("chat/response", {
+                chat_uuid: chatUuid,
+                advisor_uuid: sender,
+                message: message
+            }, async function(response) {
+                socketStatusOverlay(response);
+                if (response.status === "success") {
+                    await renderConversation(chatUuid)
+                }
+            })
         })
-    })
+    }
 }

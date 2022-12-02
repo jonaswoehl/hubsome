@@ -18,21 +18,23 @@
         <div class="chat-content">
             <div class="chat-information">
                 <div class="chat-profile">
-                    {{!-- avatars and profile links for each linked member --}}
-                    <div data-resource="member">
-                        {{#foreach member}}
+                    {{#with member}}
+                        {{!-- avatars and profile links for each linked member --}}
+                        <div data-resource="member">
                             <a href="/backend/member/{{uuid}}/edit">
                                 {{{avatar first_initial=first_name last_initial=last_name resource_group="member" resource_uuid=uuid size="s"}}}
                             </a>
-                        {{/foreach}}
-                    </div>
-                    <div data-resource="advisor">
-                        {{#foreach advisor}}
-                            <a href="/backend/advisor/{{uuid}}/edit" data-resource="advisor">
-                                {{{avatar first_initial=first_name last_initial=last_name resource_group="advisor" resource_uuid=uuid size="s"}}}
-                            </a>
-                        {{/foreach}}
-                    </div>
+                        </div>
+                    {{/with}}
+                    {{#if advisor}}
+                        <div data-resource="advisor">
+                            {{#foreach advisor}}
+                                <a href="/backend/advisor/{{uuid}}/edit" data-resource="advisor">
+                                    {{{avatar first_initial=first_name last_initial=last_name resource_group="advisor" resource_uuid=uuid size="s"}}}
+                                </a>
+                            {{/foreach}}
+                        </div>
+                    {{/if}}
                 </div>
                 <div class="chat-title">
                     <h2>{{title}}</h2>
@@ -45,7 +47,11 @@
                 </div>
             </div>
             <div class="conversation">
-                {{> backend/chat_conversation conversation=conversation}}
+                {{#if message}}
+                    {{> backend/chat_conversation}}
+                {{else}}
+                bisher keine Nachrichten
+                {{/if}}
             </div>
             <form id="form_chat-reply" method="post" data-uuid="{{uuid}}">
                 <h2>Antwort verfassen</h2>

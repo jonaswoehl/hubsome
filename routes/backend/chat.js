@@ -10,14 +10,10 @@ import * as database from "../../scripts/database/index.js";
 
 router.get("/", async function(req, res) {
     const chatAll = await database.chat.all.get();
-    await Promise.all(chatAll.map(async function(chatItem) {
-        await database.chat.shared.extend(chatItem)
-    }))
     if (chatAll !== null) {
-        await Promise.all(chatAll.map(async function(chatItem) {
+        for (const chatItem of chatAll) {
             await database.chat.shared.extend(chatItem)
-            await database.chat.shared.extendConversation(chatItem.conversation)
-        }))        
+        }
     }
     res.render("site/chat/index", {
         title: [{
@@ -30,10 +26,13 @@ router.get("/", async function(req, res) {
 
 router.get("/:uuid/edit", async function(req, res) {
     const chatUuid = req.params.uuid;
-    await database.chat.data.setMessageSeen(chatUuid, "request");
     const chatData = await database.chat.data.get(chatUuid);
     await database.chat.shared.extend(chatData);
-    await database.chat.shared.extendConversation(chatData.conversation);
+    if (chatData.message !== null) {
+        for (const messageItem of chatData.message) {
+            await database.message.data.markUnseenSeen(messageItem.uuid);
+        }
+    }
     const advisorAll = await database.advisor.all.get();
     res.render("site/chat/edit", {
         title: [{

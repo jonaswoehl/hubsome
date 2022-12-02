@@ -114,48 +114,4 @@ function validateResource(chatUuid, resource, resourceUuid) {
     })
 }
 
-function updateConversation(chatUuid, senderUuid, senderResource, type, messageContent) {
-    return new Promise(async function(resolve, reject) {
-        const chatData = await get(chatUuid);
-        const message = new Message(senderUuid, senderResource, type, messageContent);
-        if (chatData.conversation == null || Array.isArray(chatData.conversation) == false) {
-            chatData.conversation = [];
-        }
-        chatData.conversation.push(message);
-        connection.query({
-            sql: "UPDATE chat SET conversation=? WHERE uuid=?",
-            values: [JSON.stringify(chatData.conversation), chatUuid]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(message)
-            }
-        })
-    })
-}
-
-function setMessageSeen(chatUuid, type) {
-    return new Promise(async function(resolve, reject) {
-        const chatData = await get(chatUuid);
-        if (chatData.conversation !== null) {
-            chatData.conversation.forEach(function(conversationItem) {
-                if (conversationItem.type == type && conversationItem.seen == false) {
-                    conversationItem.seen = true
-                }
-            })
-        }
-        connection.query({
-            sql: "UPDATE chat SET conversation=? WHERE uuid=?",
-            values: [JSON.stringify(chatData.conversation), chatUuid]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
-}
-
-export {create, get, getByResource, setActive, setMessageSeen, updateConversation, validateResource};
+export {create, get, getByResource, setActive, validateResource};

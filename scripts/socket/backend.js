@@ -1465,14 +1465,9 @@ export default function(io, socket, sessionData) {
   // --------------------------------------------------
   socket.on("backend/inquiry/reply", async function(data) {
     try {
-      await database.inquiry.data.updateConversation({
-        type: "response",
-        resource: "advisor",
-        resource_uuid: data.user_uuid,
-        inquiry_uuid: data.inquiry_uuid,
-        message: data.message,
-        sender: data.sender
-      })
+      const messageUuid = shared.uuid.create();
+      await database.message.data.create(data.sender, "advisor", data.message, messageUuid);
+      await database.inquiryHasResource.message.create(data.inquiry_uuid, messageUuid);
       socket.emit("backend/inquiry/reply", {
         status: "success"
       })
@@ -1924,24 +1919,24 @@ export default function(io, socket, sessionData) {
   // ----------
   // chats
   // ----------
-  socket.on("backend/render/chat/conversation", async function(data) {
+  socket.on("backend/render/chat/conversation", async function(data, callback) {
     try {
       const chatData = await database.chat.data.get(data.chat_uuid);
       await database.chat.shared.extend(chatData);
       core.engine.backend.renderView("views/partials/backend/chat_conversation.hbs", {
         layout: false,
-        conversation: chatData.conversation
+        message: chatData.message
       }, function(error, html) {
         if (error) {
           throw error
         }
-        socket.emit("backend/render/chat/conversation", {
+        callback({
           status: "success",
-          data: html
+          data: html          
         })
       })
     } catch(error) {
-      socket.emit("backend/render/chat/conversation", {
+      callback({
         status: "error",
         error: error
       })

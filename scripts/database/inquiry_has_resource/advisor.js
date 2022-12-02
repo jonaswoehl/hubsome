@@ -57,7 +57,7 @@ function getInquiry(advisorUuid) {
     })
 }
 
-function getAdvisor(data) {
+function getAdvisor(inquiryUuid) {
     return new Promise(async function(resolve, reject) {
         function getAdvisorUuid(inquiryUuid) {
             return new Promise(function(resolve, reject) {
@@ -73,12 +73,14 @@ function getAdvisor(data) {
                 })
             })
         }
-        let advisorUuid = await getAdvisorUuid(data.inquiry_uuid);
+        const advisorUuid = await getAdvisorUuid(inquiryUuid);
         if (advisorUuid.length > 0) {
-            let tmpArray = [];
-            await Promise.all(advisorUuid.map(async function(item) {
-                tmpArray.push(await database.advisor.data.get(item.resource_uuid))
-            }))
+            const tmpArray = [];
+            for (const advisorUuidItem of advisorUuid) {
+                const advisorData = await database.advisor.data.get(advisorUuidItem.resource_uuid);
+                await database.advisor.shared.extend(advisorData);
+                tmpArray.push(advisorData)
+            }
             resolve(tmpArray);
         } else {
             resolve(null)

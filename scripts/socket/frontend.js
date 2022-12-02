@@ -47,6 +47,21 @@ export default async function(io, socket, sessionData) {
       }
     })
   }
+
+  function getSessionUser() {
+    return new Promise(async function(resolve, reject) {
+      try {
+        if ("user" in sessionData.data) {
+          const user = await database.user.data.get(sessionData.data.user.uuid);
+          resolve(user)
+        } else {
+          resolve(null)
+        }
+      } catch(error) {
+        reject(error)
+      }
+    })
+  }
   /**
    * 
    * @returns an object containing the detected resource and its uuid
@@ -336,9 +351,11 @@ export default async function(io, socket, sessionData) {
       if (permission == false) {
         throw "permission denied"
       }
-      const message = await database.chat.data.updateConversation(chatUuid, sessionResource.uuid, sessionResource.resource, "request", data.message);
+      const messageUuid = shared.uuid.create();
+      await database.message.data.create(sessionResource.uuid, sessionResource.resource, data.message, messageUuid);
+      await database.chatHasResource.message.create(chatUuid, messageUuid);
+      const message = await database.message.data.get(messageUuid);
       socket.join(`chat/${chatUuid}`);
-      await database.chat.shared.extendConversationItem(message);
       socket.to(`chat/${chatUuid}`).emit(`chat/${chatUuid}`, {
         status: "success",
         data: message
@@ -359,10 +376,11 @@ export default async function(io, socket, sessionData) {
         throw "no chat uuid provided"
       }
       const chatUuid = data.chat_uuid;
-      const sessionResource = await getSessionResource();
-      const message = await database.chat.data.updateConversation(chatUuid, sessionResource.uuid, sessionResource.resource, "response", data.message)
+      const messageUuid = shared.uuid.create();
+      await database.message.data.create(data.advisor_uuid, "advisor", data.message, messageUuid);
+      await database.chatHasResource.message.create(chatUuid, messageUuid);
+      const message = await database.message.data.get(messageUuid);
       socket.join(`chat/${chatUuid}`);
-      await database.chat.shared.extendConversationItem(message);
       socket.to(`chat/${chatUuid}`).emit(`chat/${chatUuid}`, {
         status: "success",
         data: message
@@ -402,17 +420,7 @@ export default async function(io, socket, sessionData) {
         throw "no session resource found"
       }
       const uuid = shared.uuid.create();
-      await database.inquiry.data.create({
-        uuid: uuid,
-        title: data.title,
-        message: data.message,
-        status: "open",
-        active: true,
-        sender: {
-          resource: sessionResource.resource,
-          uuid: sessionResource.uuid
-        }
-      });
+      await database.inquiry.data.create(data.title, null, "open", uuid);
       await database.inquiryHasResource[sessionResource.resource].update({
         inquiry_uuid: uuid,
         resource: [sessionResource.uuid],
@@ -429,30 +437,20 @@ export default async function(io, socket, sessionData) {
     }
   });
 
-  socket.on("inquiry/reply", async function(data) {
+  socket.on("inquiry/reply", async function(data, callback) {
     try {
-      let resource;
-      const member = await getSessionMember();
-      resource = member;
-      if (member == null) {
-        const advisor = await getSessionAdvisor();
-        resource = advisor;
-      }
+      const sessionResource = await getSessionResource();
       if (resource == null) {
         throw "no resource found in session"
       }
-      await database.inquiry.data.updateConversation({
-        type: member !== null ? "request" : "response",
-        resource: member !== null ? "member" : "advisor",
-        resource_uuid: resource.uuid,
-        inquiry_uuid: data.inquiry_uuid,
-        message: data.message
-      })
-      socket.emit("inquiry/reply", {
+      const messageUuid = shared.uuid.create();
+      await database.message.data.create(sessionResource.uuid, sessionResource.resource, data.message, messageUuid);
+      await database.inquiryHasResource.message.create(data.inquiry_uuid, data.message);
+      callback({
         status: "success"
       })
     } catch(error) {
-      socket.emit("inquiry/reply", {
+      callback({
         status: "error",
         error: error
       })

@@ -57,4 +57,17 @@ function updateCart(resourceUuid, resource, sessionId) {
     })
 }
 
-export {cache, get, set, clear, clearBySession, updateCart}
+function updateChat(resourceUuid, resource, sessionId) {
+    return new Promise(async function(resolve, reject) {
+        const chatData = await database.chat.data.getByResource(resourceUuid, resource);
+        if (chatData !== null) {
+            await database.chat.shared.extend(chatData)            
+        }
+        const cacheSession = get(sessionId);
+        cacheSession.chat = chatData;
+        set(sessionId, cacheSession);
+        resolve();   
+    })
+}
+
+export {cache, get, set, clear, clearBySession, updateCart, updateChat}

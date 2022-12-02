@@ -45,18 +45,18 @@
                 </div>
             </div>
             <div class="conversation">
-                {{#foreach conversation}}
-                    <div class="conversation-item" data-uuid="{{uuid}}" data-type="{{#has type "==" "request"}}request{{else}}response{{/has}}">
+                {{#foreach message}}
+                    <div class="conversation-item" data-uuid="{{uuid}}" data-type="{{#has resource "==" "member"}}request{{else}}response{{/has}}">
                         <footer class="conversation-item-footer">
-                            <div><strong>{{sender.data.first_name}} {{sender.data.last_name}}</strong> schrieb am {{date created_at}}</div>
+                            <div><strong>{{sender.first_name}} {{sender.last_name}}</strong> schrieb am {{date created_at}}</div>
                             <div class="conversation-item-icons">
-                                {{#has type "==" "response"}}{{{svg "images/icons/edit.svg"}}}{{/has}}
+                                {{#has resource "==" "advisor"}}{{{svg "images/icons/edit.svg"}}}{{/has}}
                                 {{{svg "images/icons/download.svg"}}}
                                 {{{svg "images/icons/bin.svg" data-action="delete"}}}
                             </div>
                         </footer>
                         <div class="conversation-content">
-                            <p>{{message}}</p>
+                            <p>{{{html}}}</p>
                         </div>
                     </div>
                 {{/foreach}}
