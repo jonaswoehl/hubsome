@@ -698,7 +698,7 @@ export default {
       ('${shared.uuid.create()}', 'signin', 'Anmelden', 'setup'),
       ('${shared.uuid.create()}', 'error', 'Fehler', 'setup'),
       ('${shared.uuid.create()}', 'success', 'Geschafft', 'setup'),
-      ('${shared.uuid.create()}', 'share', 'Freigabe', 'setup'),
+      ('${shared.uuid.create()}', 'share', 'Freigabe', 'setup')
     `
   },
   page_has_resource: {
