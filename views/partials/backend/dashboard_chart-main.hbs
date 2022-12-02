@@ -10,52 +10,52 @@
                 {{#if ../session.user.config.dashboard.chart.main.api.request.visible}}
                     <div class="preview" style="background-color: {{../session.user.config.dashboard.chart.main.api.request.color.background}};"></div>
                     <div>API-Anfrage</div>
-                    <div>{{array (lookup ../history.api.request.data @key) "length"}}</div>
+                    <div>{{array "length" (lookup ../history.api.request.data @key)}}</div>
                 {{/if}}
                 {{!-- business --}}
                 {{#if ../session.user.config.dashboard.chart.main.business.create.visible}}
                     <div class="preview" style="background-color: {{../session.user.config.dashboard.chart.main.business.create.color.background}};"></div>               
                     <div>Erstellte {{terminology type="resource" term="business"}}</div>
-                    <div >{{array (lookup ../history.business.create.data @key) "length"}}</div>
+                    <div >{{array "length" (lookup ../history.business.create.data @key)}}</div>
                 {{/if}}
                 {{!-- file --}}
                 {{#if ../session.user.config.dashboard.chart.main.file.upload.visible}}
                     <div class="preview" style="background-color: {{../session.user.config.dashboard.chart.main.file.upload.color.background}};"></div>
                     <div>Datei-Uploads</div>
-                    <div>{{array (lookup ../history.file.upload.data @key) "length"}}</div>
+                    <div>{{array "length" (lookup ../history.file.upload.data @key)}}</div>
                 {{/if}}
                 {{!-- member --}}
                 {{#if ../session.user.config.dashboard.chart.main.member.create.visible}}
                     <div class="preview" style="background-color: {{../session.user.config.dashboard.chart.main.member.create.color.background}};"></div>
                     <div>Erstellte {{terminology type="resource" term="member"}}</div>
-                    <div>{{array (lookup ../history.member.create.data @key) "length"}}</div>
+                    <div>{{array "length" (lookup ../history.member.create.data @key)}}</div>
                 {{/if}}
                 {{#if ../session.user.config.dashboard.chart.main.member.signin.visible}}
                     <div class="preview" style="background-color: {{../session.user.config.dashboard.chart.main.member.signin.color.background}};"></div>
                     <div>Anmeldungen {{terminology type="resource" term="member"}}</div>
-                    <div>{{array (lookup ../history.member.signin.data @key) "length"}}</div>
+                    <div>{{array "length" (lookup ../history.member.signin.data @key)}}</div>
                 {{/if}}
                 {{!-- share --}}
                 {{#if ../session.user.config.dashboard.chart.main.share.create.visible}}
                     <div class="preview" style="background-color: {{../session.user.config.dashboard.chart.main.share.create.color.background}};"></div>
                     <div>Erstellte Dateifreigaben</div>
-                    <div>{{array (lookup ../history.share.create.data @key) "length"}}</div>
+                    <div>{{array "length" (lookup ../history.share.create.data @key)}}</div>
                 {{/if}}
                 {{#if ../session.user.config.dashboard.chart.main.share.view.visible}}
                     <div class="preview" style="background-color: {{../session.user.config.dashboard.chart.main.share.view.color.background}};"></div>
                     <div>Erstellte Dateifreigaben</div>
-                    <div>{{array (lookup ../history.share.view.data @key) "length"}}</div>
+                    <div>{{array "length" (lookup ../history.share.view.data @key)}}</div>
                 {{/if}}
                 {{!-- user --}}
                 {{#if ../session.user.config.dashboard.chart.main.user.create.visible}}
                     <div class="preview" style="background-color: {{../session.user.config.dashboard.chart.main.user.create.color.background}};"></div>
                     <div>Erstellte {{terminology type="resource" term="user"}}</div>
-                    <div>{{array (lookup ../history.user.create.data @key) "length"}}</div>
+                    <div>{{array "length" (lookup ../history.user.create.data @key)}}</div>
                 {{/if}}
                 {{#if ../session.user.config.dashboard.chart.main.user.signin.visible}}
                     <div class="preview" style="background-color: {{../session.user.config.dashboard.chart.main.user.signin.color.background}};"></div>               
                     <div>Anmeldungen {{terminology type="resource" term="user"}}</div>
-                    <div>{{array (lookup ../history.user.signin.data @key) "length"}}</div>
+                    <div>{{array "length" (lookup ../history.user.signin.data @key)}}</div>
                 {{/if}}
             </div>
         </div>

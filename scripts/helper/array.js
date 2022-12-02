@@ -1,4 +1,4 @@
-export default function(array, method, options) {
+export default function(method, array, options) {
   try {
     switch(method) {
       case "length":
@@ -11,6 +11,18 @@ export default function(array, method, options) {
         break;
       case "some":
         if (Array.isArray(array)) {
+          if ("key" in options.hash) {
+            return array.some(function(item) {
+              if (options.hash.key in item === false) {
+                throw "key not found"
+              }
+              if ("regex" in options.hash && options.hash.regex === true) {
+                const regex = new RegExp(options.hash.match, "g")
+                return regex.test(item[options.hash.key])
+              }
+              return item[options.hash.key] == options.hash.match
+            })
+          }
           return array.some(function(item) {
             return item == options.hash.match
           })
@@ -32,6 +44,6 @@ export default function(array, method, options) {
         break;
     }
   } catch(error) {
-    return false
+    return error
   }
 }

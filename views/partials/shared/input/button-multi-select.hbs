@@ -1,5 +1,5 @@
 <div class="button-multi-select" data-resource="{{resource}}" data-property="{{property}}">
     {{#foreach select_option}}
-        <div class="select-option" data-uuid="{{uuid}}" data-active="{{#if (array ../target.audience "some" match=uuid)}}true{{else}}false{{/if}}">{{name}}</div>
+        <div class="select-option" data-uuid="{{uuid}}" data-active="{{#if (array "some" ../target.audience match=uuid)}}true{{else}}false{{/if}}">{{name}}</div>
     {{/foreach}}
 </div>
