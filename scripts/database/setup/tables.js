@@ -196,11 +196,7 @@ export default {
       UNIQUE KEY (uuid, name, reference_number)
     )
     `,
-    dropQuery: "DROP TABLE IF EXISTS business",
-    // defaultInsertQuery: `INSERT INTO business (uuid, name, street, street_number, postal_code, city, email_update, active, created_by) VALUES
-    //   ('` + shared.uuid.create() + `', 'ELASKON Sachsen GmbH & Co. KG für Spezialschmierstoffe', 'Lohrmannstr.', '10', '01237', 'Dresden', true, true, 'setup'),
-    //   ('` + shared.uuid.create() + `', 'Musterfirma GmbH & Co. KG', 'Musterstr.', '1c', '01234', 'Musterstadt', true, false, 'setup')
-    // `
+    dropQuery: "DROP TABLE IF EXISTS business"
   },
   business_has_resource: {
     createQuery: `CREATE TABLE IF NOT EXISTS business_has_resource (
@@ -280,9 +276,9 @@ export default {
     `,
     dropQuery: "DROP TABLE IF EXISTS country",
     defaultInsertQuery: `INSERT INTO country (uuid, name, continent, language, iso_code) VALUES
-    ('` + shared.uuid.create() + `', 'Deutschland', 'Europa', 'de', 'deu'),
-    ('` + shared.uuid.create() + `', 'Österreich', 'Europa', 'de', 'aut'),
-    ('` + shared.uuid.create() + `', 'Schweiz', 'Europa', 'de', 'che')
+    ('${shared.uuid.create()}', 'Deutschland', 'Europa', 'de', 'deu'),
+    ('${shared.uuid.create()}', 'Österreich', 'Europa', 'de', 'aut'),
+    ('${shared.uuid.create()}', 'Schweiz', 'Europa', 'de', 'che')
     `
   },
   component: {
@@ -301,12 +297,12 @@ export default {
     `,
     dropQuery: "DROP TABLE IF EXISTS component",
     defaultInsertQuery: `INSERT INTO component (uuid, code, name, created_by) VALUES
-      ('` + shared.uuid.create() + `', 'dashboard', 'Dashboard', 'setup'),
+      ('${shared.uuid.create()}', 'dashboard', 'Dashboard', 'setup'),
       ('` + uuidComponentSite + `', 'site', 'Seiten', 'setup'),
-      ('` + shared.uuid.create() + `', 'profile', 'Profile', 'setup'),
-      ('` + shared.uuid.create() + `', 'email', 'E-Mail', 'setup'),
-      ('` + shared.uuid.create() + `', 'inquiry', 'Anfragen', 'setup'),
-      ('` + shared.uuid.create() + `', 'file', 'Dateien', 'setup'),
+      ('${shared.uuid.create()}', 'profile', 'Profile', 'setup'),
+      ('${shared.uuid.create()}', 'email', 'E-Mail', 'setup'),
+      ('${shared.uuid.create()}', 'inquiry', 'Anfragen', 'setup'),
+      ('${shared.uuid.create()}', 'file', 'Dateien', 'setup'),
       ('` + uuidComponentSetting + `', 'setting', 'Einstellungen', 'setup')
     `
   },
@@ -354,13 +350,7 @@ export default {
       UNIQUE KEY (uuid, code, name)
     )
     `,
-    dropQuery: "DROP TABLE IF EXISTS division",
-    // defaultInsertQuery: `INSERT INTO division (uuid, code, name, created_by) VALUES
-    // ('` + shared.uuid.create() + `', 'sales_internal', 'Vertriebsinnendienst', 'setup'),
-    // ('` + shared.uuid.create() + `', 'sales_external', 'Vertriebsaußendienst', 'setup'),
-    // ('` + shared.uuid.create() + `', 'marketing', 'Marketing', 'setup'),
-    // ('` + shared.uuid.create() + `', 'purchasing', 'Einkauf', 'setup')
-    // `
+    dropQuery: "DROP TABLE IF EXISTS division"
   },
   email: {
     createQuery: `CREATE TABLE IF NOT EXISTS email (
@@ -454,18 +444,19 @@ export default {
     createQuery: `CREATE TABLE IF NOT EXISTS gender (
       id TINYINT(2) UNSIGNED AUTO_INCREMENT,
       uuid VARCHAR(36) NOT NULL UNIQUE,
-      name_de VARCHAR(50) NOT NULL UNIQUE,
-      name_en VARCHAR(50) NOT NULL UNIQUE,
+      name VARCHAR(50) NOT NULL UNIQUE,
+      salutation_formal VARCHAR(50) NOT NULL,
+      salutation_informal VARCHAR(50) NOT NULL,
       code VARCHAR(5) NOT NULL UNIQUE,
       PRIMARY KEY (id),
       UNIQUE KEY (uuid, name_de, name_en, code)
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS gender",
-    defaultInsertQuery: `INSERT INTO gender (uuid, name_de, name_en, code) VALUES
-      ('` + shared.uuid.create() + `', 'Männlich', 'male', 'm'),
-      ('` + shared.uuid.create() + `', 'Weiblich', 'female', 'f'),
-      ('` + shared.uuid.create() + `', 'Divers', 'non binary', 'd')
+    defaultInsertQuery: `INSERT INTO gender (uuid, name, salutation_formal, salutation_informal, code) VALUES
+      ('${shared.uuid.create()}', 'Männlich', 'Sehr geehrter Herr', 'm'),
+      ('${shared.uuid.create()}', 'Weiblich', 'Sehr geeherte Frau', 'f'),
+      ('${shared.uuid.create()}', 'Divers', 'Sehr geehrte/r', 'd')
     `
   },
   history: {
@@ -565,8 +556,8 @@ export default {
     `,
     dropQuery: "DROP TABLE IF EXISTS member",
     defaultInsertQuery: `INSERT INTO member (uuid, first_name, last_name, email, active, config, created_by) VALUES
-      ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@elaskon.de', true, '` + JSON.stringify(new MemberConfigInit()) + `', 'setup'),
-      ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@me.com', true, '` + JSON.stringify(new MemberConfigInit()) + `', 'setup')
+      ('${shared.uuid.create()}', 'Jonas', 'Wöhl', 'jonas.woehl@elaskon.de', true, '` + JSON.stringify(new MemberConfigInit()) + `', 'setup'),
+      ('${shared.uuid.create()}', 'Jonas', 'Wöhl', 'jonas.woehl@me.com', true, '` + JSON.stringify(new MemberConfigInit()) + `', 'setup')
     `
   },
   membership: {
@@ -1029,8 +1020,8 @@ export default {
     `,
     dropQuery: "DROP TABLE IF EXISTS user",
     defaultInsertQuery: `INSERT INTO user (uuid, first_name, last_name, email, role_uuid, email_update, active, config, created_by) VALUES
-      ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@elaskon.de', '` + uuidRoleAdministrator + `', true, true, '` + JSON.stringify(userConfig) + `', 'setup'),
-      ('` + shared.uuid.create() + `', 'Jonas', 'Wöhl', 'jonas.woehl@me.com', '` + uuidRoleAdministrator + `', true, true, '` + JSON.stringify(userConfig) + `', 'setup')
+      ('${shared.uuid.create()}', 'Jonas', 'Wöhl', 'jonas.woehl@elaskon.de', '` + uuidRoleAdministrator + `', true, true, '` + JSON.stringify(userConfig) + `', 'setup'),
+      ('${shared.uuid.create()}', 'Jonas', 'Wöhl', 'jonas.woehl@me.com', '` + uuidRoleAdministrator + `', true, true, '` + JSON.stringify(userConfig) + `', 'setup')
     `
   },
   voucher: {

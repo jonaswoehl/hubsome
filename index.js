@@ -17,6 +17,9 @@ app.use(bodyParser.urlencoded({
   extended: true
 }));
 
+core.boot.execute();
+core.schedule.executeDefault();
+
 // session needs to be defined before the routes so it is available for them
 import session from "./scripts/session/setup/index.js";
 session(app);
@@ -28,9 +31,6 @@ socket(server);
 // routing is configured in the routes directory
 import routes from "./routes/index.js";
 routes(app);
-
-core.boot.execute();
-core.schedule.executeDefault();
 
 // --------------------------------------------------
 // Starting the app

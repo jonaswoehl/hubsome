@@ -189,8 +189,7 @@ async function startServer() {
                         })
                         sftp.on("OPEN", function(reqId, filename, flags) {
                             console.log(`SSH2 OPEN ${filename} with reqId ${reqId}`)
-                            console.log(`SSH2 OPEN flag ${flags}`)
-                            console.log(`SSH2 OPEN FLAGS converted ${flagsToString(flags)}`)
+                            console.log(`SSH2 OPEN FLAGS ${flagsToString(flags)}`)
                             openFiles.set(handleCount, {
                                 read: false
                             });
@@ -208,9 +207,8 @@ async function startServer() {
                             }
                         })
                         sftp.on("WRITE", function(reqId, handle, offset, data) {
-                            console.log(`SSH2 WRITE handle ${handle.toString()} and data ${data.toString()} with reqId ${reqId}`)
+                            console.log(`SSH2 WRITE handle ${handle.toString()} with reqId ${reqId}`)
                             const requestResourceData = getRequestResourceData(handle.toString());
-                            console.log(requestResourceData)
                             if (requestResourceData.resource_data !== null) {
                                 switch (requestResourceData.format) {
                                     case "hbs":
@@ -253,7 +251,7 @@ async function startServer() {
                 throw error
             });
         }).listen(config.ssh2.server.port, config.ssh2.server.host, function() {
-            console.log(`SSH SERVER LISTENING ON HOST ${config.ssh2.server.host} AND PORT ${config.ssh2.server.port}`)
+            console.log(`[scripts/ssh2] server listening on host ${config.ssh2.server.host} and port ${config.ssh2.server.port}`)
         })
     } catch(error) {
         console.log("Error ssh2 script: " + error)
@@ -267,7 +265,6 @@ async function startServer() {
  */
 function getRequestResourceData(path) {
     try {
-        console.log("GET REQUEST RESOURCE PATH", path)
         // "path" may be a buffer, so it needs to be converted to a string in this case
         if (typeof path !== "string") {
             path = path.toString()
@@ -277,7 +274,6 @@ function getRequestResourceData(path) {
         if (regex.test(path)) {
             path = path.replace(regex, "")
         }
-        console.log("GET REQUEST RESOURCE PATH CLEANED", path)
         const pathComponent = path.split("/");
         const resource = pathComponent[1];
         const slug = pathComponent[pathComponent.length - 2];

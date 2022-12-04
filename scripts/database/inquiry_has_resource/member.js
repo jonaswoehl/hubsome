@@ -28,32 +28,41 @@ function clear(inquiryUuid) {
 
 function getInquiry(memberUuid) {
     return new Promise(async function(resolve, reject) {
-        function getInquiryUuid(memberUuid) {
-            return new Promise(function(resolve, reject) {
-                connection.query({
-                    sql: "SELECT * FROM inquiry_has_resource WHERE resource=? AND resource_uuid=?",
-                    values: ["member", memberUuid]
-                }, function(error, results, fields) {
-                    if (error) {
-                        reject(error)
-                    } else {
-                        resolve(results)
-                    }
-                })
-            })
-        }
-        let inquiryUuid = await getInquiryUuid(memberUuid);
-        if (inquiryUuid.length > 0) {
-            let tmpArray = [];
-            await Promise.all(inquiryUuid.map(async function(item) {
-                tmpArray.push(await database.inquiry.data.get({
-                    uuid: item.inquiry_uuid
-                }))
-            }))
+        const inquiryUuid = await getInquiryUuid(memberUuid);
+        if (inquiryUuid !== null) {
+            const tmpArray = [];
+            for (const inquiryUuidItem of inquiryUuid) {
+                const inquiryData = await database.inquiry.data.get(inquiryUuidItem);
+                await database.inquiry.shared.extend(inquiryData);
+                tmpArray.push(inquiryData)
+            }
             resolve(tmpArray)
         } else {
             resolve(null)
         }
+    })
+}
+
+function getInquiryUuid(memberUuid) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "SELECT * FROM inquiry_has_resource WHERE resource=? AND resource_uuid=?",
+            values: ["member", memberUuid]
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                if (results.length > 0) {
+                    const uuid = [];
+                    for (const inquiryUuidItem of results) {
+                        uuid.push(inquiryUuidItem.inquiry_uuid)
+                    }
+                    resolve(uuid)
+                } else {
+                    resolve(null)
+                }
+            }
+        })
     })
 }
 
@@ -112,4 +121,4 @@ function update(data) {
     })
 }
 
-export {getMember, getInquiry, update};
+export {getMember, getInquiry, getInquiryUuid, update};

@@ -52,9 +52,6 @@ function get(memberUuid) {
         reject(error)
       } else {
         if (results.length > 0) {
-          results[0].config = JSON.parse(results[0].config);
-          await database.member.shared.extend(results[0]);
-          // since the uuid is unique, there can only be one result, which is why the first object of the array is returned
           resolve(results[0])
         } else {
           resolve(null)
