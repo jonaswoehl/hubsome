@@ -12,23 +12,21 @@ import * as ssh2 from "../ssh2/index.js";
 function execute() {
     return new Promise(async function(resolve, reject) {
         try {
-            const t1 = performance.now();
+            referenceTime = performance.now();
             // caches
-            await cacheInitialization();
-            const t2 = performance.now() - t1;
-            console.log(`[performance/boot] cache initialized within ${t2.toFixed(2)} ms`)
+            core.cache.session.clear();
+            core.cache.core.clear();
+            await core.cache.core.initialize();
+            logPerformance("core cache");
             // extensions
             await extensionInitialization();
-            const t3 = performance.now() - t2;
-            console.log(`[performance/boot] extensions initialized within ${t3.toFixed(2)} ms`)
+            logPerformance("extension");
             // locales
-            await localeIndexing();
-            const t4 = performance.now() - t3;
-            console.log(`[performance/boot] locales initialized within ${t4.toFixed(2)} ms`);
+            await locale.dictionary.index();
+            logPerformance("locale");
             // theme
-            const t5 = performance.now() - t4;
-            await themeIndexing();
-            console.log(`[performance/boot] themes initialized within ${t5.toFixed(2)} ms`);
+            await core.cache.theme.initialize();
+            logPerformance("theme");
             // ssh2
             ssh2.startServer();
             resolve();
@@ -37,6 +35,12 @@ function execute() {
             reject(error)
         }
     })
+}
+
+let referenceTime;
+function logPerformance(resource) {
+    const executionTime = performance.now() - referenceTime;
+    console.log(`[scripts/core/boot] ${resource} cached within ${executionTime.toFixed(2)} ms`);
 }
 
 function extensionInitialization() {
@@ -63,41 +67,6 @@ function extensionInitialization() {
                 } catch(error) {}
             });
             resolve()
-        } catch(error) {
-            reject(error)
-        }
-    })
-}
-
-function cacheInitialization() {
-    return new Promise(async function(resolve, reject) {
-        try {
-            core.cache.session.clear();
-            core.cache.core.clear();
-            await core.cache.core.initialize();
-            resolve();
-        } catch(error) {
-            reject(error)
-        }
-    })
-}
-
-function localeIndexing() {
-    return new Promise(async function(resolve, reject) {
-        try {
-            await locale.dictionary.index();
-            resolve();
-        } catch(error) {
-            reject(error)
-        }
-    })
-}
-
-function themeIndexing() {
-    return new Promise(async function(resolve, reject) {
-        try {
-            await core.cache.theme.initialize();
-            resolve();
         } catch(error) {
             reject(error)
         }
