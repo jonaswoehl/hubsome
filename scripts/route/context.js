@@ -18,13 +18,18 @@ function getMember(memberUuid, context, req, options) {
                 options = null
             }
             context.session = {};
-            context.session.member = await database.member.data.get(memberUuid);
-            context.session.member.business = await database.business.data.get(context.session.member.business_uuid);
-            context.session.member.advisor = await database.businessHasResource.advisor.getAdvisor(context.session.member.business_uuid);
-            if (context.session.member.advisor !== null && context.session.member.advisor.length > 0) {
-                await Promise.all(context.session.member.advisor.map(async function(item) {
-                    item.business = await database.business.data.get(item.business_uuid)
-                }))
+            // ----------
+            // member
+            // ----------
+            context.session.member = null;
+            const cacheCoreMember = cacheCore.get("member");
+            if (cacheCoreMember !== null) {
+                const memberIndex = cacheCoreMember.findIndex(function(memberItem) {
+                    return memberItem.uuid === memberUuid
+                })
+                if (memberIndex !== -1) {
+                    context.session.member = cacheCoreMember[memberIndex]
+                }
             }
             // ----------
             // membership
@@ -70,20 +75,17 @@ function getMember(memberUuid, context, req, options) {
             // inquiries
             // ----------
             // get all inquiries linked to the member
-            const memberInquiry = await database.inquiryHasResource.member.getInquiry(context.session.member.uuid);
+            let memberInquiry = null;
+            const memberInquiryUuid = await database.inquiryHasResource.member.getInquiryUuid(context.session.member.uuid);
             // make sure there is at least on inquiry to prevent crashes
-            if (memberInquiry !== null && memberInquiry.length > 0) {
-                // iterate over all the inquiries
-                await Promise.all(memberInquiry.map(async function(item) {
-                    // extend each conversation item
-                    await Promise.all(item.conversation.map(async function(conversationItem) {
-                        conversationItem.sender.data = await database[conversationItem.sender.resource].data.get(conversationItem.sender.uuid)
-                    }));
-                    // get the advisors linked to the inquiry item
-                    item.advisor = await database.inquiryHasResource.advisor.getAdvisor({
-                    inquiry_uuid: item.uuid
-                    });
-                }))
+            if (memberInquiryUuid !== null) {
+                memberInquiry = [];
+                const inquiry = cacheCore.get("inquiry");
+                for (const cacheInquiryItem of inquiry) {
+                    if (memberInquiryUuid.includes(cacheInquiryItem.uuid)) {
+                        memberInquiry.push(cacheInquiryItem)
+                    }
+                }
             };
             context.session.member.inquiry = memberInquiry;
             // ----------
