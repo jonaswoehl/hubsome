@@ -40,31 +40,43 @@ usage:
 */
 function getAdvisor(businessUuid) {
   return new Promise(async function(resolve, reject) {
-    function getAdvisorUuid(businessUuid) {
-      return new Promise(function(resolve, reject) {
-        connection.query({
-          sql: "SELECT * FROM business_has_resource WHERE business_uuid=? AND resource=?",
-          values: [businessUuid, "advisor"]
-        }, function(error, results, fields) {
-          if (error) {
-            reject(error)
-          } else {
-            resolve(results)
-          }
-        })
-      })
+    const advisorUuid = await getAdvisorUuid(businessUuid);
+    if (advisorUuid !== null) {
+      const tmpArray = [];
+      for (const advisorUuidItem of advisorUuid) {
+        const advisorData = await database.advisor.data.get(advisorUuidItem);
+        tmpArray.push(advisorData)
+      }
+      resolve(tmpArray);
+    } else {
+      resolve(null)
     }
-    let advisorUuid = await getAdvisorUuid(businessUuid);
-    let tmpArray = [];
-    if (advisorUuid.length > 0) {
-      await Promise.all(advisorUuid.map(async function(item) {
-        tmpArray.push(await database.advisor.data.get(item.resource_uuid))
-      }))
-    }
-    resolve(tmpArray);
   })
 }
 
+
+function getAdvisorUuid(businessUuid) {
+  return new Promise(function(resolve, reject) {
+    connection.query({
+      sql: "SELECT * FROM business_has_resource WHERE business_uuid=? AND resource=?",
+      values: [businessUuid, "advisor"]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        if (results.length > 0) {
+          const uuid = [];
+          for (const resultItem of results) {
+            uuid.push(resultItem.resource_uuid)
+          }
+          resolve(uuid)
+        } else {
+          resolve(null)
+        }
+      }
+    })
+  })
+}
 /*
 returns an array of all linked businesses to an advisor by his uuid
 usage:

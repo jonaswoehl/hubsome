@@ -40,28 +40,42 @@ usage:
 */
 function getMember(businessUuid) {
   return new Promise(async function(resolve, reject) {
-    function getMemberUuid(businessUuid) {
-      return new Promise(function(resolve, reject) {
-        connection.query({
-          sql: "SELECT * FROM business_has_resource WHERE business_uuid=? AND resource=?",
-          values: [businessUuid, "member"]
-        }, function(error, results, fields) {
-          if (error) {
-            reject(error)
-          } else {
-            resolve(results)
+    const memberUuid = await getMemberUuid(businessUuid);
+    if (memberUuid !== null) {
+      const tmpArray = [];
+      if (memberUuid.length > 0) {
+        for (const memberUuidItem of memberUuid) {
+          const memberData = await database.member.data.get(memberUuidItem);
+          tmpArray.push(memberData)
+        }
+        resolve(tmpArray)
+      }      
+    } else {
+      resolve(null)
+    }
+  })
+}
+
+function getMemberUuid(businessUuid) {
+  return new Promise(function(resolve, reject) {
+    connection.query({
+      sql: "SELECT * FROM business_has_resource WHERE business_uuid=? AND resource=?",
+      values: [businessUuid, "member"]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        if (results.length > 0) {
+          const uuid = [];
+          for (const resultItem of results) {
+            uuid.push(resultItem.resource_uuid)
           }
-        })
-      })
-    }
-    let memberUuid = await getMemberUuid(businessUuid);
-    let tmpArray = [];
-    if (memberUuid.length > 0) {
-      await Promise.all(memberUuid.map(async function(item) {
-        tmpArray.push(await database.member.data.get(item.resource_uuid))
-      }))
-    }
-    resolve(tmpArray);
+          resolve(uuid)
+        } else {
+          resolve(null)
+        }
+      }
+    })
   })
 }
 

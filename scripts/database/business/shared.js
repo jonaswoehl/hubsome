@@ -1,10 +1,14 @@
+import * as advisor from "../advisor/index.js";
 import * as businessHasResource from "../business_has_resource/index.js";
 import * as country from "../country/index.js";
+import * as member from "../member/index.js";
 import * as membership from "../membership/index.js";
 
 const database = {
+    advisor: advisor,
     businessHasResource: businessHasResource,
     country: country,
+    member: member,
     membership: membership
 }
 
@@ -20,6 +24,21 @@ function extendResource(businessItem) {
                 businessItem.membership = await database.membership.data.get(businessItem.membership_uuid);
             }
             businessItem.contact = await database.businessHasResource.contact.getMember(businessItem.uuid);
+            if (businessItem.contact !== null) {
+                for (const memberItem of businessItem.contact) {
+                    await database.member.shared.extend(memberItem, {
+                        business: businessItem
+                    })
+                }
+            }
+            businessItem.advisor = await database.businessHasResource.advisor.getAdvisor(businessItem.uuid);
+            if (businessItem.advisor !== null) {
+                for (const advisorItem of businessItem.advisor) {
+                    await database.advisor.shared.extend(advisorItem, {
+                        business: businessItem
+                    })
+                }
+            }
             resolve(businessItem);
         } catch(error) {
             reject(error)
