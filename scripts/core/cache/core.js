@@ -70,8 +70,8 @@ function initializeDatabaseBusiness() {
             const business = await database.business.all.get();
             if (business !== null) {
                 await Promise.all(business.map(async function(businessItem) {
-                    await database.business.shared.extendResource(businessItem);
-                }))                
+                    await database.business.shared.extendResource(businessItem)
+                }))
             }
             cache.del("business");
             cache.set("business", business);
@@ -180,14 +180,32 @@ function initializeDatabaseFile() {
     })
 }
 
+function initializeDatabaseInquiry() {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const databaseInquiry = await database.inquiry.all.get();
+            if (databaseInquiry !== null) {
+                for (const inquiryItem of databaseInquiry) {
+                    await database.inquiry.shared.extend(inquiryItem)
+                }               
+            }
+            cache.del("inquiry");
+            cache.set("inquiry", databaseInquiry);
+            resolve();
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
 function initializeDatabaseMember() {
     return new Promise(async function(resolve, reject) {
         try {
             const member = await database.member.all.get();
             if (member !== null) {
-                await Promise.all(member.map(async function(memberItem) {
+                for (const memberItem of member) {
                     await database.member.shared.extend(memberItem)
-                }))                
+                }              
             }
             cache.del("member");
             cache.set("member", member);
@@ -203,9 +221,9 @@ function initializeDatabaseNavigation() {
         try {
             const navigation = await database.navigation.all.getByType("frontend");
             if (navigation !== null) {
-                await Promise.all(navigation.map(async function(navigationItem) {
+                for (const navigationItem of navigation) {
                     await database.navigation.shared.extend(navigationItem)
-                }))                
+                }              
             }
             cache.del("navigation");
             cache.set("navigation", navigation);
@@ -345,6 +363,8 @@ function initialize() {
             await initializeDatabaseCountry();
             // file
             await initializeDatabaseFile();
+            // inquiry
+            await initializeDatabaseInquiry();
             // member
             await initializeDatabaseMember();
             // navigation
@@ -368,4 +388,4 @@ function initialize() {
     })
 }
 
-export {cache, get, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseChat, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseFile, initializeDatabaseMember, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseSetting, initializeDatabaseUser}
+export {cache, get, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseChat, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseFile, initializeDatabaseInquiry, initializeDatabaseMember, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseSetting, initializeDatabaseUser}
