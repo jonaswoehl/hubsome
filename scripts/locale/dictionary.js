@@ -9,7 +9,7 @@ function index() {
             const pageAll = cacheCore.get("page");
             if (pageAll !== null) {
                 await Promise.all(pageAll.map(async function(pageItem) {
-                    if (pageItem.html !== null || pageItem.html !== "") {
+                    if (pageItem.html !== null && pageItem.html !== "") {
                         const term = extractTermFromHtml(pageItem.html);
                         await Promise.all(term.map(async function(termItem) {
                             const existingLocale = await database.locale.data.getByResourceAndLocale("page", pageItem.uuid, "de", termItem);
