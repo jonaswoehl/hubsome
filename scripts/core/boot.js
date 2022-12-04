@@ -7,6 +7,7 @@ import * as database from "../database/index.js";
 import { promises as fs } from "fs";
 import path from "path";
 import * as config from "../../config.js";
+import {initializeCache as initializeMediaCache} from "../helper/media.js"
 import * as ssh2 from "../ssh2/index.js";
 
 function execute() {
@@ -27,6 +28,9 @@ function execute() {
             // theme
             await core.cache.theme.initialize();
             logPerformance("theme");
+            // helpers
+            initializeMediaCache();
+            logPerformance("helper");
             // ssh2
             ssh2.startServer();
             resolve();

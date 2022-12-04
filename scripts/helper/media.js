@@ -1,9 +1,12 @@
 // --------------------------------------------------
 // to do
 // --------------------------------------------------
+import * as database from "../database/index.js";
 import * as file from "../file/index.js";
 import * as shared from "../shared/index.js";
 import fs from "fs";
+import NodeCache from "node-cache";
+const cacheMedia = new NodeCache();
 import { cache as cacheCore } from "../core/cache/core.js"
 
 export default function(type, options) {
@@ -103,38 +106,48 @@ export default function(type, options) {
             pathRequest = file.utility.createMediaPathRelative(resource, uuid, type);
             break;
         }
-        // WIP
-        options.hash.validation = "false"
-        // since it adds up to 500 ms processing time, only use validation via cache if requested explicitly
-        if ("validation" in options.hash && options.hash.validation == "false") {
-          mediaPathRelative = `/media${pathRequest}/${fileName}${fileExtension}` 
+        let exists = false;
+        mediaPathRelative = `/media${pathRequest}/${fileName}${fileExtension}`;
+        const cachedExists = cacheMedia.get(mediaPathRelative);
+        if (cachedExists !== undefined) {
+          exists = cachedExists
         } else {
-          const cacheCoreFile = cacheCore.get("file");
-          if (cacheCoreFile === undefined) {
-            throw "no files cached yet"
-          }
-          if (cacheCoreFile === null) {
-            throw "no files indexed yet"
-          }
-          // search in the core file cache for a matching item
-          const cacheCoreFileIndex = cacheCoreFile.findIndex(function(cacheFileItem) {
-            return cacheFileItem.path == pathRequest && cacheFileItem.name == fileName && cacheFileItem.extension == fileExtension
-          });
-          const cacheCoreFileMatch = cacheCoreFileIndex !== -1 ? cacheCoreFile[cacheCoreFileIndex] : null;
-          // if there is a match, it can only be one due to the combination of path, name and extension
-          if (cacheCoreFileMatch !== null) {
-            mediaPathRelative = `/media${cacheCoreFileMatch.path}/${cacheCoreFileMatch.name}${cacheCoreFileMatch.extension}`
-          } else {
-            throw "media not found"
-          }         
+            console.log(`media path ${mediaPathRelative} not found in cache`)
+            const pathAbsolute = file.utility.makePathAbsolute(`${pathRequest}/${fileName}${fileExtension}`, "media");
+            const existsFileSystem = fs.existsSync(pathAbsolute);
+            cacheMedia.set(mediaPathRelative, existsFileSystem)
+            exists = existsFileSystem
         }
-        return true
+        if (exists) {
+            return true
+        } else {
+          mediaPathRelative = "";
+            return false
+        }
       } catch(error) {
-        console.log("MEDIA HELPER ERROR at mediaExists", error)
-        return false
+            console.log("MEDIA HELPER ERROR at mediaExists", error)
+            return false
       }
     }
   } catch(error) {
     return false
   }
 }
+
+function initializeCache() {
+    try {
+        const cacheCoreFile = cacheCore.get("file");
+        if (cacheCoreFile !== null) {
+            for (const fileItem of cacheCoreFile) {
+                if (fileItem.kind === "media") {
+                    cacheMedia.set(`/media${fileItem.path}/${fileItem.name}${fileItem.extension}`, true)
+                }
+            }
+        }
+        return true
+    } catch(error) {
+        throw error
+    }
+}
+
+export {initializeCache}
