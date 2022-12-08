@@ -256,17 +256,17 @@ export default function(io, socket, sessionData) {
   socket.on("search/index", async function() {
     try {
       const articleAll = await database.article.all.get();
-      await Promise.all(articleAll.map(async function(articleItem) {
+      for (const articleItem of articleAll) {
         await database.article.shared.extend(articleItem)
-      }))
+      }
       const pageAll = await database.page.all.get();
-      await Promise.all(pageAll.map(async function(pageItem) {
+      for (const pageItem of pageAll) {
         await database.page.shared.extend(pageItem)
-      }))
+      }
       const businessAll = await database.business.all.get();
-      await Promise.all(businessAll.map(async function(businessItem) {
+      for (const businessItem of businessAll) {
         await database.business.shared.extendResource(businessItem)
-      }))
+      }
       const data = {
         article: articleAll,
         article_group: await database.setting.core.article.getGroupAll(),

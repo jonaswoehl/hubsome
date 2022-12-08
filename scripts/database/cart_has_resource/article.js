@@ -29,32 +29,44 @@ function addArticle(cartUuid, articleUuid) {
 
 function getArticle(cartUuid) {
     return new Promise(async function(resolve, reject) {
-        function getArticleUuid(cartUuid) {
-            return new Promise(function(resolve, reject) {
-              connection.query({
-                sql: "SELECT * FROM cart_has_resource WHERE cart_uuid=? AND resource=?",
-                values: [cartUuid, "article"]
-              }, function(error, results, fields) {
-                if (error) {
-                  reject(error)
-                } else {
-                  resolve(results)
-                }
-              })
-            })
-          }
           const articleUuid = await getArticleUuid(cartUuid);
           const tmpArray = [];
-          if (articleUuid.length > 0) {
-            await Promise.all(articleUuid.map(async function(item) {
-              const articleData = await database.article.data.get(item.resource_uuid);
+          if (articleUuid !== null) {
+            for (const articleUuidItem of articleUuid) {
+              const articleData = await database.article.data.get(articleUuidItem);
               await database.article.shared.extend(articleData);
               tmpArray.push(articleData)
-            }))
+            }
+            resolve(tmpArray);
+          } else {
+            resolve(null)
           }
-          resolve(tmpArray);
     })
 }
+
+function getArticleUuid(cartUuid) {
+    return new Promise(function(resolve, reject) {
+      connection.query({
+        sql: "SELECT * FROM cart_has_resource WHERE cart_uuid=? AND resource=?",
+        values: [cartUuid, "article"]
+      }, function(error, results, fields) {
+        if (error) {
+          reject(error)
+        } else {
+          if (results.length > 0) {
+            const uuid = [];
+            for (const resultItem of results) {
+              uuid.push(resultItem.resource_uuid)
+            }
+            resolve(uuid)
+          } else {
+            resolve(results)
+          }
+          resolve(results)
+        }
+      })
+    })
+  }
 
 function removeArticle(cartUuid, articleUuid) {
   return new Promise(function(resolve, reject) {

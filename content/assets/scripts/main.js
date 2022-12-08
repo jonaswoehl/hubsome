@@ -1778,6 +1778,7 @@ if (searchOverlay && searchToggle) {
   searchToggle.addEventListener("click", function() {
     socket.emit("search/index");
     socket.on("search/index", function(response) {
+      console.log(response)
       if (response.status == "success") {
         searchIndex = response.data;
         displayOverlay(searchOverlay);

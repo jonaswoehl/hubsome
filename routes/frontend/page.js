@@ -102,20 +102,11 @@ router.get("/*", async function(req, res, next) {
         slug = "index";
         renderPage(pageData);
       } else {
-        // check if the theme contains a dedicated index.hbs view
-        if (cacheThemeView.includes("index")) {
-          // index.hbs exists
-          res.render("index", {
-            slug: slug,
-            content: content
-          });
-        } else {
-          // index.hbs does not exist
-          res.render("default", {
-            slug: slug,
-            content: content
-          })
-        }
+        // check if the theme contains a "index.hbs" file
+        return res.render(cacheThemeView.includes("index") ? "index" : "default", {
+          slug: slug,
+          content: content
+        })
       }
     }
   } catch(error) {
@@ -184,14 +175,12 @@ router.get("/*", async function(req, res, next) {
       }},
       partials: await core.engine.frontend.getPartials()
     };
-    const t1 = performance.now();
     // compile the context for the template rendering
     // a themePath should be provided in order to ensure the helpers working
     const context = {...res.locals, ...{
       themePath: themeDirectory,
       context: "page"
     }}
-    // console.log(`PERFORMANCE USING SPREAD: ${performance.now() - t1} ms`)
     // render the template and pass in the custom helpers
     content = core.engine.frontend._renderTemplate(template, context, templateOptions);
     res.locals.site.request = pageData;
@@ -200,23 +189,13 @@ router.get("/*", async function(req, res, next) {
     // --------------------
     // regular route
     // --------------------
-    if (cacheThemeView.includes(slug)) {
-      res.render(slug, {
-        slug: slug,
-        content: content,
-        data: {
-          context: "page"
-        }
-      });
-    } else {
-      res.render("default", {
-        slug: slug,
-        content: content,
-        data: {
-          context: "page"
-        }
-      })
-    }
+    return res.render(cacheThemeView.includes(slug) ? slug : "default", {
+      slug: slug,
+      content: content,
+      data: {
+        context: "page"
+      }
+    });
   }
 });
 
