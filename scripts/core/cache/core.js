@@ -162,6 +162,19 @@ function initializeDatabaseCountry() {
     })
 }
 
+function initializeDatabaseCurrency() {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const currency = await database.currency.all.get();
+            cache.del("currency");
+            cache.set("currency", currency);
+            resolve();
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
 function initializeDatabaseFile() {
     return new Promise(async function(resolve, reject) {
         try {
@@ -361,6 +374,8 @@ function initialize() {
             await initializeDatabaseCookie();
             // country
             await initializeDatabaseCountry();
+            // currency
+            await initializeDatabaseCurrency();
             // file
             await initializeDatabaseFile();
             // inquiry
@@ -388,4 +403,4 @@ function initialize() {
     })
 }
 
-export {cache, get, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseChat, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseFile, initializeDatabaseInquiry, initializeDatabaseMember, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseSetting, initializeDatabaseUser}
+export {cache, get, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseChat, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseCurrency, initializeDatabaseFile, initializeDatabaseInquiry, initializeDatabaseMember, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseSetting, initializeDatabaseUser}
