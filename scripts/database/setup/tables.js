@@ -270,6 +270,7 @@ export default {
       continent VARCHAR(50) NOT NULL,
       language VARCHAR(5) NOT NULL,
       iso_code VARCHAR(3) NOT NULL UNIQUE,
+      currency_uuid VARCHAR(36) NOT NULL,
       PRIMARY KEY (id),
       UNIQUE KEY (uuid, name, iso_code)
     )
@@ -330,11 +331,16 @@ export default {
       uuid VARCHAR(36) NOT NULL UNIQUE,
       name VARCHAR(50) NOT NULL UNIQUE,
       iso_code VARCHAR(3) NOT NULL UNIQUE,
+      symbol VARCHAR(5) NOT NULL,
       PRIMARY KEY (id),
       UNIQUE KEY (uuid, name, iso_code)
     )
     `,
-    dropQuery: "DROP TABLE IF EXISTS currency"
+    dropQuery: "DROP TABLE IF EXISTS currency",
+    defaultInsertQuery: `INSERT INTO currency (uuid, name, iso_code, symbol) VALUES
+    ('${shared.uuid.create()}', 'Euro', 'eur', 'de', '€'),
+    ('${shared.uuid.create()}', 'Dollar (US)', 'usd', 'de', '$')
+    `
   },
   division: {
     createQuery: `CREATE TABLE IF NOT EXISTS division (
