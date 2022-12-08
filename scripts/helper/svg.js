@@ -13,6 +13,7 @@ import path from "path";
 // custom modules
 // --------------------------------------------------
 import * as config from "../../config.js";
+import * as file from "../../scripts/file/index.js";
 import NodeCache from "node-cache";
 const cacheHelperSvgFrontend = new NodeCache();
 const cacheHelperSvgBackend = new NodeCache();
@@ -21,7 +22,10 @@ let target = "frontend";
 
 export default function(subpath, options) {
   // regex to evaluate, wether the helper was called from the backend or the frontend
-  let regexTheme = /content\/themes/g;
+  const regexTheme = /content\/themes/g;
+  const regexMedia = /^\/media/g;
+  const subPathIsMediaPath = regexMedia.test(subpath);
+  console.log(`SVG subpath is media path: ${subPathIsMediaPath} (${subpath})`)
   // initialize the variable that will hold the relative path (to the app) of the svg to read
   // default
   // called from backend
@@ -47,7 +51,7 @@ export default function(subpath, options) {
     target = "backend"
   }
   // construct the path to the file
-  let svgPath = path.join(assetsPath, subpath);
+  const svgPath = subPathIsMediaPath ? file.utility.makePathAbsolute(subpath.replace(regexMedia, ""), "media") : path.join(assetsPath, subpath);
   try {
     const cacheTarget = target === "frontend" ? cacheHelperSvgFrontend : cacheHelperSvgBackend;
     const svgCached = cacheTarget.get(svgPath);
