@@ -14,15 +14,11 @@ const database = {
 
 const defaultColumn = ["id", "uuid", "name", "alias", "street", "street_number", "postal_code", "city", "country_uuid", "reference_number", "membership_uuid", "email_update", "active", "created_at", "updated_at", "updated_by"];
 
-function extendResource(businessItem) {
+function extendResource(businessItem, options) {
     return new Promise(async function(resolve, reject) {
         try {
-            if (businessItem.country_uuid !== null) {
-                businessItem.country = await database.country.data.get(businessItem.country_uuid);
-            }
-            if (businessItem.membership_uuid !== null) {
-                businessItem.membership = await database.membership.data.get(businessItem.membership_uuid);
-            }
+            businessItem.country = businessItem.country_uuid !== null ? await database.country.data.get(businessItem.country_uuid) : null;
+            businessItem.membership = businessItem.membership !== null ? await database.membership.data.get(businessItem.membership_uuid) : null;
             businessItem.contact = await database.businessHasResource.contact.getMember(businessItem.uuid);
             if (businessItem.contact !== null) {
                 for (const memberItem of businessItem.contact) {
@@ -31,14 +27,14 @@ function extendResource(businessItem) {
                     })
                 }
             }
-            businessItem.advisor = await database.businessHasResource.advisor.getAdvisor(businessItem.uuid);
-            if (businessItem.advisor !== null) {
-                for (const advisorItem of businessItem.advisor) {
-                    await database.advisor.shared.extend(advisorItem, {
-                        business: businessItem
-                    })
-                }
-            }
+            // businessItem.advisor = await database.businessHasResource.advisor.getAdvisor(businessItem.uuid);
+            // if (businessItem.advisor !== null) {
+            //     for (const advisorItem of businessItem.advisor) {
+            //         await database.advisor.shared.extend(advisorItem, {
+            //             business: businessItem
+            //         })
+            //     }
+            // }
             resolve(businessItem);
         } catch(error) {
             reject(error)
