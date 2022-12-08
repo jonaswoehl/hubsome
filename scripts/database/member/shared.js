@@ -11,8 +11,9 @@ function extend(memberItem, options) {
     return new Promise(async function(resolve, reject) {
         try {
             markCustom(memberItem);
+            console.log(options)
             if (options !== undefined && "business" in options) {
-                memberItem.business = options.business
+                memberItem.business = {...options.business}
             } else {
                 memberItem.business = memberItem.business_uuid !== null ? await database.business.data.get(memberItem.business_uuid) : null;
                 if (memberItem.business !== null) {
