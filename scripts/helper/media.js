@@ -1,9 +1,7 @@
 // --------------------------------------------------
 // to do
 // --------------------------------------------------
-import * as database from "../database/index.js";
 import * as file from "../file/index.js";
-import * as shared from "../shared/index.js";
 import fs from "fs";
 import NodeCache from "node-cache";
 const cacheMedia = new NodeCache();
