@@ -60,7 +60,7 @@ router.get("/*", async function(req, res, next) {
             // check if the page belongs to a collection and re-route if necessary
             processCollection(pageData);
             // render the page to the client
-            renderPage(pageData)
+            return renderPage(pageData)
           } else {
             // check if there is a dedicated signin route and if the member is signed in
             processSignin();
@@ -79,7 +79,7 @@ router.get("/*", async function(req, res, next) {
             // check if the page belongs to a collection and re-route if necessary
             processCollection(pageData)
             // render the page to the client
-            renderPage(pageData)
+            return renderPage(pageData)
           }
         } else {
           throw new shared.error.Create(404)
@@ -100,7 +100,7 @@ router.get("/*", async function(req, res, next) {
       // make sure that a page with the slug "index" was defined in the backend
       if (typeof pageData == "object" && "html" in pageData) {
         slug = "index";
-        renderPage(pageData);
+        return renderPage(pageData);
       } else {
         // check if the theme contains a "index.hbs" file
         return res.render(cacheThemeView.includes("index") ? "index" : "default", {
