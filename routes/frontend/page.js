@@ -119,17 +119,10 @@ router.get("/*", async function(req, res, next) {
       }
     }
   } catch(error) {
-    if (cacheThemeView.includes("error")) {
-      res.render("error", {
-        slug: slug,
-        error: error
-      })
-    } else {
-      res.render("default", {
-        slug: slug,
-        content: error
-      })
-    }
+    return res.render(cacheThemeView.includes("status") ? "status" : "default", {
+      slug: slug,
+      status: error
+    })
   }
   function processSignin() {
     // --------------------
