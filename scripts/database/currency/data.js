@@ -14,7 +14,7 @@ function get(currencyUuid) {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    resolve(results)
+                    resolve(results[0])
                 } else {
                     resolve(null)
                 }
