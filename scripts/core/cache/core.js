@@ -403,4 +403,4 @@ function initialize() {
     })
 }
 
-export {cache, get, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseChat, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseCurrency, initializeDatabaseFile, initializeDatabaseInquiry, initializeDatabaseMember, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseSetting, initializeDatabaseUser}
+export {cache, get, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseCart, initializeDatabaseChat, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseCurrency, initializeDatabaseFile, initializeDatabaseInquiry, initializeDatabaseMember, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseSetting, initializeDatabaseUser}

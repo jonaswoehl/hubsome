@@ -57,6 +57,17 @@ function updateCart(resourceUuid, resource, sessionId) {
     })
 }
 
+function clearCart(sessionId) {
+    try {
+        const cacheSession = get(sessionId);
+        cacheSession.cart = null;
+        set(sessionId, cacheSession);
+        return true
+    } catch(error) {
+        throw error
+    }
+}
+
 function updateChat(resourceUuid, resource, sessionId) {
     return new Promise(async function(resolve, reject) {
         const chatData = await database.chat.data.getByResource(resourceUuid, resource);
@@ -70,4 +81,4 @@ function updateChat(resourceUuid, resource, sessionId) {
     })
 }
 
-export {cache, get, set, clear, clearBySession, updateCart, updateChat}
+export {cache, get, set, clear, clearBySession, clearCart, updateCart, updateChat}

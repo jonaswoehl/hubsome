@@ -84,4 +84,19 @@ function removeArticle(cartUuid, articleUuid) {
   })
 }
 
-export {addArticle, getArticle, removeArticle};
+function clear(cartUuid) {
+  return new Promise(function(resolve, reject) {
+    connection.query({
+      sql: "DELETE FROM cart_has_resource WHERE cart_uuid=? AND resource=?",
+      values: [cartUuid, "article"]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve()
+      }
+    })
+  })
+}
+
+export {addArticle, getArticle, removeArticle, clear};

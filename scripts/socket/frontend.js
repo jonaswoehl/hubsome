@@ -302,7 +302,7 @@ export default async function(io, socket, sessionData) {
         throw "no session resource found"
       }
       const sessionCart = await database.cart.data.getByResource(sessionResource.resource, sessionResource.uuid);
-      if (sessionCart == null) {
+      if (sessionCart === null) {
         throw "no session cart found"
       }
       await database.cartHasResource.article.removeArticle(sessionCart.uuid, data.article_uuid);
@@ -316,6 +316,33 @@ export default async function(io, socket, sessionData) {
         status: "error",
         error: error
       })
+    }
+  })
+
+  // --------------------------------------------------
+  // order
+  // --------------------------------------------------
+  socket.on("order/create", async function(callback) {
+    try {
+        const sessionResource = await getSessionResource();
+        const sessionCart = await database.cart.data.getByResource(sessionResource.resource, sessionResource.uuid);
+        if (sessionCart === null) {
+            throw "no session cart found"
+        }
+        const orderUuid = shared.uuid.create();
+        await database.order.data.createFromCart(sessionCart.uuid, orderUuid);
+        core.cache.session.clearCart(sessionData.session_id);
+        await core.cache.core.initializeDatabaseCart();
+        const orderData = await database.order.data.get(orderUuid);
+        callback({
+            status: "success",
+            order: orderData
+        })
+    } catch(error) {
+        callback({
+            status: "error",
+            error: error
+        })
     }
   })
 

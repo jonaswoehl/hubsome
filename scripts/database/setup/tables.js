@@ -664,6 +664,7 @@ export default {
       order_uuid VARCHAR(36) NOT NULL,
       resource_uuid VARcHAR(36) NOT NULL,
       resource VARCHAR(50) NOT NULL,
+      resource_data TEXT,
       PRIMARY KEY (id)
     )
     `,
