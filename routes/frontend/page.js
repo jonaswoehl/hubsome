@@ -12,6 +12,7 @@ import * as config from "../../config.js";
 import * as core from "../../scripts/core/index.js";
 import * as route from "../../scripts/route/index.js";
 import * as locale from "../../scripts/locale/index.js";
+import * as database from "../../scripts/database/index.js";
 import { cache as cacheCore } from "../../scripts/core/cache/core.js";
 import { cache as cacheTheme } from "../../scripts/core/cache/theme.js";
 
@@ -189,6 +190,7 @@ router.get("/*", async function(req, res, next) {
     // --------------------
     // regular route
     // --------------------
+    database.history.data.create("page", pageData.uuid, "view");
     return res.render(cacheThemeView.includes(slug) ? slug : "default", {
       slug: slug,
       content: content,
