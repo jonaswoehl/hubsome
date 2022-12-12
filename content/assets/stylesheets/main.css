@@ -2083,7 +2083,7 @@ account edit (member, user, business, ...)
   justify-content: space-between;
   gap: 2rem;
 }
-.backend_content-account-history {
+.backend_content-account-event {
   padding: 2rem;
 }
 input[type="text"], textarea {
@@ -2093,31 +2093,31 @@ input[type="text"], textarea {
   background-color: transparent;
   border: 1px solid var(--color-elaskon-generic-dark-shade-1);
 }
-.backend_content-account-history {
+.backend_content-account-event {
   flex-grow: 1;
   flex-basis: auto;
   border: 1px solid var(--color-elaskon-web-darkgrey);
 }
-.backend_account-history-list {
+.backend_account-event-list {
   display: flex;
   flex-direction: column;
 }
-.backend_account-history-list-row {
+.backend_account-event-list-row {
   display: flex;
   flex-direction: row;
   padding: 0.4rem;
 }
-.backend_account-history-list-row a {
+.backend_account-event-list-row a {
   display: flex;
   flex-direction: row;
   flex-grow: 1;
   color: inherit;
 }
-.backend_account-history-list-header {
+.backend_account-event-list-header {
   font-size: 0.6rem;
   text-transform: uppercase;
 }
-.backend_account-history-list-column-main {
+.backend_account-event-list-column-main {
   flex-grow: 1;
 }
 
