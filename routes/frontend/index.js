@@ -35,6 +35,7 @@ router.use("/*", async function(req, res, next) {
 // --------------------------------------------------
 router.use(async function(req, res, next) {
     try {
+        const t0 = performance.now();
         // get the cached context for the session id of the request
         let cachedContext = core.cache.session.get(req.sessionID);
         // no context is cached yet, build the cache
@@ -49,9 +50,9 @@ router.use(async function(req, res, next) {
             if (req.session.member) {
                 // extend res.locals with the member specific context
                 await route.context.getMember(req.session.member.uuid, contextToCache, req, {
-                file: {
-                    path: "path" in req.query ? req.query.path : null
-                }
+                    file: {
+                        path: "path" in req.query ? req.query.path : null
+                    }
                 })
             }
             // --------------------
@@ -60,9 +61,9 @@ router.use(async function(req, res, next) {
             if (req.session.advisor) {
                 // extend res.locals with the advisor specific context
                 await route.context.getAdvisor(req.session.advisor.uuid, contextToCache, req, {
-                file_path: "path" in req.query ? req.query.path : null
-                })
-            }
+                    file_path: "path" in req.query ? req.query.path : null
+                    })
+                }
             }
             // write the compiled context to the cache identified by the session id
             core.cache.session.set(req.sessionID, contextToCache);
@@ -70,13 +71,16 @@ router.use(async function(req, res, next) {
             cachedContext = contextToCache;
             sessionContext[req.sessionID] = contextToCache;
             sessionExpress[req.sessionID] = {
-            req: req,
-            res: res
+                req: req,
+                res: res
             }
         };
+        const t1 = performance.now();
         // update the cache with request specific information
         await route.context.getRequestInformation(cachedContext, req, res);
+        console.log(`request information provided after ${performance.now() - t1} ms`)
         res.locals = {...res.locals, ...cachedContext};
+        console.log(`cache processing done after ${performance.now() - t0} ms`)
         next();
     } catch(error) {
         console.log(`error when creating cache for request: ${error}`)
