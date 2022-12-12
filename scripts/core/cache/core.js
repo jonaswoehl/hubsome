@@ -87,9 +87,9 @@ function initializeDatabaseCart() {
         try {
             const cart = await database.cart.all.get();
             if (cart !== null) {
-                await Promise.all(cart.map(async function(cartItem) {
+                for (const cartItem of cart) {
                     await database.cart.shared.extendResource(cartItem)
-                }))                
+                }              
             }
             cache.del("cart");
             cache.set("cart", cart);

@@ -57,11 +57,37 @@ function updateCart(resourceUuid, resource, sessionId) {
     })
 }
 
+function updateSessionResourceCart(resourceUuid, resource, sessionId) {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const cartData = await database.cart.data.getByResource(resource, resourceUuid);
+            await database.cart.shared.extendResource(cartData);
+            const cacheSession = get(sessionId);
+            cacheSession.session[resource].cart = cartData;
+            set(sessionId, cacheSession);
+            resolve();
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
 function clearCart(sessionId) {
     try {
         const cacheSession = get(sessionId);
         cacheSession.cart = null;
-        set(sessionId, cacheSession);
+        cache.set(sessionId, cacheSession);
+        return true
+    } catch(error) {
+        throw error
+    }
+}
+
+function clearSessionResourceCart(resource, sessionId) {
+    try {
+        const cacheSession = get(sessionId);
+        cacheSession.session[resource].cart = null;
+        cache.set(sessionId, cacheSession);
         return true
     } catch(error) {
         throw error
