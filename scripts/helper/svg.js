@@ -25,7 +25,6 @@ export default function(subpath, options) {
   const regexTheme = /content\/themes/g;
   const regexMedia = /^\/media/g;
   const subPathIsMediaPath = regexMedia.test(subpath);
-  console.log(`SVG subpath is media path: ${subPathIsMediaPath} (${subpath})`)
   // initialize the variable that will hold the relative path (to the app) of the svg to read
   // default
   // called from backend

@@ -1,5 +1,5 @@
 import * as database from "../database/index.js";
-import { cache as cacheCore } from "../core/cache/core.js";
+import * as core from "../core/index.js";
 
 /**
  * 
@@ -8,7 +8,7 @@ import { cache as cacheCore } from "../core/cache/core.js";
 function getSupported() {
     return new Promise(async function(resolve, reject) {
         try {
-            const cacheCoreSetting = cacheCore.get("setting");
+            const cacheCoreSetting = core.cache.core.get("setting");
             const languageAvailable = cacheCoreSetting !== undefined ? cacheCoreSetting.core.language : await database.setting.core.language.getAvailable() ;
             const localeSupported = [...new Set(languageAvailable.map(function(item) {
               return item.language
@@ -38,7 +38,7 @@ function getDefault() {
 function getValid() {
     return new Promise(async function(resolve, reject) {
         try {
-            const cacheCoreCountry = cacheCore.get("country");
+            const cacheCoreCountry = core.cache.core.get("country");
             const countryAll = cacheCoreCountry !== undefined ? cacheCoreCountry : await database.country.all.get();
             const localeValid = [...new Set(countryAll.map(function(item) {
                 return item.language
@@ -102,13 +102,13 @@ function getCurrent(req, res) {
                         resourceActive = item
                     }
                 })
-                const cacheCoreResource = cacheCore.get(resourceActive);
+                const cacheCoreResource = core.cache.core.get(resourceActive);
                 const indexResource = cacheCoreResource.findIndex(function(resourceItem) {
                     return resourceItem.uuid === req.session[resourceActive].uuid
                 });
                 const resourceData = cacheCoreResource !== null && indexResource !== -1 ? cacheCoreResource[indexResource] : null;
                 if (resourceData !== null && resourceData.business_uuid !== null) {
-                    const cacheCoreBusiness = cacheCore.get("business");
+                    const cacheCoreBusiness = core.cache.core.get("business");
                     const indexBusiness = cacheCoreBusiness.findIndex(function(businessItem) {
                         return businessItem.uuid === resourceData.business_uuid
                     })

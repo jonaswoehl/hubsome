@@ -11,7 +11,6 @@ function extend(memberItem, options) {
     return new Promise(async function(resolve, reject) {
         try {
             markCustom(memberItem);
-            console.log(options)
             if (options !== undefined && "business" in options) {
                 memberItem.business = {...options.business}
             } else {

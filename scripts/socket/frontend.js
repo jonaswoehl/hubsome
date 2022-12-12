@@ -1,14 +1,8 @@
 import * as core from "../core/index.js";
 import * as database from "../database/index.js";
-import * as config from "../../config.js";
 import * as email from "../email/index.js";
-import * as file from "../file/index.js";
-import * as helper from "../helper/index.js";
 import * as shared from "../shared/index.js";
-import * as session from "../session/index.js";
 import * as route from "../route/index.js";
-import * as locale from "../locale/index.js";
-import * as extensionDirectory from "../../content/themes/partner.elaskon.de-theme/extensions/index.js";
 
 export default async function(io, socket, sessionData) {
   /**
@@ -330,7 +324,7 @@ export default async function(io, socket, sessionData) {
         }
         const orderUuid = shared.uuid.create();
         await database.order.data.createFromCart(sessionCart.uuid, orderUuid);
-        core.cache.session.clearCart(sessionData.session_id);
+        core.cache.session.clearSessionResourceCart(sessionResource.resource, sessionData.session_id);
         await core.cache.core.initializeDatabaseCart();
         const orderData = await database.order.data.get(orderUuid);
         callback({
@@ -506,7 +500,7 @@ export default async function(io, socket, sessionData) {
   socket.on("search", async function(data, callback) {
     const query = data.query;
     try {
-      const cache = await core.cache.session.get(sessionData.session_id);
+      const cache = core.cache.session.get(sessionData.session_id);
       const result = {};
       if (shared.regex.validSearchCharacter.test(query) === false) {
         throw "invalid search query"
@@ -542,16 +536,16 @@ export default async function(io, socket, sessionData) {
               break;
           }
           // iterate over the filterable properties to check for matches
-          targetProperty.forEach(function(propertyItem) {
+          for (const targetPropertyItem of targetProperty) {
             // iterate over all searchable resources
             cache[parentKey].forEach(function(cacheItem) {
               // check if the desired property is a searchable string and check if the query matches
-              if (typeof cacheItem[propertyItem] == "string" && cacheItem[propertyItem].toLowerCase().includes(query.toLowerCase())) {
+              if (typeof cacheItem[targetPropertyItem] == "string" && cacheItem[targetPropertyItem].toLowerCase().includes(query.toLowerCase())) {
                 // if a match was found the respective item appended to the result object
                 result[parentKey].add(cacheItem)
               }
-            })
-          })
+            })            
+          }
           result[parentKey] = [...result[parentKey]]
         }        
       }
