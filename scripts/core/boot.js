@@ -7,30 +7,34 @@ import * as database from "../database/index.js";
 import { promises as fs } from "fs";
 import path from "path";
 import * as config from "../../config.js";
-import {initializeCache as initializeMediaCache} from "../helper/media.js"
+import { initializeCache as initializeMediaCache } from "../helper/media.js"
 import * as ssh2 from "../ssh2/index.js";
 
 function execute() {
     return new Promise(async function(resolve, reject) {
         try {
             referenceTime = performance.now();
+            // ----------
             // caches
+            // ----------
+            // session
             core.cache.session.clear();
+            // core
             core.cache.core.clear();
             await core.cache.core.initialize();
             logPerformance("core cache");
-            // extensions
-            await extensionInitialization();
-            logPerformance("extension");
-            // locales
-            await locale.dictionary.index();
-            logPerformance("locale");
             // theme
             await core.cache.theme.initialize();
-            logPerformance("theme");
-            // helpers
+            logPerformance("theme cache");
+            await extensionInitialization();
+            logPerformance("extension");
             initializeMediaCache();
             logPerformance("helper");
+            // ----------
+            // locales
+            // ----------
+            await locale.dictionary.index();
+            logPerformance("locale");
             // ssh2
             ssh2.startServer();
             resolve();
