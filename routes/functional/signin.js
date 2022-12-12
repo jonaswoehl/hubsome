@@ -50,6 +50,7 @@ router.post("/:target?", async function(req, res, next) {
   let renderEngine;
   let viewDirectory;
   let viewName = "default.hbs";
+  const themeActive = core.cache.theme.get("data");
   switch (resource) {
     case "user":
       renderEngine = core.engine.backend;
@@ -57,7 +58,7 @@ router.post("/:target?", async function(req, res, next) {
       break;
     default:
       renderEngine = core.engine.frontend;
-      viewDirectory = "content/themes/partner.elaskon.de-theme/views"
+      viewDirectory = `content/themes/${themeActive.file.name}/views`
       break;
   }
   try {

@@ -3,29 +3,22 @@
 // --------------------------------------------------
 import express from "express";
 const router = express.Router();
-import path from "path";
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
 import * as shared from "../../scripts/shared/index.js";
-import * as config from "../../config.js";
 import * as core from "../../scripts/core/index.js";
 import * as route from "../../scripts/route/index.js";
 import * as locale from "../../scripts/locale/index.js";
 import * as database from "../../scripts/database/index.js";
-import { cache as cacheCore } from "../../scripts/core/cache/core.js";
-import { cache as cacheTheme } from "../../scripts/core/cache/theme.js";
 
-const themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme");
-const themeViewsDirectory = path.join(themeDirectory, "views");
-// --------------------------------------------------
-// handling of requests via https://partner.elaskon.de/
-// --------------------------------------------------
 router.get("/*", async function(req, res, next) {
+  const t0 = performance.now()
+  const themeActive = core.cache.theme.get("data");
   const localeAssigned = res.locals.connection.request.locale;
   const routeItem = route.slug.getRouteItem(req.params["0"], localeAssigned);
-  const cacheCorePage = cacheCore.get("page");
-  const cacheThemeView = cacheTheme.get("view");
+  const cacheCorePage = core.cache.core.get("page");
+  const cacheThemeView = core.cache.theme.get("view");
   let slug = route.slug.extractFromRouteItem(routeItem);
   // initialize the variable that will hold the compiled html to be insertend in the {{{content}}} block in the view
   let content;
@@ -42,17 +35,20 @@ router.get("/*", async function(req, res, next) {
           return res.redirect(`/${localeAssigned}`);
         case "signin":
           if (cacheThemeView.includes("signin")) {
-            res.locals.site.current = {...{resource: "page"}, ...{
+            res.locals.site.current = {
+              resource: "page",
               slug: "signin"
-            }};
+            };
             return res.render("signin", res.locals)
           } else {
             return res.render("default", res.locals)
           }
       }
+      const t1 = performance.now();
       const pageIndex = cacheCorePage.findIndex(function(pageItem) {
         return pageItem.slug === slug
       })
+      console.log(`it took ${performance.now() - t1} ms to find the page`)
       pageData = pageIndex !== -1 ? cacheCorePage[pageIndex] : null;
       if (pageData !== null) {
         if (pageData.published == true) {
@@ -179,7 +175,7 @@ router.get("/*", async function(req, res, next) {
     // compile the context for the template rendering
     // a themePath should be provided in order to ensure the helpers working
     const context = {...res.locals, ...{
-      themePath: themeDirectory,
+      themePath: themeActive.file.path_absolute,
       context: "page"
     }}
     // render the template and pass in the custom helpers
@@ -190,7 +186,8 @@ router.get("/*", async function(req, res, next) {
     // --------------------
     // regular route
     // --------------------
-    database.history.data.create("page", pageData.uuid, "view");
+    database.event.data.create("page", pageData.uuid, "view");
+    console.log(`it took ${performance.now() - t0} ms from start to before render`)
     return res.render(cacheThemeView.includes(slug) ? slug : "default", {
       slug: slug,
       content: content,

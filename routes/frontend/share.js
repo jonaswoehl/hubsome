@@ -6,19 +6,13 @@ import path from "path";
 // custom modules
 // --------------------------------------------------
 import * as config from "../../config.js";
-import * as file from "../../scripts/file/index.js";
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 import * as core from "../../scripts/core/index.js";
-
-let themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme");
-let themeViewsDirectory = path.join(themeDirectory, "views");
-let themeLayoutsDirectory = path.join(themeViewsDirectory, "layouts");
-/*
-handling of requests via https://partner.elaskon.de/dashboard
-*/
 router.get("/:token", async function(req, res) {
   try {
+    const themeActive = core.cache.theme.get("data");
+    const themeViewsDirectory = path.join(themeActive.file.path_absolute, "views");
     // request data
     const token = req.params.token;
     const pathRequest = "path" in req.query ? req.query.path : null;
@@ -81,7 +75,7 @@ router.get("/:token", async function(req, res) {
     }
   } catch(error) {
     if (fs.existsSync(path.join(themeViewsDirectory, "error.hbs"))) {
-      res.render("error", {
+      res.render("status", {
         error: error
       })
     } else {

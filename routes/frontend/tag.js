@@ -5,16 +5,11 @@ import path from "path";
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-import * as config from "../../config.js";
-import * as file from "../../scripts/file/index.js";
 import * as database from "../../scripts/database/index.js";
-import * as shared from "../../scripts/shared/index.js";
-let themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme");
-let themeViewsDirectory = path.join(themeDirectory, "views");
-let themeLayoutsDirectory = path.join(themeViewsDirectory, "layouts");
-/*
-handling of requests via https://partner.elaskon.de/dashboard
-*/
+import * as core from "../../scripts/core/index.js";
+const themeActive = core.cache.theme.get("data");
+const themeViewsDirectory = path.join(themeActive.file.path_absolute, "views");
+
 router.get("/:slug", async function(req, res) {
   let slug = req.params.slug;
   let tagData = await database.tag.data.getBySlug(slug);

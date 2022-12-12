@@ -12,14 +12,9 @@ import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 import * as route from "../../scripts/route/index.js";
 
-let themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme");
-let themeViewsDirectory = path.join(themeDirectory, "views");
-let themeLayoutsDirectory = path.join(themeViewsDirectory, "layouts");
-
-/*
-handling of requests via https://partner.elaskon.de/dashboard
-*/
 router.get("/:slug", async function(req, res) {
+  const themeActive = core.cache.theme.get("data");
+  const themeViewsDirectory = path.join(themeActive.file.path_absolute, "views");
   let slug = req.params.slug;
   try {
     let postData = await database.post.data.getBySlug(slug);
@@ -45,7 +40,7 @@ router.get("/:slug", async function(req, res) {
     }
   } catch(error) {
     if (fs.existsSync(path.join(themeViewsDirectory, "error.hbs")) == true) {
-      res.render("error", {
+      res.render("status", {
         slug: slug,
         error: error
       })

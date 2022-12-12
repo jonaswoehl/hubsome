@@ -337,6 +337,24 @@ function initializeDatabaseRole() {
     })
 }
 
+function initializeDatabaseTheme() {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const theme = await database.theme.all.get();
+            if (theme !== null) {
+                for (const themeItem of theme) {
+                    await database.theme.shared.extend(themeItem)
+                }           
+            }
+            cache.del("theme");
+            cache.set("theme", theme);
+            resolve();
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
 function initializeDatabaseUser() {
     return new Promise(async function(resolve, reject) {
         try {
@@ -394,6 +412,8 @@ function initialize() {
             await initializeDatabaseSetting();
             // script
             await initializeDatabaseScript();
+            // theme
+            await initializeDatabaseTheme();
             // user
             await initializeDatabaseUser();
             resolve();
@@ -403,4 +423,4 @@ function initialize() {
     })
 }
 
-export {cache, get, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseCart, initializeDatabaseChat, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseCurrency, initializeDatabaseFile, initializeDatabaseInquiry, initializeDatabaseMember, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseSetting, initializeDatabaseUser}
+export {cache, get, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseCart, initializeDatabaseChat, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseCurrency, initializeDatabaseFile, initializeDatabaseInquiry, initializeDatabaseMember, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseSetting, initializeDatabaseTheme, initializeDatabaseUser}

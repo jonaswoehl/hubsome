@@ -1,5 +1,6 @@
 import * as shared from "../../shared/index.js";
 import connection from "./connection.js";
+import * as config from "../../../config.js";
 
 function getColumn(tableName) {
   return new Promise(function(resolve, reject) {
@@ -55,7 +56,7 @@ function getTableSize(tableName) {
   return new Promise(function(resolve, reject) {
     connection.query({
       sql: "SELECT TABLE_NAME AS ?, ROUND(DATA_LENGTH + INDEX_LENGTH) AS ? FROM information_schema.TABLES WHERE TABLE_SCHEMA=? AND TABLE_NAME=?",
-      values: ["name", "size", "partner.elaskon.de", tableName]
+      values: ["name", "size", config.database.connection.database, tableName]
     }, function(error, results, fields) {
       if (error) {
         reject(error)
@@ -70,7 +71,7 @@ function getTableAllSize() {
   return new Promise(function(resolve, reject) {
     connection.query({
       sql: "SELECT TABLE_NAME AS ?, ROUND(DATA_LENGTH + INDEX_LENGTH) AS ?, TABLE_ROWS AS ? FROM information_schema.TABLES WHERE TABLE_SCHEMA=?",
-      values: ["name", "size", "amount", "partner.elaskon.de"]
+      values: ["name", "size", "amount", config.database.connection.database]
     }, function(error, results, fields) {
       if (error) {
         reject(error)

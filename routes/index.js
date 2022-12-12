@@ -90,12 +90,13 @@ export default function(app) {
   // ----------
   // frontend
   // ----------
+  const themeActive = core.cache.theme.get("data");
   // make the assets folder defined in config.js available from outside
-  app.use("/assets", express.static("content/themes/partner.elaskon.de-theme/assets"));
+  app.use("/assets", express.static(`content/themes/${themeActive.file.name}/assets`));
   // needs to be at the end, otherwise all requests are caught by the "/" path
   app.use("/", function(req, res, next) {
     // set the default views path to the /views directory inside the currently active theme folder
-    app.set("views", path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme", "views"));
+    app.set("views", path.join(config.app.root, config.app.theme.path, config.app.theme.directory, themeActive.file.name, "views"));
     // create an express handlebars instance dedicated to the frontend
     app.engine(".hbs", core.engine.frontend.engine);
     // proceed to the next middleware which does the actual routing

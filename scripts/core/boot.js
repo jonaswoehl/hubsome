@@ -50,7 +50,11 @@ function logPerformance(resource) {
 function extensionInitialization() {
     return new Promise(async function(resolve, reject) {
         try {
-            const pathDirectory = path.join(config.app.root, "content/themes/partner.elaskon.de-theme/extensions/");
+            const themeActive = core.cache.theme.get("data");
+            if (themeActive === null) {
+                throw "no active theme found"
+            }
+            const pathDirectory = path.join(config.app.root, `content/themes/${themeActive.file.name}/extensions/`);
             // get the extensions in the directory
             const extensionDirectory = await fs.readdir(pathDirectory);
             // iterate over the extensions

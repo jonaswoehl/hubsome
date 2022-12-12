@@ -2,6 +2,7 @@ import path from "path";
 import { promises as fs } from "fs";
 import NodeCache from "node-cache";
 const cache = new NodeCache();
+import * as database from "../../database/index.js";
 
 import * as config from "../../../config.js";
 
@@ -30,13 +31,23 @@ function clear() {
 function initialize() {
     return new Promise(async function(resolve, reject) {
         try {
-            const themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, "partner.elaskon.de-theme", "views");
-            try {
-                await fs.access(themeDirectory)
-            } catch(error) {
-                throw `can not access path ${themeDirectory}`
+            const themeActive = await database.theme.data.getActive();
+            if (themeActive === null) {
+                throw "no active theme found"
             }
-            const themeDirectoryContent = await fs.readdir(themeDirectory);
+            await database.theme.shared.extend(themeActive);
+            const themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, themeActive.file.name);
+            const themeViewDirectory = path.join(themeDirectory, "views");
+            themeActive.file.path_absolute = themeDirectory;
+            try {
+                await fs.access(themeViewDirectory)
+            } catch(error) {
+                throw `can not access path ${themeViewDirectory}`
+            }
+            // ----------
+            // views
+            // ----------
+            const themeDirectoryContent = await fs.readdir(themeViewDirectory);
             const view = [];
             const regex = /\.hbs$/gm;
             for (const fileItem of themeDirectoryContent) {
@@ -44,7 +55,11 @@ function initialize() {
                     view.push(fileItem.replace(regex, ""))
                 }
             }
-            cache.set("view", view)
+            cache.set("view", view);
+            // ----------
+            // data
+            // ----------
+            cache.set("data", themeActive);
             resolve()
         } catch(error) {
             reject(`[core/cache] initializeTheme() error: ${error}`)

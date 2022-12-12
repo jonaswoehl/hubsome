@@ -37,7 +37,6 @@ function getActive() {
           reject(error)
         } else {
           if (results.length > 0) {
-            results[0].config = JSON.parse(results[0].config)
             resolve(results[0])
           } else {
             resolve(null)

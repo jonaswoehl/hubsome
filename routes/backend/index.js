@@ -76,7 +76,6 @@ router.use(async function(req, res, next) {
 
 // --------------------------------------------------
 // check if the user has an active and signed in session
-// executes on every call of https://partner.elaskon.de/backend/[...]
 // --------------------------------------------------
 router.use(async function(req, res, next) {
   // if the user is already signed
