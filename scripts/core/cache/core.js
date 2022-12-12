@@ -105,9 +105,9 @@ function initializeDatabaseChat() {
         try {
             const chat = await database.chat.all.get();
             if (chat !== null) {
-                await Promise.all(chat.map(async function(chatItem) {
+                for (const chatItem of chat) {
                     await database.chat.shared.extend(chatItem)
-                }))                
+                }              
             }
             cache.del("chat");
             cache.set("chat", chat);

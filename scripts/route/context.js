@@ -157,6 +157,16 @@ function getMember(memberUuid, context, req, options) {
             if (cacheCoreCartIndex !== -1) {
                 context.session.member.cart = cacheCoreCart[cacheCoreCartIndex]
             }
+            // ----------
+            // chat
+            // ----------
+            context.session.member.chat = null;
+            const cacheCoreChat = cacheCore.get("chat");
+            if (cacheCoreChat !== null) {
+                context.session.member.chat = cacheCoreChat.filter(function(item) {
+                    return item.resource === "member" && item.resource_uuid === context.session.member.uuid
+                })
+            }
             resolve(context)
         } catch (error) {
             reject(error)
@@ -409,10 +419,6 @@ function getRequestInformation(context, req, res) {
                         context.session[resourceItem].file = null;
                     }
                 })
-            }
-            if (sessionResource !== null) {
-                const sessionResourceCache = cacheSession.get(req.sessionID);
-                context.session[sessionResource.resource].chat = "chat" in sessionResourceCache === false ? await core.cache.session.updateChat(sessionResource.uuid, sessionResource.resource, req.sessionID) : sessionResourceCache.chat;
             }
             // ----------
             // resource config

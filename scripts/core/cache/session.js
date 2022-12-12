@@ -17,7 +17,7 @@ function get(sessionId) {
 
 function set(sessionId, data) {
     try {
-        cache.set(sessionId, data)
+        cache.set(sessionId, data);
         return true
     } catch(error) {
         throw error
@@ -94,17 +94,21 @@ function clearSessionResourceCart(resource, sessionId) {
     }
 }
 
-function updateChat(resourceUuid, resource, sessionId) {
+function updateSessionResourceChat(resourceUuid, resource, sessionId) {
     return new Promise(async function(resolve, reject) {
-        const chatData = await database.chat.data.getByResource(resourceUuid, resource);
-        if (chatData !== null) {
-            await database.chat.shared.extend(chatData)            
+        try {
+            const chatData = await database.chat.data.getByResource(resourceUuid, resource);
+            if (chatData !== null) {
+                await database.chat.shared.extend(chatData)            
+            }
+            const cacheSession = get(sessionId);
+            cacheSession.session[resource].chat = chatData;
+            set(sessionId, cacheSession);
+            resolve();   
+        } catch(error) {
+            reject(error)
         }
-        const cacheSession = get(sessionId);
-        cacheSession.chat = chatData;
-        set(sessionId, cacheSession);
-        resolve();   
     })
 }
 
-export {cache, get, set, clear, clearBySession, clearCart, updateCart, updateChat}
+export {cache, get, set, clear, clearBySession, clearCart, clearSessionResourceCart, updateCart, updateSessionResourceCart, updateSessionResourceChat}
