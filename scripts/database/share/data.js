@@ -3,10 +3,10 @@
 // e.g. database
 // --------------------------------------------------
 import connection from "../setup/connection.js";
-import * as history from "../history/index.js";
+import * as event from "../event/index.js";
 import * as token from "../token/index.js";
 const database = {
-  history: history,
+  event: event,
   token: token
 }
 import * as shared from "../../shared/index.js";
@@ -26,7 +26,7 @@ function create(name, resource, resourceUuid, message, userUuid) {
       if (error) {
         reject(error)
       } else {
-        await history.data.create("share", shareUuid, "create");
+        await event.data.create("share", shareUuid, "create");
         resolve()
       }
     })

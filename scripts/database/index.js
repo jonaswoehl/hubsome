@@ -19,7 +19,7 @@ import * as extension from "./extension/index.js";
 import * as file from "./file/index.js";
 import * as fileHasResource from "./file_has_resource/index.js";
 import * as gender from "./gender/index.js";
-import * as history from "./history/index.js";
+import * as event from "./event/index.js";
 import * as locale from "./locale/index.js";
 import * as mailbox from "./mailbox/index.js";
 import * as member from "./member/index.js";
@@ -55,4 +55,4 @@ import * as token from "./token/index.js";
 import * as user from "./user/index.js";
 import * as voucher from "./voucher/index.js";
 
-export {advisor, api, article, articleHasResource, business, businessHasResource, cart, cartHasResource, chat, chatHasResource, cookie, component, country, currency, division, email, emailHasResource, extension, file, fileHasResource, gender, history, inquiry, inquiryHasResource, locale, mailbox, member, membership, message, messageHasResource, navigation, navigationHasResource, order, orderHasResource, page, pageHasResource, post, postHasResource, promotion, promotionHasResource, role, roleHasResource, script, scriptHasResource, section, sectionHasResource, session, setting, setup, share, survey, tag, theme, token, user, voucher}
+export {advisor, api, article, articleHasResource, business, businessHasResource, cart, cartHasResource, chat, chatHasResource, cookie, component, country, currency, division, email, emailHasResource, event, extension, file, fileHasResource, gender, inquiry, inquiryHasResource, locale, mailbox, member, membership, message, messageHasResource, navigation, navigationHasResource, order, orderHasResource, page, pageHasResource, post, postHasResource, promotion, promotionHasResource, role, roleHasResource, script, scriptHasResource, section, sectionHasResource, session, setting, setup, share, survey, tag, theme, token, user, voucher}

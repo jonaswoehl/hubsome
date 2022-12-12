@@ -16,7 +16,7 @@
   {{{avatar first_initial=member.first_name last_initial=member.last_name update=true resource_group="member" resource_uuid=member.uuid size="s"}}}
   <div class="">
     <div class="content-profile-header-primary font_strong">{{member.first_name}} {{member.last_name}}</div>
-    <div class="content-profile-header-secondary">{{> backend/profile-header_history resource=member}}</div>
+    <div class="content-profile-header-secondary">{{> backend/profile-header_event resource=member}}</div>
   </div>
 </div>
 
@@ -120,21 +120,21 @@
     </main>
   </form>
   {{!-- main section --}}
-  {{!-- history of the member --}}
-  <div class="backend_content-account-history content-profile-item">
+  {{!-- event of the member --}}
+  <div class="backend_content-account-event content-profile-item">
     <h1 class="form_section-title">Historie</h1>
-    {{#if member.history}}
-    <ul class="backend_account-history-list">
-      <li class="backend_account-history-list-row backend_account-history-list-header">
-        <div class="backend_account-history-list-column-main">Ereignis</div>
-        <div class="backend_account-history-list-column">Zeitpunkt</div>
+    {{#if member.event}}
+    <ul class="backend_account-event-list">
+      <li class="backend_account-event-list-row backend_account-event-list-header">
+        <div class="backend_account-event-list-column-main">Ereignis</div>
+        <div class="backend_account-event-list-column">Zeitpunkt</div>
       </li>
-      {{#each member.history}}
-      <li class="backend_account-history-list-row">
-        <div class="backend_account-history-list-column-main">
+      {{#each member.event}}
+      <li class="backend_account-event-list-row">
+        <div class="backend_account-event-list-column-main">
           {{this.event}}
         </div>
-        <div class="backend_account-history-list-column">
+        <div class="backend_account-event-list-column">
           {{date this.created_at}}
         </div>
       </li>

@@ -1,9 +1,9 @@
-import * as history from "../history/index.js";
+import * as event from "../event/index.js";
 import * as gender from "../gender/index.js";
 import * as userConfig from "./config.js";
 const database = {
     gender: gender,
-    history: history,
+    event: event,
     user: {
         config: userConfig
     }

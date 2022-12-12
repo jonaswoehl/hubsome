@@ -11,6 +11,7 @@ import path from "path";
 import * as database from "../../scripts/database/index.js";
 import * as config from "../../config.js";
 import * as shared from "../../scripts/shared/index.js";
+import * as core from "../../scripts/core/index.js";
 
 router.get("/:resource/:identifier?", async function(req, res) {
   // get the current timestamp for calculating the execution time
@@ -30,7 +31,7 @@ router.get("/:resource/:identifier?", async function(req, res) {
     // get the api rights linked to the request token
     const apiData = await database.api.data.get(tokenData.resource_uuid);
     // write a record to the database for statistics
-    await database.history.data.create("api", apiData.uuid, "request");
+    await database.event.data.create("api", apiData.uuid, "request");
     // make sure that the api access is not marked as suspended/inactive
     if (apiData.active == true) {
       const apiConfig = apiData.config;
@@ -77,7 +78,7 @@ router.get("/:resource/:identifier?", async function(req, res) {
             await extendExtensionData(resourceData, resource);
             filterInternalProperty(resourceData);
             // write a record to the database for statistics
-            await database.history.data.create("api", apiData.uuid, "request_success");
+            await database.event.data.create("api", apiData.uuid, "request_success");
             // send the request result
             res.json({
               status: "success",
@@ -86,22 +87,22 @@ router.get("/:resource/:identifier?", async function(req, res) {
             })
           } else {
             // write a record to the database for statistics
-            await database.history.data.create("api", apiData.uuid, "request_error-permission");
+            await database.event.data.create("api", apiData.uuid, "request_error-permission");
             throw "permission to resource '" + resource + "' denied";
           }
         } else {
           // write a record to the database for statistics
-          await database.history.data.create("api", apiData.uuid, "request_error-invalid");
+          await database.event.data.create("api", apiData.uuid, "request_error-invalid");
           throw "no resource specified";
         }
       } else {
         // write a record to the database for statistics
-        await database.history.data.create("api", apiData.uuid, "request_error-permission");
+        await database.event.data.create("api", apiData.uuid, "request_error-permission");
         throw "permission for method 'read' denied";
       }
     } else {
       // write a record to the database for statistics
-      await database.history.data.create("api", apiData.uuid, "request_error-inactive");
+      await database.event.data.create("api", apiData.uuid, "request_error-inactive");
       // api access is not marked as "active"
       // hand an error message to the global error
       throw "token suspended"
@@ -155,10 +156,11 @@ router.get("/:resource/:identifier?", async function(req, res) {
         // const activeThemeData = await database.theme.data.getActive();
         // const activeThemeFileData = await database.file.data.get(activeThemeData.file_uuid);
         // const themePath = path.join(config.app.root, activeThemeData.path);
-        const extension = fs.readdirSync(path.join(config.app.root, "content/themes/partner.elaskon.de-theme/extensions/"));
+        const themeActive = core.cache.theme.get("data");
+        const extension = fs.readdirSync(path.join(config.app.root, `content/themes/${themeActive.file.name}/extensions/`));
         await Promise.all(extension.map(async function(extensionItem, index) {
           try {
-            const extensionFilePath = path.join(config.app.root, `content/themes/partner.elaskon.de-theme/extensions/${extensionItem}`)
+            const extensionFilePath = path.join(config.app.root, `content/themes/${themeActive.file.name}/extensions/${extensionItem}`)
             if (fs.lstatSync(extensionFilePath).isDirectory() && fs.existsSync(path.join(extensionFilePath, "config.json"))) {
               const extensionConfig = JSON.parse(fs.readFileSync(path.join(extensionFilePath, "config.json")));
               if ("setting" in extensionConfig && "core" in extensionConfig.setting && "api" in extensionConfig.setting.core && resource in extensionConfig.setting.core.api && "extend" in extensionConfig.setting.core.api[resource]) {

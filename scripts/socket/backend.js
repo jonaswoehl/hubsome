@@ -549,24 +549,24 @@ export default function(io, socket, sessionData) {
     try {
       switch (data.type) {
         case "overview":
-          let historyFileUpload = await database.history.all.getByResource("file", "upload", data.segment);
-          let historyMemberCreate = await database.history.all.getByResource("member", "create", data.segment);
-          let historyUserSignin = await database.history.all.getByResource("user", "signin", data.segment);
-          let historyShareCreate = await database.history.all.getByResource("share", "create", data.segment);
+          const eventFileUpload = await database.event.all.getByResource("file", "upload", data.segment);
+          const eventMemberCreate = await database.event.all.getByResource("member", "create", data.segment);
+          const eventUserSignin = await database.event.all.getByResource("user", "signin", data.segment);
+          const eventShareCreate = await database.event.all.getByResource("share", "create", data.segment);
           socket.emit("backend/dashboard/chart", {
             type: "overview",
             data: {
               file: {
-                upload: historyFileUpload
+                upload: eventFileUpload
               },
               member: {
-                create: historyMemberCreate
+                create: eventMemberCreate
               },
               share: {
-                create: historyShareCreate
+                create: eventShareCreate
               },
               user: {
-                signin: historyUserSignin
+                signin: eventUserSignin
               }
             }
           })
@@ -1661,7 +1661,7 @@ export default function(io, socket, sessionData) {
       const viewPath = path.join(config.app.root, "views/partials/backend/dashboard_chart-main.hbs");
       const context = {
         layout: false,
-        history: {
+        event: {
           api: {
             request: await getDashboardChartMainDataset("api", "request")
           },

@@ -3,12 +3,12 @@ needs to be defined as object in order to be able to call the scripts the same w
 e.g. database
 */
 import connection from "../setup/connection.js";
-import * as history from "../history/index.js";
+import * as event from "../event/index.js";
 import * as gender from "../gender/index.js";
 import { get as userConfigGet } from "./config.js";
 const database = {
   gender: gender,
-  history: history
+  event: event
 }
 import * as shared from "../../shared/index.js";
 import { Init as ConfigInit } from "./config.js";
@@ -28,7 +28,7 @@ function create(genderUuid, firstName, lastName, email, businessUuid, roleUuid, 
       if (error) {
         reject(error)
       } else {
-        await database.history.data.create("user", uuid, "create");
+        await database.event.data.create("user", uuid, "create");
         resolve();
       }
     })

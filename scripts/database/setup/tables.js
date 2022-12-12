@@ -465,8 +465,8 @@ export default {
       ('${shared.uuid.create()}', 'Divers', 'Sehr geehrte/r', 'd')
     `
   },
-  history: {
-    createQuery: `CREATE TABLE IF NOT EXISTS history (
+  event: {
+    createQuery: `CREATE TABLE IF NOT EXISTS event (
       id BIGINT(10) UNSIGNED AUTO_INCREMENT,
       resource VARCHAR(50) NOT NULL,
       resource_uuid VARCHAR(36) NOT NULL,
@@ -475,7 +475,7 @@ export default {
       PRIMARY KEY (id)
     )
     `,
-    dropQuery: "DROP TABLE IF EXISTS history"
+    dropQuery: "DROP TABLE IF EXISTS event"
   },
   inquiry: {
     createQuery: `CREATE TABLE IF NOT EXISTS inquiry (

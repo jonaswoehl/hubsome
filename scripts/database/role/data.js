@@ -3,9 +3,9 @@ needs to be defined as object in order to be able to call the scripts the same w
 e.g. database
 */
 import connection from "../setup/connection.js";
-import * as history from "../history/index.js";
+import * as event from "../event/index.js";
 const database = {
-  history: history
+  event: event
 }
 import * as shared from "../../shared/index.js";
 
@@ -18,7 +18,7 @@ function create(uuid, code, name, userUuid) {
       if (error) {
         reject(error)
       } else {
-        await database.history.data.create("role", uuid, "create");
+        await database.event.data.create("role", uuid, "create");
         resolve();
       }
     })

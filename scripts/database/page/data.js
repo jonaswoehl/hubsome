@@ -3,12 +3,12 @@
 // e.g. database
 // --------------------------------------------------
 import connection from "../setup/connection.js";
-import * as history from "../history/index.js";
+import * as event from "../event/index.js";
 import * as pageShared from "./shared.js";
 import * as pageHasResource from "../page_has_resource/index.js";
 import * as setting from "../setting/index.js";
 const database = {
-  history: history,
+  event: event,
   page: {
     shared: pageShared
   },
@@ -28,7 +28,7 @@ function create(slug, title, html, css, js, restricted, published, userUuid) {
       if (error) {
         reject(error)
       } else {
-        await database.history.data.create("page", uuid, "create");
+        await database.event.data.create("page", uuid, "create");
         resolve();
       }
     })

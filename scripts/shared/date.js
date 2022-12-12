@@ -25,7 +25,7 @@ function group(results, groupBy) {
         // construct the string that will be the name of the date
         let dateString = helper.date(resultItem.created_at, "yyyy-mm-dd");
         if (dayObject[dateString]) {
-          // push the current history item to the object
+          // push the current event item to the object
           dayObject[dateString].push(resultItem);
         }
       })

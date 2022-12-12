@@ -4,11 +4,11 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as token from "../token/index.js";
-import * as history from "../history/index.js";
+import * as event from "../event/index.js";
 import * as shared from "../../shared/index.js";
 const database = {
   token: token,
-  history: history,
+  event: event,
   shared: shared
 }
 class InitConfig {
@@ -130,7 +130,7 @@ function create(name, description, active, userUuid) {
       if (error) {
         reject(error)
       } else {
-        await database.history.data.create("api", uuid, "create");
+        await database.event.data.create("api", uuid, "create");
         resolve();
       }
     })

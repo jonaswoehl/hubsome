@@ -123,7 +123,7 @@ router.get("/", async function(req, res) {
         }
       }
     },
-    history: {
+    event: {
       api: {
         request: await getDataset("api", "request"),
       },
@@ -157,8 +157,8 @@ router.get("/", async function(req, res) {
 function getDataset(resource, event) {
   return new Promise(async function(resolve, reject) {
     try {
-      const data = await database.history.all.getByResourceAndDate(resource, event, "current_month", "day");
-      const previous = await database.history.all.getByResourceAndDate(resource, event, "previous_month", "day");
+      const data = await database.event.all.getByResourceAndDate(resource, event, "current_month", "day");
+      const previous = await database.event.all.getByResourceAndDate(resource, event, "previous_month", "day");
       const length = sumEventActions(data);
       const trend = ((length / sumEventActions(previous) * 100) - 100).toFixed(2);
 

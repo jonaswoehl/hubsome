@@ -3,9 +3,9 @@
 // e.g. database
 // --------------------------------------------------
 import connection from "../setup/connection.js";
-import * as history from "../history/index.js";
+import * as event from "../event/index.js";
 const database = {
-  history: history
+  event: event
 }
 import * as shared from "../../shared/index.js";
 
@@ -20,7 +20,7 @@ function create(name, slug, descriptionExternal, descriptionInternal, internal, 
       if (error) {
         reject(error)
       } else {
-        await database.history.data.create("tag", uuid, "create");
+        await database.event.data.create("tag", uuid, "create");
         resolve();
       }
     })

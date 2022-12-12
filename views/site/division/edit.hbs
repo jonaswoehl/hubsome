@@ -51,16 +51,16 @@
   </form>
   {{!-- main section --}}
   {{!-- linked posts --}}
-  <div class="backend_content-account-history content-profile-item">
+  <div class="backend_content-account-event content-profile-item">
     <h1 class="form_section-title">Verknüpfte Mitarbeiter</h1>
     {{#if division.advisor}}
-    <ul class="backend_account-history-list">
-      <li class="backend_account-history-list-row backend_account-history-list-header">
-        <div class="backend_account-history-list-column-main">Titel</div>
+    <ul class="backend_account-event-list">
+      <li class="backend_account-event-list-row backend_account-event-list-header">
+        <div class="backend_account-event-list-column-main">Titel</div>
       </li>
       {{#each division.advisor}}
-      <li class="backend_account-history-list-row">
-        <div class="backend_account-history-list-column-main">
+      <li class="backend_account-event-list-row">
+        <div class="backend_account-event-list-column-main">
           {{this.first_name}} {{this.last_name}}
         </div>
       </li>

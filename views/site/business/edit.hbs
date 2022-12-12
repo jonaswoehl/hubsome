@@ -17,7 +17,7 @@
   {{{avatar first_initial=business.data.name update=true resource_group="business" resource_uuid=business.data.uuid size="s"}}}
   <div class="">
     <div class="content-profile-header-primary">{{business.data.name}}</div>
-    <div class="content-profile-header-secondary">{{> backend/profile-header_history resource=business}}</div>
+    <div class="content-profile-header-secondary">{{> backend/profile-header_event resource=business}}</div>
   </div>
 </div>
 
@@ -147,21 +147,21 @@
   </form>
   {{!-- main section --}}
   {{!-- employees of the business --}}
-  <div class="backend_content-account-history content-profile-item">
+  <div class="backend_content-account-event content-profile-item">
     <h1 class="form_section-title">Verknüpfte Partner</h1>
     {{#if business.member}}
-    <ul class="backend_account-history-list">
-      <li class="backend_account-history-list-row backend_account-history-list-header">
-        <div class="backend_account-history-list-column-main">Name</div>
-        <div class="backend_account-history-list-column">E-Mail-Adresse</div>
+    <ul class="backend_account-event-list">
+      <li class="backend_account-event-list-row backend_account-event-list-header">
+        <div class="backend_account-event-list-column-main">Name</div>
+        <div class="backend_account-event-list-column">E-Mail-Adresse</div>
       </li>
       {{#each business.member}}
-      <li class="backend_account-history-list-row">
+      <li class="backend_account-event-list-row">
         <a href="/backend/member/{{uuid}}/edit">
-          <div class="backend_account-history-list-column-main">
+          <div class="backend_account-event-list-column-main">
             {{this.first_name}} {{this.last_name}}
           </div>
-          <div class="backend_account-history-list-column">
+          <div class="backend_account-event-list-column">
             {{this.email}}
           </div>
         </a>

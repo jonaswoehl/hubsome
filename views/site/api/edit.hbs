@@ -10,7 +10,7 @@
     </div>
     <div class="">
       <div class="content-profile-header-primary">{{api.data.name}}</div>
-      <div class="content-profile-header-secondary">{{> backend/profile-header_history resource=api}}</div>
+      <div class="content-profile-header-secondary">{{> backend/profile-header_event resource=api}}</div>
     </div>
   </div>
   <div class="content-profile-header-item chart-api">
@@ -137,7 +137,7 @@
 
   let currentDate = new Date();
   {{!-- main chart --}}
-  const labels = [{{#each api.history.data}}"{{@key}}"{{#unless @last}},{{/unless}}{{/each}}];
+  const labels = [{{#each api.event.data}}"{{@key}}"{{#unless @last}},{{/unless}}{{/each}}];
   let lineWidth = 2;
   const dataApi = {
       labels: labels,
@@ -148,7 +148,7 @@
         pointRadius: 0,
         cubicInterpolationMode: "monotone",
         spanGaps: true,
-        data: [{{#each api.history.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
+        data: [{{#each api.event.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
       }, {
         backgroundColor: css.variable.color.dark_shade_3,
         borderColor: css.variable.color.dark_shade_3,
@@ -157,7 +157,7 @@
         cubicInterpolationMode: "monotone",
         spanGaps: true,
         borderDash: [4,4],
-        data: [{{#each api.history.previous}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
+        data: [{{#each api.event.previous}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}],
       }]
     };
   const configApi = {

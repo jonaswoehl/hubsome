@@ -44,7 +44,7 @@ router.get("/:uuid/edit", async function (req, res) {
   // fetch the needed data from the database
   const memberData = await database.member.data.get(memberUuid);
   memberData.business = await database.business.data.get(memberData.business_uuid);
-  memberData.history = await database.history.data.getByResource("member", memberUuid);
+  memberData.event = await database.event.data.getByResource("member", memberUuid);
   const businessData = await database.business.all.get();
   if (businessData !== null) {
     await Promise.all(businessData.map(async function(businessItem) {

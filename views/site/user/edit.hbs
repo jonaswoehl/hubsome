@@ -135,21 +135,21 @@
     </main>
   </form>
   {{!-- main section --}}
-  {{!-- history of the user --}}
-  <div class="backend_content-account-history content-profile-item">
+  {{!-- event of the user --}}
+  <div class="backend_content-account-event content-profile-item">
     <h1 class="form_section-title">Historie</h1>
-    {{#if user.history}}
-    <ul class="backend_account-history-list">
-      <li class="backend_account-history-list-row backend_account-history-list-header">
-        <div class="backend_account-history-list-column-main">Ereignis</div>
-        <div class="backend_account-history-list-column">Zeitpunkt</div>
+    {{#if user.event}}
+    <ul class="backend_account-event-list">
+      <li class="backend_account-event-list-row backend_account-event-list-header">
+        <div class="backend_account-event-list-column-main">Ereignis</div>
+        <div class="backend_account-event-list-column">Zeitpunkt</div>
       </li>
-      {{#each user.history}}
-      <li class="backend_account-history-list-row">
-        <div class="backend_account-history-list-column-main">
+      {{#each user.event}}
+      <li class="backend_account-event-list-row">
+        <div class="backend_account-event-list-column-main">
           {{this.event}}
         </div>
-        <div class="backend_account-history-list-column">
+        <div class="backend_account-event-list-column">
           {{date this.created_at}}
         </div>
       </li>

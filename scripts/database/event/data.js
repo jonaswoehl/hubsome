@@ -5,31 +5,32 @@
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
-function get() {
+function create(resource, resourceUuid, event) {
   return new Promise(function(resolve, reject) {
     connection.query({
-      sql: "SELECT * FROM history"
+      sql: "INSERT INTO event (resource, resource_uuid, event) VALUES (?, ?, ?)",
+      values: [resource, resourceUuid, event]
     }, function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
-        resolve(results)
+        resolve()
       }
     })
   })
 }
 
-function getByResource(resource, event, groupBy) {
+function getByResource(resource, resourceUuid, groupBy) {
   return new Promise(function(resolve, reject) {
     connection.query({
-      sql: "SELECT * FROM history WHERE resource=? AND event=?",
-      values: [resource, event]
-    }, function(error, results, fields) {
+      sql: "SELECT * FROM event WHERE resource=? AND resource_uuid=?",
+      values: [resource, resourceUuid]
+    }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
         if (results.length > 0 && groupBy !== undefined) {
-          resolve(shared.date.group(results, groupBy))
+          resolve(await shared.date.group(results, groupBy))
         } else {
           // when no grouping method was defined
           resolve(results)
@@ -39,7 +40,7 @@ function getByResource(resource, event, groupBy) {
   })
 }
 
-function getByResourceAndDate(resource, event, selector, groupBy) {
+function getByResourceAndDate(resource, resourceUuid, selector, groupBy) {
   let timeQuery;
   switch (selector) {
     case "previous_month":
@@ -51,14 +52,14 @@ function getByResourceAndDate(resource, event, selector, groupBy) {
   }
   return new Promise(function(resolve, reject) {
     connection.query({
-      sql: "SELECT * FROM history WHERE resource=? AND event=? AND " + timeQuery,
-      values: [resource, event]
+      sql: "SELECT * FROM event WHERE resource=? AND resource_uuid=? AND " + timeQuery,
+      values: [resource, resourceUuid]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
         if (results.length > 0 && groupBy !== undefined) {
-          resolve(shared.date.group(results, groupBy))
+          resolve(await shared.date.group(results, groupBy))
         } else {
           // when no grouping method was defined
           resolve(results)
@@ -68,4 +69,4 @@ function getByResourceAndDate(resource, event, selector, groupBy) {
   })
 }
 
-export {get, getByResource, getByResourceAndDate};
+export {create, getByResource, getByResourceAndDate};

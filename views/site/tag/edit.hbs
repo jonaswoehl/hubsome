@@ -88,16 +88,16 @@
   </form>
   {{!-- main section --}}
   {{!-- linked posts --}}
-  <div class="backend_content-account-history content-profile-item">
+  <div class="backend_content-account-event content-profile-item">
     <h1 class="form_section-title">Verknüpfte Beiträge</h1>
     {{#if tag.post}}
-    <ul class="backend_account-history-list">
-      <li class="backend_account-history-list-row backend_account-history-list-header">
-        <div class="backend_account-history-list-column-main">Titel</div>
+    <ul class="backend_account-event-list">
+      <li class="backend_account-event-list-row backend_account-event-list-header">
+        <div class="backend_account-event-list-column-main">Titel</div>
       </li>
       {{#each tag.post}}
-      <li class="backend_account-history-list-row">
-        <div class="backend_account-history-list-column-main">
+      <li class="backend_account-event-list-row">
+        <div class="backend_account-event-list-column-main">
           {{this.title}}
         </div>
       </li>
@@ -108,16 +108,16 @@
     {{/if}}
   </div>
   {{!-- linked files --}}
-  <div class="backend_content-account-history content-profile-item">
+  <div class="backend_content-account-event content-profile-item">
     <h1 class="form_section-title">Verknüpfte Dateien</h1>
     {{#if tag.file}}
-    <ul class="backend_account-history-list">
-      <li class="backend_account-history-list-row backend_account-history-list-header">
-        <div class="backend_account-history-list-column-main">Dateiname</div>
+    <ul class="backend_account-event-list">
+      <li class="backend_account-event-list-row backend_account-event-list-header">
+        <div class="backend_account-event-list-column-main">Dateiname</div>
       </li>
       {{#each tag.file}}
-      <li class="backend_account-history-list-row">
-        <div class="backend_account-history-list-column-main">
+      <li class="backend_account-event-list-row">
+        <div class="backend_account-event-list-column-main">
           {{this.title}}
         </div>
       </li>

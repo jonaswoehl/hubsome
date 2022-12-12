@@ -73,17 +73,17 @@
     </section>
   </form>
   {{!-- main section --}}
-  {{!-- history of the member --}}
-  <div class="backend_content-account-history content-profile-item">
+  {{!-- event of the member --}}
+  <div class="backend_content-account-event content-profile-item">
     <h1 class="form_section-title">Verknüpfte Unternehmen</h1>
     {{#if membership.business}}
-    <ul class="backend_account-history-list">
-      <li class="backend_account-history-list-row backend_account-history-list-header">
-        <div class="backend_account-history-list-column-main">Name</div>
+    <ul class="backend_account-event-list">
+      <li class="backend_account-event-list-row backend_account-event-list-header">
+        <div class="backend_account-event-list-column-main">Name</div>
       </li>
       {{#each membership.business}}
-      <li class="backend_account-history-list-row">
-        <a href="/backend/business/{{uuid}}/edit" class="backend_account-history-list-column-main">
+      <li class="backend_account-event-list-row">
+        <a href="/backend/business/{{uuid}}/edit" class="backend_account-event-list-column-main">
           {{name}}
         </a>
       </li>

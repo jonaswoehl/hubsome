@@ -5,7 +5,7 @@
 import connection from "../setup/connection.js";
 import * as business from "../business/index.js";
 import * as division from "../division/index.js";
-import * as history from "../history/index.js";
+import * as event from "../event/index.js";
 import * as advisorShared from "./shared.js";
 const database = {
   advisor: {
@@ -13,7 +13,7 @@ const database = {
   },
   business: business,
   division: division,
-  history: history
+  event: event
 }
 import * as shared from "../../shared/index.js";
 
@@ -27,7 +27,7 @@ function create(genderUuid, title, firstName, lastName, email, businessUuid, div
       if (error) {
         reject(error)
       } else {
-        await database.history.data.create("advisor", uuid, "create");
+        await database.event.data.create("advisor", uuid, "create");
         resolve()
       }
     })

@@ -14,7 +14,7 @@ class Init {
       component: "Modul",
       email: "E-Mail",
       file: "Datei",
-      history: "Verlauf",
+      event: "Verlauf",
       mailbox: "Postfach",
       member: "Ansprechpartner",
       membership: "Mitgliedschaft",

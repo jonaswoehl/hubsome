@@ -5,12 +5,12 @@
 import connection from "../setup/connection.js";
 import * as business from "../business/index.js";
 import * as emailHasResource from "../email_has_resource/index.js";
-import * as history from "../history/index.js";
+import * as event from "../event/index.js";
 import * as member from "../member/index.js";
 const database = {
   business: business,
   emailHasResource: emailHasResource,
-  history: history,
+  event: event,
   member: member
 }
 import * as shared from "../../shared/index.js";
@@ -30,7 +30,7 @@ function create(emailUuid, subject, html, css, text, mailboxUuid, status, userUu
       if (error) {
         reject(error)
       } else {
-        await database.history.data.create("email", uuid, "create");
+        await database.event.data.create("email", uuid, "create");
         resolve();
       }
     })

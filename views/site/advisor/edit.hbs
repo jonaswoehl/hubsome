@@ -13,7 +13,7 @@
   {{{avatar first_initial=advisor.first_name last_initial=advisor.last_name update=true resource_group="advisor" resource_uuid=advisor.uuid size="s"}}}
   <div class="">
     <div class="content-profile-header-primary font_strong">{{advisor.first_name}} {{advisor.last_name}}</div>
-    <div class="content-profile-header-secondary">{{> backend/profile-header_history resource=advisor}}</div>
+    <div class="content-profile-header-secondary">{{> backend/profile-header_event resource=advisor}}</div>
   </div>
 </div>
 {{!-- main content --}}
@@ -133,17 +133,17 @@
   </form>
   {{!-- main section --}}
   {{!-- businesses linked to the advisor --}}
-  <div class="backend_content-account-history content-profile-item">
+  <div class="backend_content-account-event content-profile-item">
     <h1 class="form_section-title">Verknüpfte Unternehmen</h1>
     {{#if advisor.has_business}}
     <p>Insgesamt: {{advisor.has_business.length}}</p>
-    <ul class="backend_account-history-list">
-      <li class="backend_account-history-list-row backend_account-history-list-header">
-        <div class="backend_account-history-list-column-main">Name</div>
+    <ul class="backend_account-event-list">
+      <li class="backend_account-event-list-row backend_account-event-list-header">
+        <div class="backend_account-event-list-column-main">Name</div>
       </li>
       {{#each advisor.has_business}}
-      <li class="backend_account-history-list-row">
-        <div class="backend_account-history-list-column-main">
+      <li class="backend_account-event-list-row">
+        <div class="backend_account-event-list-column-main">
           {{this.name}}
         </div>
       </li>

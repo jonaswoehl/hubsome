@@ -4,7 +4,7 @@
 // --------------------------------------------------
 import * as config from "../../../config.js"
 import connection from "../setup/connection.js";
-import * as history from "../history/index.js";
+import * as event from "../event/index.js";
 import * as articleHasResource from "../article_has_resource/index.js";
 import * as businessHasResource from "../business_has_resource/index.js";
 import * as emailHasResource from "../email_has_resource/index.js";
@@ -13,7 +13,7 @@ import * as pageHasResource from "../page_has_resource/index.js";
 import * as postHasResource from "../post_has_resource/index.js";
 import * as fileShared from "./shared.js";
 const database = {
-  history: history,
+  event: event,
   articleHasResource: articleHasResource,
   businessHasResource: businessHasResource,
   emailHasResource: emailHasResource,
@@ -36,7 +36,7 @@ function create(name, displayName, description, kind, type, path, extension, siz
       if (error) {
         reject(error)
       } else {
-        await database.history.data.create("file", uuid, "upload");
+        await database.event.data.create("file", uuid, "upload");
         resolve()
       }
     })

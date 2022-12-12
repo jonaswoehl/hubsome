@@ -29,8 +29,8 @@ router.get("/:uuid/edit", async function(req, res) {
   const apiUuid = req.params.uuid;
   const apiData = await database.api.data.get(apiUuid);
   const apiToken = await database.token.data.get(apiData.token_uuid);
-  const apiHistory = await database.history.data.getByResourceAndDate("api", apiUuid, "current_month", "day");
-  const apiHistoryPrevious = await database.history.data.getByResourceAndDate("api", apiUuid, "previous_month", "day");
+  const apiEvent = await database.event.data.getByResourceAndDate("api", apiUuid, "current_month", "day");
+  const apiEventPrevious = await database.event.data.getByResourceAndDate("api", apiUuid, "previous_month", "day");
   // initialize the variables as empty and with no type (otherwise it would be detected in the handlebars helper in any case)
   let createdBy;
   let updatedBy;
@@ -59,9 +59,9 @@ router.get("/:uuid/edit", async function(req, res) {
     }],
     api: {
       data: apiData,
-      history: {
-        data: apiHistory,
-        previous: apiHistoryPrevious
+      event: {
+        data: apiEvent,
+        previous: apiEventPrevious
       },
       token: apiToken,
       created_by: createdBy,

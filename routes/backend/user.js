@@ -62,7 +62,7 @@ router.get("/:uuid/edit", async function(req, res) {
   const userGender = await database.gender.data.get(userData.gender_uuid);
   const userBusiness = await database.business.data.get(userData.business_uuid);
   const userRole = await database.role.data.get(userData.role_uuid);
-  const userHistory = await database.history.data.getByResource("user", userUuid);
+  const userHistory = await database.event.data.getByResource("user", userUuid);
   // initialize the variables as empty and with no type (otherwise it would be detected in the handlebars helper in any case)
   let createdBy;
   let updatedBy;
@@ -96,7 +96,7 @@ router.get("/:uuid/edit", async function(req, res) {
       createdBy: createdBy,
       data: userData,
       gender: userGender,
-      history: userHistory,
+      event: userHistory,
       role: userRole,
       updatedBy: updatedBy
     },
