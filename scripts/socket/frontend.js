@@ -578,7 +578,11 @@ export default async function(io, socket, sessionData) {
       if ("options" in data === false || typeof data.options !== "object") {
         data.options = {};
       }
-      core.engine.frontend.renderView(`content/themes/partner.elaskon.de-theme/views/partials/${data.path}.hbs`, {...context, ...data.options, ...{
+      const themeActive = core.cache.theme.get("data");
+      if (themeActive === null) {
+        throw "no active theme found"
+      }
+      core.engine.frontend.renderView(`content/themes/${themeActive.file.name}/views/partials/${data.path}.hbs`, {...context, ...data.options, ...{
         layout: false
       }}, function(error, html) {
         if (error) {
@@ -604,7 +608,11 @@ export default async function(io, socket, sessionData) {
       if ("options" in data === false || typeof data.options !== "object") {
         data.options = {};
       }
-      core.engine.frontend.renderView(`content/themes/partner.elaskon.de-theme/views/${data.path}.hbs`, {...context, ...data.options, ...{
+      const themeActive = core.cache.theme.get("data");
+      if (themeActive === null) {
+        throw "no active theme found"
+      }
+      core.engine.frontend.renderView(`content/themes/${themeActive.file.name}/views/${data.path}.hbs`, {...context, ...data.options, ...{
         layout: false
       }}, function(error, html) {
         if (error) {
@@ -643,7 +651,12 @@ export default async function(io, socket, sessionData) {
   // --------------------------------------------------
   socket.on("extension", async function(data, callback) {
     try {
-      const extension = extensionDirectory[data.id];
+      const themeActive = core.cache.theme.get("data");
+      if (themeActive === null) {
+        throw "no active theme found"
+      }
+      const extensionTheme = await import(`../../content/themes/${themeActive.file.name}/extensions/index.js`);
+      const extension = extensionTheme[data.id];
       const extensionData = await database.extension.data.getByCode(data.id);
       let extensionResponse = null;
       const coreContext = {
