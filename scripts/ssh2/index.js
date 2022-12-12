@@ -248,7 +248,7 @@ async function startServer() {
                 console.log("SSH2 END")
             })
             client.on("error", function(error) {
-                throw error
+                console.log(error)
             });
         }).listen(config.ssh2.server.port, config.ssh2.server.host, function() {
             console.log(`[scripts/ssh2] server listening on host ${config.ssh2.server.host} and port ${config.ssh2.server.port}`)
