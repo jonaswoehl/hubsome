@@ -464,9 +464,9 @@ export default {
     `,
     dropQuery: "DROP TABLE IF EXISTS gender",
     defaultInsertQuery: `INSERT INTO gender (uuid, name, salutation_formal, salutation_informal, code) VALUES
-      ('${shared.uuid.create()}', 'Männlich', 'Sehr geehrter Herr', 'm'),
-      ('${shared.uuid.create()}', 'Weiblich', 'Sehr geeherte Frau', 'f'),
-      ('${shared.uuid.create()}', 'Divers', 'Sehr geehrte/r', 'd')
+      ('${shared.uuid.create()}', 'Männlich', 'Sehr geehrter Herr', 'Hallo Herr', 'm'),
+      ('${shared.uuid.create()}', 'Weiblich', 'Sehr geeherte Frau', 'Hallo Frau', 'f'),
+      ('${shared.uuid.create()}', 'Divers', 'Sehr geehrte/r', 'Hallo', 'd')
     `
   },
   event: {
