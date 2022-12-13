@@ -436,7 +436,7 @@ export default {
     `,
     dropQuery: "DROP TABLE IF EXISTS file",
     defaultInsertQuery: `INSERT INTO file (uuid, name, kind, type, path, size, active) VALUES 
-      ('${uuidThemeFile}', 'default-theme', 'theme', 'directory', '/', '0' 'true')
+      ('${uuidThemeFile}', 'default-theme', 'theme', 'directory', '/', '0', 'true')
     `
   },
   file_has_resource: {
