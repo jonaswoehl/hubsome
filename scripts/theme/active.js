@@ -6,9 +6,21 @@ import path from "path";
 function get() {
     return new Promise(async function(resolve, reject) {
         try {
-            const themeActive = await database.theme.data.getActive();
+            let themeActive = await database.theme.data.getActive();
             if (themeActive === null) {
-                throw "no active theme found"
+                // get the default theme
+                const themeDefault = await database.theme.data.getDefault();
+                if (themeDefault === null) {
+                    const themeAll = await database.theme.all.get();
+                    if (themeAll === null) {
+                        throw "no themes found"
+                    }
+                    // set the first theme available as active
+                    await database.theme.data.setActive(themeAll[0].uuid);
+                    themeActive = themeAll[0];
+                }
+                await database.theme.data.setActive(themeDefault.uuid);
+                themeActive = themeDefault;
             }
             await database.theme.shared.extend(themeActive);
             if (themeActive.file !== null) {

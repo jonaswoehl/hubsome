@@ -11,6 +11,7 @@ import {Init as MemberConfigInit} from "../member/config.js";
 import {Init as SettingCorePropertyInit} from "../setting/core/property.js";
 
 // uuid setup
+const uuidThemeFile = shared.uuid.create();
 const uuidRoleAdministrator = shared.uuid.create();
 const uuidUserMain = shared.uuid.create();
 const uuidComponentSite = shared.uuid.create();
@@ -433,7 +434,10 @@ export default {
       CHECK (JSON_VALID(config))
     )
     `,
-    dropQuery: "DROP TABLE IF EXISTS file"
+    dropQuery: "DROP TABLE IF EXISTS file",
+    defaultInsertQuery: `INSERT INTO file (uuid, name, kind, type, path, size, active) VALUES 
+      ('${uuidThemeFile}', 'default-theme', 'theme', 'directory', '/', '0' 'true')
+    `
   },
   file_has_resource: {
     createQuery: `CREATE TABLE IF NOT EXISTS file_has_resource (
@@ -978,6 +982,7 @@ export default {
       license VARCHAR(50) NOT NULL,
       config TEXT,
       active BOOLEAN NOT NULL DEFAULT false,
+      \`default\` BOOLEAN NOT NULL UNIQUE DEFAULT false,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       created_by VARCHAR(36) NOT NULL,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -987,7 +992,10 @@ export default {
       CHECK (JSON_VALID(config))
     )
     `,
-    dropQuery: "DROP TABLE IF EXISTS theme"
+    dropQuery: "DROP TABLE IF EXISTS theme",
+    defaultInsertQuery: `INSERT INTO theme (uuid, file_uuid, name, version, description, author, license, config, active, default) VALUES
+      ('${shared.uuid.create}', '${uuidThemeFile}', 'Default theme', '0.0.1', 'description', 'Jonas Woehl', 'MIT', '${JSON.stringify({})}', 'true', 'true')
+    `
   },
   token: {
     createQuery: `CREATE TABLE IF NOT EXISTS token (

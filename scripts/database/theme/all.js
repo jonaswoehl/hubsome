@@ -6,37 +6,40 @@ import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
 function get() {
-  return new Promise(function(resolve, reject) {
-    connection.query({
-      sql: "SELECT * FROM theme"
-    }, function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
-        resolve(results)
-      }
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "SELECT * FROM theme"
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                if (results.length > 0) {
+                    resolve(results)
+                } else {
+                    resolve(null)
+                }
+            }
+        })
     })
-  })
 }
 
 function getActive() {
-  return new Promise(function(resolve, reject) {
-    connection.query({
-      sql: "SELECT * FROM theme WHERE active=?",
-      values: [true]
-    }, function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
-        if (results.length > 0) {
-          results[0].config = JSON.parse(results[0].config)
-          resolve(results[0])
-        } else {
-          resolve(null)
-        }
-      }
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "SELECT * FROM theme WHERE active=?",
+            values: [true]
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                if (results.length > 0) {
+                    resolve(results[0])
+                } else {
+                    resolve(null)
+                }
+            }
+        })
     })
-  })
 }
 
 export {get, getActive};

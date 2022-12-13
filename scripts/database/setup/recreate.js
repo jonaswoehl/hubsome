@@ -1,4 +1,7 @@
-import * as setup from "./index.js";
+import {create} from "./index.js";
+const setup = {
+  create: create
+}
 import tables from "./tables.js";
 
 Object.keys(tables).forEach(async function(tableName) {

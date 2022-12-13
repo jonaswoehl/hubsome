@@ -2,7 +2,11 @@ import express from "express";
 import http from 'http'
 import bodyParser from "body-parser";
 import * as config from "./config.js";
-import * as core from "./scripts/core/index.js";
+import { boot, schedule } from "./scripts/core/index.js";
+const core = {
+  boot: boot,
+  schedule: schedule
+}
 const app = express();
 const server = http.createServer(app);
 

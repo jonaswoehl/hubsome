@@ -46,6 +46,25 @@ function getActive() {
     })
 }
 
+function getDefault() {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+          sql: "SELECT * FROM theme WHERE default=?",
+          values: [true]
+        }, function(error, results, fields) {
+          if (error) {
+            reject(error)
+          } else {
+            if (results.length > 0) {
+              resolve(results[0])
+            } else {
+              resolve(null)
+            }
+          }
+        })
+      })
+}
+
 function getConfig(themeUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -141,4 +160,19 @@ function updateConfigCustom(data) {
     })
   }
 
-export {create, getActive, getConfigCustom, updateConfigCustom};
+function setActive(themeUuid) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "UPDATE theme SET active=? WHERE uuid=?",
+            values: [true, themeUuid]
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+export {create, getActive, getDefault, getConfigCustom, updateConfigCustom, setActive};
