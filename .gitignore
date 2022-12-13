@@ -6,5 +6,7 @@
 node_modules
 node_modules/
 package-lock.json
+# themes
+content/themes
 # ssh keys
 *.key*
