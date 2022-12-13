@@ -270,7 +270,7 @@ export default {
       continent VARCHAR(50) NOT NULL,
       language VARCHAR(5) NOT NULL,
       iso_code VARCHAR(3) NOT NULL UNIQUE,
-      currency_uuid VARCHAR(36) NOT NULL,
+      currency_uuid VARCHAR(36),
       PRIMARY KEY (id),
       UNIQUE KEY (uuid, name, iso_code)
     )
