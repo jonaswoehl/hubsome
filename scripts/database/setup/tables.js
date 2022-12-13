@@ -339,8 +339,8 @@ export default {
     `,
     dropQuery: "DROP TABLE IF EXISTS currency",
     defaultInsertQuery: `INSERT INTO currency (uuid, name, iso_code, symbol) VALUES
-    ('${shared.uuid.create()}', 'Euro', 'eur', 'de', '€'),
-    ('${shared.uuid.create()}', 'Dollar (US)', 'usd', 'de', '$')
+    ('${shared.uuid.create()}', 'Euro', 'eur', '€'),
+    ('${shared.uuid.create()}', 'Dollar (US)', 'usd', '$')
     `
   },
   division: {
