@@ -1,5 +1,7 @@
 import session from "express-session";
 import MYSQLStore from "express-mysql-session";
+import * as config from "../../../config.js";
+
 MYSQLStore(session);
 // store the session data inside the main database
 const sessionStore = new MYSQLStore({
@@ -22,8 +24,6 @@ const sessionStore = new MYSQLStore({
 });
 
 const sessionCookieName = "session";
-
-import * as config from "../../../config.js";
 
 export default function(app) {
   // set the session on every request
