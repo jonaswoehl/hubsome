@@ -26,7 +26,9 @@ import tagRoute from "./tag.js";
 router.use("/*", async function(req, res, next) {
   // initialize the connection object for further access
   res.locals.connection = new route.context.ContextRequestInformationConnectionInit();
+  const t0 = performance.now();
   res.locals.connection.request.locale = await locale.request.getCurrent(req, res);
+  console.log(`locale.request.getCurrent took ${performance.now() - t0} ms`)
   next();
 });
 
