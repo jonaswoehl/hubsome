@@ -7,13 +7,12 @@ import path from "path";
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
 import * as core from "../../scripts/core/index.js";
-const themeActive = core.cache.theme.get("data");
-const themeViewsDirectory = path.join(themeActive.file.path_absolute, "views");
 
 router.get("/:slug", async function(req, res) {
-  let slug = req.params.slug;
-  let tagData = await database.tag.data.getBySlug(slug);
-  let postAll = await database.postHasResource.tag.getPost(tagData.uuid);
+  const cacheThemeView = core.cache.theme.get("view");
+  const slug = req.params.slug;
+  const tagData = await database.tag.data.getBySlug(slug);
+  const postAll = await database.postHasResource.tag.getPost(tagData.uuid);
   tagData.post = [];
   if (postAll.length > 0) {
     res.locals.member.post.map(function(postItem) {
@@ -28,7 +27,7 @@ router.get("/:slug", async function(req, res) {
   let context = {
     tag: tagData
   }
-  if (fs.existsSync(path.join(themeViewsDirectory, "tag.hbs"))) {
+  if (cacheThemeView.includes("tag")) {
     res.render("tag", context)
   } else {
     // render the dashboard
