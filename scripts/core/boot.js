@@ -1,6 +1,8 @@
 import * as coreCache from "./cache/index.js";
+import * as coreEngine from "./engine.js";
 const core = {
-    cache: coreCache
+    cache: coreCache,
+    engine: coreEngine
 }
 import * as locale from "../locale/index.js";
 import * as theme from "../theme/index.js";
@@ -25,6 +27,8 @@ function execute() {
             logPerformance("theme cache");
             await theme.active.initializeExtensionToDatabase();
             logPerformance("extension");
+            core.engine.initializeFrontend();
+            logPerformance("engine");
             initializeMediaCache();
             logPerformance("helper");
             // ----------

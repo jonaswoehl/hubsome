@@ -33,6 +33,9 @@ function initialize() {
             // get all view files in the theme
             const view = await theme.active.getView(themeActive);
             cache.set("view", view);
+            // get all helper functions
+            const helper = await theme.active.getHelper(themeActive);
+            cache.set("helper", helper);
             resolve()
         } catch(error) {
             reject(`[core/cache] initializeTheme() error: ${error}`)
