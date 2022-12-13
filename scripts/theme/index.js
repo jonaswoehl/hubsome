@@ -1,3 +1,3 @@
-import * as extension from "./extension.js";
+import * as active from "./active.js";
 
-export {extension}
+export {active}

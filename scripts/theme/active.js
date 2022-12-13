@@ -1,0 +1,109 @@
+import * as database from "../database/index.js";
+import * as config from "../../config.js";
+import { promises as fs } from "fs";
+import path from "path";
+
+function get() {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const themeActive = await database.theme.data.getActive();
+            if (themeActive === null) {
+                throw "no active theme found"
+            }
+            await database.theme.shared.extend(themeActive);
+            if (themeActive.file !== null) {
+                themeActive.file.path_absolute = await getDirectory(themeActive);                
+            }
+            resolve(themeActive)
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
+function getDirectory(themeData) {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, themeData.file.name);
+            try {
+                await fs.access(themeDirectory)
+            } catch(error) {
+                throw `can not access path ${themeDirectory}`
+            }
+            resolve(themeDirectory)
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
+function getView(themeData) {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const themeDirectory = await getDirectory(themeData);
+            const themeViewDirectory = path.join(themeDirectory, "views");
+            try {
+                await fs.access(themeViewDirectory)
+            } catch(error) {
+                throw `can not access path ${themeViewDirectory}`
+            }
+            const themeDirectoryContent = await fs.readdir(themeViewDirectory);
+            const view = [];
+            const regex = /\.hbs$/gm;
+            for (const fileItem of themeDirectoryContent) {
+                if (regex.test(fileItem)) {
+                    view.push(fileItem.replace(regex, ""))
+                }
+            }
+            resolve(view)
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
+function getHelper(themeData) {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const themeActive = themeData !== undefined ? themeData : await get();
+            const pathDirectory = path.join(config.app.root, `content/themes/${themeActive.file.name}/helpers/index.js`);
+            const helper = await import(pathDirectory);
+            resolve(helper)
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
+function initializeExtensionToDatabase(themeData) {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const themeActive = themeData !== undefined ? themeData : await get();
+            const pathDirectory = path.join(config.app.root, `content/themes/${themeActive.file.name}/extensions/`);
+            // get the extensions in the directory
+            const extensionDirectory = await fs.readdir(pathDirectory);
+            // iterate over the extensions
+            for (const extensionItem of extensionDirectory) {
+                try {
+                    // construct the path of the expected config.json
+                    const configPath = path.join(pathDirectory, extensionItem, "config.json");
+                    // check if the file exists
+                    // if not, an error is thrown
+                    await fs.access(configPath);
+                    // read the content of the config.json
+                    const configContent = await fs.readFile(configPath);
+                    // parse the content to json
+                    const config = JSON.parse(configContent);
+                    // try to insert the extension to the database
+                    // if it already exists, an error is thrown
+                    await database.extension.data.create(extensionItem, config.information.name, config.information.version, config, null, true);
+                } catch(error) {}                
+            }
+            resolve()
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
+export {get, getView, getHelper, initializeExtensionToDatabase}
