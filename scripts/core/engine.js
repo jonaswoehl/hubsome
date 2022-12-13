@@ -2,11 +2,11 @@ import path from "path";
 import * as config from "../../config.js";
 import expressHandlebars from "express-handlebars";
 const themeActive = core.cache.theme.get("data");
-import * as helperFrontend from `../../content/themes/${themeActive.file.name}/helpers/index.js`;
+const helperFrontend = themeActive !== null ?  await import(`../../content/themes/${themeActive.file.name}/helpers/index.js`) : null;
 import * as helperBackend from "../helper/index.js";
 import * as core from "../core/index.js";
 
-const frontend = expressHandlebars.create({
+const frontend = themeActive !== null ? expressHandlebars.create({
   // Set file extion from .handlebars to .hbs
   extname: ".hbs",
   // Not specified sites are rendered with default.hbs layout
@@ -20,7 +20,7 @@ const frontend = expressHandlebars.create({
   partialsDir: path.join(config.app.root, config.app.theme.path, config.app.theme.directory, themeActive.file.name, "views/partials"),
   // Globally available helpers
   helpers: {...helperBackend, ...helperFrontend}
-});
+}) : null;
   
 
 const backend = expressHandlebars.create({
