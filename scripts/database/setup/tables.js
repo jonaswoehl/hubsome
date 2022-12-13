@@ -455,7 +455,7 @@ export default {
       salutation_informal VARCHAR(50) NOT NULL,
       code VARCHAR(5) NOT NULL UNIQUE,
       PRIMARY KEY (id),
-      UNIQUE KEY (uuid, name_de, name_en, code)
+      UNIQUE KEY (uuid, name, code)
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS gender",
