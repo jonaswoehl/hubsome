@@ -1,7 +1,7 @@
 import * as config from "../../config.js";
 import fs from "fs";
 import path from "path";
-import * as shared from "../shared/index.js";
+import * as core from "../core/index.js";
 
 export default function(options) {
   let dataString = "";
@@ -40,7 +40,7 @@ export default function(options) {
   }
   let toggleString = "";
   if (options.hash.toggle && options.hash.toggle == true) {
-    let template = engineInstance.backend._compileTemplate(fs.readFileSync(path.join(config.app.root, "views/partials/shared/input/toggle.hbs")).toString());
+    let template = core.engine.backend._compileTemplate(fs.readFileSync(path.join(config.app.root, "views/partials/shared/input/toggle.hbs")).toString());
     // render the template and pass in the custom helpers
     let context = {
       resource: options.hash.toggle_resource,
@@ -50,7 +50,7 @@ export default function(options) {
     if (options.hash.toggle_label) {
       context.label = options.hash.toggle_label
     }
-    toggleString = engineInstance.backend._renderTemplate(template, context);
+    toggleString = core.engine.backend._renderTemplate(template, context);
   }
   let patchString = "";
   if (options.hash.patch && options.hash.patch == true) {

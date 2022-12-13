@@ -38,7 +38,7 @@ export default function(app) {
   // ----------
   // locales
   // ----------
-  app.use(async function(req, res, next) {
+  app.use(function(req, res, next) {
     // try {
     //   const locale = req.headers["accept-language"].split(",");
     //   const userAgent = req.headers["user-agent"];
@@ -66,10 +66,6 @@ export default function(app) {
   // api
   // ----------
   app.use("/api", apiRoute);
-  global.engineInstance = {
-    backend: core.engine.backend,
-    frontend: core.engine.frontend
-  };
   // ----------
   // backend
   // ----------
