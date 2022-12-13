@@ -21,7 +21,7 @@ app.use(bodyParser.urlencoded({
   extended: true
 }));
 
-core.boot.execute();
+await core.boot.execute();
 core.schedule.executeDefault();
 
 // session needs to be defined before the routes so it is available for them
