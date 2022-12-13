@@ -1,5 +1,5 @@
 import * as coreCache from "./cache/index.js";
-import * as coreEngine from "./engine.js";
+import * as coreEngine from "./engine/index.js";
 const core = {
     cache: coreCache,
     engine: coreEngine

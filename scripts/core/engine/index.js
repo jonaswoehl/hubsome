@@ -1,9 +1,8 @@
 import path from "path";
-import * as config from "../../config.js";
+import * as config from "../../../config.js";
 import expressHandlebars from "express-handlebars";
-import * as helperBackend from "../helper/index.js";
-import * as theme from "../theme/index.js";
-import * as coreCache from "./cache/index.js";
+import * as helperBackend from "../../helper/index.js";
+import * as coreCache from "../cache/index.js";
 const core = {
     cache: coreCache
 }
