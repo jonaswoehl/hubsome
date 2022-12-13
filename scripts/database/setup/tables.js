@@ -993,8 +993,8 @@ export default {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS theme",
-    defaultInsertQuery: `INSERT INTO theme (uuid, file_uuid, name, version, description, author, license, config, active, \`default\`) VALUES
-      ('${shared.uuid.create()}', '${uuidThemeFile}', 'Default theme', '0.0.1', 'description', 'Jonas Woehl', 'MIT', '${JSON.stringify({})}', '1', '1')
+    defaultInsertQuery: `INSERT INTO theme (uuid, file_uuid, name, version, description, author, license, config, active, \`default\`, created_by) VALUES
+      ('${shared.uuid.create()}', '${uuidThemeFile}', 'Default theme', '0.0.1', 'description', 'Jonas Woehl', 'MIT', '${JSON.stringify({})}', '1', '1', 'setup')
     `
   },
   token: {
