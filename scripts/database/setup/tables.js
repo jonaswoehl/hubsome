@@ -13,6 +13,7 @@ import {Init as SettingCorePropertyInit} from "../setting/core/property.js";
 // uuid setup
 const uuidThemeFile = shared.uuid.create();
 const uuidRoleAdministrator = shared.uuid.create();
+const uuidLanguageDefault = shared.uuid.create();
 const uuidUserMain = shared.uuid.create();
 const uuidComponentSite = shared.uuid.create();
 const uuidComponentSetting = shared.uuid.create();
@@ -278,7 +279,7 @@ export default {
     `,
     dropQuery: "DROP TABLE IF EXISTS country",
     defaultInsertQuery: `INSERT INTO country (uuid, name, continent, language, iso_code) VALUES
-    ('${shared.uuid.create()}', 'Deutschland', 'Europa', 'de', 'deu'),
+    ('${uuidLanguageDefault}', 'Deutschland', 'Europa', 'de', 'deu'),
     ('${shared.uuid.create()}', 'Österreich', 'Europa', 'de', 'aut'),
     ('${shared.uuid.create()}', 'Schweiz', 'Europa', 'de', 'che')
     `
@@ -906,7 +907,7 @@ export default {
       ('core', 'article', '${JSON.stringify(new SettingCoreArticleInit())}', 'setup'),
       ('core', 'brand', '${JSON.stringify(new SettingCoreBrandInit())}', 'setup'),
       ('core', 'image', '${JSON.stringify(new SettingCoreImageInit())}', 'setup'),
-      ('core', 'language', '${JSON.stringify(new SettingCoreLanguageInit())}', 'setup'),
+      ('core', 'language', '${JSON.stringify(new SettingCoreLanguageInit(uuidLanguageDefault))}', 'setup'),
       ('core', 'link', '${JSON.stringify(new SettingCoreLinkInit())}', 'setup'),
       ('core', 'property', '${JSON.stringify(new SettingCorePropertyInit())}', 'setup'),
       ('core', 'social', '${JSON.stringify(new SettingCoreSocialInit())}', 'setup'),
