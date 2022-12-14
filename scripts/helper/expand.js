@@ -45,7 +45,7 @@ export default function(options) {
     let context = {
       resource: options.hash.toggle_resource,
       attribute: options.hash.toggle_attribute,
-      uuid: options.hash["data-uuid"]
+      uuid: "uuid" in options.hash ? options.hash["data-uuid"] : ""
     }
     if (options.hash.toggle_label) {
       context.label = options.hash.toggle_label

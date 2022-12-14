@@ -61,7 +61,7 @@ if (formNavigationEdit) {
         }
       }
       section.push({
-        uuid: "uuid" in sectionItem.dataset ? sectionItem.dataset.uuid : null,
+        uuid: "uuid" in sectionItem.dataset && sectionItem.dataset.uuid !== "" ? sectionItem.dataset.uuid : null,
         title: sectionItem.querySelector(".expand-header_title").textContent,
         subdivided: sectionItem.querySelector('.toggle[data-attribute="subdivided"]').dataset.active === "true",
         item: itemUuid
