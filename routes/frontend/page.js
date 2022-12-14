@@ -161,7 +161,7 @@ router.get("/*", async function(req, res, next) {
     // compile the html string stored in the database to allow working with handlebars variables
     // the context deferrs from the context in the themes and is defined in the global routing index.js
     // compile the template string
-    const template = core.engine.frontend._compileTemplate(pageData.html);
+    const template = core.engine.frontend._compileTemplate(pageData.html !== null ? pageData.html : "");
     // --------------------
     // parameters for compiling
     // --------------------
