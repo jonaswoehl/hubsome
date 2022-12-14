@@ -7,12 +7,13 @@ const router = express.Router();
 // custom modules
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
-import * as shared from "../../scripts/shared/index.js";
 
 router.get("/", async function(req, res) {
   const navigationFrontendAll = await database.navigation.all.getByType("frontend");
-  for (const navigationItem of navigationFrontendAll) {
-    await database.navigation.shared.extend(navigationItem)
+  if (navigationFrontendAll !== null) {
+    for (const navigationItem of navigationFrontendAll) {
+      await database.navigation.shared.extend(navigationItem)
+    }    
   }
   res.render("site/navigation/index", {
     title: [{
@@ -31,8 +32,10 @@ router.get("/", async function(req, res) {
 router.get("/:uuid/edit", async function(req, res) {
   const uuid = req.params.uuid;
   const pageAll = await database.page.all.get();
-  for (const pageItem of pageAll) {
-    await database.page.shared.extend(pageItem)
+  if (pageAll !== null) {
+    for (const pageItem of pageAll) {
+      await database.page.shared.extend(pageItem)
+    }    
   }
   const navigationData = await database.navigation.data.get(uuid);
   await database.navigation.shared.extend(navigationData);
