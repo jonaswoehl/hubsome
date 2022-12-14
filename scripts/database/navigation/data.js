@@ -21,7 +21,7 @@ function create(resourceGroup, code, name, userUuid, uuid) {
       uuid = shared.uuid.create();
     }
     connection.query({
-      sql: "INSERT INTO navigation (uuid, resource_group, code, name, created_by) VALUES (?, ?, ?, ?, ?)",
+      sql: "INSERT INTO navigation (uuid, type, code, name, created_by) VALUES (?, ?, ?, ?, ?)",
       values: [uuid, resourceGroup, code, name, userUuid]
     }, function(error, results, fields) {
       if (error) {
