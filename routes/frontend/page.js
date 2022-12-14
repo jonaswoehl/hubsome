@@ -30,10 +30,19 @@ router.get("/*", async function(req, res, next) {
     // when public == true and published == true and pageHasMembership == null
     // --------------------
     if (slug !== "") {
+      const t1 = performance.now();
+      const pageIndex = cacheCorePage.findIndex(function(pageItem) {
+        return pageItem.slug === slug
+      })
+      console.log(`it took ${performance.now() - t1} ms to find the page`)
+      pageData = pageIndex !== -1 ? cacheCorePage[pageIndex] : null;
       switch (slug) {
         case "index":
           return res.redirect(`/${localeAssigned}`);
         case "signin":
+          if (pageData !== null) {
+            return renderPage(pageData)
+          }
           if (cacheThemeView.includes("signin")) {
             res.locals.site.current = {
               resource: "page",
@@ -44,12 +53,6 @@ router.get("/*", async function(req, res, next) {
             return res.render("default", res.locals)
           }
       }
-      const t1 = performance.now();
-      const pageIndex = cacheCorePage.findIndex(function(pageItem) {
-        return pageItem.slug === slug
-      })
-      console.log(`it took ${performance.now() - t1} ms to find the page`)
-      pageData = pageIndex !== -1 ? cacheCorePage[pageIndex] : null;
       if (pageData !== null) {
         if (pageData.published == true) {
           if (pageData.restricted == false) {
