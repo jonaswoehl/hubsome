@@ -8,7 +8,7 @@ export default function(options) {
   Object.keys(options.hash).forEach(function(item) {
     let regexData = /data-/gm;
     if (item.match(regexData)) {
-      dataString += (item + '="' + options.hash[item] + '" ')
+      dataString += (item + '="' + options.hash[item] !== undefined ? options.hash[item] : "" + '" ')
     }
   })
   let draggable = "";
@@ -45,7 +45,7 @@ export default function(options) {
     let context = {
       resource: options.hash.toggle_resource,
       attribute: options.hash.toggle_attribute,
-      uuid: "uuid" in options.hash ? options.hash["data-uuid"] : ""
+      uuid: options.hash["data-uuid"]
     }
     if (options.hash.toggle_label) {
       context.label = options.hash.toggle_label
