@@ -7,7 +7,7 @@ export default function(subpath, options) {
   let prefix = "";
     // regex to evaluate, wether the helper was called from the backend or the frontend
     const regexTheme = /content\/themes/g;
-    if (options && "data" in options && "root" in options.data && ("themePath" in options.data.root === false || "exphbs" in options.data && "exphbs" in options.data && regexTheme.test(options.data.exphbs.filePath) == true)) {
+    if (options && "data" in options && "root" in options.data && ("themePath" in options.data.root === false || "exphbs" in options.data && regexTheme.test(options.data.exphbs.filePath) === false)) {
       prefix = "/backend"
     }
   // called for backend route
