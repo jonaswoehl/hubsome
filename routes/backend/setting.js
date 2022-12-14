@@ -23,9 +23,11 @@ router.get("/", function(req, res) {
 
 router.get("/core", async function(req, res) {
   const businessData = await database.business.all.get();
-  await Promise.all(businessData.map(async function(businessItem) {
-    await database.business.shared.extendResource(businessItem)
-  }))
+  if (businessData !== null) {
+    for (const businessItem of businessData) {
+      await database.business.shared.extendResource(businessItem)
+    }
+  }
   const tagInternalData = await database.tag.all.getInternal();
   const countryData = await database.country.all.get();
   const imageSize = await database.setting.core.image.getSize();
@@ -41,24 +43,24 @@ router.get("/core", async function(req, res) {
   function extendCollectionAll(collectionAll) {
     return new Promise(async function(resolve, reject) {
       if (collectionAll.length > 0) {
-        let resultArray = [];
-        await Promise.all(collectionAll.map(async function(collectionItem, collectionItemIndex) {
+        const resultArray = [];
+        for (const collectionItem of collectionAll) {
           collectionItem.tag = await database.tag.data.get(collectionItem.tag_uuid);
-          resultArray.push(collectionItem);
-        }))
+          resultArray.push(collectionItem);          
+        }
         resolve(resultArray)
       } else {
         resolve(collectionAll)
       }
     })
   }
-  let articleGroup = await database.setting.core.article.getGroupAll();
-  if (articleGroup.length > 0) {
-    await Promise.all(articleGroup.map(async function(item) {
-      item.tag = await database.tag.data.get(item.tag_uuid)
-    }))
+  const articleGroup = await database.setting.core.article.getGroupAll();
+  if (articleGroup !== null) {
+    for (const articleGroupItem of articleGroup) {
+      articleGroupItem.tag = await database.tag.data.get(articleGroupItem.tag_uuid);
+    }
   }
-  let property = await database.setting.core.property.get();
+  const property = await database.setting.core.property.get();
   res.render("site/setting/core", {
     title: [{
       name: "Einstellung",

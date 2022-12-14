@@ -54,7 +54,7 @@ function getGroup() {
 function getGroupAll(option) {
     return new Promise(async function(resolve, reject) {
         try {
-            let articleData = await get();
+            const articleData = await get();
             if (typeof option == "object" && "extend" in option && Array.isArray(articleData.group) && articleData.group.length > 0) {
                 // evaluate the different possible options
                 if ("article" in option.extend && option.extend.article == true) {
@@ -62,8 +62,10 @@ function getGroupAll(option) {
                         item.article = await database.articleHasResource.tag.getArticle(item.tag_uuid);
                     }))
                 }
+                resolve(articleData.group)
+            } else {
+                resolve(null)
             }
-            resolve(articleData.group)
         } catch(error) {
             reject(error)
         }
