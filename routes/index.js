@@ -32,7 +32,7 @@ export default function(app) {
   app.use("/" + config.app.media.directory, express.static(path.join(config.app.media.path, config.app.media.directory)));
   // default settings
   // asset path
-  app.use("/" + config.app.asset.directory, express.static(path.join(config.app.asset.path, config.app.asset.directory)));
+  app.use("/backend/" + config.app.asset.directory, express.static(path.join(config.app.asset.path, config.app.asset.directory)));
   // views path
   app.set("views", path.join(config.app.root, "views"));
   // ----------
