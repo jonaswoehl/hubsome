@@ -134,16 +134,19 @@ function getMember(memberUuid, context, req, options) {
                     article: true
                 }
             })
-            // iterate over the article groups and only keep the articles that where previously marked as available for the member
-            articleGroup.forEach(function(articleGroupItem) {
-                if (articleGroupItem.article !== null && articleGroupItem.article.length > 0) {
-                    articleGroupItem.article = articleGroupItem.article.filter(function(item) {
-                        return memberArticle.some(function(memberArticleItem) {
-                            return memberArticleItem.uuid == item.uuid
+            if (articleGroup !== null) {
+                // iterate over the article groups and only keep the articles that where previously marked as available for the member
+                for (const articleGroupItem of articleGroup) {
+                    if (articleGroupItem.article !== null && articleGroupItem.article.length > 0) {
+                        articleGroupItem.article = articleGroupItem.article.filter(function(item) {
+                            return memberArticle.some(function(memberArticleItem) {
+                                return memberArticleItem.uuid == item.uuid
+                            })
                         })
-                    })
-                }
-            })     
+                    }                    
+                }                 
+            }
+   
             // make the filtered article groups available for the member
             context.session.member.article_group = articleGroup;          
             // ----------
@@ -328,16 +331,18 @@ function getPublic(context, req, res) {
                         article: true
                     }
                 })
-                // iterate over the article groups and only keep the articles that where previously marked as available for the member
-                articleGroup.forEach(function(articleGroupItem) {
-                    if (articleGroupItem.article !== null && articleGroupItem.article.length > 0) {
-                        articleGroupItem.article = articleGroupItem.article.filter(function(item) {
-                            return articlePublic.some(function(publicArticleItem) {
-                                return publicArticleItem.uuid == item.uuid
+                if (articleGroup !== null) {
+                    // iterate over the article groups and only keep the articles that where previously marked as available for the member
+                    for (const articleGroupItem of articleGroup) {
+                        if (articleGroupItem.article !== null && articleGroupItem.article.length > 0) {
+                            articleGroupItem.article = articleGroupItem.article.filter(function(item) {
+                                return articlePublic.some(function(publicArticleItem) {
+                                    return publicArticleItem.uuid == item.uuid
+                                })
                             })
-                        })
+                        }                        
                     }
-                })
+                }
                 // make the filtered article groups available for the member
                 context.article_group = articleGroup;
             }
