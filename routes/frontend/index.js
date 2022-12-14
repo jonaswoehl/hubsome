@@ -86,6 +86,7 @@ router.use(async function(req, res, next) {
         next();
     } catch(error) {
         console.log(`error when creating cache for request: ${error}`)
+        console.trace(error)
         res.render("status", {
             error: new shared.error.Create(503)
         })
