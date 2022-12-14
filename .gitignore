@@ -6,5 +6,9 @@
 node_modules
 node_modules/
 package-lock.json
+# content
+content/backup
+content/files
+content/media
 # ssh keys
 *.key*
