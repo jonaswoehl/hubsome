@@ -8,7 +8,7 @@ export default function(options) {
   Object.keys(options.hash).forEach(function(item) {
     let regexData = /data-/gm;
     if (item.match(regexData)) {
-      dataString += (item + '="' + options.hash[item] !== undefined ? options.hash[item] : "" + '" ')
+      dataString += (item + '="' + options.hash[item] + '" ')
     }
   })
   let draggable = "";
