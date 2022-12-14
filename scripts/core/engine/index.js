@@ -26,7 +26,12 @@ function initializeFrontend() {
             // Set the path of the partials
             partialsDir: path.join(config.app.root, config.app.theme.path, config.app.theme.directory, themeActive.file.name, "views/partials"),
             // Globally available helpers
-            helpers: {...helperBackend, ...helperFrontend}
+            helpers: {...helperBackend, ...helperFrontend},
+            runtimeOptions: {
+                data: {
+                    engine: "frontend"
+                }
+            }
         })
     } catch(error) {
         throw error
@@ -46,7 +51,12 @@ const backend = expressHandlebars.create({
     // Set the path of the partials
     partialsDir: path.join(config.app.root, "views/partials/"),
     // Globally available helpers
-    helpers: helperBackend
+    helpers: helperBackend,
+    runtimeOptions: {
+        data: {
+            engine: "backend"
+        }
+    }
 });
 
 export {backend, frontend, helperBackend, helperFrontend, initializeFrontend}
