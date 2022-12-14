@@ -116,13 +116,17 @@ router.get("/*", async function(req, res, next) {
     })
   }
   function processSignin() {
+    // check if a signin page is registered in the database
+    const pageSigninIndex = cacheCorePage.findIndex(function(pageItem) {
+      return pageItem.slug === "signin"
+    })
     // --------------------
     // redirecting to dedicated signin page
     // --------------------
     // check if the member is already signed in by searching for the member object in the session
     // check if a view called "signin.hbs" exists; if so a redirect to /signin will be done
     // if no dedicated signin.hbs view is existent, the default view will be rendered
-    if (("signin" in req.session == false || "frontend" in req.session.signin == false) && cacheThemeView.includes("signin")) {
+    if (("signin" in req.session == false || "frontend" in req.session.signin == false) && (pageSigninIndex !== -1 || cacheThemeView.includes("signin"))) {
       if (req.path !== `/${localeAssigned}/signin`) {
         let redirectString = `/${localeAssigned}/signin`;
         if (req.originalUrl !== `/${localeAssigned}`) {
