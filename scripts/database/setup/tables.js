@@ -982,7 +982,7 @@ export default {
       license VARCHAR(50) NOT NULL,
       config TEXT,
       active BOOLEAN NOT NULL DEFAULT false,
-      \`default\` BOOLEAN NOT NULL UNIQUE DEFAULT false,
+      \`default\` BOOLEAN NOT NULL DEFAULT false,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       created_by VARCHAR(36) NOT NULL,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
