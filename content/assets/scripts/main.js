@@ -163,43 +163,48 @@ if (buttonMultiSelect) {
 // custom select element for single values
 // --------------------------------------------------
 try {
-  var select = document.querySelectorAll(".select");
+  const select = document.querySelectorAll(".select");
   // apply the styles for all selects in the current document
-  select.forEach(function(selectItem) {
+  for (const selectItem of select) {
     // get the necessary elements
-    let selectOptionContainer = selectItem.querySelector(".select_option-container");
-    let selectToggle = selectItem.querySelector(".select_toggle");
-    let selectOptionActive = selectItem.querySelector(".select_option-active");
-    let selectOptionItems = selectItem.querySelectorAll(".select_option-item");
+    const selectOptionContainer = selectItem.querySelector(".select_option-container");
+    const selectToggle = selectItem.querySelector(".select_toggle");
+    const selectOptionActive = selectItem.querySelector(".select_option-active");
+    const selectOptionItems = selectItem.querySelectorAll(".select_option-item");
     // make the options selectable and trigger the collapsing of the select element when an option is selected
-    selectOptionItems.forEach(function(selectOptionItem) {
+    for (const selectOptionItem of selectOptionItems) {
       selectOptionItem.onclick = function() {
         // set the data attribute of the active element
         selectOptionActive.dataset.resourceGroupUuid = selectOptionItem.dataset.resourceGroupUuid;
         // display the business name of the newly selected option item
-        selectOptionActive.querySelector(".select_option-item-active").innerHTML = selectOptionItem.innerHTML;
+        const itemActive = selectOptionActive.querySelector(".select_option-item-active");
+        if (itemActive) {
+          itemActive.innerHTML = selectOptionItem.innerHTML;
+        }
         // collapse the options container
         switchSelect(selectToggle, selectOptionContainer);
-      }
-    })
+      }      
+    }
     // set the max height of the option container
     setSelectOptionContainerHeight(selectOptionContainer);
     // make the item rows visible on click and animate the toggle
     selectOptionActive.onclick = function() {
       switchSelect(selectToggle, selectOptionContainer);
-    }
-  })
-} catch {
-  console.log("no select elements in the current document")
+    }    
+  }
+} catch(error) {
+  console.log(error)
 }
 
 // function for setting the max height of the option container
 // needs to be in global scope for elements that are hidden when the DOM is loaded (e.g. overlays) and thus have no height at this moment
 function setSelectOptionContainerHeight(selectOptionContainer) {
   // get the height of one item row
-  let selectOptionItemHeight = selectOptionContainer.querySelector(".select_option-item").clientHeight;
-  // set the maximum visible elements, the rest needs to be scrolled
-  selectOptionContainer.style.maxHeight = selectOptionItemHeight * 5 + "px";
+  const selectOptionItem = selectOptionContainer.querySelector(".select_option-item");
+  if (selectOptionItem) {
+    // set the maximum visible elements, the rest needs to be scrolled
+    selectOptionContainer.style.maxHeight = selectOptionItem.clientHeight * 5 + "px";    
+  }
 }
 
 // generic function for selecting and collapsing a custom select element
