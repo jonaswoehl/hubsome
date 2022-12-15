@@ -8,6 +8,7 @@ import {Init as SettingCoreLinkInit} from "../setting/core/link.js";
 import {Init as SettingCoreSocialInit} from "../setting/core/social.js";
 import {Init as SettingCoreTerminologyInit} from "../setting/core/terminology.js";
 import {Init as MemberConfigInit} from "../member/config.js";
+import {Init as UserConfiginit} from "../member/config.js";
 import {Init as SettingCorePropertyInit} from "../setting/core/property.js";
 
 // uuid setup
@@ -17,80 +18,7 @@ const uuidLanguageDefault = shared.uuid.create();
 const uuidUserMain = shared.uuid.create();
 const uuidComponentSite = shared.uuid.create();
 const uuidComponentSetting = shared.uuid.create();
-const userConfig = {
-  dashboard: {
-    chart: {
-      main: {
-        file: {
-          download: {
-            visible: true
-          },
-          upload: {
-            visible: true
-          },
-          view: {
-            visible: true
-          }
-        },
-        profile: {
-          create: {
-            business: {
-              visible: true
-            },
-            member: {
-              visible: true
-            },
-            user: {
-              visible: true
-            }
-          }
-        },
-        share: {
-          create: {
-            visible: true
-          }
-        },
-        signin: {
-          frontend: {
-            visible: true
-          },
-          backend: {
-            visible: true
-          }
-        },
-        traffic: {
-          api: {
-            visible: true
-          },
-          site: {
-            visible: true
-          }
-        }
-      }
-    }
-  },
-  editor: {
-    sidebar: {
-      visible: false
-    }
-  },
-  file: {
-    list: {
-      layout: "list"
-    }
-  },
-  navigation: {
-    visible: false,
-    category: {
-      site: {
-        visible: true
-      },
-      profile: {
-        visible: true
-      }
-    }
-  }
-}
+
 
 export default {
   advisor: {
@@ -1039,8 +967,8 @@ export default {
     `,
     dropQuery: "DROP TABLE IF EXISTS user",
     defaultInsertQuery: `INSERT INTO user (uuid, first_name, last_name, email, role_uuid, email_update, active, config, created_by) VALUES
-      ('${shared.uuid.create()}', 'Jonas', 'Wöhl', 'jonas.woehl@elaskon.de', '` + uuidRoleAdministrator + `', true, true, '` + JSON.stringify(userConfig) + `', 'setup'),
-      ('${shared.uuid.create()}', 'Jonas', 'Wöhl', 'jonas.woehl@me.com', '` + uuidRoleAdministrator + `', true, true, '` + JSON.stringify(userConfig) + `', 'setup')
+      ('${shared.uuid.create()}', 'Jonas', 'Wöhl', 'jonas.woehl@elaskon.de', '` + uuidRoleAdministrator + `', true, true, '` + JSON.stringify(new UserConfiginit()) + `', 'setup'),
+      ('${shared.uuid.create()}', 'Jonas', 'Wöhl', 'jonas.woehl@me.com', '` + uuidRoleAdministrator + `', true, true, '` + JSON.stringify(new UserConfiginit()) + `', 'setup')
     `
   },
   voucher: {
