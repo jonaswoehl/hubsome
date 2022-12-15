@@ -22,7 +22,7 @@ function create(genderUuid, firstName, lastName, email, businessUuid, roleUuid, 
   return new Promise(function(resolve, reject) {
     let uuid = shared.uuid.create();
     connection.query({
-      sql: "INSERT INTO user (uuid, gender_uuid, first_name, last_name, email, busines_uuid, role_uuid, email_update, active, config, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      sql: "INSERT INTO user (uuid, gender_uuid, first_name, last_name, email, business_uuid, role_uuid, email_update, active, config, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       values: [uuid, genderUuid, firstName, lastName, email, businessUuid, roleUuid, emailUpdate, active, JSON.stringify(new ConfigInit), userUuid]
     }, async function(error, results, fields) {
       if (error) {
