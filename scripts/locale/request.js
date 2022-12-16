@@ -113,7 +113,7 @@ function getCurrent(req, res) {
                         return businessItem.uuid === resourceData.business_uuid
                     })
                     const businessData = cacheCoreBusiness !== null && indexBusiness !== -1 ? cacheCoreBusiness[indexBusiness] : null;
-                    "country" in businessData ? localeSessionMember = businessData.country.language : localeSessionMember = null;
+                    businessData.country !== null ? localeSessionMember = businessData.country.language : localeSessionMember = null;
                 }
             }
             const localeFallback = localeSessionMember !== null && await isLocaleSupported(localeSessionMember) ? localeSessionMember : localeSupported[0];
