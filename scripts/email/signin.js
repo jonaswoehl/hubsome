@@ -29,7 +29,7 @@ function send(recipientData, tokenData, resource) {
         renderEngine = core.engine.frontend;
         viewPath = `content/themes/${themeActive.file.name}/views/email_signin.hbs`
       }
-      if (fs.existsSync(path.join(themeRootDirectory, "views/layouts/email.hbs")) == false) {
+      if (fs.existsSync(path.join(themeRootDirectory, "views/layouts/email.hbs")) === false) {
         layout = false
       }
       // ----------

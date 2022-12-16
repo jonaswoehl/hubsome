@@ -73,7 +73,7 @@ router.get("/*", async function(req, res, next) {
                 return item.uuid == res.locals.member.business.membership_uuid
               }) == false) {
                 // if the member is not eligible, throw an error
-                throw new shared.error.Create(403)
+                throw new shared.status.Create(403)
               }
             }
             // check if the page belongs to a collection and re-route if necessary
@@ -82,10 +82,10 @@ router.get("/*", async function(req, res, next) {
             return renderPage(pageData)
           }
         } else {
-          throw new shared.error.Create(404)
+          throw new shared.status.Create(404)
         }
       } else {
-        throw new shared.error.Create(404)
+        throw new shared.status.Create(404)
       }
     } else {
       // --------------------

@@ -19,11 +19,11 @@ router.get("/:token", async function(req, res) {
     // data from database
     const tokenData = await database.token.data.getByToken(token);
     if (tokenData == null) {
-      throw new shared.error.Create(404)
+      throw new shared.status.Create(404)
     }
     const shareData = await database.share.data.get(tokenData.resource_uuid);
     if (shareData == null) {
-      throw new shared.error.Create(404)
+      throw new shared.status.Create(404)
     }
     const resourceData = await database.file.data.get(shareData.resource_uuid);
     let resourceDataPathTree;

@@ -36,7 +36,7 @@ router.get("/:slug", async function(req, res) {
         res.render("default", context);
       }
     } else {
-      throw new shared.error.Create(404)
+      throw new shared.status.Create(404)
     }
   } catch(error) {
     if (fs.existsSync(path.join(themeViewsDirectory, "error.hbs")) == true) {

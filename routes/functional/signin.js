@@ -73,7 +73,7 @@ router.post("/:target?", async function(req, res, next) {
       // check if either the user or the business is not marked as active
       // if so, deny the signin
       if (recipientData.active == false || (recipientBusiness !== null && recipientBusiness.active == false)) {
-        throw new shared.error.Create(403)
+        throw new shared.status.Create(403)
       }
       // generate a token for the sign in event
       const token = shared.token.create(config.security.token_length);
@@ -98,7 +98,7 @@ router.post("/:target?", async function(req, res, next) {
         viewName = "status.hbs"
       }
       const context = {
-        status: "success",
+        status: new shared.status.Create(200),
         route: "signin",
         signin: {
           resource: resource,
@@ -122,7 +122,7 @@ router.post("/:target?", async function(req, res, next) {
       viewName = "status.hbs"
     }
     renderEngine.renderView(path.join(viewDirectory, viewName), {
-      status: "error",
+      status: new shared.status.Create(400),
       error: error
     }, function(error, html) {
       res.send(html)

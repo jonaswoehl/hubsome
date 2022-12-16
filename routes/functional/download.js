@@ -52,7 +52,7 @@ router.get("/:uuid", async function(req, res) {
         }
       });
     } else {
-      throw new shared.error.Create(404)
+      throw new shared.status.Create(404)
     }
   } catch(error) {
     res.redirect("/error")
