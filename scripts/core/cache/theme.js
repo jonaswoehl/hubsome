@@ -33,6 +33,9 @@ function initialize() {
             // get all view files in the theme
             const view = await theme.active.getView(themeActive);
             cache.set("view", view);
+            // get all layout files in the theme
+            const layout = await theme.active.getLayout(themeActive);
+            cache.set("layout", layout);
             // get all helper functions
             const helper = await theme.active.getHelper(themeActive);
             cache.set("helper", helper);

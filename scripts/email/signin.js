@@ -4,12 +4,14 @@ import * as session from "../session/index.js";
 import * as core from "../core/index.js";
 import * as database from "../database/index.js";
 import * as file from "../file/index.js";
-import fs from "fs";
+import { promises as fs } from "fs";
 import path from "path";
 
-function send(recipientData, tokenData, resource) {
+function send(recipientData, tokenData, resource, sessionId) {
   return new Promise(async function(resolve, reject) {
     try {
+      const cacheThemeView = core.cache.theme.get("view");
+      const cacheThemeLayout = core.cache.theme.get("layout");
       // ----------
       // default behaviour
       // ----------
@@ -22,14 +24,13 @@ function send(recipientData, tokenData, resource) {
       // custom template
       // ----------
       const themeActive = core.cache.theme.get("data");
-      const themeRootDirectory = file.utility.makePathAbsolute(themeActive.file.name, "theme");
       // check if the theme comes with a custom template
       // if yes, use it
-      if (fs.existsSync(path.join(themeRootDirectory, "views/email_signin.hbs")) == true) {
+      if (cacheThemeView.includes("email_signin")) {
         renderEngine = core.engine.frontend;
         viewPath = `content/themes/${themeActive.file.name}/views/email_signin.hbs`
       }
-      if (fs.existsSync(path.join(themeRootDirectory, "views/layouts/email.hbs")) === false) {
+      if (cacheThemeLayout.includes("email") === false) {
         layout = false
       }
       // ----------
@@ -37,32 +38,16 @@ function send(recipientData, tokenData, resource) {
       // ----------
       const coreBusinessUuid = await database.setting.core.brand.getBusiness();
       const settingCoreLink = await database.setting.core.link.get();
-      recipientData.resource = resource
-      renderEngine.renderView(viewPath, {
+      recipientData.resource = resource;
+      const context = {...core.cache.session.get(sessionId), ...{
         layout: layout,
         signin: {
-          url: session.signinUrl.create(tokenData.token)
-        },
-        brand: {
-          business: await database.business.data.get(coreBusinessUuid),
-          social: await database.setting.core.social.get()
-        },
-        theme: {
-          setting: {
-            custom: await database.theme.data.getConfigCustom({
-              theme_uuid: themeActive.uuid
-            })
-          }
-        },
-        site: {
-          name: settingCoreLink.root.name,
-          url: {
-            root: settingCoreLink.root
-          }
-        },
-        token: tokenData,
-        recipient: recipientData
-      }, async function(error, html) {
+          url: session.signinUrl.create(tokenData.token),
+          token: tokenData,
+          recipient: recipientData
+        }
+      }};
+      renderEngine.renderView(viewPath, context, async function(error, html) {
         if (error) {
           throw error
         } else {

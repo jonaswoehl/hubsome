@@ -74,6 +74,31 @@ function getView(themeData) {
     })
 }
 
+function getLayout(themeData) {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const themeDirectory = await getDirectory(themeData);
+            const themeLayoutDirectory = path.join(themeDirectory, "views/layouts");
+            try {
+                await fs.access(themeLayoutDirectory)
+            } catch(error) {
+                throw `can not access path ${themeLayoutDirectory}`
+            }
+            const themeDirectoryContent = await fs.readdir(themeLayoutDirectory);
+            const layout = [];
+            const regex = /\.hbs$/gm;
+            for (const fileItem of themeDirectoryContent) {
+                if (regex.test(fileItem)) {
+                    layout.push(fileItem.replace(regex, ""))
+                }
+            }
+            resolve(layout)
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
 function getHelper(themeData) {
     return new Promise(async function(resolve, reject) {
         try {
@@ -118,4 +143,4 @@ function initializeExtensionToDatabase(themeData) {
     })
 }
 
-export {get, getView, getHelper, initializeExtensionToDatabase}
+export {get, getView, getLayout, getHelper, initializeExtensionToDatabase}

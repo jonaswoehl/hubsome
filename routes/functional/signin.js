@@ -91,7 +91,7 @@ router.post("/:target?", async function(req, res, next) {
       await database.token.data.register(resource, uuid, token, tokenConfig, shared.token.getExpiryDate(new Date()));
       const tokenData = await database.token.data.getByToken(token)
       // send an email with the sign in token to the successfully verified email address
-      await email.signin.send(recipientData, tokenData, resource);
+      await email.signin.send(recipientData, tokenData, resource, req.sessionID);
       // redirect and render a confirmation site
       // display information of the request as confirmation
       if (fs.existsSync(path.join(config.app.root, viewDirectory, "status.hbs")) == true) {
