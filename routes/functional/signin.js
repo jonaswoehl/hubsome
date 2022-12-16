@@ -94,8 +94,8 @@ router.post("/:target?", async function(req, res, next) {
       await email.signin.send(recipientData, tokenData, resource);
       // redirect and render a confirmation site
       // display information of the request as confirmation
-      if (fs.existsSync(path.join(config.app.root, viewDirectory, "success.hbs")) == true) {
-        viewName = "success.hbs"
+      if (fs.existsSync(path.join(config.app.root, viewDirectory, "status.hbs")) == true) {
+        viewName = "status.hbs"
       }
       const context = {
         status: "success",
@@ -118,8 +118,8 @@ router.post("/:target?", async function(req, res, next) {
     }
   } catch(error) {
     console.log(error)
-    if (fs.existsSync(path.join(config.app.root, viewDirectory, "error.hbs")) == true) {
-      viewName = "error.hbs"
+    if (fs.existsSync(path.join(config.app.root, viewDirectory, "status.hbs")) == true) {
+      viewName = "status.hbs"
     }
     renderEngine.renderView(path.join(viewDirectory, viewName), {
       status: "error",

@@ -1,0 +1,12 @@
+{{#has status "==" "error"}}
+    <div class="">
+        <h1>Fehler</h1>
+        <p>{{error.message}}</p>
+    </div>
+{{/has}}
+{{#has status "==" "success"}}
+    <div id="success-message">
+        <p>Ein Login-Link wurde an <strong>{{signin.email_address}}</strong> versandt.</p>
+        {{{svg "images/icons/list-select.svg" id="icon-check"}}}
+    </div>
+{{/has}}
