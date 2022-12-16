@@ -104,7 +104,15 @@ class Init {
       }
     };
     this.navigation = {
-      visible: true
+      visible: true,
+      category: {
+        site: {
+          visible: true
+        },
+        profile: {
+          visible: true
+        }
+      }
     }
   }
 }
