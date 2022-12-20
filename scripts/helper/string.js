@@ -17,6 +17,9 @@ export default function(method, string, options) {
                     result = string.replace(options.hash.selector, options.hash.replacement)
                 }
                 break;
+            case "split":
+                result = string.split(options.hash.substring)
+                break;
         }
         return result;
     } catch(error) {
