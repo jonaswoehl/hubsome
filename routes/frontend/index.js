@@ -10,6 +10,7 @@ import * as route from "../../scripts/route/index.js";
 import * as locale from "../../scripts/locale/index.js";
 import * as core from "../../scripts/core/index.js";
 import * as shared from "../../scripts/shared/index.js";
+import * as database from "../../scripts/database/index.js";
 const sessionContext = {};
 const sessionExpress = {};
 // --------------------------------------------------
@@ -31,6 +32,17 @@ router.use("/*", async function(req, res, next) {
   console.log(`locale.request.getCurrent took ${performance.now() - t0} ms`)
   next();
 });
+
+router.use("/*", async function(req, res, next) {
+    if ("guest" in req.session === false) {
+        const guestUuid = shared.uuid.create();
+        await database.guest.data.create(null, null, null, null, null, req.sessionID, guestUuid);
+        req.session.guest = {
+            uuid: guestUuid
+        }
+    }
+    next();
+})
 
 // --------------------------------------------------
 // data defined in res.locals is available in every route from here

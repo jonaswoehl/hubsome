@@ -410,6 +410,25 @@ export default {
     `,
     dropQuery: "DROP TABLE IF EXISTS event"
   },
+  guest: {
+    createQuery: `CREATE TABLE IF NOT EXISTS guest (
+      id INT(8) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL,
+      gender_uuid VARCHAR(36) DEFAULT NULL,
+      first_name VARCHAR(50) DEFAULT NULL,
+      last_name VARCHAR(50) DEFAULT NULL,
+      email VARCHAR(255) DEFAULT NULL,
+      config TEXT DEFAULT NULL,
+      session_id VARCHAR(50) NOT NULL UNIQUE,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid, session_id),
+      CHECK (JSON_VALID(config))
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS guest"
+  },
   inquiry: {
     createQuery: `CREATE TABLE IF NOT EXISTS inquiry (
       id INT(4) UNSIGNED AUTO_INCREMENT,

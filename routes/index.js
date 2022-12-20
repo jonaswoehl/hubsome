@@ -35,69 +35,59 @@ export default function(app) {
   app.use("/backend/" + config.app.asset.directory, express.static(path.join(config.app.asset.path, config.app.asset.directory)));
   // views path
   app.set("views", path.join(config.app.root, "views"));
-  // ----------
-  // locales
-  // ----------
-  app.use(function(req, res, next) {
-    // try {
-    //   const locale = req.headers["accept-language"].split(",");
-    //   const userAgent = req.headers["user-agent"];
-    //   req.session.locale = {
-    //     client: locale
-    //   }
-    // } catch(error) {}
-    if ("signin" in req.session) {
-      // global boolean in session indicating that the client is signed in (backend or frontend)
-      res.locals.signin = req.session.signin;
-    }
-    next();
-  })
-  // ----------
-  // functional routes
-  // ----------
-  app.use("/signin", signinRoute);
-  app.use("/signout", signoutRoute);
-  app.use("/download", downloadRoute);
-  // ----------
-  // error handling
-  // ----------
-  app.use("/error", errorRoute);
-  // ----------
-  // api
-  // ----------
-  app.use("/api", apiRoute);
-  // ----------
-  // backend
-  // ----------
-  // dedicated express handlebars engine for the backend
-  app.use("/backend", function(req, res, next) {
-    let regexUserAgent = /(?<browser>.*?)\s\((?<systemInformation>.*?)\)\s(?<platform>.*?)\s\((?<platformDetails>.*?)\)\s(?<extensions>.*)/g;
-    // the views directory needs to be reset since it will be overwritten after a frontend route call
-    app.set("views", path.join(config.app.root, "views"));
-    // create an express handlebars instance dedicated to the backend
-    app.engine(".hbs", core.engine.backend.engine);
-    // global variable appInstance should only be used for rendering tasks
-    global.appInstance = app;
-    // proceed to the next middleware which does the actual routing
-    next();
-  });
-  // the routing is done in separate files
-  app.use("/backend", backendRoute);
-  // ----------
-  // frontend
-  // ----------
-  const themeActive = core.cache.theme.get("data");
-  // make the assets folder defined in config.js available from outside
-  app.use("/assets", express.static(`content/themes/${themeActive.file.name}/assets`));
-  // needs to be at the end, otherwise all requests are caught by the "/" path
-  app.use("/", function(req, res, next) {
-    // set the default views path to the /views directory inside the currently active theme folder
-    app.set("views", path.join(config.app.root, config.app.theme.path, config.app.theme.directory, themeActive.file.name, "views"));
-    // create an express handlebars instance dedicated to the frontend
-    app.engine(".hbs", core.engine.frontend.engine);
-    // proceed to the next middleware which does the actual routing
-    next();
-  });
-  // the routing is done in separate files
-  app.use("/", frontendRoute);
+    app.use(async function(req, res, next) {
+        if ("signin" in req.session) {
+            // global boolean in session indicating that the client is signed in (backend or frontend)
+            res.locals.signin = req.session.signin;
+        }
+        next();
+    })
+    // ----------
+    // functional routes
+    // ----------
+    app.use("/signin", signinRoute);
+    app.use("/signout", signoutRoute);
+    app.use("/download", downloadRoute);
+    // ----------
+    // error handling
+    // ----------
+    app.use("/error", errorRoute);
+    // ----------
+    // api
+    // ----------
+    app.use("/api", apiRoute);
+    // ----------
+    // backend
+    // ----------
+    // dedicated express handlebars engine for the backend
+    app.use("/backend", function(req, res, next) {
+        let regexUserAgent = /(?<browser>.*?)\s\((?<systemInformation>.*?)\)\s(?<platform>.*?)\s\((?<platformDetails>.*?)\)\s(?<extensions>.*)/g;
+        // the views directory needs to be reset since it will be overwritten after a frontend route call
+        app.set("views", path.join(config.app.root, "views"));
+        // create an express handlebars instance dedicated to the backend
+        app.engine(".hbs", core.engine.backend.engine);
+        // global variable appInstance should only be used for rendering tasks
+        global.appInstance = app;
+        // proceed to the next middleware which does the actual routing
+        next();
+    });
+    // the routing is done in separate files
+    app.use("/backend", backendRoute);
+    // ----------
+    // frontend
+    // ----------
+    const themeActive = core.cache.theme.get("data");
+    // make the assets folder defined in config.js available from outside
+    app.use("/assets", express.static(`content/themes/${themeActive.file.name}/assets`));
+    // needs to be at the end, otherwise all requests are caught by the "/" path
+    app.use("/", function(req, res, next) {
+        // set the default views path to the /views directory inside the currently active theme folder
+        app.set("views", path.join(config.app.root, config.app.theme.path, config.app.theme.directory, themeActive.file.name, "views"));
+        // create an express handlebars instance dedicated to the frontend
+        app.engine(".hbs", core.engine.frontend.engine);
+        // proceed to the next middleware which does the actual routing
+        next();
+    });
+    // the routing is done in separate files
+    app.use("/", frontendRoute);
 };
