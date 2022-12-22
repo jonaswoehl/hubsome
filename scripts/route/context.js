@@ -303,6 +303,19 @@ function getPublic(context, req, res) {
                 context.cookie.all = cookie;
             }
             // ----------
+            // file
+            // ----------
+            const file = cacheCore.get("file");
+            context.file = null;
+            if (file !== null) {
+                context.file = [];
+                for (const fileItem of file) {
+                    if (fileItem.kind === "file") {
+                        context.file.push(fileItem)
+                    }
+                }
+            }
+            // ----------
             // pages
             // ----------
             context.page = null;

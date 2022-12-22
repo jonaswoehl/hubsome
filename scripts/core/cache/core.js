@@ -180,9 +180,9 @@ function initializeDatabaseFile() {
         try {
             const databaseFile = await database.file.all.get();
             if (databaseFile !== null) {
-                await Promise.all(databaseFile.map(async function(fileItem) {
+                for (const fileItem of databaseFile) {
                     await database.file.shared.extend(fileItem)
-                }))                
+                }            
             }
             cache.del("file");
             cache.set("file", databaseFile);

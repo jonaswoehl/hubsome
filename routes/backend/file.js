@@ -6,22 +6,18 @@ const router = express.Router();
 import * as database from "../../scripts/database/index.js";
 
 router.get("/", async function(req, res) {
-  let fileAll = await database.file.all.get();
   // default path if none was provided as url query
-  let pathName;
-  if (req.query.path) {
-    // get the path from the url query
-    pathName = req.query.path
-  } else {
-    pathName = "/"
-  }
-  let pathLevelData = await database.file.data.getPathLevel(pathName);
+  const pathName = req.query.path ? req.query.path : "/";
+  const pathLevelData = await database.file.data.getPathLevel(pathName);
   // get all items of the requested path
-  let pathData = await database.file.all.getByPath(pathName);
-  let advisorData = await database.advisor.all.get();
-  let membershipData = await database.membership.all.get();
-  let userData = await database.user.all.get();
-  let tagData = await database.tag.all.get();
+  const pathData = await database.file.all.getByPath(pathName);
+  const fileAll = pathData.filter(function(fileItem) {
+    return fileItem.kind === "file"
+  })
+  const advisorData = await database.advisor.all.get();
+  const membershipData = await database.membership.all.get();
+  const userData = await database.user.all.get();
+  const tagData = await database.tag.all.get();
   res.render("site/file/index", {
     title: [{
       name: "Datei",
@@ -30,13 +26,10 @@ router.get("/", async function(req, res) {
     advisor: advisorData,
     file: {
       path: {
-        data: pathData,
+        data: fileAll,
         name: pathName,
         request: pathName,
         level: pathLevelData
-      },
-      view: {
-
       }
     },
     membership: membershipData,
