@@ -646,6 +646,7 @@ export default async function(io, socket, sessionData) {
   socket.on("extension", async function(data, callback) {
     try {
       const themeActive = core.cache.theme.get("data");
+      const cacheSession = core.cache.session.get(sessionData.session_id);
       if (themeActive === null) {
         throw "no active theme found"
       }
@@ -681,9 +682,9 @@ export default async function(io, socket, sessionData) {
       };
       if (extension) {
         if (data.async) {
-          extensionResponse = await extension[data.method]("options" in data ? data.options : null, coreContext)
+          extensionResponse = await extension[data.method]("options" in data ? data.options : null, {...coreContext, ...cacheSession})
         } else {
-          extensionResponse = extension[data.method]("options" in data ? data.options : null, coreContext)
+          extensionResponse = extension[data.method]("options" in data ? data.options : null, {...coreContext, ...cacheSession})
         }
       } else {
         throw "extension not found"
