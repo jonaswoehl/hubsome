@@ -1840,20 +1840,7 @@ if (searchOverlay && searchToggle) {
       // do not allow empty search queries (spaces, too)
       if (query == "") {
         throw "empty search query"
-      }
-      // initialize the object that will hold all searchable resources and their items
-      let resources = {};
-      // only make properties searchable that are an array of objects
-      // let target = "member";
-      // if ("advisor" in searchIndex) {
-      //   target = "advisor"
-      // }
-      // for (let key in searchIndex[target]) {
-      //   if (Array.isArray(searchIndex[target][key])) {
-      //     resources[key] = searchIndex[target][key]
-      //   }
-      // }
-      
+      }      
       // ----------
       // filtering
       // ----------
@@ -1864,7 +1851,7 @@ if (searchOverlay && searchToggle) {
         // may be empty after the filtering if not matches where found
         result[parentKey] = [];
         // initialize the array that will hold all properties that will be filtered for
-        let targetProperty = [];
+        const targetProperty = [];
         switch (parentKey) {
           case "advisor":
             targetProperty.push("first_name", "last_name", "email", "position")
@@ -1904,16 +1891,18 @@ if (searchOverlay && searchToggle) {
             break;
         }
         // iterate over the filterable properties to check for matches
-        targetProperty.forEach(function(propertyItem) {
-          // iterate over all searchable resources
-          searchIndex[parentKey].forEach(function(resourceItem) {
-            // check if the desired property is a searchable string and check if the query matches
-            if (typeof resourceItem[propertyItem] == "string" && resourceItem[propertyItem].toLowerCase().includes(query.toLowerCase())) {
-              // if a match was found the respective item appended to the result object
-              result[parentKey].push(resourceItem)
+        for (const propertyItem of targetProperty) {
+          if (parentKey in searchIndex && searchIndex[parentKey] !== null) {
+            // iterate over all searchable resources
+            for (const resourceItem of searchIndex[parentKey]) {
+              // check if the desired property is a searchable string and check if the query matches
+              if (typeof resourceItem[propertyItem] == "string" && resourceItem[propertyItem].toLowerCase().includes(query.toLowerCase())) {
+                // if a match was found the respective item appended to the result object
+                result[parentKey].push(resourceItem)
+              }
             }
-          })
-        })
+          }
+        }
       }
       // ----------
       // compiling the html for the results list
