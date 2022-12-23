@@ -288,6 +288,7 @@ export default function(io, socket, sessionData) {
         data: data
       })
     } catch(error) {
+      console.log(error)
       socket.emit("search/index", {
         status: "errror",
         error: error
@@ -1178,6 +1179,8 @@ export default function(io, socket, sessionData) {
             await database.sectionHasResource.data.removeSection(sectionOriginalItem.resource_uuid);
          }
       }
+      await core.cache.core.initializeDatabaseNavigation();
+      core.cache.session.clear();
       callback({
         status: "success"
       })

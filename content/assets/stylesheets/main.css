@@ -2648,10 +2648,7 @@ navigation
 #form_navigation-edit .multi-select {
   grid-column: 1 / -1;
 }
-#form_navigation-edit .form_input-container:has(.toggle[data-attribute="subdivided"][data-active="false"]) ~ *[data-subdivided="true"] {
-  display: none;
-}
-#form_navigation-edit .form_input-container:has(.toggle[data-attribute="subdivided"][data-active="true"]) ~ *[data-subdivided="false"] {
+#form_navigation-edit .navigation-section[data-subdivided="false"] *[data-subdivided="true"], #form_navigation-edit .navigation-section[data-subdivided="true"] *[data-subdivided="false"] {
   display: none;
 }
 #form_navigation-edit .file-dropzone {

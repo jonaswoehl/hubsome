@@ -24,15 +24,6 @@ if (formNavigationAdd) {
   })
 }
 
-function addNavigationSectionDeleteEventListener(sectionItem) {
-  const deleteIcon = sectionItem.querySelector('.icon-toggle[data-action="delete"]');
-  deleteIcon.addEventListener("click", function() {
-    console.log("click")
-    sectionItem.remove();
-  })
-}
-
-
 const formNavigationEdit = document.querySelector("#form_navigation-edit");
 if (formNavigationEdit) {
   // --------------------------------------------------
@@ -41,8 +32,29 @@ if (formNavigationEdit) {
   const settingNavigationSection = formNavigationEdit.querySelectorAll(".expand");
   // process each element of a particular navigation individually
   for (const sectionItem of settingNavigationSection) {
-    addNavigationSectionDeleteEventListener(sectionItem);
-    makeDraggable(sectionItem);    
+    makeDraggable(sectionItem);
+    addSectionEventListener(sectionItem)
+  }
+
+  function addSectionEventListener(sectionItem) {
+    const deleteIcon = sectionItem.querySelector('.icon-toggle[data-action="delete"]');
+    deleteIcon.addEventListener("click", function() {
+      console.log("click")
+      sectionItem.remove();
+    })
+    // expand header title updates
+    const expandHeaderTitle = sectionItem.querySelector(".expand-header_title");
+    const sectionTitle = sectionItem.querySelector('input[name="title"]');
+    expandHeaderTitle.textContent = sectionTitle.value ? sectionTitle.value : "{Titel definieren}";
+    sectionTitle.addEventListener("input", function() {
+        expandHeaderTitle.textContent = sectionTitle.value
+    })
+    // subdivided updates
+    const toggleSubdivided = sectionItem.querySelector('.toggle[data-attribute="subdivided"]');
+    sectionItem.dataset.subdivided = toggleSubdivided.dataset.active === "true";
+    toggleSubdivided.addEventListener("click", function() {
+        sectionItem.dataset.subdivided = toggleSubdivided.dataset.active === "true" ? "true" : "false" 
+    })
   }
   // --------------------------------------------------
   // navigation update
@@ -117,6 +129,7 @@ if (formNavigationEdit) {
          console.log(item)
          item.src = "";
       })
+      addSectionEventListener(expandTemplate)
       const dropIndicator = document.createElement("div");
       dropIndicator.classList.add("drop-indicator");
       if (insertCount !== 0) {
@@ -132,19 +145,5 @@ if (formNavigationEdit) {
 // --------------------------------------------------
 // title edit of expand
 // --------------------------------------------------
-const expandHeaderTitle = document.querySelectorAll(".expand-header_title");
-expandHeaderTitle.forEach(function(item) {
-  item.addEventListener("input", function() {
-    const navigationSectionName = item.closest(".expand").querySelector('input[name="name"]');
-    navigationSectionName.value = item.textContent
-  })
-})
 
-const navigationSectionName = document.querySelectorAll('input[name="name"]');
-navigationSectionName.forEach(function(item) {
-  item.addEventListener("input", function() {
-    const expandHeaderTitle = item.closest(".expand").querySelector(".expand-header_title");
-    expandHeaderTitle.textContent = item.value;
-  })
-})
 

@@ -1,4 +1,4 @@
-{{#expand draggable=true data-uuid=uuid title=title description=(concat item.length " verknüpfte Ressourcen") button="Erweitern" headerEditable=true}}
+{{#expand class="navigation-section" draggable=true data-uuid=uuid description=(concat item.length " verknüpfte Ressourcen") button="Erweitern" data-subdivided=subdivided}}
    <header>
       <div class="icon-toggle" data-action="delete">{{{svg "images/icons/bin.svg"}}}</div>
    </header>
@@ -14,15 +14,23 @@
    {{!-- not subdivided --}}
    <div class="form_input-container" data-property="item" data-subdivided="false">
       <label for="">Zugeordnete Seite</label>
-      {{> shared/input/multi-select resourceGroup="item" selectOption=page selectResult=item limit=1}}
+      {{#if subdivided}}
+         {{> shared/input/multi-select resourceGroup="item" selectOption=page limit=1}}
+      {{else}}
+         {{> shared/input/multi-select resourceGroup="item" selectOption=page selectResult=item limit=1}}
+      {{/if}}
    </div>
    {{!-- subdivided --}}
    <div class="form_input-container" data-property="title" data-subdivided="true">
       <label for="title">Abschnittstitel</label>
-      <input type="text" name="title" placeholder="Abschnittstitel" value="{{title}}">
+      <input type="text" name="title" placeholder="Abschnittstitel" value="{{#unless template}}{{title}}{{/unless}}">
    </div>
    <div class="form_input-container" data-property="item" data-subdivided="true">
       <label for="">Zugeordnete Seiten</label>
-      {{> shared/input/multi-select resourceGroup="item" selectOption=page selectResult=item}}
+      {{#if subdivided}}
+         {{> shared/input/multi-select resourceGroup="item" selectOption=page selectResult=item}}
+      {{else}}
+         {{> shared/input/multi-select resourceGroup="item" selectOption=page}}
+      {{/if}}
    </div>
 {{/expand}}
