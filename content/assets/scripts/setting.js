@@ -73,6 +73,15 @@ try {
     }
   }
   // --------------------
+  // setting category: property
+  // --------------------
+  const property = document.querySelectorAll('.form-setting-core_item-row[data-type="property"]');
+  for (const propertyItem of property) {
+    makeDraggable(propertyItem, function() {
+      propertyItem.closest("section").dataset.update = "true"
+    })
+  }
+  // --------------------
   // form submit
   // --------------------
   formSettingCoreEdit.addEventListener("submit", function(event) {
@@ -150,18 +159,18 @@ try {
           })
           break;
         case "property":
-          let propertyResource = updateCategoryItem.querySelectorAll('section[data-update="true"]');
-          let propertyHasItem = (updateCategoryItem.querySelectorAll('.form-setting-core_item-row[data-type="property"]:not([data-template="true"])').length > 0);
+          const propertyResource = updateCategoryItem.querySelectorAll('section[data-update="true"]');
+          const propertyHasItem = (updateCategoryItem.querySelectorAll('.form-setting-core_item-row[data-type="property"]:not([data-template="true"])').length > 0);
           let property = null;
           if (propertyResource && propertyHasItem) {
             property = {};
             propertyResource.forEach(function(propertyResourceItem) {
               property[propertyResourceItem.dataset.type] = [];
-              let propertyItem = propertyResourceItem.querySelectorAll('.form-setting-core_item-row[data-type="property"]:not([data-template="true"])');
+              const propertyItem = propertyResourceItem.querySelectorAll('.form-setting-core_item-row[data-type="property"]:not([data-template="true"])');
               propertyItem.forEach(function(item) {
-                let name = item.querySelector('input[name="name"]').value;
-                let code = item.querySelector('input[name="code"]').value;
-                let type = item.querySelector('.select_option-active').dataset.resourceGroupUuid;
+                const name = item.querySelector('input[name="name"]').value;
+                const code = item.querySelector('input[name="code"]').value;
+                const type = item.querySelector('.select_option-active').dataset.resourceGroupUuid;
                 property[propertyResourceItem.dataset.type].push({
                   name: name,
                   code: code,

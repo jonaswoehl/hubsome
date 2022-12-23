@@ -1,0 +1,11 @@
+{{#foreach resource.custom}}
+    {{#lookupArray (lookup ../core.property ../resource_string) "code" this}}
+        <div class="form_section-element form_input-container" data-type="property">
+            <label class="form_input-label" for="{{code}}">{{name}}</label>
+            {{#has type "==" "html"}}{{> shared/input/editor-code input=(lookup (lookup ../../this ../../resource_string) code) language="html" resourceGroup="property" name=code}}{{/has}}
+            {{#has type "==" "text"}}<input type="text" name="{{code}}" value="{{lookup (lookup ../../this ../../resource_string) code}}">{{/has}}
+            {{#has type "==" "variable"}}<input type="text" name="{{code}}" value="{{lookup (lookup ../../this ../../resource_string) code}}">{{/has}}
+            {{#has type "==" "number"}}<input type="number" step=".01" name="{{code}}" value="{{lookup (lookup ../../this ../../resource_string) code}}">{{/has}}
+        </div>
+    {{/lookupArray}}
+{{/foreach}}

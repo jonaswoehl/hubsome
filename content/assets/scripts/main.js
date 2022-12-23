@@ -458,7 +458,7 @@ try {
 let dragElement;
 // enables drag and drop functionality of an element
 // adds a single drop indicator before and after the element
-function makeDraggable(element) {
+function makeDraggable(element, callback) {
   // set the html attribute for general drag and drop support
   element.draggable = "true";
   // get the parent of the element to drag
@@ -467,7 +467,7 @@ function makeDraggable(element) {
   let dropIndicator = document.createElement("div");
   dropIndicator.classList.add("drop-indicator");
   // enable the drop functionality on the drop zone
-  makeDroppable(dropIndicator);
+  makeDroppable(dropIndicator, callback);
   // insert the dropIndicator after the last element
   parentNode.insertBefore(dropIndicator, element.nextSibling);
   // the first element of a droppable list needs also a drop indicator before
@@ -475,7 +475,7 @@ function makeDraggable(element) {
     // write the copy into a variable
     let dropIndicatorClone = dropIndicator.cloneNode(true);
     // the event listeners need to be attached again since cloneNode does not copy them
-    makeDroppable(dropIndicatorClone);
+    makeDroppable(dropIndicatorClone, callback);
     // insert the clone before the element to drag
     parentNode.insertBefore(dropIndicatorClone, element);
   };
@@ -491,7 +491,7 @@ function revokeDraggable(parentItem) {
     dropIndicatorItem.remove();
   })
 }
-function makeDroppable(dropIndicator) {
+function makeDroppable(dropIndicator, callback) {
   // highlight the potential dropzone when it is hovered
   dropIndicator.addEventListener("dragenter", toggleDropIndicator);
   // hide the dropzone after it is left and nothing was dropped
@@ -515,6 +515,9 @@ function makeDroppable(dropIndicator) {
       // reposition the drop indicator that was above the dragged element
       dragElement.parentNode.removeChild(dropIndicatorAbove);
       event.target.parentNode.insertBefore(dropIndicatorAbove, dragElement.nextSibling);
+    }
+    if (callback !== undefined) {
+      callback();
     }
   })
   // display the dropzone when its hovered with the drag element

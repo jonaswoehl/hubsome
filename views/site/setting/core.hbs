@@ -237,8 +237,8 @@
     <section class="form_section" data-type="article">
       <h2 class="form_section-title">Artikel</h2>
       <p>Lorem ipsum dolor sit, amet consectetur adipisicing elit. Nobis libero eaque, tempore porro totam, voluptatibus est praesentium cum quis distinctio voluptas eos eligendi ducimus fugit maiores autem dignissimos doloribus quisquam?</p>
-      {{#each property.article}}
-        <div class="form-setting-core_item-row" data-type="property">
+      {{#foreach property.article}}
+        <div class="form-setting-core_item-row" data-type="property" draggable="true">
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="name">Datentyp</label>
             {{#lookupArray ../property_type "uuid" type}}
@@ -257,7 +257,7 @@
             {{{svg "images/icons/bin.svg"}}}
           </div>
         </div>
-      {{/each}}
+      {{/foreach}}
       {{!-- new line placeholder --}}
       <div class="form-setting-core_item-row" data-type="property" data-template="true">
           <div class="form_section-element form_input-container">
