@@ -634,6 +634,7 @@ export default {
       audience TEXT,
       published BOOLEAN NOT NULL DEFAULT true,
       restricted BOOLEAN NOT NULL DEFAULT false,
+      \`default\` BOOLEAN NOT NULL DEFAULT false,
       config TEXT,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       created_by VARCHAR(36) NOT NULL,
@@ -646,12 +647,12 @@ export default {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS page",
-    defaultInsertQuery: `INSERT INTO page (uuid, slug, title, created_by) VALUES 
-      ('${shared.uuid.create()}', 'index', 'Start', 'setup'),
-      ('${shared.uuid.create()}', 'signin', 'Anmelden', 'setup'),
-      ('${shared.uuid.create()}', 'error', 'Fehler', 'setup'),
-      ('${shared.uuid.create()}', 'success', 'Geschafft', 'setup'),
-      ('${shared.uuid.create()}', 'share', 'Freigabe', 'setup')
+    defaultInsertQuery: `INSERT INTO page (uuid, slug, title, \`default\`, created_by) VALUES 
+      ('${shared.uuid.create()}', 'index', 'Start', '1', 'setup'),
+      ('${shared.uuid.create()}', 'signin', 'Anmelden', '1', 'setup'),
+      ('${shared.uuid.create()}', 'error', 'Fehler', '1', 'setup'),
+      ('${shared.uuid.create()}', 'success', 'Geschafft', '1', 'setup'),
+      ('${shared.uuid.create()}', 'share', 'Freigabe', '1', 'setup')
     `
   },
   page_has_resource: {
