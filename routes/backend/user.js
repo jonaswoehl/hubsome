@@ -54,9 +54,11 @@ router.get("/:uuid/edit", async function(req, res) {
   // fetch the needed data from the database
   const genderData = await database.gender.all.get();
   const businessData = await database.business.all.get();
-  await Promise.all(businessData.map(async function(businessItem) {
-    await database.business.shared.extendResource(businessItem)
-  }))
+  if (businessData !== null) {
+    for (const businessItem of businessData) {
+      await database.business.shared.extendResource(businessItem)
+    }
+  }
   const roleData = await database.role.all.get();
   const userData = await database.user.data.get(userUuid);
   const userGender = await database.gender.data.get(userData.gender_uuid);
