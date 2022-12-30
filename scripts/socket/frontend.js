@@ -640,6 +640,45 @@ export default async function(io, socket, sessionData) {
       }
     })
   }
+    socket.on("render", async function(slug, callback) {
+        try {
+            const t0 = performance.now();
+            const sessionCache = core.cache.session.get(sessionData.session_id);
+            if (sessionCache.page === null) {
+                throw "no pages available"
+            }
+            const indexPage = sessionCache.page.findIndex(function(item) {
+                return item.slug === slug
+            })
+            if (indexPage === -1) {
+                throw "page not found in session cache"
+            }
+            const themeActive = core.cache.theme.get("data");
+            const pageData = sessionCache.page[indexPage];
+            const template = core.engine.frontend._compileTemplate(pageData.html !== null ? pageData.html : "");
+            const templateOptions = {
+                helpers: {...core.engine.helperBackend, ...core.engine.helperFrontend, ...{
+                    partials: await core.engine.frontend.getPartials()
+                }}
+            }
+            const context = {...sessionCache, ...{
+                themePath: themeActive.file.path_absolute,
+                context: "page"
+            }}
+            const html = core.engine.frontend._renderTemplate(template, context, templateOptions);
+            console.log(html)
+            callback({
+                status: "success",
+                data: html
+            })
+            console.log(`[scripts/socket/frontend/render] rendered page '${slug}' within ${performance.now() - t0} ms`)
+        } catch(error) {
+            callback({
+                status: "error",
+                error: error
+            })
+        }
+    })
   // --------------------------------------------------
   // extensions
   // --------------------------------------------------
