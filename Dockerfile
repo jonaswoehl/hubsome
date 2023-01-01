@@ -26,5 +26,4 @@ RUN apt install mariadb-server mariadb-client -y
 RUN mariadb --version
 # ----------
 EXPOSE 3000
-CMD ["/etc/init.d/mariadb", "start"]
 CMD ["node", "index.js"]
