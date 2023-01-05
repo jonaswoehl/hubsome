@@ -117,7 +117,6 @@ if (formArticleUpdate) {
     })
   });
   socket.on("backend/article/update", function(response) {
-    console.log(response)
     socketStatusOverlay(response)
   })
 }
