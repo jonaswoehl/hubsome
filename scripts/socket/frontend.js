@@ -498,55 +498,40 @@ export default async function(io, socket, sessionData) {
   // search
   // --------------------------------------------------
   socket.on("search", async function(data, callback) {
-    const query = data.query;
     try {
+      if ("query" in data === false) {
+        throw "no query parameter defined"
+      }
+      const query = data.query;
       const cache = core.cache.session.get(sessionData.session_id);
       const result = {};
       if (shared.regex.validSearchCharacter.test(query) === false) {
         throw "invalid search query"
       } else {
-        for (let parentKey in cache) {
-          // initialize the set inside the results object
-          // needs to be a set since an item can match for multiple properties (e.g. "name", "description" if they both contain the article name)
-          // may be empty after the filtering if not matches where found
-          result[parentKey] = new Set();
-          // initialize the array that will hold all properties that will be filtered for
-          const targetProperty = [];
-          switch (parentKey) {
-            case "advisor":
-              targetProperty.push("first_name", "last_name", "position")
-              break;
-            case "article":
-              targetProperty.push("name", "reference_number", "description")
-              break;
-            case "article_group":
-              targetProperty.push("name")
-              break;
-            case "file":
-              targetProperty.push("name", "display_name", "description")
-              break;
-            case "inquiry":
-              targetProperty.push("title")
-              break;
-            case "page":
-              targetProperty.push("url", "title", "html")
-              break;
-            case "post":
-              targetProperty.push("url", "title", "html")
-              break;
-          }
-          // iterate over the filterable properties to check for matches
-          for (const targetPropertyItem of targetProperty) {
-            // iterate over all searchable resources
-            cache[parentKey].forEach(function(cacheItem) {
-              // check if the desired property is a searchable string and check if the query matches
-              if (typeof cacheItem[targetPropertyItem] == "string" && cacheItem[targetPropertyItem].toLowerCase().includes(query.toLowerCase())) {
-                // if a match was found the respective item appended to the result object
-                result[parentKey].add(cacheItem)
-              }
-            })            
-          }
-          result[parentKey] = [...result[parentKey]]
+        for (const parentKey in cache) {
+            if ("resource" in data && data.resource.includes(parentKey) === false) {
+                continue
+            }
+            // initialize the set inside the results object
+            // needs to be a set since an item can match for multiple properties (e.g. "name", "description" if they both contain the article name)
+            // may be empty after the filtering if not matches where found
+            result[parentKey] = new Set();
+            // initialize the array that will hold all properties that will be filtered for
+            const targetProperty = getSearchProperty(parentKey);
+            // iterate over the filterable properties to check for matches
+            for (const targetPropertyItem of targetProperty) {
+                // iterate over all searchable resources
+                if (cache[parentKey] !== null) {
+                for (const cacheItem of cache[parentKey]) {
+                    // check if the desired property is a searchable string and check if the query matches
+                    if (typeof cacheItem[targetPropertyItem] === "string" && cacheItem[targetPropertyItem].toLowerCase().includes(query.toLowerCase())) {
+                    // if a match was found the respective item appended to the result object
+                    result[parentKey].add(cacheItem)
+                    }              
+                }                  
+                }
+            }
+            result[parentKey] = [...result[parentKey]]
         }        
       }
       callback({
@@ -561,6 +546,49 @@ export default async function(io, socket, sessionData) {
       })
     }
   })
+
+  function getSearchProperty(resource) {
+    const property = [];
+    switch (resource) {
+        case "advisor":
+            property.push("first_name", "last_name", "position")
+          break;
+        case "article":
+            property.push("name", "reference_number", "description")
+          break;
+        case "article_group":
+            property.push("name")
+          break;
+        case "file":
+            property.push("name", "display_name", "description")
+          break;
+        case "inquiry":
+            property.push("title")
+          break;
+        case "page":
+            property.push("url", "title", "html", "slug")
+          break;
+        case "post":
+            property.push("url", "title", "html", "slug")
+          break;
+      }
+      return property
+  }
+
+    socket.on("search/index", function(data, callback) {
+        try {
+            const cache = core.cache.session.get(sessionData.session_id);
+            callback({
+                status: "success",
+                data: cache
+            })
+        } catch(error) {
+            callback({
+                status: "error",
+                error: error
+            })
+        }
+    })
   
 
   // --------------------------------------------------
@@ -666,12 +694,15 @@ export default async function(io, socket, sessionData) {
                 context: "page"
             }}
             const html = core.engine.frontend._renderTemplate(template, context, templateOptions);
-            console.log(html)
+            const executionTime = performance.now() - t0;
             callback({
                 status: "success",
+                deubg: {
+                  time: `${executionTime} ms`
+                },
                 data: html
             })
-            console.log(`[scripts/socket/frontend/render] rendered page '${slug}' within ${performance.now() - t0} ms`)
+            console.log(`[scripts/socket/frontend/render] rendered page '${slug}' within ${executionTime} ms`)
         } catch(error) {
             callback({
                 status: "error",
