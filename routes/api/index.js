@@ -25,6 +25,7 @@ router.get("/:resource/:identifier?", async function(req, res) {
       throw "no api token provided"
     }
     const token = req.query.token;
+    const locale = req.query.locale;
     await database.token.data.verify(token);
     const tokenData = await database.token.data.getByToken(token);
     const identifier = req.params.identifier ? req.params.identifier : null;
@@ -170,7 +171,8 @@ router.get("/:resource/:identifier?", async function(req, res) {
                 switch (resource) {
                   case "article":
                     resourceIdentifier = {
-                      reference_number: identifier
+                      reference_number: identifier,
+                      locale: locale
                     }
                     break;
                 }
