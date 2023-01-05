@@ -650,9 +650,8 @@ export default {
     defaultInsertQuery: `INSERT INTO page (uuid, slug, title, \`default\`, created_by) VALUES 
       ('${shared.uuid.create()}', 'index', 'Start', '1', 'setup'),
       ('${shared.uuid.create()}', 'signin', 'Anmelden', '1', 'setup'),
-      ('${shared.uuid.create()}', 'error', 'Fehler', '1', 'setup'),
-      ('${shared.uuid.create()}', 'success', 'Geschafft', '1', 'setup'),
-      ('${shared.uuid.create()}', 'share', 'Freigabe', '1', 'setup')
+      ('${shared.uuid.create()}', 'share', 'Freigabe', '1', 'setup'),
+      ('${shared.uuid.create()}', 'status', 'Status', '1', 'setup')
     `
   },
   page_has_resource: {
