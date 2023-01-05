@@ -1957,7 +1957,7 @@ function cleanupClientData(data) {
         cleanupClientData(item)
       })
     } else {
-      if (data[key] == "" || (Array.isArray(data[key]) && data[key].length == 0)) {
+      if (data[key] === "" || (Array.isArray(data[key]) && data[key].length == 0)) {
         data[key] = null
       }
     }
