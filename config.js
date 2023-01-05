@@ -6,8 +6,8 @@ const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 import * as packageJson from "./package.json" assert { type: "json" };
 
 const app = {
-  name: process.env.APP_NAME,
-  port: process.env.APP_PORT,
+  name: process.env.APP_NAME || packageJson.default.name,
+  port: process.env.APP_PORT || 3000,
   url: process.env.APP_URL,
   version: packageJson.default.version,
   root: __dirname,
@@ -35,11 +35,11 @@ const app = {
 
 const database = {
   connection: {
-    host: process.env.DATABASE_HOST,
-    port: process.env.DATABASE_PORT,
-    database: process.env.DATABASE_NAME,
-    user: process.env.DATABASE_USER,
-    password: process.env.DATABASE_PASSWORD
+    host: process.env.DATABASE_HOST || "127.0.0.1",
+    port: process.env.DATABASE_PORT || "3306",
+    database: process.env.DATABASE_NAME || "cms",
+    user: process.env.DATABASE_USER || "root",
+    password: process.env.DATABASE_PASSWORD || ""
   }
 }
 
