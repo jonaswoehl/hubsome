@@ -44,12 +44,12 @@
               <div class="content-editor-slug-preview">{{core.link.root.url}}/post/<span class="font_strong" id="slug-preview-value">{{post.data.slug}}</span></div>
             </div>
           </div>
-          {{!-- active --}}
+          {{!-- published --}}
           <div class="form_section-element">
             <div class="form_section-item-toggle-information">
               <div class="form_section-item-toggle-header">Aktiv</div>
             </div>
-            {{> shared/input/toggle attribute="active" targetGroup=post.data resource="post"}}
+            {{> shared/input/toggle attribute="published" targetGroup=post.data resource="post"}}
           </div>
           {{!-- featured --}}
           <div class="form_section-element">
@@ -123,7 +123,6 @@
 {{#insert "overlay"}}
   {{> shared/overlay/success}}
   {{> shared/overlay/error}}
-  {{> backend/overlay/editor_insert}}
   {{> backend/overlay/progress}}
 {{/insert}}
 {{!-- scripts --}}

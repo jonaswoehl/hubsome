@@ -9,12 +9,12 @@ const database = {
 }
 import * as shared from "../../shared/index.js";
 
-function create(slug, title, html, css, js, excerpt, active, featured, userUuid) {
+function create(slug, title, html, css, js, excerpt, published, featured, userUuid) {
   return new Promise(function(resolve, reject) {
     let uuid = shared.uuid.create();
     connection.query({
-      sql: "INSERT INTO post (uuid, slug, title, html, css, js, excerpt, active, featured, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      values: [uuid, slug, title, html, css, js, excerpt, active, featured, userUuid]
+      sql: "INSERT INTO post (uuid, slug, title, html, css, js, excerpt, published, featured, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      values: [uuid, slug, title, html, css, js, excerpt, published, featured, userUuid]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)
@@ -56,11 +56,11 @@ function getBySlug(slug) {
   })
 }
 
-function update(postUuid, slug, title, html, css, js, excerpt, active, featured, userUuid) {
+function update(postUuid, slug, title, html, css, js, excerpt, published, featured, userUuid) {
   return new Promise(function(resolve, reject) {
     connection.query({
-      sql: "UPDATE post SET slug=?, title=?, html=?, css=?, js=?, excerpt=?, active=?, featured=?, updated_by=? WHERE uuid=?",
-      values: [slug, title, html, css, js, excerpt, active, featured, userUuid, postUuid]
+      sql: "UPDATE post SET slug=?, title=?, html=?, css=?, js=?, excerpt=?, published=?, featured=?, updated_by=? WHERE uuid=?",
+      values: [slug, title, html, css, js, excerpt, published, featured, userUuid, postUuid]
     }, function(error, results, fields) {
       if (error) {
         reject(error)

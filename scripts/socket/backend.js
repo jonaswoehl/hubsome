@@ -1427,15 +1427,16 @@ export default function(io, socket, sessionData) {
   // post
   // --------------------------------------------------
   // adding of a post
-  socket.on("backend/post/add", async function(data) {
+    socket.on("backend/post/add", async function (data) {
     try {
       route.slug.validate(data.slug);
       await database.post.data.create(data.slug, data.title, null, null, null, null, false, false, data.user_uuid);
+            await core.cache.core.initializeDatabasePost();
       core.cache.session.clear();
       socket.emit("backend/post/add", {
         status: "success"
       })
-    } catch(error) {
+        } catch (error) {
       socket.emit("backend/post/add", {
         status: "error",
         error: error
@@ -1443,19 +1444,20 @@ export default function(io, socket, sessionData) {
     }
   })
   // editing of a post
-  socket.on("backend/post/edit", async function(formData) {
+    socket.on("backend/post/edit", async function (formData) {
     try {
       route.slug.validate(formData.slug);
       cleanupClientData(formData);
-      await database.post.data.update(formData.postUuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.excerpt, formData.active, formData.featured, formData.userUuid);
+            await database.post.data.update(formData.postUuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.excerpt, formData.published, formData.featured, formData.userUuid);
       await database.postHasResource.membership.update(formData.postUuid, formData.membership);
       await database.postHasResource.tag.update(formData.postUuid, formData.tag);
       await database.postHasResource.user.update(formData.postUuid, formData.user);
+            await core.cache.core.initializeDatabasePost();
       core.cache.session.clear();
       socket.emit("backend/post/edit", {
         status: "success"
       })
-    } catch(error) {
+        } catch (error) {
       socket.emit("backend/post/edit", {
         status: "error",
         error: error

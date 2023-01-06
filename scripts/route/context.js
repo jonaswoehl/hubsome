@@ -93,6 +93,10 @@ function getMember(memberUuid, context, req, options) {
             // ----------
             context.session.member.page = cacheCore.get("page");
             // ----------
+            // posts
+            // ----------
+            context.session.member.post = cacheCore.get("post");
+            // ----------
             // articles
             // ----------
             // get all articles
@@ -325,6 +329,17 @@ function getPublic(context, req, res) {
                     return pageItem.published == true && pageItem.restricted == false
                 });
                 context.page = pagePublic;                
+            }
+            // ----------
+            // posts
+            // ----------
+            context.post = null;
+            const post = cacheCore.get("post");
+            if (post !== null) {
+                const postPublic = post.filter(function(postItem) {
+                    return postItem.published == true && postItem.restricted == false
+                });
+                context.post = postPublic;                
             }
             // ----------
             // articles

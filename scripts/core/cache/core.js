@@ -270,6 +270,11 @@ function initializeDatabasePost() {
     return new Promise(async function(resolve, reject) {
         try {
             const post = await database.post.all.get();
+            if (post !== null) {
+                for (const postItem of post) {
+                    await database.post.shared.extend(postItem)
+                }
+            }
             cache.del("post");
             cache.set("post", post);
             resolve();
