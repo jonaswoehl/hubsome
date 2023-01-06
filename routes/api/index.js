@@ -25,7 +25,7 @@ router.get("/:resource/:identifier?", async function(req, res) {
       throw "no api token provided"
     }
     const token = req.query.token;
-    const locale = req.query.locale;
+    const locale = "locale" in req.query ? req.query.locale : null;
     await database.token.data.verify(token);
     const tokenData = await database.token.data.getByToken(token);
     const identifier = req.params.identifier ? req.params.identifier : null;
