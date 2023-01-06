@@ -129,6 +129,8 @@ export default function(resource, options) {
                 result = options.fn(context[0], {
                     data: data
                 })
+            } else {
+                result = options.inverse(this)
             }
         }
         return result
