@@ -502,8 +502,11 @@ export default async function(io, socket, sessionData) {
       if ("query" in data === false) {
         throw "no query parameter defined"
       }
+      const sessionResource = await getSessionResource();
+      console.log(sessionResource)
       const query = data.query;
-      const cache = core.cache.session.get(sessionData.session_id);
+      const cacheSession = core.cache.session.get(sessionData.session_id);
+      const cache = cacheSession.session[sessionResource.resource];
       const result = {};
       if (shared.regex.validSearchCharacter.test(query) === false) {
         throw "invalid search query"
