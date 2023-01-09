@@ -302,7 +302,7 @@ try {
               user: item.querySelector('input[name="user"]').value,
               password: item.querySelector('input[name="password"]').value,
               active: (item.querySelector('.toggle[data-resource="mailbox"][data-attribute="active"]').dataset.active == "true"),
-              standard: (item.querySelector('.toggle[data-resource="mailbox"][data-attribute="standard"]').dataset.active == "true")
+              default: (item.querySelector('.toggle[data-resource="mailbox"][data-attribute="default"]').dataset.active == "true")
             };
             mailboxArray.push(mailboxObject)
           })

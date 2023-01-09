@@ -40,8 +40,8 @@ function create(data) {
       reject(error)
     }
     connection.query({
-      sql: "INSERT INTO mailbox (uuid, title, description, name, address, server, user, password, standard, active, config, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      values: [uuid, data.title, data.description, data.name, data.address, data.server, data.user, password, data.standard, data.active, JSON.stringify(data.config), data.user_uuid]
+      sql: "INSERT INTO mailbox (uuid, title, description, name, address, server, user, password, `default`, active, config, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      values: [uuid, data.title, data.description, data.name, data.address, data.server, data.user, password, data.default, data.active, JSON.stringify(data.config), data.user_uuid]
     }, function(error, results, fields) {
       if (error) {
         reject(error)
@@ -61,8 +61,8 @@ function update(data) {
       reject(error)
     }
     connection.query({
-      sql: "UPDATE mailbox SET title=?, description=?, name=?, address=?, server=?, user=?, password=?, standard=?, active=?, config=?, updated_by=? WHERE uuid=?",
-      values: [data.title, data.description, data.name, data.address, data.server, data.user, password, data.standard, data.active, JSON.stringify(data.config), data.user_uuid, data.uuid]
+      sql: "UPDATE mailbox SET title=?, description=?, name=?, address=?, server=?, user=?, password=?, `default`=?, active=?, config=?, updated_by=? WHERE uuid=?",
+      values: [data.title, data.description, data.name, data.address, data.server, data.user, password, data.default, data.active, JSON.stringify(data.config), data.user_uuid, data.uuid]
     }, function(error, results, fields) {
       if (error) {
         reject(error)

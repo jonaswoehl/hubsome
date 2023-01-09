@@ -1248,7 +1248,7 @@ export default function (io, socket, sessionData) {
                                     server: item.server,
                                     user: item.user,
                                     password: item.password,
-                                    standard: item.standard,
+                                    default: item.default,
                                     active: item.active,
                                     config: {},
                                     user_uuid: item.user_uuid,
@@ -1263,7 +1263,7 @@ export default function (io, socket, sessionData) {
                                     server: item.server,
                                     user: item.user,
                                     password: item.password,
-                                    standard: false,
+                                    default: false,
                                     active: false,
                                     config: {},
                                     user_uuid: data.user_uuid

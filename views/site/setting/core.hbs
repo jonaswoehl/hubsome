@@ -475,10 +475,10 @@
       <section class="form_section">
         {{#each mailbox}}
           <div class="form-setting-core_item-row">
-            {{#expand title=title description=description data-uuid=uuid button="Verbindungsdetails" type="mailbox-item" headerEditable="true" descriptionEditable=true patch=standard patch_text="Standard"}}
+            {{#expand title=title description=description data-uuid=uuid button="Verbindungsdetails" type="mailbox-item" headerEditable="true" descriptionEditable=true patch=default patch_text="Standard"}}
             <header>
               {{> shared/input/toggle resource="mailbox" label="Aktiviert" attribute="active" targetGroup=this}}
-              {{> shared/input/toggle resource="mailbox" label="Standard" attribute="standard" targetGroup=this}}
+              {{> shared/input/toggle resource="mailbox" label="Standard" attribute="default" targetGroup=this}}
               <div class="content-header_icon icon-toggle" data-action="delete">{{{svg "images/icons/bin.svg"}}}</div>
             </header>
             <section>
@@ -525,7 +525,7 @@
           {{#expand title="null" description="null" button="Verbindungsdetails" type="mailbox-item" headerEditable=true descriptionEditable=true}}
             <header>
               {{> shared/input/toggle resource="mailbox" label="Aktiviert" attribute="active"}}
-              {{> shared/input/toggle resource="mailbox" label="Standard" attribute="standard"}}
+              {{> shared/input/toggle resource="mailbox" label="Standard" attribute="default"}}
               <div class="content-header_icon icon-toggle" data-action="delete">{{{svg "images/icons/bin.svg"}}}</div>
             </header>
             <section>

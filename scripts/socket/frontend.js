@@ -728,20 +728,16 @@ export default async function(io, socket, sessionData) {
       const extensionData = await database.extension.data.getByCode(data.id);
       let extensionResponse = null;
       const coreContext = {
-        // the "core" object will be available for every extension
-        member: await getSessionMember(),
-        advisor: await getSessionAdvisor(),
         utility: {
           email: {
-            connection: email.connection,
+            send: function(options) {
+              return email.connection.sendMail(options)
+            },
             mailbox: async function() {
               return await database.mailbox.all.get()
             }
           },
           engine: core.engine.frontend,
-          context: async function() {
-            return await getContext()
-          },
           store: {
             get: async function() {
               const extensionData2 = await database.extension.data.get(extensionData.uuid);
