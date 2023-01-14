@@ -1258,10 +1258,10 @@ buttons
   color: var(--color-elaskon-generic-white);
   border: 1px solid var(--color-elaskon-generic-dark-shade-1);
   /* color: var(--color-elaskon-generic-dark); */
-  border-radius: var(--border-radius-regular);
+  border-radius: 2rem;
   font-weight: 400;
   cursor: pointer;
-  padding: 0.6rem 1rem;
+  padding: 0.6rem 2rem;
   transition: all var(--transition-timing-regular);
 }
 .button:hover {
