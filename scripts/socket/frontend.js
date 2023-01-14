@@ -1,8 +1,8 @@
 import * as core from "../core/index.js";
 import * as database from "../database/index.js";
-import * as email from "../email/index.js";
 import * as shared from "../shared/index.js";
 import * as route from "../route/index.js";
+import * as extension from "../extension/index.js";
 
 export default async function(io, socket, sessionData) {
   /**
@@ -499,6 +499,7 @@ export default async function(io, socket, sessionData) {
   // --------------------------------------------------
   socket.on("search", async function(data, callback) {
     try {
+      console.log(data)
       if ("query" in data === false) {
         throw "no query parameter defined"
       }
@@ -506,12 +507,15 @@ export default async function(io, socket, sessionData) {
       console.log(sessionResource)
       const query = data.query;
       const cacheSession = core.cache.session.get(sessionData.session_id);
-      const cache = cacheSession.session[sessionResource.resource];
+      const cache = "core" in data && data.core === true ? cacheSession : cacheSession.session[sessionResource.resource];
       const result = {};
       if (shared.regex.validSearchCharacter.test(query) === false) {
         throw "invalid search query"
       } else {
         for (const parentKey in cache) {
+            if (Array.isArray(cache[parentKey]) === false) {
+              continue
+            }
             if ("resource" in data && data.resource.includes(parentKey) === false) {
                 continue
             }
@@ -537,6 +541,11 @@ export default async function(io, socket, sessionData) {
             result[parentKey] = [...result[parentKey]]
         }        
       }
+      if ("limit_resource" in data) {
+        for (const resource of data.resource) {
+          result[resource].length = parseInt(data.limit_resource)
+        }
+      }
       callback({
         status: "success",
         query: query,
@@ -561,6 +570,9 @@ export default async function(io, socket, sessionData) {
           break;
         case "article_group":
             property.push("name")
+          break;
+        case "business":
+          property.push("alias", "name", "city")
           break;
         case "file":
             property.push("name", "display_name", "description")
@@ -718,51 +730,18 @@ export default async function(io, socket, sessionData) {
   // --------------------------------------------------
   socket.on("extension", async function(data, callback) {
     try {
-      const themeActive = core.cache.theme.get("data");
+      const extensionRoot = await extension.get(data.id);
       const cacheSession = core.cache.session.get(sessionData.session_id);
-      if (themeActive === null) {
-        throw "no active theme found"
-      }
-      const extensionTheme = await import(`../../content/themes/${themeActive.file.name}/extensions/index.js`);
-      const extension = extensionTheme[data.id];
-      const extensionData = await database.extension.data.getByCode(data.id);
-      let extensionResponse = null;
-      const coreContext = {
-        utility: {
-          email: {
-            send: function(options) {
-              return email.connection.sendMail(options)
-            },
-            mailbox: async function() {
-              return await database.mailbox.all.get()
-            }
-          },
-          engine: core.engine.frontend,
-          store: {
-            get: async function() {
-              const extensionData2 = await database.extension.data.get(extensionData.uuid);
-              return extensionData2.data
-            },
-            update: async function(data) {
-              return await database.extension.data.updateData(extensionData.uuid, data)
-            }
-          }
-        }
-      };
-      if (extension) {
-        if (data.async) {
-          extensionResponse = await extension[data.method]("options" in data ? data.options : null, {...coreContext, ...cacheSession})
-        } else {
-          extensionResponse = extension[data.method]("options" in data ? data.options : null, {...coreContext, ...cacheSession})
-        }
-      } else {
-        throw "extension not found"
-      }
+      const extensionContext = await extension.getContext(data.id);
+      const coreContext = {...extensionContext, ...cacheSession};
+      // execute the method
+      const extensionResponse = extensionRoot[data.method]() instanceof Promise ? await extensionRoot[data.method]("options" in data ? data.options : null, coreContext) : extensionRoot[data.method]("options" in data ? data.options : null, coreContext);
       callback({
         status: "success",
         data: extensionResponse
       })
     } catch(error) {
+      console.log(error)
       callback({
         status: "error",
         error: error

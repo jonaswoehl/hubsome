@@ -175,6 +175,24 @@ function initializeDatabaseCurrency() {
     })
 }
 
+function initializeDatabaseExtension() {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const extension = await database.extension.all.get();
+            if (extension !== null) {
+                for (const extensionItem of extension) {
+                    await database.extension.shared.extend(extensionItem)
+                }
+            }
+            cache.del("extension");
+            cache.set("extension", extension);
+            resolve();
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
 function initializeDatabaseFile() {
     return new Promise(async function(resolve, reject) {
         try {
@@ -290,11 +308,13 @@ function initializeDatabaseSetting() {
             const settingCoreLink = await database.setting.core.link.get();
             const settingCoreLanguageAvailable = await database.setting.core.language.getAvailable();
             const settingCoreArticle = await database.setting.core.article.get();
+            const settingCoreProperty = await database.setting.core.property.get();
             const setting = {
                 core: {
                     article: settingCoreArticle,
                     language: settingCoreLanguageAvailable,
-                    link: settingCoreLink
+                    link: settingCoreLink,
+                    property: settingCoreProperty
                 }
             }
             cache.del("setting");
@@ -399,6 +419,8 @@ function initialize() {
             await initializeDatabaseCountry();
             // currency
             await initializeDatabaseCurrency();
+            // extension
+            await initializeDatabaseExtension();
             // file
             await initializeDatabaseFile();
             // inquiry
@@ -428,4 +450,4 @@ function initialize() {
     })
 }
 
-export {cache, get, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseCart, initializeDatabaseChat, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseCurrency, initializeDatabaseFile, initializeDatabaseInquiry, initializeDatabaseMember, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseSetting, initializeDatabaseTheme, initializeDatabaseUser}
+export {cache, get, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseCart, initializeDatabaseChat, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseCurrency, initializeDatabaseExtension, initializeDatabaseFile, initializeDatabaseInquiry, initializeDatabaseMember, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseSetting, initializeDatabaseTheme, initializeDatabaseUser}

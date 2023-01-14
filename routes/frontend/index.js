@@ -11,6 +11,7 @@ import * as locale from "../../scripts/locale/index.js";
 import * as core from "../../scripts/core/index.js";
 import * as shared from "../../scripts/shared/index.js";
 import * as database from "../../scripts/database/index.js";
+import * as extension from "../../scripts/extension/index.js";
 const sessionContext = {};
 const sessionExpress = {};
 // --------------------------------------------------
@@ -114,6 +115,36 @@ router.use(async function(req, res, next) {
         })
     }
 });
+
+router.use("/:locale?/e/:extension_uuid", async function(req, res, next) {
+    try {
+        console.log("request for " + req.params.extension_uuid)
+        const cacheExtension = core.cache.core.get("extension");
+        if (cacheExtension === null) {
+            throw "no extensions found"
+        };
+        const extensionIndex = cacheExtension.findIndex(function(item) {
+            return item.uuid === req.params.extension_uuid
+        });
+        if (extensionIndex === -1) {
+            throw "extension not found"
+        };
+        const extensionImport = await extension.get(cacheExtension[extensionIndex].code);
+        console.log(extensionImport)
+        const extensionContext = await extension.getContext(cacheExtension[extensionIndex].code)
+        if ("router" in extensionImport === false) {
+            throw "no router method defined"
+        }
+        res.locals = {...res.locals, ...extensionContext}
+        extensionImport.router(req, res, next);
+    } catch(error) {
+        console.log(error)
+        res.status(500).send(error)
+    }   
+})
+
+
+
 
 // --------------------------------------------------
 // handling of functional routes
