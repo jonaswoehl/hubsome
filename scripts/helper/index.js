@@ -22,4 +22,5 @@ import stringSplit from "./string_split.js";
 import terminology from "./terminology.js";
 import svg from "./svg.js";
 import thumbnail from "./thumbnail.js";
-export {array, asset, avatar, calculate, concat, data, date, expand, foreach, fileSize, get, has, insert, lookupArray, math, media, set, string, stringReplace, stringSlice, stringSplit, terminology, svg, thumbnail};
+import typeOf from "./type_of.js";
+export {array, asset, avatar, calculate, concat, data, date, expand, foreach, fileSize, get, has, insert, lookupArray, math, media, set, string, stringReplace, stringSlice, stringSplit, terminology, svg, thumbnail, typeOf};
