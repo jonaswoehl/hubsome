@@ -652,6 +652,7 @@ export default function (io, socket, sessionData) {
             await database.business.data.update(formData.businessUuid, formData.name, formData.alias, formData.street, formData.streetNumber, formData.postalCode, formData.city, formData.countryUuid, formData.referenceNumber, formData.website, formData.membershipUuid, formData.emailUpdate, formData.active, formData.userUuid);
             await database.businessHasResource.advisor.update(formData.businessUuid, formData.advisor);
             await database.businessHasResource.contact.update(formData.businessUuid, formData.contact);
+            await core.cache.core.initializeDatabaseBusiness();
             core.cache.session.clear();
             socket.emit("backend/business/edit", {
                 status: "success"
