@@ -4,8 +4,8 @@ import bodyParser from "body-parser";
 import * as config from "./config.js";
 import { boot, schedule } from "./scripts/core/index.js";
 const core = {
-  boot: boot,
-  schedule: schedule
+    boot: boot,
+    schedule: schedule
 }
 const app = express();
 const server = http.createServer(app);
@@ -18,7 +18,7 @@ const server = http.createServer(app);
 // allows for getting data of html forms (e.g. email address on signin)
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({
-  extended: true
+    extended: true
 }));
 
 await core.boot.execute();
@@ -39,6 +39,6 @@ routes(app);
 // --------------------------------------------------
 // Starting the app
 // --------------------------------------------------
-server.listen(config.app.port, function() {
-  console.log(`App listening at ${config.app.port}`);
+server.listen(config.app.port, function () {
+    console.log(`App listening at ${config.app.port}`);
 })

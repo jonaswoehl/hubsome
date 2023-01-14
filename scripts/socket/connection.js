@@ -15,7 +15,7 @@ export default function(server) {
   // session id
   // ----------
   // global variables for all socket routes
-  let sessionData;
+  let sessionData = null;
   // generic function that pulls the current session data of the request and overwrites the globals varials sessionId and sessionData
   function refreshSessionData(socket) {
     return new Promise(async function(resolve, reject) {
