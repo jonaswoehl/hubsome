@@ -53,10 +53,13 @@ class Init {
 }
 
 class Property {
-    constructor(code, name, description) {
+    constructor(code, name, description, subdivided, prefix, suffix) {
         this.code = code;
-        this.name = name;
+        this.name = subdivided && subdivided === true ? null : name;
         this.description = description;
+        this.subdivided = subdivided ? subdivided : false;
+        this.prefix = null;
+        this.suffix = null;
     }
 }
 
@@ -88,7 +91,7 @@ function update(updatedPropertyData) {
                     // make sure the provided data is valid
                     if (Array.isArray(updatedPropertyData[resource])) {
                         updatedPropertyData[resource].forEach(function(item) {
-                            let index = type.findIndex(function(typeItem) {
+                            const index = type.findIndex(function(typeItem) {
                                 return typeItem.uuid == item.type
                             });
                             if (index !== -1) {
