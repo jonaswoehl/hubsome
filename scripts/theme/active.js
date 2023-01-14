@@ -116,12 +116,27 @@ function initializeExtensionToDatabase(themeData) {
     return new Promise(async function(resolve, reject) {
         try {
             const themeActive = themeData !== undefined ? themeData : await get();
-            const pathDirectory = path.join(config.app.root, `content/themes/${themeActive.file.name}/extensions/`);
+            const themePathRoot = path.join(config.app.root, `content/themes/${themeActive.file.name}`);
+            const pathDirectory = path.join(themePathRoot, "extensions");
             // get the extensions in the directory
             const extensionDirectory = await fs.readdir(pathDirectory);
             // iterate over the extensions
             for (const extensionItem of extensionDirectory) {
                 try {
+                    const stat = await fs.lstat(path.join(pathDirectory, extensionItem));
+                    if (stat.isDirectory() === false) {
+                        continue
+                    };
+                    const indexContent = await fs.readFile(path.join(pathDirectory, "index.js"), {
+                        encoding: "utf8"
+                    });
+                    const regexImportName = new RegExp(`^.*${extensionItem}.*`, "gm");
+                    const extensionId = indexContent.match(regexImportName)[0].match(/(?<=as\s).*?(?=\sfrom)/g)[0];
+                    const extensionExisting = await database.extension.data.getByCode(extensionId);
+                    // if extension already exists in the database, continue with the next one
+                    if (extensionExisting !== null) {
+                        continue
+                    }
                     // construct the path of the expected config.json
                     const configPath = path.join(pathDirectory, extensionItem, "config.json");
                     // check if the file exists
@@ -133,8 +148,10 @@ function initializeExtensionToDatabase(themeData) {
                     const config = JSON.parse(configContent);
                     // try to insert the extension to the database
                     // if it already exists, an error is thrown
-                    await database.extension.data.create(extensionItem, config.information.name, config.information.version, config, null, true);
-                } catch(error) {}                
+                    await database.extension.data.create(extensionId, config.information.name, config.information.version, config, null, true);
+                } catch(error) {
+                    console.log(error)
+                }                
             }
             resolve()
         } catch(error) {
