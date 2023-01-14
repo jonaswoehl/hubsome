@@ -374,7 +374,10 @@ function getPublic(context, req, res) {
                 // make the filtered article groups available for the member
                 context.article_group = articleGroup;
             }
-
+            // ----------
+            // properties
+            // ----------
+            context.setting = cacheCore.get("setting");
             resolve(context)
         } catch(error) {
             reject(error)
