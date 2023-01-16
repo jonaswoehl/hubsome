@@ -64,18 +64,8 @@
           </div>
         </section>
         <section>
-          {{!-- custom properties --}}
-          {{#foreach member.custom}}
-            {{#lookupArray ../core.property.member "code" this}}
-              <div class="form_section-element form_input-container" data-type="property">
-                <label class="form_input-label" for="{{code}}">{{name}}</label>
-                {{#has type "==" "html"}}{{> shared/input/editor-code input=(lookup ../../member code) language="html" resourceGroup="property" name=code}}{{/has}}
-                {{#has type "==" "text"}}<input type="text" name="{{code}}" value="{{lookup ../../member code}}">{{/has}}
-                {{#has type "==" "variable"}}<input type="text" name="{{code}}" value="{{lookup ../../member code}}">{{/has}}
-                {{#has type "==" "number"}}<input type="number" step=".01" name="{{code}}" value="{{lookup ../../member code}}">{{/has}}
-              </div>
-            {{/lookupArray}}
-          {{/foreach}}
+        {{!-- custom properties --}}
+        {{> backend/property-custom resource=member resource_string="member"}}
         </section>
         {{!-- section --}}
         {{!-- business --}}
