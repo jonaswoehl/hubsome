@@ -320,6 +320,10 @@ function getPublic(context, req, res) {
                 }
             }
             // ----------
+            // member
+            // ----------
+            context.member = core.cache.core.get("member");
+            // ----------
             // pages
             // ----------
             context.page = null;
