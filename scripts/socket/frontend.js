@@ -563,28 +563,28 @@ export default async function(io, socket, sessionData) {
     const property = [];
     switch (resource) {
         case "advisor":
-            property.push("first_name", "last_name", "position")
+            property.push("uuid", "first_name", "last_name", "title")
           break;
         case "article":
-            property.push("name", "reference_number", "description")
+            property.push("uuid", "name", "reference_number", "description")
           break;
         case "article_group":
             property.push("name")
           break;
         case "business":
-          property.push("alias", "name", "city")
+          property.push("uuid", "alias", "name", "city")
           break;
         case "file":
-            property.push("name", "display_name", "description")
+            property.push("uuid", "name", "display_name", "description")
           break;
         case "inquiry":
-            property.push("title")
+            property.push("uuid", "title")
           break;
         case "page":
-            property.push("url", "title", "html", "slug")
+            property.push("uuid", "url", "title", "html", "slug")
           break;
         case "post":
-            property.push("url", "title", "html", "slug")
+            property.push("uuid", "url", "title", "html", "slug")
           break;
       }
       return property
