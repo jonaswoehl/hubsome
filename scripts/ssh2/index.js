@@ -187,6 +187,10 @@ async function startServer() {
                             const requestResourceData = getRequestResourceData(path);
                             sftp.attrs(reqId, getFileAttributes(requestResourceData.content, "file"))
                         })
+                        sftp.on("LSTAT", function(reqId, path) {
+                            const requestResourceData = getRequestResourceData(path);
+                            sftp.attrs(reqId, getFileAttributes(requestResourceData.content, "file"));
+                        })
                         sftp.on("OPEN", function(reqId, filename, flags) {
                             console.log(`SSH2 OPEN ${filename} with reqId ${reqId}`)
                             console.log(`SSH2 OPEN FLAGS ${flagsToString(flags)}`)
@@ -283,7 +287,7 @@ function getRequestResourceData(path) {
             return pageItem.slug == slug
         }) : -1;
         if (indexSlug === -1) {
-            throw "page not found"
+            throw `page with slug ${slug} and path ${path} not found`
         }
         const pageData = pageAll[indexSlug]
         let fileContent = ""; 
