@@ -43,18 +43,17 @@ router.get("/:uuid/edit", async function (req, res) {
   const memberUuid = req.params.uuid;
   // fetch the needed data from the database
   const memberData = await database.member.data.get(memberUuid);
-  memberData.business = await database.business.data.get(memberData.business_uuid);
-  memberData.event = await database.event.data.getByResource("member", memberUuid);
+  if (memberData !== null) {
+    await database.member.shared.extend(memberData)
+  }
   const businessData = await database.business.all.get();
   if (businessData !== null) {
-    await Promise.all(businessData.map(async function(businessItem) {
+    for (const businessItem of businessData) {
       await database.business.shared.extendResource(businessItem)
-    }))    
+    }   
   }
-  memberData.membership = await database.membership.data.get(memberData.membership_uuid);
   const membershipData = await database.membership.all.get();
   const genderData = await database.gender.all.get();
-  memberData.gender = await database.gender.data.get(memberData.gender_uuid);
   // initialize the variables as empty and with no type (otherwise it would be detected in the handlebars helper in any case)
   let createdBy;
   let updatedBy;
