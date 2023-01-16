@@ -1,8 +1,12 @@
 import * as business from "../business/index.js";
+import * as event from "../event/index.js";
 import * as gender from "../gender/index.js";
+import * as membership from "../membership/index.js";
 const database = {
     business: business,
-    gender: gender
+    event: event,
+    gender: gender,
+    membership: membership
 }
 
 const defaultColumn = ["id", "uuid", "business_uuid", "gender_uuid", "first_name", "last_name", "email", "email_update", "active", "config", "created_at", "created_by", "updated_at", "updated_by"];
@@ -19,6 +23,8 @@ function extend(memberItem, options) {
                     await database.business.shared.extendResource(memberItem.business)
                 }
             }
+            // memberItem.membership = memberItem.membership_uuid !== null ? await database.membership.data.get(memberItem.membership_uuid) : null;
+            memberItem.event = await database.event.data.getByResource("member", memberItem.uuid);
             memberItem.gender = memberItem.gender_uuid !== null ? await database.gender.data.get(memberItem.gender_uuid) : null;
             resolve(memberItem)
         } catch(error) {
