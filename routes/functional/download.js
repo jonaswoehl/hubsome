@@ -16,7 +16,7 @@ import * as file from "../../scripts/file/index.js";
 router.get("/:uuid", async function(req, res) {
   try {
     // get the data for the requested file from the database
-    const fileData = await database.file.data.get(uuid);
+    const fileData = await database.file.data.get(req.params.uuid);
     // evaluate wether a file was found for the uuid
     if (fileData === null) {
       throw new shared.status.Create(404);
