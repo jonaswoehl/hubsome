@@ -65,6 +65,30 @@ function downloadBlob(buffer, fileName) {
 // --------------------------------------------------
 // handling of overlays
 // --------------------------------------------------
+function toggleOverlay(overlay, visible) {
+  toggleAllOtherOverlays(overlay);
+  if (visible === undefined) {
+    visible = overlay.classList.contains("hidden") ? true : false;
+  }
+  if (visible === true) {
+    for (const focusElement of focusElements) {
+      if (focusElement === null) {
+        continue
+      }
+      focusElement.classList.add("defocus");
+    }
+    overlay.classList.remove("hidden")
+  } else {
+    for (const focusElement of focusElements) {
+      if (focusElement === null) {
+        continue
+      }
+      focusElement.classList.remove("defocus")
+    }
+    overlay.classList.add("hidden")
+  }
+}
+
 // generic function for showing an overlay and defocusing the site content
 function displayOverlay(overlay) {
   focusElements.forEach(function(item) {
@@ -1476,18 +1500,16 @@ avatarUploadToggle.forEach(function(avatarItem) {
     displayOverlay(avatarUploadOverlay);
   })
 })
-
-socket.on("backend/file/process/progress", function(data) {
-  let processOverlay = document.querySelector(".overlay-process");
-  let siteOverlay = document.querySelector("#site-overlay");
+const overlayProcess = document.querySelector(".overlay-process");
+socket.on("backend/file/process/progress", function(data) {  
   switch (data.status) {
     case "pending":
-      toggleAllOtherOverlays(processOverlay);
-      processOverlay.classList.toggle("hidden");
+      toggleAllOtherOverlays(overlayProcess);
+      overlayProcess.classList.toggle("hidden");
       break;
     case "success":
-      toggleAllOtherOverlays(processOverlay);
-      processOverlay.classList.toggle("hidden");
+      toggleAllOtherOverlays(overlayProcess);
+      overlayProcess.classList.toggle("hidden");
       break;
   }
 })

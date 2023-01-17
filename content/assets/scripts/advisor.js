@@ -20,6 +20,7 @@ try {
   const formAdvisorCreate = document.querySelector("#form_advisor-create");
   formAdvisorCreate.onsubmit = function(element) {
     element.preventDefault();
+    toggleOverlay(overlayProcess, true);
     let genderUuid = formAdvisorCreate.querySelector("#select_gender").dataset.resourceGroupUuid;
     let firstName = formAdvisorCreate.querySelector('input[name="firstName"]').value;
     let lastName = formAdvisorCreate.querySelector('input[name="lastName"]').value;
@@ -41,6 +42,7 @@ try {
 }
 
 socket.on("backend/advisor/add", function(data) {
+  toggleOverlay(overlayProcess, false);
   socketStatusOverlay(data);
 })
 
@@ -52,6 +54,7 @@ try {
   const formAdvisorEdit = document.querySelector("#form_advisor-edit");
   formAdvisorEdit.onsubmit = function(element) {
     element.preventDefault();
+    toggleOverlay(overlayProcess, true);
     let advisorUuid = formAdvisorEdit.dataset.uuid;
     let genderUuid = formAdvisorEdit.querySelector("#select_gender").dataset.resourceGroupUuid;
     let title = formAdvisorEdit.querySelector('input[name="title"]').value;
@@ -93,5 +96,6 @@ try {
 
 // retrieve the status of the request
 socket.on("backend/advisor/edit", function(data) {
+  toggleOverlay(overlayProcess, false);
   socketStatusOverlay(data);
 })
