@@ -1,7 +1,7 @@
 import * as shared from "../shared/index.js";
 
-const functional = ["download", "error", "signin", "signout"];
-const frontend = ["post", "preview", "share", "tag"];
+const functional = ["download", "error", "signin", "signout", "media", "assets"];
+const frontend = ["index", "status", "share"];
 const invalidCharacter = /\s|,|_|\/|\.|[äÄöÖüÜß]/g;
 
 function validate(slug) {
