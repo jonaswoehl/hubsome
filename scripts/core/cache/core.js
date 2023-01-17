@@ -401,6 +401,8 @@ function initializeDatabaseUser() {
 function initialize() {
     return new Promise(async function(resolve, reject) {
         try {
+            // setting
+            await initializeDatabaseSetting();
             // advisor
             await initializeDatabaseAdvisor();
             // article
@@ -435,8 +437,6 @@ function initialize() {
             await initializeDatabasePost();
             // role
             await initializeDatabaseRole();
-            // setting
-            await initializeDatabaseSetting();
             // script
             await initializeDatabaseScript();
             // theme
