@@ -46,6 +46,9 @@ router.get("/:uuid", async function(req, res) {
       case "backup":
         pathAbsolute = file.utility.makePathAbsolute(path.join(fileData.path, fileData.name + fileData.extension), "backup");
         break;
+      case "media":
+        pathAbsolute = file.utility.makePathAbsolute(path.join(fileData.path, fileData.name + fileData.extension), "media");
+        break;
       default:
         throw new shared.status.Create(404);
     }

@@ -2,7 +2,9 @@ import * as articleHasResource from "../article_has_resource/index.js";
 import * as databaseFile from "../file/index.js";
 import * as databaseSetting from "../setting/index.js";
 import * as file from "../../file/index.js";
-import * as shared from "../../shared/index.js";
+import * as core from "../../core/index.js"
+import * as config from "../../../config.js";
+import path from "path";
 const database = {
     articleHasResource: articleHasResource,
     file: databaseFile,
@@ -67,17 +69,21 @@ function extendWithResource(articleItem) {
             }
             articleItem.parent = parentData;
             articleItem.children = await database.articleHasResource.article.getArticleChildren(articleItem.uuid);
-            articleItem.file = await database.articleHasResource.file.getFile(articleItem.uuid);
-            if (articleItem.file === null) {
-                articleItem.file = {
-                    media: {
-                        custom: null
-                    }
+            articleItem.file = {
+                media: {
+                    avatar: await database.file.all.getByPathRegex(file.utility.createMediaPathRelative("article", articleItem.uuid, "avatar")),
+                    custom: await database.file.all.getByPathRegex(file.utility.createMediaPathRelative("article", articleItem.uuid, "custom"))
+                },
+                file: await database.articleHasResource.file.getFile(articleItem.uuid)
+            };
+            const cacheCoreSetting = core.cache.core.get("setting");
+            const urlRoot = cacheCoreSetting.core.link.root.url !== null ? cacheCoreSetting.core.link.root.url : config.app.url;
+            if (articleItem.file.media.avatar !== null) {
+                for (const avatar of articleItem.file.media.avatar) {
+                    avatar.url = path.join(urlRoot, config.app.media.directory + avatar.path, avatar.name + avatar.extension);
+                    // avatar.url = path.join(urlRoot, "download", avatar.uuid)
                 }
             }
-            articleItem.file.media = {
-                custom: await database.file.all.getByPathRegex(file.utility.createMediaPathRelative("article", articleItem.uuid, "custom"))
-            };
             articleItem.membership = await database.articleHasResource.membership.getMembership(articleItem.uuid);
             articleItem.tag = await database.articleHasResource.tag.getTag(articleItem.uuid);
             resolve(articleItem)

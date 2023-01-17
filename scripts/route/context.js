@@ -125,7 +125,6 @@ function getMember(memberUuid, context, req, options) {
             // make the filtered articles available for the member
             context.session.member.article = memberArticle;
             await Promise.all(context.session.member.article.map(async function(item) {
-                const regex = file.utility.createMediaPathRelative("article", item.uuid, "custom").replaceAll("\/", "\\/");
                 item.file = {
                     media: {
                         custom: await database.file.all.getByPathRegex(file.utility.createMediaPathRelative("article", item.uuid, "custom"))
