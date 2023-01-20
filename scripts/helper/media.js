@@ -93,7 +93,10 @@ export default function(type, options) {
     function mediaExists(resource, pathRelative) {
       try {
         let fileName; 
-        const fileExtension = "format" in options.hash ? "." + options.hash.format : ".webp";
+        let fileExtension = "";
+        if (/\./gm.test(options.hash.name) === false) {
+          fileExtension = "format" in options.hash ? "." + options.hash.format : ".webp";
+        }
         switch (type) {
           case "custom":
             fileName = "size" in options.hash ? `${options.hash.name}_${options.hash.size}` : options.hash.name;
