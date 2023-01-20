@@ -62,17 +62,25 @@ function getTag(postUuid) {
           if (error) {
             reject(error)
           } else {
-            resolve(results)
+            if (results.length > 0) {
+              resolve(results)
+            } else {
+              resolve(null)
+            }
           }
         })
       })
     }
-    let tagUuid = await getTagUuid(postUuid);
-    let tmpArray = [];
-    tagUuid.forEach(async function(item) {
-      tmpArray.push(await database.tag.data.get(item.resource_uuid))
-    })
-    resolve(tmpArray)
+    const tagUuid = await getTagUuid(postUuid);
+    if (tagUuid !== null) {
+      const tmpArray = [];
+      for (const item of tagUuid) {
+        tmpArray.push(await database.tag.data.get(item.resource_uuid))
+      }
+      resolve(tmpArray)
+    } else {
+      resolve(null)
+    }
   })
 }
 

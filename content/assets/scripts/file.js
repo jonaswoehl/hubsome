@@ -27,6 +27,19 @@ function toggleSidebar(fileBrowserItem, fileUuid) {
     socket.emit("backend/render/file/sidebar", {
       uuid: fileListRowItem.dataset.uuid,
       type: fileListRowItem.dataset.type
+    }, function(data) {
+      console.log(data)
+      if (data.status == "success") {
+        // replace the content in the sidebar with the newly rendered one
+        sidebar.innerHTML = data.html;
+        // recreate the functionality for the action icons
+        addFileDeleteEventListener(sidebar);
+        addFileDownloadEventListener(sidebar);
+        addFileShareEventListener(sidebar);
+        sidebar.classList.toggle("file-sidebar-hidden");
+        // show the sidebar when the data inside was updated
+        sidebar.addEventListener("transitionend", showsidebarBody);
+      }
     });
   } else {
     sidebarBody.classList.toggle("transparent");
@@ -52,20 +65,6 @@ function toggleSidebar(fileBrowserItem, fileUuid) {
     sidebarBody.removeEventListener("transitionend", hidesidebarBody);
     sidebar.dataset.visible = "false";
   }
-  // wait for the rendered html content of the sidebar emitted by the server
-  socket.on("backend/render/file/sidebar", function(data) {
-    if (data.status == "success") {
-      // replace the content in the sidebar with the newly rendered one
-      sidebar.innerHTML = data.html;
-      // recreate the functionality for the action icons
-      addFileDeleteEventListener(sidebar);
-      addFileDownloadEventListener(sidebar);
-      addFileShareEventListener(sidebar);
-      sidebar.classList.toggle("file-sidebar-hidden");
-      // show the sidebar when the data inside was updated
-      sidebar.addEventListener("transitionend", showsidebarBody);
-    }
-  })
 }
 
 // --------------------
