@@ -42,7 +42,7 @@ async function startServer() {
             banner: messageGreeting,
             greeting: messageGreeting,
             hostKeys: [await fs.readFile(path.join(config.app.root, "test.key"))],
-            debug: console.log
+            // debug: console.log
         }, function(client, info) {
             console.log(`SSH2 connection requested by ${info.ip}`)
             client.on("authentication", function(connection) {
@@ -200,42 +200,61 @@ async function startServer() {
                             sftp.handle(reqId, Buffer.from(filename))
                         })
                         sftp.on("READ", function(reqId, handle, offset, length) {
+                            console.log(`sftp READ offset: ${offset}`)
                             console.log(`SSH2 READ handle ${handle.toString()}`)
                             const requestResourceData = getRequestResourceData(handle.toString());
                             const state = openFiles.get(handleCount);
                             if (state.read === true) {
                                 sftp.status(reqId, STATUS_CODE.EOF);
                             } else {
-                                state.read = true
-                                sftp.data(reqId, Buffer.from(requestResourceData.content))
+                                state.read = true;
+                                sftp.data(reqId, Buffer.from(requestResourceData.content));
                             }
-                        })
+                        });
+                        const offsetCache = new Map();
                         sftp.on("WRITE", function(reqId, handle, offset, data) {
-                            console.log(`SSH2 WRITE handle ${handle.toString()} with reqId ${reqId}`)
-                            const requestResourceData = getRequestResourceData(handle.toString());
-                            if (requestResourceData.resource_data !== null) {
-                                switch (requestResourceData.format) {
-                                    case "hbs":
-                                        database[requestResourceData.resource].data.updateHtml(requestResourceData.resource_data.uuid, data.toString());
-                                        break;
-                                    case "css":
-                                        database[requestResourceData.resource].data.updateCss(requestResourceData.resource_data.uuid, data.toString());
-                                        break;
-                                    case "js":
-                                        database[requestResourceData.resource].data.updateJs(requestResourceData.resource_data.uuid, data.toString());
-                                        break;
-                                }
-                                switch (requestResourceData.resource) {
-                                    case "page":
-                                        core.cache.core.initializeDatabasePage();
-                                        break;
-                                    case "post":
-                                        core.cache.core.initializeDatabasePost();
-                                        break;
-                                }
-                                core.cache.session.clear();
+                            console.log("WRITE")
+                            let contentCached = offsetCache.get(handle.toString());
+                            if (contentCached === undefined) {
+                                offsetCache.set(handle.toString(), data.toString());
+                            } else {
+                                offsetCache.set(handle.toString(), contentCached + data.toString())
                             }
-                            sftp.status(reqId, STATUS_CODE.OK)
+                            contentCached = offsetCache.get(handle.toString());
+                            console.log({
+                                offset: offset,
+                                data_length: data.length,
+                                handle: handle.toString(),
+                                req_id: reqId
+                            })
+                            if ((offset === 0 && data.length < (256 * 1024 / 8)) || data.length < (256 * 1024 / 8)) {
+                                const requestResourceData = getRequestResourceData(handle.toString());
+                                if (requestResourceData.resource_data !== null) {
+                                    switch (requestResourceData.format) {
+                                        case "hbs":
+                                            database[requestResourceData.resource].data.updateHtml(requestResourceData.resource_data.uuid, contentCached);
+                                            break;
+                                        case "css":
+                                            database[requestResourceData.resource].data.updateCss(requestResourceData.resource_data.uuid, contentCached);
+                                            break;
+                                        case "js":
+                                            database[requestResourceData.resource].data.updateJs(requestResourceData.resource_data.uuid, contentCached);
+                                            break;
+                                    }
+                                    switch (requestResourceData.resource) {
+                                        case "page":
+                                            core.cache.core.initializeDatabasePage();
+                                            break;
+                                        case "post":
+                                            core.cache.core.initializeDatabasePost();
+                                            break;
+                                    }
+                                    core.cache.session.clear();
+                                }
+                                console.log("RESET AFTER WRITE")
+                                offsetCache.delete(handle.toString());
+                            }
+                            sftp.status(reqId, STATUS_CODE.OK);
                         })
                         sftp.on("CLOSE", function(reqId, handle) {
                             // handleCount = 0;
