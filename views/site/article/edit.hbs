@@ -11,7 +11,6 @@
   </div>
   <button class="content-header_item button button_main-action" type="submit" name="button" form="form_article-update">Speichern</button>
 {{/insert}}
-
 {{!-- main content --}}
 <div class="content-item content-profile-header">
   {{{avatar first_initial=article.name update=true resource_group="article" resource_uuid=article.uuid size="s"}}}
@@ -41,14 +40,14 @@
           <h1 class="form_section-title">Stammdaten</h1>
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="name">Bezeichnung</label>
-            <input type="text" name="name" value="{{article.name}}">
+            <input type="text" name="name" {{#if article.name}}value="{{article.name}}"{{else}}{{#if article.parent.name}}placeholder="{{article.parent.name}}"{{/if}}{{/if}}>
           </div>
           {{#if article.version}}
             <p class="defade-description">Diesem Artikel wurden verschiedene Varianten zugeordnet, weswegen er keine Artikelnummer haben kann.</p>
           {{/if}}
           <div class="form_section-element form_input-container{{#if article.version}} defade{{/if}}">
             <label class="form_input-label" for="reference_number">Artikelnummer</label>
-            <input type="text" name="reference_number" value="{{article.reference_number}}">
+            <input type="text" name="reference_number" {{#if article.reference_number}}value="{{article.reference_number}}"{{else}}{{#if article.parent.reference_number}}placeholder="{{article.parent.reference_number}}"{{/if}}{{/if}}>
           </div>
           {{!-- editor html --}}
           <div class="form_section-element form_input-container" data-property="description">
@@ -63,11 +62,11 @@
         <section class="form-section">
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="price_sales">Verkaufspreis (netto)</label>
-            <input type="number" step="0.01" name="price_sales" value="{{article.price_sales}}">
+            <input type="number" step="0.01" name="price_sales" {{#if ../../resource.version}}value{{else}}placeholder{{/if}}="{{article.price_sales}}">
           </div>
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="price_cost">Selbstkosten (netto)</label>
-            <input type="number" step="0.01" name="price_cost" value="{{article.price_cost}}">
+            <input type="number" step="0.01" name="price_cost" {{#if article.price_cost}}value="{{article.price_cost}}"{{else}}{{#if article.parent}}placeholder="{{article.parent.price_cost}}"{{/if}}{{/if}}>
           </div>
         </section>
       </div>
@@ -108,7 +107,7 @@
           </ul>
           <div class="form_section-element form_input-container" data-enabled="{{#if article.version}}true{{else}}false{{/if}}">
             <label class="form_input-label" for="referenceNumber">Verknüpfte Variantenartikel</label>
-            {{> shared/input/multi-select resourceGroup="article" selectOption=articleAll selectResult=article.article}}
+            {{> shared/input/multi-select resourceGroup="article" selectOption=articleAll selectResult=article.children}}
           </div>
         </section>
       </div>
