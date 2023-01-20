@@ -100,16 +100,16 @@ function getMember(memberUuid, context, req, options) {
             // articles
             // ----------
             // get all articles
-            const articleAll = await database.article.all.getActive();
-            await Promise.all(articleAll.map(async function(articleItem) {
-                await database.article.shared.extend(articleItem)
-            }))
+            const coreCacheArticle = core.cache.core.get("article");
+            const articleAll = coreCacheArticle.filter(function(item) {
+                return item.active === true
+            })
             // initialize the array that will hold all articles visible for the member
             const memberArticle = [];
             // iterate over all article to see if they have membership restrictions and if they are met by the member
-            await Promise.all(articleAll.map(async function(articleItem) {
+            for (const articleItem of articleAll) {
                 // get all memberships linked to the article
-                let articleMembership = await database.articleHasResource.membership.getMembership(articleItem.uuid);
+                const articleMembership = await database.articleHasResource.membership.getMembership(articleItem.uuid);
                 // if the article is not restricted to certain memberships, it can be visible for the member
                 if (articleMembership == null) {
                     memberArticle.push(articleItem)
@@ -121,7 +121,7 @@ function getMember(memberUuid, context, req, options) {
                         memberArticle.push(articleItem)
                     }
                 }
-            }))
+            }
             // make the filtered articles available for the member
             context.session.member.article = memberArticle;
             await Promise.all(context.session.member.article.map(async function(item) {
@@ -197,11 +197,7 @@ function getAdvisor(advisorUuid, context, req, options) {
             // ----------
             // articles
             // ----------
-            const articleAll = await database.article.all.get();
-            await Promise.all(articleAll.map(async function(articleItem) {
-                await database.article.shared.extend(articleItem)
-            }))
-            context.session.advisor.article = articleAll;
+            context.session.advisor.article = core.cache.core.get("article");
             context.session.advisor.article_group = await database.setting.core.article.getGroupAll({
               extend: {
                 article: true
@@ -306,6 +302,10 @@ function getPublic(context, req, res) {
                 context.cookie.all = cookie;
             }
             // ----------
+            // field
+            // ----------
+            context.field = cacheCore.get("field");
+            // ----------
             // file
             // ----------
             const file = cacheCore.get("file");
@@ -321,7 +321,7 @@ function getPublic(context, req, res) {
             // ----------
             // member
             // ----------
-            context.member = core.cache.core.get("member");
+            context.member = cacheCore.get("member");
             // ----------
             // pages
             // ----------

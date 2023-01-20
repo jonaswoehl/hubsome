@@ -234,10 +234,7 @@ export default function (io, socket, sessionData) {
     // --------------------------------------------------
     socket.on("search/index/article", async function () {
         try {
-            const articleAll = await database.article.all.get();
-            await Promise.all(articleAll.map(async function (articleItem) {
-                await database.article.shared.extend(articleItem)
-            }))
+            const articleAll = core.cache.core.get("article");
             const data = {
                 article: articleAll,
                 article_group: await database.setting.core.article.getGroupAll()
@@ -255,40 +252,27 @@ export default function (io, socket, sessionData) {
     })
     socket.on("search/index", async function () {
         try {
-            const articleAll = await database.article.all.get();
-            for (const articleItem of articleAll) {
-                await database.article.shared.extend(articleItem)
-            }
-            const pageAll = await database.page.all.get();
-            for (const pageItem of pageAll) {
-                await database.page.shared.extend(pageItem)
-            }
-            const businessAll = await database.business.all.get();
-            for (const businessItem of businessAll) {
-                await database.business.shared.extendResource(businessItem)
-            }
             const data = {
-                article: articleAll,
+                article: core.cache.core.get("article"),
                 article_group: await database.setting.core.article.getGroupAll(),
-                advisor: await database.advisor.all.get(),
+                advisor: core.cache.core.get("advisor"),
                 api: await database.api.all.get(),
-                business: businessAll,
-                division: await database.division.all.get(),
+                business: core.cache.core.get("business"),
+                division: core.cache.core.get("division"),
                 email: await database.email.all.get(),
                 file: await database.file.all.getByKind("file"),
                 inquiry: await database.inquiry.all.get(),
                 member: await database.member.all.get(),
-                page: pageAll,
-                post: await database.post.all.get(),
-                tag: await database.tag.all.get(),
-                user: await database.user.all.get()
+                page: core.cache.core.get("page"),
+                post: core.cache.core.get("post"),
+                tag: core.cache.core.get("tag"),
+                user: core.cache.core.get("user")
             }
             socket.emit("search/index", {
                 status: "success",
                 data: data
             })
         } catch (error) {
-            console.log(error)
             socket.emit("search/index", {
                 status: "errror",
                 error: error
@@ -312,6 +296,56 @@ export default function (io, socket, sessionData) {
             })
         } catch (error) {
             socket.emit("backend/signin/create", {
+                status: "error",
+                error: error
+            })
+        }
+    })
+    // --------------------------------------------------
+    // field
+    // --------------------------------------------------
+    socket.on("backend/field/create", async function(data, callback) {
+        try {
+            const fieldUuid = shared.uuid.create();
+            const { resource, type, code, name, description, prefix, suffix, localize, user_uuid } = data;
+            await database.field.data.create(fieldUuid, resource, type, code, name, description, prefix, suffix, localize, user_uuid);
+            await database.field.shared.createResourceField(resource, code, type);
+            callback({
+                status: "success",
+                uuid: fieldUuid
+            })
+        } catch(error) {
+            callback({
+                status: "error",
+                error: error
+            })
+        }
+    });
+    socket.on("backend/field/update", async function(data, callback) {
+        try {
+            const { uuid, resource, type, code, name, description, prefix, suffix, localize, user_uuid } = data;
+            await database.field.data.update(uuid, resource, type, code, name, description, prefix, suffix, localize, user_uuid);
+            callback({
+                status: "success"
+            })
+        } catch(error) {
+            callback({
+                status: "error",
+                error: error
+            })
+        }
+    });
+    socket.on("backend/field/remove", async function(data, callback) {
+        try {
+            console.log(data)
+            const { uuid } = data;
+            await database.field.shared.removeResourceField(uuid);
+            await database.field.data.remove(uuid);
+            callback({
+                status: "success"
+            })
+        } catch(error) {
+            callback({
                 status: "error",
                 error: error
             })
@@ -345,14 +379,14 @@ export default function (io, socket, sessionData) {
     socket.on("backend/article/update", async function (data) {
         try {
             cleanupClientData(data);
-            await database.article.data.update(data.uuid, data.reference_number, data.name, data.description, data.price_cost, data.price_sales, data.version, data.active, data.property, data.user_uuid);
+            await database.article.data.update(data.uuid, data.reference_number, data.name, data.description, data.price_cost, data.price_sales, data.version, data.active, data.field, data.user_uuid);
             await database.articleHasResource.tag.update(data.uuid, data.tag_interal !== null || data.tag_external !== null ? [...data.tag_internal || [], ...data.tag_external || []] : null);
             await database.articleHasResource.article.update(data.uuid, data.article);
             await database.articleHasResource.membership.update(data.uuid, data.membership);
             core.cache.session.clear();
             socket.emit("backend/article/update", {
                 status: "success"
-            })
+            });
         } catch (error) {
             socket.emit("backend/article/update", {
                 status: "error",
@@ -597,7 +631,7 @@ export default function (io, socket, sessionData) {
     // editing of an advisor
     socket.on("backend/advisor/edit", async function (formData) {
         try {
-            await database.advisor.data.update(formData.advisorUuid, formData.genderUuid, formData.title, formData.firstName, formData.lastName, formData.email, formData.businessUuid, formData.divisionUuid, formData.emailUpdate, formData.active, formData.property, formData.userUuid);
+            await database.advisor.data.update(formData.advisorUuid, formData.genderUuid, formData.title, formData.firstName, formData.lastName, formData.email, formData.businessUuid, formData.divisionUuid, formData.emailUpdate, formData.active, formData.userUuid);
             await core.cache.core.initializeDatabaseAdvisor();
             core.cache.session.clear();
             socket.emit("backend/advisor/edit", {
@@ -861,6 +895,8 @@ export default function (io, socket, sessionData) {
                     status: "success"
                 })
             }
+            await core.cache.core.initializeDatabaseFile();
+            core.cache.session.clear();
         } catch (error) {
             socket.emit("backend/file/update", {
                 status: "error",
@@ -915,6 +951,8 @@ export default function (io, socket, sessionData) {
     socket.on("backend/file/create", async function (fileData) {
         try {
             await file.system.create(fileData.name, fileData.kind, fileData.type, fileData.path, fileData.resource, fileData.resource_uuid, fileData.user_uuid);
+            await core.cache.core.initializeDatabaseFile();
+            core.cache.session.clear();
             socket.emit("backend/file/create", {
                 status: "success"
             })
@@ -959,6 +997,7 @@ export default function (io, socket, sessionData) {
                 // data is sent as a whole which does not allow upload progress tracking
                 await file.system.upload(data.buffer, data);
                 await core.cache.core.initializeDatabaseFile();
+                core.cache.session.clear();
                 socket.emit("backend/file/upload", {
                     status: "success"
                 })
@@ -1799,7 +1838,7 @@ export default function (io, socket, sessionData) {
     // file sidebar
     // ----------
     // returns the html for the sidebar of a given uuid inside the file browser
-    socket.on("backend/render/file/sidebar", async function (resourceData) {
+    socket.on("backend/render/file/sidebar", async function (resourceData, callback) {
         try {
             let fileData = await database.file.data.get(resourceData.uuid);
             let membershipData = await database.membership.all.get();
@@ -1808,7 +1847,7 @@ export default function (io, socket, sessionData) {
             let fileAdvisor = await database.fileHasResource.advisor.getAdvisor(resourceData.uuid);
             let fileMembership = await database.fileHasResource.membership.getMembership(resourceData.uuid);
             let fileTag = await database.fileHasResource.tag.getTag(resourceData.uuid);
-            appInstance.render("partials/backend/file_sidebar", {
+            core.engine.backend.renderView("views/partials/backend/file_sidebar.hbs", {
                 layout: false,
                 advisor: advisorData,
                 file: {
@@ -1821,9 +1860,9 @@ export default function (io, socket, sessionData) {
                 tag: tagData
             }, function (error, html) {
                 if (error) {
-                    // TO DO
+                    throw error
                 } else {
-                    socket.emit("backend/render/file/sidebar", {
+                    callback({
                         status: "success",
                         html: html,
                         file_uuid: resourceData.uuid
@@ -1831,7 +1870,7 @@ export default function (io, socket, sessionData) {
                 }
             })
         } catch (error) {
-            socket.emit("backend/render/file/sidebar", {
+           callback({
                 status: "error",
                 error: error
             })

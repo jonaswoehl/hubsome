@@ -52,30 +52,32 @@ router.get("/:resource/:identifier?", async function (req, res) {
                         // check if an identifier (uuid, code, name) was provided in the request
                         if (identifier !== null) {
                             let articleData = null;
+                            let index = null;
                             switch (resource) {
                                 case "article":
+                                    const coreCacheArticle = core.cache.core.get("article");
                                     if (shared.uuid.verify(identifier) === true) {
-                                        articleData = await database.article.data.get(identifier)
+                                        index = coreCacheArticle.findIndex(function(item) {
+                                            return item.uuid === identifier
+                                        })
+                                        if (index === -1) {
+                                            throw "article not found"
+                                        }
+                                        articleData = coreCacheArticle[index]
                                     } else {
-                                        articleData = await database.article.data.getByReferenceNumber(identifier);
+                                        index = coreCacheArticle.findIndex(function(item) {
+                                            return item.reference_number === identifier
+                                        })
+                                        if (index === -1) {
+                                            throw "article not found"
+                                        }
+                                        articleData = coreCacheArticle[index]
                                     }
                                     resourceData.push(articleData);
                                     break;
-                                default:
-                                    resourceData.push(await database[resource].data.getActive(identifier));
-                                    break;
                             }
                         } else {
-                            resourceData.push(await database[resource].all.getActive());
-                            resourceData = resourceData.flat();
-                        }
-                        switch (resource) {
-                            case "article":
-                                await Promise.all(resourceData.map(async function (articleItem) {
-                                    await database.article.shared.extend(articleItem);
-                                    await database.article.shared.extendWithResource(articleItem);
-                                }))
-                                break;
+                            throw "no identifier provided"
                         }
                         await extendExtensionData(resourceData, resource);
                         filterInternalProperty(resourceData);
