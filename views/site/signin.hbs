@@ -1,28 +1,17 @@
-<form class="form_signin" action="/signin/backend" method="post">
-  <div class="signin-aside">
-    <img src="{{media "signin_background" size="l"}}" alt="">
-  </div>
-  <div class="signin-content">
-    <div class="signin-header">
-      <div class="signin-header_brand">
-        {{#if core.brand.business}}
-          {{{avatar first_initial=core.brand.business.name update=false resource_group="business" resource_uuid=core.brand.business.uuid size="s" style="square" look="monochrome"}}}
-        {{else}}
-          {{!-- to do --}}
-        {{/if}}
-      </div>
-      <div class="signin-header_site">
-        Backend-Zugang für <a href="{{core.link.root.url}}">{{core.link.root.url}}</a>
-      </div>
-    </div>
-    <div class="signin_information-container">
-      <div class="signin_input-container">
-        <div class="form_input-container">
-          <label class="form_input-label" for="email">E-Mail-Adresse</label>
-          <input type="text" class="email" name="email" value="" placeholder="Ihre E-Mail-Adresse" autofocus>
-        </div>
+<form id="signin" action="/signin/backend" method="post">
+    <div id="signin-content">
+        <figure>
+            {{#if core.brand.business}}
+                <img src="{{media "avatar" resource="business" uuid=core.brand.business.uuid size="m"}}" alt="">
+            {{/if}}
+        </figure>
+        <p id="signin-site">Backend-Zugang für <a href="{{core.link.root.url}}">{{core.link.root.url}}</a></p>
+        <input type="text" name="email" placeholder="Ihre E-Mail-Adresse" autofocus>
         <button class="button button_main-action" type="submit" name="button">Login-Link anfordern</button>
-      </div>
     </div>
-  </div>
+    {{!--
+    <div id="signin-background">
+        <img src="{{media "signin_background" size="l" }}" alt="">
+    </div>
+    --}}
 </form>

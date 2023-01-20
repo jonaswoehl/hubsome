@@ -639,115 +639,78 @@ ui elements
 /* --------------------------------------------------
 signin page
 -------------------------------------------------- */
-.site-content[data-path="/signin"] .site-header {
-  height: 0;
+#signin {
+  display: grid;
+  place-content: center;
+  position: relative;
+  height: 100%;
 }
-.site-content[data-path="/signin"] .site-body {
-  height: calc(100vh - var(--site-footer-height));
-  justify-content: center;
-  align-items: center;
+
+#signin-content {
+  display: grid;
+  grid-auto-flow: row;
+  gap: 0.5rem;
+  z-index: 2;
+  width: min(25rem, 80vw);
+  text-align: center;
 }
-.site-content[data-path="/signin"] .signin {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-}
-.site-content[data-path="/signin"] .avatar[data-look="monochrome"] {
-  filter: brightness(10) grayscale(1);
-}
-.site-content[data-path="/signin"] .signin-footer {
-  display: flex;
-  flex-direction: row;
-  font-size: 0.8rem;
-}
-.site-content[data-path="/signin"] .signin-footer a {
+
+#signin-content a {
   color: inherit;
-}
-.site-content[data-path="/signin"] a {
-  color: white;
   position: relative;
 }
-.site-content[data-path="/signin"] a::after {
+
+#signin-content a::after {
   content: "";
-  display: block;
-  position: absolute;
-  top: calc(100% + 0.2rem);
-  left: 0;
-  width: 0%;
+  width: 0;
   height: 1px;
+  position: absolute;
+  bottom: -4px;
+  left: 0;
   background-color: white;
-  transition: all var(--transition-timing-fast);
+  transition: width var(--transition-timing-regular);
 }
-.site-content[data-path="/signin"] a:hover::after {
+
+#signin-site {
+  font-weight: 200;
+  margin-bottom: 2rem;
+}
+
+#signin-site a {
+  font-weight: 500;
+}
+
+#signin-content a:hover::after {
   width: 100%;
 }
-.form_signin {
-  display: flex;
-  flex-direction: row;
-  gap: 2rem;
-  width: min(50rem, 50vw);
-  height: max(30rem, 50vh);
-  border-radius: 0.4rem;
-  overflow: hidden;
-  box-shadow: 0 0 0.4rem hsl(0, 0%, 5%);
+
+#signin-content figure {
+  filter: grayscale() brightness(10);
+  margin-bottom: 1rem;
 }
-.form_signin > * {
-  flex-grow: 1;
-  flex-basis: 50%;
+
+#signin-content figure img {
+  height: min(10rem, 20vh);
 }
-.signin-aside img {
+
+#signin-content *:is(input, button) {
+  width: 100%;
+  border-radius: 2rem;
+  text-align: inherit;
+}
+
+#signin-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+}
+
+#signin-background img {
   height: 100%;
   width: 100%;
   object-fit: cover;
-}
-.signin-content {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2rem;
-  padding: 4rem;
-}
-.signin-header {
-  display: flex;
-  flex-direction: column;
-}
-.signin-header_brand {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  margin-bottom: 1rem;
-}
-.signin-header_brand-name {
-  font-weight: 600;
-}
-.signin_information-container {
-  width: 100%;
-}
-.signin_input-container {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  width: 100%;
-}
-.signin_information-container {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-}
-.form_signin input[type=text] {
-  width: 100%;
-  border: 1px solid var(--color-elaskon-generic-dark-shade-3);
-  color: inherit;
-}
-.form_signin .button_main-action {
-  width: 100%;
-  color: inherit;
-}
-@media screen and (max-width: 1000px) {
-  .form_signin {
-    width: 80vw;
-  }
 }
 
 /* --------------------------------------------------
@@ -930,6 +893,15 @@ lists
 /* --------------------------------------------------
 selects
 -------------------------------------------------- */
+select {
+  appearance: none;
+  background-color: transparent;
+  color: var(--color-elaskon-generic-white);
+  border: 1px solid var(--color-elaskon-generic-dark-shade-1);
+  padding: 1rem;
+  font-family: inherit;
+  font-size: 0.8rem;
+}
 .select {
   display: flex;
   flex-direction: column;
@@ -1516,11 +1488,11 @@ toggle
 .toggle * {
   transition: all var(--transition-timing-regular);
 }
-.toggle_active .toggle_body {
+.toggle_active .toggle_body, .toggle[data-active="true"] .toggle_body {
   /* background-color: var(--color-elaskon-product-accent-green); */
   background-color: var(--color-elaskon-generic-white);
 }
-.toggle_active .toggle_switch {
+.toggle_active .toggle_switch, .toggle[data-active="true"] .toggle_switch {
   left: 50%;
 }
 
