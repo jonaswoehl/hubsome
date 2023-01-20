@@ -49,10 +49,11 @@ function initializeDatabaseArticle() {
     return new Promise(async function(resolve, reject) {
         try {
             const article = await database.article.all.get();
+            const fieldArticle = await database.field.all.getByResource("article");
             if (article !== null) {
                 await Promise.all(article.map(async function(articleItem) {
                     await database.article.shared.extend(articleItem);
-                    await database.article.shared.extendWithResource(articleItem);
+                    database.field.shared.segmentField("article", articleItem, fieldArticle);
                 }))                
             }
             cache.del("article");
@@ -193,6 +194,19 @@ function initializeDatabaseExtension() {
     })
 }
 
+function initializeDatabaseField() {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const databaseField = await database.field.all.get();
+            cache.del("field");
+            cache.set("field", databaseField);
+            resolve();
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
 function initializeDatabaseFile() {
     return new Promise(async function(resolve, reject) {
         try {
@@ -240,6 +254,19 @@ function initializeDatabaseMember() {
             }
             cache.del("member");
             cache.set("member", member);
+            resolve();
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
+function initializeDatabaseMembership() {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const membership = await database.membership.all.get();
+            cache.del("membership");
+            cache.set("membership", membership);
             resolve();
         } catch(error) {
             reject(error)
@@ -308,13 +335,11 @@ function initializeDatabaseSetting() {
             const settingCoreLink = await database.setting.core.link.get();
             const settingCoreLanguageAvailable = await database.setting.core.language.getAvailable();
             const settingCoreArticle = await database.setting.core.article.get();
-            const settingCoreProperty = await database.setting.core.property.get();
             const setting = {
                 core: {
                     article: settingCoreArticle,
                     language: settingCoreLanguageAvailable,
-                    link: settingCoreLink,
-                    property: settingCoreProperty
+                    link: settingCoreLink
                 }
             }
             cache.del("setting");
@@ -403,6 +428,8 @@ function initialize() {
         try {
             // setting
             await initializeDatabaseSetting();
+            // field
+            await initializeDatabaseField();
             // advisor
             await initializeDatabaseAdvisor();
             // article
@@ -429,6 +456,8 @@ function initialize() {
             await initializeDatabaseInquiry();
             // member
             await initializeDatabaseMember();
+            // membership
+            await initializeDatabaseMembership();
             // navigation
             await initializeDatabaseNavigation();
             // page
@@ -450,4 +479,4 @@ function initialize() {
     })
 }
 
-export {cache, get, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseCart, initializeDatabaseChat, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseCurrency, initializeDatabaseExtension, initializeDatabaseFile, initializeDatabaseInquiry, initializeDatabaseMember, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseSetting, initializeDatabaseTheme, initializeDatabaseUser}
+export {cache, get, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseCart, initializeDatabaseChat, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseCurrency, initializeDatabaseExtension, initializeDatabaseField, initializeDatabaseFile, initializeDatabaseInquiry, initializeDatabaseMember, initializeDatabaseMembership, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseSetting, initializeDatabaseTheme, initializeDatabaseUser}

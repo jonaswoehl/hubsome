@@ -1,0 +1,72 @@
+{{!-- insert for the header of the content --}}
+{{#insert "backend_content-header"}}
+  <div class="content-header_item">
+    <div class="content-header_icons">
+      <div class="content-header_icon-section">
+      <div id="field-remove-toggle" class="content-header_icon icon-toggle">{{{svg "images/icons/bin.svg"}}}</div>
+      </div>
+    </div>
+  </div>
+  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_field-update">Speichern</button>
+{{/insert}}
+
+{{!-- main content --}}
+<div class="content-item content-profile-header">
+  {{{avatar first_initial=field.name update=false resource_group="field" resource_uuid=field.uuid size="s"}}}
+  <div class="">
+    <div class="content-profile-header-primary">{{field.name}}</div>
+    <div class="content-profile-header-secondary">{{> backend/profile-header_event resource=field}}</div>
+  </div>
+</div>
+
+<div class="content-item content-profile-body">
+    <form id="form_field-update" method="post" data-uuid="{{field.uuid}}">
+        <div class="form_section-element form_input-container">
+            <label for="type">Resource</label>
+            <select name="resource">
+                {{#foreach resource}}
+                    <option value="{{this}}" {{#has this "==" @root.field.resource}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
+                {{/foreach}}
+            </select>
+        </div>
+        <div class="form_section-element form_input-container">
+            <label for="type">Typ</label>
+            <select name="type">
+                {{#foreach type}}
+                    <option value="{{uuid}}" {{#if @first}}selected{{/if}}>{{name}}</option>
+                {{/foreach}}
+            </select>
+        </div>
+        <div class="form_section-element form_input-container">
+            <label for="code">ID</label>
+            <input type="text" name="code" value="{{field.code}}">
+        </div>
+        <div class="form_section-element form_input-container">
+            <label for="name">Bezeichnung</label>
+            <input type="text" name="name" value="{{field.name}}">
+        </div>
+        <div class="form_section-element form_input-container">
+            <label for="prefix">Prefix</label>
+            <input type="text" name="prefix" value="{{field.prefix}}">
+        </div>
+        <div class="form_section-element form_input-container">
+            <label for="suffix">Suffix</label>
+            <input type="text" name="suffix" value="{{field.suffix}}">
+        </div>
+        <div class="form_section-element form_input-container">
+            <label for="description">Beschreibung</label>
+            <textarea name="description" rows="4">{{field.description}}</textarea>
+        </div>
+    </form>
+</div>
+
+
+{{#insert "scripts"}}
+  <script type="text/javascript" src="{{asset "scripts/field.js"}}"></script>
+{{/insert}}
+
+{{#insert "overlay"}}
+  {{> backend/overlay/field_create}}
+  {{> shared/overlay/success}}
+  {{> shared/overlay/error}}
+{{/insert}}

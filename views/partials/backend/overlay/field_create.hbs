@@ -1,0 +1,38 @@
+<div class="overlay-static overlay-field_create hidden" data-autofocus="true">
+    <form id="form_field-create" method="post" data-type="{{type}}">
+        <h1>Feld hinzufügen</h1>
+        <section class="form_section">
+            <div class="form_section-element form_section-row">
+                <div class="form_section-element form_input-container">
+                    <label class="form_input-label" for="resource">Resource</label>
+                    <select name="resource">
+                        {{#foreach resource}}
+                            <option value="{{this}}" {{#if @first}}selected{{/if}}>{{terminology type="resource" term=this}}</option>
+                        {{/foreach}}
+                    </select>
+                </div>
+            </div>
+            <div class="form_section-element form_section-row">
+                <div class="form_section-element form_input-container">
+                    <label class="form_input-label" for="type">Datentyp</label>
+                    <select name="type">
+                        {{#foreach type}}
+                            <option value="{{uuid}}" {{#if @first}}selected{{/if}}>{{name}}</option>
+                        {{/foreach}}
+                    </select>
+                </div>
+            </div>
+            <div class="form_section-element form_section-row">
+                <div class="form_section-element form_input-container">
+                    <label class="form_input-label" for="code">ID</label>
+                    <input type="text" name="code" placeholder="Platzhalter">
+                </div>
+                <div class="form_section-element form_input-container">
+                    <label class="form_input-label" for="name">Bezeichnung</label>
+                    <input type="text" name="name" placeholder="Platzhalter">
+                </div>
+            </div>
+        </section>
+        <button class="button button_main-action" type="submit" name="button">Feld hinzufügen</button>
+    </form>
+</div>

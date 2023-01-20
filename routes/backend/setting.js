@@ -60,7 +60,6 @@ router.get("/core", async function(req, res) {
       articleGroupItem.tag = await database.tag.data.get(articleGroupItem.tag_uuid);
     }
   }
-  const property = await database.setting.core.property.get();
   res.render("site/setting/core", {
     title: [{
       name: "Einstellung",
@@ -88,8 +87,6 @@ router.get("/core", async function(req, res) {
     article: {
       group: articleGroup
     },
-    property: property,
-    property_type: database.setting.core.property.type,
     social: socialData,
     tag_internal: tagInternalData,
   })

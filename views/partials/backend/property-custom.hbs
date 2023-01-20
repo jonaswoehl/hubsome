@@ -1,11 +1,14 @@
-{{#foreach resource.custom}}
-    {{#lookupArray (lookup ../core.property ../resource_string) "code" this}}
-        <div class="form_section-element form_input-container" data-type="property">
-            <label class="form_input-label" for="{{code}}">{{name}}</label>
-            {{#has type "==" "html"}}{{> shared/input/editor-code input=(lookup (lookup ../../this ../../resource_string) code) language="html" resourceGroup="property" name=code}}{{/has}}
-            {{#has type "==" "text"}}<input type="text" name="{{code}}" value="{{lookup (lookup ../../this ../../resource_string) code}}">{{/has}}
-            {{#has type "==" "variable"}}<input type="text" name="{{code}}" value="{{lookup (lookup ../../this ../../resource_string) code}}">{{/has}}
-            {{#has type "==" "number"}}<input type="number" step=".01" name="{{code}}" value="{{lookup (lookup ../../this ../../resource_string) code}}">{{/has}}
+{{#foreach resource.field}}
+    {{#lookupArray @root.field "code" code}}
+        <div class="form_section-element form_input-container" data-type="field" data-uuid="{{uuid}}">
+            <label class="form_input-label" for="{{code}}">{{suffix}} {{name}} {{../suffix}}</label>
+            {{#if ../description}}
+                <p>{{description}}</p>
+            {{/if}}
+            {{#has type "==" "html"}}{{> shared/input/editor-code input=(lookup ../../resource code) language="html" resourceGroup="field" name=code}}{{/has}}
+            {{#has type "==" "text"}}<input type="text" name="{{code}}" {{#if ../../resource.version}}value{{else}}placeholder{{/if}}="{{lookup ../../resource code}}">{{/has}}
+            {{#has type "==" "variable"}}<input type="text" name="{{code}}" {{#if ../../resource.version}}value{{else}}placeholder{{/if}}="{{lookup ../../resource code}}">{{/has}}
+            {{#has type "==" "number"}}<input type="number" step=".01" name="{{code}}" {{#if ../../resource.version}}value{{else}}placeholder{{/if}}="{{lookup ../../resource code}}">{{/has}}
         </div>
     {{/lookupArray}}
 {{/foreach}}

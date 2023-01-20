@@ -73,15 +73,6 @@ try {
     }
   }
   // --------------------
-  // setting category: property
-  // --------------------
-  const property = document.querySelectorAll('.form-setting-core_item-row[data-type="property"]');
-  for (const propertyItem of property) {
-    makeDraggable(propertyItem, function() {
-      propertyItem.closest("section").dataset.update = "true"
-    })
-  }
-  // --------------------
   // form submit
   // --------------------
   formSettingCoreEdit.addEventListener("submit", function(event) {
@@ -156,38 +147,6 @@ try {
               available: language
             },
             type: "language"
-          })
-          break;
-        case "property":
-          const propertyResource = updateCategoryItem.querySelectorAll('section[data-update="true"]');
-          const propertyHasItem = (updateCategoryItem.querySelectorAll('.form-setting-core_item-row[data-type="property"]:not([data-template="true"])').length > 0);
-          let property = null;
-          if (propertyResource && propertyHasItem) {
-            property = {};
-            propertyResource.forEach(function(propertyResourceItem) {
-              property[propertyResourceItem.dataset.type] = [];
-              const propertyItem = propertyResourceItem.querySelectorAll('.form-setting-core_item-row[data-type="property"]:not([data-template="true"])');
-              propertyItem.forEach(function(item) {
-                const name = item.querySelector('input[name="name"]').value;
-                const code = item.querySelector('input[name="code"]').value;
-                const type = item.querySelector('.select_option-active').dataset.resourceGroupUuid;
-                property[propertyResourceItem.dataset.type].push({
-                  name: name,
-                  code: code,
-                  type: type
-                })
-              })
-            })
-          }
-          console.log({
-            user: userUuid,
-            property: property,
-            type: "property"
-          })
-          socket.emit("backend/setting/core/update", {
-            user: userUuid,
-            property: property,
-            type: "property"
           })
           break;
         case "terminology":

@@ -13,6 +13,7 @@ let formArticleCreate = document.querySelector("#form_article-create");
 if (formArticleCreate) {
   formArticleCreate.addEventListener("submit", function(event) {
     event.preventDefault();
+    toggleOverlay(overlayProcess, true);
     let name = formArticleCreate.querySelector('input[name="name"]').value;
     let referenceNumber = formArticleCreate.querySelector('input[name="reference_number"]').value ? formArticleCreate.querySelector('input[name="reference_number"]').value : null;
     let type = formArticleCreate.dataset.type;
@@ -23,7 +24,8 @@ if (formArticleCreate) {
       type: type
     })
     socket.on("backend/article/create", function(data) {
-      socketStatusOverlay(data)
+      socketStatusOverlay(data);
+      toggleOverlay(overlayProcess, false);
     })
   })
 }
@@ -51,6 +53,7 @@ if (formArticleUpdate) {
   })
   formArticleUpdate.addEventListener("submit", function(event) {
     event.preventDefault();
+    toggleOverlay(overlayProcess, true);
     const referenceNumber = formArticleUpdate.querySelector('input[name="reference_number"]').value ? formArticleUpdate.querySelector('input[name="reference_number"]').value : null;
     const name = formArticleUpdate.querySelector('input[name="name"]').value;
     const version = (formArticleUpdate.querySelector('.toggle[data-resource="article"][data-attribute="version"]').dataset.active == "true");
@@ -75,30 +78,15 @@ if (formArticleUpdate) {
     formArticleUpdate.querySelectorAll("#multi-select_results-membership .multi-select_result").forEach(function(item) {
       membership.push(item.dataset.uuid)
     })
-    const property = [];
-    formArticleUpdate.querySelectorAll('.form_section-element[data-type="property"]').forEach(function(item) {
+    const field = [];
+    formArticleUpdate.querySelectorAll('.form_section-element[data-type="field"]').forEach(function(item) {
       const input = item.querySelector('input[type="text"], input[type="number"], textarea');
-      property.push({
-        code: input.name,
+      field.push({
+        uuid: item.dataset.uuid,
         value: input.value
       })
     })
-    console.log({
-      uuid: uuid,
-      user_uuid: userUuid,
-      reference_number: referenceNumber,
-      name: name,
-      version: version,
-      description: description,
-      price_cost: priceCost,
-      price_sales: priceSales,
-      active: active,
-      tag_internal: tagInternal,
-      tag_external: tagExternal,
-      article: article,
-      membership: membership,
-      property: property
-    })
+    console.log(field)
     socket.emit("backend/article/update", {
       uuid: uuid,
       user_uuid: userUuid,
@@ -113,10 +101,11 @@ if (formArticleUpdate) {
       tag_external: tagExternal,
       article: article,
       membership: membership,
-      property: property
+      field: field
     })
   });
   socket.on("backend/article/update", function(response) {
     socketStatusOverlay(response)
+    toggleOverlay(overlayProcess, false);
   })
 }

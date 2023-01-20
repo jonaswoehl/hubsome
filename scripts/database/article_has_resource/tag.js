@@ -48,7 +48,6 @@ function getArticle(tagUuid) {
       tmpArray = [];
       await Promise.all(articleUuid.map(async function(item) {
         const articleData = await database.article.data.get(item.article_uuid);
-        await database.article.shared.extend(articleData);
         tmpArray.push(articleData);
       }))
     }

@@ -23,6 +23,7 @@ import chatRoute from "./chat.js";
 import cookieRoute from "./cookie.js";
 import divisionRoute from "./division.js";
 import emailRoute from "./email.js";
+import fieldRoute from "./field.js";
 import fileRoute from "./file.js";
 import localeRoute from "./locale.js";
 import memberRoute from "./member.js";
@@ -58,7 +59,6 @@ router.use(async function(req, res, next) {
   res.locals.core = new CoreInit();
   res.locals.core.brand.business = await database.business.data.get(coreBusinessUuid);
   res.locals.core.link.root = await database.setting.core.link.getRoot();
-  res.locals.core.property = await database.setting.core.property.get();
   res.locals.terminology = await database.setting.core.terminology.get();
   class SiteInit {
     constructor() {
@@ -192,6 +192,7 @@ router.use("/chat", chatRoute);
 router.use("/cookie", cookieRoute);
 router.use("/division", divisionRoute);
 router.use("/email", emailRoute);
+router.use("/field", fieldRoute);
 router.use("/file", fileRoute);
 router.use("/locale", localeRoute);
 router.use("/member", memberRoute);

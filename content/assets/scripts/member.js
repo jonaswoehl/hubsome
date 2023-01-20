@@ -66,10 +66,10 @@ try {
     let businessUuid = formMemberEdit.querySelector("#select_business").dataset.resourceGroupUuid;
     let active = (formMemberEdit.querySelector('.toggle[data-resource="member"][data-attribute="active"]').dataset.active === "true");
     let emailUpdate = (formMemberEdit.querySelector('.toggle[data-resource="member"][data-attribute="all"]').dataset.active === "true");
-    let property = [];
-    formMemberEdit.querySelectorAll('.form_section-element[data-type="property"]').forEach(function(item) {
+    let field = [];
+    formMemberEdit.querySelectorAll('.form_section-element[data-type="field"]').forEach(function(item) {
       let input = item.querySelector('input[type="text"], input[type="number"], textarea');
-      property.push({
+      field.push({
         code: input.name,
         value: input.value
       })
@@ -91,7 +91,7 @@ try {
           }
         }
       },
-      property: property
+      field: field
     });
   })
 } catch(error) {

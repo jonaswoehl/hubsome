@@ -6,23 +6,14 @@ const router = express.Router();
 import * as database from "../../scripts/database/index.js";
 import * as file from "../../scripts/file/index.js";
 import * as route from "../../scripts/route/index.js";
+import * as core from "../../scripts/core/index.js";
 
 router.get("/:type?", async function(req, res) {
   const queryLimit = "limit" in req.query ? parseInt(req.query.limit) : 25;
   const queryOrderBy = "order_by" in req.query ? req.query.order_by : "name";
   const queryPage = "page" in req.query ? parseInt(req.query.page) : 1;
   const queryOffset = queryPage * queryLimit;
-  let articleAll;
-  if (req.params.type) {
-    articleAll = await database.article.all.getByType(req.params.type);
-  } else {
-    articleAll = await database.article.all.get();
-  }
-  if (articleAll !== null) {
-    await Promise.all(articleAll.map(async function(articleItem) {
-      await database.article.shared.extend(articleItem);
-    }))
-  }
+  let articleAll = core.cache.core.get("article");
   const pagination = new route.pagination.ResourcePagination(articleAll, queryLimit, queryPage, queryOrderBy);
   route.pagination.orderAlphabetically(articleAll, "name");
   articleAll = route.pagination.trimArray(articleAll, queryLimit, queryOffset);
@@ -46,14 +37,12 @@ router.get("/:uuid/edit", async function(req, res) {
   // get the data of the requested article
   const articleData = await database.article.data.get(uuid);
   await database.article.shared.extend(articleData);
+  database.field.shared.markField("article", articleData);
   // get generic data for selection
-  const membershipData = await database.membership.all.get();
+  const membershipData = core.cache.core.get("membership");
   const tagInternalData = await database.tag.all.getInternal();
   const tagExternalData = await database.tag.all.getExternal();
   // extend the articleData object with its linked data
-  articleData.membership = await database.articleHasResource.membership.getMembership(uuid);
-  articleData.article = await database.articleHasResource.article.getArticleChildren(uuid);
-  articleData.parent = await database.articleHasResource.article.getArticleParent(uuid);
   const articleTagData = await database.articleHasResource.tag.getTag(uuid);
   articleData.tag = {
     internal: [],
@@ -67,10 +56,7 @@ router.get("/:uuid/edit", async function(req, res) {
       articleData.tag.external.push(item)
     }
   })
-  const articleAllData = await database.article.all.getByType(articleData.type);
-  await Promise.all(articleAllData.map(async function(articleItem) {
-    await database.article.shared.extend(articleItem)
-  }))
+  const articleAllData = core.cache.core.get("article");
   // ----------
   // files
   // ----------
@@ -122,6 +108,7 @@ router.get("/:uuid/edit", async function(req, res) {
       internal: tagInternalData,
       external: tagExternalData
     },
+    field: await database.field.all.getByResource("article"),
     file: {
       path: {
         data: pathData

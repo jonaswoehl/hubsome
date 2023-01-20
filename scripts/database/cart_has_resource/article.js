@@ -34,7 +34,6 @@ function getArticle(cartUuid) {
           if (articleUuid !== null) {
             for (const articleUuidItem of articleUuid) {
               const articleData = await database.article.data.get(articleUuidItem);
-              await database.article.shared.extend(articleData);
               tmpArray.push(articleData)
             }
             resolve(tmpArray);

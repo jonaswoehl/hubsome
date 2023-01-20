@@ -1216,10 +1216,6 @@ export default function (io, socket, sessionData) {
                     await database.setting.core.link.updateRoot(data.root);
                     await database.setting.core.link.updateCollection(data.collection);
                     break;
-                case "property":
-                    await database.setting.core.property.update(data.property);
-                    core.cache.session.clear();
-                    break;
                 case "social":
                     await database.setting.core.social.update({
                         user_uuid: data.user_uuid,
@@ -1273,7 +1269,9 @@ export default function (io, socket, sessionData) {
                         }))
                     }
                     break;
-            }
+            };
+            await core.cache.core.initializeDatabaseSetting();
+            core.cache.session.clear();
             socket.emit("backend/setting/core/update", {
                 status: "success"
             })

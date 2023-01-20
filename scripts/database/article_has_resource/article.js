@@ -50,7 +50,6 @@ function getArticleChildren(articleUuid) {
       tmpArray = [];
       await Promise.all(articleChildrenUuid.map(async function(item) {
         const articleData = await database.article.data.get(item.resource_uuid);
-        await database.article.shared.extend(articleData);
         tmpArray.push(articleData)
       }))
     }
@@ -80,9 +79,6 @@ function getArticleParent(articleUuid) {
     }
     const articleParentUuid = await getArticleParentUuid(articleUuid);
     const articleData = await database.article.data.get(articleParentUuid);
-    if (articleData !== null) {
-      await database.article.shared.extend(articleData);
-    }
     resolve(articleData)
   })
 }

@@ -9,7 +9,6 @@ import {Init as SettingCoreSocialInit} from "../setting/core/social.js";
 import {Init as SettingCoreTerminologyInit} from "../setting/core/terminology.js";
 import {Init as MemberConfigInit} from "../member/config.js";
 import {Init as UserConfiginit} from "../member/config.js";
-import {Init as SettingCorePropertyInit} from "../setting/core/property.js";
 
 // uuid setup
 const uuidThemeFile = shared.uuid.create();
@@ -340,6 +339,26 @@ export default {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS extension"
+  },
+  field: {
+    createQuery: `CREATE TABLE IF NOT EXISTS field (  
+      id SMALLINT(4) UNSIGNED AUTO_INCREMENT,
+      uuid VARCHAR(36) NOT NULL UNIQUE,
+      resource VARCHAR(50) NOT NULL,
+      code VARCHAR(250) NOT NULL,
+      type VARCHAR(250) NOT NULL,
+      name VARCHAR(250) NOT NULL,
+      prefix VARCHAR(250) DEFAULT NULL,
+      suffix VARCHAR(250) DEFAULT NULL
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      created_by VARCHAR(36) NOT NULL,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      updated_by VARCHAR(36),
+      PRIMARY KEY (id),
+      UNIQUE KEY (uuid)
+  )
+  `,
+  dropQuery: "DROP TABLE IF EXISTS field"
   },
   file: {
     createQuery: `CREATE TABLE IF NOT EXISTS file (
@@ -856,7 +875,6 @@ export default {
       ('core', 'image', '${JSON.stringify(new SettingCoreImageInit())}', 'setup'),
       ('core', 'language', '${JSON.stringify(new SettingCoreLanguageInit(uuidLanguageDefault))}', 'setup'),
       ('core', 'link', '${JSON.stringify(new SettingCoreLinkInit())}', 'setup'),
-      ('core', 'property', '${JSON.stringify(new SettingCorePropertyInit())}', 'setup'),
       ('core', 'social', '${JSON.stringify(new SettingCoreSocialInit())}', 'setup'),
       ('core', 'terminology', '${JSON.stringify(new SettingCoreTerminologyInit())}', 'setup')
     `

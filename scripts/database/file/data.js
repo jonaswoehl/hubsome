@@ -215,12 +215,12 @@ function replace(fileUuid, name, displayName, description, size, config, active,
   })
 }
 
-function update(fileUuid, name, displayName, description, config, active, userUuid) {
+function update(fileUuid, name, displayName, description, active, userUuid) {
   return new Promise(async function(resolve, reject) {
-    let fileDataBefore = await get(fileUuid);
+    const fileDataBefore = await get(fileUuid);
     connection.query({
-      sql: "UPDATE file SET name=?, display_name=?, description=?, config=?, active=?, updated_by=? WHERE uuid=?",
-      values: [name, displayName, description, config, active, userUuid, fileUuid]
+      sql: "UPDATE file SET name=?, display_name=?, description=?, active=?, updated_by=? WHERE uuid=?",
+      values: [name, displayName, description, active, userUuid, fileUuid]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)

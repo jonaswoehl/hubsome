@@ -85,11 +85,8 @@ function getUuid(advisorEmail) {
   })
 }
 
-function update(advisorUuid, genderUuid, title, firstName, lastName, email, businessUuid, divisionUuid, emailUpdate, active, property, userUuid) {
+function update(advisorUuid, genderUuid, title, firstName, lastName, email, businessUuid, divisionUuid, emailUpdate, active, userUuid) {
   return new Promise(async function(resolve, reject) {
-    if (property !== null) {
-      await updateProperty(advisorUuid, property)
-    }
     connection.query({
       sql: "UPDATE advisor SET gender_uuid=?, title=?, first_name=?, last_name=?, email=?, business_uuid=?, division_uuid=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
       values: [genderUuid, title, firstName, lastName, email, businessUuid, divisionUuid, emailUpdate, active, userUuid, advisorUuid]
@@ -125,30 +122,4 @@ function verifyEmail(email) {
   })
 }
 
-function updateProperty(uuid, property) {
-  return new Promise(async function(resolve, reject) {
-    let sqlQuery = "UPDATE advisor SET";
-    let values = [];
-    property.forEach(function(propertyItem, index) {
-      if (index !== 0) {
-        sqlQuery += ","
-      }
-      sqlQuery += ` ${propertyItem.code}=?`;
-      values.push(propertyItem.value)
-    })
-    sqlQuery += " WHERE uuid=?";
-    values.push(uuid);
-    connection.query({
-      sql: sqlQuery,
-      values: values
-    }, function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
-        resolve()
-      }
-    })
-  })
-}
-
-export {create, remove, get, getUuid, update, updateProperty, verifyEmail};
+export {create, remove, get, getUuid, update, verifyEmail};
