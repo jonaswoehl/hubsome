@@ -620,7 +620,7 @@ export default async function(io, socket, sessionData) {
         throw "no active theme found"
       }
       core.engine.frontend.renderView(`content/themes/${themeActive.file.name}/views/partials/${data.path}.hbs`, {...context, ...data.options, ...{
-        layout: false
+        layout: "layout" in data ? data.layout : false
       }}, function(error, html) {
         if (error) {
           throw error
@@ -650,7 +650,7 @@ export default async function(io, socket, sessionData) {
         throw "no active theme found"
       }
       core.engine.frontend.renderView(`content/themes/${themeActive.file.name}/views/${data.path}.hbs`, {...context, ...data.options, ...{
-        layout: false
+        layout: "layout" in data ? data.layout : false
       }}, function(error, html) {
         if (error) {
           throw error
