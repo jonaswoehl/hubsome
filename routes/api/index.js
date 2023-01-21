@@ -3,16 +3,63 @@
 // --------------------------------------------------
 import express from "express";
 const router = express.Router();
-import fs from "fs";
-import path from "path";
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
-import * as config from "../../config.js";
 import * as shared from "../../scripts/shared/index.js";
 import * as core from "../../scripts/core/index.js";
 import * as extension from "../../scripts/extension/index.js";
+
+// ----------
+// permissions
+// ----------
+// verify that the request is authorized
+router.get("/:resource?/*", async function(req, res, next) {
+    // get the current timestamp for calculating the execution time
+    const executionStart = performance.now();
+    try {        
+        if ("token" in req.query === false) {
+            throw "no api token provided"
+        }
+        const token = req.query.token;
+        await database.token.data.verify(token);
+        const tokenData = await database.token.data.getByToken(token);
+        // get the api rights linked to the request token
+        const apiData = await database.api.data.get(tokenData.resource_uuid);
+        if (apiData.active === false) {
+            // write a record to the database for statistics
+            await database.event.data.create("api", apiData.uuid, "request_error-inactive");
+            // api access is not marked as "active"
+            // hand an error message to the global error
+            throw "token suspended"            
+        }
+        if (apiData.config.access.permission.read === false) {
+            // write a record to the database for statistics
+            await database.event.data.create("api", apiData.uuid, "request_error-permission");
+            throw "permission for method 'read' denied";
+        }
+        // evaluate wether the token was given the necessary permissions in the backend
+        if (req.params.resource) {
+            if (apiData.config.resource[req.params.resource].active === false) {
+                // write a record to the database for statistics
+                await database.event.data.create("api", apiData.uuid, "request_error-permission");
+                throw `permission to resource ${req.params.resource} denied`;
+            }            
+        }
+        res.locals.api = apiData;
+        // write a record to the database for statistics
+        await database.event.data.create("api", apiData.uuid, "request");
+        next();
+    } catch(error) {
+        // handling of global error
+        res.json({
+            status: "error",
+            time: getExecutionTime(executionStart),
+            error: error
+        })
+    }
+})
 
 router.get("/:resource/:identifier?", async function (req, res) {
     // get the current timestamp for calculating the execution time
@@ -21,110 +68,69 @@ router.get("/:resource/:identifier?", async function (req, res) {
         // ----------
         // permissions
         // ----------
-        // verify that the request is authorized
-        if ("token" in req.query === false) {
-            throw "no api token provided"
-        }
-        const token = req.query.token;
         const locale = "locale" in req.query ? req.query.locale : null;
-        await database.token.data.verify(token);
-        const tokenData = await database.token.data.getByToken(token);
         const identifier = req.params.identifier ? req.params.identifier : null;
-        // get the api rights linked to the request token
-        const apiData = await database.api.data.get(tokenData.resource_uuid);
-        // write a record to the database for statistics
-        await database.event.data.create("api", apiData.uuid, "request");
-        // make sure that the api access is not marked as suspended/inactive
-        if (apiData.active == true) {
-            const apiConfig = apiData.config;
-            if (apiConfig.access.permission.read == true) {
-                // ----------
-                // request data
-                // ----------
-                // make sure that a resource (e.g. a resource) was specified
-                if (req.params.resource) {
-                    // get the resource as string
-                    const resource = req.params.resource;
-                    // evaluate wether the token was given the necessary permissions in the backend
-                    if (apiConfig.resource[resource].active == true) {
-                        // initialize the variable that will hold the data of all or a specific resource item(s)
-                        let resourceData = [];
-                        // check if an identifier (uuid, code, name) was provided in the request
-                        if (identifier !== null) {
-                            let articleData = null;
-                            let index = null;
-                            switch (resource) {
-                                case "article":
-                                    const coreCacheArticle = core.cache.core.get("article");
-                                    if (shared.uuid.verify(identifier) === true) {
-                                        index = coreCacheArticle.findIndex(function(item) {
-                                            return item.uuid === identifier
-                                        })
-                                        if (index === -1) {
-                                            throw "article not found"
-                                        }
-                                        articleData = coreCacheArticle[index]
-                                    } else {
-                                        index = coreCacheArticle.findIndex(function(item) {
-                                            return item.reference_number === identifier
-                                        })
-                                        if (index === -1) {
-                                            throw "article not found"
-                                        }
-                                        articleData = coreCacheArticle[index]
-                                    }
-                                    resourceData.push(articleData);
-                                    break;
+        // ----------
+        // request data
+        // ----------
+        // make sure that a resource (e.g. a resource) was specified
+        if (req.params.resource) {
+            // get the resource as string
+            const resource = req.params.resource;
+            // initialize the variable that will hold the data of all or a specific resource item(s)
+            let resourceData = null;
+            // check if an identifier (uuid, code, name) was provided in the request
+            if (identifier !== null) {
+                let articleData = null;
+                let index = null;
+                switch (resource) {
+                    case "article":
+                        const coreCacheArticle = core.cache.core.get("article");
+                        if (shared.uuid.verify(identifier) === true) {
+                            index = coreCacheArticle.findIndex(function(item) {
+                                return item.uuid === identifier
+                            })
+                            if (index === -1) {
+                                throw "article not found"
                             }
+                            resourceData = coreCacheArticle[index]
                         } else {
-                            throw "no identifier provided"
+                            index = coreCacheArticle.findIndex(function(item) {
+                                return item.reference_number === identifier
+                            })
+                            if (index === -1) {
+                                throw "article not found"
+                            }
+                            resourceData = coreCacheArticle[index]
                         }
-                        await extendExtensionData(resourceData, resource);
-                        filterInternalProperty(resourceData);
-                        // write a record to the database for statistics
-                        await database.event.data.create("api", apiData.uuid, "request_success");
-                        // send the request result
-                        res.json({
-                            status: "success",
-                            time: getExecutionTime(),
-                            data: resourceData
-                        })
-                    } else {
-                        // write a record to the database for statistics
-                        await database.event.data.create("api", apiData.uuid, "request_error-permission");
-                        throw "permission to resource '" + resource + "' denied";
-                    }
-                } else {
-                    // write a record to the database for statistics
-                    await database.event.data.create("api", apiData.uuid, "request_error-invalid");
-                    throw "no resource specified";
+                        // resourceData.push(articleData);
+                        break;
                 }
             } else {
-                // write a record to the database for statistics
-                await database.event.data.create("api", apiData.uuid, "request_error-permission");
-                throw "permission for method 'read' denied";
+                throw "no identifier provided"
             }
+            await extendExtensionData(resourceData, resource);
+            // filterInternalProperty(resourceData);
+            // write a record to the database for statistics
+            await database.event.data.create("api", res.locals.api.uuid, "request_success");
+            // send the request result
+            res.json({
+                status: "success",
+                time: getExecutionTime(executionStart),
+                data: resourceData
+            })
         } else {
             // write a record to the database for statistics
-            await database.event.data.create("api", apiData.uuid, "request_error-inactive");
-            // api access is not marked as "active"
-            // hand an error message to the global error
-            throw "token suspended"
+            await database.event.data.create("api", res.locals.api.uuid, "request_error-invalid");
+            throw "no resource specified";
         }
-
         // ----------
         // shared function for cleaning up properties only for app internal use
         // ----------
         function filterInternalProperty(resourceData) {
             // properties that are not part of the database structure but are created from core scripts
             const internalProperty = ["custom"];
-            // properties to be deleted if present
-            if (Array.isArray(resourceData)) {
-                resourceData.forEach(function (item) {
-                    filterKeys(item)
-                })
-            }
-            // iterate 
+            filterKeys(resourceData);
             function filterKeys(item) {
                 if (typeof item == "object") {
                     for (let property in item) {
@@ -175,26 +181,24 @@ router.get("/:resource/:identifier?", async function (req, res) {
                                         }
                                         break;
                                 }
-                                for (const resourceDataItem of resourceData) {
-                                    for (const extendItem of extensionItem.config.setting.core.api[resource].extend) {
-                                        try {
-                                            if (extendItem.async == true) {
-                                                resourceDataItem[extendItem.id] = await extensionObject[extendItem.method](extensionData, extensionContext);
-                                            } else {
-                                                resourceDataItem[extendItem.id] = extensionObject[extendItem.method](extensionData, extensionContext)
+                                for (const extendItem of extensionItem.config.setting.core.api[resource].extend) {
+                                    try {
+                                        if (extendItem.async == true) {
+                                            resourceData[extendItem.id] = await extensionObject[extendItem.method](extensionData, extensionContext);
+                                        } else {
+                                            resourceData[extendItem.id] = extensionObject[extendItem.method](extensionData, extensionContext)
+                                        }
+                                        if ("property" in extendItem && extendItem.property.exclude !== null && Array.isArray(extendItem.property.exclude)) {
+                                            for (const excludeItem of extendItem.property.exclude) {
+                                                if (excludeItem in resourceData[extendItem.id]) {
+                                                    delete resourceData[extendItem.id][excludeItem]
+                                                }                                                    
                                             }
-                                            if ("property" in extendItem && extendItem.property.exclude !== null && Array.isArray(extendItem.property.exclude)) {
-                                                for (const excludeItem of extendItem.property.exclude) {
-                                                    if (excludeItem in resourceDataItem[extendItem.id]) {
-                                                        delete resourceDataItem[extendItem.id][excludeItem]
-                                                    }                                                    
-                                                }
-                                            }
-                                        } catch (error) {
-                                            resourceDataItem[extendItem.id] = null;
-                                            // throw error
-                                        }                                        
-                                    }
+                                        }
+                                    } catch (error) {
+                                        resourceData[extendItem.id] = null;
+                                        // throw error
+                                    }                                        
                                 }
                             } else {
                                 throw "no methods available"
@@ -213,19 +217,19 @@ router.get("/:resource/:identifier?", async function (req, res) {
         // handling of global error
         res.json({
             status: "error",
-            time: getExecutionTime(),
+            time: getExecutionTime(executionStart),
             error: error
         })
     }
-    /**
-     * 
-     * @returns a string representing the execution time in ms with an accuracy of two digits
-     */
-    function getExecutionTime() {
-        return `${(performance.now() - executionStart).toFixed(2)} ms`
-    }
 });
 
+/**
+ * 
+ * @returns a string representing the execution time in ms with an accuracy of two digits
+ */
+    function getExecutionTime(referenceTimestamp) {
+        return `${(performance.now() - referenceTimestamp).toFixed(2)} ms`
+    }
 
 
 export default router;
