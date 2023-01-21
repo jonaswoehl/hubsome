@@ -65,46 +65,38 @@ router.use(async function(req, res, next) {
         let cachedContext = core.cache.session.get(req.sessionID);
         // no context is cached yet, build the cache
         if (cachedContext === null) {
-            const contextToCache = {...res.locals};
-            await route.context.getPublic(contextToCache, req, res);
+            await route.context.getPublic(res.locals, req, res);
             // only make the following data available when the member is signed in
             if (req.session.signin) {
-            // --------------------
-            // member
-            // --------------------
-            if (req.session.member) {
-                // extend res.locals with the member specific context
-                await route.context.getMember(req.session.member.uuid, contextToCache, req, {
-                    file: {
-                        path: "path" in req.query ? req.query.path : null
-                    }
-                })
-            }
-            // --------------------
-            // advisor
-            // --------------------
-            if (req.session.advisor) {
-                // extend res.locals with the advisor specific context
-                await route.context.getAdvisor(req.session.advisor.uuid, contextToCache, req, {
-                    file_path: "path" in req.query ? req.query.path : null
-                    })
+                // --------------------
+                // member
+                // --------------------
+                if (req.session.member) {
+                    // extend res.locals with the member specific context
+                    await route.context.getMember(req.session.member.uuid, res.locals);
+                }
+                // --------------------
+                // advisor
+                // --------------------
+                if (req.session.advisor) {
+                    // extend res.locals with the advisor specific context
+                    await route.context.getAdvisor(req.session.advisor.uuid, res.locals)
                 }
             }
             // write the compiled context to the cache identified by the session id
-            core.cache.session.set(req.sessionID, contextToCache);
-            // if the cache was just built, write the content to the yet undefined variable to avoid an unncecessary fetching from the cache
-            cachedContext = contextToCache;
-            sessionContext[req.sessionID] = contextToCache;
+            core.cache.session.set(req.sessionID, res.locals);
+            sessionContext[req.sessionID] = res.locals;
             sessionExpress[req.sessionID] = {
                 req: req,
                 res: res
             }
+        } else {
+            res.locals = Object.assign(res.locals, cachedContext);
         };
         const t1 = performance.now();
         // update the cache with request specific information
-        await route.context.getRequestInformation(cachedContext, req, res);
+        await route.context.getRequestInformation(res.locals, req, res);
         console.log(`request information provided after ${performance.now() - t1} ms`)
-        res.locals = {...res.locals, ...cachedContext};
         console.log(`cache processing done after ${performance.now() - t0} ms`)
         next();
     } catch(error) {

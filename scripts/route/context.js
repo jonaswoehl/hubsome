@@ -11,12 +11,9 @@ import { cache as cacheSession } from "../core/cache/session.js";
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)
 // --------------------
-function getMember(memberUuid, context, req, options) {
+function getMember(memberUuid, context) {
     return new Promise(async function(resolve, reject) {
         try {
-            if (typeof options !== "object") {
-                options = null
-            }
             context.session = {};
             // ----------
             // member
@@ -35,27 +32,6 @@ function getMember(memberUuid, context, req, options) {
             // membership
             // ----------
             context.session.member.membership = context.session.member.business !== null ? await database.membership.data.get(context.session.member.business.membership_uuid) : null;
-            // ----------
-            // files
-            // ----------
-            context.session.member.file = null;
-            if (context.session.member.membership !== null && options !== null && "file" in options) {
-                if ("all" in options.file && options.file.all == true) {
-                    context.session.member.file = await database.fileHasResource.membership.getFile(context.session.member.business.membership_uuid);
-                }
-                if ("path" in options.file) {
-                    let filePath = "/";
-                    if (options.file.path !== null) {
-                        filePath = options.file.path
-                    }
-                    context.session.member.file = await database.fileHasResource.membership.getFileByPath(context.session.member.business.membership_uuid, filePath);
-                }
-            }
-            if (context.session.member.file !== null && context.session.member.file.length > 0) {
-                await Promise.all(context.session.member.file.map(async function(item) {
-                    item.advisor = await database.fileHasResource.advisor.getAdvisor(item.uuid)
-                }))
-            }
             // ----------
             // posts
             // ----------
@@ -183,7 +159,7 @@ function getMember(memberUuid, context, req, options) {
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)
 // --------------------
-function getAdvisor(advisorUuid, context, req, options) {
+function getAdvisor(advisorUuid, context) {
     return new Promise(async function(resolve, reject) {
         try {
             context.session = {};
@@ -414,59 +390,22 @@ function getRequestInformation(context, req, res) {
 
             const resource = ["advisor", "member"];
             let sessionResource = null;
-            resource.forEach(function(resourceItem) {
+            for (const resourceItem of resource) {
                 if (resourceItem in req.session && "session" in context && resourceItem in context.session) {
                     sessionResource = {
                         resource: resourceItem,
                         uuid: req.session[resourceItem].uuid
                     }
-                }
-            })
-            // ----------
-            // files
-            // ----------
-            if ("path" in req.query) {
-                const filePath = "path" in req.query && req.query.path !== "" ? req.query.path : "/";
-                await Promise.all(resource.map(async function(resourceItem) {
-                    if (resourceItem in req.session && "session" in context && resourceItem in context.session) {
-                        switch (resourceItem) {
-                            case "advisor":
-                                context.session.advisor.file = await database.file.all.getByPath(filePath);
-                                if (context.session.advisor.file !== null && context.session.advisor.file.length > 0) {
-                                    await Promise.all(context.session.advisor.file.map(async function(item) {
-                                      item.advisor = await database.fileHasResource.advisor.getAdvisor(item.uuid)
-                                    }))
-                                  }
-                                break;
-                            case "member":
-                                context.session.member.file = null;
-                                if (context.session.member.business !== null && context.session.member.business.membership_uuid !== null) {
-                                    context.session.member.file = await database.fileHasResource.membership.getFileByPath(context.session.member.business.membership_uuid, filePath);
-                                }
-                                if (context.session.member.file !== null && context.session.member.file.length > 0) {
-                                    await Promise.all(context.session.member.file.map(async function(item) {
-                                        item.advisor = await database.fileHasResource.advisor.getAdvisor(item.uuid)
-                                    }))
-                                }
-                                break;
-                        }
-                    }
-                }))
-            } else {
-                resource.forEach(function(resourceItem) {
-                    if (resourceItem in context.session) {
-                        context.session[resourceItem].file = null;
-                    }
-                })
-            }
+                }                
+            };
             // ----------
             // resource config
             // ----------
-            await Promise.all(resource.map(async function(resourceItem) {
+            for (const resourceItem of resource) {
                 if ("session" in context && resourceItem in context.session) {
                     context.session[resourceItem].config = await database[resourceItem].config.get(context.session[resourceItem].uuid);
-                }
-            }))
+                }                
+            };
             // // ----------
             // cookie consent
             // ----------
@@ -498,11 +437,11 @@ function getRequestInformation(context, req, res) {
                 context.session.script = [...scriptCache].filter(function(scriptItem) {
                     try {
                         if (scriptItem.cookie !== null) {
-                            scriptItem.cookie.forEach(function(cookieItem) {
+                            for (const cookieItem of scriptItem.cookie) {
                                 if (context.session.cookie_consent.consent.includes(cookieItem.uuid) === false) {
                                     throw "cookie permission missing"
-                                }
-                            })
+                                }                                
+                            };
                         }
                         return true
                     } catch(error) {
