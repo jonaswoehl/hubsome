@@ -908,6 +908,8 @@ export default function (io, socket, sessionData) {
     socket.on("backend/file/move", async function (fileData) {
         try {
             await file.system.move(fileData.item_uuid, fileData.target_uuid, "file");
+            await core.cache.core.initializeDatabaseFile();
+            core.cache.session.clear();
             socket.emit("backend/file/move", {
                 status: "success"
             })
