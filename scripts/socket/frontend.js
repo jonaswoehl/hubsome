@@ -735,7 +735,15 @@ export default async function(io, socket, sessionData) {
       const extensionContext = await extension.getContext(data.id);
       const coreContext = {...extensionContext, ...cacheSession};
       // execute the method
-      const extensionResponse = extensionRoot[data.method]() instanceof Promise ? await extensionRoot[data.method]("options" in data ? data.options : null, coreContext) : extensionRoot[data.method]("options" in data ? data.options : null, coreContext);
+      let async = false;
+      if ("async" in data) {
+        async = data.async;
+      } else {
+        try {
+          async = extensionRoot[data.method]() instanceof Promise;
+        } catch(error) {};  
+      };
+      const extensionResponse = async ? await extensionRoot[data.method]("options" in data ? data.options : null, coreContext) : extensionRoot[data.method]("options" in data ? data.options : null, coreContext);
       callback({
         status: "success",
         data: extensionResponse
