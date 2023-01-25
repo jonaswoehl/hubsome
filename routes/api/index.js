@@ -110,7 +110,7 @@ router.get("/:resource/:identifier?", async function (req, res) {
                 throw "no identifier provided"
             }
             await extendExtensionData(resourceData, resource);
-            // filterInternalProperty(resourceData);
+            filterInternalProperty(resourceData);
             // write a record to the database for statistics
             await database.event.data.create("api", res.locals.api.uuid, "request_success");
             // send the request result
@@ -132,9 +132,9 @@ router.get("/:resource/:identifier?", async function (req, res) {
             const internalProperty = ["custom"];
             filterKeys(resourceData);
             function filterKeys(item) {
-                if (typeof item == "object") {
+                if (typeof item === "object") {
                     for (let property in item) {
-                        if (apiData.config.property.exclude !== null && apiData.config.property.exclude.some(function (internalPropertyItem) {
+                        if (res.locals.api.config.property.exclude !== null && res.locals.api.config.property.exclude.some(function (internalPropertyItem) {
                             return internalPropertyItem == property || internalProperty.some(function (item) {
                                 return item == property
                             })
