@@ -81,6 +81,12 @@ export default function(type, options) {
           })
       }
     }
+    if ("output" in options.hash) {
+      switch (options.hash.output) {
+        case "uuid":
+          return cacheMedia.get(mediaPathRelative).uuid;
+      }
+    }
     // if no explicite format was provided, return the path string
     return mediaPathRelative;
     
@@ -109,9 +115,9 @@ export default function(type, options) {
         }
         let exists = false;
         mediaPathRelative = `/media${pathRequest}/${fileName}${fileExtension}`;
-        const cachedExists = cacheMedia.get(mediaPathRelative);
-        if (cachedExists !== undefined) {
-          exists = cachedExists
+        const mediaCached = cacheMedia.get(mediaPathRelative);
+        if (mediaCached !== undefined) {
+          exists = mediaCached.exists
         } else {
             console.log(`media path ${mediaPathRelative} not found in cache`)
             const pathAbsolute = file.utility.makePathAbsolute(`${pathRequest}/${fileName}${fileExtension}`, "media");
@@ -141,7 +147,10 @@ function initializeCache() {
         if (cacheCoreFile !== null) {
             for (const fileItem of cacheCoreFile) {
                 if (fileItem.kind === "media") {
-                    cacheMedia.set(`/media${fileItem.path}/${fileItem.name}${fileItem.extension}`, true)
+                    cacheMedia.set(`/media${fileItem.path}/${fileItem.name}${fileItem.extension}`, {
+                      exists: true,
+                      uuid: fileItem.uuid
+                    })
                 }
             }
         }
