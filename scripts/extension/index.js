@@ -1,6 +1,7 @@
 import * as core from "../core/index.js";
 import * as database from "../database/index.js";
 import * as email from "../email/index.js";
+import * as config from "../../config.js";
 
 function getContext(extensionId) {
     return new Promise(async function(resolve, reject) {
@@ -8,24 +9,25 @@ function getContext(extensionId) {
             const extensionData = await database.extension.data.getByCode(extensionId);
             const context = {
                 utility: {
+                    core: config,
                     email: {
-                    send: function(options) {
-                        return email.connection.sendMail(options)
-                    },
-                    mailbox: async function() {
-                        return await database.mailbox.all.get()
-                    }
+                        send: function(options) {
+                            return email.connection.sendMail(options)
+                        },
+                        mailbox: async function() {
+                            return await database.mailbox.all.get()
+                        }
                     },
                     engine: core.engine.frontend,
                     extension: extensionData,
                     store: {
-                    get: async function() {
-                        const extensionData = await database.extension.data.get(extensionData.uuid);
-                        return extensionData.data
-                    },
-                    update: async function(data) {
-                        return await database.extension.data.updateData(extensionData.uuid, data)
-                    }
+                        get: async function() {
+                            const extensionData = await database.extension.data.get(extensionData.uuid);
+                            return extensionData.data
+                        },
+                        update: async function(data) {
+                            return await database.extension.data.updateData(extensionData.uuid, data)
+                        }
                     }
                 }
             };
