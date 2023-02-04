@@ -56,30 +56,44 @@ function getArticle(tagUuid) {
 }
 
 function getTag(articleUuid) {
-  return new Promise(async function(resolve, reject) {
-    // get all memberships associated with the post
+    return new Promise(async function (resolve, reject) {
+        try {
+            // get all tags associated with the post
     function getTagUuid(articleUuid) {
-      return new Promise(function(resolve, reject) {
+                return new Promise(function (resolve, reject) {
         connection.query({
           sql: "SELECT * FROM article_has_resource WHERE article_uuid=? AND resource=?",
           values: [articleUuid, "tag"]
-        }, function(error, results, fields) {
+                    }, function (error, results, fields) {
           if (error) {
             reject(error)
           } else {
+                            if (results.length > 0) {
             resolve(results)
+                            } else {
+                                resolve(null)
+                            }
           }
         })
       })
     }
-    let tagUuid = await getTagUuid(articleUuid);
-    let tmpArray = [];
-    if (tagUuid.length > 0) {
-      await Promise.all(tagUuid.map(async function(item) {
-        tmpArray.push(await database.tag.data.get(item.resource_uuid))
-      }))
+            const tagUuid = await getTagUuid(articleUuid);
+            if (tagUuid !== null) {
+                const tmpArray = [];
+                for (const item of tagUuid) {
+                    const tagData = await database.tag.data.get(item.resource_uuid);
+                    if (tagData === null) {
+                        throw `[scripts/database/article_has_resource/tag] tag with uuid ${item.resource_uuid} for article uuid ${articleUuid} not found`
+                    }
+                    tmpArray.push(tagData);
     }
     resolve(tmpArray)
+            } else {
+                resolve(null)
+            }
+        } catch(error) {
+            reject(error)
+        }
   })
 }
 
