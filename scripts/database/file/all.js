@@ -133,7 +133,7 @@ function extendRecurring(rootData) {
         async function getSiblings(fileItem) {
             if (fileItem.type == "directory") {
                 fileItem.content = await getByPath(path.join(fileItem.path, fileItem.name));
-                if (fileItem.content.length > 0) {
+                if (fileItem.content !== null && fileItem.content.length > 0) {
                     await Promise.all(fileItem.content.map(async function (item) {
                         await getSiblings(item);
                     }))

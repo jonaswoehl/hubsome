@@ -49,13 +49,11 @@ router.get("/:uuid/edit", async function(req, res) {
     external: []
   }
   // split the tags into external and internal ones for proper displaying and multi select options
-  articleTagData.forEach(function(item) {
-    if (item.internal == true) {
-      articleData.tag.internal.push(item)
-    } else {
-      articleData.tag.external.push(item)
+  if (articleTagData !== null) {
+    for (const item of articleTagData) {
+      item.internal == true ? articleData.tag.internal.push(item) : articleData.tag.external.push(item)
     }
-  })
+  }
   const articleAllData = core.cache.core.get("article");
   // ----------
   // files

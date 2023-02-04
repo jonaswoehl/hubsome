@@ -499,7 +499,6 @@ export default async function(io, socket, sessionData) {
   // --------------------------------------------------
   socket.on("search", async function(data, callback) {
     try {
-      console.log(data)
       if ("query" in data === false) {
         throw "no query parameter defined"
       }

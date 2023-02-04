@@ -273,7 +273,6 @@ export default function (io, socket, sessionData) {
                 data: data
             })
         } catch (error) {
-            console.log(error)
             socket.emit("search/index", {
                 status: "errror",
                 error: error
