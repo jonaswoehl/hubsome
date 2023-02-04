@@ -18,11 +18,14 @@ import * as extension from "../../scripts/extension/index.js";
 router.get("/:resource?/*", async function(req, res, next) {
     // get the current timestamp for calculating the execution time
     const executionStart = performance.now();
-    try {        
-        if ("token" in req.query === false) {
-            throw "no api token provided"
+    try {
+        if ("authorization" in req.headers === false) {
+            throw "no authorization header provided"
         }
-        const token = req.query.token;
+        if (req.headers.authorization.split(" ")[0] !== "Bearer") {
+            throw "token must be provided as Bearer"
+        }
+        const token = req.headers.authorization.split(" ")[1];
         await database.token.data.verify(token);
         const tokenData = await database.token.data.getByToken(token);
         // get the api rights linked to the request token
