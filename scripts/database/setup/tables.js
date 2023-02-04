@@ -480,6 +480,7 @@ export default {
       uuid VARCHAR(36) NOT NULL UNIQUE,
       resource VARCHAR(50) NOT NULL,
       resource_uuid VARCHAR(36) NOT NULL,
+      resource_property VARCHAR(50) NOT NULL,
       PRIMARY KEY (id),
       UNIQUE KEY (uuid)
     )

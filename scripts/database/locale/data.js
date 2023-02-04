@@ -6,14 +6,14 @@ const database = {
     setting: setting
 }
 
-function create(localeUuid, resource, resourceUuid, locale, term) {
+function create(localeUuid, resource, resourceUuid, resourceProperty, locale, term) {
     return new Promise(function(resolve, reject) {
         if (localeUuid === null) {
             localeUuid = shared.uuid.create()
         }
         connection.query({
-            sql: "INSERT INTO locale (uuid, resource, resource_uuid, ??) VALUES (?, ?, ?, ?)",
-            values: [locale, localeUuid, resource, resourceUuid, term]
+            sql: "INSERT INTO locale (uuid, resource, resource_uuid, resource_property, ??) VALUES (?, ?, ?, ?, ?)",
+            values: [locale, localeUuid, resource, resourceUuid, resourceProperty, term]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)
@@ -43,17 +43,17 @@ function get(localeUuid) {
     })
 }
 
-function getByResourceAndLocale(resource, resourceUuid, locale, term) {
+function getByResourceAndLocale(resource, resourceUuid, resourceProperty, locale, term) {
     return new Promise(function(resolve, reject) {
         connection.query({
-            sql: "SELECT * FROM locale WHERE resource=? AND resource_uuid=? AND ??=?",
-            values: [resource, resourceUuid, locale, term]
+            sql: "SELECT * FROM locale WHERE resource=? AND resource_uuid=? AND resource_property=? AND ??=?",
+            values: [resource, resourceUuid, resourceProperty, locale, term]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    resolve(results)
+                    resolve(results[0])
                 } else {
                     resolve(null)
                 }

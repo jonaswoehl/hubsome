@@ -45,4 +45,19 @@ function resource(resourceData, resource, targetLocale) {
     })
 }
 
-export {resource}
+function resourceByProperty(resourceData, resource, property, targetLocale) {
+    return new Promise(async function(resolve, reject) {
+        try {
+            switch (resource) {
+                case "country":
+                    resourceData[property] = await database.locale.data.getByResourceAndLocale("country", resourceData.uuid, property, targetLocale, resourceData[property]);
+                    break;
+            }
+            resolve(resourceData)
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
+export {resource, resourceByProperty}
