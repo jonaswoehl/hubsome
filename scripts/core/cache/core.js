@@ -176,6 +176,24 @@ function initializeDatabaseCurrency() {
     })
 }
 
+function initializeDatabaseDivision() {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const division = await database.division.all.get();
+            if (division !== null) {
+                for (const divisionItem of division) {
+                    await database.division.shared.extend(divisionItem)
+                }
+            }
+            cache.del("division");
+            cache.set("division", division);
+            resolve();
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
 function initializeDatabaseExtension() {
     return new Promise(async function(resolve, reject) {
         try {
@@ -236,6 +254,19 @@ function initializeDatabaseInquiry() {
             }
             cache.del("inquiry");
             cache.set("inquiry", databaseInquiry);
+            resolve();
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
+function initializeDatabaseLocale() {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const locale = await database.locale.all.get();
+            cache.del("locale");
+            cache.set("locale", locale);
             resolve();
         } catch(error) {
             reject(error)
@@ -405,6 +436,24 @@ function initializeDatabaseTheme() {
     })
 }
 
+function initializeDatabaseShare() {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const share = await database.share.all.get();
+            if (share !== null) {
+                for (const shareItem of share) {
+                    await database.share.shared.extend(shareItem);
+                }           
+            }
+            cache.del("share");
+            cache.set("share", share);
+            resolve();
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
 function initializeDatabaseUser() {
     return new Promise(async function(resolve, reject) {
         try {
@@ -448,12 +497,16 @@ function initialize() {
             await initializeDatabaseCountry();
             // currency
             await initializeDatabaseCurrency();
+            // division
+            await initializeDatabaseDivision();
             // extension
             await initializeDatabaseExtension();
             // file
             await initializeDatabaseFile();
             // inquiry
             await initializeDatabaseInquiry();
+            // locale
+            await initializeDatabaseLocale();
             // member
             await initializeDatabaseMember();
             // membership
@@ -468,6 +521,8 @@ function initialize() {
             await initializeDatabaseRole();
             // script
             await initializeDatabaseScript();
+            // share
+            await initializeDatabaseShare();
             // theme
             await initializeDatabaseTheme();
             // user
@@ -479,4 +534,4 @@ function initialize() {
     })
 }
 
-export {cache, get, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseCart, initializeDatabaseChat, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseCurrency, initializeDatabaseExtension, initializeDatabaseField, initializeDatabaseFile, initializeDatabaseInquiry, initializeDatabaseMember, initializeDatabaseMembership, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseSetting, initializeDatabaseTheme, initializeDatabaseUser}
+export {cache, get, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseCart, initializeDatabaseChat, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseCurrency, initializeDatabaseDivision, initializeDatabaseExtension, initializeDatabaseField, initializeDatabaseFile, initializeDatabaseInquiry, initializeDatabaseLocale, initializeDatabaseMember, initializeDatabaseMembership, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseShare, initializeDatabaseSetting, initializeDatabaseTheme, initializeDatabaseUser}

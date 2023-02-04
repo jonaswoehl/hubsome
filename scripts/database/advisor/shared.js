@@ -22,7 +22,14 @@ function extend(advisorItem, options) {
                     await database.business.shared.extendResource(advisorItem.business)
                 }
             }
-            advisorItem.division = advisorItem.division_uuid !== null ? await database.division.data.get(advisorItem.division_uuid) : null;
+            if (options !== undefined && "division" in options) {
+              advisorItem.division = options.division;
+            } else {
+              advisorItem.division = advisorItem.division_uuid !== null ? await database.division.data.get(advisorItem.division_uuid) : null;
+              if (advisorItem.division !== null) {
+                await database.division.shared.extend(advisorItem.division);
+              }
+            }
             advisorItem.gender = advisorItem.gender_uuid !== null ? await database.gender.data.get(advisorItem.gender_uuid) : null;
             resolve(advisorItem)
         } catch(error) {

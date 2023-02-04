@@ -278,9 +278,17 @@ function getPublic(context, req, res) {
                 context.cookie.all = cookie;
             }
             // ----------
+            // division
+            // ----------
+            context.division = cacheCore.get("division");
+            // ----------
             // field
             // ----------
             context.field = cacheCore.get("field");
+            // ----------
+            // share
+            // ----------
+            context.share = cacheCore.get("share");
             // ----------
             // file
             // ----------
@@ -294,6 +302,10 @@ function getPublic(context, req, res) {
                     }
                 }
             }
+            // ----------
+            // locale
+            // ----------
+            context.locale = cacheCore.get("locale");
             // ----------
             // member
             // ----------

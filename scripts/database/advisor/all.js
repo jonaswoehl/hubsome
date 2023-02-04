@@ -4,11 +4,13 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as advisorShared from "./shared.js";
+import * as division from "../division/index.js";
 import { defaultColumn } from "./shared.js";
 const database = {
   advisor: {
     shared: advisorShared
-  }
+  },
+  division: division
 }
 
 function get() {
@@ -52,12 +54,27 @@ function getActive() {
   })
 }
 
-function getByDivision(divisionCode) {
-  return new Promise(async function(resolve, reject) {
-    let divisionUuid = await division.data.getByCode(divisionCode);
+function getByDivision(divisionUuid) {
+  return new Promise(function(resolve, reject) {
     connection.query({
       sql: "SELECT * FROM advisor WHERE division_uuid=?",
-      values: [divisionUuid.uuid]
+      values: [divisionUuid]
+    }, function(error, results, fields) {
+      if (error) {
+        reject(error)
+      } else {
+        resolve(results)
+      }
+    })
+  })
+}
+
+function getByDivisionCode(divisionCode) {
+  return new Promise(async function(resolve, reject) {
+    const divisionData = await database.division.data.getByCode(divisionCode);
+    connection.query({
+      sql: "SELECT * FROM advisor WHERE division_uuid=?",
+      values: [divisionData.uuid]
     }, function(error, results, fields) {
       if (error) {
         reject(error)
@@ -86,4 +103,4 @@ function getColumns() {
   })
 }
 
-export {get, getActive, getByDivision};
+export {get, getActive, getByDivision, getByDivisionCode};

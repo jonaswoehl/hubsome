@@ -12,18 +12,22 @@ Usage:
   division.all.get();
 */
 function get() {
-  return new Promise(function(resolve, reject) {
+  return new Promise(function (resolve, reject) {
     connection.query({
       sql: "SELECT * FROM division ORDER BY name ASC"
-    }, function(error, results, fields) {
+    }, function (error, results, fields) {
       if (error) {
         reject(error)
       } else {
-        resolve(results)
+        if (results.length > 0) {
+          resolve(results)
+        } else {
+          resolve(null)
+        }
       }
     })
   })
 }
 
 
-export {get};
+export { get };
