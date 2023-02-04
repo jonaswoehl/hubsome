@@ -250,29 +250,30 @@ export default function (io, socket, sessionData) {
             })
         }
     })
-    socket.on("search/index", async function () {
+    socket.on("search/index", function () {
         try {
             const data = {
                 article: core.cache.core.get("article"),
-                article_group: await database.setting.core.article.getGroupAll(),
-                advisor: core.cache.core.get("advisor"),
-                api: await database.api.all.get(),
-                business: core.cache.core.get("business"),
-                division: core.cache.core.get("division"),
-                email: await database.email.all.get(),
-                file: await database.file.all.getByKind("file"),
-                inquiry: await database.inquiry.all.get(),
-                member: await database.member.all.get(),
-                page: core.cache.core.get("page"),
-                post: core.cache.core.get("post"),
-                tag: core.cache.core.get("tag"),
-                user: core.cache.core.get("user")
+                // article_group: await database.setting.core.article.getGroupAll(),
+                // advisor: core.cache.core.get("advisor"),
+                // api: await database.api.all.get(),
+                // business: core.cache.core.get("business"),
+                // division: core.cache.core.get("division"),
+                // email: await database.email.all.get(),
+                // file: core.cache.core.get("file"),
+                // inquiry: await database.inquiry.all.get(),
+                // member: core.cache.core.get("member"),
+                // page: core.cache.core.get("page"),
+                // post: core.cache.core.get("post"),
+                // tag: core.cache.core.get("tag"),
+                // user: core.cache.core.get("user")
             }
             socket.emit("search/index", {
                 status: "success",
                 data: data
             })
         } catch (error) {
+            console.log(error)
             socket.emit("search/index", {
                 status: "errror",
                 error: error
