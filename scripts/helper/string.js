@@ -20,6 +20,12 @@ export default function(method, string, options) {
             case "split":
                 result = string.split(options.hash.substring)
                 break;
+            case "encode":
+                switch (options.hash.format) {
+                    case "base64":
+                        result = Buffer.from(string).toString("base64");
+                        break;
+                }
         }
         return result;
     } catch(error) {
