@@ -8,22 +8,22 @@ import * as file from "../../scripts/file/index.js";
 import * as route from "../../scripts/route/index.js";
 import * as core from "../../scripts/core/index.js";
 
-router.get("/:type?", async function(req, res) {
+router.get("/", async function(req, res) {
   const queryLimit = "limit" in req.query ? parseInt(req.query.limit) : 25;
   const queryOrderBy = "order_by" in req.query ? req.query.order_by : "name";
   const queryPage = "page" in req.query ? parseInt(req.query.page) : 1;
   const queryOffset = queryPage * queryLimit;
-  let articleAll = core.cache.core.get("article");
+  let articleAll = await database.article.all.get();
   const pagination = new route.pagination.ResourcePagination(articleAll, queryLimit, queryPage, queryOrderBy);
   route.pagination.orderAlphabetically(articleAll, "name");
   articleAll = route.pagination.trimArray(articleAll, queryLimit, queryOffset);
   res.render("site/article/index", {
     title: [{
       name: "Artikel",
-      link: "/backend/article/" + req.params.type
+      link: "/backend/article"
     }, {
-      name: req.params.type,
-      link: "/backend/article/" + req.params.type
+      name: "Übersicht",
+      link: "/backend/article"
     }],
     type: req.params.type,
     article: articleAll,
@@ -36,7 +36,9 @@ router.get("/:uuid/edit", async function(req, res) {
   const uuid = req.params.uuid;
   // get the data of the requested article
   const articleData = await database.article.data.get(uuid);
-  await database.article.shared.extend(articleData);
+  await database.article.shared.extend(articleData, {
+    parent_overwrite: false
+  });
   database.field.shared.markField("article", articleData);
   // get generic data for selection
   const membershipData = core.cache.core.get("membership");
@@ -54,7 +56,7 @@ router.get("/:uuid/edit", async function(req, res) {
       item.internal == true ? articleData.tag.internal.push(item) : articleData.tag.external.push(item)
     }
   }
-  const articleAllData = core.cache.core.get("article");
+  const articleAllData = await database.article.all.get();
   // ----------
   // files
   // ----------

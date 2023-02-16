@@ -14,25 +14,27 @@ const database = {
 }
 
 const defaultColumn = ["id", "uuid", "reference_number", "name", "type", "config", "active", "description", "price_cost", "price_sales", "created_at", "created_by", "updated_at", "updated_by", "version"];
-function extend(articleItem) {
+function extend(articleItem, options) {
     return new Promise(async function (resolve, reject) {
         try {
             articleItem.config = JSON.parse(articleItem.config);
             const settingCoreArticle = await database.setting.core.article.get();
             const parentData = await database.articleHasResource.article.getArticleParent(articleItem.uuid);
             if (parentData !== null && settingCoreArticle.relationship.parent.inherit == true) {
-                if (settingCoreArticle.relationship.parent.overwrite == true) {
-                    checkParentOverwrite(articleItem, parentData);
-                    function checkParentOverwrite(item, parent) {
-                        if (item === null) {
-                            return
-                        }
-                        for (const key in item) {
-                            if (item[key] === null || item[key] === "") {
-                                item[key] = parent[key]
+                if (options === undefined || "parent_overwrite" in options === false || options.parent_overwrite === true) {
+                    if (settingCoreArticle.relationship.parent.overwrite == true) {
+                        checkParentOverwrite(articleItem, parentData);
+                        function checkParentOverwrite(item, parent) {
+                            if (item === null) {
+                                return
                             }
-                            if (typeof item[key] === "object") {
-                                checkParentOverwrite(item[key], parent[key])
+                            for (const key in item) {
+                                if (item[key] === null || item[key] === "") {
+                                    item[key] = parent[key]
+                                }
+                                if (typeof item[key] === "object") {
+                                    checkParentOverwrite(item[key], parent[key])
+                                }
                             }
                         }
                     }
