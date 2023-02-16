@@ -250,20 +250,20 @@ export default function (io, socket, sessionData) {
             })
         }
     })
-    socket.on("search/index", function () {
+    socket.on("search/index", async function () {
         try {
             const data = {
-                article: core.cache.core.get("article"),
+                article: await database.article.all.get(),
                 // article_group: await database.setting.core.article.getGroupAll(),
-                // advisor: core.cache.core.get("advisor"),
+                advisor: await database.advisor.all.get(),
                 // api: await database.api.all.get(),
-                // business: core.cache.core.get("business"),
+                business: await database.business.all.get(),
                 // division: core.cache.core.get("division"),
                 // email: await database.email.all.get(),
-                // file: core.cache.core.get("file"),
+                file: await database.file.all.get(),
                 // inquiry: await database.inquiry.all.get(),
-                // member: core.cache.core.get("member"),
-                // page: core.cache.core.get("page"),
+                member: await database.member.all.get(),
+                page: await database.page.all.get(),
                 // post: core.cache.core.get("post"),
                 // tag: core.cache.core.get("tag"),
                 // user: core.cache.core.get("user")
@@ -1450,7 +1450,7 @@ export default function (io, socket, sessionData) {
     socket.on("backend/page/edit", async function (formData) {
         try {
             route.slug.validate(formData.slug);
-            await database.page.data.update(formData.pageUuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.audience, formData.restricted, formData.published, formData.userUuid);
+            await database.page.data.update(formData.pageUuid, formData.slug, formData.title, formData.description, formData.html, formData.css, formData.js, formData.audience, formData.restricted, formData.published, formData.userUuid);
             await database.pageHasResource.division.update(formData.pageUuid, formData.division);
             await database.pageHasResource.membership.update(formData.pageUuid, formData.membership);
             await database.pageHasResource.role.update(formData.pageUuid, formData.role);
