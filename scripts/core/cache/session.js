@@ -1,14 +1,12 @@
-import NodeCache from "node-cache";
-const cache = new NodeCache();
+const cache = new Map();
 import * as database from "../../database/index.js";
 
 function get(sessionId) {
     try {
-        const cacheSession = cache.get(sessionId);
-        if (cacheSession === undefined) {
-            return null
+        if (cache.has(sessionId)) {
+            return structuredClone(cache.get(sessionId))
         } else {
-            return cacheSession
+            return null
         }
     } catch(error) {
         throw error
@@ -26,7 +24,7 @@ function set(sessionId, data) {
 
 function clear() {
     try {
-        cache.flushAll();
+        cache.clear();
         return true
     } catch(error) {
         throw error
@@ -35,7 +33,7 @@ function clear() {
 
 function clearBySession(sessionId) {
     try {
-        cache.del(sessionId);
+        cache.delete(sessionId);
         return true
     } catch(error) {
         throw error

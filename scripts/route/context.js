@@ -1,12 +1,10 @@
 import * as database from "../database/index.js";
-import * as shared from "../shared/index.js";
 import * as inject from "./inject.js";
 import * as file from "../file/index.js";
 import * as locale from "../locale/index.js";
 import * as route from "../route/index.js";
 import * as core from "../core/index.js";
 import { cache as cacheCore } from "../core/cache/core.js";
-import { cache as cacheSession } from "../core/cache/session.js";
 
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)
@@ -191,9 +189,9 @@ function getAdvisor(advisorUuid, context) {
 }
 
 class PublicInjectInit {
-    constructor() {
-        this.header = null;
-        this.footer = null;
+    constructor(header, footer) {
+        this.header = header;
+        this.footer = footer;
     }
 }
 
@@ -250,13 +248,7 @@ function getPublic(context, req, res) {
                     root: settingCoreLink.root
                 }
             }
-            context.inject = new PublicInjectInit();
-            context.inject.header = `
-                ${await inject.getHeader()}
-            `;
-            context.inject.footer = `
-                ${await inject.getFooter()}
-            `
+            context.inject = new PublicInjectInit(await inject.getHeader(), await inject.getFooter());
             // ----------
             // advisor
             // ----------

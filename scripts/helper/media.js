@@ -3,8 +3,7 @@
 // --------------------------------------------------
 import * as file from "../file/index.js";
 import fs from "fs";
-import NodeCache from "node-cache";
-const cacheMedia = new NodeCache();
+const cacheMedia = new Map();
 import { cache as cacheCore } from "../core/cache/core.js"
 
 export default function(type, options) {

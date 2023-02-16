@@ -14,9 +14,8 @@ import path from "path";
 // --------------------------------------------------
 import * as config from "../../config.js";
 import * as file from "../../scripts/file/index.js";
-import NodeCache from "node-cache";
-const cacheHelperSvgFrontend = new NodeCache();
-const cacheHelperSvgBackend = new NodeCache();
+const cacheHelperSvgFrontend = new Map();
+const cacheHelperSvgBackend = new Map();
 let target = "frontend";
 
 

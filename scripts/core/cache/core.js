@@ -1,6 +1,5 @@
-import NodeCache from "node-cache";
 import * as database from "../../database/index.js";
-const cache = new NodeCache();
+const cache = new Map();
 
 function get(key) {
     try {
@@ -8,7 +7,7 @@ function get(key) {
         if (cacheCore === undefined) {
             return null
         } else {
-            return cacheCore
+            return structuredClone(cacheCore)
         }
     } catch(error) {
         throw error
@@ -17,7 +16,7 @@ function get(key) {
 
 function clear() {
     try {
-        cache.flushAll();
+        cache.clear();
         return true
     } catch(error) {
         throw error
@@ -36,7 +35,7 @@ function initializeDatabaseAdvisor() {
                     }
                 }))                
             }
-            cache.del("advisor");
+            cache.delete("advisor");
             cache.set("advisor", advisor);
             resolve();
         } catch(error) {
@@ -56,7 +55,7 @@ function initializeDatabaseArticle() {
                     database.field.shared.segmentField("article", articleItem, fieldArticle);
                 }))                
             }
-            cache.del("article");
+            cache.delete("article");
             cache.set("article", article);
             resolve();
         } catch(error) {
@@ -74,7 +73,7 @@ function initializeDatabaseBusiness() {
                     await database.business.shared.extendResource(businessItem)
                 }))
             }
-            cache.del("business");
+            cache.delete("business");
             cache.set("business", business);
             resolve();
         } catch(error) {
@@ -92,7 +91,7 @@ function initializeDatabaseCart() {
                     await database.cart.shared.extendResource(cartItem)
                 }              
             }
-            cache.del("cart");
+            cache.delete("cart");
             cache.set("cart", cart);
             resolve();
         } catch(error) {
@@ -110,7 +109,7 @@ function initializeDatabaseChat() {
                     await database.chat.shared.extend(chatItem)
                 }              
             }
-            cache.del("chat");
+            cache.delete("chat");
             cache.set("chat", chat);
             resolve();
         } catch(error) {
@@ -123,7 +122,7 @@ function initializeDatabaseCollection() {
     return new Promise(async function(resolve, reject) {
         try {
             const collection = await database.setting.core.link.getCollectionAll();
-            cache.del("collection");
+            cache.delete("collection");
             cache.set("collection", collection);
             resolve();
         } catch(error) {
@@ -141,7 +140,7 @@ function initializeDatabaseCookie() {
                     await database.cookie.shared.extend(cookieItem)
                 }));                
             }
-            cache.del("cookie");
+            cache.delete("cookie");
             cache.set("cookie", cookie);
             resolve();
         } catch(error) {
@@ -154,7 +153,7 @@ function initializeDatabaseCountry() {
     return new Promise(async function(resolve, reject) {
         try {
             const country = await database.country.all.get();
-            cache.del("country");
+            cache.delete("country");
             cache.set("country", country);
             resolve();
         } catch(error) {
@@ -167,7 +166,7 @@ function initializeDatabaseCurrency() {
     return new Promise(async function(resolve, reject) {
         try {
             const currency = await database.currency.all.get();
-            cache.del("currency");
+            cache.delete("currency");
             cache.set("currency", currency);
             resolve();
         } catch(error) {
@@ -185,7 +184,7 @@ function initializeDatabaseDivision() {
                     await database.division.shared.extend(divisionItem)
                 }
             }
-            cache.del("division");
+            cache.delete("division");
             cache.set("division", division);
             resolve();
         } catch(error) {
@@ -203,7 +202,7 @@ function initializeDatabaseExtension() {
                     await database.extension.shared.extend(extensionItem)
                 }
             }
-            cache.del("extension");
+            cache.delete("extension");
             cache.set("extension", extension);
             resolve();
         } catch(error) {
@@ -216,7 +215,7 @@ function initializeDatabaseField() {
     return new Promise(async function(resolve, reject) {
         try {
             const databaseField = await database.field.all.get();
-            cache.del("field");
+            cache.delete("field");
             cache.set("field", databaseField);
             resolve();
         } catch(error) {
@@ -234,7 +233,7 @@ function initializeDatabaseFile() {
                     await database.file.shared.extend(fileItem)
                 }            
             }
-            cache.del("file");
+            cache.delete("file");
             cache.set("file", databaseFile);
             resolve();
         } catch(error) {
@@ -252,7 +251,7 @@ function initializeDatabaseInquiry() {
                     await database.inquiry.shared.extend(inquiryItem)
                 }               
             }
-            cache.del("inquiry");
+            cache.delete("inquiry");
             cache.set("inquiry", databaseInquiry);
             resolve();
         } catch(error) {
@@ -265,7 +264,7 @@ function initializeDatabaseLocale() {
     return new Promise(async function(resolve, reject) {
         try {
             const locale = await database.locale.all.get();
-            cache.del("locale");
+            cache.delete("locale");
             cache.set("locale", locale);
             resolve();
         } catch(error) {
@@ -283,7 +282,7 @@ function initializeDatabaseMember() {
                     await database.member.shared.extend(memberItem)
                 }              
             }
-            cache.del("member");
+            cache.delete("member");
             cache.set("member", member);
             resolve();
         } catch(error) {
@@ -296,7 +295,7 @@ function initializeDatabaseMembership() {
     return new Promise(async function(resolve, reject) {
         try {
             const membership = await database.membership.all.get();
-            cache.del("membership");
+            cache.delete("membership");
             cache.set("membership", membership);
             resolve();
         } catch(error) {
@@ -314,7 +313,7 @@ function initializeDatabaseNavigation() {
                     await database.navigation.shared.extend(navigationItem)
                 }              
             }
-            cache.del("navigation");
+            cache.delete("navigation");
             cache.set("navigation", navigation);
             resolve();
         } catch(error) {
@@ -333,7 +332,7 @@ function initializeDatabasePage() {
                     await database.page.shared.extendWithResource(pageItem);
                 }))                
             }
-            cache.del("page");
+            cache.delete("page");
             cache.set("page", page);
             resolve();
         } catch(error) {
@@ -351,7 +350,7 @@ function initializeDatabasePost() {
                     await database.post.shared.extend(postItem)
                 }
             }
-            cache.del("post");
+            cache.delete("post");
             cache.set("post", post);
             resolve();
         } catch(error) {
@@ -373,7 +372,7 @@ function initializeDatabaseSetting() {
                     link: settingCoreLink
                 }
             }
-            cache.del("setting");
+            cache.delete("setting");
             cache.set("setting", setting);
             resolve();
         } catch(error) {
@@ -391,7 +390,7 @@ function initializeDatabaseScript() {
                     scriptItem.cookie = await database.scriptHasResource.cookie.getCookie(scriptItem.uuid);
                 }))                
             }
-            cache.del("script");
+            cache.delete("script");
             cache.set("script", script);
             resolve();
         } catch(error) {
@@ -409,7 +408,7 @@ function initializeDatabaseRole() {
                     await database.role.shared.extendWithResource(roleItem);
                 }))                
             }
-            cache.del("role");
+            cache.delete("role");
             cache.set("role", role);
             resolve();
         } catch(error) {
@@ -427,7 +426,7 @@ function initializeDatabaseTheme() {
                     await database.theme.shared.extend(themeItem)
                 }           
             }
-            cache.del("theme");
+            cache.delete("theme");
             cache.set("theme", theme);
             resolve();
         } catch(error) {
@@ -445,7 +444,7 @@ function initializeDatabaseShare() {
                     await database.share.shared.extend(shareItem);
                 }           
             }
-            cache.del("share");
+            cache.delete("share");
             cache.set("share", share);
             resolve();
         } catch(error) {
@@ -463,7 +462,7 @@ function initializeDatabaseUser() {
                     await database.user.shared.extend(userItem)
                 }))                
             }
-            cache.del("user");
+            cache.delete("user");
             cache.set("user", user);
             resolve();
         } catch(error) {

@@ -22,7 +22,6 @@
     "express-mysql-session": "^2.1.7",
     "express-session": "^1.17.2",
     "mysql": "^2.18.1",
-    "node-cache": "^5.1.2",
     "node-fetch": "^3.2.6",
     "nodemailer": "^6.7.2",
     "pdf-to-png-converter": "^2.3.0",

@@ -1,5 +1,4 @@
-import NodeCache from "node-cache";
-const cache = new NodeCache();
+const cache = new Map();
 import * as theme from "../../theme/index.js";
 
 function get(key) {
@@ -17,7 +16,7 @@ function get(key) {
 
 function clear() {
     try {
-            cache.flushAll();
+            cache.clear();
             return true
         } catch(error) {
             throw error

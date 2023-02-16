@@ -22,6 +22,15 @@ import postRoute from "./post.js";
 import shareRoute from "./share.js";
 import tagRoute from "./tag.js";
 
+router.use("/favicon.ico", function(req, res, next) {
+    return res.status(404)
+})
+
+router.use("*", function(req, res, next) {
+    console.log("incoming actual request via ", req.baseUrl)
+    next();
+});
+
 // --------------------------------------------------
 // detect the appropriate locale and redirect, if necessary
 // --------------------------------------------------
@@ -30,7 +39,7 @@ router.use("/*", async function(req, res, next) {
   res.locals.connection = new route.context.ContextRequestInformationConnectionInit();
   const t0 = performance.now();
   res.locals.connection.request.locale = await locale.request.getCurrent(req, res);
-  console.log(`locale.request.getCurrent took ${performance.now() - t0} ms`)
+  console.log(`locale.request.getCurrent took ${performance.now() - t0} ms`);
   next();
 });
 
@@ -63,6 +72,7 @@ router.use(async function(req, res, next) {
         const t0 = performance.now();
         // get the cached context for the session id of the request
         let cachedContext = core.cache.session.get(req.sessionID);
+        console.log(`received data from cache after ${performance.now() - t0} ms`)
         // no context is cached yet, build the cache
         if (cachedContext === null) {
             await route.context.getPublic(res.locals, req, res);
@@ -84,14 +94,16 @@ router.use(async function(req, res, next) {
                 }
             }
             // write the compiled context to the cache identified by the session id
-            core.cache.session.set(req.sessionID, res.locals);
+            core.cache.session.set(req.sessionID, structuredClone(res.locals));
             sessionContext[req.sessionID] = res.locals;
             sessionExpress[req.sessionID] = {
                 req: req,
                 res: res
             }
         } else {
+            const t0 = performance.now();
             res.locals = Object.assign(res.locals, cachedContext);
+            console.log(`res locals compiled from cache after ${performance.now() - t0} ms`)
         };
         const t1 = performance.now();
         // update the cache with request specific information
@@ -127,7 +139,7 @@ router.use("/:locale?/e/:extension_uuid", async function(req, res, next) {
         if ("router" in extensionImport === false) {
             throw "no router method defined"
         }
-        res.locals = {...res.locals, ...extensionContext}
+        res.locals = Object.assign(res.locals, extensionContext);
         extensionImport.router(req, res, next);
     } catch(error) {
         console.log(error)
