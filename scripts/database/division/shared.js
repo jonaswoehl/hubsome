@@ -11,7 +11,7 @@ function extend(divisionItem) {
             if (divisionItem.advisor !== null) {
                 for (const advisorItem of divisionItem.advisor) {
                     await database.advisor.shared.extend(advisorItem, {
-                        division: divisionItem
+                        division: null
                     });
                 }
             };
