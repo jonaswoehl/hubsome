@@ -6,7 +6,7 @@ import * as config from "../../config.js";
 function getContext(extensionId) {
     return new Promise(async function(resolve, reject) {
         try {
-            const extensionData = await database.extension.data.getByCode(extensionId);
+            const extension = await database.extension.data.getByCode(extensionId);
             const context = {
                 utility: {
                     core: config,
@@ -19,14 +19,14 @@ function getContext(extensionId) {
                         }
                     },
                     engine: core.engine.frontend,
-                    extension: extensionData,
+                    extension: extension,
                     store: {
                         get: async function() {
-                            const extensionData = await database.extension.data.get(extensionData.uuid);
+                            const extensionData = await database.extension.data.get(extension.uuid);
                             return extensionData.data
                         },
                         update: async function(data) {
-                            return await database.extension.data.updateData(extensionData.uuid, data)
+                            return await database.extension.data.updateData(extension.uuid, data)
                         }
                     }
                 }
