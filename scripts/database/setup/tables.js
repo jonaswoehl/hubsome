@@ -648,6 +648,7 @@ export default {
       uuid VARCHAR(36) NOT NULL UNIQUE,
       slug VARCHAR(50) NOT NULL UNIQUE,
       title TEXT,
+      description TEXT,
       html LONGTEXT,
       css LONGTEXT,
       js LONGTEXT,

@@ -46,6 +46,7 @@ if (formPageEdit) {
     let pageUuid = formPageEdit.querySelector('input[name="pageUuid"]').value;
     let slug = formPageEdit.querySelector('input[name="slug"]').value;
     let title = formPageEdit.querySelector('input[name="title"]').value;
+    const description = formPageEdit.querySelector('textarea[name="description"]').value;
     let html = formPageEdit.querySelector("#editor-code_page-html_input").value;
     let css = formPageEdit.querySelector("#editor-code_page-css_input").value;
     let js = formPageEdit.querySelector("#editor-code_page-js_input").value;
@@ -91,6 +92,7 @@ if (formPageEdit) {
       pageUuid: pageUuid,
       slug: slug,
       title: title,
+      description: description,
       html: html,
       css: css,
       js: js,
