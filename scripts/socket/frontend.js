@@ -112,63 +112,32 @@ export default async function(io, socket, sessionData) {
   // --------------------------------------------------
   // routes
   // --------------------------------------------------
-  socket.on("advisor/config/get", async function() {
-    try {
-      let advisor = await getSessionAdvisor();
-      let config = await database.advisor.config.getCustom(advisor.uuid);
-      socket.emit("advisor/config/get", {
-        status: "success",
-        config: config
-      })
-    } catch(error) {
-      socket.emit("advisor/config/get", {
-        status: "error",
-        error: error
-      })
-    }
-  })
-  socket.on("advisor/config/update", async function(data) {
-    try {
-      let advisor = await getSessionAdvisor();
-      if (typeof data == "object") {
-        await database.advisor.config.updateCustom(data, advisor.uuid);
-      };
-      socket.emit("advisor/config/update", {
-        status: "success"
-      })
-    } catch(error) {
-      socket.emit("advisor/config/update", {
-        status: "error",
-        error: error
-      })
-    }
-  })
-  socket.on("advisor/config/get", async function() {
+  socket.on("advisor/config/get", async function(callback) {
     try {
       const advisor = await getSessionAdvisor();
       const config = await database.advisor.config.getCustom(advisor.uuid);
-      socket.emit("advisor/config/get", {
+      callback({
         status: "success",
         config: config
       })
     } catch(error) {
-      socket.emit("advisor/config/get", {
+      callback("advisor/config/get", {
         status: "error",
         error: error
       })
     }
   })
-  socket.on("advisor/config/update", async function(data) {
+  socket.on("advisor/config/update", async function(data, callback) {
     try {
       const advisor = await getSessionAdvisor();
       if (typeof data == "object") {
         await database.advisor.config.updateCustom(data, advisor.uuid);
       };
-      socket.emit("advisor/config/update", {
+      callback({
         status: "success"
       })
     } catch(error) {
-      socket.emit("advisor/config/update", {
+      callback({
         status: "error",
         error: error
       })
@@ -503,7 +472,6 @@ export default async function(io, socket, sessionData) {
         throw "no query parameter defined"
       }
       const sessionResource = await getSessionResource();
-      console.log(sessionResource)
       const query = data.query;
       const cacheSession = core.cache.session.get(sessionData.session_id);
       const cache = "core" in data && data.core === true ? cacheSession : cacheSession.session[sessionResource.resource];
