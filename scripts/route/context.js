@@ -400,7 +400,7 @@ function getRequestInformation(context, req, res) {
                         resource: resourceItem,
                         uuid: req.session[resourceItem].uuid
                     }
-                }                
+                }
             };
             // ----------
             // resource config
