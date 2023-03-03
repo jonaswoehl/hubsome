@@ -4,7 +4,9 @@ import * as shared from "../shared/index.js";
 import * as route from "../route/index.js";
 import * as extension from "../extension/index.js";
 
-export default async function(io, socket, sessionData) {
+export default async function(socket, sessionData) {
+  // add the socket to a room identified by the session id to allow communication outside of this scope
+  socket.join(sessionData.session_id);
   /**
    * 
    * @returns 
@@ -650,7 +652,7 @@ export default async function(io, socket, sessionData) {
       }
     })
   }
-    socket.on("render", async function(slug, callback) {
+    socket.on("render", async function(data, callback) {
         try {
             const t0 = performance.now();
             const sessionCache = core.cache.session.get(sessionData.session_id);
@@ -658,7 +660,7 @@ export default async function(io, socket, sessionData) {
                 throw "no pages available"
             }
             const indexPage = sessionCache.page.findIndex(function(item) {
-                return item.slug === slug
+                return item.slug === data.slug
             })
             if (indexPage === -1) {
                 throw "page not found in session cache"
@@ -667,14 +669,22 @@ export default async function(io, socket, sessionData) {
             const pageData = sessionCache.page[indexPage];
             const template = core.engine.frontend._compileTemplate(pageData.html !== null ? pageData.html : "");
             const templateOptions = {
-                helpers: {...core.engine.helperBackend, ...core.engine.helperFrontend, ...{
-                    partials: await core.engine.frontend.getPartials()
-                }}
-            }
-            const context = {...sessionCache, ...{
+                ...{
+                  helpers: {
+                    ...core.engine.helperBackend, 
+                    ...core.engine.helperFrontend
+                  },
+                  partials: await core.engine.frontend.getPartials()
+              }
+            };
+            const context = {
+              ...sessionCache,
+              ...data.options,
+              ...{
                 themePath: themeActive.file.path_absolute,
                 context: "page"
-            }}
+              }
+            };
             const html = core.engine.frontend._renderTemplate(template, context, templateOptions);
             const executionTime = performance.now() - t0;
             callback({
@@ -684,7 +694,7 @@ export default async function(io, socket, sessionData) {
                 },
                 data: html
             })
-            console.log(`[scripts/socket/frontend/render] rendered page '${slug}' within ${executionTime} ms`)
+            console.log(`[scripts/socket/frontend/render] rendered page '${data.slug}' within ${executionTime} ms`)
         } catch(error) {
             callback({
                 status: "error",

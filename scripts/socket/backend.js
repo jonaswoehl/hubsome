@@ -16,7 +16,7 @@ const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 
 import { thumbnailSupportedExtensions } from "../file/system.js";
 
-export default function (io, socket, sessionData) {
+export default function (socket, sessionData) {
     /**
      * 
      * @returns an object representing the database entry for the currently signed in user

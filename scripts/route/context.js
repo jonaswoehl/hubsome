@@ -383,6 +383,7 @@ class ContextRequestInformationConnectionInit {
 function getRequestInformation(context, req, res) {
     return new Promise(async function(resolve, reject) {
         try {
+            context.session.id = req.sessionID;
             context.connection.request.original_url = req.originalUrl;
             context.connection.request.base_url = req.baseUrl;
             context.connection.request.path = req.path;
