@@ -19,7 +19,7 @@ router.get("/:uuid", async function (req, res) {
         const fileData = await database.file.data.get(req.params.uuid);
         // evaluate wether a file was found for the uuid
         if (fileData === null) {
-            throw new shared.status.Create(404);
+            throw new shared.status.Status(404);
         }
         let pathAbsolute;
         let deleteAfterDownload = false;
@@ -50,7 +50,7 @@ router.get("/:uuid", async function (req, res) {
                 pathAbsolute = file.utility.makePathAbsolute(path.join(fileData.path, fileData.name + fileData.extension), "media");
                 break;
             default:
-                throw new shared.status.Create(404);
+                throw new shared.status.Status(404);
         }
         if ("name" in req.query) {
             // set the custom filename provided via the url query inside the headers

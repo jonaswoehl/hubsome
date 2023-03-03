@@ -73,7 +73,7 @@ router.post("/:target?", async function(req, res, next) {
         // check if either the user or the business is not marked as active
         // if so, deny the signin
         if (recipientData.active == false || (recipientBusiness !== null && recipientBusiness.active == false)) {
-            throw new shared.status.Create(403)
+            throw new shared.status.Status(403)
         }
         // generate a token for the sign in event
         const token = shared.token.create(config.security.token_length);
@@ -98,7 +98,7 @@ router.post("/:target?", async function(req, res, next) {
             viewName = "status.hbs"
         }
         const context = {
-            status: new shared.status.Create(200),
+            status: new shared.status.Status(200),
             route: "signin",
             signin: {
                 resource: resource,
@@ -114,7 +114,7 @@ router.post("/:target?", async function(req, res, next) {
             }
         })
     } else {
-        throw new shared.status.Create(403)
+        throw new shared.status.Status(403)
     }
     } catch(error) {
         console.log(error)
@@ -122,7 +122,7 @@ router.post("/:target?", async function(req, res, next) {
             viewName = "status.hbs"
         }
         renderEngine.renderView(path.join(viewDirectory, viewName), {
-            status: new shared.status.Create(400),
+            status: new shared.status.Status(400),
             error: error
         }, function(error, html) {
             res.send(html)
@@ -141,10 +141,16 @@ user: https://[domain]/signin/[token]
 router.get("/:token", async function(req, res) {
     // get the token from the URL query
     const token = req.params.token;
+    const cacheThemeView = core.cache.theme.get("view");
     try {
-        // get the data associated with the token
-        // mainly for getting the uuid
-        const tokenData = await database.token.data.verify(token);
+        // verify the token
+        // if it is invalid, throw an error
+        try {
+            await database.token.data.verify(token);
+        } catch(error) {
+            throw new shared.status.Status(403)
+        }
+        const tokenData = await database.token.data.getByToken(token);
         // avoid tracking of signin event if the token was generated as part of the impersonation from the backend
         if (tokenData.config == null || (typeof tokenData.config == "object" && "impersonate" in tokenData.config == false)) {
             // create a record in the event table
@@ -162,31 +168,27 @@ router.get("/:token", async function(req, res) {
         if ("signin" in req.session == false) {
             req.session.signin = {};
         }
-        let targetUrlFrontend = "/";
-        if (tokenData.config !== null && "redirect" in tokenData.config) {
-            targetUrlFrontend = tokenData.config.redirect
-        }
+        // check if the token contains a redirect url
+        const targetUrlFrontend = tokenData.config !== null && "redirect" in tokenData.config ? tokenData.config.redirect : "/";
         // destroy the token after it was used successfully for signing in
         await database.token.data.destroy(tokenData.resource, token);
         // clear the cache for the session id in case one already exists (e.g. already signed in to the backend) and to force a rebuild
         core.cache.session.clearBySession(req.sessionID);
-        // redirect to appropriate landing page
+        // redirect to appropriate landingpage
         switch (tokenData.resource) {
-            case "advisor":
-                req.session.signin.frontend = true;
-                res.redirect(targetUrlFrontend);
-                break;
-            case "member":
-                req.session.signin.frontend = true;
-                res.redirect(targetUrlFrontend);
-                break;
             case "user":
                 req.session.signin.backend = true;
                 res.redirect("/backend");
                 break;
+            default:
+                req.session.signin.frontend = true;
+                res.redirect(targetUrlFrontend);
+                break;
         }
     } catch(error) {
-        res.redirect("/error?message=" + error);
+        return res.render(cacheThemeView.includes("status") ? "status" : "default", {
+          status: error
+        })
     }
 })
 

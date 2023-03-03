@@ -31,7 +31,7 @@ function getContext(extensionId) {
                     }
                 }
             };
-            resolve(context)           
+            resolve(context)
         } catch(error) {
             reject(error)
         }

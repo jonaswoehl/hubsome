@@ -1,4 +1,4 @@
-class Create {
+class Status {
     constructor(code) {
       this.code = code;
       switch (code) {
@@ -22,4 +22,4 @@ class Create {
     }
   }
   
-  export {Create as Create}
+  export {Status}

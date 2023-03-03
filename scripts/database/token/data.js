@@ -108,7 +108,7 @@ function verify(token) {
           resolve(results[0]);
         } else {
           // reject into catch statement if no matching token was found
-          reject("no matching token found");
+          reject();
         }
       }
     })
