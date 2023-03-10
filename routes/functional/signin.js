@@ -106,12 +106,12 @@ router.post("/:target?", async function(req, res, next) {
             }
         };
         const cache = core.cache.session.get(req.sessionID);
-        renderEngine.renderView(path.join(viewDirectory, viewName), {...cache, ...context}, function(error, html) {
+        renderEngine.renderViewFromFile(path.join(viewDirectory, viewName), {...cache, ...context}, function(error, html) {
             if (error) {
                 throw `error rendering success view: ${error}`
-            } else {
-                res.send(html)
             }
+
+            res.send(html)
         })
     } else {
         throw new shared.status.Status(403)

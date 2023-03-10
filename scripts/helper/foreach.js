@@ -1,9 +1,7 @@
 // --------------------------------------------------
 // to do
 // --------------------------------------------------
-import * as shared from "../shared/index.js";
-import expressHandlebars from "express-handlebars";
-const handlebars = expressHandlebars.create().handlebars;
+import Handlebars from "handlebars";
 
 export default function(context, options) {
   try {
@@ -14,7 +12,7 @@ export default function(context, options) {
     if (context && context.length > 0) {
       let data;
       if (options.data) {
-        data = handlebars.createFrame(options.data);
+        data = Handlebars.create().createFrame(options.data);
       }
       if ("hash" in options && "id" in options.hash) {
         let navigationIndex = context.findIndex(function(item) {

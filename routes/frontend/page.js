@@ -162,31 +162,13 @@ router.get("/*", async function(req, res, next) {
     } catch(error) {};
     res.locals.site.current = {...{resource: "page"}, ...pageData};
     // if pageData is valid, overwrite the content variable
-    // compile the html string stored in the database to allow working with handlebars variables
-    // the context deferrs from the context in the themes and is defined in the global routing index.js
-    // compile the template string
-    const template = core.engine.frontend._compileTemplate(pageData.html !== null ? pageData.html : "");
-    // --------------------
-    // parameters for compiling
-    // --------------------
-    // the options object for the handlebars compiling
-    templateOptions = {
-      // combine the custom helpers and the page specific ones
-      helpers: {...core.engine.helperBackend, ...core.engine.helperFrontend, ...{
-        page: function(options) {
-          return options.fn(pageData)
-        }
-      }},
-      partials: await core.engine.frontend.getPartials()
-    };
-    // compile the context for the template rendering
-    // a themePath should be provided in order to ensure the helpers working
-    const context = {...res.locals, ...{
-      themePath: themeActive.file.path_absolute,
-      context: "page"
-    }}
-    // render the template and pass in the custom helpers
-    content = core.engine.frontend._renderTemplate(template, context, templateOptions);
+    content = await core.engine.frontend.renderString(pageData.html !== null ? pageData.html : "", {
+      ...res.locals, 
+      ...{
+        themePath: themeActive.file.path_absolute,
+        context: "page"
+      }
+    })
     res.locals.site.request = pageData;
     res.locals.inject.header += route.inject.getSiteHeader(pageData);
     res.locals.inject.footer += route.inject.getSiteFooter(pageData);

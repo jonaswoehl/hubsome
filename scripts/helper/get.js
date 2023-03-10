@@ -5,15 +5,14 @@
 // gets the first item that matches the requested resource and the provided filters
 // creates a new context inside
 // --------------------------------------------------
-import expressHandlebars from "express-handlebars";
-const handlebars = expressHandlebars.create().handlebars;
+import Handlebars from "handlebars";
 
 export default function(resource, options) {
     try {
         // create a handlebars frame to provide additional data inside the {{#get}}{{/get}} helper
         let data;
         if (options.data) {
-            data = handlebars.createFrame(options.data);
+            data = Handlebars.create().createFrame(options.data);
         }
         let locals = {};
         // also process cases where no "_locals" object is present (e.g. when the helper was called via engine.frontend().renderView()) where there is no res.locals context

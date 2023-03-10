@@ -66,8 +66,6 @@ export default function(app) {
         app.set("views", path.join(config.app.root, "views"));
         // create an express handlebars instance dedicated to the backend
         app.engine(".hbs", core.engine.backend.engine);
-        // global variable appInstance should only be used for rendering tasks
-        global.appInstance = app;
         // proceed to the next middleware which does the actual routing
         next();
     });

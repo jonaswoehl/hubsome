@@ -3,9 +3,6 @@ import connection from "./connection.js";
 import * as session from "../session/index.js";
 import * as core from "../core/index.js";
 import * as database from "../database/index.js";
-import * as file from "../file/index.js";
-import { promises as fs } from "fs";
-import path from "path";
 
 function send(recipientData, tokenData, resource, sessionId) {
   return new Promise(async function(resolve, reject) {
@@ -36,8 +33,6 @@ function send(recipientData, tokenData, resource, sessionId) {
       // ----------
       // final rendering
       // ----------
-      const coreBusinessUuid = await database.setting.core.brand.getBusiness();
-      const settingCoreLink = await database.setting.core.link.get();
       recipientData.resource = resource;
       const context = {...core.cache.session.get(sessionId), ...{
         layout: layout,
@@ -47,7 +42,7 @@ function send(recipientData, tokenData, resource, sessionId) {
           recipient: recipientData
         }
       }};
-      renderEngine.renderView(viewPath, context, async function(error, html) {
+      renderEngine.renderViewFromFile(viewPath, context, async function(error, html) {
         if (error) {
           throw error
         } else {
