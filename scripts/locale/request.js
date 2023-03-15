@@ -5,30 +5,26 @@ import * as core from "../core/index.js";
  * 
  * @returns an array containing all languages set by the user as available for the app in the backend
  */
-function getSupported() {
-    return new Promise(async function(resolve, reject) {
-        try {
-            const cacheCoreSetting = core.cache.core.get("setting");
-            const languageAvailable = cacheCoreSetting !== undefined ? cacheCoreSetting.core.language : await database.setting.core.language.getAvailable() ;
-            const localeSupported = [...new Set(languageAvailable.map(function(item) {
-              return item.language
-            }))];
-            resolve(localeSupported)
-        } catch(error) {
-            reject(error)
-        }
-    })
+async function getSupported() {
+    try {
+        const cacheCoreSetting = core.cache.core.get("setting");
+        const languageAvailable = cacheCoreSetting !== undefined ? cacheCoreSetting.core.language : await database.setting.core.language.getAvailable() ;
+        const localeSupported = [...new Set(languageAvailable.map(function(item) {
+            return item.language
+        }))];
+        return localeSupported
+    } catch(error) {
+        throw error
+    }
 }
 
-function getDefault() {
-    return new Promise(async function(resolve, reject) {
-        try {
-            const localeSupported = await getSupported();
-            resolve(localeSupported[0])
-        } catch(error) {
-            reject(error)
-        }
-    })
+async function getDefault() {
+    try {
+        const localeSupported = await getSupported();
+        return localeSupported[0]
+    } catch(error) {
+        throw error
+    }
 }
 
 /**
@@ -55,14 +51,11 @@ function getValid() {
  * @param {String} locale string representation of the locale to be checked for validity (e.g. "de")
  * @returns a boolean
  */
-function isLocaleValid(locale) {
-    return new Promise(async function(resolve, reject) {
-        const localeValid = await getValid();
-        const valid = localeValid.some(function(localeValidItem) {
-            return localeValidItem == locale
-        });
-        resolve(valid)
-    })
+async function isLocaleValid(locale) {
+    const localeValid = await getValid();
+    return localeValid.some(function(localeValidItem) {
+        return localeValidItem == locale
+    });
 }
 
 /**
@@ -97,11 +90,11 @@ function getCurrent(req, res) {
             if ("signin" in req.session && "frontend" in req.session.signin) {
                 const resource = ["member", "advisor"];
                 let resourceActive = null;
-                resource.forEach(function(item) {
+                for (const item of resource) {
                     if (item in req.session) {
                         resourceActive = item
                     }
-                })
+                }
                 const cacheCoreResource = core.cache.core.get(resourceActive);
                 const indexResource = cacheCoreResource.findIndex(function(resourceItem) {
                     return resourceItem.uuid === req.session[resourceActive].uuid
@@ -147,4 +140,4 @@ function getCurrent(req, res) {
     })
 }
 
-export {getSupported, getValid, getCurrent, getDefault}
+export {getSupported, getValid, getCurrent, getDefault, isLocaleSupported}
