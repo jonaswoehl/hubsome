@@ -3,7 +3,7 @@ import path from "path";
 import * as core from "../core/index.js";
 import * as extension from "../extension/index.js";
 
-import { socketExtension } from "../socket/connection.js";
+import { socketExtension, executeSocketCallback } from "../socket/connection.js";
 
 export default function(identifier, method, options) {
     try {
@@ -49,24 +49,20 @@ export default function(identifier, method, options) {
                         ...data
                     }
                 );
-                let counter = 1;
-                // in case the socket is not yet initialized, retry every 100 ms
-                const interval = setInterval(function() {
-                    console.log(`[scripts/helper/extension] interval execution ${counter++}`)
-                    if (socketExtension.has(options.data.root.session.id)) {
-                        // send the rendered html via socket to the client
-                        socketExtension.get(options.data.root.session.id).emit("render/async", {
-                            uuid: uuid,
-                            data: result
-                        });
-                        clearInterval(interval)
-                        console.log(`[scripts/helper/extension] ${identifier} executed in ${performance.now() - t0} ms`)
-                    }
-                }, 20);
+                if (socketExtension.has(options.data.root.session.id) === false) {
+                    socketExtension.set(options.data.root.session.id, []);
+                }
+                const callbackArray = socketExtension.get(options.data.root.session.id);
+                callbackArray.push({
+                    uuid: uuid,
+                    data: result
+                });
+                socketExtension.set(options.data.root.session.id, callbackArray);
+                executeSocketCallback(options.data.root.session.id);
             }
         })();
         // return the dom placeholder that will be replaced after successfull execution
-        return `<template data-async-uuid=${uuid}></template>`
+        return `<template data-async-uuid="${uuid}" data-core-type="extension"></template>`
     } catch(error) {
         return error
     }

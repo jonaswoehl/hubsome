@@ -5,16 +5,7 @@ import socketBackendRoute from "./backend.js";
 import { sessionCookieName } from "../session/setup/index.js";
 
 const socketExtension = new Map();
-
-export { socketExtension }
-
-function getSessionIdFromSocket(socket) {
-    // get the session id from the header of the socket request
-    const regex = new RegExp(`.*${sessionCookieName}=s%3A|\\..*`, "g");
-    return socket.handshake.headers.cookie.replace(regex, "")
-}
-
-export { getSessionIdFromSocket }
+const socketSession = new Map();
 
 export default function (server) {
     // setup for all namespaces
@@ -29,17 +20,15 @@ export default function (server) {
     // global variables for all socket routes
     let sessionData = null;
     // generic function that pulls the current session data of the request and overwrites the globals varials sessionId and sessionData
-    function refreshSessionData(socket) {
-        return new Promise(async function (resolve, reject) {
-            try {
-                const sessionId = getSessionIdFromSocket(socket);
-                // get the data for this particular session stored in the database
-                sessionData = await database.session.data.getBySessionId(sessionId);
-                resolve();
-            } catch (error) {
-                reject(error)
-            }
-        })
+    async function refreshSessionData(socket) {
+        try {
+            const sessionId = getSessionIdFromSocket(socket);
+            // get the data for this particular session stored in the database
+            sessionData = await database.session.data.getBySessionId(sessionId);
+            return true
+        } catch (error) {
+            throw error
+        }
     }
     // ----------
     // frontend
@@ -57,12 +46,15 @@ export default function (server) {
     })
     // no particular verification needed since the socket should also be available in general if no member is signed in
     namespaceFrontend.on("connection", function (socket) {
-        // write the socket object to the socket cache, e.g. for use in extension helper
-        socketExtension.set(sessionData.session_id, socket);
-        // clear the cache when the socket disconnects
+        // execute all pending callbacks
+        socketSession.set(sessionData.session_id, socket);
+        executeSocketCallback(sessionData.session_id);
+        // clear the caches when the socket disconnects
         socket.on("disconnect", function() {
+            socketSession.delete(sessionData.session_id);
             socketExtension.delete(sessionData.session_id)
         });
+        // proceed to the actual socket routes
         socketFrontendRoute(socket, sessionData);
     })
     // ----------
@@ -89,3 +81,34 @@ export default function (server) {
         socketBackendRoute(socket, sessionData);
     });
 };
+
+/**
+ * 
+ * @param {*} socket the socket object the extract the session id from
+ * @returns 
+ */
+function getSessionIdFromSocket(socket) {
+    // get the session id from the header of the socket request
+    const regex = new RegExp(`.*${sessionCookieName}=s%3A|\\..*`, "g");
+    return socket.handshake.headers.cookie.replace(regex, "")
+}
+
+/**
+ * 
+ * @param {string} sessionId the session id the callback was initialized for
+ */
+function executeSocketCallback(sessionId) {
+    if (socketSession.has(sessionId) && socketExtension.has(sessionId)) {
+        const callbackArray = socketExtension.get(sessionId);
+        const socket = socketSession.get(sessionId);
+        for (const { uuid, data } of callbackArray) {
+            socket.emit("render/async", {
+                uuid: uuid,
+                data: data
+            })
+        }
+        socketExtension.delete(sessionId)
+    }
+}
+
+export { getSessionIdFromSocket, socketExtension, executeSocketCallback }
