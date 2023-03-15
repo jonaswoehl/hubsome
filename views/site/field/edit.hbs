@@ -15,7 +15,7 @@
   {{{avatar first_initial=field.name update=false resource_group="field" resource_uuid=field.uuid size="s"}}}
   <div class="">
     <div class="content-profile-header-primary">{{field.name}}</div>
-    <div class="content-profile-header-secondary">{{> backend/profile-header_event resource=field}}</div>
+    <div class="content-profile-header-secondary">{{> profile-header_event resource=field}}</div>
   </div>
 </div>
 
@@ -66,7 +66,7 @@
 {{/insert}}
 
 {{#insert "overlay"}}
-  {{> backend/overlay/field_create}}
-  {{> shared/overlay/success}}
-  {{> shared/overlay/error}}
+  {{> overlay/field_create}}
+  {{> overlay/success}}
+  {{> overlay/error}}
 {{/insert}}

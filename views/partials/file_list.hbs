@@ -31,7 +31,7 @@
             {{/unless}}
             <div class="file-list-column file-list-column_main list-column_anchor">
               <div class="file-list-column file-list-column_type file-list-icon file-list-icon_{{this.type}}">{{#has type "==" "file"}}{{{svg "images/icons/file.svg"}}}{{else}}{{{svg "images/icons/directory.svg"}}}{{/has}}</div>
-              <div class="file-list-column file-list-column_name">{{name}}{{extension}}{{#if config.resize.original}}{{{svg "images/icons/resize.svg" class="icon-resize"}}}{{/if}}</div>
+              <div class="file-list-column file-list-column_name">{{name}}{{this.extension}}{{#if config.resize.original}}{{{svg "images/icons/resize.svg" class="icon-resize"}}}{{/if}}</div>
               {{#unless ../view.hidden.size}}
                 <div class="file-list-column file-list-column_size">{{#has type "==" "file"}}{{fileSize size}}{{/has}}</div>
               {{/unless}}
@@ -47,7 +47,7 @@
             {{/unless}}
             {{#has type "==" "file"}}
               <div class="file-list-thumbnail">
-                <img class="file-thumbnail" src="{{thumbnail type="file" uuid=uuid}}" alt="thumbnail for file {{name}}{{extension}}" loading="lazy">
+                <img class="file-thumbnail" src="{{thumbnail type="file" uuid=uuid}}" alt="thumbnail for file {{name}}{{this.extension}}" loading="lazy">
               </div>
             {{/has}}
           </div>

@@ -11,7 +11,7 @@
       <div class="form_section-element form_input-container">
         {{!-- business select --}}
         <label class="form_input-label" for="business">Unternehmen</label>
-        {{> shared/input/select targetGroup=core.brand resourceGroup="business" selectOption=business}}
+        {{> input/select targetGroup=core.brand resourceGroup="business" selectOption=business}}
       </div>
     </section>
     <section class="form_section">
@@ -72,7 +72,7 @@
         <div class="form-setting-core_item-row">
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="referenceNumber">Interner Tag</label>
-            {{> shared/input/select targetGroup=this resourceGroup="tag" selectOption=../tag_internal style="dark"}}
+            {{> input/select targetGroup=this resourceGroup="tag" selectOption=../tag_internal style="dark"}}
           </div>
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="slug">Slug</label>
@@ -90,7 +90,7 @@
       <div class="form-setting-core_item-row" data-template="true">
         <div class="form_section-element form_input-container">
           <label class="form_input-label" for="referenceNumber">Interner Tag</label>
-          {{> shared/input/select targetGroup=collection resourceGroup="tag" selectOption=tag_internal style="dark"}}
+          {{> input/select targetGroup=collection resourceGroup="tag" selectOption=tag_internal style="dark"}}
         </div>
         <div class="form_section-element form_input-container">
           <label class="form_input-label" for="slug">Slug</label>
@@ -130,7 +130,7 @@
       {{!-- language multi select --}}
       <div class="form_section-element form_input-container">
         <label class="form_input-label" for="referenceNumber">Verfügbare Sprachen</label>
-        {{> shared/input/multi-select resourceGroup="language" selectOption=country selectResult=language.available}}
+        {{> input/multi-select resourceGroup="language" selectOption=country selectResult=language.available}}
       </div>
     </section>
   {{/expand}}
@@ -242,7 +242,7 @@
         <div class="form-setting-core_item-row">
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="tag">Interner Tag</label>
-            {{> shared/input/select targetGroup=this resourceGroup="tag" selectOption=../tag_internal style="dark"}}
+            {{> input/select targetGroup=this resourceGroup="tag" selectOption=../tag_internal style="dark"}}
           </div>
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="slug">Name</label>
@@ -261,7 +261,7 @@
       <div class="form-setting-core_item-row" data-template="true">
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="tag">Interner Tag</label>
-            {{> shared/input/select targetGroup=this resourceGroup="tag" selectOption=tag_internal style="dark"}}
+            {{> input/select targetGroup=this resourceGroup="tag" selectOption=tag_internal style="dark"}}
           </div>
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="slug">Bezeichnung</label>
@@ -344,8 +344,8 @@
           <div class="form-setting-core_item-row">
             {{#expand title=title description=description data-uuid=uuid button="Verbindungsdetails" type="mailbox-item" headerEditable="true" descriptionEditable=true patch=default patch_text="Standard"}}
             <header>
-              {{> shared/input/toggle resource="mailbox" label="Aktiviert" attribute="active" targetGroup=this}}
-              {{> shared/input/toggle resource="mailbox" label="Standard" attribute="default" targetGroup=this}}
+              {{> input/toggle resource="mailbox" label="Aktiviert" attribute="active" targetGroup=this}}
+              {{> input/toggle resource="mailbox" label="Standard" attribute="default" targetGroup=this}}
               <div class="content-header_icon icon-toggle" data-action="delete">{{{svg "images/icons/bin.svg"}}}</div>
             </header>
             <section>
@@ -391,8 +391,8 @@
           {{!-- new line placeholder --}}
           {{#expand title="null" description="null" button="Verbindungsdetails" type="mailbox-item" headerEditable=true descriptionEditable=true}}
             <header>
-              {{> shared/input/toggle resource="mailbox" label="Aktiviert" attribute="active"}}
-              {{> shared/input/toggle resource="mailbox" label="Standard" attribute="default"}}
+              {{> input/toggle resource="mailbox" label="Aktiviert" attribute="active"}}
+              {{> input/toggle resource="mailbox" label="Standard" attribute="default"}}
               <div class="content-header_icon icon-toggle" data-action="delete">{{{svg "images/icons/bin.svg"}}}</div>
             </header>
             <section>
@@ -445,9 +445,9 @@
 {{!-- custom inserts into layout --}}
 {{!-- overlays --}}
 {{#insert "overlay"}}
-  {{> shared/overlay/success}}
-  {{> shared/overlay/error}}
-  {{> backend/overlay/progress}}
+  {{> overlay/success}}
+  {{> overlay/error}}
+  {{> overlay/progress}}
 {{/insert}}
 {{!-- scripts --}}
 {{#insert "scripts"}}

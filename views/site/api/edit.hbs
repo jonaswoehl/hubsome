@@ -10,7 +10,7 @@
     </div>
     <div class="">
       <div class="content-profile-header-primary">{{api.data.name}}</div>
-      <div class="content-profile-header-secondary">{{> backend/profile-header_event resource=api}}</div>
+      <div class="content-profile-header-secondary">{{> profile-header_event resource=api}}</div>
     </div>
   </div>
   <div class="content-profile-header-item chart-api">
@@ -54,52 +54,52 @@
       <div>
         {{#expand title="Artikel" description="" data-active=api.data.config.resource.article.active button="Erweitern"}}
             <div class="">{{terminology type="resource" term="article" fallback="Artikel"}}</div>
-            {{> shared/input/toggle attribute="active" resource="article" targetGroup=api.data.config.resource.article}}
+            {{> input/toggle attribute="active" resource="article" targetGroup=api.data.config.resource.article}}
         {{/expand}}
         {{#expand title="advisor" description="" data-active=api.data.config.resource.advisor.active button="Erweitern"}}
             <div class="">{{terminology type="resource" term="advisor"}}</div>
-            {{> shared/input/toggle attribute="active" resource="advisor" targetGroup=api.data.config.resource.advisor}}
+            {{> input/toggle attribute="active" resource="advisor" targetGroup=api.data.config.resource.advisor}}
         {{/expand}}
         {{#expand title="business" description="" data-active=api.data.config.resource.business.active button="Erweitern"}}
             <div class="">{{terminology type="resource" term="business"}}</div>
-            {{> shared/input/toggle attribute="active" resource="business" targetGroup=api.data.config.resource.business}}
+            {{> input/toggle attribute="active" resource="business" targetGroup=api.data.config.resource.business}}
         {{/expand}}
         {{#expand title="division" description="" data-active=api.data.config.resource.division.active button="Erweitern"}}
             <div class="">{{terminology type="resource" term="division"}}</div>
-            {{> shared/input/toggle attribute="active" resource="division" targetGroup=api.data.config.resource.division}}
+            {{> input/toggle attribute="active" resource="division" targetGroup=api.data.config.resource.division}}
         {{/expand}}
         {{#expand title="member" description="" data-active=api.data.config.resource.member.active button="Erweitern"}}
             <div class="">{{terminology type="resource" term="member"}}</div>
-            {{> shared/input/toggle attribute="active" resource="member" targetGroup=api.data.config.resource.member}}
+            {{> input/toggle attribute="active" resource="member" targetGroup=api.data.config.resource.member}}
         {{/expand}}
         {{#expand title="membership" description="" data-active=api.data.config.resource.membership.active button="Erweitern"}}
             <div class="">{{terminology type="resource" term="membership"}}</div>
-            {{> shared/input/toggle attribute="active" resource="membership" targetGroup=api.data.config.membership}}
+            {{> input/toggle attribute="active" resource="membership" targetGroup=api.data.config.membership}}
         {{/expand}}
         {{#expand title="page" description="" data-active=api.data.config.resource.page.active button="Erweitern"}}
             <div class="">Seiten</div>
-            {{> shared/input/toggle attribute="active" resource="page" targetGroup=api.data.config.page}}
+            {{> input/toggle attribute="active" resource="page" targetGroup=api.data.config.page}}
         {{/expand}}
         {{#expand title="post" description="" data-active=api.data.config.resource.post.active button="Erweitern"}}
             <div class="">Beiträge</div>
-            {{> shared/input/toggle attribute="active" resource="post" targetGroup=api.data.config.post}}
+            {{> input/toggle attribute="active" resource="post" targetGroup=api.data.config.post}}
         {{/expand}}
         {{#expand title="tag" description="" data-active=api.data.config.resource.tag.active button="Erweitern"}}
             <div class="">Tags</div>
-            {{> shared/input/toggle attribute="active" resource="tag" targetGroup=api.data.config.tag}}
+            {{> input/toggle attribute="active" resource="tag" targetGroup=api.data.config.tag}}
         {{/expand}}
         <ul class="list">
           <li class="list-item">
             <div class="">Lesen</div>
-            {{> shared/input/toggle attribute="read" resource="api" targetGroup=api.data.config.access.permission}}
+            {{> input/toggle attribute="read" resource="api" targetGroup=api.data.config.access.permission}}
           </li>
           <li class="list-item">
             <div class="">Schreiben</div>
-            {{> shared/input/toggle attribute="write" resource="api" targetGroup=api.data.config.access.permission}}
+            {{> input/toggle attribute="write" resource="api" targetGroup=api.data.config.access.permission}}
           </li>
           <li class="list-item">
             <div class="">Bearbeiten</div>
-            {{> shared/input/toggle attribute="edit" resource="api" targetGroup=api.data.config.access.permission}}
+            {{> input/toggle attribute="edit" resource="api" targetGroup=api.data.config.access.permission}}
           </li>
         </ul>
       </div>
@@ -108,7 +108,7 @@
         <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Adipisci ipsam dolore culpa hic porro eligendi consequatur, laboriosam, cumque provident iusto mollitia vero quae optio distinctio, aliquid minima suscipit. Recusandae, quae.</p>
         <div class="form_section-element form_input-container">
           <label class="form_input-label" for="referenceNumber">Eigenschaften</label>
-          {{> shared/input/multi-select type="this" resourceGroup="exclude" selectOption=database.property selectResult=api.data.config.property.exclude}}
+          {{> input/multi-select type="this" resourceGroup="exclude" selectOption=database.property selectResult=api.data.config.property.exclude}}
         </div>
         {{!-- active --}}
         <div class="form_section-element">
@@ -116,7 +116,7 @@
             <div class="form_section-item-toggle-header">Status</div>
             <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, sind über diesen Zugang keine Abfragen möglich.</div>
           </div>
-          {{> shared/input/toggle attribute="active" resource="api" targetGroup=api.data}}
+          {{> input/toggle attribute="active" resource="api" targetGroup=api.data}}
         </div>
       </div>
     </main>
@@ -126,8 +126,8 @@
 {{!-- custom inserts into layout --}}
 {{!-- overlays --}}
 {{#insert "overlay"}}
-  {{> shared/overlay/success}}
-  {{> shared/overlay/error}}
+  {{> overlay/success}}
+  {{> overlay/error}}
 {{/insert}}
 {{!-- scripts --}}
 {{#insert "scripts"}}

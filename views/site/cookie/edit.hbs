@@ -17,7 +17,7 @@
   {{{avatar first_initial=cookie.name update=false resource_group="cookie" resource_uuid=cookie.uuid size="s"}}}
   <div class="">
     <div class="content-profile-header-primary">{{cookie.name}}</div>
-    <div class="content-profile-header-secondary">{{> backend/profile-header_event resource=cookie}}</div>
+    <div class="content-profile-header-secondary">{{> profile-header_event resource=cookie}}</div>
   </div>
 </div>
 
@@ -25,7 +25,7 @@
     <form id="form_cookie-update" method="post" data-uuid="{{cookie.uuid}}">
         <div class="form_section-element form_input-container">
             <label for="type">Typ</label>
-            {{> shared/input/select resourceGroup="type" selectOption=type targetGroup=cookie type="status"}}
+            {{> input/select resourceGroup="type" selectOption=type targetGroup=cookie type="status"}}
         </div>
         <div class="form_section-element form_input-container">
             <label for="code">ID</label>
@@ -41,7 +41,7 @@
         </div>
         <div class="form_section-element form_input-container">
             <label for="type">Anbieter</label>
-            {{> shared/input/select resourceGroup="business" selectOption=business targetGroup=cookie type="business"}}
+            {{> input/select resourceGroup="business" selectOption=business targetGroup=cookie type="business"}}
         </div>
     </form>
 </div>
@@ -52,7 +52,7 @@
 {{/insert}}
 
 {{#insert "overlay"}}
-  {{> backend/overlay/cookie_create}}
-  {{> shared/overlay/success}}
-  {{> shared/overlay/error}}
+  {{> overlay/cookie_create}}
+  {{> overlay/success}}
+  {{> overlay/error}}
 {{/insert}}

@@ -16,7 +16,7 @@
   {{{avatar first_initial=member.first_name last_initial=member.last_name update=true resource_group="member" resource_uuid=member.uuid size="s"}}}
   <div class="">
     <div class="content-profile-header-primary font_strong">{{member.first_name}} {{member.last_name}}</div>
-    <div class="content-profile-header-secondary">{{> backend/profile-header_event resource=member}}</div>
+    <div class="content-profile-header-secondary">{{> profile-header_event resource=member}}</div>
   </div>
 </div>
 
@@ -41,7 +41,7 @@
             {{!-- gender select --}}
             <div class="form_section-row-item form_input-container">
               <label class="form_input-label" for="gender">Geschlecht</label>
-              {{> shared/input/select this targetGroup=member resourceGroup="gender" selectOption=gender}}
+              {{> input/select this targetGroup=member resourceGroup="gender" selectOption=gender}}
             </div>
           </div>
           {{!-- row --}}
@@ -65,7 +65,7 @@
         </section>
         <section>
         {{!-- custom properties --}}
-        {{> backend/property-custom resource=member resource_string="member"}}
+        {{> property-custom resource=member resource_string="member"}}
         </section>
         {{!-- section --}}
         {{!-- business --}}
@@ -74,7 +74,7 @@
           {{!-- business select --}}
           <div class="form_input-container">
             <label class="form_input-label" for="business">{{terminology type="resource" term="business"}}</label>
-            {{> shared/input/select this targetGroup=member resourceGroup="business" selectOption=business}}
+            {{> input/select this targetGroup=member resourceGroup="business" selectOption=business}}
           </div>
         </section>
       </div>
@@ -89,7 +89,7 @@
               <div class="form_section-item-toggle-header">Status</div>
               <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der {{terminology type="resource" term="member"}} nicht einloggen.</div>
             </div>
-            {{> shared/input/toggle attribute="active" targetGroup=member resource="member"}}
+            {{> input/toggle attribute="active" targetGroup=member resource="member"}}
           </div>
         </section>
       </div>
@@ -103,7 +103,7 @@
               <div class="form_section-item-toggle-header">E-Mail-Updates</div>
               <div class="form_section-item-toggle-description">Ist die Option deaktiviert, erhält der {{terminology type="resource" term="member"}} keinerlei E-Mails, außer im Zuge des Login-Prozesses.</div>
             </div>
-            {{> shared/input/toggle attribute="all" targetGroup=member.config.email.update resource="member"}}
+            {{> input/toggle attribute="all" targetGroup=member.config.email.update resource="member"}}
           </div>
         </section>
       </div>
@@ -139,8 +139,8 @@
 {{!-- custom inserts into layout --}}
 {{!-- overlays --}}
 {{#insert "overlay"}}
-  {{> shared/overlay/success}}
-  {{> shared/overlay/error}}
+  {{> overlay/success}}
+  {{> overlay/error}}
 {{/insert}}
 {{!-- scripts --}}
 {{#insert "scripts"}}

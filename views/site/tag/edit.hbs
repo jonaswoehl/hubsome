@@ -48,7 +48,7 @@
           <div class="form_section-item-toggle-header">Interner Tag</div>
           <div class="form_section-item-toggle-description">Ist die Option aktiviert, ist der Tag nicht öffentlich sichtbar. Er kann dann zur Kategorisierung von Inhalten und zur Steuerung des Themes verwendet werden.</div>
         </div>
-        {{> shared/input/toggle attribute="internal" resource="tag" targetGroup=tag.data}}
+        {{> input/toggle attribute="internal" resource="tag" targetGroup=tag.data}}
       </div>
       {{!-- row --}}
       <div class="form_section-element form_input-container" id="section-element_slug">
@@ -82,7 +82,7 @@
           <div class="form_section-item-toggle-header">Status</div>
           <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der Partner nicht einloggen.</div>
         </div>
-        {{> shared/input/toggle attribute="active" targetGroup=tag.data resource="tag"}}
+        {{> input/toggle attribute="active" targetGroup=tag.data resource="tag"}}
       </div>
     </section>
   </form>
@@ -132,8 +132,8 @@
 {{!-- custom inserts into layout --}}
 {{!-- overlays --}}
 {{#insert "overlay"}}
-  {{> shared/overlay/success}}
-  {{> shared/overlay/error}}
+  {{> overlay/success}}
+  {{> overlay/error}}
 {{/insert}}
 {{!-- scripts --}}
 {{#insert "scripts"}}

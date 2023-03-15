@@ -7,7 +7,7 @@
         {{!-- gender select --}}
         <div class="form_section-row-item form_input-container">
           <label class="form_input-label" for="gender">Geschlecht</label>
-          {{> shared/input/select this targetGroup=user resourceGroup="gender" selectOption=gender}}
+          {{> input/select this targetGroup=user resourceGroup="gender" selectOption=gender}}
         </div>
       </div>
       <div class="form_section-element form_section-row">
@@ -36,7 +36,7 @@
       <div class="form_section-element form_input-container">
         {{!-- role select --}}
         <label class="form_input-label" for="role">{{terminology type="resource" term="role"}}</label>
-        {{> shared/input/select this targetGroup=user resourceGroup="role" selectOption=role}}
+        {{> input/select this targetGroup=user resourceGroup="role" selectOption=role}}
       </div>
     </section>
     <button class="button button_main-action" type="submit" name="button">{{terminology type="resource" term="user"}} hinzufügen</button>

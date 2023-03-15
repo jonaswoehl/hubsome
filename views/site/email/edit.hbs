@@ -25,7 +25,7 @@
   {{{avatar first_initial=business.data.name update=true resource_group="business" resource_uuid=business.data.uuid size="s"}}}
   <div>
     <div class="content-profile-header-primary">{{business.data.name}}</div>
-    <div class="content-profile-header-secondary">{{> backend/profile-header_event resource=email}}</div>
+    <div class="content-profile-header-secondary">{{> profile-header_event resource=email}}</div>
   </div>
 </div>
 
@@ -33,13 +33,13 @@
   {{!-- sender --}}
   <section class="form_section email_sender">
     <h1 class="form_section-title">Absender</h1>
-    {{> shared/input/select this targetGroup=email.data resourceGroup="mailbox" selectOption=mailbox type="mailbox"}}
+    {{> input/select this targetGroup=email.data resourceGroup="mailbox" selectOption=mailbox type="mailbox"}}
   </section>
   {{!-- recipients --}}
   <section class="form_section email_recipient">
     <h1 class="form_section-title">Empfänger</h1>
     {{#each email.data.recipient}}
-      {{> backend/email_recipient-input resource_name=@key resource_data=(lookup ../this @key) resource_result=this}}
+      {{> email_recipient-input resource_name=@key resource_data=(lookup ../this @key) resource_result=this}}
     {{/each}}
     {{!-- recipient add toggle --}}
     <div class="email_recipient-add">
@@ -78,18 +78,18 @@
           <div class="editor-email_version" data-kind="html">
             <p>Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
             {{!-- editor html --}}
-            {{~> shared/input/editor-code input=email.data.html language="html" resourceGroup="email"}}
+            {{~> input/editor-code input=email.data.html language="html" resourceGroup="email"}}
           </div>
           <div class="editor-email_version" data-kind="text">
             <p>Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.</p>
             {{!-- editor html --}}
-            {{~> shared/input/editor-text resourceGroup="email"}}
+            {{~> input/editor-text resourceGroup="email"}}
           </div>
         </div>
       </div>
       {{!-- preview sidebar --}}
       <div class="editor-email-preview" data-visible="false">
-        {{> backend/email_preview}}
+        {{> email_preview}}
       </div>
     </div>
   </section>
@@ -98,10 +98,10 @@
 {{!-- custom inserts into layout --}}
 {{!-- overlays --}}
 {{#insert "overlay"}}
-  {{> backend/overlay/email_recipient-add}}
-  {{> backend/overlay/email_send email=email.data}}
-  {{> shared/overlay/success}}
-  {{> shared/overlay/error}}
+  {{> overlay/email_recipient-add}}
+  {{> overlay/email_send email=email.data}}
+  {{> overlay/success}}
+  {{> overlay/error}}
 {{/insert}}
 {{!-- scripts --}}
 {{#insert "scripts"}}

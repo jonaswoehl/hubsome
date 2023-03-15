@@ -17,7 +17,7 @@
           {{!-- main navigation --}}
           <nav class="site-body-item navigation-container">
             <div class="navigation" data-visible="{{#if session.user.config.navigation.visible}}true{{else}}false{{/if}}">
-              {{> backend/navigation}}
+              {{> navigation}}
             </div>
             <div class="navigation-toggle" id="navigation-toggle" data-user-uuid={{session.user.uuid}}>Nav</div>
           </nav>
@@ -42,12 +42,12 @@
       </main>
       {{!-- overlays --}}
       <aside class="site-overlay" id="site-overlay">
-        {{> backend/overlay/navigation_user}}
-        {{> backend/overlay/avatar_upload}}
+        {{> overlay/navigation_user}}
+        {{> overlay/avatar_upload}}
         {{{insert.overlay}}}
-        {{> backend/overlay/process}}
-        {{> shared/overlay/clipboard}}
-        {{> backend/overlay/search}}
+        {{> overlay/process}}
+        {{> overlay/clipboard}}
+        {{> overlay/search}}
       </aside>
     </div>
     {{!-- scripts --}}

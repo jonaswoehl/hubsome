@@ -23,7 +23,7 @@
     </div>
     <input class="editor-title" type="text" name="title" value="{{post.data.title}}" placeholder="Titel des Beitrags">
     {{!-- editor html --}}
-    {{~> shared/input/editor-code input=post.data.html title=post.data.title language="html" resourceGroup="post"}}
+    {{~> input/editor-code input=post.data.html title=post.data.title language="html" resourceGroup="post"}}
   </div>
   {{!-- main section --}}
   {{!-- sidebar --}}
@@ -49,19 +49,19 @@
             <div class="form_section-item-toggle-information">
               <div class="form_section-item-toggle-header">Aktiv</div>
             </div>
-            {{> shared/input/toggle attribute="published" targetGroup=post.data resource="post"}}
+            {{> input/toggle attribute="published" targetGroup=post.data resource="post"}}
           </div>
           {{!-- featured --}}
           <div class="form_section-element">
             <div class="form_section-item-toggle-information">
               <div class="form_section-item-toggle-header">Hervorgehoben</div>
             </div>
-            {{> shared/input/toggle attribute="featured" targetGroup=post.data resource="post"}}
+            {{> input/toggle attribute="featured" targetGroup=post.data resource="post"}}
           </div>
           {{!-- membership multi select --}}
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="referenceNumber">Zielgruppe(n)</label>
-            {{> shared/input/multi-select this resourceGroup="membership" selectOption=membership selectResult=post.membership}}
+            {{> input/multi-select this resourceGroup="membership" selectOption=membership selectResult=post.membership}}
           </div>
         </section>
         {{!-- section --}}
@@ -70,12 +70,12 @@
           {{!-- user multi select --}}
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="referenceNumber">Author</label>
-            {{> shared/input/multi-select resourceGroup="user" selectOption=user selectResult=post.user}}
+            {{> input/multi-select resourceGroup="user" selectOption=user selectResult=post.user}}
           </div>
           {{!-- tag multi select --}}
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="referenceNumber">Tag(s)</label>
-            {{> shared/input/multi-select resourceGroup="tag" selectOption=tag selectResult=post.tag}}
+            {{> input/multi-select resourceGroup="tag" selectOption=tag selectResult=post.tag}}
           </div>
           {{!-- excerpt --}}
           <div class="form_section-element">
@@ -88,8 +88,8 @@
         {{!-- section --}}
         <section class="form_section">
           <h1 class="form_section-title">Inhaltsspezifischer Code</h1>
-          {{> shared/button/section class="editor_sidebar-button-section-code" title="CSS" description="Hinzufügen spezifischer CSS-Regeln für diesen Beitrag"}}
-          {{> shared/button/section class="editor_sidebar-button-section-code" title="Javascript" description="Hinzufügen von spezifischem Javascript-Code für diesen Beitrag"}}
+          {{> button/section class="editor_sidebar-button-section-code" title="CSS" description="Hinzufügen spezifischer CSS-Regeln für diesen Beitrag"}}
+          {{> button/section class="editor_sidebar-button-section-code" title="Javascript" description="Hinzufügen von spezifischem Javascript-Code für diesen Beitrag"}}
         </section>
       </div>
       {{!-- main section --}}
@@ -99,14 +99,14 @@
           <h1 class="form_section-title">CSS</h1>
           {{!-- editor css --}}
           <div class="form_section-element">
-            {{~> shared/input/editor-code input=post.data.css language="css" resourceGroup="post"}}
+            {{~> input/editor-code input=post.data.css language="css" resourceGroup="post"}}
           </div>
         </section>
         <section class="form_section form_section-editor-code">
           <h1 class="form_section-title">Javascript</h1>
           {{!-- editor js --}}
           <div class="form_section-element">
-            {{~> shared/input/editor-code input=post.data.js language="js" resourceGroup="post"}}
+            {{~> input/editor-code input=post.data.js language="js" resourceGroup="post"}}
           </div>
         </section>
         <section class="form_section form_section-editor-back">
@@ -121,9 +121,9 @@
 {{!-- custom inserts into layout --}}
 {{!-- overlays --}}
 {{#insert "overlay"}}
-  {{> shared/overlay/success}}
-  {{> shared/overlay/error}}
-  {{> backend/overlay/progress}}
+  {{> overlay/success}}
+  {{> overlay/error}}
+  {{> overlay/progress}}
 {{/insert}}
 {{!-- scripts --}}
 {{#insert "scripts"}}

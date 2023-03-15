@@ -30,12 +30,12 @@
       {{!-- user multi select --}}
       <div class="form_section-element form_input-container">
         <label class="form_input-label" for="referenceNumber">Ansprechpartner</label>
-        {{> shared/input/multi-select resourceGroup="advisor" selectOption=advisor selectResult=file.advisor}}
+        {{> input/multi-select resourceGroup="advisor" selectOption=advisor selectResult=file.advisor}}
       </div>
       {{!-- tag multi select --}}
       <div class="form_section-element form_input-container">
         <label class="form_input-label" for="referenceNumber">Tag(s)</label>
-        {{> shared/input/multi-select resourceGroup="tag" selectOption=tag selectResult=file.tag}}
+        {{> input/multi-select resourceGroup="tag" selectOption=tag selectResult=file.tag}}
       </div>
     </section>
     <section class="form_section">
@@ -45,12 +45,12 @@
         <div class="form_section-item-toggle-information">
           <div class="form_section-item-toggle-header">Aktiv</div>
         </div>
-        {{> shared/input/toggle attribute="active" targetGroup=file.data resource="file"}}
+        {{> input/toggle attribute="active" targetGroup=file.data resource="file"}}
       </div>
       {{!-- membership multi select --}}
       <div class="form_section-element form_input-container">
         <label class="form_input-label" for="referenceNumber">Zielgruppe(n)</label>
-        {{> shared/input/multi-select this resourceGroup="membership" selectOption=membership selectResult=file.membership}}
+        {{> input/multi-select this resourceGroup="membership" selectOption=membership selectResult=file.membership}}
       </div>
     </section>
 </div>

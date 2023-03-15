@@ -48,7 +48,7 @@
             </div>
             <div class="conversation">
                 {{#if message}}
-                    {{> backend/chat_conversation}}
+                    {{> chat_conversation}}
                 {{else}}
                 bisher keine Nachrichten
                 {{/if}}
@@ -58,7 +58,7 @@
                 <textarea name="message" rows="4" placeholder="Antwort hier eingeben"></textarea>
                 <div class="form_section-element form_input-container">
                     <label class="form_input-label" for="advisor">Absenden als</label>
-                    {{> shared/input/select targetGroup=this resourceGroup="sender" selectOption=../advisor type="person"}}
+                    {{> input/select targetGroup=this resourceGroup="sender" selectOption=../advisor type="person"}}
                 </div>
                 <button class="button button_main-action" type="submit">{{{svg "images/icons/send.svg"}}}<span>Absenden</span></button>
             </form>
@@ -77,16 +77,16 @@
                     {{!-- member multi select --}}
                     <div class="form_section-element form_input-container">
                         <label class="form_input-label" for="advisor">Verknüpfte {{terminology type="resource" term="member"}}</label>
-                        {{> shared/input/multi-select resourceGroup="member" selectOption=../member selectResult=member}}
+                        {{> input/multi-select resourceGroup="member" selectOption=../member selectResult=member}}
                     </div>
                     {{!-- advisor multi select --}}
                     <div class="form_section-element form_input-container">
                         <label class="form_input-label" for="advisor">Zuständige {{terminology type="resource" term="advisor"}}</label>
-                        {{> shared/input/multi-select resourceGroup="advisor" selectOption=../advisor selectResult=advisor}}
+                        {{> input/multi-select resourceGroup="advisor" selectOption=../advisor selectResult=advisor}}
                     </div>
                      <div class="form_section-element form_input-container">
                         <label class="form_input-label" for="status">Aktueller Status</label>
-                        {{> shared/input/select targetGroup=this resourceGroup="status" selectOption=../status type="status"}}
+                        {{> input/select targetGroup=this resourceGroup="status" selectOption=../status type="status"}}
                     </div>
                 </form>
             </div>
@@ -97,8 +97,8 @@
 {{!-- inserts --}}
 {{!-- overlays --}}
 {{#insert "overlay"}}
-  {{> shared/overlay/success}}
-  {{> shared/overlay/error}}
+  {{> overlay/success}}
+  {{> overlay/error}}
 {{/insert}}
 {{!-- scripts --}}
 {{#insert "scripts"}}

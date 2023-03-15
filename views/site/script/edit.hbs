@@ -17,7 +17,7 @@
   {{{avatar first_initial=script.name update=false resource_group="script" resource_uuid=script.uuid size="s"}}}
   <div class="">
     <div class="content-profile-header-primary">{{script.name}}</div>
-    <div class="content-profile-header-secondary">{{> backend/profile-header_event resource=script}}</div>
+    <div class="content-profile-header-secondary">{{> profile-header_event resource=script}}</div>
   </div>
 </div>
 
@@ -33,7 +33,7 @@
         </div>
         <div class="form_input-container" data-property="cookie">
             <label for="cookie">Erforderliche Cookies</label>
-            {{> shared/input/multi-select resourceGroup="cookie" selectOption=cookie selectResult=script.cookie type="code"}}
+            {{> input/multi-select resourceGroup="cookie" selectOption=cookie selectResult=script.cookie type="code"}}
         </div>
         <div class="form_input-container" data-property="description">
             <label for="description">Beschreibung</label>
@@ -41,11 +41,11 @@
         </div>
         <div class="form_input-container" data-property="js">
             <label for="js">Beschreibung</label>
-            {{> shared/input/editor-code input=script.js language="js" resourceGroup="script" name=code}}
+            {{> input/editor-code input=script.js language="js" resourceGroup="script" name=code}}
         </div>
         <div class="form_input-container" data-property="active">
             <label for="description">Aktiv</label>
-            {{> shared/input/toggle attribute="active" targetGroup=script resource="script"}}
+            {{> input/toggle attribute="active" targetGroup=script resource="script"}}
         </div>
     </form>
 </div>
@@ -56,7 +56,7 @@
 {{/insert}}
 
 {{#insert "overlay"}}
-  {{> backend/overlay/script_create}}
-  {{> shared/overlay/success}}
-  {{> shared/overlay/error}}
+  {{> overlay/script_create}}
+  {{> overlay/success}}
+  {{> overlay/error}}
 {{/insert}}

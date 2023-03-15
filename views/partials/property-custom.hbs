@@ -5,7 +5,7 @@
             {{#if ../description}}
                 <p>{{description}}</p>
             {{/if}}
-            {{#has type "==" "html"}}{{> shared/input/editor-code input=(lookup ../../resource code) language="html" resourceGroup="field" name=code}}{{/has}}
+            {{#has type "==" "html"}}{{> input/editor-code input=(lookup ../../resource code) language="html" resourceGroup="field" name=code}}{{/has}}
             {{#has type "==" "text"}}<input type="text" name="{{code}}" {{#if ../../resource.version}}value{{else}}placeholder{{/if}}="{{lookup ../../resource code}}">{{/has}}
             {{#has type "==" "variable"}}<input type="text" name="{{code}}" {{#if ../../resource.version}}value{{else}}placeholder{{/if}}="{{lookup ../../resource code}}">{{/has}}
             {{#has type "==" "number"}}<input type="number" step=".01" name="{{code}}" {{#if ../../resource.version}}value{{else}}placeholder{{/if}}="{{lookup ../../resource code}}">{{/has}}

@@ -25,11 +25,11 @@
         <h2>Automatische Skalierung</h2>
         <div class="image-resize-description">
           <p>Das Bild automatisch in die unter den <a href="/backend/setting/core">Einstellungen</a> definierten Bildgrößen konvertieren.</p>
-          {{> shared/input/toggle attribute="resize" resource="image"}}
+          {{> input/toggle attribute="resize" resource="image"}}
         </div>
       </div>
       {{!-- progress bar --}}
-      {{> backend/file_upload-progress}}
+      {{> file_upload-progress}}
     </section>
     <button class="button button_main-action" type="submit" name="button">Upload starten</button>
   </form>

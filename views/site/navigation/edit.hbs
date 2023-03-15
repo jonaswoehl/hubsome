@@ -13,7 +13,7 @@
   {{{avatar first_initial=navigation.name update=false resource_group="navigation" resource_uuid=navigation.uuid size="s"}}}
   <div class="">
     <div class="content-profile-header-primary">{{navigation.name}}</div>
-    <div class="content-profile-header-secondary">{{> backend/profile-header_event resource=navigation}}</div>
+    <div class="content-profile-header-secondary">{{> profile-header_event resource=navigation}}</div>
   </div>
 </div>
 
@@ -31,7 +31,7 @@
     {{#if navigation.section}}
       {{!-- if sections were already defined insert them --}}
       {{#foreach navigation.section}}
-        {{> backend/setting_navigation-section section=this page=../page}}
+        {{> setting_navigation-section section=this page=../page}}
       {{/foreach}}
     {{else}}
       <div class="setting-navigation-status">
@@ -39,7 +39,7 @@
         Beginnen Sie mit dem ersten Abschnitt.
       </div>
       {{!-- insert empty template if no sections were defined yet --}}
-      {{> backend/setting_navigation-section template=true subdivided=false}}
+      {{> setting_navigation-section template=true subdivided=false}}
     {{/if}}
     <div id="section-add-toggle" class="icon-toggle">
       <div>Navigationsabschnitt hinzufügen</div>
@@ -50,9 +50,9 @@
 {{!-- custom inserts into layout --}}
 {{!-- overlays --}}
 {{#insert "overlay"}}
-  {{> shared/overlay/success}}
-  {{> shared/overlay/error}}
-  {{> backend/overlay/progress}}
+  {{> overlay/success}}
+  {{> overlay/error}}
+  {{> overlay/progress}}
 {{/insert}}
 {{!-- scripts --}}
 {{#insert "scripts"}}

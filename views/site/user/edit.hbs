@@ -84,7 +84,7 @@
           <h1 class="form_section-title">{{terminology type="resource" term="business"}}</h1>
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="gender">{{terminology type="resource" term="business"}}</label>
-            {{> shared/input/select this targetGroup=user resourceGroup="business" selectOption=business}}
+            {{> input/select this targetGroup=user resourceGroup="business" selectOption=business}}
           </div>
         </section>
       </div>
@@ -115,7 +115,7 @@
               <div class="form_section-item-toggle-header">Status</div>
               <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der {{terminology type="resource" term="user"}} nicht einloggen.</div>
             </div>
-            {{> shared/input/toggle attribute="active" targetGroup=user.data resource="user"}}
+            {{> input/toggle attribute="active" targetGroup=user.data resource="user"}}
         </section>
       </div>
       <div class="content-form-slide">
@@ -128,7 +128,7 @@
               <div class="form_section-item-toggle-header">E-Mail-Updates</div>
               <div class="form_section-item-toggle-description">Ist die Option deaktiviert, erhält der {{terminology type="resource" term="user"}} keinerlei E-Mails, außer im Zuge des Login-Prozesses.</div>
             </div>
-            {{> shared/input/toggle attribute="email_update" targetGroup=user.data resource="user"}}
+            {{> input/toggle attribute="email_update" targetGroup=user.data resource="user"}}
           </div>
         </section>
       </div>
@@ -164,8 +164,8 @@
 {{!-- custom inserts into layout --}}
 {{!-- overlays --}}
 {{#insert "overlay"}}
-  {{> shared/overlay/success}}
-  {{> shared/overlay/error}}
+  {{> overlay/success}}
+  {{> overlay/error}}
 {{/insert}}
 {{!-- scripts --}}
 {{#insert "scripts"}}

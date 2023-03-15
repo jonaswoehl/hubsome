@@ -16,7 +16,7 @@
   {{{avatar first_initial=article.name update=true resource_group="article" resource_uuid=article.uuid size="s"}}}
   <div class="">
     <div class="content-profile-header-primary">{{article.name}}</div>
-    <div class="content-profile-header-secondary">{{> backend/profile-header_event resource=article}}</div>
+    <div class="content-profile-header-secondary">{{> profile-header_event resource=article}}</div>
   </div>
 </div>
 
@@ -52,10 +52,10 @@
           {{!-- editor html --}}
           <div class="form_section-element form_input-container" data-property="description">
             <label class="form_input-label" for="description">Beschreibung</label>
-            {{~> shared/input/editor-code input=article.description language="html" resourceGroup="article"}}
+            {{~> input/editor-code input=article.description language="html" resourceGroup="article"}}
           </div>
           {{!-- custom properties --}}
-          {{> backend/property-custom resource=article resource_string="article"}}
+          {{> property-custom resource=article resource_string="article"}}
         </section>
       </div>
       <div class="content-form-slide">
@@ -77,13 +77,13 @@
           <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="referenceNumber">Intern(e) Tag(s)</label>
-            {{> shared/input/multi-select resourceGroup="tag-internal" selectOption=tag.internal selectResult=article.tag.internal}}
+            {{> input/multi-select resourceGroup="tag-internal" selectOption=tag.internal selectResult=article.tag.internal}}
           </div>
           {{!-- tag external multi select --}}
           <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="referenceNumber">Extern(e) Tag(s)</label>
-            {{> shared/input/multi-select resourceGroup="tag-external" selectOption=tag.external selectResult=article.tag.external}}
+            {{> input/multi-select resourceGroup="tag-external" selectOption=tag.external selectResult=article.tag.external}}
           </div>
           {{!-- versions --}}
           <div class="form_section-element" data-enabled="{{#if article.parent}}false{{else}}true{{/if}}">
@@ -91,7 +91,7 @@
               <div class="form_section-item-toggle-header">Varianten-Artikel</div>
               <div class="form_section-item-toggle-description">Zu diesem Artikel existieren verschiedene Varianten.</div>
             </div>
-            {{> shared/input/toggle attribute="version" targetGroup=article resource="article"}}
+            {{> input/toggle attribute="version" targetGroup=article resource="article"}}
           </div>
           <ul class="list" data-content="article_version" data-enabled="{{#if article.version}}false{{else}}true{{/if}}" data-visible="{{#if article.parent}}true{{else}}false{{/if}}">
             <p> Der Artikel ist bereits  {{#if article.parent}}diesen Artikeln{{else}}diesem Artikel{{/if}} als Variante zugeordnet.</p>
@@ -107,7 +107,7 @@
           </ul>
           <div class="form_section-element form_input-container" data-enabled="{{#if article.version}}true{{else}}false{{/if}}">
             <label class="form_input-label" for="referenceNumber">Verknüpfte Variantenartikel</label>
-            {{> shared/input/multi-select resourceGroup="article" selectOption=articleAll selectResult=article.children}}
+            {{> input/multi-select resourceGroup="article" selectOption=articleAll selectResult=article.children}}
           </div>
         </section>
       </div>
@@ -122,7 +122,7 @@
               <div class="form_section-item-toggle-header">Status</div>
               <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der Partner nicht einloggen.</div>
             </div>
-            {{> shared/input/toggle attribute="active" targetGroup=article resource="article"}}
+            {{> input/toggle attribute="active" targetGroup=article resource="article"}}
           </div>
         </section>
         <section class="form_section">
@@ -131,12 +131,12 @@
             {{!-- membership multi select --}}
             <div class="form_section-element form_input-container">
               <label class="form_input-label" for="referenceNumber">{{terminology type="resource" term="membership"}}</label>
-              {{> shared/input/multi-select resourceGroup="membership" selectOption=membership selectResult=article.membership}}
+              {{> input/multi-select resourceGroup="membership" selectOption=membership selectResult=article.membership}}
             </div>
         </section>
       </div>
       <div class="content-form-slide">
-        {{> backend/file_browser-resource resource=article resource_string="article"}}
+        {{> file_browser-resource resource=article resource_string="article"}}
       </div>
     </main>
   </form>
@@ -145,12 +145,12 @@
 {{!-- custom inserts into layout --}}
 {{!-- overlays --}}
 {{#insert "overlay"}}
-  {{> shared/overlay/success}}
-  {{> shared/overlay/error}}
-  {{> backend/overlay/file_upload kind="media" uuid=article.uuid resource-group="article" media-resource-group="custom" path=path}}
-  {{> backend/overlay/file_batch-delete}}
-  {{> backend/overlay/file_delete}}
-  {{> backend/overlay/file_create kind="media" type="directory" resource="article" resource_uuid=article.uuid path=path}}
+  {{> overlay/success}}
+  {{> overlay/error}}
+  {{> overlay/file_upload kind="media" uuid=article.uuid resource-group="article" media-resource-group="custom" path=path}}
+  {{> overlay/file_batch-delete}}
+  {{> overlay/file_delete}}
+  {{> overlay/file_create kind="media" type="directory" resource="article" resource_uuid=article.uuid path=path}}
 {{/insert}}
 {{!-- scripts --}}
 {{#insert "scripts"}}

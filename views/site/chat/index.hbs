@@ -50,7 +50,7 @@
       </li>
     {{/foreach}}
   </ul>
-  {{> backend/pagination pagination=pagination resource="chat"}}
+  {{> pagination pagination=pagination resource="chat"}}
 {{else}}
   Bisher sind keine Chats vorhanden.
 {{/if}}
@@ -60,6 +60,6 @@
 {{/insert}}
 
 {{#insert "overlay"}}
-  {{> shared/overlay/success}}
-  {{> shared/overlay/error}}
+  {{> overlay/success}}
+  {{> overlay/error}}
 {{/insert}}

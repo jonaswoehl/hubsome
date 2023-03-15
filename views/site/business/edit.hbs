@@ -17,7 +17,7 @@
   {{{avatar first_initial=business.data.name update=true resource_group="business" resource_uuid=business.data.uuid size="s"}}}
   <div class="">
     <div class="content-profile-header-primary">{{business.data.name}}</div>
-    <div class="content-profile-header-secondary">{{> backend/profile-header_event resource=business}}</div>
+    <div class="content-profile-header-secondary">{{> profile-header_event resource=business}}</div>
   </div>
 </div>
 
@@ -80,7 +80,7 @@
             {{!-- country --}}
             <div class="form_section-row-item form_input-container">
               <label class="form_input-label" for="country">Land</label>
-              {{> shared/input/select this targetGroup=business resourceGroup="country" selectOption=country}}
+              {{> input/select this targetGroup=business resourceGroup="country" selectOption=country}}
             </div>
           </div>
         </section>
@@ -99,12 +99,12 @@
           {{!-- spokesman multi select --}}
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="referenceNumber">Primäre(r) Ansprechpartner</label>
-            {{> shared/input/multi-select this resourceGroup="contact" selectOption=business.member selectResult=business.contact}}
+            {{> input/multi-select this resourceGroup="contact" selectOption=business.member selectResult=business.contact}}
           </div>
           {{!-- advisor multi select --}}
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="referenceNumber">Zuständiger {{terminology type="resource" term="advisor"}}</label>
-            {{> shared/input/multi-select this resourceGroup="advisor" selectOption=advisor selectResult=business.advisor}}
+            {{> input/multi-select this resourceGroup="advisor" selectOption=advisor selectResult=business.advisor}}
           </div>
         </section>
       </div>
@@ -117,7 +117,7 @@
           {{!-- membership --}}
           <div class="form_input-container">
             <label class="form_input-label" for="membership">Gruppe</label>
-            {{> shared/input/select this targetGroup=business resourceGroup="membership" selectOption=membership}}
+            {{> input/select this targetGroup=business resourceGroup="membership" selectOption=membership}}
           </div>
           {{!-- active --}}
           <div class="form_section-element">
@@ -125,7 +125,7 @@
               <div class="form_section-item-toggle-header">Status</div>
               <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der Partner nicht einloggen.</div>
             </div>
-            {{> shared/input/toggle attribute="active" targetGroup=business.data resource="business"}}
+            {{> input/toggle attribute="active" targetGroup=business.data resource="business"}}
           </div>
         </section>
       </div>
@@ -139,7 +139,7 @@
               <div class="form_section-item-toggle-header">E-Mail-Updates</div>
               <div class="form_section-item-toggle-description">Ist die Option deaktiviert, erhält der Partner keinerlei E-Mails, außer im Zuge des Login-Prozesses.</div>
             </div>
-            {{> shared/input/toggle attribute="email_update" targetGroup=business.data resource="business"}}
+            {{> input/toggle attribute="email_update" targetGroup=business.data resource="business"}}
           </div>
         </section>
       </div>
@@ -177,8 +177,8 @@
 {{!-- custom inserts into layout --}}
 {{!-- overlays --}}
 {{#insert "overlay"}}
-  {{> shared/overlay/success}}
-  {{> shared/overlay/error}}
+  {{> overlay/success}}
+  {{> overlay/error}}
 {{/insert}}
 {{!-- scripts --}}
 {{#insert "scripts"}}

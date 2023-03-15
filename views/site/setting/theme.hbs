@@ -42,7 +42,7 @@
           </div>
           <div class="form_section-element form_input-container">
             {{#has type "==" "select"}}
-              {{> shared/input/select}}
+              {{> input/select}}
             {{/has}}
             {{#has type "==" "text"}}
               <input type="text" name="{{id}}" value="{{#if value}}{{value}}{{else}}{{default}}{{/if}}">
@@ -51,7 +51,7 @@
               <input type="number" name="{{id}}" value="{{default}}">
             {{/has}}
             {{#has type "==" "toggle"}}
-              {{> shared/input/toggle active=value}}
+              {{> input/toggle active=value}}
             {{/has}}
           </div>
         </div>
@@ -63,9 +63,9 @@
 {{!-- custom inserts into layout --}}
 {{!-- overlays --}}
 {{#insert "overlay"}}
-  {{> shared/overlay/success}}
-  {{> shared/overlay/error}}
-  {{> backend/overlay/progress}}
+  {{> overlay/success}}
+  {{> overlay/error}}
+  {{> overlay/progress}}
 {{/insert}}
 {{!-- scripts --}}
 {{#insert "scripts"}}

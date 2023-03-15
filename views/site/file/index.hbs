@@ -16,18 +16,18 @@
   </div>
 </div>
 {{/insert}}
-{{> backend/file_browser}}
+{{> file_browser}}
 
 {{!-- overlays --}}
 {{#insert "overlay"}}
-  {{> backend/overlay/file_upload}}
-  {{> backend/overlay/file_create type="directory" path=path}}
-  {{> backend/overlay/file_batch-delete}}
-  {{> backend/overlay/file_delete}}
-  {{> backend/overlay/file_share}}
-  {{> backend/overlay/file_batch-edit}}
-  {{> shared/overlay/success}}
-  {{> shared/overlay/error}}
+  {{> overlay/file_upload}}
+  {{> overlay/file_create type="directory" path=path}}
+  {{> overlay/file_batch-delete}}
+  {{> overlay/file_delete}}
+  {{> overlay/file_share}}
+  {{> overlay/file_batch-edit}}
+  {{> overlay/success}}
+  {{> overlay/error}}
 {{/insert}}
 {{!-- scripts --}}
 {{#insert "scripts"}}

@@ -13,7 +13,7 @@
   {{{avatar first_initial=advisor.first_name last_initial=advisor.last_name update=true resource_group="advisor" resource_uuid=advisor.uuid size="s"}}}
   <div class="">
     <div class="content-profile-header-primary font_strong">{{advisor.first_name}} {{advisor.last_name}}</div>
-    <div class="content-profile-header-secondary">{{> backend/profile-header_event resource=advisor}}</div>
+    <div class="content-profile-header-secondary">{{> profile-header_event resource=advisor}}</div>
   </div>
 </div>
 {{!-- main content --}}
@@ -38,7 +38,7 @@
             {{!-- gender select --}}
             <div class="form_section-row-item form_input-container">
               <label class="form_input-label" for="gender">Geschlecht</label>
-              {{> shared/input/select this targetGroup=advisor resourceGroup="gender" selectOption=gender}}
+              {{> input/select this targetGroup=advisor resourceGroup="gender" selectOption=gender}}
             </div>
             <div class="form_section-row-item form_input-container">
               <label class="form_input-label" for="title">Titel</label>
@@ -73,7 +73,7 @@
             {{#lookupArray ../core.property.advisor "code" this}}
               <div class="form_section-element form_input-container" data-type="property">
                 <label class="form_input-label" for="{{code}}">{{name}}</label>
-                {{#has type "==" "html"}}{{> shared/input/editor-code input=(lookup ../../advisor code) language="html" resourceGroup="property" name=code}}{{/has}}
+                {{#has type "==" "html"}}{{> input/editor-code input=(lookup ../../advisor code) language="html" resourceGroup="property" name=code}}{{/has}}
                 {{#has type "==" "text"}}<input type="text" name="{{code}}" value="{{lookup ../../advisor code}}">{{/has}}
                 {{#has type "==" "variable"}}<input type="text" name="{{code}}" value="{{lookup ../../advisor code}}">{{/has}}
                 {{#has type "==" "number"}}<input type="number" step=".01" name="{{code}}" value="{{lookup ../../advisor code}}">{{/has}}
@@ -88,14 +88,14 @@
           {{!-- business select --}}
           <div class="form_input-container">
             <label class="form_input-label" for="business">Unternehmen</label>
-            {{> shared/input/select this targetGroup=advisor resourceGroup="business" selectOption=business}}
+            {{> input/select this targetGroup=advisor resourceGroup="business" selectOption=business}}
           </div>
           {{!-- row --}}
           <div class="form_section-element form_section-row">
             {{!-- division select --}}
             <div class="form_section-row-item form_input-container">
               <label class="form_input-label" for="business">Abteilung</label>
-              {{> shared/input/select this targetGroup=advisor resourceGroup="division" selectOption=division}}
+              {{> input/select this targetGroup=advisor resourceGroup="division" selectOption=division}}
             </div>
           </div>
         </section>
@@ -112,7 +112,7 @@
               <div class="form_section-item-toggle-header">Status</div>
               <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, wird der Kundenberater nicht angezeigt.<br>Kunden, welchen er/sie zugewiesen wurde, wird ein allgemeiner Ansprechpartner angezeigt.</div>
             </div>
-            {{> shared/input/toggle attribute="active" targetGroup=advisor resource="advisor"}}
+            {{> input/toggle attribute="active" targetGroup=advisor resource="advisor"}}
           </div>
         </section>
       </div>
@@ -125,7 +125,7 @@
               <div class="form_section-item-toggle-header">E-Mail-Updates</div>
               <div class="form_section-item-toggle-description">Ist die Option deaktiviert, erhält der Partner keinerlei E-Mails, außer im Zuge des Login-Prozesses.</div>
             </div>
-            {{> shared/input/toggle attribute="email_update" targetGroup=advisor resource="advisor"}}
+            {{> input/toggle attribute="email_update" targetGroup=advisor resource="advisor"}}
           </div>
         </section>
       </div>
@@ -158,8 +158,8 @@
 {{!-- custom inserts into layout --}}
 {{!-- overlays --}}
 {{#insert "overlay"}}
-  {{> shared/overlay/success}}
-  {{> shared/overlay/error}}
+  {{> overlay/success}}
+  {{> overlay/error}}
 {{/insert}}
 {{!-- scripts --}}
 {{#insert "scripts"}}

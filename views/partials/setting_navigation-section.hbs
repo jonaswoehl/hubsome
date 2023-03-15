@@ -9,15 +9,15 @@
    </div>
    <div class="form_input-container">
       <label for="">Unterabschnitte aktivieren</label>
-      {{> shared/input/toggle attribute="subdivided" targetGroup=section resource="section"}}
+      {{> input/toggle attribute="subdivided" targetGroup=section resource="section"}}
    </div>
    {{!-- not subdivided --}}
    <div class="form_input-container" data-property="item" data-subdivided="false">
       <label for="">Zugeordnete Seite</label>
       {{#if subdivided}}
-         {{> shared/input/multi-select resourceGroup="item" selectOption=page limit=1}}
+         {{> input/multi-select resourceGroup="item" selectOption=page limit=1}}
       {{else}}
-         {{> shared/input/multi-select resourceGroup="item" selectOption=page selectResult=item limit=1}}
+         {{> input/multi-select resourceGroup="item" selectOption=page selectResult=item limit=1}}
       {{/if}}
    </div>
    {{!-- subdivided --}}
@@ -28,9 +28,9 @@
    <div class="form_input-container" data-property="item" data-subdivided="true">
       <label for="">Zugeordnete Seiten</label>
       {{#if subdivided}}
-         {{> shared/input/multi-select resourceGroup="item" selectOption=page selectResult=item}}
+         {{> input/multi-select resourceGroup="item" selectOption=page selectResult=item}}
       {{else}}
-         {{> shared/input/multi-select resourceGroup="item" selectOption=page}}
+         {{> input/multi-select resourceGroup="item" selectOption=page}}
       {{/if}}
    </div>
 {{/expand}}

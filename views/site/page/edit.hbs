@@ -29,16 +29,16 @@
           <input type="hidden" name="pageUuid" value="{{page.data.uuid}}">
           <input class="editor-title" type="text" name="title" value="{{page.data.title}}" placeholder="Titel der Seite">
           {{!-- editor html --}}
-          {{~> shared/input/editor-code input=page.data.html language="html" resourceGroup="page"}}
+          {{~> input/editor-code input=page.data.html language="html" resourceGroup="page"}}
         </div>
 
       </div>
       <div class="content-form-slide">
-        {{~> shared/input/editor-code input=page.data.js language="js" resourceGroup="page"}}
+        {{~> input/editor-code input=page.data.js language="js" resourceGroup="page"}}
 
       </div>
       <div class="content-form-slide">
-        {{~> shared/input/editor-code input=page.data.css language="css" resourceGroup="page"}}
+        {{~> input/editor-code input=page.data.css language="css" resourceGroup="page"}}
       </div>
     </main>
   </div>
@@ -73,14 +73,14 @@
             {{!-- tag multi select --}}
             <div class="form_section-element form_input-container">
               <label class="form_input-label" for="referenceNumber">Interne Tags</label>
-              {{> shared/input/multi-select resourceGroup="tag" selectOption=tag selectResult=page.tag}}
+              {{> input/multi-select resourceGroup="tag" selectOption=tag selectResult=page.tag}}
             </div>
             {{!-- published --}}
             <div class="form_section-element">
               <div class="form_section-item-toggle-information">
                 <div class="form_section-item-toggle-header">Veröffentlicht</div>
               </div>
-              {{> shared/input/toggle attribute="published" targetGroup=page.data resource="page"}}
+              {{> input/toggle attribute="published" targetGroup=page.data resource="page"}}
             </div>
             <p>Sofern aktiv, ist der Inhalt unter Berücksichtigung eventueller weiterer Einschränkungen sichtbar.</p>
           </section>
@@ -91,30 +91,30 @@
                 <div class="form_section-item-toggle-information">
                   <div class="form_section-item-toggle-header">Eingeschränkter Zugriff</div>
                 </div>
-              {{> shared/input/toggle attribute="restricted" targetGroup=page.data resource="page"}}
+              {{> input/toggle attribute="restricted" targetGroup=page.data resource="page"}}
             </div>
             <p>Sofern aktiv, ist der Inhalt lediglich für eingeloggte Nutzer sichtbar.</p>
             <h2>Weitere Einschränkungen</h2>
             {{!-- restricted --}}
             <div class="form_section-element form_input-container">
               <label class="form_input-label" for="referenceNumber">Zielgruppe</label>
-              {{> shared/input/button-multi-select select_option=resource target=page.data resource="page" property="audience"}}
+              {{> input/button-multi-select select_option=resource target=page.data resource="page" property="audience"}}
             </div>
             <p>Werden keine Einschränkungen hinsichtlich der Zielgruppe definiert, ist der Inhalt für alle Zielgruppen sichtbar.</p>
             {{!-- membership multi select --}}
             <div class="form_section-element form_input-container" data-resource="membership">
               <label class="form_input-label" for="referenceNumber">Auf {{terminology type="resource" term="membership"}} beschränken</label>
-              {{> shared/input/multi-select this resourceGroup="membership" selectOption=membership selectResult=page.membership}}
+              {{> input/multi-select this resourceGroup="membership" selectOption=membership selectResult=page.membership}}
             </div>
             {{!-- division multi select --}}
             <div class="form_section-element form_input-container" data-resource="division">
               <label class="form_input-label" for="referenceNumber">Auf {{terminology type="resource" term="division"}} beschränken</label>
-              {{> shared/input/multi-select this resourceGroup="division" selectOption=division selectResult=page.division}}
+              {{> input/multi-select this resourceGroup="division" selectOption=division selectResult=page.division}}
             </div>
             {{!-- role multi select --}}
             <div class="form_section-element form_input-container" data-resource="role">
               <label class="form_input-label" for="referenceNumber">Auf {{terminology type="resource" term="role"}} beschränken</label>
-              {{> shared/input/multi-select this resourceGroup="role" selectOption=role selectResult=page.role}}
+              {{> input/multi-select this resourceGroup="role" selectOption=role selectResult=page.role}}
             </div>
           </section>
         </div>
@@ -135,7 +135,7 @@
                 </div>
               </div>
               {{!-- file list --}}
-              {{> backend/file_list}}
+              {{> file_list}}
             </div>
           </section>
         </div>
@@ -151,11 +151,11 @@
 {{!-- custom inserts into layout --}}
 {{!-- overlays --}}
 {{#insert "overlay"}}
-  {{> shared/overlay/success}}
-  {{> shared/overlay/error}}
-  {{> backend/overlay/file_upload kind="media" uuid=page.data.uuid resource-group="page" media-resource-group="custom"}}
-  {{> backend/overlay/file_batch-delete}}
-  {{> backend/overlay/file_delete}}
+  {{> overlay/success}}
+  {{> overlay/error}}
+  {{> overlay/file_upload kind="media" uuid=page.data.uuid resource-group="page" media-resource-group="custom"}}
+  {{> overlay/file_batch-delete}}
+  {{> overlay/file_delete}}
 {{/insert}}
 {{!-- scripts --}}
 {{#insert "scripts"}}

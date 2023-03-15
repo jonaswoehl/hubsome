@@ -42,7 +42,7 @@
       </li>
     {{/foreach}}
   </ul>
-  {{> backend/pagination pagination=pagination resource="article"}}
+  {{> pagination pagination=pagination resource="article"}}
 {{else}}
   Bisher sind keine Artikel vorhanden.
 {{/if}}
@@ -52,7 +52,7 @@
 {{/insert}}
 
 {{#insert "overlay"}}
-  {{> backend/overlay/article_create}}
-  {{> shared/overlay/success}}
-  {{> shared/overlay/error}}
+  {{> overlay/article_create}}
+  {{> overlay/success}}
+  {{> overlay/error}}
 {{/insert}}

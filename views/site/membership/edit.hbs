@@ -68,7 +68,7 @@
           <div class="form_section-item-toggle-header">[Module Name]</div>
           <div class="form_section-item-toggle-description">[Module Beschreibung]</div>
         </div>
-        {{> shared/input/toggle attribute="active" targetGroup=member.data resource="member"}}
+        {{> input/toggle attribute="active" targetGroup=member.data resource="member"}}
       </div>
     </section>
   </form>
@@ -98,8 +98,8 @@
 {{!-- custom inserts into layout --}}
 {{!-- overlays --}}
 {{#insert "overlay"}}
-  {{> shared/overlay/success}}
-  {{> shared/overlay/error}}
+  {{> overlay/success}}
+  {{> overlay/error}}
 {{/insert}}
 {{!-- scripts --}}
 {{#insert "scripts"}}
