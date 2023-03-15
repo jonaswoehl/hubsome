@@ -1,4 +1,5 @@
 import * as core from "../core/index.js";
+import * as locale from "../locale/index.js";
 import * as database from "../database/index.js";
 import * as email from "../email/index.js";
 import * as config from "../../config.js";
@@ -20,6 +21,14 @@ function getContext(extensionId) {
                     },
                     engine: core.engine.frontend,
                     extension: extension,
+                    locale: {
+                        localize: async function(resourceData, resource, targetLocale) {
+                            return await locale.localize.resource(resourceData, resource, targetLocale);
+                        },
+                        isSupported: async function(targetLocale) {
+                            return await locale.request.isLocaleSupported(targetLocale)
+                        }
+                    },
                     store: {
                         get: async function() {
                             const extensionData = await database.extension.data.get(extension.uuid);
