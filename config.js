@@ -30,6 +30,10 @@ const app = {
   backup: {
     path: "content",
     directory: "backup"
+  },
+  certificate: {
+    path: "content",
+    directory: "certificates"
   }
 }
 

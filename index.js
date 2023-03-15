@@ -1,5 +1,8 @@
 import express from "express";
-import http from 'http'
+// import http from "http";
+import https from "https";
+import { promises as fs } from "fs";
+import path from "path";
 import bodyParser from "body-parser";
 import * as config from "./config.js";
 import { boot, schedule } from "./scripts/core/index.js";
@@ -8,7 +11,12 @@ const core = {
     schedule: schedule
 }
 const app = express();
-const server = http.createServer(app);
+// const server = http.createServer(app);
+const server = https.createServer({
+    key: await fs.readFile(path.join(config.app.root, config.app.certificate.path, config.app.certificate.directory, "key.pem")),
+    cert: await fs.readFile(path.join(config.app.root, config.app.certificate.path, config.app.certificate.directory, "cert.pem")),
+    // passphrase: "elaskon_hub_2023"
+}, app);
 
 // --------------------------------------------------
 // App initiliazation
