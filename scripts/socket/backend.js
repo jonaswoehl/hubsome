@@ -383,7 +383,10 @@ export default function (socket, sessionData) {
             await database.articleHasResource.tag.update(data.uuid, data.tag_interal !== null || data.tag_external !== null ? [...data.tag_internal || [], ...data.tag_external || []] : null);
             await database.articleHasResource.article.update(data.uuid, data.article);
             await database.articleHasResource.membership.update(data.uuid, data.membership);
-            core.cache.session.clear();
+            (async function() {
+                await core.cache.core.initializeDatabaseArticle();
+                core.cache.session.clear();
+            })();
             socket.emit("backend/article/update", {
                 status: "success"
             });
@@ -399,13 +402,13 @@ export default function (socket, sessionData) {
     // --------------------------------------------------
     socket.on("backend/locale/update", async function (data, callback) {
         try {
-            await Promise.all(data.map(async function (localeDataset) {
+            for (const localeDataset of data) {
                 for (let key in localeDataset) {
                     if (key !== "uuid") {
                         await database.locale.data.update(localeDataset.uuid, key, localeDataset[key] !== "" ? localeDataset[key] : null)
                     }
                 }
-            }))
+            }
             callback({
                 status: "success"
             })
