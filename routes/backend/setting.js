@@ -212,15 +212,12 @@ router.get("/system", async function(req, res) {
   const systemMemoryFree = os.freemem();
   const appMemmory = process.memoryUsage();
   // caches
-  const cacheSessionStat = core.cache.session.cache.getStats();
-  const cacheCoreStat = core.cache.core.cache.getStats();
-  const systemMemory = process.memoryUsage();
   class CacheStatInit {
     constructor(cacheItem) {
-      this.amount = cacheItem.keys;
+      this.amount = cacheItem.size;
       this.total = {
-        absolute: cacheItem.vsize,
-        relative: cacheItem.vsize / appMemmory.rss * 100
+        absolute: 0,
+        relative: 0 / 0 * 100
       }
     }
   }
@@ -238,8 +235,8 @@ router.get("/system", async function(req, res) {
       },
       app: {
         cache: {
-          session: new CacheStatInit(cacheSessionStat),
-          core: new CacheStatInit(cacheCoreStat)
+          session: new CacheStatInit(core.cache.session.cache),
+          core: new CacheStatInit(core.cache.core.cache)
         },
         absolute: appMemmory.rss,
         relative: appMemmory.rss / (systemMemoryTotal - systemMemoryFree) * 100
