@@ -71,7 +71,7 @@ router.use(async function(req, res, next) {
     try {
         const t0 = performance.now();
         // get the cached context for the session id of the request
-        let cachedContext = core.cache.session.get(req.sessionID);
+        let cachedContext = core.cache.session.get(req.sessionID, false);
         console.log(`received data from cache after ${performance.now() - t0} ms`)
         // no context is cached yet, build the cache
         if (cachedContext === null) {

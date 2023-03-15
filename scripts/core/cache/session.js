@@ -1,13 +1,12 @@
 const cache = new Map();
 import * as database from "../../database/index.js";
 
-function get(sessionId) {
+function get(sessionId, clone) {
     try {
-        if (cache.has(sessionId)) {
-            return structuredClone(cache.get(sessionId))
-        } else {
+        if (cache.has(sessionId) === false) {
             return null
         }
+        return clone !== undefined && clone === true ? structuredClone(cache.get(sessionId)) : cache.get(sessionId)
     } catch(error) {
         throw error
     }

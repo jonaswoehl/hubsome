@@ -1,15 +1,34 @@
 import * as database from "../../database/index.js";
 const cache = new Map();
 
-function get(key) {
+function get(key, clone) {
     try {
         const cacheCore = cache.get(key);
         if (cacheCore === undefined) {
             return null
         } else {
-            return structuredClone(cacheCore)
+            return clone === undefined || clone === true ? structuredClone(cacheCore) : cacheCore
         }
     } catch(error) {
+        throw error
+    }
+}
+
+function getResource(resource, key, value) {
+    try {
+        const cacheCore = get(resource, false);
+        if (cacheCore === null) {
+            throw "cache is null"
+        }
+        const index = cacheCore.findIndex(function(item) {
+            return item[key] === value
+        });
+        if (index === -1) {
+            throw "item not found in cache"
+        }
+        return cacheCore[index]
+    } catch(error) {
+        console.log(error)
         throw error
     }
 }
@@ -533,4 +552,4 @@ function initialize() {
     })
 }
 
-export {cache, get, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseCart, initializeDatabaseChat, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseCurrency, initializeDatabaseDivision, initializeDatabaseExtension, initializeDatabaseField, initializeDatabaseFile, initializeDatabaseInquiry, initializeDatabaseLocale, initializeDatabaseMember, initializeDatabaseMembership, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseShare, initializeDatabaseSetting, initializeDatabaseTheme, initializeDatabaseUser}
+export {cache, get, getResource, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseCart, initializeDatabaseChat, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseCurrency, initializeDatabaseDivision, initializeDatabaseExtension, initializeDatabaseField, initializeDatabaseFile, initializeDatabaseInquiry, initializeDatabaseLocale, initializeDatabaseMember, initializeDatabaseMembership, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseShare, initializeDatabaseSetting, initializeDatabaseTheme, initializeDatabaseUser}
