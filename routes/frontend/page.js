@@ -16,6 +16,7 @@ router.get("/*", async function(req, res, next) {
   const t0 = performance.now()
   const themeActive = core.cache.theme.get("data");
   const localeAssigned = res.locals.connection.request.locale;
+  console.log("locale assigned in page route", localeAssigned)
   const routeItem = route.slug.getRouteItem(req.params["0"], localeAssigned);
   const cacheCorePage = core.cache.core.get("page");
   const cacheThemeView = core.cache.theme.get("view");
@@ -158,6 +159,7 @@ router.get("/*", async function(req, res, next) {
   // ----------
   async function renderPage(pageData) {
     try {
+      console.log(localeAssigned)
       await locale.localize.resource(pageData, "page", localeAssigned);
     } catch(error) {};
     res.locals.site.current = {...{resource: "page"}, ...pageData};
@@ -170,8 +172,8 @@ router.get("/*", async function(req, res, next) {
       }
     })
     res.locals.site.request = pageData;
-    res.locals.inject.header += route.inject.getSiteHeader(pageData);
-    res.locals.inject.footer += route.inject.getSiteFooter(pageData);
+    res.locals.inject.header = route.inject.getSiteHeader(pageData);
+    res.locals.inject.footer = route.inject.getSiteFooter(pageData);
     // --------------------
     // regular route
     // --------------------
