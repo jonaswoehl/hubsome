@@ -6,138 +6,149 @@ import fs from "fs";
 const cacheMedia = new Map();
 import { cache as cacheCore } from "../core/cache/core.js"
 
-export default function(type, options) {
-  try {
-    let uuid;
-    let pathRequest;
-    let resource = null;
-    let pathRelative = "";
-    if ("resource" in options.hash) {
-      resource = options.hash.resource
-    } else if ("context" in options.data) {
-      resource = options.data.context
-    } else if ("context" in options.data.root) {
-      resource = options.data.root.context
-    }
-    if ("site" in options.data.root && "current" in options.data.root.site) {
-      uuid = options.data.root.site.current.uuid
-    }
-    if ("uuid" in this) {
-      uuid = this.uuid
-    }
-    if ("uuid" in options.hash) {
-      uuid = options.hash.uuid
-    }
-    if (resource == "brand") {
-      resource = "business";
-      if ("_locals" in options.data.root && "brand" in options.data.root._locals && "business" in options.data.root._locals && options.data.root._locals.business !== null) {
-        uuid = options.data.root._locals.brand.business.uuid;
-      } else if ("brand" in options.data.root && "business" in options.data.root.brand && options.data.root.brand.business !== null) {
-        uuid = options.data.root.brand.business.uuid
-      }
-    }
-    if (resource == "core") {
-  
-    }
-    let mediaPathRelative = "";
-    switch (type) {
-      case "cover":
-        mediaExists("post", pathRelative)
-        break;
-      case "avatar":
-        if (resource !== null) {
-          mediaExists(resource, pathRelative)
-        } else {
-          mediaExists("advisor", pathRelative)
+export default function (type, options) {
+    try {
+        let uuid;
+        let pathRequest;
+        let resource = null;
+        let pathRelative = "";
+        if ("resource" in options.hash) {
+            resource = options.hash.resource
+        } else if ("context" in options.data) {
+            resource = options.data.context
+        } else if ("context" in options.data.root) {
+            resource = options.data.root.context
         }
-        break;
-      case "thumbnail":
-        mediaExists("file", pathRelative)
-        break;
-      case "custom":
-        if ("path" in options.hash) {
-          pathRelative = options.hash.path
+        if ("site" in options.data.root && "current" in options.data.root.site) {
+            uuid = options.data.root.site.current.uuid
         }
-        mediaExists(resource, pathRelative)
-        break;
-      case "favicon":
-        mediaPathRelative = "/media/core/favicon/favicon.png";
-        break;
-      case "signin_background":
-        mediaPathRelative = `/media/core/signin/background_${options.hash.size}.webp`
-        break;
-      default:
-        break;
-    }
-    // returning of the result
-    if ("format" in options.hash) {
-      switch (options.hash.format) {
-        case "url":
-          return options.data.root.site.url.root.url + mediaPathRelative;
-        case "base64":
-          return "data:image/webp;base64, " + fs.readFileSync(file.utility.makePathAbsolute(pathRequest, "media"), {
-            encoding: "base64"
-          })
-      }
-    }
-    if ("output" in options.hash) {
-      switch (options.hash.output) {
-        case "uuid":
-          return cacheMedia.get(mediaPathRelative).uuid;
-      }
-    }
-    // if no explicite format was provided, return the path string
-    return mediaPathRelative;
-    
-    /**
-     * shared function to check if a file is indexed in the database and therefore exists
-     * @param {String} resource a string representing the media resource, e.g. "article" or "page"
-     * @param {String} pathRelative an optional string for media of type "custom" that allows subpaths
-     * @returns 
-     */
-    function mediaExists(resource, pathRelative) {
-      try {
-        let fileName; 
-        let fileExtension = "";
-        if (/\./gm.test(options.hash.name) === false) {
-          fileExtension = "format" in options.hash ? "." + options.hash.format : ".webp";
+        if ("uuid" in this) {
+            uuid = this.uuid
         }
+        if ("uuid" in options.hash) {
+            uuid = options.hash.uuid
+        }
+        if (resource == "brand") {
+            resource = "business";
+            if ("_locals" in options.data.root && "brand" in options.data.root._locals && "business" in options.data.root._locals && options.data.root._locals.business !== null) {
+                uuid = options.data.root._locals.brand.business.uuid;
+            } else if ("brand" in options.data.root && "business" in options.data.root.brand && options.data.root.brand.business !== null) {
+                uuid = options.data.root.brand.business.uuid
+            }
+        }
+        if (resource == "core") {
+
+        }
+        let mediaPathRelative = "";
         switch (type) {
-          case "custom":
-            fileName = "size" in options.hash ? `${options.hash.name}_${options.hash.size}` : options.hash.name;
-            pathRequest = file.utility.createMediaPathRelative(resource, uuid, type) + pathRelative;
-            break;
-          default:
-            fileName = "size" in options.hash ? `${type}_${options.hash.size}` : type;
-            pathRequest = file.utility.createMediaPathRelative(resource, uuid, type);
-            break;
+            case "cover":
+                mediaExists("post", pathRelative)
+                break;
+            case "avatar":
+                if (resource !== null) {
+                    mediaExists(resource, pathRelative)
+                } else {
+                    mediaExists("advisor", pathRelative)
+                }
+                break;
+            case "thumbnail":
+                mediaExists("file", pathRelative)
+                break;
+            case "custom":
+                if ("path" in options.hash) {
+                    pathRelative = options.hash.path
+                }
+                mediaExists(resource, pathRelative)
+                break;
+            case "favicon":
+                mediaPathRelative = "/media/core/favicon/favicon.png";
+                break;
+            case "signin_background":
+                mediaPathRelative = `/media/core/signin/background_${options.hash.size}.webp`
+                break;
+            default:
+                break;
         }
-        let exists = false;
-        mediaPathRelative = `/media${pathRequest}/${fileName}${fileExtension}`;
-        const mediaCached = cacheMedia.get(mediaPathRelative);
-        if (mediaCached !== undefined) {
-          exists = mediaCached.exists
-        } else {
-            console.log(`media path ${mediaPathRelative} not found in cache`)
-            const pathAbsolute = file.utility.makePathAbsolute(`${pathRequest}/${fileName}${fileExtension}`, "media");
-            const existsFileSystem = fs.existsSync(pathAbsolute);
-            cacheMedia.set(mediaPathRelative, existsFileSystem)
-            exists = existsFileSystem
+        // returning of the result
+        if ("output" in options.hash) {
+            switch (options.hash.output) {
+                case "uuid":
+                    return cacheMedia.get(mediaPathRelative).uuid;
+                case "exists":
+                    return cacheMedia.get(mediaPathRelative) !== false ? true : false
+                case "url":
+                    return options.data.root.site.url.root.url + mediaPathRelative;
+                case "base64":
+                    return "data:image/webp;base64, " + fs.readFileSync(file.utility.makePathAbsolute(pathRequest, "media"), {
+                        encoding: "base64"
+                    })
+            }
         }
-        if (exists) {
-            return true
-        } else {
-          mediaPathRelative = "";
-            return false
+        // check if the helper was used as block helper
+        if ("fn" in options) {
+            if (mediaPathRelative !== "") {
+                return options.fn({
+                    url: options.data.root.site.url.root.url + mediaPathRelative,
+                    url_relative: mediaPathRelative,
+                    uuid: cacheMedia.get(mediaPathRelative).uuid
+                })
+            } else {
+                return options.inverse(this)
+            }
         }
-      } catch(error) {
-            console.log("MEDIA HELPER ERROR at mediaExists", error)
-            return false
-      }
+
+        // if no explicite format was provided, return the path string
+        return mediaPathRelative;
+
+        /**
+         * shared function to check if a file is indexed in the database and therefore exists
+         * @param {String} resource a string representing the media resource, e.g. "article" or "page"
+         * @param {String} pathRelative an optional string for media of type "custom" that allows subpaths
+         * @returns 
+         */
+        function mediaExists(resource, pathRelative) {
+            try {
+                let fileName;
+                let fileExtension = "";
+                if (/\./gm.test(options.hash.name) === false) {
+                    fileExtension = "format" in options.hash ? "." + options.hash.format : ".webp";
+                }
+                switch (type) {
+                    case "custom":
+                        fileName = "size" in options.hash ? `${options.hash.name}_${options.hash.size}` : options.hash.name;
+                        pathRequest = file.utility.createMediaPathRelative(resource, uuid, type) + pathRelative;
+                        break;
+                    default:
+                        fileName = "size" in options.hash ? `${type}_${options.hash.size}` : type;
+                        pathRequest = file.utility.createMediaPathRelative(resource, uuid, type);
+                        break;
+                }
+                let exists = false;
+                mediaPathRelative = `/media${pathRequest}/${fileName}${fileExtension}`;
+                const mediaCached = cacheMedia.get(mediaPathRelative);
+                if (mediaCached !== undefined) {
+                    exists = mediaCached.exists
+                } else {
+                    console.log(`media path ${mediaPathRelative} not found in cache`)
+                    const pathAbsolute = file.utility.makePathAbsolute(`${pathRequest}/${fileName}${fileExtension}`, "media");
+                    const existsFileSystem = fs.existsSync(pathAbsolute);
+                    cacheMedia.set(mediaPathRelative, existsFileSystem)
+                    exists = existsFileSystem
+                }
+                if (exists) {
+                    return true
+                } else {
+                    mediaPathRelative = "";
+                    return false
+                }
+            } catch (error) {
+                console.log("MEDIA HELPER ERROR at mediaExists", error)
+                return false
+            }
+        }
+    } catch (error) {
+        return false
     }
-  } catch(error) {
-    return false
-  }
 }
 
 function initializeCache() {
@@ -147,16 +158,16 @@ function initializeCache() {
             for (const fileItem of cacheCoreFile) {
                 if (fileItem.kind === "media") {
                     cacheMedia.set(`/media${fileItem.path}/${fileItem.name}${fileItem.extension}`, {
-                      exists: true,
-                      uuid: fileItem.uuid
+                        exists: true,
+                        uuid: fileItem.uuid
                     })
                 }
             }
         }
         return true
-    } catch(error) {
+    } catch (error) {
         throw error
     }
 }
 
-export {initializeCache}
+export { initializeCache }
