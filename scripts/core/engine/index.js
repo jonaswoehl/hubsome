@@ -279,8 +279,7 @@ class Engine {
             const directory = await fs.readdir(this.config.layout_directory);
             for (const layout of directory) {
                 const pathCurrent = path.join(this.config.layout_directory, layout);
-                const stat = await fs.stat(pathCurrent);
-                if (stat.isDirectory()) {
+                if (await fs.stat(pathCurrent).isDirectory()) {
                     continue
                 }
                 layouts[layout.replace(regexExtension, "")] = await fs.readFile(pathCurrent, {
