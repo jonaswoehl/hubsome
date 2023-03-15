@@ -88,24 +88,18 @@ function remove(tokenUuid) {
   })
 }
 
-function verify(token) {
+function verify(token, resource) {
   return new Promise(function(resolve, reject) {
     connection.query({
-      sql: "SELECT * FROM token WHERE token=?",
-      values: [token]
+      sql: "SELECT EXISTS(SELECT * FROM token WHERE token=?" + (resource !== undefined ? " AND resource=?)" : ")"),
+      values: [token, resource]
     }, function(error, results, fields) {
       if (error) {
         reject(error)
       } else {
         // if a matching token was found, the array length is > 0
-        if (typeof results !== "undefined" && results.length > 0) {
-          try {
-            results[0].config = JSON.parse(results[0].config)
-          } catch(error) {
-            // to do
-          }
-          // with uuid and token matching there can only be one result, so the first element of the array is resolved
-          resolve(results[0]);
+        if (results.length > 0 && results[0][Object.keys(results[0])[0]] == true) {
+          resolve();
         } else {
           // reject into catch statement if no matching token was found
           reject();
