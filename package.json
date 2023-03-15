@@ -13,6 +13,7 @@
   "dependencies": {
     "adm-zip": "^0.5.9",
     "canvas": "^2.9.3",
+    "cors": "^2.8.5",
     "cron": "^2.0.0",
     "docx": "^7.4.1",
     "dotenv": "^16.0.3",
