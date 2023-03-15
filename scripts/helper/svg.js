@@ -29,23 +29,24 @@ export default function (subpath, options) {
     let assetsPath = path.join(config.app.asset.path, config.app.asset.directory);
     // check if the helper was called from the frontend or the backend to construct the correct file path
     // check if options object exists to allow calling the helper from outside of views
-    if (options.data.theme.path) {
-        // theme path was provided when compiling the template
-        assetsPath = path.join(options.data.theme.path, "assets")
-    } else if (options.data.engine.identifier === "frontend") {
-        // called from frontend
-        // extract the relative path from the absolute path of the rendered layout and cut off all unnecessary directories
-        const regexViews = /\/views.*/g;
-        const regexExtension = /\/extensions.*/g;
-        assetsPath = options.data.theme.path.replace(config.app.root + "/", "");
-        if (regexViews.test(options.data.theme.path)) {
-            assetsPath = assetsPath.replace(regexViews, "");
-        } else if (regexExtension.test(options.data.theme.path)) {
-            assetsPath = assetsPath.replace(regexExtension, "");
-        }
-        assetsPath = path.join(assetsPath, "assets")
-    } else {
-        target = "backend"
+    switch (options.data.engine.identifier) {
+        case "frontend":
+            // called from frontend
+            // extract the relative path from the absolute path of the rendered layout and cut off all unnecessary directories
+            const regexViews = /\/views.*/g;
+            const regexExtension = /\/extensions.*/g;
+            assetsPath = options.data.theme.path.replace(config.app.root + "/", "");
+            if (regexViews.test(options.data.theme.path)) {
+                assetsPath = assetsPath.replace(regexViews, "");
+            } else if (regexExtension.test(options.data.theme.path)) {
+                assetsPath = assetsPath.replace(regexExtension, "");
+            }
+            assetsPath = path.join(assetsPath, "assets")
+            break;
+        default:
+            // theme path was provided when compiling the template
+            target = "backend";
+            break;
     }
     // construct the path to the file
     const svgPath = subPathIsMediaPath ? file.utility.makePathAbsolute(subpath.replace(regexMedia, ""), "media") : path.join(assetsPath, subpath);
