@@ -53,7 +53,7 @@ function extend(articleItem, options) {
             const urlRoot = cacheCoreSetting.core.link.root.url !== null ? cacheCoreSetting.core.link.root.url : config.app.url;
             if (articleItem.file.media.avatar !== null) {
                 for (const avatar of articleItem.file.media.avatar) {
-                    avatar.url = path.join(urlRoot, config.app.media.directory + avatar.path, avatar.name + avatar.extension);
+                    avatar.url = new URL(path.join(config.app.media.directory + avatar.path, avatar.name + avatar.extension), urlRoot);
                     // avatar.url = path.join(urlRoot, "download", avatar.uuid)
                 }
             }
