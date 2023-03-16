@@ -215,7 +215,7 @@ class Engine {
     async getPartials(options) {
         try {
             if (this.config.partial_directory === undefined) {
-                throw "no partial directroy provided"
+                throw "no partial directory provided"
             }
             const directoryRoot = this.config.partial_directory;
             // build the file cache

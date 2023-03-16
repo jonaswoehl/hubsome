@@ -4,47 +4,45 @@ import * as database from "../database/index.js";
 import * as email from "../email/index.js";
 import * as config from "../../config.js";
 
-function getContext(extensionId) {
-    return new Promise(async function(resolve, reject) {
-        try {
-            const extension = await database.extension.data.getByCode(extensionId);
-            const context = {
-                utility: {
-                    core: config,
-                    email: {
-                        send: function(options) {
-                            return email.connection.sendMail(options)
-                        },
-                        mailbox: async function() {
-                            return await database.mailbox.all.get()
-                        }
+async function getContext(extensionId) {
+    try {
+        const extension = await database.extension.data.getByCode(extensionId);
+        const context = {
+            utility: {
+                core: config,
+                email: {
+                    send: function(options) {
+                        return email.connection.sendMail(options)
                     },
-                    engine: core.engine.frontend,
-                    extension: extension,
-                    locale: {
-                        localize: async function(resourceData, resource, targetLocale) {
-                            return await locale.localize.resource(resourceData, resource, targetLocale);
-                        },
-                        isSupported: async function(targetLocale) {
-                            return await locale.request.isLocaleSupported(targetLocale)
-                        }
+                    mailbox: async function() {
+                        return await database.mailbox.all.get()
+                    }
+                },
+                engine: core.engine.frontend,
+                extension: extension,
+                locale: {
+                    localize: async function(resourceData, resource, targetLocale) {
+                        return await locale.localize.resource(resourceData, resource, targetLocale);
                     },
-                    store: {
-                        get: async function() {
-                            const extensionData = await database.extension.data.get(extension.uuid);
-                            return extensionData.data
-                        },
-                        update: async function(data) {
-                            return await database.extension.data.updateData(extension.uuid, data)
-                        }
+                    isSupported: async function(targetLocale) {
+                        return await locale.request.isLocaleSupported(targetLocale)
+                    }
+                },
+                store: {
+                    get: async function() {
+                        const extensionData = await database.extension.data.get(extension.uuid);
+                        return extensionData.data
+                    },
+                    update: async function(data) {
+                        return await database.extension.data.updateData(extension.uuid, data)
                     }
                 }
-            };
-            resolve(context)
-        } catch(error) {
-            reject(error)
-        }
-    })
+            }
+        };
+        return context
+    } catch(error) {
+        throw error
+    }
 }
 
 function get(extensionId) {
