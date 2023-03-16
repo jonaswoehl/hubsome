@@ -87,6 +87,7 @@ router.get("/:resource/:identifier?", async function (req, res) {
             throw "locale is not supported"
         }
         const identifier = req.params.identifier ? req.params.identifier : null;
+        console.log(`[routes/api] locale checked after ${performance.now() - executionStart} ms`)
         // ----------
         // request data
         // ----------
@@ -121,10 +122,14 @@ router.get("/:resource/:identifier?", async function (req, res) {
             if (await locale.request.isLocaleSupported(localeRequest)) {
                 await locale.localize.resource(resourceData, resource, localeRequest)
             }
+            const t2 = performance.now();
             await extendExtensionData(resourceData, resource);
+            console.log(`[routes/api][extendExtensionData] extending all extensions took ${performance.now() - t2} ms`)
+            const t1 = performance.now();
             filterInternalProperty(resourceData);
+            console.log(`[routes/api][filterInternalProperty] done after ${performance.now() - t1} ms`)
             // write a record to the database for statistics
-            await database.event.data.create("api", res.locals.api.uuid, "request_success");
+            database.event.data.create("api", res.locals.api.uuid, "request_success");
             // send the request result
             res.json({
                 status: "success",
@@ -133,31 +138,44 @@ router.get("/:resource/:identifier?", async function (req, res) {
             })
         } else {
             // write a record to the database for statistics
-            await database.event.data.create("api", res.locals.api.uuid, "request_error-invalid");
+            database.event.data.create("api", res.locals.api.uuid, "request_error-invalid");
             throw "no resource specified";
         }
         // ----------
         // shared function for cleaning up properties only for app internal use
         // ----------
         function filterInternalProperty(resourceData) {
+            if (resourceData === null) {
+                return
+            }
             // properties that are not part of the database structure but are created from core scripts
             const internalProperty = ["custom"];
+            for (const property of internalProperty) {
+                if (property in resourceData === false) {
+                    continue
+                }
+                delete resourceData[property]
+            }
+            if (res.locals.api.config.property.exclude === null) {
+                return true
+            }
             filterKeys(resourceData);
             function filterKeys(item) {
-                if (typeof item === "object") {
-                    for (let property in item) {
-                        if (res.locals.api.config.property.exclude !== null && res.locals.api.config.property.exclude.some(function (internalPropertyItem) {
-                            return internalPropertyItem == property || internalProperty.some(function (item) {
-                                return item == property
-                            })
-                        })) {
-                            delete item[property]
-                        } else {
-                            if (typeof item[property] == "object") {
-                                filterInternalProperty(item[property])
-                                filterKeys(item[property])
-                            }
+                if (typeof item !== "object") {
+                    return
+                }
+                for (const property in item) {
+                    if (res.locals.api.config.property.exclude.some(function (internalPropertyItem) {
+                        return internalPropertyItem == property || internalProperty.some(function (item) {
+                            return item == property
+                        })
+                    })) {
+                        delete item[property]
+                    } else {
+                        if (typeof item[property] !== "object") {
+                            continue
                         }
+                        filterInternalProperty(item[property]);
                     }
                 }
             }
@@ -172,62 +190,58 @@ router.get("/:resource/:identifier?", async function (req, res) {
          * @param {string} resource the resource that is requested, e.g. "article"
          * @returns the extended resourceData object
          */
-        function extendExtensionData(resourceData, resource) {
-            return new Promise(async function (resolve, reject) {
-                try {
-                    // const activeThemeData = await database.theme.data.getActive();
-                    // const activeThemeFileData = await database.file.data.get(activeThemeData.file_uuid);
-                    // const themePath = path.join(config.app.root, activeThemeData.path);
-                    const cacheExtension = core.cache.core.get("extension");
-                    for (const extensionItem of cacheExtension) {
-                        try {
-                            if ("setting" in extensionItem.config && "core" in extensionItem.config.setting && "api" in extensionItem.config.setting.core && resource in extensionItem.config.setting.core.api && "extend" in extensionItem.config.setting.core.api[resource]) {
-                                const extensionObject = await extension.get(extensionItem.code);
-                                const extensionContext = await extension.getContext(extensionItem.code);
-                                let extensionData;
-                                switch (resource) {
-                                    case "article":
-                                        extensionData = {
-                                            reference_number: identifier,
-                                            locale: localeRequest
-                                        }
-                                        break;
-                                }
-                                for (const extendItem of extensionItem.config.setting.core.api[resource].extend) {
-                                    const t0 = performance.now()
-                                    try {
-                                        if (extendItem.async == true) {
-                                            resourceData[extendItem.id] = await extensionObject[extendItem.method](extensionData, extensionContext);
-                                        } else {
-                                            resourceData[extendItem.id] = extensionObject[extendItem.method](extensionData, extensionContext)
-                                        }
-                                        if ("property" in extendItem && extendItem.property.exclude !== null && Array.isArray(extendItem.property.exclude)) {
-                                            for (const excludeItem of extendItem.property.exclude) {
-                                                if (excludeItem in resourceData[extendItem.id]) {
-                                                    delete resourceData[extendItem.id][excludeItem]
-                                                }
+        async function extendExtensionData(resourceData, resource) {
+            try {
+                const cacheExtension = core.cache.core.get("extension");
+                for (const extensionItem of cacheExtension) {
+                    try {
+                        if ("setting" in extensionItem.config && "core" in extensionItem.config.setting && "api" in extensionItem.config.setting.core && resource in extensionItem.config.setting.core.api && "extend" in extensionItem.config.setting.core.api[resource]) {
+                            const extensionObject = await extension.get(extensionItem.code);
+                            const extensionContext = await extension.getContext(extensionItem.code);
+                            let extensionData;
+                            switch (resource) {
+                                case "article":
+                                    extensionData = {
+                                        reference_number: identifier,
+                                        locale: localeRequest
+                                    }
+                                    break;
+                            }
+                            for (const extendItem of extensionItem.config.setting.core.api[resource].extend) {
+                                const t0 = performance.now()
+                                try {
+                                    if (extendItem.async == true) {
+                                        resourceData[extendItem.id] = await extensionObject[extendItem.method](extensionData, extensionContext);
+                                    } else {
+                                        resourceData[extendItem.id] = extensionObject[extendItem.method](extensionData, extensionContext)
+                                    }
+                                    if ("property" in extendItem && extendItem.property.exclude !== null && Array.isArray(extendItem.property.exclude)) {
+                                        for (const excludeItem of extendItem.property.exclude) {
+                                            if (excludeItem in resourceData[extendItem.id]) {
+                                                delete resourceData[extendItem.id][excludeItem]
                                             }
                                         }
-                                    } catch (error) {
-                                        resourceData[extendItem.id] = null;
-                                        // throw error
                                     }
-                                    console.log(`[routes/api][extendExtensionData] executed extension ${extendItem.id} in ${performance.now() - t0} ms`)
+                                } catch (error) {
+                                    resourceData[extendItem.id] = null;
+                                    // throw error
                                 }
-                            } else {
-                                throw "no methods available"
+                                console.log(`[routes/api][extendExtensionData] executed extension ${extendItem.id} in ${performance.now() - t0} ms`)
                             }
-                        } catch (error) {
-                            // console.log(`[api/extension] error at extendExtensionData for extension ${extensionItem.code}: ${error}`)
+                        } else {
+                            throw "no methods available"
                         }
+                    } catch (error) {
+                        // console.log(`[api/extension] error at extendExtensionData for extension ${extensionItem.code}: ${error}`)
                     }
-                    resolve()
-                } catch (error) {
-                    reject(error)
                 }
-            })
+                return true
+            } catch (error) {
+                throw error
+            }
         }
     } catch (error) {
+        console.log(error)
         // handling of global error
         res.json({
             status: "error",
