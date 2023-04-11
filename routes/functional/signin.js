@@ -4,7 +4,8 @@ built in modules
 import express from "express";
 const router = express.Router();
 import path from "path";
-import fs from "fs";
+import { promises as fs } from "fs";
+import bodyParser from "body-parser";
 /*
 custom modules
 */
@@ -12,7 +13,6 @@ import * as database from "../../scripts/database/index.js";
 import * as email from "../../scripts/email/index.js";
 import * as shared from "../../scripts/shared/index.js";
 import * as config from "../../config.js";
-import * as route from "../../scripts/route/index.js";
 import * as core from "../../scripts/core/index.js";
 
 /*
@@ -22,7 +22,8 @@ usage in html forms:
 member: <form action="/signin" method="post"></form>
 user: <form action="/signin/user" method="post"></form>
 */
-router.post("/:target?", async function(req, res, next) {
+router.post("/:target?", bodyParser.urlencoded({ extended: true }), async function(req, res, next) {
+    console.log(req.body)
     // get the target dynamically from the post URL
     const target = req.params.target;
     // get the input email address from the <input name="email"> tag
@@ -62,71 +63,71 @@ router.post("/:target?", async function(req, res, next) {
             break;
     }
     try {
-    // evaluate the result of the check
-    if (emailAdressIsVerified) {
-        // get the uuid of the member or user
-        const uuid = await database[resource].data.getUuid(emailAddress);
-        // get the data of the user that requested the signin
-        const recipientData = await database[resource].data.get(uuid);
-        // get the business data if the user is assigned to a business
-        const recipientBusiness = recipientData.business_uuid !== null ? await database.business.data.get(recipientData.business_uuid) : null;
-        // check if either the user or the business is not marked as active
-        // if so, deny the signin
-        if (recipientData.active == false || (recipientBusiness !== null && recipientBusiness.active == false)) {
+        // evaluate the result of the check
+        if (emailAdressIsVerified) {
+            // get the uuid of the member or user
+            const uuid = await database[resource].data.getUuid(emailAddress);
+            // get the data of the user that requested the signin
+            const recipientData = await database[resource].data.get(uuid);
+            // get the business data if the user is assigned to a business
+            const recipientBusiness = recipientData.business_uuid !== null ? await database.business.data.get(recipientData.business_uuid) : null;
+            // check if either the user or the business is not marked as active
+            // if so, deny the signin
+            if (recipientData.active == false || (recipientBusiness !== null && recipientBusiness.active == false)) {
+                throw new shared.status.Status(403)
+            }
+            // generate a token for the sign in event
+            const token = shared.token.create(config.security.token_length);
+            // ----------
+            // enable automatic redirecting after successful signin
+            // ----------
+            // initialize the variable that will hold the token config; defaults to null
+            let tokenConfig = null;
+            if (req.query.redirect) {
+                tokenConfig = {
+                    redirect: req.query.redirect
+                }
+            }
+            // register the token in the database
+            await database.token.data.register(resource, uuid, token, tokenConfig, shared.token.getExpiryDate(new Date()));
+            const tokenData = await database.token.data.getByToken(token);
+            // send an email with the sign in token to the successfully verified email address
+            await email.signin.send(recipientData, tokenData, resource, req.sessionID);
+            // redirect and render a confirmation site
+            // display information of the request as confirmation
+            try {
+                await fs.access(path.join(config.app.root, viewDirectory, "status.hbs"));
+                viewName = "status.hbs";
+            } catch(error) {
+                console.log(error)
+            }
+            const context = {
+                status: new shared.status.Status(200),
+                route: "signin",
+                signin: {
+                    resource: resource,
+                    resource_data: recipientData
+                }
+            };
+            const cache = core.cache.session.get(req.sessionID);
+            const html = await renderEngine.renderViewFromFile(path.join(viewDirectory, viewName), {...cache, ...context});
+            res.send(html)
+        } else {
             throw new shared.status.Status(403)
         }
-        // generate a token for the sign in event
-        const token = shared.token.create(config.security.token_length);
-        // ----------
-        // enable automatic redirecting after successful signin
-        // ----------
-        // initialize the variable that will hold the token config; defaults to null
-        let tokenConfig = null;
-        if (req.query.redirect) {
-            tokenConfig = {
-                redirect: req.query.redirect
-            }
-        }
-        // register the token in the database
-        await database.token.data.register(resource, uuid, token, tokenConfig, shared.token.getExpiryDate(new Date()));
-        const tokenData = await database.token.data.getByToken(token)
-        // send an email with the sign in token to the successfully verified email address
-        await email.signin.send(recipientData, tokenData, resource, req.sessionID);
-        // redirect and render a confirmation site
-        // display information of the request as confirmation
-        if (fs.existsSync(path.join(config.app.root, viewDirectory, "status.hbs")) == true) {
-            viewName = "status.hbs"
-        }
-        const context = {
-            status: new shared.status.Status(200),
-            route: "signin",
-            signin: {
-                resource: resource,
-                resource_data: recipientData
-            }
-        };
-        const cache = core.cache.session.get(req.sessionID);
-        renderEngine.renderViewFromFile(path.join(viewDirectory, viewName), {...cache, ...context}, function(error, html) {
-            if (error) {
-                throw `error rendering success view: ${error}`
-            }
-
-            res.send(html)
-        })
-    } else {
-        throw new shared.status.Status(403)
-    }
     } catch(error) {
         console.log(error)
-        if (fs.existsSync(path.join(config.app.root, viewDirectory, "status.hbs")) == true) {
-            viewName = "status.hbs"
+        try {
+            await fs.access(path.join(config.app.root, viewDirectory, "status.hbs"));
+            viewName = "status.hbs";
+        } catch(error) {
+
         }
-        renderEngine.renderView(path.join(viewDirectory, viewName), {
+        const html = await renderEngine.renderViewFromFile(path.join(viewDirectory, viewName), {
             status: new shared.status.Status(400),
             error: error
-        }, function(error, html) {
-            res.send(html)
-        })
+        });
+        res.send(html);
     }
 })
 

@@ -10,7 +10,7 @@ export default function(variable, value, options) {
         }
         const updated = setProperty(this, variable, value)
         const keyFirst = variable.split(".").shift();
-        this[keyFirst] = {...updated[keyFirst]}        
+        this[keyFirst] = {...updated[keyFirst]}
     } else {
         this[variable] = value
     }

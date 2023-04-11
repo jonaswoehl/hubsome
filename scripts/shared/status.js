@@ -22,4 +22,4 @@ class Status {
     }
   }
   
-  export {Status}
+  export { Status }
