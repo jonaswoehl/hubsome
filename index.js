@@ -3,7 +3,6 @@ import express from "express";
 import https from "https";
 import { promises as fs } from "fs";
 import path from "path";
-import bodyParser from "body-parser";
 import * as config from "./config.js";
 import { boot, schedule } from "./scripts/core/index.js";
 const core = {
@@ -22,12 +21,6 @@ const server = https.createServer({
 // App initiliazation
 // Registering of view engine
 // --------------------------------------------------
-
-// allows for getting data of html forms (e.g. email address on signin)
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({
-    extended: true
-}));
 
 await core.boot.execute();
 core.schedule.executeDefault();
