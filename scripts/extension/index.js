@@ -3,8 +3,10 @@ import * as locale from "../locale/index.js";
 import * as database from "../database/index.js";
 import * as email from "../email/index.js";
 import * as config from "../../config.js";
+import { create as createUuid } from "../shared/uuid.js";
+import { addSocketCallback } from "../socket/connection.js";
 
-async function getContext(extensionId) {
+async function getContext(extensionId, sessionId) {
     try {
         const extension = await database.extension.data.getByCode(extensionId);
         const context = {
@@ -27,6 +29,12 @@ async function getContext(extensionId) {
                     isSupported: async function(targetLocale) {
                         return await locale.request.isLocaleSupported(targetLocale)
                     }
+                },
+                socket: {
+                    emit: (function(route, data) {
+                        const uuid = createUuid();
+                        addSocketCallback(this, uuid, data, route)
+                    }).bind(sessionId)
                 },
                 store: {
                     get: async function() {
