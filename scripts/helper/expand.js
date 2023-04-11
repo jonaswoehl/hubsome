@@ -40,7 +40,7 @@ export default function(options) {
   }
   let toggleString = "";
   if (options.hash.toggle && options.hash.toggle == true) {
-    let template = core.engine.backend._compileTemplate(fs.readFileSync(path.join(config.app.root, "views/partials/shared/input/toggle.hbs")).toString());
+    let template = core.engine.backend._compileTemplate(fs.readFileSync(path.join(config.app.root, "views/partials/input/toggle.hbs")).toString());
     // render the template and pass in the custom helpers
     let context = {
       resource: options.hash.toggle_resource,
