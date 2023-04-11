@@ -188,8 +188,12 @@ async function startServer() {
                             sftp.attrs(reqId, getFileAttributes(requestResourceData.content, "file"))
                         })
                         sftp.on("LSTAT", function(reqId, path) {
-                            const requestResourceData = getRequestResourceData(path);
-                            sftp.attrs(reqId, getFileAttributes(requestResourceData.content, "file"));
+                            try {
+                                const requestResourceData = getRequestResourceData(path);
+                                sftp.attrs(reqId, getFileAttributes(requestResourceData.content, getFileType(path)));
+                            } catch(error) {
+                                sftp.attrs(reqId, getFileAttributes(" ", getFileType(path)))
+                            }
                         })
                         sftp.on("OPEN", function(reqId, filename, flags) {
                             console.log(`SSH2 OPEN ${filename} with reqId ${reqId}`)
@@ -283,6 +287,24 @@ async function startServer() {
 
 /**
  * 
+ * @param {*} path 
+ * @returns 
+ */
+function getFileType(path) {
+    return isFile(path) ? "file" : "directory"
+}
+
+/**
+ * 
+ * @param {*} path 
+ * @returns 
+ */
+function isFile(path) {
+    return /\..*$/gm.test(path)
+}
+
+/**
+ * 
  * @param {String} path requested file path in the format /{resource}/{slug}/main.{format}
  * @returns {Object} containing various information about the requested resource and the requested content (hbs, css or js)
  */
@@ -332,7 +354,7 @@ function getRequestResourceData(path) {
         }
     } catch(error) {
         console.log(`error at getRequestResourceData: ${error}`)
-        return null
+        throw error
     }
 }
 function getFileLongname(fileName, fileType) {
