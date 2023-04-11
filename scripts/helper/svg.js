@@ -21,6 +21,7 @@ let target = "frontend";
 
 export default function (subpath, options) {
     // regex to evaluate, wether the helper was called from the backend or the frontend
+    const regexPathAbsolute = new RegExp("^" + config.app.root, "gm");
     const regexMedia = /^\/media/g;
     const subPathIsMediaPath = regexMedia.test(subpath);
     // initialize the variable that will hold the relative path (to the app) of the svg to read
@@ -49,7 +50,10 @@ export default function (subpath, options) {
             break;
     }
     // construct the path to the file
-    const svgPath = subPathIsMediaPath ? file.utility.makePathAbsolute(subpath.replace(regexMedia, ""), "media") : path.join(assetsPath, subpath);
+    let svgPath = subPathIsMediaPath ? file.utility.makePathAbsolute(subpath.replace(regexMedia, ""), "media") : path.join(assetsPath, subpath);
+    if (regexPathAbsolute.test(subpath) === true) {
+        svgPath = subpath;
+    }
     try {
         const cacheTarget = target === "frontend" ? cacheHelperSvgFrontend : cacheHelperSvgBackend;
         const svgCached = cacheTarget.get(svgPath);
