@@ -3,11 +3,10 @@ import path from "path";
 import * as core from "../core/index.js";
 import * as extension from "../extension/index.js";
 
-import { socketExtension, executeSocketCallback } from "../socket/connection.js";
+import { addSocketCallback } from "../socket/connection.js";
 
 export default function(identifier, method, options) {
     try {
-        const t0 = performance.now();
         const uuid = crypto.randomUUID();
         (async function() {
             const cacheCoreExtension = core.cache.core.get("extension");
@@ -22,7 +21,7 @@ export default function(identifier, method, options) {
             }
             const themeActive = core.cache.theme.get("data");
             const extensionRoot = await import(path.join(themeActive.file.path_absolute, "extensions", "index.js"));
-            const extensionContext = await extension.getContext(identifier);
+            const extensionContext = await extension.getContext(identifier, options.data.root.session.id);
             const sessionCache = core.cache.session.get(options.data.root.session.id);
             const coreContext = {...extensionContext, ...sessionCache};
             const templateOptions = {};
@@ -32,13 +31,19 @@ export default function(identifier, method, options) {
                     templateOptions[key.replace(regexOption, "")] = options.hash[key]
                 }
             }
-            let data = null;
+            // check if methold should be called synchronously
+            if ("async" in options.hash === false || options.hash.async !== true) {
+                const data = extensionRoot[identifier][method](templateOptions, coreContext);
+                return options.fn(
+                    {
+                        ...this,
+                        ...data
+                    }
+                )
+            }
+            // method was called asynchronously
             const t1 = performance.now();
-            if ("async" in options.hash && options.hash.async === true) {
-                data = await extensionRoot[identifier][method](templateOptions, coreContext);
-            } else {
-                data = extensionRoot[identifier][method](templateOptions, coreContext);
-            };
+            const data = await extensionRoot[identifier][method](templateOptions, coreContext);
             console.log(`[scripts/helper/extension] ${identifier} executed method ${method} in ${performance.now() - t1} ms`);
             // call the callback to send the result to the client
             callback(data);
@@ -49,16 +54,7 @@ export default function(identifier, method, options) {
                         ...data
                     }
                 );
-                if (socketExtension.has(options.data.root.session.id) === false) {
-                    socketExtension.set(options.data.root.session.id, []);
-                }
-                const callbackArray = socketExtension.get(options.data.root.session.id);
-                callbackArray.push({
-                    uuid: uuid,
-                    data: result
-                });
-                socketExtension.set(options.data.root.session.id, callbackArray);
-                executeSocketCallback(options.data.root.session.id);
+                addSocketCallback(options.data.root.session.id, uuid, result, "render/async");
             }
         })();
         // return the dom placeholder that will be replaced after successfull execution
