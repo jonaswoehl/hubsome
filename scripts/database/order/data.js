@@ -13,7 +13,7 @@ const database = {
     orderHasResource: orderHasResource
 }
 
-const status = [
+const statusValid = [
     {
         code: "pending"
     }, 
@@ -35,7 +35,9 @@ const status = [
     {
         code: "closed"
     }
-]
+];
+
+const sourceValid = ["core", "api"];
 
 function get(orderUuid) {
     return new Promise(function(resolve, reject) {
@@ -56,6 +58,42 @@ function get(orderUuid) {
     })
 }
 
+function create(uuid, referenceNumber, resourceUuid, resource, status, source, article) {
+    return new Promise(async function(resolve, reject) {
+        try {
+            if (uuid === null) {
+                uuid = shared.uuid.create()
+            }
+            if (Array.isArray(article) === false) {
+                throw "article is not of type array"
+            }
+            if (article.length === 0) {
+                throw "no articles provided"
+            }
+            if (sourceValid.includes(source) === false) {
+                throw "source is not valid"
+            }
+            if (status === null || statusValid.includes(status) === false) {
+                status = "pending"
+            }
+            connection.query({
+                sql: "INSERT INTO `order` (uuid, reference_number, resource_uuid, resource, status, source, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                values: [uuid, referenceNumber, resourceUuid, resource, status, source, resource]
+            }, async function(error, results, fields) {
+                if (error) {
+                    throw error
+                }
+                for (const articleItem of article) {
+                    await database.orderHasResource.article.create(uuid, articleItem.uuid, article)
+                }
+                resolve(uuid)
+            })
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
 function createFromCart(cartUuid, orderUuid) {
     return new Promise(async function(resolve, reject) {
         try {
@@ -66,19 +104,18 @@ function createFromCart(cartUuid, orderUuid) {
                 throw `no articles in cart ${cartData.uuid}`
             }
             connection.query({
-                sql: "INSERT INTO `order` (uuid, reference_number, resource_uuid, resource, status, created_by) VALUES (?, ?, ?, ?, ?, ?)",
-                values: [uuid, "123", cartData.resource_uuid, cartData.resource, "pending", cartData.resource]
+                sql: "INSERT INTO `order` (uuid, reference_number, resource_uuid, resource, status, source, created_by) VALUES (?, ?, ?, ?, ?, ?)",
+                values: [uuid, "123", cartData.resource_uuid, cartData.resource, "pending", "core", cartData.resource]
             }, async function(error, results, fields) {
                 if (error) {
                     throw error
                 } else {
-                    const articleDataProperty = ["reference_number", "name", "price_cost", "price_sales"]
                     for (const articleItem of cartData.article) {
                         await database.orderHasResource.article.create(uuid, articleItem.uuid, articleItem)
                     }
                     await database.cart.data.remove(cartUuid);
                     await database.cartHasResource.article.clear(cartUuid);
-                    resolve();             
+                    resolve(uuid);
                 }
             })
         } catch(error) {
@@ -87,4 +124,4 @@ function createFromCart(cartUuid, orderUuid) {
     })
 }
 
-export {get, createFromCart}
+export { get, create, createFromCart }
