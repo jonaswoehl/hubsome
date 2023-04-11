@@ -99,17 +99,16 @@ function getLayout(themeData) {
     })
 }
 
-function getHelper(themeData) {
-    return new Promise(async function(resolve, reject) {
-        try {
-            const themeActive = themeData !== undefined ? themeData : await get();
-            const pathDirectory = path.join(config.app.root, `content/themes/${themeActive.file.name}/helpers/index.js`);
-            const helper = await import(pathDirectory);
-            resolve(helper)
-        } catch(error) {
-            reject(error)
-        }
-    })
+async function getHelper(themeData) {
+    try {
+        const themeActive = themeData !== undefined ? themeData : await get();
+        const pathDirectory = path.join(config.app.root, `content/themes/${themeActive.file.name}/helpers/index.js`);
+        const helper = await import(pathDirectory);
+        return helper
+    } catch(error) {
+        throw error
+    }
+}
 }
 
 function initializeExtensionToDatabase(themeData) {
