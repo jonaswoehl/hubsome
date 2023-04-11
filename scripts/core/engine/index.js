@@ -44,7 +44,7 @@ class Engine {
             }
         };
 
-        this.engine = this.renderViewFromFile.bind(this)
+        this.engine = this.expressRenderView.bind(this)
     }
 
     /**
@@ -119,18 +119,27 @@ class Engine {
         return renderOptions
     }
 
+    async expressRenderView(filePath, options, callback) {
+        try {
+            if (typeof options === "function") {
+                callback = options;
+                options = {};
+            }
+            const html = await this.renderViewFromFile(filePath, options);
+            return callback(null, html)
+        } catch(error) {
+            callback(error)
+        }
+    }
+
     /**
      * 
      * @param {*} filePath 
      * @param {*} options 
      * @param {*} callback 
      */
-    async renderViewFromFile(filePath, options, callback) {
+    async renderViewFromFile(filePath, options) {
         try {
-            if (typeof options === "function") {
-                callback = options;
-                options = {};
-            }
             const t0 = performance.now()
             const template = await this.getTemplateFromFile(filePath, {
                 cache: options.cache
@@ -138,25 +147,21 @@ class Engine {
             // console.log(`get template from file took ${performance.now() - t0} ms`)
             const t1 = performance.now()
             const renderOptions = await this.getRenderOptions(options, "view");
-            console.log(`getRenderOptions took ${performance.now() - t1} ms`)
-            try {
-                const t2 = performance.now()
-                let html = this.renderTemplate(template, options, renderOptions);
-                // console.log(`renderTemplate took ${performance.now() - t2} ms`)
-                const layoutPath = this.resolveLayoutPath(renderOptions.layout);
-                if (layoutPath !== null) {
-                    const templateLayout = await this.getTemplateFromFile(layoutPath, {
-                        cache: options.cache
-                    }, "layout");
-                    html = await this.renderTemplate(templateLayout, {
-                        ...options,
-                        view: html
-                    }, renderOptions)
-                };
-                callback(null, html)
-            } catch(error) {
-                callback(error)
-            }
+            console.log(`getRenderOptions took ${performance.now() - t1} ms`);
+            const t2 = performance.now()
+            let html = this.renderTemplate(template, options, renderOptions);
+            // console.log(`renderTemplate took ${performance.now() - t2} ms`)
+            const layoutPath = this.resolveLayoutPath(renderOptions.layout);
+            if (layoutPath !== null) {
+                const templateLayout = await this.getTemplateFromFile(layoutPath, {
+                    cache: options.cache
+                }, "layout");
+                html = await this.renderTemplate(templateLayout, {
+                    ...options,
+                    view: html
+                }, renderOptions)
+            };
+            return html
         } catch(error) {
             throw error
         }

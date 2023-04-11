@@ -2,64 +2,58 @@ import * as config from "../../config.js";
 import connection from "./connection.js";
 import * as session from "../session/index.js";
 import * as core from "../core/index.js";
-import * as database from "../database/index.js";
 
-function send(recipientData, tokenData, resource, sessionId) {
-  return new Promise(async function(resolve, reject) {
+async function send(recipientData, tokenData, resource, sessionId) {
     try {
-      const cacheThemeView = core.cache.theme.get("view");
-      const cacheThemeLayout = core.cache.theme.get("layout");
-      // ----------
-      // default behaviour
-      // ----------
-      // default view path from core
-      let viewPath = "views/email/signin.hbs";
-      // default rendering engine
-      let renderEngine = core.engine.backend;
-      let layout = "email";
-      // ----------
-      // custom template
-      // ----------
-      const themeActive = core.cache.theme.get("data");
-      // check if the theme comes with a custom template
-      // if yes, use it
-      if (cacheThemeView.includes("email_signin")) {
-        renderEngine = core.engine.frontend;
-        viewPath = `content/themes/${themeActive.file.name}/views/email_signin.hbs`
-      }
-      if (cacheThemeLayout.includes("email") === false) {
-        layout = false
-      }
-      // ----------
-      // final rendering
-      // ----------
-      recipientData.resource = resource;
-      const context = {...core.cache.session.get(sessionId), ...{
-        layout: layout,
-        signin: {
-          url: session.signinUrl.create(tokenData.token),
-          token: tokenData,
-          recipient: recipientData
+        const cacheThemeView = core.cache.theme.get("view");
+        const cacheThemeLayout = core.cache.theme.get("layout");
+        // ----------
+        // default behaviour
+        // ----------
+        // default view path from core
+        let viewPath = "views/email/signin.hbs";
+        // default rendering engine
+        let renderEngine = core.engine.backend;
+        let layout = "email";
+        // ----------
+        // custom template
+        // ----------
+        const themeActive = core.cache.theme.get("data");
+        // check if the theme comes with a custom template
+        // if yes, use it
+        if (cacheThemeView.includes("email_signin")) {
+            renderEngine = core.engine.frontend;
+            viewPath = `content/themes/${themeActive.file.name}/views/email_signin.hbs`
         }
-      }};
-      renderEngine.renderViewFromFile(viewPath, context, async function(error, html) {
-        if (error) {
-          throw error
-        } else {
-          await connection.sendMail({
+        if (cacheThemeLayout.includes("email") === false) {
+            layout = false
+        }
+        // ----------
+        // final rendering
+        // ----------
+        recipientData.resource = resource;
+        const context = {
+            ...core.cache.session.get(sessionId), ...{
+                layout: layout,
+                signin: {
+                    url: session.signinUrl.create(tokenData.token),
+                    token: tokenData,
+                    recipient: recipientData
+                }
+            }
+        };
+        const html = await renderEngine.renderViewFromFile(viewPath, context);
+        await connection.sendMail({
             from: config.email.sender.signin,
             to: recipientData.email,
             subject: "Ihr Login-Link",
             text: "Textversion",
             html: html
-          });
-          resolve();
-        }
-      })
-    } catch(error) {
-      reject(error)
+        });
+        return true
+    } catch (error) {
+        throw error
     }
-  })
 }
 
-export {send};
+export { send };

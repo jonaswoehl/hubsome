@@ -588,19 +588,14 @@ export default async function (socket, sessionData) {
             if (themeActive === null) {
                 throw "no active theme found"
             }
-            core.engine.frontend.renderViewFromFile(`content/themes/${themeActive.file.name}/views/partials/${data.path}.hbs`, {
+            const html = await core.engine.frontend.renderViewFromFile(`content/themes/${themeActive.file.name}/views/partials/${data.path}.hbs`, {
                 ...context, ...data.options, ...{
                     layout: "layout" in data ? data.layout : false
                 }
-            }, function (error, html) {
-                if (error) {
-                    throw error
-                } else {
-                    callback({
-                        status: "success",
-                        data: html
-                    })
-                }
+            });
+            callback({
+                status: "success",
+                data: html
             })
         } catch (error) {
             callback({
@@ -620,19 +615,14 @@ export default async function (socket, sessionData) {
             if (themeActive === null) {
                 throw "no active theme found"
             }
-            core.engine.frontend.renderViewFromFile(`content/themes/${themeActive.file.name}/views/${data.path}.hbs`, {
+            const html = await core.engine.frontend.renderViewFromFile(`content/themes/${themeActive.file.name}/views/${data.path}.hbs`, {
                 ...context, ...data.options, ...{
                     layout: "layout" in data ? data.layout : false
                 }
-            }, function (error, html) {
-                if (error) {
-                    throw error
-                } else {
-                    callback({
-                        status: "success",
-                        data: html
-                    })
-                }
+            });
+            callback({
+                status: "success",
+                data: html
             })
         } catch (error) {
             callback({
@@ -708,7 +698,7 @@ export default async function (socket, sessionData) {
         try {
             const extensionRoot = await extension.get(data.id);
             const cacheSession = core.cache.session.get(sessionData.session_id);
-            const extensionContext = await extension.getContext(data.id);
+            const extensionContext = await extension.getContext(data.id, sessionData.session_id);
             const coreContext = { ...extensionContext, ...cacheSession };
             // execute the method
             let async = false;
