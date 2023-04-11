@@ -1,5 +1,6 @@
 import * as advisor from "./advisor/index.js";
 import * as api from "./api/index.js";
+import * as apiHasResource from "./api_has_resource/index.js";
 import * as article from "./article/index.js";
 import * as articleHasResource from "./article_has_resource/index.js";
 import * as business from "./business/index.js";
@@ -57,4 +58,4 @@ import * as token from "./token/index.js";
 import * as user from "./user/index.js";
 import * as voucher from "./voucher/index.js";
 
-export {advisor, api, article, articleHasResource, business, businessHasResource, cart, cartHasResource, chat, chatHasResource, cookie, component, country, currency, division, email, emailHasResource, event, extension, field, file, fileHasResource, gender, guest, inquiry, inquiryHasResource, locale, mailbox, member, membership, message, messageHasResource, navigation, navigationHasResource, order, orderHasResource, page, pageHasResource, post, postHasResource, promotion, promotionHasResource, role, roleHasResource, script, scriptHasResource, section, sectionHasResource, session, setting, setup, share, survey, tag, theme, token, user, voucher}
+export {advisor, api, apiHasResource, article, articleHasResource, business, businessHasResource, cart, cartHasResource, chat, chatHasResource, cookie, component, country, currency, division, email, emailHasResource, event, extension, field, file, fileHasResource, gender, guest, inquiry, inquiryHasResource, locale, mailbox, member, membership, message, messageHasResource, navigation, navigationHasResource, order, orderHasResource, page, pageHasResource, post, postHasResource, promotion, promotionHasResource, role, roleHasResource, script, scriptHasResource, section, sectionHasResource, session, setting, setup, share, survey, tag, theme, token, user, voucher}

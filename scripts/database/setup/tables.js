@@ -65,6 +65,17 @@ export default {
     `,
     dropQuery: "DROP TABLE IF EXISTS api"
   },
+  api_has_resource: {
+    createQuery: `CREATE TABLE IF NOT EXISTS api_has_resource (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      api_uuid VARCHAR(36) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL,
+      resource VARCHAR(50) NOT NULL,
+      PRIMARY KEY (id)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS api_has_resource"
+  },
   article: {
     createQuery: `CREATE TABLE IF NOT EXISTS article (
       id INT(4) UNSIGNED AUTO_INCREMENT,
@@ -372,6 +383,7 @@ export default {
       path VARCHAR(255) NOT NULL,
       extension VARCHAR(36),
       size BIGINT UNSIGNED NOT NULL,
+      version VARCHAR(50) DEFAULT NULL,
       config TEXT,
       active BOOLEAN NOT NULL DEFAULT false,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -619,7 +631,19 @@ export default {
       reference_number VARCHAR(255) NOT NULL UNIQUE,
       resource_uuid VARCHAR(36) NOT NULL,
       resource VARCHAR(50) NOT NULL,
+      shipment_street VARCHAR(255) DEFAULT NULL,
+      shipment_sreet_number VARCHAR(50) DEFAULT NULL,
+      shipment_city VARCHAR(255) DEFAULT NULL,
+      shipment_postal_code VARCHAR(50) DEFAULT NULL,
+      shipment_country_uuid VARCHAR(36) DEFAULT NULL,
+      invoice_street VARCHAR(255) DEFAULT NULL,
+      invoice_sreet_number VARCHAR(50) DEFAULT NULL,
+      invoice_city VARCHAR(255) DEFAULT NULL,
+      invoice_postal_code VARCHAR(50) DEFAULT NULL,
+      invoice_country_uuid VARCHAR(36) DEFAULT NULL,
+      drop_shipping BOOLEAN NOT NULL DEFAULT false,
       status VARCHAR(50) NOT NULL,
+      source VARCHAR(50) NOT NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       created_by VARCHAR(36) NOT NULL,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
