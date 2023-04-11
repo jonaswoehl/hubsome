@@ -38,6 +38,9 @@ function initialize() {
             // get all helper functions
             const helper = await theme.active.getHelper(themeActive);
             cache.set("helper", helper);
+            // get all listener functions
+            const listener = await theme.active.getListener(themeActive);
+            cache.set("listener", listener);
             resolve()
         } catch(error) {
             reject(`[core/cache] initializeTheme() error: ${error}`)

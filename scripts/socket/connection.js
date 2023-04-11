@@ -3,6 +3,7 @@ import { Server } from "socket.io";
 import socketFrontendRoute from "./frontend.js";
 import socketBackendRoute from "./backend.js";
 import { sessionCookieName } from "../session/setup/index.js";
+import { cache as cacheTheme } from "../core/cache/theme.js";
 
 const socketExtension = new Map();
 const socketSession = new Map();
@@ -54,6 +55,14 @@ export default function (server) {
             socketSession.delete(sessionData.session_id);
             socketExtension.delete(sessionData.session_id)
         });
+        socket.on("listener", function(data) {
+            const { uuid, listener } = data;
+            const listenerTheme = cacheTheme.get("listener");
+            if (listener in listenerTheme === false) {
+                throw "listener not found"
+            };
+            listenerTheme[listener](null, null);
+        });
         // proceed to the actual socket routes
         socketFrontendRoute(socket, sessionData);
     })
@@ -101,8 +110,9 @@ function executeSocketCallback(sessionId) {
     if (socketSession.has(sessionId) && socketExtension.has(sessionId)) {
         const callbackArray = socketExtension.get(sessionId);
         const socket = socketSession.get(sessionId);
-        for (const { uuid, data } of callbackArray) {
-            socket.emit("render/async", {
+        for (const { uuid, data, route } of callbackArray) {
+            socket.emit(route, {
+                status: "success",
                 uuid: uuid,
                 data: data
             })
@@ -111,4 +121,25 @@ function executeSocketCallback(sessionId) {
     }
 }
 
-export { getSessionIdFromSocket, socketExtension, executeSocketCallback }
+/**
+ * 
+ * @param {*} sessionId 
+ * @param {*} callbackUuid 
+ * @param {*} callbackData 
+ * @param {*} callbackRoute 
+ */
+function addSocketCallback(sessionId, callbackUuid, callbackData, callbackRoute) {
+    if (socketExtension.has(sessionId) === false) {
+        socketExtension.set(sessionId, [])
+    }
+    const callbackArray = socketExtension.get(sessionId);
+    callbackArray.push({
+        uuid: callbackUuid,
+        data: callbackData,
+        route: callbackRoute
+    });
+    socketExtension.set(sessionId, callbackArray);
+    executeSocketCallback(sessionId);
+}
+
+export { getSessionIdFromSocket, socketExtension, socketSession, addSocketCallback, executeSocketCallback }
