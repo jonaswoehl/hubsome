@@ -77,7 +77,7 @@ function getSiteHeader(siteData, type) {
         <meta property="og:title" content="${siteData.title}"/>
         <meta property="og:description" content="${"excerpt" in siteData ? siteData.excerpt : ""}">
         <meta property="og:type" content="${typeof type !== "undefined" && type == "post" ? "article": "website"}">
-        ${siteData.css !== null || siteData.css !== "" ? `<style>${siteData.css}</style>`: ""}
+        ${siteData.css !== null || siteData.css !== "" ? `<style data-core-type="inject">${siteData.css}</style>`: ""}
     `
 }
 
@@ -99,7 +99,7 @@ function getFooter(options) {
 
 function getSiteFooter(siteData, type) {
     return `
-        <script type="text/javascript">${siteData.js ? siteData.js : ""}</script>
+        <script type="text/javascript" data-core-type="inject">${siteData.js ? siteData.js : ""}</script>
     `
 }
 

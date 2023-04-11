@@ -13,6 +13,7 @@ import fileSize from "./file_size.js";
 import get from "./get.js";
 import has from "./has.js";
 import insert from "./insert.js";
+import link from "./link.js";
 import lookupArray from "./lookup_array.js";
 import math from "./math.js";
 import media from "./media.js";
@@ -26,4 +27,5 @@ import terminology from "./terminology.js";
 import svg from "./svg.js";
 import thumbnail from "./thumbnail.js";
 import typeOf from "./type_of.js";
-export {array, asset, async, avatar, calculate, concat, data, date, expand, extension, foreach, fileSize, get, has, insert, lookupArray, math, media, set, string, stringReplace, stringSlice, stringSplit, terminology, svg, thumbnail, typeOf};
+
+export {array, asset, async, avatar, calculate, concat, data, date, expand, extension, foreach, fileSize, get, has, insert, link, lookupArray, math, media, on, set, string, stringReplace, stringSlice, stringSplit, terminology, svg, thumbnail, typeOf};
