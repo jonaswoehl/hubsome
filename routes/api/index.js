@@ -237,7 +237,7 @@ async function extendExtensionData(resourceData, resource, options, sessionId) {
             try {
                 if ("setting" in extensionItem.config && "core" in extensionItem.config.setting && "api" in extensionItem.config.setting.core && resource in extensionItem.config.setting.core.api && "extend" in extensionItem.config.setting.core.api[resource]) {
                     const extensionObject = await extension.get(extensionItem.code);
-                    const extensionContext = await extension.getContext(extensionItem.code, sessionId);
+                    const extensionContext = await core.context.extension.get(extensionItem.code, sessionId);
                     for (const extendItem of extensionItem.config.setting.core.api[resource].extend) {
                         const t0 = performance.now()
                         try {

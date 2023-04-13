@@ -21,7 +21,7 @@ export default function(identifier, method, options) {
             }
             const themeActive = core.cache.theme.get("data");
             const extensionRoot = await import(path.join(themeActive.file.path_absolute, "extensions", "index.js"));
-            const extensionContext = await extension.getContext(identifier, options.data.root.session.id);
+            const extensionContext = await core.context.extension.get(identifier, options.data.root.session.id);
             const sessionCache = core.cache.session.get(options.data.root.session.id);
             const coreContext = {...extensionContext, ...sessionCache};
             const templateOptions = {};

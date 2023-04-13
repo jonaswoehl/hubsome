@@ -135,7 +135,7 @@ router.use("/:locale?/e/:extension_uuid", async function(req, res, next) {
         };
         const extensionImport = await extension.get(cacheExtension[extensionIndex].code);
         console.log(extensionImport)
-        const extensionContext = await extension.getContext(cacheExtension[extensionIndex].code, res.locals.session.id)
+        const extensionContext = await core.context.extension.get(cacheExtension[extensionIndex].code, res.locals.session.id)
         if ("router" in extensionImport === false) {
             throw "no router method defined"
         }
