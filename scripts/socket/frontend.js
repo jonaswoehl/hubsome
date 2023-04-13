@@ -3,6 +3,7 @@ import * as database from "../database/index.js";
 import * as shared from "../shared/index.js";
 import * as route from "../route/index.js";
 import * as extension from "../extension/index.js";
+import listener from "../listener/index.js";
 
 export default async function (socket, sessionData) {
     // add the socket to a room identified by the session id to allow communication outside of this scope
@@ -289,14 +290,8 @@ export default async function (socket, sessionData) {
     socket.on("order/create", async function (callback) {
         try {
             const sessionResource = await getSessionResource();
-            const sessionCart = await database.cart.data.getByResource(sessionResource.resource, sessionResource.uuid);
-            if (sessionCart === null) {
-                throw "no session cart found"
-            }
             const orderUuid = shared.uuid.create();
-            await database.order.data.createFromCart(sessionCart.uuid, orderUuid);
-            core.cache.session.clearSessionResourceCart(sessionResource.resource, sessionData.session_id);
-            await core.cache.core.initializeDatabaseCart();
+            await listener["order/create_from_session_cart"](sessionData.session_id, orderUuid, sessionResource.uuid, sessionResource.resource);
             const orderData = await database.order.data.get(orderUuid);
             callback({
                 status: "success",
@@ -649,27 +644,7 @@ export default async function (socket, sessionData) {
     socket.on("render", async function (data, callback) {
         try {
             const t0 = performance.now();
-            const sessionCache = core.cache.session.get(sessionData.session_id);
-            if (sessionCache.page === null) {
-                throw "no pages available"
-            }
-            const indexPage = sessionCache.page.findIndex(function (item) {
-                return item.slug === data.slug
-            })
-            if (indexPage === -1) {
-                throw "page not found in session cache"
-            }
-            const themeActive = core.cache.theme.get("data");
-            const pageData = sessionCache.page[indexPage];
-            const html = await core.engine.frontend.renderString(
-                pageData.html !== null ? pageData.html : "", Object.assign(sessionCache, {
-                    ...data.options,
-                    ...{
-                        themePath: themeActive.file.path_absolute,
-                        context: "page"
-                    }
-                })
-            )
+            const { html, css, js, url } = await listener["render/site"](sessionData.session_id, "page", data.slug, null, data.options);
             const executionTime = performance.now() - t0;
             callback({
                 status: "success",
@@ -678,9 +653,9 @@ export default async function (socket, sessionData) {
                 },
                 data: {
                     html: html,
-                    js: sessionCache.page[indexPage].js,
-                    css: sessionCache.page[indexPage].css,
-                    url: sessionCache.page[indexPage].url
+                    js: js,
+                    css: css,
+                    url: url
                 }
             })
             console.log(`[scripts/socket/frontend/render] rendered page '${data.slug}' within ${executionTime} ms`)
@@ -698,7 +673,7 @@ export default async function (socket, sessionData) {
         try {
             const extensionRoot = await extension.get(data.id);
             const cacheSession = core.cache.session.get(sessionData.session_id);
-            const extensionContext = await extension.getContext(data.id, sessionData.session_id);
+            const extensionContext = await core.context.extension.get(data.id, sessionData.session_id);
             const coreContext = { ...extensionContext, ...cacheSession };
             // execute the method
             let async = false;

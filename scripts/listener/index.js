@@ -1,0 +1,13 @@
+import orderCancel from "./order/cancel.js";
+import orderCreate from "./order/create.js";
+import orderCreateFromCart from "./order/create_from_cart.js";
+import orderCreateFromSessionCart from "./order/create_from_session_cart.js";
+import renderSite from "./render/site.js";
+
+export default {
+    "order/cancel": orderCancel,
+    "order/create": orderCreate,
+    "order/create_from_cart": orderCreateFromCart,
+    "order/create_from_session_cart": orderCreateFromSessionCart,
+    "render/site": renderSite
+}
