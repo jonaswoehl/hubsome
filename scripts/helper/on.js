@@ -1,6 +1,6 @@
 import { create } from "../shared/uuid.js";
 import { cache as cacheTheme } from "../core/cache/theme.js"
-import { socketExtension, executeSocketCallback } from "../socket/connection.js";
+import { socketListener } from "../socket/connection.js";
 import Handlebars from "handlebars";
 
 export default function (event, listener, options) {
@@ -17,21 +17,37 @@ export default function (event, listener, options) {
             throw "invalid event"
         }
         const uuid = create();
-        if (socketExtension.has(options.data.root.session.id) === false) {
-            socketExtension.set(options.data.root.session.id, []);
-        }
-        const callbackArray = socketExtension.get(options.data.root.session.id);
-        callbackArray.push({
-            uuid: uuid,
-            data: {
-                event: event,
-                listener: listener
-            },
-            route: "listener"
+        socketListener.set(uuid, {
+            name: listener,
+            event: event,
+            data: getDataFromHash(options.hash)
         });
-        executeSocketCallback(options.data.root.session.id);
-        return new Handlebars.SafeString(`data-listener="${listener}" data-listener-uuid="${uuid}"`)
-    } catch(error) {
+        return new Handlebars.SafeString(`data-listener-event="${event}" data-listener-uuid="${uuid}"`)
+    } catch (error) {
         return error
     }
+}
+
+/**
+ * 
+ * @param { object } hash 
+ * @returns 
+ */
+function getDataFromHash(hash) {
+    // check if any hashes where provided via the view
+    if (Object.keys(hash).length === 0) {
+        return null
+    }
+    const result = {};
+    for (const key in hash) {
+        const regexIdentifier = /^data-/gm;
+        if (regexIdentifier.test(key)) {
+            result[key.replace(regexIdentifier, "")] = hash[key]
+        }
+    }
+    // return null if no hashes with "data-" prefix where found
+    if (Object.keys(result).length > 0) {
+        return result
+    }
+    return null
 }
