@@ -77,15 +77,6 @@ class Engine {
 
     /**
      * 
-     */
-    async renderString(string, context, options) {
-        const renderOptions = await this.getRenderOptions(options, "view");
-        const template = this.compileTemplate(string, renderOptions)
-        return this.renderTemplate(template, context, renderOptions)
-    }
-
-    /**
-     * 
      * @param {*} options 
      * @param {*} type 
      * @returns 
@@ -108,10 +99,18 @@ class Engine {
         if (options) {
             renderOptions.data = Object.assign(renderOptions.data, options.data);
             renderOptions.helpers = Object.assign(renderOptions.helpers, options.helpers);
-            if (type) {
+            // if value of options.layout is a boolean
+            if ("layout" in options && typeof options.layout === "boolean") {
+                renderOptions.layout = options.layout ? this.config.layout_default : null;
+            };
+            // if no layout was found yet, check if a template type was provided
+            if (!renderOptions.layout && type) {
                 switch (type) {
                     case "view":
                         renderOptions.layout = "layout" in options ? options.layout : this.config.layout_default;
+                        break;
+                    case "string":
+                        renderOptions.layout = "layout" in options ? options.layout : null;
                         break;
                 }
             }
@@ -134,13 +133,23 @@ class Engine {
 
     /**
      * 
+     */
+    async renderString(string, context, options) {
+        const renderOptions = await this.getRenderOptions(options, "string");
+        const template = this.compileTemplate(string, renderOptions)
+        let html = this.renderTemplate(template, context, renderOptions);
+        html = this.extendWithLayout(html, options, renderOptions);
+        return html
+    }
+
+    /**
+     * 
      * @param {*} filePath 
      * @param {*} options 
      * @param {*} callback 
      */
     async renderViewFromFile(filePath, options) {
         try {
-            const t0 = performance.now()
             const template = await this.getTemplateFromFile(filePath, {
                 cache: options.cache
             }, "view");
@@ -148,22 +157,30 @@ class Engine {
             const t1 = performance.now()
             const renderOptions = await this.getRenderOptions(options, "view");
             console.log(`getRenderOptions took ${performance.now() - t1} ms`);
-            const t2 = performance.now()
             let html = this.renderTemplate(template, options, renderOptions);
-            // console.log(`renderTemplate took ${performance.now() - t2} ms`)
-            const layoutPath = this.resolveLayoutPath(renderOptions.layout);
-            if (layoutPath !== null) {
-                const templateLayout = await this.getTemplateFromFile(layoutPath, {
-                    cache: options.cache
-                }, "layout");
-                html = await this.renderTemplate(templateLayout, {
-                    ...options,
-                    view: html
-                }, renderOptions)
-            };
+            html = this.extendWithLayout(html, options, renderOptions);
             return html
         } catch(error) {
             throw error
+        }
+    }
+
+    async extendWithLayout(html, options, renderOptions) {
+        try {
+            if (!renderOptions.layout) {
+                throw "no layout option provided"
+            }
+            const layoutPath = this.resolveLayoutPath(renderOptions.layout);
+            const templateLayout = await this.getTemplateFromFile(layoutPath, {
+                cache: options.cache
+            }, "layout");
+            const htmlExtended = await this.renderTemplate(templateLayout, {
+                ...options,
+                view: html
+            }, renderOptions);
+            return htmlExtended;
+        } catch(error) {
+            return html
         }
     }
 
@@ -173,14 +190,12 @@ class Engine {
      * @returns 
      */
     resolveLayoutPath (pathLayout) {
-        if (pathLayout === false) {
-            return null
+        if (!pathLayout) {
+            throw "invalid layout path provided"
         }
-
         if (regexExtension.test(pathLayout) === false) {
             pathLayout += ".hbs"
         }
-
         return path.resolve(this.config.layout_directory || "", pathLayout)
     }
 
