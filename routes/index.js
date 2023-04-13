@@ -29,6 +29,7 @@ export default function(app) {
   // Set the file extension of views to look up to .hbs
   app.set("view engine", ".hbs");
   // media directory which is shared across frontend and backend
+  app.use(`/${config.app.client.alias}`, express.static(path.join(config.app.client.path, config.app.client.directory)));
   app.use("/" + config.app.media.directory, express.static(path.join(config.app.media.path, config.app.media.directory)));
   // default settings
   // asset path

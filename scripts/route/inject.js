@@ -1,75 +1,67 @@
 import * as database from "../database/index.js";
+import * as config from "../../config.js";
 
-function getHeader(options) {
-    return new Promise(async function(resolve, reject) {
-        try {
-            let result = "";
-            if (typeof options !== "undefined") {
-                if ("meta" in options) {
-                    if ("seo" in options.meta && options.meta.set == true) {
-                        result += getMetaSeo()
-                    }
-                }
-            } else {
-                // compile all available meta tags
-                result += await getMetaSeo();
-                result += await getMetaDescription();
-                result += await getMetaAuthor();
-            }
-            // resolve the compiled string
-            resolve(result);
-        } catch(error) {
-            reject(error)
-        }
-    })
-}
-
-function getMetaSeo() {
-    return new Promise(async function(resolve, reject) {
-        try {
-            const metaTag = `
-                <meta name="robots" content="noindex">
-                <meta name="revisit-after" content="10 days">
-            `
-            resolve(metaTag)
-        } catch(error) {
-            reject(error)
-        }
-    })
-}
-
-function getMetaAuthor() {
-    return new Promise(async function(resolve, reject) {
-        try {
-            let metaTag = "";
-            const settingCoreBrand = await database.setting.core.brand.get();
-            if (settingCoreBrand.business.uuid !== null) {
-                const businessData = await database.business.data.get(settingCoreBrand.business.uuid);
-                if (businessData !== null) {
-                    metaTag = `
-                        <meta name="author" content="${businessData.name ? businessData.name : ""}">
-                    `                         
+async function getHeader(options) {
+    try {
+        let result = "";
+        if (typeof options !== "undefined") {
+            if ("meta" in options) {
+                if ("seo" in options.meta && options.meta.set == true) {
+                    result += getMetaSeo()
                 }
             }
-            resolve(metaTag)
-        } catch(error) {
-            reject(error)
+        } else {
+            // compile all available meta tags
+            result += await getMetaSeo();
+            result += await getMetaDescription();
+            result += await getMetaAuthor();
         }
-    })
+        return result
+    } catch(error) {
+        throw error
+    }
 }
 
-function getMetaDescription() {
-    return new Promise(async function(resolve, reject) {
-        try {
-            const settingCoreLink = await database.setting.core.link.get();
-            let metaTag = `
-                <meta name="description" content="${settingCoreLink.root.name}">
-            `
-            resolve(metaTag)
-        } catch(error) {
-            reject(error)
+async function getMetaSeo() {
+    try {
+        const metaTag = `
+            <meta name="robots" content="noindex">
+            <meta name="revisit-after" content="10 days">
+        `
+        return metaTag
+    } catch(error) {
+        throw error
+    }
+}
+
+async function getMetaAuthor() {
+    try {
+        let metaTag = "";
+        const settingCoreBrand = await database.setting.core.brand.get();
+        if (settingCoreBrand.business.uuid !== null) {
+            const businessData = await database.business.data.get(settingCoreBrand.business.uuid);
+            if (businessData !== null) {
+                metaTag = `
+                    <meta name="author" content="${businessData.name ? businessData.name : ""}">
+                `
+            }
         }
-    })
+        return metaTag
+    } catch(error) {
+        throw error
+    }
+}
+
+async function getMetaDescription() {
+    try {
+        const settingCoreLink = await database.setting.core.link.get();
+        let metaTag = `
+            <meta name="description" content="${settingCoreLink.root.name}">
+        `
+        return metaTag
+    } catch(error) {
+        throw error
+    }
 }
 
 function getSiteHeader(siteData, type) {
@@ -82,23 +74,23 @@ function getSiteHeader(siteData, type) {
 }
 
 function getFooter(options) {
-    return new Promise(async function(resolve, reject) {
-        try {
-            let result = "";
-            if (typeof options !== "undefined") {
+    try {
+        let result = "";
+        if (typeof options !== "undefined") {
 
-            } else {
+        } else {
 
-            }
-            resolve(result);
-        } catch(error) {
-            reject(error)
         }
-    })
+        return result
+    } catch(error) {
+        throw error
+    }
 }
 
 function getSiteFooter(siteData, type) {
     return `
+        <script type="text/javascript" src="/socket.io/socket.io.js"></script>
+        <script type="text/javascript" src="/${config.app.client.alias}/main.js"></script>
         <script type="text/javascript" data-core-type="inject">${siteData.js ? siteData.js : ""}</script>
     `
 }
