@@ -6,76 +6,81 @@ const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 import * as packageJson from "./package.json" assert { type: "json" };
 
 const app = {
-  name: process.env.APP_NAME || packageJson.default.name,
-  port: process.env.APP_PORT || 3000,
-  url: process.env.APP_URL,
-  version: packageJson.default.version,
-  root: __dirname,
-  asset: {
-    path: "content",
-    directory: "assets"
-  },
-  file: {
-    path: "content",
-    directory: "files"
-  },
-  media: {
-    path: "content",
-    directory: "media"
-  },
-  theme: {
-    path: "content",
-    directory: "themes"
-  },
-  backup: {
-    path: "content",
-    directory: "backup"
-  },
-  certificate: {
-    path: "content",
-    directory: "certificates"
-  }
+    name: process.env.APP_NAME || packageJson.default.name,
+    port: process.env.APP_PORT || 3000,
+    url: process.env.APP_URL,
+    version: packageJson.default.version,
+    root: __dirname,
+    asset: {
+        path: "content",
+        directory: "assets"
+    },
+    file: {
+        path: "content",
+        directory: "files"
+    },
+    media: {
+        path: "content",
+        directory: "media"
+    },
+    theme: {
+        path: "content",
+        directory: "themes"
+    },
+    backup: {
+        path: "content",
+        directory: "backup"
+    },
+    certificate: {
+        path: "content",
+        directory: "certificates"
+    },
+    client: {
+        path: "content",
+        directory: "client",
+        alias: "core"
+    }
 }
 
 const database = {
-  connection: {
-    host: process.env.DATABASE_HOST || "127.0.0.1",
-    port: process.env.DATABASE_PORT || "3306",
-    database: process.env.DATABASE_NAME || "cms",
-    user: process.env.DATABASE_USER || "root",
-    password: process.env.DATABASE_PASSWORD || ""
-  }
+    connection: {
+        host: process.env.DATABASE_HOST || "127.0.0.1",
+        port: process.env.DATABASE_PORT || "3306",
+        database: process.env.DATABASE_NAME || "cms",
+        user: process.env.DATABASE_USER || "root",
+        password: process.env.DATABASE_PASSWORD || ""
+    }
 }
 
 const email = {
-  connection: {
-    server: process.env.SMTP_SERVER,
-    user: process.env.SMTP_USER,
-    password: process.env.SMTP_PASSWORD
-  },
-  sender: {
-    signin: `${process.env.SMTP_SENDER_NAME} <${process.env.SMTP_SENDER_ADDRESS}>`
-  }
+    connection: {
+        server: process.env.SMTP_SERVER,
+        user: process.env.SMTP_USER,
+        password: process.env.SMTP_PASSWORD
+    },
+    sender: {
+        signin: `${process.env.SMTP_SENDER_NAME} <${process.env.SMTP_SENDER_ADDRESS}>`
+    }
 }
 
 const resource = {
-  file: {
-    linkable: ["article", "business", "email", "inquiry", "page", "post"]
-  }
+    file: {
+        linkable: ["article", "business", "email", "inquiry", "page", "post"]
+    }
 }
 
 const security = {
-  token_length: 32,
-  token_durability: 60 // minutes
+    token_length: 32,
+    token_durability: 60 // minutes
 }
 
 const ssh2 = {
-  server: {
-    host: process.env.SSH2_SERVER_HOST || "0.0.0.0",
-    user: process.env.SSH2_SERVER_USER || "root",
-    password: process.env.SSH2_SERVER_PASSWORD || "default",
-    port: process.env.SSH2_SERVER_PORT || "2200"
-  }
+    server: {
+        host: process.env.SSH2_SERVER_HOST || "0.0.0.0",
+        user: process.env.SSH2_SERVER_USER || "root",
+        password: process.env.SSH2_SERVER_PASSWORD || "default",
+        port: process.env.SSH2_SERVER_PORT || "2200"
+    }
 }
 
-export {app, database, email, resource, security, ssh2}
+export { app, database, email, resource, security, ssh2 }
