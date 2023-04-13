@@ -4,9 +4,11 @@ import socketFrontendRoute from "./frontend.js";
 import socketBackendRoute from "./backend.js";
 import { sessionCookieName } from "../session/setup/index.js";
 import { cache as cacheTheme } from "../core/cache/theme.js";
+import * as core from "../core/index.js";
 
 const socketExtension = new Map();
 const socketSession = new Map();
+const socketListener = new Map();
 
 export default function (server) {
     // setup for all namespaces
@@ -32,34 +34,27 @@ export default function (server) {
     // frontend
     // ----------
     const namespaceFrontend = io.of("/");
-    namespaceFrontend.use(async function (socket, next) {
-        try {
-            // update the sessionData variable to get the current data from the correct session
-            await refreshSessionData(socket);
-            // proceed to the next middleware without any permission checks, since the frontend socket should be accessible in general
-            next();
-        } catch (error) {
-            next(new Error(error))
-        }
-    })
     // no particular verification needed since the socket should also be available in general if no member is signed in
-    namespaceFrontend.on("connection", function (socket) {
+    namespaceFrontend.on("connection", async function (socket) {
+        const sessionData = await getSessionData(socket);
         // execute all pending callbacks
         socketSession.set(sessionData.session_id, socket);
         executeSocketCallback(sessionData.session_id);
         // clear the caches when the socket disconnects
-        socket.on("disconnect", function() {
-            socketSession.delete(sessionData.session_id);
-            socketExtension.delete(sessionData.session_id)
-        });
-        socket.on("listener", function(data) {
-            const { uuid, listener } = data;
+        socket.on("disconnect", (function() {
+            socketSession.delete(this);
+            socketExtension.delete(this)
+        }).bind(sessionData.session_id));
+        // callback for client-side listener calls
+        socket.on("listener", (async function(listenerData) {
+            const { uuid, target } = listenerData;
+            const { name, data } = socketListener.get(uuid);
             const listenerTheme = cacheTheme.get("listener");
-            if (listener in listenerTheme === false) {
+            if (name in listenerTheme === false) {
                 throw "listener not found"
             };
-            listenerTheme[listener](null, null);
-        });
+            listenerTheme[name](target, data, await core.context.listener.get(this));
+        }).bind(sessionData.session_id));
         // proceed to the actual socket routes
         socketFrontendRoute(socket, sessionData);
     })
@@ -138,4 +133,4 @@ function addSocketCallback(sessionId, callbackUuid, callbackData, callbackRoute)
     executeSocketCallback(sessionId);
 }
 
-export { getSessionIdFromSocket, socketExtension, socketSession, addSocketCallback, executeSocketCallback }
+export { getSessionIdFromSocket, socketExtension, socketSession, socketListener, addSocketCallback, executeSocketCallback }
