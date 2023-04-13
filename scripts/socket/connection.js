@@ -18,15 +18,12 @@ export default function (server) {
     // ----------
     // session id
     // ----------
-    // global variables for all socket routes
-    let sessionData = null;
     // generic function that pulls the current session data of the request and overwrites the globals varials sessionId and sessionData
-    async function refreshSessionData(socket) {
+    async function getSessionData(socket) {
         try {
             const sessionId = getSessionIdFromSocket(socket);
             // get the data for this particular session stored in the database
-            sessionData = await database.session.data.getBySessionId(sessionId);
-            return true
+            return await database.session.data.getBySessionId(sessionId)
         } catch (error) {
             throw error
         }
@@ -73,20 +70,19 @@ export default function (server) {
     // middleware for doing the authorization
     namespaceBackend.use(async function (socket, next) {
         try {
-            await refreshSessionData(socket);
+            const sessionData = await getSessionData(socket);
             // check if a user object was created and if it contains a uuid
-            if ("user" in sessionData.data && "uuid" in sessionData.data.user) {
-                // only proceed to the middleware with the actual routes for the backend if the authorization was verified
-                next();
-            } else {
+            if ("user" in sessionData.data === false || "uuid" in sessionData.data.user === false) {
                 next(new Error("access denied"))
             }
+            next();
         } catch (error) {
             next(new Error(error))
         }
     })
     // routing
-    namespaceBackend.on("connection", function (socket) {
+    namespaceBackend.on("connection", async function (socket) {
+        const sessionData = await getSessionData(socket);
         socketBackendRoute(socket, sessionData);
     });
 };
