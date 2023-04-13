@@ -375,6 +375,9 @@ class ContextRequestInformationConnectionInit {
             base_url: null,
             path: null,
             query: null,
+            resource: null,
+            resource_uuid: null,
+            resource_slug: null,
             locale: null
         }
     }
