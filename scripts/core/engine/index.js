@@ -11,7 +11,7 @@ const configDefault = {
     layout_directory: undefined,
     layout_default: "default",
     view_default: "default",
-    cache: false,
+    cache: process.env.NODE_ENV === "production" ? true : false,
     identifier: undefined,
     data: undefined
 }
@@ -82,6 +82,7 @@ class Engine {
      * @returns 
      */
     async getRenderOptions(options, type) {
+        const cache = options?.cache ? options.cache : this.config.cache;
         const renderOptions = {
             data: {
                 engine: {
@@ -93,8 +94,9 @@ class Engine {
                 ...this.config.helpers
             },
             partials: await this.getPartials({
-                cache: options ? options.cache : this.config.cache
-            })
+                cache: cache
+            }),
+            cache: cache
         };
         if (options) {
             renderOptions.data = Object.assign(renderOptions.data, options.data);
@@ -237,7 +239,6 @@ class Engine {
             if (this.config.partial_directory === undefined) {
                 throw "no partial directory provided"
             }
-            const directoryRoot = this.config.partial_directory;
             // build the file cache
             if (this.cache.partial.file.size === 0) {
                 await getPartialsByPath.bind(this)(this.config.partial_directory);
@@ -255,7 +256,7 @@ class Engine {
                         if (regexExtension.test(item) === false) {
                             continue
                         }
-                        const pathRelative = pathCurrent.replace(directoryRoot, "").replace(/^\//gm, "");
+                        const pathRelative = pathCurrent.replace(this.config.partial_directory, "").replace(/^\//gm, "");
                         const namespace = path.join(pathRelative, item.replace(regexExtension, ""));
                         this.cache.partial.file.set(namespace, path.join(pathCurrent, item))
                     }
