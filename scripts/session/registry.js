@@ -1,0 +1,126 @@
+import { clearBySession as clearCacheSession } from "../core/cache/session.js";
+const resourceRegistry = new Map();
+
+/**
+ * 
+ * @param { string } sessionId 
+ * @param { string } resource 
+ * @param { string } resourceUuid
+ */
+function register(sessionId, resource, resourceUuid) {
+    try {
+        resourceRegistry.set(sessionId, {
+            resource: resource,
+            uuid: resourceUuid
+        });
+        console.log(resourceRegistry)
+    } catch (error) {
+        throw error
+    }
+}
+
+/**
+ * 
+ * @param { object } req 
+ * @param { string } resource 
+ * @param { string } resourceUuid
+ */
+function registerIssuer(req, resource, resourceUuid) {
+    try {
+        req.session.issuer = {
+            resource: resource,
+            uuid: resourceUuid
+        };
+        req.session[resource] = {
+            uuid: resourceUuid
+        };
+        if (resource !== "guest") {
+            registerSignin(req, resource)
+        }
+    } catch(error) {
+        throw error
+    }
+}
+
+/**
+ * 
+ * @param { object } req 
+ * @param { string } resource 
+ */
+function registerSignin(req, resource) {
+    try {
+        const target = resource === "user" ? "backend" : "frontend";
+        if ("signin" in req.session === false) {
+            req.session.signin = {};
+        };
+        req.session.signin[target] = true;
+        delete req.session.guest;
+    } catch(error) {
+        throw error
+    }
+}
+
+/**
+ * 
+ * @param { object } req
+ */
+function deregister(req) {
+    try {
+        if ("signin" in req.session === false) {
+            throw "no signed in resource in session"
+        }
+        if (req.session.signin.frontend === true) {
+
+        }
+        const regexBackend = /\/backend/gm;
+        const target = regexBackend.test(req.headers.referer) === true ? "backend" : "frontend";
+        delete req.session.signin[target];
+        resourceRegistry.delete()
+        switch (target) {
+            case "frontend":
+                clearCacheSession(req.sessionID);
+                break;
+        };
+        if (Object.keys(req.session.signin).length === 0) {
+            req.session.destroy();
+        }
+    } catch (error) {
+        throw error
+    }
+}
+
+/**
+ * 
+ * @param { string } resourceUuid 
+ * @returns the session id
+ */
+function getSessionIdByResource(resourceUuid) {
+    try {
+        for (const [ sessionId, resourceData ] of resourceRegistry.entries()) {
+            if (resourceData.uuid === resourceUuid) {
+                return sessionId
+            }
+        }
+        throw `no session id for resource uuid ${resourceUuid} found`
+    } catch(error) {
+        throw error
+    }
+}
+
+/**
+ * 
+ * @param { string } sessionId 
+ * @returns an object containing the resoruce and its uuid
+ */
+function getResourceBySessionId(sessionId) {
+    try {
+        if (resourceRegistry.has(sessionId) === false) {
+            throw `sessionId ${sessionId} not found`
+        }
+        return resourceRegistry.get(sessionId)
+    } catch(error) {
+        throw error
+    }
+}
+
+export { register, deregister, registerIssuer, getSessionIdByResource, getResourceBySessionId }

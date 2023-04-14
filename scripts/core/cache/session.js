@@ -1,5 +1,6 @@
 const cache = new Map();
 import * as database from "../../database/index.js";
+import { getSessionIdByResource } from "../../session/registry.js";
 
 function get(sessionId, clone) {
     try {
@@ -54,9 +55,10 @@ function updateCart(resourceUuid, resource, sessionId) {
     })
 }
 
-function updateSessionResourceCart(resourceUuid, resource, sessionId) {
+function updateSessionResourceCart(resourceUuid, resource) {
     return new Promise(async function(resolve, reject) {
         try {
+            const sessionId = getSessionIdByResource(resourceUuid);
             const cartData = await database.cart.data.getByResource(resource, resourceUuid);
             await database.cart.shared.extendResource(cartData);
             const cacheSession = get(sessionId);

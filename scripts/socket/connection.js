@@ -24,8 +24,11 @@ export default function (server) {
     async function getSessionData(socket) {
         try {
             const sessionId = getSessionIdFromSocket(socket);
-            // get the data for this particular session stored in the database
-            return await database.session.data.getBySessionId(sessionId)
+            const sessionData = await database.session.data.getBySessionId(sessionId);
+            if (sessionData === null) {
+                throw "no session data found"
+            }
+            return sessionData
         } catch (error) {
             throw error
         }
@@ -47,13 +50,25 @@ export default function (server) {
         }).bind(sessionData.session_id));
         // callback for client-side listener calls
         socket.on("listener", (async function(listenerData) {
-            const { uuid, target } = listenerData;
-            const { name, data } = socketListener.get(uuid);
-            const listenerTheme = cacheTheme.get("listener");
-            if (name in listenerTheme === false) {
-                throw "listener not found"
-            };
-            listenerTheme[name](target, data, await core.context.listener.get(this));
+            try {
+                if (socketListener.has(this) === false) {
+                    throw "session id not present in socketListener map"
+                }
+                const listenerSession = socketListener.get(this);
+                const { uuid, target } = listenerData;
+                if (listenerSession.has(uuid) === false) {
+                    throw `listener with uid ${uuid} not found in session listener map for session id ${this}`
+                }
+                const { name, data } = listenerSession.get(uuid);
+                const listenerTheme = cacheTheme.get("listener");
+                if (name in listenerTheme === false) {
+                    throw `listener "${name}" not found in theme`
+                };
+                // execute the listener
+                listenerTheme[name](target, data, await core.context.listener.get(this));
+            } catch(error) {
+                console.log(error)
+            }
         }).bind(sessionData.session_id));
         // proceed to the actual socket routes
         socketFrontendRoute(socket, sessionData);
@@ -133,4 +148,29 @@ function addSocketCallback(sessionId, callbackUuid, callbackData, callbackRoute)
     executeSocketCallback(sessionId);
 }
 
-export { getSessionIdFromSocket, socketExtension, socketSession, socketListener, addSocketCallback, executeSocketCallback }
+/**
+ * 
+ * @param { string } sessionId 
+ * @param { string } listenerUuid 
+ * @param { string } listenerName 
+ * @param { string } listenerEvent 
+ * @param { object } listenerData 
+ */
+function addSocketSessionListener(sessionId, listenerUuid, listenerName, listenerEvent, listenerData) {
+    if (socketListener.has(sessionId) === false) {
+        socketListener.set(sessionId, new Map());
+    };
+    const map = socketListener.get(sessionId);
+    map.set(listenerUuid, {
+        name: listenerName,
+        event: listenerEvent,
+        data: listenerData
+    });
+    socketListener.set(sessionId, map);
+};
+
+function clearSocketSessionListener(sessionId) {
+    socketListener.delete(sessionId);
+}
+
+export { getSessionIdFromSocket, socketExtension, socketSession, addSocketSessionListener, clearSocketSessionListener, addSocketCallback, executeSocketCallback }

@@ -14,6 +14,7 @@ import * as email from "../../scripts/email/index.js";
 import * as shared from "../../scripts/shared/index.js";
 import * as config from "../../config.js";
 import * as core from "../../scripts/core/index.js";
+import * as session from "../../scripts/session/index.js";
 
 /*
 POST request
@@ -160,29 +161,21 @@ router.get("/:token", async function(req, res) {
         if ("guest" in req.session) {
             await database.guest.data.clearBySessionId(req.sessionID);
             delete req.session.guest;
-        }
-        // write the data of the member or user into the session
-        const resourceData = await database[tokenData.resource].data.get(tokenData.resource_uuid);
-        req.session[tokenData.resource] = {
-            uuid: resourceData.uuid
         };
-        if ("signin" in req.session == false) {
-            req.session.signin = {};
-        }
         // check if the token contains a redirect url
         const targetUrlFrontend = tokenData.config !== null && "redirect" in tokenData.config ? tokenData.config.redirect : "/";
         // destroy the token after it was used successfully for signing in
         await database.token.data.destroy(tokenData.resource, token);
         // clear the cache for the session id in case one already exists (e.g. already signed in to the backend) and to force a rebuild
         core.cache.session.clearBySession(req.sessionID);
+        session.registry.register(req.sessionID, tokenData.resource, tokenData.resource_uuid);
+        session.registry.registerIssuer(req, tokenData.resource, tokenData.resource_uuid);
         // redirect to appropriate landingpage
         switch (tokenData.resource) {
             case "user":
-                req.session.signin.backend = true;
                 res.redirect("/backend");
                 break;
             default:
-                req.session.signin.frontend = true;
                 res.redirect(targetUrlFrontend);
                 break;
         }

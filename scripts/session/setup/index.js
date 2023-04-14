@@ -14,42 +14,42 @@ const sessionStore = new MYSQLStore({
     clearExpired: true,
     // use the existing table and map the columns
     schema: {
-      tableName: "session",
-      columnNames: {
-        session_id: "session_id",
-        expires: "expires_at",
-        data: "data"
-      }
+        tableName: "session",
+        columnNames: {
+            session_id: "session_id",
+            expires: "expires_at",
+            data: "data"
+        }
     }
 });
 
 const sessionCookieName = "session";
 
-export default function(app) {
-  // set the session on every request
-  app.use(session({
-    key: sessionCookieName,
-    secret: "session_cookie_secret",
-    store: sessionStore,
-    resave: true,
-    rolling: true,
-    secure: true,
-    saveUninitialized: true,
-    cookie: {
-      maxAge: 60 * 60 * 1000
-    }
-  }));
-  // make the session object available in the template
-  app.use(function(req, res, next) {
-    // create a shallow copy of the session object to prevent overloading the session store with the extended information
-    res.locals.session = {
-      ...req.session,
-      ...{
-        id: req.sessionID
-      }
-    };
-    next();
-  })
+export default function (app) {
+    // set the session on every request
+    app.use(session({
+        key: sessionCookieName,
+        secret: "session_cookie_secret",
+        store: sessionStore,
+        resave: true,
+        rolling: true,
+        secure: true,
+        saveUninitialized: true,
+        cookie: {
+            maxAge: 60 * 60 * 1000
+        }
+    }));
+    // make the session object available in the template
+    app.use(function (req, res, next) {
+        // create a shallow copy of the session object to prevent overloading the session store with the extended information
+        res.locals.session = {
+            ...req.session,
+            ...{
+                id: req.sessionID
+            }
+        };
+        next();
+    })
 }
 
-export {sessionCookieName, sessionStore}
+export { sessionCookieName, sessionStore }

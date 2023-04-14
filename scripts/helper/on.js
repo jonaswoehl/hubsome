@@ -1,6 +1,6 @@
 import { create } from "../shared/uuid.js";
 import { cache as cacheTheme } from "../core/cache/theme.js"
-import { socketListener } from "../socket/connection.js";
+import { addSocketSessionListener } from "../socket/connection.js";
 import Handlebars from "handlebars";
 
 export default function (event, listener, options) {
@@ -17,11 +17,7 @@ export default function (event, listener, options) {
             throw "invalid event"
         }
         const uuid = create();
-        socketListener.set(uuid, {
-            name: listener,
-            event: event,
-            data: getDataFromHash(options.hash)
-        });
+        addSocketSessionListener(options.data.root.session.id, uuid, listener, event, getDataFromHash(options.hash));
         return new Handlebars.SafeString(`data-listener-event="${event}" data-listener-uuid="${uuid}"`)
     } catch (error) {
         return error

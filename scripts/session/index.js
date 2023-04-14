@@ -1,4 +1,4 @@
-import deregister from "./deregister.js";
 import * as signinUrl from "./signinUrl.js";
+import * as registry from "./registry.js";
 
-export {deregister, signinUrl};
+export { registry, signinUrl };

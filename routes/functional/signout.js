@@ -17,7 +17,7 @@ usage in html forms:
 */
 router.get("/", function(req, res) {
   // destroy the session of the member
-  session.deregister(req);
+  session.registry.deregister(req);
   // redirect to the landing page for logging in again
   res.redirect("/");
 });

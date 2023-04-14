@@ -12,6 +12,8 @@ import * as core from "../../scripts/core/index.js";
 import * as shared from "../../scripts/shared/index.js";
 import * as database from "../../scripts/database/index.js";
 import * as extension from "../../scripts/extension/index.js";
+import * as session from "../../scripts/session/index.js";
+import { clearSocketSessionListener } from "../../scripts/socket/connection.js";
 const sessionContext = {};
 const sessionExpress = {};
 // --------------------------------------------------
@@ -24,43 +26,37 @@ import tagRoute from "./tag.js";
 
 router.use("/favicon.ico", function(req, res, next) {
     return res.status(404)
-})
+});
 
-router.use("*", function(req, res, next) {
-    console.log("incoming actual request via ", req.baseUrl)
+router.use(function(req, res, next) {
+    // clear all listener reference to prevent unnecessary memory usage, since the uuids are invalid after re-rendering
+    clearSocketSessionListener(req.sessionID);
     next();
 });
 
-// --------------------------------------------------
 // detect the appropriate locale and redirect, if necessary
-// --------------------------------------------------
 router.use("/*", async function(req, res, next) {
   // initialize the connection object for further access
   res.locals.connection = new route.context.ContextRequestInformationConnectionInit();
-  const t0 = performance.now();
   res.locals.connection.request.locale = await locale.request.getCurrent(req, res);
-  console.log(`locale.request.getCurrent took ${performance.now() - t0} ms`);
   next();
 });
 
-router.use("/*", async function(req, res, next) {
-    if ("signin" in req.session === false && "guest" in req.session === false) {
-        try {
-            req.session.guest = {
-                uuid: null
-            }
-            const guestUuid = shared.uuid.create();
-            const guestData = await database.guest.data.getBySessionId(req.sessionID);
-            if (guestData === null) {
-               await database.guest.data.create(null, null, null, null, null, req.sessionID, guestUuid);
-                req.session.guest.uuid = guestUuid;
-            } else {
-                req.session.guest.uuid = guestData.uuid
-            }
-        } catch(error) {
-            console.log(`[routes/frontend/index] error: ${error}`)
-        }
-    }
+router.use(async function(req, res, next) {
+    if (!req.session.signin?.frontend && !req.session.guest) {
+        const guestData = await database.guest.data.getBySessionId(req.sessionID);
+        const guestUuid = guestData ? guestData.uuid : shared.uuid.create();
+        if (guestData === null) {
+            await database.guest.data.create(null, null, null, null, null, req.sessionID, guestUuid);
+        };
+        session.registry.registerIssuer(req, "guest", guestUuid);
+    };
+    next();
+});
+
+// update the object based session registry store based on the database based session store
+router.use(function(req, res, next) {
+    session.registry.register(req.sessionID, req.session.issuer.resource, req.session.issuer.uuid);
     next();
 })
 
@@ -108,8 +104,8 @@ router.use(async function(req, res, next) {
         const t1 = performance.now();
         // update the cache with request specific information
         await route.context.getRequestInformation(res.locals, req, res);
-        console.log(`request information provided after ${performance.now() - t1} ms`)
-        console.log(`cache processing done after ${performance.now() - t0} ms`)
+        // console.log(`request information provided after ${performance.now() - t1} ms`)
+        // console.log(`cache processing done after ${performance.now() - t0} ms`)
         next();
     } catch(error) {
         console.log(`error when creating cache for request: ${error}`)

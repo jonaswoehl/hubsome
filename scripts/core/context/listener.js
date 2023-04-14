@@ -1,4 +1,4 @@
-import { addSocketCallback } from "../../socket/connection.js";
+import { addSocketCallback, clearSocketSessionListener } from "../../socket/connection.js";
 import listener from "../../listener/index.js";
 import * as shared from "../../shared/index.js";
 import * as coreCacheCore from "../cache/core.js";
@@ -22,6 +22,8 @@ async function get(sessionId) {
         const context = {
             // method for rerendering the dom
             reRender: (async function() {
+                // clear all listener reference to prevent unnecessary memory usage, since the uuids are invalid after re-rendering
+                clearSocketSessionListener(this);
                 const uuid = shared.uuid.create();
                 addSocketCallback(this, uuid, await listener["render/site"](sessionId, resource, resource_slug, null, { layout: true }), "rerender");
                 return true
