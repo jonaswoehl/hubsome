@@ -1,6 +1,5 @@
 import { CronJob } from "cron";
 import * as database from "../database/index.js";
-import * as shared from "../shared/index.js";
 import { cache as cacheSession } from "./cache/session.js";
 
 // --------------------
@@ -25,7 +24,7 @@ const sessionExpiryCheck = new CronJob("* * * * *", async function() {
             }) === false) {
                 // delete the session data from the cache
                 cacheSession.del(cacheItem)
-            }            
+            }
         }
     }
     // get all stored guests
