@@ -239,17 +239,9 @@ export default async function (socket, sessionData) {
             if (sessionResource == null) {
                 throw "no session resource found"
             }
-            const sessionCart = await database.cart.data.getByResource(sessionResource.resource, sessionResource.uuid);
-            let cartUuid = null;
-            if (sessionCart == null) {
-                cartUuid = shared.uuid.create();
-                await database.cart.data.create(cartUuid, sessionResource.resource, sessionResource.uuid);
-            } else {
-                cartUuid = sessionCart.uuid;
-            }
-            await database.cartHasResource.article.addArticle(cartUuid, data.article_uuid);
-            await core.cache.core.initializeDatabaseCart();
-            await core.cache.session.updateSessionResourceCart(sessionResource.uuid, sessionResource.resource, sessionData.session_id);
+            const sessionCart = await listener["cart/get_by_owner"](sessionResource.resource, sessionResource.uuid);
+            const cartUuid = sessionCart !== null ? sessionCart.uuid : await listener["cart/create"](cartUuid, sessionResource.resource, sessionResource.uuid);
+            await listener["cart/add_article"](cartUuid, data.article_uuid);
             callback({
                 status: "success"
             })
@@ -272,7 +264,6 @@ export default async function (socket, sessionData) {
                 throw "no session cart found"
             }
             await database.cartHasResource.article.removeArticle(sessionCart.uuid, data.article_uuid);
-            await core.cache.session.updateSessionResourceCart(sessionResource.uuid, sessionResource.resource, sessionData.session_id);
             socket.emit("cart/article/remove", {
                 status: "success"
             })

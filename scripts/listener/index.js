@@ -1,3 +1,6 @@
+import cartAddArticle from "./cart/add_article.js";
+import cartCreate from "./cart/create.js";
+import cartGetByOwner from "./cart/get_by_owner.js";
 import orderCancel from "./order/cancel.js";
 import orderCreate from "./order/create.js";
 import orderCreateFromCart from "./order/create_from_cart.js";
@@ -5,6 +8,10 @@ import orderCreateFromSessionCart from "./order/create_from_session_cart.js";
 import renderSite from "./render/site.js";
 
 export default {
+    "cart/add_article": cartAddArticle,
+    "cart/checkout": orderCreateFromCart,
+    "cart/create": cartCreate,
+    "cart/get_by_owner": cartGetByOwner,
     "order/cancel": orderCancel,
     "order/create": orderCreate,
     "order/create_from_cart": orderCreateFromCart,
