@@ -5,18 +5,16 @@
 *
 */
 
-const socket = io("/", {
-    transports: ["polling"]
-});
-
 class SocketClient {
-    constructor(namespace) {
+    constructor(namespace, options) {
 
         this.webSocket = new WebSocket(`wss://${window.location.hostname}`);
 
         this.config = {
             connected: false,
-            namespace: namespace
+            handshake_complete: false,
+            client_uuid: null,
+            namespace: namespace ? namespace : null
         };
 
         this.emitQueue = new Map();
@@ -25,32 +23,48 @@ class SocketClient {
         this.onAnyQueue = new Map();
 
         this.webSocket.addEventListener("open", function(event) {
+            console.log("OPEN")
             this.config.connected = true;
-            if (this.emitQueue.size > 0) {
-                for (const uuid of this.emitQueue.keys()) {
-                    this.executeEmit(uuid);
-                }
-            }
+            this.registerEmit("_handshake", null, true, true);
         }.bind(this));
 
         this.webSocket.addEventListener("message", function(event) {
-            const packet = new this.SocketPacketIncoming(event.data);
-            switch (packet.route) {
+            const { route: packetRoute, data: packetData } = new this.SocketPacketIncoming(event.data);
+            console.log(packetRoute)
+            // trigger the onAny client listener
+            for (const callback of this.onAnyQueue.values()) {
+                callback(packetData)
+            };
+            switch (packetRoute) {
+                case "_handshake":
+                    this.config.handshake_complete = true;
+                    this.config.client_uuid = packetData.client_uuid;
+                    for (const emitUuid of this.emitQueue.keys()) {
+                        this.executeEmit(emitUuid)
+                    }
+                    return
                 case "_callback":
-                    const { uuid, data } = packet.data;
+                    const { uuid, data } = packetData;
                     const callback = this.callbackQueue.get(uuid);
                     callback(...data);
-                    break;
-            }
-            // trigger the onAny client listener
-            for (const [uuid, callback] of this.onAnyQueue.entries()) {
-                callback(packet)
+                    return
             };
+            console.log(this.onQueue)
+            if (this.onQueue.has(packetRoute) === false) {
+                console.log(`no listener registered for route ${packetRoute}`)
+                return
+            }
+            const onRouteQueue = this.onQueue.get(packetRoute);
+            for (const onCallback of onRouteQueue.values()) {
+                console.log(packetData)
+                onCallback(packetData)
+            }
         }.bind(this));
 
         this.webSocket.addEventListener("close", function(event) {
-            console.log(event)
             this.config.connected = false;
+            this.config.handshake_complete = false;
+            this.config.client_uuid = null;
         }.bind(this));
 
 
@@ -61,7 +75,9 @@ class SocketClient {
                 this.namespace = namespace;
                 this.uuid = uuid;
                 this.route = route;
-                this.data = data;
+                if (data) {
+                    this.data = data;
+                }
             }
         };
 
@@ -69,6 +85,7 @@ class SocketClient {
             constructor(string) {
                 try {
                     const packetDecoded = JSON.parse(string);
+                    
                     this.uuid = packetDecoded.uuid;
                     this.route = packetDecoded.route;
                     this.data = packetDecoded.data;
@@ -79,28 +96,47 @@ class SocketClient {
         }
     }
 
-    executeEmit(emitUuid) {
-        const emitDataset = this.emitQueue.get(emitUuid);
-        this.webSocket.send(JSON.stringify(emitDataset.packet));
-    }
-
-    emit(route, ...data) {
+    registerEmit(route, data, once, force) {
         const emitUuid = crypto.randomUUID();
         this.emitQueue.set(
-            uuid, 
+            emitUuid, 
             {
                 data: data,
-                packet: new this.SocketPacketOutgoing(emitUuid, route, this.encodeData(data))
+                packet: new this.SocketPacketOutgoing(emitUuid, route, this.encodeData(data)),
+                once: once,
+                force: force
             }
         );
         // if the socket is currently connected, execute the emit immediately
-        if (this.config.connected) {
-            this.executeEmit(emitUuid)
+        this.executeEmit(emitUuid);
+        return emitUuid
+    }
+
+    executeEmit(emitUuid) {
+        const { packet: emitPacket, once: emitOnce, force: emitForce } = this.emitQueue.get(emitUuid);
+        if (!emitForce && this.config.handshake_complete === false) {
+            return
         }
+        this.webSocket.send(JSON.stringify(emitPacket));
+        if (emitOnce) {
+            this.revokeEmit(emitUuid)
+        }
+    }
+
+    revokeEmit(emitUuid) {
+        this.emitQueue.delete(emitUuid);
+    }
+
+    emit(route, ...data) {
+        this.registerEmit(route, data, false, false);
     };
 
     encodeData(data) {
         try {
+            console.log(data)
+            if (!data || data.length === 0) {
+                return null
+            }
             const dataEncoded = [];
             for (const item of data) {
                 switch (typeof item) {
@@ -125,8 +161,26 @@ class SocketClient {
     }
 
     on(route, callback) {
-        this.callbackQueue.set(route, callback);
+        this.registerOn(null, route, callback);
     };
+
+    registerOn(uuid, route, callback) {
+        if (this.onQueue.has(route) === false) {
+            this.onQueue.set(route, new Map())
+        }
+        const routeOnQueue = this.onQueue.get(route);
+        for (const callbackOriginal of routeOnQueue.values()) {
+            if (callbackOriginal.toString() === callback.toString()) {
+                return
+            }
+        }
+        if (!uuid) {
+            uuid = crypto.randomUUID();
+        }
+        console.log(`registered on with route ${route}`)
+        routeOnQueue.set(uuid, callback);
+        this.onQueue.set(route, routeOnQueue);
+    }
 
     /**
      * 
@@ -137,30 +191,17 @@ class SocketClient {
     }
 
 };
-const socketCustom = new SocketClient("/");
+const socket = new SocketClient("/");
 
-socketCustom.onAny(function(data) {
+socket.onAny(function(data) {
     console.log("received message")
     console.log(data)
 });
 
-socketCustom.emit("test", {
-    hallo: "hallooo"
-}, function(response) {
-    console.log("RUNNING CALLBACK")
-    console.log(response)
-})
 /*
-const socket2 = new WebSocket(`wss://${window.location.hostname}`)
-console.log(socket2)
-socket2.addEventListener("open", function(event) {
-    socket2.send("hallo")
+const socket = io("/", {
+    transports: ["polling"]
 });
-
-socket2.addEventListener("message", function(event) {
-    console.log(event)
-    console.log(event.data)
-})
 */
 socket.on("rerender", async function (response) {
     const { html, css, js, url } = response.data;
@@ -168,6 +209,7 @@ socket.on("rerender", async function (response) {
 })
 
 socket.on("render/async", function (response) {
+    console.log(document.querySelector(`template[data-async-uuid="${response.uuid}"]`))
     document.querySelector(`template[data-async-uuid="${response.uuid}"]`).outerHTML = response.data;
 });
 

@@ -11,28 +11,77 @@ const socketSession = new Map();
 const socketListener = new Map();
 
 export default function (server) {
+    const socket = new core.server.websocket.Server(server);
+    const namespaceFrontend = socket.of("/");
+    const namespaceBackend = socket.of("/backend");
+    /*
+    namespaceFrontend.use(async function(socket, next) {
+        const sessionId = getSessionIdFromSocket(socket);
+        console.log(`socket request from session id ${sessionId}`)
+        const sessionData = await getSessionDataFromSocket(socket);
+        socketFrontendRoute(socket, sessionData)
+        next();
+    })
+    */
+
+    namespaceFrontend.on("connection", function() {
+        console.log(arguments)
+        console.log("INTERNAL CONNECTION EVENT")
+    })
+
+    namespaceFrontend.on("disconnection", function() {
+        console.log("INTERNAL DISCONNECT EVENT")
+    })
+
+    namespaceFrontend.on("connection", async function (socket) {
+        const sessionData = await getSessionDataFromSocket(socket);
+        // execute all pending callbacks
+        socketSession.set(sessionData.session_id, socket);
+        executeSocketCallback(sessionData.session_id);
+        // clear the caches when the socket disconnects
+        socket.on("disconnection", function() {
+            socketSession.delete(sessionData.session_id);
+            socketExtension.delete(sessionData.session_id)
+        });
+        // callback for client-side listener calls
+        socket.on("listener", async function(listenerData) {
+            console.log("LISTENER CALLBACK WORKING")
+            try {
+                console.log(socketListener)
+                if (socketListener.has(sessionData.session_id) === false) {
+                    throw "session id not present in socketListener map"
+                }
+                const listenerSession = socketListener.get(sessionData.session_id);
+                const { uuid, target } = listenerData;
+                console.log(listenerData)
+                console.log(listenerSession)
+                console.log(this)
+                if (listenerSession.has(uuid) === false) {
+                    throw `listener with uid ${uuid} not found in session listener map for session id ${sessionData.session_id}`
+                }
+                const { name, data } = listenerSession.get(uuid);
+                const listenerTheme = cacheTheme.get("listener");
+                if (name in listenerTheme === false) {
+                    throw `listener "${name}" not found in theme`
+                };
+                // execute the listener
+                listenerTheme[name](target, data, await core.context.listener.get(sessionData.session_id));
+            } catch(error) {
+                console.log(error)
+            }
+        });
+        // proceed to the actual socket routes
+        socketFrontendRoute(socket, sessionData);
+    });
+
+    /*
     // setup for all namespaces
     const io = new Server(server, {
         // allow buffers of up to one gigabyte
         maxHttpBufferSize: 1e9,
         allowEIO3: true
     });
-    // ----------
-    // session id
-    // ----------
-    // generic function that pulls the current session data of the request and overwrites the globals varials sessionId and sessionData
-    async function getSessionData(socket) {
-        try {
-            const sessionId = getSessionIdFromSocket(socket);
-            const sessionData = await database.session.data.getBySessionId(sessionId);
-            if (sessionData === null) {
-                throw "no session data found"
-            }
-            return sessionData
-        } catch (error) {
-            throw error
-        }
-    }
+
     // ----------
     // frontend
     // ----------
@@ -95,6 +144,7 @@ export default function (server) {
         const sessionData = await getSessionData(socket);
         socketBackendRoute(socket, sessionData);
     });
+    */
 };
 
 /**
@@ -106,6 +156,19 @@ function getSessionIdFromSocket(socket) {
     // get the session id from the header of the socket request
     const regex = new RegExp(`.*${sessionCookieName}=s%3A|\\..*`, "g");
     return socket.handshake.headers.cookie.replace(regex, "")
+}
+
+async function getSessionDataFromSocket(socket) {
+    try {
+        const sessionId = getSessionIdFromSocket(socket);
+        const sessionData = await database.session.data.getBySessionId(sessionId);
+        if (sessionData === null) {
+            throw "no session data found"
+        }
+        return sessionData
+    } catch (error) {
+        throw error
+    }
 }
 
 /**
