@@ -7,7 +7,6 @@ const core = {
 import * as locale from "../locale/index.js";
 import * as theme from "../theme/index.js";
 import { initializeCache as initializeMediaCache } from "../helper/media.js"
-import * as ssh2 from "../ssh2/index.js";
 
 function execute() {
     return new Promise(async function(resolve, reject) {
@@ -36,8 +35,6 @@ function execute() {
             // ----------
             await locale.dictionary.index();
             logPerformance("locale");
-            // ssh2
-            ssh2.startServer();
             resolve();
         } catch(error) {
             console.log(`error booting: ${error}`)

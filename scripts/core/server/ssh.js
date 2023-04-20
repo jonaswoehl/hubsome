@@ -1,10 +1,13 @@
 import ssh2 from "ssh2";
 import { promises as fs } from "fs";
-import * as config from "../../config.js";
 import path from "path";
 import { Blob } from 'node:buffer';
-import * as database from "../database/index.js";
-import * as core from "../core/index.js";
+import * as database from "../../database/index.js";
+import * as coreCache from "../cache/index.js";
+import * as config from "../../../config.js";
+const core = {
+    cache: coreCache
+}
 
 const {
     utils: {
@@ -36,7 +39,7 @@ Welcome to the SFTP interface for
 ----------------------------------------
 `.replace(/^\n|\n$/gm, "");
 
-async function startServer() {
+async function create() {
     try {
         return new ssh2.Server({
             banner: messageGreeting,
@@ -370,4 +373,4 @@ function getFileAttributes(fileContent, fileType) {
     }
 }
 
-export {startServer}
+export { create }

@@ -8,7 +8,6 @@ import * as route from "./route/index.js";
 import * as session from "./session/index.js";
 import * as shared from "./shared/index.js";
 import * as socket from "./socket/index.js";
-import * as ssh2 from "./ssh2/index.js";
 import * as theme from "./theme/index.js";
 
-export {core, database, email, extension, listener, locale, route, session, shared, socket, ssh2, theme}
+export {core, database, email, extension, listener, locale, route, session, shared, socket, theme}
