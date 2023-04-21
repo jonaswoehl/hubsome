@@ -25,7 +25,6 @@ export default function (server) {
     */
 
     namespaceFrontend.on("connection", function() {
-        console.log(arguments)
         console.log("INTERNAL CONNECTION EVENT")
     })
 

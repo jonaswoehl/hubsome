@@ -3,6 +3,7 @@ import { WebSocketServer } from "ws";
 import * as shared from "../../shared/index.js";
 
 class Server {
+
     constructor(server) {
 
         this.webSocketServer = new WebSocketServer({
@@ -17,25 +18,41 @@ class Server {
         this.useQueue = new Map();
         this.roomRegistry = new Map();
 
+        this.packetType = {
+            0: "connection",
+            1: "disconnection",
+            2: "heartbeat",
+            3: "handshake",
+            4: "event",
+            5: "callback",
+            6: "error"
+        };
+
+        this.packetErrorType = {
+            0: "connection",
+            1: "handshake",
+            2: "namespace"
+        }
+
         this.webSocketServer.on("headers", function(headers) {
             
         })
 
         this.webSocketServer.on("close", function() {
-            console.log("WSS CONNECTION CLOSED")
+            console.log("[websocket] connection closed")
         });
 
         this.webSocketServer.on("error", function(error) {
-            console.log("WSS ERROR")
+            console.log("[websocket] error")
             console.log(error)
         })
 
         this.webSocketServer.on("listening", function() {
-            console.log("WSS litening")
+            
         })
 
         this.webSocketServer.on("wsClientError", function(error) {
-            console.log("WSS WSCLIENTERROR")
+            console.log("[websocket] client error")
             console.log(error)
         })
 
@@ -57,32 +74,26 @@ class Server {
                 }.bind(this);
                 this.join = thisClass.join.bind(thisClass);
                 this.emit = function(route, data) {
-                    thisClass.registerEmit(null, clientUuid, new thisClass.SocketPacketOutgoing(null, route, data))
+                    thisClass.registerEmit(null, clientUuid, new thisClass.EventPacketOutgoing(route, data))
                 }.bind(this)
             }
         }
 
         this.webSocketServer.on("connection", function(webSocket, request) {
-            console.log("wss connection established");
             // handshake
             const clientSocket = new this.ClientSocket(webSocket, request, null, this);
-            const { client_uuid: clientUuid } = clientSocket.handshake;
+            const { 
+                client_uuid: clientUuid 
+            } = clientSocket.handshake;
             this.clientRegistry.set(clientUuid, new this.ClientRegistryDataset(clientSocket));
-            const emitUuid = shared.uuid.create();
             this.registerEmit(
-                emitUuid, 
+                null, 
                 clientUuid, 
-                new this.SocketPacketOutgoing(emitUuid, "_handshake", {
-                    client_uuid: clientUuid
-                })
+                new this.HandshakePacket(clientUuid)
             );
 
-            webSocket.on("upgrade", function() {
-                console.log("WEBSOCKET UPGRADE")
-            })
-
             webSocket.on("close", function(code, reason) {
-                console.log(`unregistering socket client with uuid ${clientUuid}`)
+                console.log(`[websocket] unregistering socket client with uuid ${clientUuid}`)
                 this.executeEvent("disconnection", null, null, clientUuid)
                 this.clientRegistry.delete(clientUuid);
             }.bind(this));
@@ -91,41 +102,49 @@ class Server {
                 try {
                     // decode the socket packet from the client side
                     const packet = new this.SocketPacketIncoming(emitData);
-                    console.log(packet)
                     const { 
-                        uuid: packetUuid, 
-                        namespace: packetNamespace, 
+                        type: packetType,
                         route: packetRoute, 
-                        data: packetData 
+                        data: packetData
                     } = packet;
-                    // check if the route is internal
-                    if (/^_/gm.test(packetRoute)) {
-                        switch (packetRoute) {
-                            case "_handshake":
+                    // check if the route is not an event
+                    if (packetType !== 4) {
+                        switch (packetType) {
+                            case 2:
+                                console.log(`[websocket] received heartbeat from client ${clientUuid}`);
+                                this.registerEmit(
+                                    null, 
+                                    clientUuid, 
+                                    new this.HeartbeatPacket()
+                                )
+                                break;
+                            case 3:
                                 const { webSocket } = this.clientRegistry.get(clientUuid);
-                                this.clientRegistry.set(clientUuid, new this.ClientRegistryDataset(webSocket, true, packetNamespace));
-                                console.log(this.clientRegistry)
-                                this.executeEvent("connection", packetNamespace, [clientSocket], clientUuid)
+                                this.clientRegistry.set(clientUuid, new this.ClientRegistryDataset(webSocket, true, packetData[0].namespace));
+                                this.executeEvent("connection", packetData[0].namespace, [clientSocket], clientUuid)
                                 break;
                         };
                         return
                     };
-                    const { handshake_complete: handshakeComplete } = this.clientRegistry.get(clientUuid);
+                    const webSocket = this.clientRegistry.get(clientUuid);
+                    const { 
+                        handshake_complete: handshakeComplete
+                    } = this.clientRegistry.get(clientUuid);
                     if (!handshakeComplete) {
-                        throw new this.SocketStatus("handshake_incomplete", packetUuid)
+                        throw new this.SocketStatus(7, "handshake_incomplete")
                     }
                     // check if there is a listener on the requested namespace
-                    if (this.namespaceRegistry.has(packetNamespace) === false) {
-                        throw new this.SocketStatus("no_namespace", packet)
+                    if (this.namespaceRegistry.has(webSocket.namespace) === false) {
+                        throw new this.SocketStatus(8, "no_namespace")
                     }
                     // check if namespaces where registerted and get them, if so
-                    const namespaceQueue = packetNamespace ? this.namespaceRegistry.get(packetNamespace) : null;
+                    const namespaceQueue = webSocket.namespace ? this.namespaceRegistry.get(webSocket.namespace) : null;
 
                     processUse.bind(this)()
 
                     function processUse() {
                         if (this.useQueue.size === 0) {
-                            this.executeEvent(packetRoute, packetNamespace, packetData, clientUuid);
+                            this.executeEvent(packetRoute, webSocket.namespace, packetData, clientUuid);
                             return;
                         };
                         const useQueueRequest = new Set();
@@ -139,7 +158,7 @@ class Server {
                                 }
                             }
                             // if the use is restricted to a namespace, but does not match the requested one, continue with the next use
-                            if (packetNamespace && useIsNamespaceDependent && !namespaceQueue.has(useUuid)) {
+                            if (webSocket.namespace && useIsNamespaceDependent && !namespaceQueue.has(useUuid)) {
                                 continue
                             }
                             useQueueRequest.add(useCallback);
@@ -147,9 +166,7 @@ class Server {
                         let iteration = 0;
                         processUseCallback.bind(this)(iteration);
                         async function processUseCallback(iteration) {
-                            console.log(`iteration ${iteration}`)
                             let index = 0;
-                            // console.log(`start of processUse, iteration: ${iteration}`)
                             for (const useCallback of useQueueRequest) {
                                 if (index !== iteration) {
                                     index++;
@@ -167,20 +184,17 @@ class Server {
                                 useCallback.constructor.name === "AsyncFunction" ? await useCallback(clientSocket, next) : useCallback(clientSocket, next);
                                 break;
                             }
-                            console.log(index, iteration)
                             if (index === iteration) {
-                                console.log("ITERATION PROCESSED")
-                                this.executeEvent(packetRoute, packetNamespace, packetData, clientUuid)
+                                this.executeEvent(packetRoute, webSocket.namespace, packetData, clientUuid)
                             }
                         }
                     }
 
                 } catch(error) {
-                    console.log(error)
                     this.registerEmit(
                         null,
                         webSocket.handshake.client_uuid,
-                        new this.SocketPacketOutgoing(null, error.identifier, error)
+                        new this.ErrorPacket(error.type, error.status)
                     )
                 }
             }.bind(this));
@@ -188,17 +202,10 @@ class Server {
         }.bind(this));
 
         this.SocketStatus = class SocketStatus {
-            constructor(statusIdentifier, requestPacket) {
+            constructor(type, statusIdentifier) {
                 try {
-                    this.identifier = "_" + statusIdentifier;
-                    this.status = "error";
-                    switch (statusIdentifier) {
-                        case "nolistener":
-                            this.request_packet_uuid = requestPacket.uuid;
-                            this.request_route = requestPacket.route;
-                            this.request_received_at = requestPacket.received_at;
-                            break;
-                    }
+                    this.type = type;
+                    this.identifier = statusIdentifier;
                 } catch(error) {
                     throw error
                 }
@@ -208,11 +215,28 @@ class Server {
         this.SocketPacketIncoming = class SocketPacketIncoming {
             constructor(string) {
                 try {
-                    const packetDecoded = JSON.parse(string);
-                    this.uuid = packetDecoded.uuid;
-                    this.namespace = packetDecoded.namespace ? packetDecoded.namespace : null;
-                    this.route = packetDecoded.route;
-                    this.data = packetDecoded.data ? JSON.parse(packetDecoded.data) : null;
+                    if (typeof string !== "string") {
+                        string = string.toString()
+                    }
+                    if (/^[0-9]/gm.test(string) === false) {
+                        throw "received invalid packet"
+                        
+                    }
+                    const regexType = /^\d+/gm;
+                    const regexPacketHeader = /^.*?(?=\[)/gm;
+                    const packetHeader = regexPacketHeader.test(string) ? string.match(regexPacketHeader)[0] : string;
+                    const packetContent = string.replace(regexPacketHeader, "");
+                    this.type = parseInt(packetHeader.match(regexType)[0]);
+                    switch (this.type) {
+                        case 3:
+                            this.data = JSON.parse(packetContent);
+                            break;
+                        case 4:
+                            // type, route, data
+                            this.route = packetHeader.replace(regexType, "");
+                            this.data = JSON.parse(packetContent);
+                            break;
+                    }
                     this.received_at = new Date();
                 } catch(error) {
                     throw error
@@ -220,13 +244,43 @@ class Server {
             }
         };
 
-        this.SocketPacketOutgoing = class SocketPacketOutgoing {
-            constructor(packetUuid, route, data) {
+        this.HandshakePacket = class HandshakePacket {
+            constructor(clientUuid) {
+                this.type = 3;
+                this.data = {
+                    client_uuid: clientUuid
+                }
+            }
+        };
+
+        this.HeartbeatPacket = class HeartbeatPacket {
+            constructor() {
+                this.type = 2;
+            }
+        }
+
+        this.ErrorPacket = class ErrorPacket {
+            constructor(errorType, statusIdentifier, data) {
+                this.type = 6;
+                this.data = {
+                    type: errorType,
+                    message: statusIdentifier
+                };
+            }
+        }
+
+        this.CallbackPacket = class CallbackPacket {
+            constructor(callbackUuid, callbackData) {
+                this.type = 5;
+                this.uuid = callbackUuid;
+                this.data = callbackData;
+            }
+        }
+
+        this.EventPacketOutgoing = class EventPacketOutgoing {
+            constructor(route, data) {
                 try {
-                    if (!packetUuid) {
-                        packetUuid = shared.uuid.create();
-                    }
-                    this.uuid = packetUuid;
+                    this.type = 4;
                     this.route = route;
                     this.data = data;
                 } catch(error) {
@@ -251,7 +305,7 @@ class Server {
         this.EmitQueueDataset = class EmitQueueDataset {
             constructor(clientUuid, packet) {
                 this.client_uuid = clientUuid;
-                this.packet = packet;
+                this.packet = packet ? packet : [];
             }
         }
 
@@ -289,10 +343,7 @@ class Server {
 
     emitCallback(clientUuid, callbackUuid, data) {
         try {
-            this.registerEmit(null, clientUuid, new this.SocketPacketOutgoing(null, "_callback", {
-                uuid: callbackUuid,
-                data: data
-            }));
+            this.registerEmit(null, clientUuid, new this.CallbackPacket(callbackUuid, data));
         } catch(error) {
             throw error
         }
@@ -303,12 +354,40 @@ class Server {
             if (this.emitQueue.has(emitUuid) === false) {
                 throw `socket emit package with uuid ${emitUuid} not found`
             }
-            const { client_uuid: clientUuid, packet } = this.emitQueue.get(emitUuid);
+            const { 
+                client_uuid: clientUuid, 
+                packet 
+            } = this.emitQueue.get(emitUuid);
             const webSocket = this.getWebSocketByClient(clientUuid);
-            webSocket.send(JSON.stringify(packet));
+            const packetEncoded = this.encodePacket(packet);
+            webSocket.send(packetEncoded);
         } catch(error) {
             throw error
         }
+    }
+
+    encodePacket(packet) {
+        let { type, data } = packet;
+        if (!type) {
+            throw "no packet type provided"
+        }
+        let result = `${type}`;
+        if (!data) {
+            return result
+        };
+        if (Array.isArray(data) === false) {
+            data = [data]
+        }
+        switch (type) {
+            case 4:
+                result += `,${packet.route}`;
+                break;
+            case 5:
+                result += `,${packet.uuid}`
+                break;
+        }
+        result += `${JSON.stringify(data)}`;
+        return result
     }
 
     emit(route, ...data) {
@@ -328,7 +407,6 @@ class Server {
     }
 
     of(namespace) {
-        console.log(this.namespaceRegistry)
         if (this.namespaceRegistry.has(namespace) === false) {
             this.namespaceRegistry.set(namespace, new Set());
         }
@@ -360,7 +438,7 @@ class Server {
                 return
             }
         }
-        console.log(`registering on callback for route ${route} and namespace ${namespace}`)
+        // console.log(`registering on callback for route ${route} and namespace ${namespace}`)
         if (!uuid) {
             uuid = shared.uuid.create()
         }
@@ -434,7 +512,6 @@ class Server {
     }
 
     join(room) {
-        console.log(`SOCKET JOIN ROOM ${room}`)
         let namespace = null;
         if (arguments.length > 1) {
             namespace = arguments[0];
@@ -443,11 +520,10 @@ class Server {
     }
 
     async executeEvent(route, packetNamespace, data, clientUuid) {
-        console.log("EXECUTE EVENT")
         // check, if there is a server-side listener for this route
         // if not, inform the client
         if (this.onQueue.has(route) === false) {
-            throw new this.SocketStatus("nolistener", packet);
+            throw new this.SocketStatus(6, "nolistener");
         };
         // check if namespaces where registerted and get them, if so
         const namespaceQueue = packetNamespace ? this.namespaceRegistry.get(packetNamespace) : null;
