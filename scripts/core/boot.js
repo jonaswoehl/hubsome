@@ -1,46 +1,47 @@
 import * as coreCache from "./cache/index.js";
 import * as coreEngine from "./engine/index.js";
+import * as coreServer from "./server/index.js";
 const core = {
     cache: coreCache,
-    engine: coreEngine
+    engine: coreEngine,
+    server: coreServer
 }
 import * as locale from "../locale/index.js";
 import * as theme from "../theme/index.js";
 import { initializeCache as initializeMediaCache } from "../helper/media.js"
 
-function execute() {
-    return new Promise(async function(resolve, reject) {
-        try {
-            referenceTime = performance.now();
-            // ----------
-            // caches
-            // ----------
-            // session
-            core.cache.session.clear();
-            // core
-            core.cache.core.clear();
-            await core.cache.core.initialize();
-            logPerformance("core cache");
-            // theme
-            await core.cache.theme.initialize();
-            logPerformance("theme cache");
-            await theme.active.initializeExtensionToDatabase();
-            logPerformance("extension");
-            core.engine.initializeFrontend();
-            logPerformance("engine");
-            initializeMediaCache();
-            logPerformance("helper");
-            // ----------
-            // locales
-            // ----------
-            await locale.dictionary.index();
-            logPerformance("locale");
-            resolve();
-        } catch(error) {
-            console.log(`error booting: ${error}`)
-            reject(error)
-        }
-    })
+async function execute() {
+    try {
+        referenceTime = performance.now();
+        // ----------
+        // caches
+        // ----------
+        // session
+        core.cache.session.clear();
+        // core
+        core.cache.core.clear();
+        await core.cache.core.initialize();
+        logPerformance("core cache");
+        // theme
+        await core.cache.theme.initialize();
+        logPerformance("theme cache");
+        await theme.active.initializeExtensionToDatabase();
+        logPerformance("extension");
+        core.engine.initializeFrontend();
+        logPerformance("engine");
+        initializeMediaCache();
+        logPerformance("helper");
+        // ----------
+        // locales
+        // ----------
+        await locale.dictionary.index();
+        logPerformance("locale");
+        await core.server.ssh.create();
+        return
+    } catch(error) {
+        console.log(`error booting: ${error}`)
+        throw error
+    }
 }
 
 let referenceTime;
