@@ -89,6 +89,7 @@ function getFooter(options) {
 
 function getSiteFooter(siteData, type) {
     return `
+        <script type="text/javascript" src="/${config.app.client.alias}/socket.js"></script>
         <script type="text/javascript" src="/${config.app.client.alias}/main.js"></script>
         <script type="text/javascript" data-core-type="inject">${siteData.js ? siteData.js : ""}</script>
     `
