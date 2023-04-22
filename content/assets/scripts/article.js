@@ -102,10 +102,9 @@ if (formArticleUpdate) {
       article: article,
       membership: membership,
       field: field
+    }, function(response) {
+      socketStatusOverlay(response)
+      toggleOverlay(overlayProcess, false);
     })
   });
-  socket.on("backend/article/update", function(response) {
-    socketStatusOverlay(response)
-    toggleOverlay(overlayProcess, false);
-  })
 }

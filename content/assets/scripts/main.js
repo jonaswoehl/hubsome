@@ -26,7 +26,7 @@ const siteBody = document.querySelector("#site-body");
 const siteFooter = document.querySelector("#site-footer");
 const siteOverlay = document.querySelector("#site-overlay");
 const focusElements = [siteHeader, siteBody, siteFooter];
-const socket = io("/backend");
+const socket = new SocketClient("/backend");
 
 // --------------------------------------------------
 // handling of status overlays
@@ -1078,12 +1078,11 @@ function addFileDropzoneEventListener(parent) {
     // data is requested from the server
     socket.emit("system/file/thumbnail", {
       type: "supported_extensions"
-    });
-    socket.on("system/file/thumbnail", function(data) {
-      if (data.status == "success") {
-        imageResizeExtension = data.data
+    }, function(response) {
+      if (response.status == "success") {
+        imageResizeExtension = response.data
       }
-    })
+    });
     fileDropzone.forEach(function(fileDropzoneItem) {
       // get the file input element
       let importFile = fileDropzoneItem.querySelector('input[name="import_file"]');

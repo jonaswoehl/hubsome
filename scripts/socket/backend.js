@@ -219,13 +219,13 @@ export default function (socket, sessionData) {
     // --------------------------------------------------
     // system information
     // --------------------------------------------------
-    socket.on("system/file/thumbnail", function (data) {
+    socket.on("system/file/thumbnail", function (data, callback) {
         switch (data.type) {
             case "supported_extensions":
-                socket.emit("system/file/thumbnail", {
+                callback({
                     status: "success",
                     data: thumbnailSupportedExtensions
-                })
+                });
                 break;
         }
     })
@@ -376,7 +376,7 @@ export default function (socket, sessionData) {
             })
         }
     })
-    socket.on("backend/article/update", async function (data) {
+    socket.on("backend/article/update", async function (data, callback) {
         try {
             cleanupClientData(data);
             await database.article.data.update(data.uuid, data.reference_number, data.name, data.description, data.price_cost, data.price_sales, data.version, data.active, data.field, data.user_uuid);
@@ -387,11 +387,11 @@ export default function (socket, sessionData) {
                 await core.cache.core.initializeDatabaseArticle();
                 core.cache.session.clear();
             })();
-            socket.emit("backend/article/update", {
+            callback("backend/article/update", {
                 status: "success"
             });
         } catch (error) {
-            socket.emit("backend/article/update", {
+            callback("backend/article/update", {
                 status: "error",
                 error: error
             })
@@ -1769,7 +1769,7 @@ export default function (socket, sessionData) {
             data.forEach(async function (fileUuid, index) {
                 pathData.push(await database.file.data.get(fileUuid));
                 if (index == data.length - 1) {
-                    appInstance.render("partials/backend/file_list", {
+                    const html = await core.engine.backend.renderViewFromFile(path.join(config.app.root, "views/partials/file_list.hbs"), {
                         layout: false,
                         file: {
                             path: {
@@ -1785,15 +1785,10 @@ export default function (socket, sessionData) {
                                 }
                             }
                         }
-                    }, function (error, html) {
-                        if (error) {
-                            // TO DO
-                        } else {
-                            socket.emit("backend/render/file/list", {
-                                status: "success",
-                                html: html
-                            })
-                        }
+                    });
+                    socket.emit("backend/render/file/list", {
+                        status: "success",
+                        html: html
                     })
                 }
             })
@@ -1810,7 +1805,7 @@ export default function (socket, sessionData) {
     socket.on("backend/render/file/share-list", async function (data) {
         try {
             let fileData = await database.file.data.get(data.file.uuid);
-            appInstance.render("partials/backend/file_share-list", {
+            const html = await core.engine.backend.renderViewFromFile(path.join(config.app.root, "partials/file_share-list.hbs"), {
                 layout: false,
                 file: {
                     share: {
@@ -1822,15 +1817,10 @@ export default function (socket, sessionData) {
                         root: await database.setting.core.link.getRoot()
                     }
                 }
-            }, function (error, html) {
-                if (error) {
-                    reject(error)
-                } else {
-                    socket.emit("backend/render/file/share-list", {
-                        status: "success",
-                        html: html
-                    })
-                }
+            });
+            socket.emit("backend/render/file/share-list", {
+                status: "success",
+                html: html
             })
         } catch (error) {
             socket.emit("backend/render/file/share-list", {
@@ -1887,24 +1877,15 @@ export default function (socket, sessionData) {
             if (data.resource.length > 0) {
                 data.resource.forEach(async function (resourceItem) {
                     let resourceData = await database[resourceItem].all.get();
-                    appInstance.render("partials/backend/email_recipient-input", {
+                    const html = await core.engine.backend.renderViewFromFile(path.join(config.app.root, "partials/email_recipient-input.hbs"), {
                         layout: false,
                         resource_name: resourceItem,
                         resource_data: resourceData
-                    }, function (error, html) {
-                        if (error) {
-                            socket.emit("backend/render/email/recipient-input", {
-                                status: "error",
-                                error: error
-                            })
-                            // to do
-                        } else {
-                            socket.emit("backend/render/email/recipient-input", {
-                                status: "success",
-                                html: html
-                            })
-                        }
-                    })
+                    });
+                    socket.emit("backend/render/email/recipient-input", {
+                        status: "success",
+                        html: html
+                    });
                 })
             }
         } catch (error) {
