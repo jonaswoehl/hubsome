@@ -5,8 +5,7 @@ import * as config from "../../config.js";
 // credentials are in config.js
 export default nodemailer.createTransport({
   host: config.email.connection.server,
-  port: 25,
-  secure: false,
+  secure: true,
   auth: {
     user: config.email.connection.user,
     pass: config.email.connection.password
