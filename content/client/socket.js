@@ -28,8 +28,9 @@ class SocketClient {
             2: "heartbeat",
             3: "handshake",
             4: "event",
-            5: "callback",
-            6: "error"
+            5: "event_binary",
+            6: "callback",
+            7: "error"
         };
 
         this.sendHeartbeat = function() {
@@ -75,7 +76,7 @@ class SocketClient {
                             this.executeEmit(emitUuid)
                         }
                         return
-                    case 5:
+                    case 6:
                         const callback = this.callbackQueue.get(callbackUuid);
                         callback(...packetData);
                         return
@@ -133,13 +134,17 @@ class SocketClient {
                         case 3:
                             this.data = JSON.parse(packetContent);
                             break;
-                        case 5:
-                            this.uuid = packetHeader.replace(regexType, "").replace(/^,/gm, "");
-                            this.data = JSON.parse(packetContent)
-                            break;
                         case 4:
                             this.route = packetHeader.replace(regexType, "").replace(/^,/gm, "");
                             this.data = JSON.parse(packetContent);
+                            break;
+                        case 5:
+                            this.route = packetHeader.replace(regexType, "").replace(/^,/gm, "");
+                            // TO DO: data
+                            break;
+                        case 6:
+                            this.uuid = packetHeader.replace(regexType, "").replace(/^,/gm, "");
+                            this.data = JSON.parse(packetContent)
                             break;
                     }
                     this.received_at = new Date();

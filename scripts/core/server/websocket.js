@@ -24,8 +24,9 @@ class Server {
             2: "heartbeat",
             3: "handshake",
             4: "event",
-            5: "callback",
-            6: "error"
+            5: "event_binary",
+            6: "callback",
+            7: "error"
         };
 
         this.packetErrorType = {
@@ -282,7 +283,7 @@ class Server {
 
         this.ErrorPacket = class ErrorPacket {
             constructor(errorType, statusIdentifier, data) {
-                this.type = 6;
+                this.type = 7;
                 this.data = {
                     type: errorType,
                     message: statusIdentifier
@@ -292,7 +293,7 @@ class Server {
 
         this.CallbackPacket = class CallbackPacket {
             constructor(callbackUuid, callbackData) {
-                this.type = 5;
+                this.type = 6;
                 this.uuid = callbackUuid;
                 this.data = callbackData;
             }
@@ -408,22 +409,28 @@ class Server {
         if (!type) {
             throw "no packet type provided"
         }
-        let result = `${type}`;
         if (!data) {
-            return result
+            return `${type}`
         };
         if (Array.isArray(data) === false) {
             data = [data]
         }
+        const dataStringified = JSON.stringify(data);
+        // check if data contains buffer
+        if (/{"type":"Buffer","data":"\[.*?\]"}/gm.test(dataStringified)) {
+            type = 5
+        }
+        let result = `${type}`;
         switch (type) {
             case 4:
+            case 5:
                 result += `,${packet.route}`;
                 break;
-            case 5:
+            case 6:
                 result += `,${packet.uuid}`
                 break;
         }
-        result += `${JSON.stringify(data)}`;
+        result += `${dataStringified}`;
         return result
     }
 
@@ -559,7 +566,7 @@ class Server {
         // check, if there is a server-side listener for this route
         // if not, inform the client
         if (this.onQueue.has(route) === false) {
-            throw new this.SocketStatus(6, "nolistener");
+            throw new this.SocketStatus(7, "nolistener");
         };
         // check if namespaces where registerted and get them, if so
         const namespaceQueue = packetNamespace ? this.namespaceRegistry.get(packetNamespace) : null;
