@@ -1,10 +1,9 @@
 # environment variables
 .env
 # vs code
-.vscode/
+.vscode
 # dependencies
 node_modules
-node_modules/
 package-lock.json
 # content
 content/backup
