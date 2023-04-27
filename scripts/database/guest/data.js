@@ -57,6 +57,21 @@ function getBySessionId(sessionId) {
     })
 }
 
+function clear(guestUuid) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "DELETE FROM guest WHERE uuid=?",
+            values: [guestUuid]
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
 function clearBySessionId(sessionId) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -72,4 +87,4 @@ function clearBySessionId(sessionId) {
     })
 }
 
-export {create, get, getBySessionId, clearBySessionId}
+export {create, get, getBySessionId, clear, clearBySessionId}
