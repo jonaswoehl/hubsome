@@ -635,7 +635,7 @@ export default async function (socket, sessionData) {
     socket.on("render", async function (data, callback) {
         try {
             const t0 = performance.now();
-            const { html, css, js, url } = await listener["render/site"](sessionData.session_id, "page", data.slug, null, data.options);
+            const { html, css, js, url } = await listener["render/site"](sessionData.session_id, "page", data.slug, data.options, null);
             const executionTime = performance.now() - t0;
             callback({
                 status: "success",
