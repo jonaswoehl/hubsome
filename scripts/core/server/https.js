@@ -1,24 +1,38 @@
+import http from "http";
 import https from "https";
 import { promises as fs } from "fs";
 import path from "path";
 import * as config from "../../../config.js";
 
-function create(app) {
-    return new Promise(async function(resolve, reject) {
-        try {
-            const server = https.createServer({
-                key: await fs.readFile(path.join(config.app.root, config.app.certificate.path, config.app.certificate.directory, "key.pem")),
-                cert: await fs.readFile(path.join(config.app.root, config.app.certificate.path, config.app.certificate.directory, "cert.pem"))
-                // passphrase: "elaskon_hub_2023"
-            }, app);
-            server.listen(config.app.port, function () {
-                console.log(`https server listening on port ${config.app.port}`);
-                resolve(server);
+async function create(app) {
+    try {
+        const serverHttp = http.createServer(function(req, res) {
+            res.writeHead(301, {
+                Location: `https://${req.headers.host + req.url}`
             });
-        } catch(error) {
-            reject(error)
-        }
-    })
+            res.end();
+        });
+        const serverHttps = https.createServer({
+            key: await fs.readFile(path.join(config.app.root, config.app.certificate.path, config.app.certificate.directory, "key.pem")),
+            cert: await fs.readFile(path.join(config.app.root, config.app.certificate.path, config.app.certificate.directory, "cert.pem"))
+        }, app);
+        const runHttpServer = new Promise(function(resolve, reject) {
+            serverHttp.listen(config.app.port.http, function() {
+                console.log(`http server listening on port ${config.app.port.http}`);
+                resolve()
+            })
+        })
+        const runHttpsServer = new Promise(function(resolve, reject) {
+            serverHttps.listen(config.app.port.https, function () {
+                console.log(`https server listening on port ${config.app.port.https}`);
+                resolve();
+            })
+        })
+        await Promise.all([runHttpServer, runHttpsServer]);
+        return serverHttps
+    } catch(error) {
+        throw error
+    }
 };
 
 export { create }
