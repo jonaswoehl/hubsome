@@ -14,10 +14,6 @@ export default function (server) {
     const socket = new core.server.websocket.Server(server);
     const namespaceFrontend = socket.of("/");
 
-    namespaceFrontend.on("connection", function() {
-        console.log("INTERNAL CONNECTION EVENT")
-    })
-
     namespaceFrontend.on("disconnection", function() {
         console.log("INTERNAL DISCONNECT EVENT")
     })
@@ -34,17 +30,12 @@ export default function (server) {
         });
         // callback for client-side listener calls
         socket.on("listener", async function(listenerData) {
-            console.log("LISTENER CALLBACK WORKING")
             try {
-                console.log(socketListener)
                 if (socketListener.has(sessionData.session_id) === false) {
                     throw "session id not present in socketListener map"
                 }
                 const listenerSession = socketListener.get(sessionData.session_id);
                 const { uuid, target } = listenerData;
-                console.log(listenerData)
-                console.log(listenerSession)
-                console.log(this)
                 if (listenerSession.has(uuid) === false) {
                     throw `listener with uid ${uuid} not found in session listener map for session id ${sessionData.session_id}`
                 }
