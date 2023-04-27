@@ -24,9 +24,8 @@ class Server {
             2: "heartbeat",
             3: "handshake",
             4: "event",
-            5: "event_binary",
-            6: "callback",
-            7: "error"
+            5: "callback",
+            6: "error"
         };
 
         this.packetErrorType = {
@@ -89,15 +88,17 @@ class Server {
             } = clientSocket.handshake;
             console.log(`[webSocket] registered new client with uuid ${clientUuid}`)
             this.clientRegistry.set(clientUuid, new this.ClientRegistryDataset(clientSocket));
-            this.registerEmit(clientUuid, new this.HandshakePacket(clientUuid), true);
 
             webSocket.on("close", function(code, reason) {
                 executeDisconnection();
             }.bind(this));
 
-            const executeDisconnection = function() {
+            const executeDisconnection = async function() {
                 console.log(`[webSocket] unregistering socket client with uuid ${clientUuid}`);
-                this.clientRegistry.delete(clientUuid);
+                const clientSocket = this.clientRegistry.get(clientUuid);
+                if (!clientSocket) {
+                    return
+                }
                 for (const [ emitUuid, emitDataset ] of this.emitQueue.entries()) {
                     if (emitDataset.client_uuid === clientUuid) {
                         // console.log(`deleting emit ${emitUuid} from emitQueue due to unregistering of client ${clientUuid}`)
@@ -109,11 +110,22 @@ class Server {
                         if (onDataset.client_uuid === clientUuid) {
                             // console.log(`deleting on listener ${onUuid} for route ${onRoute} due to unregistering of client ${clientUuid}`)
                             onRouteQueue.delete(onUuid)
+                            if (!clientSocket.namespace) {
+                                continue
+                            }
+                            const namespaceQueue = this.namespaceRegistry.get(clientSocket.namespace);
+                            for (const namespaceOnUuid of namespaceQueue) {
+                                if (namespaceOnUuid === onUuid) {
+                                    namespaceQueue.delete(onUuid)
+                                }
+                            }
+                            this.namespaceRegistry.set(clientSocket.namespace, namespaceQueue)
                         }
                     }
                     this.onQueue.set(onRoute, onRouteQueue)
                 };
-                this.executeEvent("disconnection", null, null, clientUuid);
+                this.clientRegistry.delete(clientUuid);
+                await this.executeEvent("disconnection", null, null, clientUuid);
             }.bind(this)
 
             webSocket.on("message", async function(emitData) {
@@ -144,32 +156,35 @@ class Server {
                                 const { 
                                     webSocket: clientSocket 
                                 } = this.clientRegistry.get(clientUuid);
-                                this.executeEvent("connection", packetData[0].namespace, [clientSocket], clientUuid)
+                                await this.executeEvent("connection", packetData[0].namespace, [clientSocket], clientUuid);
+                                this.registerEmit(clientUuid, new this.HandshakePacket(clientUuid), true);
                                 break;
+                            default:
+                                return
                         };
                         return
                     };
                     const { 
                         webSocket: clientSocket 
-                    }= this.clientRegistry.get(clientUuid);
+                    } = this.clientRegistry.get(clientUuid);
                     const { 
                         handshake_complete: handshakeComplete
                     } = this.clientRegistry.get(clientUuid);
                     if (!handshakeComplete) {
-                        throw new this.SocketStatus(7, "handshake_incomplete")
+                        throw new this.SocketStatus(6, "handshake_incomplete")
                     }
                     // check if there is a listener on the requested namespace
                     if (this.namespaceRegistry.has(clientSocket.namespace) === false) {
-                        throw new this.SocketStatus(8, "no_namespace")
+                        throw new this.SocketStatus(6, "no_namespace")
                     }
                     // check if namespaces where registerted and get them, if so
                     const namespaceQueue = clientSocket.namespace ? this.namespaceRegistry.get(clientSocket.namespace) : null;
 
                     processUse.bind(this)()
 
-                    function processUse() {
+                    async function processUse() {
                         if (this.useQueue.size === 0) {
-                            this.executeEvent(packetRoute, clientSocket.namespace, packetData, clientUuid);
+                            await this.executeEvent(packetRoute, clientSocket.namespace, packetData, clientUuid);
                             return;
                         };
                         const useQueueRequest = new Set();
@@ -210,7 +225,7 @@ class Server {
                                 break;
                             }
                             if (index === iteration) {
-                                this.executeEvent(packetRoute, clientSocket.namespace, packetData, clientUuid)
+                                await this.executeEvent(packetRoute, clientSocket.namespace, packetData, clientUuid)
                             }
                         }
                     }
@@ -283,7 +298,7 @@ class Server {
 
         this.ErrorPacket = class ErrorPacket {
             constructor(errorType, statusIdentifier, data) {
-                this.type = 7;
+                this.type = 6;
                 this.data = {
                     type: errorType,
                     message: statusIdentifier
@@ -293,7 +308,7 @@ class Server {
 
         this.CallbackPacket = class CallbackPacket {
             constructor(callbackUuid, callbackData) {
-                this.type = 6;
+                this.type = 5;
                 this.uuid = callbackUuid;
                 this.data = callbackData;
             }
@@ -416,17 +431,12 @@ class Server {
             data = [data]
         }
         const dataStringified = JSON.stringify(data);
-        // check if data contains buffer
-        if (/{"type":"Buffer","data":"\[.*?\]"}/gm.test(dataStringified)) {
-            type = 5
-        }
         let result = `${type}`;
         switch (type) {
             case 4:
-            case 5:
                 result += `,${packet.route}`;
                 break;
-            case 6:
+            case 5:
                 result += `,${packet.uuid}`
                 break;
         }
@@ -566,14 +576,18 @@ class Server {
         // check, if there is a server-side listener for this route
         // if not, inform the client
         if (this.onQueue.has(route) === false) {
-            throw new this.SocketStatus(7, "nolistener");
+            throw new this.SocketStatus(6, "nolistener_for_route");
         };
         // check if namespaces where registerted and get them, if so
         const namespaceQueue = packetNamespace ? this.namespaceRegistry.get(packetNamespace) : null;
+        console.log(namespaceQueue)
         // process and prepare the arguments for the server-side "on" listener
         const callbackArguments = this.processCallbackArguments(data, clientUuid);
         // get all listeners for this route
         const routeOnQueue = this.onQueue.get(route);
+        if (routeOnQueue.size === 0) {
+            throw new this.SocketStatus(6, "nolistener")
+        }
         // iterate over all listeners for this route
         for (const [ onUuid, onDataset ] of routeOnQueue.entries()) {
             // if namespaces are used, check if the route listener uuid is part of the namespace, the request originates from

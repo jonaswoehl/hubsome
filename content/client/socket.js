@@ -28,20 +28,19 @@ class SocketClient {
             2: "heartbeat",
             3: "handshake",
             4: "event",
-            5: "event_binary",
-            6: "callback",
-            7: "error"
+            5: "callback",
+            6: "error"
         };
 
-        this.sendHeartbeat = function() {
+        this.sendHeartbeat = function () {
             this.registerEmit(2, null, null)
         }.bind(this)
 
-        window.addEventListener("beforeunload", function() {
+        window.addEventListener("beforeunload", function () {
             this.registerEmit(1, null, null, true, true)
         }.bind(this))
 
-        this.webSocket.addEventListener("open", function(event) {
+        this.webSocket.addEventListener("open", function (event) {
             this.config.connected = true;
             this.registerEmit(3, null, {
                 namespace: namespace
@@ -49,14 +48,14 @@ class SocketClient {
             setInterval(this.sendHeartbeat, 50000)
         }.bind(this));
 
-        this.webSocket.addEventListener("message", function(event) {
-            const { 
+        this.webSocket.addEventListener("message", function (event) {
+            const {
                 type: packetType,
-                route: packetRoute, 
+                route: packetRoute,
                 data: packetData,
                 uuid: callbackUuid
             } = new this.SocketPacketIncoming(event.data);
-            
+
             // trigger the onAny client listener
             for (const callback of this.onAnyQueue.values()) {
                 if (packetData) {
@@ -64,7 +63,7 @@ class SocketClient {
                 } else {
                     callback()
                 }
-                
+
             };
             // catch all incoming packets that are not events
             if (packetType !== 4) {
@@ -76,9 +75,11 @@ class SocketClient {
                             this.executeEmit(emitUuid)
                         }
                         return
-                    case 6:
+                    case 5:
                         const callback = this.callbackQueue.get(callbackUuid);
                         callback(...packetData);
+                        return
+                    default:
                         return
                 }
             };
@@ -93,11 +94,11 @@ class SocketClient {
                 } else {
                     onCallback()
                 }
-                
+
             }
         }.bind(this));
 
-        this.webSocket.addEventListener("close", function(event) {
+        this.webSocket.addEventListener("close", function (event) {
             this.config.connected = false;
             this.config.handshake_complete = false;
             this.config.client_uuid = null;
@@ -106,7 +107,7 @@ class SocketClient {
 
 
         this.connected = this.config.connected;
-        
+
         this.SocketPacketOutgoing = class SocketPacketOutgoing {
             constructor(route, data) {
                 this.type = 4;
@@ -132,25 +133,59 @@ class SocketClient {
                     this.type = parseInt(packetHeader.match(regexType)[0]);
                     switch (this.type) {
                         case 3:
-                            this.data = JSON.parse(packetContent);
+                            this.data = this.parsePacket(packetContent)
                             break;
                         case 4:
                             this.route = packetHeader.replace(regexType, "").replace(/^,/gm, "");
-                            this.data = JSON.parse(packetContent);
+                            this.data = this.parsePacket(packetContent)
                             break;
                         case 5:
-                            this.route = packetHeader.replace(regexType, "").replace(/^,/gm, "");
-                            // TO DO: data
-                            break;
-                        case 6:
                             this.uuid = packetHeader.replace(regexType, "").replace(/^,/gm, "");
-                            this.data = JSON.parse(packetContent)
+                            this.data = this.parsePacket(packetContent)
                             break;
                     }
                     this.received_at = new Date();
-                } catch(error) {
+                } catch (error) {
                     throw error
                 }
+            }
+
+            parsePacket(packetString) {
+                if (!packetString) {
+                    return null
+                }
+                const packetData = JSON.parse(packetString);
+                if (/{"type":"Buffer","data":\[.*?\]/gm.test(packetString)) {
+                    for (const item of packetData) {
+                        checkItemForBuffer(item, function (object, key, value) {
+                            console.log("DETECTED BUFFER")
+                            object[key] = new Uint8Array(value.data)
+                        })
+                    }
+                    function checkItemForBuffer(item, callback) {
+                        if (!item) {
+                            return
+                        }
+                        if (Array.isArray(item)) {
+                            for (const arrayItem of item) {
+                                checkItemForBuffer(arrayItem, callback)
+                            }
+                            return
+                        }
+                        if (typeof item !== "object") {
+                            return
+                        }
+                        for (const key in item) {
+                            if (item[key] && typeof item[key] === "object" && Object.keys(item[key]).length === 2 && item[key].type && item[key].type === "Buffer" && item[key].data) {
+                                callback.apply(this, [item, key, item[key]]);
+                            }
+                            if (item[key] !== null && typeof (item[key]) == "object") {
+                                checkItemForBuffer(item[key], callback);
+                            }
+                        }
+                    }
+                }
+                return packetData;
             }
         }
     }
@@ -158,7 +193,7 @@ class SocketClient {
     registerEmit(type, route, data, once, force) {
         const emitUuid = crypto.randomUUID();
         this.emitQueue.set(
-            emitUuid, 
+            emitUuid,
             {
                 type: type,
                 data: data ? data : null,
@@ -173,11 +208,11 @@ class SocketClient {
     }
 
     executeEmit(emitUuid) {
-        const { 
-            packet: emitPacket, 
-            type: packetType, 
-            once: emitOnce, 
-            force: emitForce 
+        const {
+            packet: emitPacket,
+            type: packetType,
+            once: emitOnce,
+            force: emitForce
         } = this.emitQueue.get(emitUuid);
         if (!emitForce && this.config.handshake_complete === false) {
             return
@@ -236,7 +271,7 @@ class SocketClient {
                 };
             }
             return dataEncoded
-        } catch(error) {
+        } catch (error) {
             throw error
         }
     }
