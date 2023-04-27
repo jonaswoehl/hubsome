@@ -1,6 +1,7 @@
 import * as locale from "../../locale/index.js";
 import * as email from "../../email/index.js";
 import * as config from "../../../config.js";
+import * as database from "../../database/index.js";
 
 async function get() {
     try {
