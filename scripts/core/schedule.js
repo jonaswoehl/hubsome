@@ -18,8 +18,10 @@ const sessionExpiryCheck = new CronJob("* * * * *", async function() {
     if (!sessionAll) {
         socketSession.clear();
         cacheSession.clear();
-        for (const guest of guestAll) {
-            await database.guest.data.clear(guest.uuid)
+        if (guestAll) {
+            for (const guest of guestAll) {
+                await database.guest.data.clear(guest.uuid)
+            }
         }
         return
     }
@@ -41,7 +43,7 @@ const sessionExpiryCheck = new CronJob("* * * * *", async function() {
                 return sessionItem.session_id == cacheItem
             })) {
                 // delete the session data from the cache
-                cacheSession.del(cacheItem)
+                cacheSession.delete(cacheItem)
             }
         }
     }
