@@ -84,7 +84,6 @@ try {
       tag: tag,
       user: user
     }
-    console.log(formData)
     socket.emit("backend/post/edit", formData)
   })
 } catch(error) {

@@ -97,11 +97,9 @@ if (formDashboardChartMainFilter) {
   })
 }
 socket.on("backend/user/config/dashboard/chart/main", function(response) {
-  console.log(response)
   if (response.status == "success") {
     socket.emit("backend/render/dashboard/chart/main")
     socket.on("backend/render/dashboard/chart/main", function(response) {
-      console.log(response)
       if (response.status == "success") {
         const chartMainCurrent = document.querySelector(".chart-main");
         if (chartMainCurrent) {

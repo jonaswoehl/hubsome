@@ -28,7 +28,6 @@ function toggleSidebar(fileBrowserItem, fileUuid) {
       uuid: fileListRowItem.dataset.uuid,
       type: fileListRowItem.dataset.type
     }, function(data) {
-      console.log(data)
       if (data.status == "success") {
         // replace the content in the sidebar with the newly rendered one
         sidebar.innerHTML = data.html;
@@ -84,8 +83,6 @@ const toggleDirectoryCreate = document.querySelector(".file-browser-icon_directo
 if (toggleDirectoryCreate) {
   toggleDirectoryCreate.addEventListener("click", function() {
     const fileCreateOverlay = document.querySelector('.overlay-file-create[data-kind="file"]');
-    console.log("click")
-    console.log(fileCreateOverlay)
     displayOverlay(fileCreateOverlay)
   })
 }
@@ -213,7 +210,6 @@ function addFileBrowserEventListener(fileBrowserItem) {
     const fileUploadToggle = fileBrowserItem.querySelector('.icon-toggle[data-action="upload"]');
     if (fileUploadToggle) {
       const overlayFileUpload = document.querySelector('.overlay-file_upload[data-kind="media"]');
-      console.log(true)
       fileUploadToggle.addEventListener("click", function() {
         displayOverlay(overlayFileUpload);
       })
@@ -227,7 +223,6 @@ function addFileBrowserEventListener(fileBrowserItem) {
         const fileCreateOverlay = document.querySelector('.overlay-file-create[data-kind="media"]');
         fileCreateOverlay.dataset.resource = fileBrowserItem.dataset.resource;
         fileCreateOverlay.dataset.resourceUuid = fileBrowserItem.dataset.resourceUuid;
-        console.log(fileCreateOverlay)
         displayOverlay(fileCreateOverlay)
       })
     }
@@ -262,10 +257,6 @@ function addFileBrowserEventListener(fileBrowserItem) {
         event.preventDefault();
         let fileUuid = getSelectedFileUuids();
         socket.emit("backend/file/remove", {
-          batch: true,
-          file_uuid: fileUuid
-        })
-        console.log({
           batch: true,
           file_uuid: fileUuid
         })
@@ -544,15 +535,6 @@ function addFormFileCreateEventListener(parent) {
       event.preventDefault();
       const overlayFileCreate = formFileCreate.closest(".overlay-file-create");
       const name = formFileCreate.querySelector('input[name="name"]').value;
-      console.log({
-        user_uuid: userUuid,
-        name: name,
-        kind: "kind" in overlayFileCreate.dataset ? overlayFileCreate.dataset.kind : "file",
-        type: overlayFileCreate.dataset.type,
-        path: overlayFileCreate.dataset.path,
-        resource: "resource" in overlayFileCreate.dataset ? overlayFileCreate.dataset.resource : null,
-        resource_uuid: "resourceUuid" in overlayFileCreate.dataset ? overlayFileCreate.dataset.resourceUuid : null
-      })
       socket.emit("backend/file/create", {
         user_uuid: userUuid,
         name: name,
@@ -690,13 +672,6 @@ function addFileListRowEventListener(parent) {
     fileListRow.forEach(function(item) {
       let fileBrowser = "classList" in parent && parent.classList.contains(".file-browser") ? parent : item.closest(".file-browser");
       item.addEventListener("click", function() {
-        console.log({
-          kind: fileBrowser.dataset.kind,
-          file_uuid: item.classList.contains("file-list-column") ? item.closest(".file-list-row").dataset.uuid : "uuid" in item.dataset ? item.dataset.uuid : null,
-          path: "path" in fileBrowser.dataset ? fileBrowser.dataset.path : null,
-          resource: "resource" in fileBrowser.dataset ? fileBrowser.dataset.resource : null,
-          resource_uuid: "resourceUuid" in fileBrowser.dataset ? fileBrowser.dataset.resourceUuid : null
-        })
         socket.emit("backend/render/file/browser", {
           kind: fileBrowser.dataset.kind,
           file_uuid: item.classList.contains("file-list-column") ? item.closest(".file-list-row").dataset.uuid : "uuid" in item.dataset ? item.dataset.uuid : null,
@@ -705,7 +680,6 @@ function addFileListRowEventListener(parent) {
           resource_uuid: "resourceUuid" in fileBrowser.dataset ? fileBrowser.dataset.resourceUuid : null
         })
         socket.on("backend/render/file/browser", async function(response) {
-          console.log(response)
           if (response.status == "success") {
             const parent = fileBrowser.parentNode;
             parent.insertAdjacentHTML("beforeend", response.data.html);

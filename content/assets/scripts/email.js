@@ -215,7 +215,6 @@ socket.on("backend/render/email/preview", function(data) {
 let togglePreview = document.querySelector('.icon-toggle[data-action="preview"]');
 togglePreview.addEventListener("click", function() {
   let editorEmailPreview = document.querySelectorAll(".editor-email-preview");
-  console.log(editorEmailPreview)
   editorEmailPreview.forEach(function(editorEmailPreviewItem) {
     if (editorEmailPreviewItem.dataset.visible == "true") {
       editorEmailPreviewItem.dataset.contentVisible = "false";

@@ -47,10 +47,7 @@ async function create() {
             hostKeys: [await fs.readFile(path.join(config.app.root, "test.key"))],
             // debug: console.log
         }, function(client, info) {
-            console.log(`SSH2 connection requested by ${info.ip}`)
             client.on("authentication", function(connection) {
-                // console.log(connection)
-                // console.log(`SSH2 user ${connection.username} from ip ${info.ip} attempting to authenticate with method ${connection.method} and password ${connection.password}`);
                 let accessPermitted = true;
                 if (connection.username !== user) {
                     accessPermitted = false;
@@ -77,7 +74,6 @@ async function create() {
                 }
             });
             client.on("ready", function() {
-                console.log("SSH2 client authenticated")
                 client.on("session", function(accept, reject) {
                     const session = accept();
                     session.on("pty", function(accept, reject) {
@@ -92,11 +88,9 @@ async function create() {
                         let listSent = false;
                         let handleCount = 0;
                         const openFiles = new Map();
-                        console.log(`OPENED SSH2 SFTP SESSION`)
                         const sftp = accept();
                         sftp.on("OPENDIR", function(reqId, pathRequest) {
                             listSent = false;
-                            console.log(`SSH2 OPENDIR opening path ${pathRequest} with reqId ${reqId}`);
                             const regexSlashAtEnd = /\/$/gm;
                             if (pathRequest !== "/" && regexSlashAtEnd.test(pathRequest)) {
                                 pathRequest = pathRequest.slice(0, -1)
@@ -104,7 +98,6 @@ async function create() {
                             sftp.handle(reqId, Buffer.from(pathRequest));
                         })
                         sftp.on("REALPATH", function(reqId, pathRequest) {
-                            console.log(`SSH2 REALPATH path ${pathRequest} with reqId ${reqId} `)
                             sftp.name(reqId, [
                                 {
                                     filename: pathRequest !== "." ? path.resolve(pathRequest) : "/"
@@ -112,7 +105,6 @@ async function create() {
                             ])
                         })
                         sftp.on("READDIR", function(reqId, handle) {
-                            console.log(`SSH2 READDIR path ${handle} with reqId ${reqId}`);
                             if (listSent) {
                                 listSent = false;
                                 return sftp.status(reqId, STATUS_CODE.EOF);
@@ -179,7 +171,6 @@ async function create() {
                                     break;
                             }
                             listSent = true;
-                            console.log("SSH2 list sent")
                             sftp.name(reqId, directoryEntry);
                         })
                         sftp.on("STAT", function(reqId, path) {
@@ -199,16 +190,12 @@ async function create() {
                             }
                         })
                         sftp.on("OPEN", function(reqId, filename, flags) {
-                            console.log(`SSH2 OPEN ${filename} with reqId ${reqId}`)
-                            console.log(`SSH2 OPEN FLAGS ${flagsToString(flags)}`)
                             openFiles.set(handleCount, {
                                 read: false
                             });
                             sftp.handle(reqId, Buffer.from(filename))
                         })
                         sftp.on("READ", function(reqId, handle, offset, length) {
-                            console.log(`sftp READ offset: ${offset}`)
-                            console.log(`SSH2 READ handle ${handle.toString()}`)
                             const requestResourceData = getRequestResourceData(handle.toString());
                             const state = openFiles.get(handleCount);
                             if (state.read === true) {
@@ -220,7 +207,6 @@ async function create() {
                         });
                         const offsetCache = new Map();
                         sftp.on("WRITE", function(reqId, handle, offset, data) {
-                            console.log("WRITE")
                             let contentCached = offsetCache.get(handle.toString());
                             if (contentCached === undefined) {
                                 offsetCache.set(handle.toString(), data.toString());
@@ -228,12 +214,6 @@ async function create() {
                                 offsetCache.set(handle.toString(), contentCached + data.toString())
                             }
                             contentCached = offsetCache.get(handle.toString());
-                            console.log({
-                                offset: offset,
-                                data_length: data.length,
-                                handle: handle.toString(),
-                                req_id: reqId
-                            })
                             if ((offset === 0 && data.length < (256 * 1024 / 8)) || data.length < (256 * 1024 / 8)) {
                                 const requestResourceData = getRequestResourceData(handle.toString());
                                 if (requestResourceData.resource_data !== null) {
@@ -258,7 +238,6 @@ async function create() {
                                     }
                                     core.cache.session.clear();
                                 }
-                                console.log("RESET AFTER WRITE")
                                 offsetCache.delete(handle.toString());
                             }
                             sftp.status(reqId, STATUS_CODE.OK);
@@ -272,16 +251,16 @@ async function create() {
                 });
             });
             client.on("close", function() {
-                console.log("SSH2 CLOSE")
+
             });
             client.on("end", function() {
-                console.log("SSH2 END")
+
             })
             client.on("error", function(error) {
                 console.log(error)
             });
         }).listen(config.ssh2.server.port, config.ssh2.server.host, function() {
-            console.log(`[scripts/ssh2] server listening on host ${config.ssh2.server.host} and port ${config.ssh2.server.port}`)
+            console.log(`ssh2 server listening on port ${config.ssh2.server.port}`)
         })
     } catch(error) {
         console.log("Error ssh2 script: " + error)

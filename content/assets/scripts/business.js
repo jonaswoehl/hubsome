@@ -90,7 +90,6 @@ try {
       name: name,
       alias: alias
     }
-    console.log(formData)
     // emit the socket to the server
     socket.emit("backend/business/add", formData);
   }

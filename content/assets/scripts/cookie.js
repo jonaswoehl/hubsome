@@ -5,7 +5,6 @@ if (buttonCookieCreate) {
     displayOverlay(overlayCookieCreate);
     const select = overlayCookieCreate.querySelectorAll(".select_option-container");
     select.forEach(function(selectItem) {
-        console.log(selectItem)
         setSelectOptionContainerHeight(selectItem);
     })
   })

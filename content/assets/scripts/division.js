@@ -61,7 +61,6 @@ try {
       name: name,
       code: code
     }
-    console.log(formData)
     // emit the socket to the server
     socket.emit("backend/division/edit", formData);
   };

@@ -79,7 +79,6 @@ if (formNavigationEdit) {
         item: itemUuid
       })
       const fileDropzoneUpdated = sectionItem.querySelector('.file-dropzone[data-update="true"]');
-      console.log(fileDropzoneUpdated)
       if (fileDropzoneUpdated) {
         await uploadFile(fileDropzoneUpdated, {
           progress: {
@@ -93,7 +92,6 @@ if (formNavigationEdit) {
       code: formNavigationEdit.querySelector('input[name="code"]').value,
       name: formNavigationEdit.querySelector('input[name="name"]').value
     }
-    console.log(section)
     socket.emit("backend/navigation/update", {
       navigation: navigation,
       section: section
@@ -137,7 +135,6 @@ if (formNavigationEdit) {
       }
       formNavigationEdit.insertBefore(expandTemplate, sectionAddToggle)
       insertCount++;
-      console.log(expandTemplate)
    })
 }
 

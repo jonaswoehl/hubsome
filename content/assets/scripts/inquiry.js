@@ -12,11 +12,6 @@ if (formInquiryReply) {
         if (selectSender.dataset.resourceGroupUuid !== "") {
             sender = selectSender.dataset.resourceGroupUuid
         }
-        console.log({
-            user_uuid: userUuid,
-            message: message,
-            sender: sender
-        })
         socket.emit("backend/inquiry/reply", {
             user_uuid: userUuid,
             inquiry_uuid: inquiryUuid,

@@ -13,7 +13,6 @@ function register(sessionId, resource, resourceUuid) {
             resource: resource,
             uuid: resourceUuid
         });
-        console.log(resourceRegistry)
     } catch (error) {
         throw error
     }
@@ -68,9 +67,6 @@ function deregister(req) {
     try {
         if ("signin" in req.session === false) {
             throw "no signed in resource in session"
-        }
-        if (req.session.signin.frontend === true) {
-
         }
         const regexBackend = /\/backend/gm;
         const target = regexBackend.test(req.headers.referer) === true ? "backend" : "frontend";

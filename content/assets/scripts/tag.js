@@ -29,7 +29,6 @@ try {
       slug: slug,
       internal: internal
     }
-    console.log(formData)
     // emit the socket to the server
     socket.emit("backend/tag/add", formData);
   })
@@ -72,7 +71,6 @@ try {
       internal: internal,
       active: active
     }
-    console.log(formData)
     // emit the socket to the server
     socket.emit("backend/tag/edit", formData);
   };

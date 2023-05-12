@@ -265,7 +265,6 @@ try {
             };
             mailboxArray.push(mailboxObject)
           })
-          console.log(mailboxArray)
           socket.emit("backend/setting/core/update", {
             user_uuid: userUuid,
             mailbox: mailboxArray,

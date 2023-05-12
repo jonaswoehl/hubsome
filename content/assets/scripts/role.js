@@ -22,7 +22,6 @@ try {
       code: code,
       component: component
     }
-    console.log(formData)
     // emit the socket to the server
     socket.emit("backend/role/add", formData);
   };
@@ -62,7 +61,6 @@ try {
       name: name,
       component: component
     }
-    console.log(formData)
     // emit the socket to the server
     socket.emit("backend/role/edit", formData);
   };

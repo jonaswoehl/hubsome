@@ -11,8 +11,6 @@ function extend(messageData) {
             messageData.sender = await database[messageData.resource].data.get(messageData.resource_uuid);
             resolve(messageData)
         } catch(error) {
-            console.log("error at extend messageData")
-            console.log(messageData)
             reject(error)
         } 
     })

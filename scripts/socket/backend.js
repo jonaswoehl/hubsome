@@ -337,7 +337,6 @@ export default function (socket, sessionData) {
     });
     socket.on("backend/field/remove", async function(data, callback) {
         try {
-            console.log(data)
             const { uuid } = data;
             await database.field.shared.removeResourceField(uuid);
             await database.field.data.remove(uuid);

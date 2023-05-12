@@ -94,7 +94,6 @@ if (formApiEdit) {
   let clipboardToggle = document.querySelectorAll('.icon-toggle[data-action="clipboard"]');
   clipboardToggle.forEach(function(clipboardToggleItem) {
     clipboardToggleItem.addEventListener("click", function() {
-      console.log("click")
       let clipboardTarget = clipboardToggleItem.closest(".content-profile-action-item").querySelector('*[data-clipboard="target"]');
       writeToClipboard(clipboardTarget.textContent)
     })

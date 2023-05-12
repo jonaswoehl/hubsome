@@ -93,7 +93,6 @@ if (chat) {
                 chat_uuid: chatUuid
             }, function(response) {
                 if (response.status === "success") {
-                    console.log("connected")
                     resolve()
                 } else {
                     reject(`error when joining chat room: ${response.error}`)

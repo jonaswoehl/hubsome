@@ -61,7 +61,6 @@ try {
       description_external: descriptionExternal,
       description_internal: descriptionInternal
     }
-    console.log(formData)
     // emit the socket to the server
     socket.emit("backend/membership/edit", formData);
   };

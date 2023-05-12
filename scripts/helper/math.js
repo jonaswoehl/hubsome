@@ -14,7 +14,6 @@ export default function(method, input, options) {
         }
         return result
     } catch(error) {
-        console.log(`error at "math" helper: ${error}`) 
         return error
     }
 }
