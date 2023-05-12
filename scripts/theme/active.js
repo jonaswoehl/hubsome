@@ -115,7 +115,10 @@ async function getListener(themeData) {
         const themeActive = themeData !== undefined ? themeData: await get();
         const pathDirectory = path.join(config.app.root, `content/themes/${themeActive.file.name}/listeners/index.js`);
         const listener = await import(pathDirectory);
-        return listener
+        if (!listener.default) {
+            throw "listener index.js is missing default export"
+        }
+        return listener.default
     } catch(error) {
         throw error
     }
