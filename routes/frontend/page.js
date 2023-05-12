@@ -128,7 +128,7 @@ router.get("/*", async function (req, res) {
         } catch (error) { };
         res.locals.site.current = { ...{ resource: "page" }, ...pageData };
         // if pageData is valid, overwrite the content variable
-        const content = await core.engine.frontend.renderString(pageData.html !== null ? pageData.html : "", {
+        const content = await core.engine.frontend.renderString(pageData.html ? pageData.html : "", {
             ...res.locals,
             ...{
                 themePath: themeActive.file.path_absolute,
@@ -138,6 +138,7 @@ router.get("/*", async function (req, res) {
         res.locals.site.request = pageData;
         res.locals.inject.header = route.inject.getSiteHeader(pageData);
         res.locals.inject.footer = route.inject.getSiteFooter(pageData);
+        core.cache.session.set(req.sessionID, res.locals);
         // --------------------
         // regular route
         // --------------------

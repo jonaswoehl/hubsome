@@ -67,10 +67,10 @@ router.use(async function(req, res, next) {
     try {
         const t0 = performance.now();
         // get the cached context for the session id of the request
-        let cachedContext = core.cache.session.get(req.sessionID, false);
+        let cachedContext = core.cache.session.get(req.sessionID);
         console.log(`received data from cache after ${performance.now() - t0} ms`)
         // no context is cached yet, build the cache
-        if (cachedContext === null) {
+        if (!cachedContext) {
             await route.context.getPublic(res.locals, req, res);
             // only make the following data available when the member is signed in
             if (req.session.signin) {
@@ -101,11 +101,12 @@ router.use(async function(req, res, next) {
             res.locals = Object.assign(res.locals, cachedContext);
             console.log(`res locals compiled from cache after ${performance.now() - t0} ms`)
         };
-        const t1 = performance.now();
+        // remove temporary listener data
+        if (res.locals._tmp) {
+            delete res.locals._tmp;
+        }
         // update the cache with request specific information
         await route.context.getRequestInformation(res.locals, req, res);
-        // console.log(`request information provided after ${performance.now() - t1} ms`)
-        // console.log(`cache processing done after ${performance.now() - t0} ms`)
         next();
     } catch(error) {
         console.log(`error when creating cache for request: ${error}`)

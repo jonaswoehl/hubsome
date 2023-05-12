@@ -17,17 +17,97 @@ const core = {
 async function get(sessionId) {
     try {
         const contextShared = await core.context.shared.get();
-        const cacheSession = core.cache.session.get(sessionId);
-        const { connection: { request: { resource, resource_slug, locale } } } = cacheSession;
         const context = {
-            // method for rerendering the dom
-            reRender: (async function() {
-                // clear all listener reference to prevent unnecessary memory usage, since the uuids are invalid after re-rendering
-                clearSocketSessionListener(this);
-                const uuid = shared.uuid.create();
-                addSocketCallback(this, uuid, await listener["render/site"](sessionId, resource, resource_slug, null, { layout: true }), "rerender");
-                return true
-            }).bind(sessionId),
+            client: {
+                // method for rerendering the dom
+                refresh: (async function(querySelector) {
+                    const cacheSession = core.cache.session.get(sessionId);
+                    const cacheSessionTmp = {
+                        ...cacheSession,
+                        ...cacheSession._tmp
+                    }
+                    const { 
+                        connection: { 
+                            request: { 
+                                resource, resource_slug 
+                            } 
+                        } 
+                    } = cacheSession;
+                    // clear all listener reference to prevent unnecessary memory usage, since the uuids are invalid after re-rendering
+                    clearSocketSessionListener(this);
+                    const uuid = shared.uuid.create();
+                    const data = {
+                        site: await hook["render/site"](sessionId, resource, resource_slug, cacheSessionTmp, { layout: true }),
+                        query_selector: querySelector ? querySelector : '[data-core-type="root"]'
+                    }
+                    addSocketCallback(
+                        this, 
+                        uuid, 
+                        data, 
+                        "_core/client/refresh"
+                    );
+                    return true
+                }).bind(sessionId),
+                // transfer and download a buffer
+                download: (function(fileBuffer, fileName) {
+                    const uuid = shared.uuid.create();
+                    addSocketCallback(
+                        this, 
+                        uuid, 
+                        {
+                            buffer: fileBuffer, 
+                            name: fileName
+                        }, 
+                        "_core/client/download"
+                    );
+                    return true
+                }).bind(sessionId),
+                // execute a function client-side
+                execute: (function(method, ...parameters) {
+                    const uuid = shared.uuid.create();
+                    addSocketCallback(
+                        this,
+                        uuid,
+                        {
+                            method: method,
+                            data: parameters
+                        },
+                        "_core/client/execute"
+                    );
+                    return true
+                }).bind(sessionId),
+                // set focus on element
+                setFocus: (function(querySelector, focus) {
+                    const uuid = shared.uuid.create();
+                    addSocketCallback(
+                        this,
+                        uuid,
+                        {
+                            query_selector: querySelector,
+                            focus: focus ? focus : true
+                        },
+                        "_core/client/focus"
+                    );
+                    return true
+
+                }).bind(sessionId),
+                //
+                setValue: (function(querySelector, value) {
+                    const uuid = shared.uuid.create();
+                    addSocketCallback(
+                        this,
+                        uuid,
+                        {
+                            query_selector: querySelector,
+                            value: value ? value : ""
+                        },
+                        "_core/client/value"
+                    );
+                    return true
+                }).bind(sessionId),
+                session_id: sessionId,
+                socket: socketSession.get(sessionId)
+            },
             // method for getting a namespace and its values from the session cache
             getValue: (function(namespace) {
                 const cacheSession = core.cache.session.get(sessionId);
@@ -38,6 +118,15 @@ async function get(sessionId) {
             setValue: (function(namespace, data) {
                 const cacheSession = core.cache.session.get(sessionId);
                 cacheSession[namespace] = data;
+                core.cache.session.set(sessionId, cacheSession);
+                return true
+            }).bind(sessionId),
+            // method for setting or overwriting values in the sessioncache by namespace
+            // may be necessary to restrict access
+            setTempValue: (function(namespace, data) {
+                const cacheSession = core.cache.session.get(sessionId);
+                cacheSession["_tmp"] = {};
+                cacheSession["_tmp"][namespace] = data;
                 core.cache.session.set(sessionId, cacheSession);
                 return true
             }).bind(sessionId)
