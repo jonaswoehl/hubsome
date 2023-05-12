@@ -140,7 +140,7 @@ class Engine {
         const renderOptions = await this.getRenderOptions(options, "string");
         const template = this.compileTemplate(string, renderOptions)
         let html = this.renderTemplate(template, context, renderOptions);
-        html = this.extendWithLayout(html, options, renderOptions);
+        html = this.extendWithLayout(html, context, options, renderOptions);
         return html
     }
 
@@ -155,19 +155,18 @@ class Engine {
             const template = await this.getTemplateFromFile(filePath, {
                 cache: options.cache
             }, "view");
-            // console.log(`get template from file took ${performance.now() - t0} ms`)
             const t1 = performance.now()
             const renderOptions = await this.getRenderOptions(options, "view");
             console.log(`getRenderOptions took ${performance.now() - t1} ms`);
             let html = this.renderTemplate(template, options, renderOptions);
-            html = this.extendWithLayout(html, options, renderOptions);
+            html = this.extendWithLayout(html, options, options, renderOptions);
             return html
         } catch(error) {
             throw error
         }
     }
 
-    async extendWithLayout(html, options, renderOptions) {
+    async extendWithLayout(html, context, options, renderOptions) {
         try {
             if (!renderOptions.layout) {
                 throw "no layout option provided"
@@ -177,7 +176,7 @@ class Engine {
                 cache: options.cache
             }, "layout");
             const htmlExtended = await this.renderTemplate(templateLayout, {
-                ...options,
+                ...context,
                 view: html
             }, renderOptions);
             return htmlExtended;
