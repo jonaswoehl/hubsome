@@ -3,7 +3,7 @@ import * as core from "../../core/index.js";
 export default async function (sessionId, resource, slug, context, options) {
     try {
         const sessionCache = core.cache.session.get(sessionId);
-        if (sessionCache[resource] === null) {
+        if (!sessionCache[resource]) {
             throw "no pages available"
         }
         const indexResource = sessionCache[resource].findIndex(function (item) {
@@ -20,14 +20,13 @@ export default async function (sessionId, resource, slug, context, options) {
         if (!context || typeof context !== "object") {
             context = {};
         }
+        const contextRender = Object.assign(context, {
+            themePath: themeActive.file.path_absolute,
+            context: resource
+        })
         const html = await core.engine.frontend.renderString(
-            resourceData.html !== null ? resourceData.html : "", Object.assign(sessionCache, {
-                ...context,
-                ...{
-                    themePath: themeActive.file.path_absolute,
-                    context: resource
-                }
-            }),
+            resourceData.html !== null ? resourceData.html : "", 
+            contextRender,
             options
         )
         return {

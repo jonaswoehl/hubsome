@@ -3,7 +3,7 @@ import * as database from "../database/index.js";
 import * as shared from "../shared/index.js";
 import * as route from "../route/index.js";
 import * as extension from "../extension/index.js";
-import listener from "../listener/index.js";
+import hook from "../hook/index.js";
 
 export default async function (socket, sessionData) {
     // add the socket to a room identified by the session id to allow communication outside of this scope
@@ -239,9 +239,9 @@ export default async function (socket, sessionData) {
             if (sessionResource == null) {
                 throw "no session resource found"
             }
-            const sessionCart = await listener["cart/get_by_owner"](sessionResource.resource, sessionResource.uuid);
-            const cartUuid = sessionCart !== null ? sessionCart.uuid : await listener["cart/create"](cartUuid, sessionResource.resource, sessionResource.uuid);
-            await listener["cart/add_article"](cartUuid, data.article_uuid);
+            const sessionCart = await hook["cart/get_by_owner"](sessionResource.resource, sessionResource.uuid);
+            const cartUuid = sessionCart !== null ? sessionCart.uuid : await hook["cart/create"](cartUuid, sessionResource.resource, sessionResource.uuid);
+            await hook["cart/add_article"](cartUuid, data.article_uuid);
             callback({
                 status: "success"
             })
@@ -282,7 +282,7 @@ export default async function (socket, sessionData) {
         try {
             const sessionResource = await getSessionResource();
             const orderUuid = shared.uuid.create();
-            await listener["order/create_from_session_cart"](sessionData.session_id, orderUuid, sessionResource.uuid, sessionResource.resource);
+            await hook["order/create_from_session_cart"](sessionData.session_id, orderUuid, sessionResource.uuid, sessionResource.resource);
             const orderData = await database.order.data.get(orderUuid);
             callback({
                 status: "success",
@@ -456,51 +456,10 @@ export default async function (socket, sessionData) {
     // --------------------------------------------------
     socket.on("search", async function (data, callback) {
         try {
-            if ("query" in data === false) {
-                throw "no query parameter defined"
-            }
-            const sessionResource = await getSessionResource();
-            const query = data.query;
-            const cacheSession = core.cache.session.get(sessionData.session_id);
-            const cache = "core" in data && data.core === true ? cacheSession : cacheSession.session[sessionResource.resource];
-            const result = {};
-            if (shared.regex.validSearchCharacter.test(query) === false) {
-                throw "invalid search query"
-            } else {
-                for (const parentKey in cache) {
-                    if (Array.isArray(cache[parentKey]) === false) {
-                        continue
-                    }
-                    if ("resource" in data && data.resource.includes(parentKey) === false) {
-                        continue
-                    }
-                    // initialize the set inside the results object
-                    // needs to be a set since an item can match for multiple properties (e.g. "name", "description" if they both contain the article name)
-                    // may be empty after the filtering if not matches where found
-                    result[parentKey] = new Set();
-                    // initialize the array that will hold all properties that will be filtered for
-                    const targetProperty = getSearchProperty(parentKey);
-                    // iterate over the filterable properties to check for matches
-                    for (const targetPropertyItem of targetProperty) {
-                        // iterate over all searchable resources
-                        if (cache[parentKey] !== null) {
-                            for (const cacheItem of cache[parentKey]) {
-                                // check if the desired property is a searchable string and check if the query matches
-                                if (typeof cacheItem[targetPropertyItem] === "string" && cacheItem[targetPropertyItem].toLowerCase().includes(query.toLowerCase())) {
-                                    // if a match was found the respective item appended to the result object
-                                    result[parentKey].add(cacheItem)
-                                }
-                            }
-                        }
-                    }
-                    result[parentKey] = [...result[parentKey]]
-                }
-            }
-            if ("limit_resource" in data) {
-                for (const resource of data.resource) {
-                    result[resource].length = parseInt(data.limit_resource)
-                }
-            }
+            const {
+                query
+            } = data;
+            const result = await hook["search/frontend"](sessionData.session_id, query, data);
             callback({
                 status: "success",
                 query: query,
@@ -513,37 +472,6 @@ export default async function (socket, sessionData) {
             })
         }
     })
-
-    function getSearchProperty(resource) {
-        const property = [];
-        switch (resource) {
-            case "advisor":
-                property.push("uuid", "first_name", "last_name", "title")
-                break;
-            case "article":
-                property.push("uuid", "name", "reference_number", "description")
-                break;
-            case "article_group":
-                property.push("name")
-                break;
-            case "business":
-                property.push("uuid", "alias", "name", "city")
-                break;
-            case "file":
-                property.push("uuid", "name", "display_name", "description")
-                break;
-            case "inquiry":
-                property.push("uuid", "title")
-                break;
-            case "page":
-                property.push("uuid", "url", "title", "html", "slug")
-                break;
-            case "post":
-                property.push("uuid", "url", "title", "html", "slug")
-                break;
-        }
-        return property
-    }
 
     socket.on("search/index", function (data, callback) {
         try {
@@ -635,7 +563,7 @@ export default async function (socket, sessionData) {
     socket.on("render", async function (data, callback) {
         try {
             const t0 = performance.now();
-            const { html, css, js, url } = await listener["render/site"](sessionData.session_id, "page", data.slug, data.options, null);
+            const { html, css, js, url } = await hook["render/site"](sessionData.session_id, "page", data.slug, data.options, null);
             const executionTime = performance.now() - t0;
             callback({
                 status: "success",
@@ -665,7 +593,6 @@ export default async function (socket, sessionData) {
             const extensionRoot = await extension.get(data.id);
             const cacheSession = core.cache.session.get(sessionData.session_id);
             const extensionContext = await core.context.extension.get(data.id, sessionData.session_id);
-            const coreContext = { ...extensionContext, ...cacheSession };
             // execute the method
             let async = false;
             if ("async" in data) {
@@ -675,7 +602,7 @@ export default async function (socket, sessionData) {
                     async = extensionRoot[data.method]() instanceof Promise;
                 } catch (error) { };
             };
-            const extensionResponse = async ? await extensionRoot[data.method]("options" in data ? data.options : null, coreContext) : extensionRoot[data.method]("options" in data ? data.options : null, coreContext);
+            const extensionResponse = async ? await extensionRoot[data.method]("options" in data ? data.options : null, cacheSession, extensionContext) : extensionRoot[data.method]("options" in data ? data.options : null, cacheSession, extensionContext);
             callback({
                 status: "success",
                 data: extensionResponse
