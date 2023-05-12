@@ -237,14 +237,14 @@ async function extendExtensionData(resourceData, resource, options, sessionId) {
             try {
                 if ("setting" in extensionItem.config && "core" in extensionItem.config.setting && "api" in extensionItem.config.setting.core && resource in extensionItem.config.setting.core.api && "extend" in extensionItem.config.setting.core.api[resource]) {
                     const extensionObject = await extension.get(extensionItem.code);
-                    const extensionContext = await core.context.extension.get(extensionItem.code, sessionId);
+                    const contextExtension = await core.context.extension.get(extensionItem.code, sessionId);
                     for (const extendItem of extensionItem.config.setting.core.api[resource].extend) {
                         const t0 = performance.now()
                         try {
                             if (extendItem.async == true) {
-                                resourceData[extendItem.id] = await extensionObject[extendItem.method](options, extensionContext);
+                                resourceData[extendItem.id] = await extensionObject[extendItem.method](options, null, contextExtension);
                             } else {
-                                resourceData[extendItem.id] = extensionObject[extendItem.method](options, extensionContext)
+                                resourceData[extendItem.id] = extensionObject[extendItem.method](options, null, contextExtension);
                             }
                             if ("property" in extendItem && extendItem.property.exclude !== null && Array.isArray(extendItem.property.exclude)) {
                                 for (const excludeItem of extendItem.property.exclude) {
