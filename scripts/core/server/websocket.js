@@ -13,6 +13,7 @@ class Server {
         this.clientRegistry = new Map();
         this.namespaceRegistry = new Map();
         this.onQueue = new Map();
+        this.transferQueue = new Map();
         this.onceRegistry = new Map();
         this.emitQueue = new Map();
         this.useQueue = new Map();
@@ -25,7 +26,8 @@ class Server {
             3: "handshake",
             4: "event",
             5: "callback",
-            6: "error"
+            6: "error",
+            7: "transfer"
         };
 
         this.packetErrorType = {
@@ -77,6 +79,9 @@ class Server {
                 this.emit = function(route, data) {
                     thisClass.registerEmit(clientUuid, new thisClass.EventPacketOutgoing(route, data))
                 }.bind(this)
+                this.transfer = function(route, callback) {
+                    thisClass.registerTransfer(clientUuid, null, this.namespace, route, callback)
+                }.bind(this)
             }
         }
 
@@ -124,6 +129,16 @@ class Server {
                     }
                     this.onQueue.set(onRoute, onRouteQueue)
                 };
+                for (const [ transferRoute, transferRouteQueue ] of this.transferQueue.entries()) {
+                    for (const [ transferUuid, transferDataset ] of transferRouteQueue.entries()) {
+                        if (transferDataset.client_uuid === clientUuid) {
+                            transferRouteQueue.delete(transferUuid);
+                        }
+                    }
+                    if (transferRouteQueue.size === 0) {
+                        this.transferQueue.delete(transferRoute)
+                    }
+                }
                 this.clientRegistry.delete(clientUuid);
                 await this.executeEvent("disconnection", null, null, clientUuid);
             }.bind(this)
@@ -140,14 +155,17 @@ class Server {
                     // check if the route is not an event
                     if (packetType !== 4) {
                         switch (packetType) {
+                            // disconnection
                             case 1:
                                 console.log(`[webSocket] got disconnect event from client ${clientUuid}`);
                                 executeDisconnection();
                                 break;
+                            // heartbeat
                             case 2:
                                 console.log(`[webSocket] received heartbeat from client ${clientUuid}`);
                                 this.registerEmit(clientUuid, new this.HeartbeatPacket(), true);
                                 break;
+                            // handshake
                             case 3:
                                 const { 
                                     webSocket: webSocketBeforeHandshake 
@@ -158,6 +176,37 @@ class Server {
                                 } = this.clientRegistry.get(clientUuid);
                                 await this.executeEvent("connection", packetData[0].namespace, [clientSocket], clientUuid);
                                 this.registerEmit(clientUuid, new this.HandshakePacket(clientUuid), true);
+                                break;
+                            // transfer
+                            case 7:
+                                if (!packetData) {
+                                    throw "transfer packet missing data chunk"
+                                }
+                                if (!this.transferQueue.has(packetRoute)) {
+                                    throw new this.SocketStatus(6, "no_transfer_listener")
+                                }
+                                const transferRouteQueue = this.transferQueue.get(packetRoute);
+                                for (const [transferUuid, transferDataset] of transferRouteQueue.entries()) {
+                                    switch (packet.progress) {
+                                        case 0:
+                                            transferDataset.status = "in_progress";
+                                            break;
+                                        case 100:
+                                            transferDataset.status = "done";
+                                            break;
+                                    }
+                                    transferDataset.progress = packet.progress;
+                                    transferDataset.buffer.push(packetData);
+                                    transferRouteQueue.set(transferUuid, transferDataset);
+                                    this.transferQueue.set(packetRoute, transferRouteQueue);
+                                    transferDataset.callback(
+                                        {
+                                            status: transferDataset.status,
+                                            progress: transferDataset.progress,
+                                        }, 
+                                        transferDataset.progress === 100 ? Buffer.from(transferDataset.buffer.flat()) : null)
+                                }
+                                this.registerEmit(clientUuid, new this.TransferProgressPacket(packetRoute, packet.progress), true);
                                 break;
                             default:
                                 return
@@ -269,8 +318,12 @@ class Server {
                             this.data = JSON.parse(packetContent);
                             break;
                         case 4:
-                            // type, route, data
                             this.route = packetHeader.replace(regexType, "");
+                            this.data = packetContent ? JSON.parse(packetContent) : null;
+                            break;
+                        case 7:
+                            this.route = packetHeader.replace(/^\d+,\d+/gm, "");
+                            this.progress = parseInt(packetHeader.replace(/^.*,|[a-zA-Z]/gm, ""));
                             this.data = packetContent ? JSON.parse(packetContent) : null;
                             break;
                     }
@@ -289,6 +342,15 @@ class Server {
                 }
             }
         };
+
+        this.TransferProgressPacket = class TransferProgressPacket {
+            constructor(route, progress) {
+                this.type = 7;
+                this.route = route;
+                this.progress = progress;
+                this.received = true;
+            }
+        }
 
         this.HeartbeatPacket = class HeartbeatPacket {
             constructor() {
@@ -353,6 +415,16 @@ class Server {
                 if (once) {
                     this.once = once;
                 }
+            }
+        }
+
+        this.TransferQueueDataset = class TransferQueueDataset {
+            constructor(clientUuid, callback) {
+                this.client_uuid = clientUuid;
+                this.callback = callback;
+                this.buffer = [];
+                this.status = "pending";
+                this.progress = 0;
             }
         }
 
@@ -424,13 +496,6 @@ class Server {
         if (!type) {
             throw "no packet type provided"
         }
-        if (!data) {
-            return `${type}`
-        };
-        if (Array.isArray(data) === false) {
-            data = [data]
-        }
-        const dataStringified = JSON.stringify(data);
         let result = `${type}`;
         switch (type) {
             case 4:
@@ -439,7 +504,17 @@ class Server {
             case 5:
                 result += `,${packet.uuid}`
                 break;
+            case 7:
+                result += `,${packet.progress}${packet.route}`;
+                break;
         }
+        if (!data) {
+            return result
+        }
+        if (Array.isArray(data) === false) {
+            data = [data]
+        }
+        const dataStringified = JSON.stringify(data);
         result += `${dataStringified}`;
         return result
     }
@@ -572,6 +647,38 @@ class Server {
         }
     }
 
+    transfer(route, callback) {
+        let namespace = null;
+        if (arguments.length > 2) {
+            namespace = arguments[0];
+            route = arguments[arguments.length - 2];
+            callback = arguments[arguments.length -1];
+        }
+        this.registerTransfer(null, null, namespace, route, callback);
+    }
+
+    registerTransfer(clientUuid, uuid, namespace, route, callback) {
+        if (!this.transferQueue.has(route)) {
+            this.transferQueue.set(route, new Map())
+        };
+        const routeTransferQueue = this.transferQueue.get(route);
+        for (const { callback: callbackOriginal } of routeTransferQueue.values()) {
+            if (callbackOriginal.toString() === callback.toString()) {
+                return
+            }
+        };
+        // console.log(`registering on callback for route ${route} and namespace ${namespace}`)
+        if (!uuid) {
+            uuid = shared.uuid.create()
+        }
+        routeTransferQueue.set(uuid, new this.TransferQueueDataset(clientUuid, callback));
+        this.transferQueue.set(route, routeTransferQueue);
+        if (namespace) {
+            const namespaceQueue = this.namespaceRegistry.get(namespace);
+            namespaceQueue.add(uuid)
+        }
+    }
+
     async executeEvent(route, packetNamespace, data, clientUuid) {
         // check, if there is a server-side listener for this route
         // if not, inform the client
@@ -580,7 +687,6 @@ class Server {
         };
         // check if namespaces where registerted and get them, if so
         const namespaceQueue = packetNamespace ? this.namespaceRegistry.get(packetNamespace) : null;
-        console.log(namespaceQueue)
         // process and prepare the arguments for the server-side "on" listener
         const callbackArguments = this.processCallbackArguments(data, clientUuid);
         // get all listeners for this route

@@ -5,17 +5,25 @@ import socketBackendRoute from "./backend.js";
 import { sessionCookieName } from "../session/setup/index.js";
 import { cache as cacheTheme } from "../core/cache/theme.js";
 import * as core from "../core/index.js";
+import * as file from "../file/index.js";
 
 const socketExtension = new Map();
 const socketSession = new Map();
+const socketSessionCore = new Map();
 const socketListener = new Map();
 
 export default function (server) {
     const socket = new core.server.websocket.Server(server);
     const namespaceFrontend = socket.of("/");
+    const namespaceCore = socket.of("/_core")
+
+    namespaceCore.on("connection", async function(socket) {
+        const sessionData = await getSessionDataFromSocket(socket);
+        socketSessionCore.set(sessionData.session_id, socket);
+    })
 
     namespaceFrontend.on("disconnection", function() {
-        console.log("INTERNAL DISCONNECT EVENT")
+        
     })
 
     namespaceFrontend.on("connection", async function (socket) {
@@ -26,7 +34,8 @@ export default function (server) {
         // clear the caches when the socket disconnects
         socket.on("disconnection", function() {
             socketSession.delete(sessionData.session_id);
-            socketExtension.delete(sessionData.session_id)
+            socketExtension.delete(sessionData.session_id);
+            socketSessionCore.delete(sessionData.session_id);
         });
         // callback for client-side listener calls
         socket.on("listener", async function(listenerData) {
@@ -45,7 +54,7 @@ export default function (server) {
                     throw `listener "${name}" not found in theme`
                 };
                 // execute the listener
-                listenerTheme[name](target, data, await core.context.listener.get(sessionData.session_id));
+                listenerTheme[name](target, data, core.cache.session.get(sessionData.session_id, true), await core.context.listener.get(sessionData.session_id));
             } catch(error) {
                 console.log(error)
             }
@@ -148,7 +157,7 @@ function addSocketCallback(sessionId, callbackUuid, callbackData, callbackRoute)
  * @param { string } listenerEvent 
  * @param { object } listenerData 
  */
-function addSocketSessionListener(sessionId, listenerUuid, listenerName, listenerEvent, listenerData) {
+function addSocketSessionListener(sessionId, listenerUuid, listenerName, listenerEvent, listenerData, listenerOptions) {
     if (socketListener.has(sessionId) === false) {
         socketListener.set(sessionId, new Map());
     };
@@ -156,7 +165,8 @@ function addSocketSessionListener(sessionId, listenerUuid, listenerName, listene
     map.set(listenerUuid, {
         name: listenerName,
         event: listenerEvent,
-        data: listenerData
+        data: listenerData,
+        options: listenerOptions
     });
     socketListener.set(sessionId, map);
 };
@@ -165,4 +175,4 @@ function clearSocketSessionListener(sessionId) {
     socketListener.delete(sessionId);
 }
 
-export { getSessionIdFromSocket, socketExtension, socketSession, addSocketSessionListener, clearSocketSessionListener, addSocketCallback, executeSocketCallback }
+export { getSessionIdFromSocket, socketExtension, socketSession, socketSessionCore, addSocketSessionListener, clearSocketSessionListener, addSocketCallback, executeSocketCallback }

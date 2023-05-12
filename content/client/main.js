@@ -1,27 +1,90 @@
 const socket = new SocketClient("/");
 
-socket.on("rerender", async function (response) {
-    const { html, css, js, url } = response.data;
-    updateSite(html, css, js, url, "root");
+socket.on("_core/client/refresh", function (response) {
+    console.log(response)
+    const { html, css, js, url } = response.data.site;
+    updateSite(html, css, js, url, response.data.query_selector);
+});
+
+socket.on("_core/client/focus", function(response) {
+    if (response.data.focus) {
+        document.querySelector(response.data.query_selector).focus()
+    } else {
+        document.querySelector(response.data.query_selector).blur()
+    }
+});
+
+socket.on("_core/client/value", function(response) {
+    document.querySelector(response.data.query_selector).value = response.data.value;
+});
+
+socket.on("_core/client/render-async", function (response) {
+    const target = document.querySelector(`[data-async-uuid="${response.uuid}"]`);
+    const htmlRange = document.createRange().createContextualFragment(response.data);
+    target.replaceWith(htmlRange);
+});
+
+socket.on("_core/client/execute", function(response) {
+    switch (response.status) {
+        case "success":
+            eval(`${response.data.method}(${response.data.data.join(", ")})`)
+            break;
+    }
+});
+
+socket.on("_core/client/download", function(response) {
+    switch (response.status) {
+        case "success":
+            return downloadBuffer(response.data.buffer, response.data.name);
+    }
 })
 
-socket.on("render/async", function (response) {
-    document.querySelector(`template[data-async-uuid="${response.uuid}"]`).outerHTML = response.data;
-});
+/**
+ * function to add a temporary anchor element for instantly downloading a buffer
+ * @param {Buffer} buffer 
+ * @param {String} fileName 
+ */
+function downloadBuffer(buffer, fileName) {
+    // convert the buffer to a file
+    const blob = new Blob([buffer], { type: "buffer" });
+    // append an anonymous link to the DOM for downloading the file
+    const tempLink = document.createElement("a");
+    tempLink.href = window.URL.createObjectURL(blob);
+    tempLink.download = fileName;
+    // start the download
+    tempLink.click();
+    // remove the temporary element from the DOM again
+    tempLink.remove();
+}
 
 function initializeListener() {
     for (const listener of document.querySelectorAll("[data-listener-uuid]")) {
-        const { listenerUuid, listenerEvent, listener: listenerName } = listener.dataset;
-        listener.removeEventListener(listenerEvent, executeListener)
+        const { listenerUuid, listenerEvent, listenerTimeout } = listener.dataset;
+        listener.removeEventListener(listenerEvent, executeListener);
         listener.addEventListener(listenerEvent, executeListener);
+        const timeout = [];
         function executeListener(event) {
             event.preventDefault();
-            socket.emit("listener", {
-                uuid: listenerUuid,
-                target: {
-                    value: event.target.value
+            if (listenerTimeout) {
+                // clear all current timeouts
+                for (const item of timeout) {
+                    window.clearTimeout(item)
                 }
-            })
+                // create a timeout and store the id for reference in the timout array
+                // avoids one socket request per key stroke
+                const timeoutID = window.setTimeout(executeSocket, parseInt(listenerTimeout));
+                timeout.push(timeoutID);
+            } else {
+                executeSocket();
+            }
+            function executeSocket() {
+                socket.emit("listener", {
+                    uuid: listenerUuid,
+                    target: {
+                        value: event.target.value
+                    }
+                })
+            }
         }
     }
 }
@@ -68,14 +131,8 @@ async function renderSite(slug, options) {
 }
 
 function updateSite(html, css, js, url, selector) {
-    let query = "";
-    switch (selector) {
-        case "root":
-            query = '[data-core-type="root"]';
-            break;
-    }
     const htmlRange = document.createRange().createContextualFragment(html);
-    document.querySelector(query).innerHTML = htmlRange.querySelector(query).innerHTML;
+    document.querySelector(selector).innerHTML = htmlRange.querySelector(selector).innerHTML;
     document.querySelector('script[data-core-type="inject"]').innerHTML = js;
     eval(js);
     document.querySelector('style[data-core-type="inject"]').innerHTML = css;

@@ -1,4 +1,4 @@
-/*
+0/*
 *
 *
 *
@@ -21,6 +21,7 @@ class SocketClient {
         this.onQueue = new Map();
         this.callbackQueue = new Map();
         this.onAnyQueue = new Map();
+        this.transferQueue = new Map();
 
         this.packetType = {
             0: "connection",
@@ -29,7 +30,8 @@ class SocketClient {
             3: "handshake",
             4: "event",
             5: "callback",
-            6: "error"
+            6: "error",
+            7: "transfer"
         };
 
         this.sendHeartbeat = function () {
@@ -53,7 +55,8 @@ class SocketClient {
                 type: packetType,
                 route: packetRoute,
                 data: packetData,
-                uuid: callbackUuid
+                uuid: callbackUuid,
+                progress: packetProgress
             } = new this.SocketPacketIncoming(event.data);
 
             // trigger the onAny client listener
@@ -68,6 +71,7 @@ class SocketClient {
             // catch all incoming packets that are not events
             if (packetType !== 4) {
                 switch (packetType) {
+                    // handshake
                     case 3:
                         this.config.handshake_complete = true;
                         this.config.client_uuid = packetData[0].client_uuid;
@@ -75,9 +79,18 @@ class SocketClient {
                             this.executeEmit(emitUuid)
                         }
                         return
+                    // callback
                     case 5:
                         const callback = this.callbackQueue.get(callbackUuid);
                         callback(...packetData);
+                        return
+                    // transfer
+                    case 7:
+                        if (packetProgress < 100) {
+                            for (const transferUuid of this.transferQueue.get(packetRoute).keys()) {
+                                this.executeTransfer(packetRoute, transferUuid)
+                            }
+                        }
                         return
                     default:
                         return
@@ -143,6 +156,10 @@ class SocketClient {
                             this.uuid = packetHeader.replace(regexType, "").replace(/^,/gm, "");
                             this.data = this.parsePacket(packetContent)
                             break;
+                        case 7:
+                            this.route = packetHeader.replace(/^\d+,\d+/gm, "");
+                            this.progress = parseInt(packetHeader.replace(/^.*,|[a-zA-Z]/gm, ""));
+                            break;
                     }
                     this.received_at = new Date();
                 } catch (error) {
@@ -188,9 +205,19 @@ class SocketClient {
                 return packetData;
             }
         }
+
+        this.TransferPacket = class TransferPacket {
+            constructor(route, bufferChunked, callback) {
+                this.route = route;
+                this.buffer_chunked = bufferChunked;
+                this.callback = callback;
+                this.status = "pending";
+                this.progress = 0;
+            }
+        }
     }
 
-    registerEmit(type, route, data, once, force) {
+    registerEmit(type, route, data, once, force, progress) {
         const emitUuid = crypto.randomUUID();
         this.emitQueue.set(
             emitUuid,
@@ -199,7 +226,8 @@ class SocketClient {
                 data: data ? data : null,
                 packet: new this.SocketPacketOutgoing(route, this.encodeData(data)),
                 once: once ? once : false,
-                force: force ? force : false
+                force: force ? force : false,
+                progress: progress
             }
         );
         // if the socket is currently connected, execute the emit immediately
@@ -232,6 +260,11 @@ class SocketClient {
         if (!emitPacket) {
             return
         };
+        switch (packetType) {
+            case 7:
+                result += `,${emitPacket.progress}`
+                break;
+        }
         if (emitPacket.route) {
             result += `${emitPacket.route}`
         }
@@ -307,6 +340,72 @@ class SocketClient {
      */
     onAny(callback) {
         this.onAnyQueue.set(crypto.randomUUID(), callback);
+    }
+
+    transfer(route, buffer, callback) {
+        this.registerTransfer(null, route, buffer, callback);
+    }
+
+    executeTransfer(transferRoute, transferUuid, progressRequested) {
+        if (this.config.handshake_complete === false) {
+            return
+        };
+        const transferRouteQueue = this.transferQueue.get(transferRoute);
+        const {
+            buffer_chunked: transferBufferChunked,
+            route,
+            progress
+        } = transferRouteQueue.get(transferUuid);
+        if (transferBufferChunked.length !== 100) {
+            console.log(transferBufferChunked)
+            throw "invalid buffer chunked package"
+        };
+        if (!progressRequested) {
+            progressRequested = progress + 1;
+        }
+        const packetEncoded = this.encodePacket(7, {
+            route: route,
+            data: transferBufferChunked[progressRequested - 1],
+            progress: progressRequested
+        });
+        this.webSocket.send(packetEncoded);
+        const transferDataset = transferRouteQueue.get(transferUuid);
+        transferDataset.progress = progressRequested;
+        this.transferQueue.set(transferDataset);
+        console.log(this.transferQueue)
+    }
+
+    registerTransfer(uuid, route, buffer, callback) {
+        if (!this.transferQueue.has(route)) {
+            this.transferQueue.set(route, new Map())
+        };
+        const routeTransferQueue = this.transferQueue.get(route);
+        for (const callbackOriginal of routeTransferQueue.values()) {
+            if (callbackOriginal.toString() === callback.toString()) {
+                return
+            }
+        }
+        if (!uuid) {
+            uuid = crypto.randomUUID();
+        }
+        const chunkSize = buffer.byteLength / 100;
+        const fileByteArray = [];
+        const array = new Uint8Array(buffer)
+        for (const a of array) {
+            fileByteArray.push(a)
+        }
+        const tmpArray = [];
+        let iteration = 1;
+        for (let index = 0; index.toFixed(4) < buffer.byteLength; index += chunkSize) {
+            const chunk = fileByteArray.slice(index, index + chunkSize);
+            tmpArray.push(chunk)
+            console.log(`iteration ${iteration}`, index, chunkSize * iteration, buffer.byteLength)
+            iteration++
+        };
+        routeTransferQueue.set(uuid, new this.TransferPacket(route, tmpArray, callback));
+        this.transferQueue.set(route, routeTransferQueue)
+        this.executeTransfer(route, uuid, 1);
+        return uuid;
     }
 
 };
