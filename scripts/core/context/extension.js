@@ -12,28 +12,25 @@ async function get(extensionId, sessionId) {
     try {
         const extension = await database.extension.data.getByCode(extensionId);
         const contextShared = await core.context.shared.get();
-        const contextExtension = {
-            utility: {...{
-                extension: extension,
-                socket: {
-                    emit: (function(route, data) {
-                        const uuid = createUuid();
-                        addSocketCallback(this, uuid, data, route)
-                    }).bind(sessionId)
+        const context = {
+            extension: extension,
+            socket: {
+                emit: (function(route, data) {
+                    const uuid = createUuid();
+                    addSocketCallback(this, uuid, data, route)
+                }).bind(sessionId)
+            },
+            store: {
+                get: async function() {
+                    const extensionData = await database.extension.data.get(extension.uuid);
+                    return extensionData.data
                 },
-                store: {
-                    get: async function() {
-                        const extensionData = await database.extension.data.get(extension.uuid);
-                        return extensionData.data
-                    },
-                    update: async function(data) {
-                        return await database.extension.data.updateData(extension.uuid, data)
-                    }
+                update: async function(data) {
+                    return await database.extension.data.updateData(extension.uuid, data)
                 }
-            }, ...contextShared}
+            }
         };
-        
-        return contextExtension;
+        return Object.assign(context, contextShared);
     } catch(error) {
         throw error
     }
