@@ -1,7 +1,6 @@
 import api from "./api.js";
 import array from "./array.js";
 import asset from "./asset.js";
-import async from "./async.js";
 import avatar from "./avatar.js";
 import calculate from "./calculate.js";
 import concat from "./concat.js";
@@ -29,4 +28,4 @@ import svg from "./svg.js";
 import thumbnail from "./thumbnail.js";
 import typeOf from "./type_of.js";
 
-export {api, array, asset, async, avatar, calculate, concat, data, date, expand, extension, foreach, fileSize, get, has, insert, link, lookupArray, math, media, on, set, string, stringReplace, stringSlice, stringSplit, terminology, svg, thumbnail, typeOf};
+export {api, array, asset, avatar, calculate, concat, data, date, expand, extension, foreach, fileSize, get, has, insert, link, lookupArray, math, media, on, set, string, stringReplace, stringSlice, stringSplit, terminology, svg, thumbnail, typeOf};
