@@ -21,7 +21,7 @@ export default function (server) {
         const sessionData = await getSessionDataFromSocket(socket);
         socketSessionCore.set(sessionData.session_id, socket);
     })
-
+    
     namespaceFrontend.on("disconnection", function() {
         
     })

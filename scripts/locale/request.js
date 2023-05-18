@@ -79,65 +79,63 @@ function isLocaleSupported(locale) {
  * @param {Object} res the res object of the express route request
  * @returns 
  */
-function getCurrent(req, res) {
-    return new Promise(async function(resolve, reject) {
-        try {
-            // get the requested path with possibly containing locale, collection and slug
-            const params = "params" in req && "0" in req.params ? req.params["0"] : "";
-            // define the supported locales
-            const localeSupported = await getSupported();
-            let localeSessionMember = null;
-            if ("signin" in req.session && "frontend" in req.session.signin) {
-                const resource = ["member", "advisor"];
-                let resourceActive = null;
-                for (const item of resource) {
-                    if (item in req.session) {
-                        resourceActive = item
-                    }
-                }
-                const cacheCoreResource = core.cache.core.get(resourceActive);
-                const indexResource = cacheCoreResource.findIndex(function(resourceItem) {
-                    return resourceItem.uuid === req.session[resourceActive].uuid
-                });
-                const resourceData = cacheCoreResource !== null && indexResource !== -1 ? cacheCoreResource[indexResource] : null;
-                if (resourceData !== null && resourceData.business_uuid !== null) {
-                    const cacheCoreBusiness = core.cache.core.get("business");
-                    const indexBusiness = cacheCoreBusiness.findIndex(function(businessItem) {
-                        return businessItem.uuid === resourceData.business_uuid
-                    })
-                    const businessData = cacheCoreBusiness !== null && indexBusiness !== -1 ? cacheCoreBusiness[indexBusiness] : null;
-                    businessData.country !== null ? localeSessionMember = businessData.country.language : localeSessionMember = null;
+async function getCurrent(req, res) {
+    try {
+        // get the requested path with possibly containing locale, collection and slug
+        const params = "params" in req && "0" in req.params ? req.params["0"] : "";
+        // define the supported locales
+        const localeSupported = await getSupported();
+        let localeSessionMember = null;
+        if ("signin" in req.session && "frontend" in req.session.signin) {
+            const resource = ["member", "advisor"];
+            let resourceActive = null;
+            for (const item of resource) {
+                if (item in req.session) {
+                    resourceActive = item
                 }
             }
-            const localeFallback = localeSessionMember !== null && await isLocaleSupported(localeSessionMember) ? localeSessionMember : localeSupported[0];
-            const requestLocale = params !== "" ? params.split("/")[0] : null;
-            // check if a locale is in the requested url and if it matches one of the supported ones
-            if (typeof res !== "undefined" && requestLocale == null) {
-                return res.redirect(`/${localeFallback}`)
+            const cacheCoreResource = core.cache.core.get(resourceActive);
+            const indexResource = cacheCoreResource.findIndex(function(resourceItem) {
+                return resourceItem.uuid === req.session[resourceActive].uuid
+            });
+            const resourceData = cacheCoreResource !== null && indexResource !== -1 ? cacheCoreResource[indexResource] : null;
+            if (resourceData !== null && resourceData.business_uuid !== null) {
+                const cacheCoreBusiness = core.cache.core.get("business");
+                const indexBusiness = cacheCoreBusiness.findIndex(function(businessItem) {
+                    return businessItem.uuid === resourceData.business_uuid
+                })
+                const businessData = cacheCoreBusiness !== null && indexBusiness !== -1 ? cacheCoreBusiness[indexBusiness] : null;
+                businessData.country !== null ? localeSessionMember = businessData.country.language : localeSessionMember = null;
             }
-            // check if the provided locale is valid (country in the database)
-            const requestLocaleIsValid = await isLocaleValid(requestLocale);
-            // check if the provided locale is valid and if so if it is supported for localization (setting - core - language)
-            const requestLocaleIsSupported = requestLocaleIsValid ? localeSupported.some(function(localeSupportedItem) {
-                return localeSupportedItem == requestLocale
-            }) : false;
-            // evaluate which locale to use from here on
-            const localeAssigned = requestLocaleIsSupported ? requestLocale : localeFallback;
-            // construct the regex to distinguish the locale from the collection and slug part of the url
-            const regex = new RegExp(`^${localeAssigned}${/\//g.test(params) ? "\/" : ""}`, "g");
-            // if the requested locale was not valid, redirect to the assigned locale
-            if (typeof res !== "undefined" && requestLocaleIsSupported == false) {
-                if (regex.test(params) == false) {
-                    const redirectUrl = `/${localeAssigned}/${requestLocaleIsValid ? params.replace(new RegExp("^" + requestLocale + "/"), "") : params}`
-                    // const redirectUrl = `/${localeAssigned}/${params.replace(new RegExp("^" + requestLocale + "/"), "")}`
-                    resolve(res.redirect(redirectUrl))
-                }
-            }
-            resolve(localeAssigned)
-        } catch(error) {
-            reject(error)
         }
-    })
+        const localeFallback = localeSessionMember !== null && await isLocaleSupported(localeSessionMember) ? localeSessionMember : localeSupported[0];
+        const requestLocale = params !== "" ? params.split("/")[0] : null;
+        // check if a locale is in the requested url and if it matches one of the supported ones
+        if (typeof res !== "undefined" && requestLocale == null) {
+            return res.redirect(`/${localeFallback}`)
+        }
+        // check if the provided locale is valid (country in the database)
+        const requestLocaleIsValid = await isLocaleValid(requestLocale);
+        // check if the provided locale is valid and if so if it is supported for localization (setting - core - language)
+        const requestLocaleIsSupported = requestLocaleIsValid ? localeSupported.some(function(localeSupportedItem) {
+            return localeSupportedItem == requestLocale
+        }) : false;
+        // evaluate which locale to use from here on
+        const localeAssigned = requestLocaleIsSupported ? requestLocale : localeFallback;
+        // construct the regex to distinguish the locale from the collection and slug part of the url
+        const regex = new RegExp(`^${localeAssigned}${/\//g.test(params) ? "\/" : ""}`, "g");
+        // if the requested locale was not valid, redirect to the assigned locale
+        if (typeof res !== "undefined" && requestLocaleIsSupported == false) {
+            if (regex.test(params) == false) {
+                const redirectUrl = `/${localeAssigned}/${requestLocaleIsValid ? params.replace(new RegExp("^" + requestLocale + "/"), "") : params}`
+                // const redirectUrl = `/${localeAssigned}/${params.replace(new RegExp("^" + requestLocale + "/"), "")}`
+                return res.redirect(redirectUrl)
+            }
+        }
+        return localeAssigned
+    } catch(error) {
+        throw error
+    }
 }
 
 export {getSupported, getValid, getCurrent, getDefault, isLocaleSupported}
