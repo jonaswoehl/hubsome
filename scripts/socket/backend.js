@@ -1564,7 +1564,7 @@ export default function (socket, sessionData) {
     // --------------------------------------------------
     // rendering of views and partials
     // --------------------------------------------------
-    socket.on("backend/render/file/browser", async function (data) {
+    socket.on("backend/render/file/browser", async function (data, callback) {
         try {
             let viewPath;
             let context;
@@ -1586,7 +1586,7 @@ export default function (socket, sessionData) {
             const fileRequestData = await database.file.all.getByPath(fileRequestPath);
             switch (data.kind) {
                 case "media":
-                    viewPath = path.join(config.app.root, "views/partials/backend/file_browser-resource.hbs");
+                    viewPath = path.join(config.app.root, "views/partials/file_browser-resource.hbs");
                     context = {
                         layout: false,
                         session: {
@@ -1613,7 +1613,7 @@ export default function (socket, sessionData) {
                     };
                     break;
                 case "file":
-                    viewPath = path.join(config.app.root, "views/partials/backend/file_browser.hbs");
+                    viewPath = path.join(config.app.root, "views/partials/file_browser.hbs");
                     const sessionUserData = await database.user.data.get(sessionData.data.user.uuid);
                     await database.user.shared.extend(sessionUserData);
                     context = {
@@ -1631,86 +1631,72 @@ export default function (socket, sessionData) {
                     }
                     break;
             }
-            core.engine.backend.renderView(viewPath, context, function (error, html) {
-                if (error) {
-                    throw error
-                } else {
-                    socket.emit("backend/render/file/browser", {
-                        status: "success",
-                        data: {
-                            html: html,
-                            context: context
-                        }
-                    })
+            const html = await core.engine.backend.renderViewFromFile(viewPath, context);
+            callback({
+                status: "success",
+                data: {
+                    html: html,
+                    context: context
                 }
             })
 
         } catch (error) {
-            socket.emit("backend/render/file/browser", {
+            console.log(error)
+            callback({
                 status: "error",
                 error: error
             })
         }
     })
-    socket.on("backend/render/file/overlay/upload", async function (data) {
+    socket.on("backend/render/file/overlay/upload", async function (data, callback) {
         try {
-            const viewPath = path.join(config.app.root, "views/partials/backend/overlay/file_upload.hbs");
+            const viewPath = path.join(config.app.root, "views/partials/overlay/file_upload.hbs");
             const context = {
                 layout: false,
                 kind: data.kind,
                 path: data.path
             }
-            core.engine.backend.renderView(viewPath, context, function (error, html) {
-                if (error) {
-                    throw error
-                } else {
-                    socket.emit("backend/render/file/overlay/upload", {
-                        status: "success",
-                        data: {
-                            html: html
-                        }
-                    })
+            const html = await core.engine.backend.renderViewFromFile(viewPath, context);
+            callback({
+                status: "success",
+                data: {
+                    html: html
                 }
             })
         } catch (error) {
-            socket.emit("backend/render/file/overlay/upload", {
+            callback({
                 status: "error",
                 error: error
             })
         }
     })
-    socket.on("backend/render/file/overlay/create", async function (data) {
+    socket.on("backend/render/file/overlay/create", async function (data, callback) {
         try {
-            const viewPath = path.join(config.app.root, "views/partials/backend/overlay/file_create.hbs");
+            const viewPath = path.join(config.app.root, "views/partials/overlay/file_create.hbs");
             const context = {
                 layout: false,
                 kind: data.kind,
                 path: data.path,
                 type: "directory"
             }
-            core.engine.backend.renderView(viewPath, context, function (error, html) {
-                if (error) {
-                    throw error
-                } else {
-                    socket.emit("backend/render/file/overlay/create", {
-                        status: "success",
-                        data: {
-                            html: html
-                        }
-                    })
+            const html = await core.engine.backend.renderViewFromFile(viewPath, context);
+            callback({
+                status: "success",
+                data: {
+                    html: html
                 }
             })
         } catch (error) {
-            socket.emit("backend/render/file/overlay/create", {
+            callback({
                 status: "error",
                 error: error
             })
         }
     })
 
-    socket.on("backend/render/dashboard/chart/main", async function (data) {
+    socket.on("backend/render/dashboard/chart/main", async function (data, callback) {
         try {
-            const viewPath = path.join(config.app.root, "views/partials/backend/dashboard_chart-main.hbs");
+            const viewPath = path.join(config.app.root, "views/partials/dashboard_chart-main.hbs");
             const context = {
                 layout: false,
                 event: {
@@ -1740,18 +1726,14 @@ export default function (socket, sessionData) {
                     user: await getSessionUser()
                 }
             }
-            core.engine.backend.renderView(viewPath, context, function (error, html) {
-                if (error) {
-                    throw error
-                }
-                socket.emit("backend/render/dashboard/chart/main", {
-                    status: "success",
-                    html: html,
-                    context: context
-                })
-            });
+            const html = await core.engine.backend.renderViewFromFile(viewPath, context);
+            callback({
+                status: "success",
+                html: html,
+                context: context
+            })
         } catch (error) {
-            socket.emit("backend/render/dashboard/chart/main", {
+            callback({
                 status: "error",
                 error: error
             })
@@ -1841,7 +1823,7 @@ export default function (socket, sessionData) {
             let fileAdvisor = await database.fileHasResource.advisor.getAdvisor(resourceData.uuid);
             let fileMembership = await database.fileHasResource.membership.getMembership(resourceData.uuid);
             let fileTag = await database.fileHasResource.tag.getTag(resourceData.uuid);
-            core.engine.backend.renderView("views/partials/backend/file_sidebar.hbs", {
+            const html = await core.engine.backend.renderViewFromFile("views/partials/file_sidebar.hbs", {
                 layout: false,
                 advisor: advisorData,
                 file: {
@@ -1852,16 +1834,11 @@ export default function (socket, sessionData) {
                 },
                 membership: membershipData,
                 tag: tagData
-            }, function (error, html) {
-                if (error) {
-                    throw error
-                } else {
-                    callback({
-                        status: "success",
-                        html: html,
-                        file_uuid: resourceData.uuid
-                    })
-                }
+            });
+            callback({
+                status: "success",
+                html: html,
+                file_uuid: resourceData.uuid
             })
         } catch (error) {
            callback({
@@ -1928,22 +1905,17 @@ export default function (socket, sessionData) {
         try {
             const emailData = await database.email.data.get(data.email_uuid);
             emailData.mailbox = await database.mailbox.data.get(emailData.mailbox_uuid);
-            core.engine.backend.renderView("views/partials/backend/overlay/email_send.hbs", {
+            const html = await core.engine.backend.renderViewFromFile("views/partials/overlay/email_send.hbs", {
                 layout: false,
                 email: emailData,
                 recipient: await database.email.data.getRecipient(data.email_uuid)
-            }, function (error, html) {
-                if (error) {
-                    throw error
-                } else {
-                    socket.emit("backend/render/email/send", {
-                        status: "success",
-                        html: html
-                    })
-                }
+            })
+            callback({
+                status: "success",
+                html: html
             })
         } catch (error) {
-            socket.emit("backend/render/email/send", {
+            callback({
                 status: "error",
                 error: error
             })
@@ -1956,17 +1928,13 @@ export default function (socket, sessionData) {
         try {
             const chatData = await database.chat.data.get(data.chat_uuid);
             await database.chat.shared.extend(chatData);
-            core.engine.backend.renderView("views/partials/backend/chat_conversation.hbs", {
+            const html = await core.engine.backend.renderViewFromFile("views/partials/chat_conversation.hbs", {
                 layout: false,
                 message: chatData.message
-            }, function (error, html) {
-                if (error) {
-                    throw error
-                }
-                callback({
-                    status: "success",
-                    data: html
-                })
+            })
+            callback({
+                status: "success",
+                data: html
             })
         } catch (error) {
             callback({
