@@ -8,6 +8,10 @@ import { cache as cacheCore } from "../core/cache/core.js"
 
 export default function (type, options) {
     try {
+        if (arguments.length === 1) {
+            type = "custom";
+            options = arguments[0];
+        }
         let uuid;
         let pathRequest;
         let resource = null;
