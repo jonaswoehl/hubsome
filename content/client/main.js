@@ -18,6 +18,12 @@ socket.on("_core/client/value", function(response) {
     document.querySelector(response.data.query_selector).value = response.data.value;
 });
 
+socket.on("_core/client/set-param", function(response) {
+    const urlCurrent = new URL(window.location);
+    urlCurrent.searchParams.set(response.data.key, response.data.value);
+    window.history.pushState({}, "", urlCurrent)
+})
+
 socket.on("_core/client/render-async", function (response) {
     const target = document.querySelector(`[data-async-uuid="${response.uuid}"]`);
     const htmlRange = document.createRange().createContextualFragment(response.data);
@@ -59,7 +65,7 @@ function downloadBuffer(buffer, fileName) {
 
 function initializeListener() {
     for (const listener of document.querySelectorAll("[data-listener-uuid]")) {
-        const { listenerUuid, listenerEvent, listenerTimeout } = listener.dataset;
+        const { listenerUuid, listenerEvent, listenerTimeout, listenerTarget } = listener.dataset;
         listener.removeEventListener(listenerEvent, executeListener);
         listener.addEventListener(listenerEvent, executeListener);
         const timeout = [];
@@ -78,11 +84,24 @@ function initializeListener() {
                 executeSocket();
             }
             function executeSocket() {
+                class TargetData {
+                    constructor(element) {
+                        this.attributes = {};
+                        for (const attribute of element.attributes) {
+                            this.attributes[attribute.name] = attribute.value
+                        }
+                        this.tag = element.tagName.toLowerCase();
+                        this.type = element.type ?? null;
+                        this.value = element.value !== "" ? element.value : null;
+                    }
+                }
+                const targetDefault = new TargetData(event.target);
+                const targetCustom = listenerTarget ? [...event.target.querySelectorAll(listenerTarget)].map(function(item) {
+                    return new TargetData(item)
+                }) : null;
                 socket.emit("listener", {
                     uuid: listenerUuid,
-                    target: {
-                        value: event.target.value
-                    }
+                    target: targetCustom ?? targetDefault
                 })
             }
         }

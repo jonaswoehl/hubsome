@@ -78,10 +78,13 @@ class Server {
                 this.join = thisClass.join.bind(thisClass);
                 this.emit = function(route, data) {
                     thisClass.registerEmit(clientUuid, new thisClass.EventPacketOutgoing(route, data))
-                }.bind(this)
+                }.bind(this);
                 this.transfer = function(route, callback) {
                     thisClass.registerTransfer(clientUuid, null, this.namespace, route, callback)
-                }.bind(this)
+                }.bind(this);
+                this.off = function(route) {
+                    thisClass.off(route, this.namespace)
+                }.bind(this);
             }
         }
 
@@ -140,7 +143,11 @@ class Server {
                     }
                 }
                 this.clientRegistry.delete(clientUuid);
-                await this.executeEvent("disconnection", null, null, clientUuid);
+                try {
+                    await this.executeEvent("disconnection", null, null, clientUuid);
+                } catch(error) {
+                    console.log(error)
+                }
             }.bind(this)
 
             webSocket.on("message", async function(emitData) {

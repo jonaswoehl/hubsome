@@ -105,6 +105,20 @@ async function get(sessionId) {
                     );
                     return true
                 }).bind(sessionId),
+                // 
+                setParam: (function(key, value) {
+                    const uuid = shared.uuid.create();
+                    addSocketCallback(
+                        this,
+                        uuid,
+                        {
+                            key: key,
+                            value: value
+                        },
+                        "_core/client/set-param"
+                    );
+                    return true
+                }).bind(sessionId),
                 session_id: sessionId,
                 socket: socketSession.get(sessionId)
             },

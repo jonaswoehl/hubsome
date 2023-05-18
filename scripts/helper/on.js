@@ -12,7 +12,7 @@ export default function (event, listener, options) {
         if (listener in listenerTheme === false) {
             throw "listener not found in theme"
         }
-        const eventValid = ["input", "click", "hover", "mouseover", "mousein", "mouseout", "intersect", "dragenter"];
+        const eventValid = ["input", "click", "hover", "mouseover", "mousein", "mouseout", "intersect", "dragenter", "submit"];
         if (eventValid.includes(event) === false) {
             throw "invalid event"
         }
@@ -25,6 +25,9 @@ export default function (event, listener, options) {
         const listenerDataset = [];
         listenerDataset.push(`data-listener-event="${event}"`);
         listenerDataset.push(`data-listener-uuid="${uuid}"`);
+        if (options.hash.target) {
+            listenerDataset.push(`data-listener-target="${options.hash.target}"`)
+        }
         if (listenerOptions.timeout) {
             listenerDataset.push(`data-listener-timeout="${listenerOptions.timeout}"`)
         }
