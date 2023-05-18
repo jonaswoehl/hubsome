@@ -7,6 +7,8 @@ import orderCreateFromCart from "./order/create_from_cart.js";
 import orderCreateFromSessionCart from "./order/create_from_session_cart.js";
 import renderSite from "./render/site.js";
 import searchFrontend from "./search/frontend.js";
+import sessionSigninRequest from "./session/signin/request.js";
+import sessionSigninVerify from "./session/signin/verify.js";
 
 export default {
     "cart/add_article": cartAddArticle,
@@ -18,5 +20,7 @@ export default {
     "order/create_from_cart": orderCreateFromCart,
     "order/create_from_session_cart": orderCreateFromSessionCart,
     "render/site": renderSite,
-    "search/frontend": searchFrontend
+    "search/frontend": searchFrontend,
+    "session/signin/request": sessionSigninRequest,
+    "session/signin/verify": sessionSigninVerify
 }

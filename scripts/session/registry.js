@@ -24,7 +24,7 @@ function register(sessionId, resource, resourceUuid) {
  * @param { string } resource 
  * @param { string } resourceUuid
  */
-function registerIssuer(req, resource, resourceUuid) {
+async function registerIssuer(req, resource, resourceUuid) {
     try {
         req.session.issuer = {
             resource: resource,
@@ -34,8 +34,9 @@ function registerIssuer(req, resource, resourceUuid) {
             uuid: resourceUuid
         };
         if (resource !== "guest") {
-            registerSignin(req, resource)
+            await registerSignin(req, resource)
         }
+        return true
     } catch(error) {
         throw error
     }
@@ -46,14 +47,18 @@ function registerIssuer(req, resource, resourceUuid) {
  * @param { object } req 
  * @param { string } resource 
  */
-function registerSignin(req, resource) {
+async function registerSignin(req, resource) {
     try {
         const target = resource === "user" ? "backend" : "frontend";
         if ("signin" in req.session === false) {
             req.session.signin = {};
         };
         req.session.signin[target] = true;
-        delete req.session.guest;
+        if ("guest" in req.session) {
+            await database.guest.data.clearBySessionId(req.sessionID);
+            delete req.session.guest;
+        };
+        return true
     } catch(error) {
         throw error
     }

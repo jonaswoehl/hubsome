@@ -49,7 +49,7 @@ router.use(async function(req, res, next) {
         if (guestData === null) {
             await database.guest.data.create(null, null, null, null, null, req.sessionID, guestUuid);
         };
-        session.registry.registerIssuer(req, "guest", guestUuid);
+        await session.registry.registerIssuer(req, "guest", guestUuid);
     };
     next();
 });

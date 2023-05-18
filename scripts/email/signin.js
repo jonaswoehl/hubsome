@@ -38,7 +38,7 @@ async function send(recipientData, tokenData, resource, sessionId) {
                 signin: {
                     url: session.signinUrl.create(tokenData.token),
                     token: tokenData,
-                    recipient: recipientData
+                    issuer: recipientData
                 }
             }
         };
