@@ -1,8 +1,11 @@
 import * as core from "../core/index.js";
 
 function getLocalizeFields(fieldAll, resource) {
-    if (fieldAll === null) {
+    if (!fieldAll) {
         fieldAll = core.cache.core.get("field");
+    }
+    if (!fieldAll) {
+        return null
     }
     const fieldLocalize = [];
     for (const field of fieldAll) {

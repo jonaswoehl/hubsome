@@ -62,7 +62,8 @@ async function resource(resourceData, resource, targetLocale) {
 }
 
 function localize(propertyToLocalize, resourceData, resource, targetLocale, localeResource) {
-    const propertyToProcess = [...propertyToLocalize, ...locale.shared.getLocalizeFields(null, resource)];
+    const localizeField = locale.shared.getLocalizeFields(null, resource) ?? [];
+    const propertyToProcess = [...propertyToLocalize, ...localizeField];
     for (const property of propertyToProcess) {
         if (resourceData[property] === null || resourceData[property] === "") {
             console.log(`nothing to localize for property ${property}`)
