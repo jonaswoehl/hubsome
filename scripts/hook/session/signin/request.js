@@ -30,7 +30,7 @@ export default async function(sessionId, targetNamespace, emailAddress, redirect
         const recipientBusiness = recipientData.business_uuid ? await database.business.data.get(recipientData.business_uuid) : null;
         // check if either the user or the business is not marked as active
         // if so, deny the signin
-        if (!recipientData.active || !recipientBusiness?.active) {
+        if (!recipientData.active || (recipientBusiness && !recipientBusiness.active)) {
             throw new shared.status.Status(403)
         }
         // generate a token for the sign in event
