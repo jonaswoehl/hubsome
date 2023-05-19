@@ -8,7 +8,7 @@ import {Init as SettingCoreLinkInit} from "../setting/core/link.js";
 import {Init as SettingCoreSocialInit} from "../setting/core/social.js";
 import {Init as SettingCoreTerminologyInit} from "../setting/core/terminology.js";
 import {Init as MemberConfigInit} from "../member/config.js";
-import {Init as UserConfiginit} from "../member/config.js";
+import {Init as UserConfiginit} from "../user/config.js";
 
 // uuid setup
 const uuidThemeFile = shared.uuid.create();

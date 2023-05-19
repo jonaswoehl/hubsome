@@ -1697,7 +1697,7 @@ export default function (socket, sessionData) {
         }
     })
 
-    socket.on("backend/render/dashboard/chart/main", async function (data, callback) {
+    socket.on("backend/render/dashboard/chart/main", async function (callback) {
         try {
             const viewPath = path.join(config.app.root, "views/partials/dashboard_chart-main.hbs");
             const context = {
@@ -1729,6 +1729,7 @@ export default function (socket, sessionData) {
                     user: await getSessionUser()
                 }
             }
+            await database.user.shared.extend(context.session.user);
             const html = await core.engine.backend.renderViewFromFile(viewPath, context);
             callback({
                 status: "success",

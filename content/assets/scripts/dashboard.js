@@ -13,8 +13,8 @@ kpiHeaderTrend.forEach(function(kpiHeaderTrendItem) {
 // --------------------
 // filter overlay
 // --------------------
-let overlayDashboardChartMainFilter = document.querySelector(".overlay-dashboard_chart-main-filter");
-let filterToggle = document.querySelector('.icon-toggle[data-target="chart-main-filter"]');
+const overlayDashboardChartMainFilter = document.querySelector(".overlay-dashboard_chart-main-filter");
+const filterToggle = document.querySelector('.icon-toggle[data-target="chart-main-filter"]');
 
 const formDashboardChartMainFilter = document.querySelector("#form-dashboard_chart-main-filter");
 if (formDashboardChartMainFilter) {
@@ -97,10 +97,9 @@ if (formDashboardChartMainFilter) {
   })
 }
 socket.on("backend/user/config/dashboard/chart/main", function(response) {
-  if (response.status == "success") {
-    socket.emit("backend/render/dashboard/chart/main")
-    socket.on("backend/render/dashboard/chart/main", function(response) {
-      if (response.status == "success") {
+  if (response.status === "success") {
+    socket.emit("backend/render/dashboard/chart/main", function(response) {
+      if (response.status === "success") {
         const chartMainCurrent = document.querySelector(".chart-main");
         if (chartMainCurrent) {
           chartMainCurrent.remove()
@@ -109,7 +108,7 @@ socket.on("backend/user/config/dashboard/chart/main", function(response) {
         const chart = document.querySelector(".chart");
         chart.appendChild(insertHtml);
         destroyChartMain();
-        socket.off("backend/render/dashboard/chart/main")
+        hideOverlay(overlayDashboardChartMainFilter)
       }
     })
   }
