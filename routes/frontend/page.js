@@ -28,7 +28,7 @@ router.get("/*", async function (req, res) {
         switch (slug) {
             case "index":
                 return res.redirect(`/${localeAssigned}`);
-            case "":
+            case null:
                 slug = "index";
                 break;
         };
@@ -64,7 +64,7 @@ router.get("/*", async function (req, res) {
         if (pageData.restricted == false) {
             return true
         }
-        if (pageData.membership !== null && pageData.membership.length > 0) {
+        if (pageData.membership && pageData.membership.length > 0) {
             // check if the business of the member has the appropriate membership to access the site
             if ("member" in req.session && res.locals.member.business.membership_uuid !== null && pageData.membership.some(function (item) {
                 return item.uuid == res.locals.member.business.membership_uuid
@@ -102,7 +102,7 @@ router.get("/*", async function (req, res) {
     function processCollection(pageData) {
         // evaluate wether there are any collections to process
         // to prevent infinite loops, make sure that a collection redirect is only done 
-        if (routeItem.length == 0) {
+        if (routeItem && routeItem.length <= 1) {
             // resolve the actual apge url including possible collections
             const pageURL = route.site.getUrl(pageData, localeAssigned);
             // check if the final url contains a collection (2 or more "/")

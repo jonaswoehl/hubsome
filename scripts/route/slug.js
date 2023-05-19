@@ -9,7 +9,7 @@ function validate(slug) {
     // ----------
     // first check: reserved keywords
     // ----------
-    if (reserved.some(function(reservedItem) {
+    if (reserved.some(function (reservedItem) {
         return reservedItem == slug
     })) {
         throw "reserved"
@@ -28,20 +28,14 @@ function getRouteItem(requestPath, localeAssigned) {
     const regex = new RegExp(`^${localeAssigned}${/\//g.test(requestPath) ? "\/" : ""}`, "g");
     // get all others items of the url and cut off the locale string
     const routeItem = requestPath.replace(regex, "").split("/");
-    return routeItem
-}
-
-function extract(requestPath, localeAssigned) {
-    const routeItem = getRouteItem(requestPath, localeAssigned);
-    // get the requested route/slug
-    const slug = routeItem.pop();
-    return slug
+    return routeItem.length === 1 && routeItem[0] === "" ? null : routeItem
 }
 
 function extractFromRouteItem(routeItem) {
-    // get the requested route/slug
-    const slug = routeItem.pop();
-    return slug
+    if (!routeItem) {
+        return null
+    }
+    return routeItem[routeItem.length - 1]
 }
 
-export {validate, extract, extractFromRouteItem, getRouteItem}
+export { validate, extractFromRouteItem, getRouteItem }
