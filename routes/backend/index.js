@@ -7,9 +7,6 @@ const router = express.Router();
 // custom modules
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
-import * as core from "../../scripts/database/setting/core/index.js";
-import * as email from "../../scripts/email/index.js";
-import * as shared from "../../scripts/shared/index.js";
 // --------------------------------------------------
 // routes
 // --------------------------------------------------
