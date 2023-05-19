@@ -1451,7 +1451,10 @@ export default function (socket, sessionData) {
     // editing of a page
     socket.on("backend/page/edit", async function (formData) {
         try {
-            route.slug.validate(formData.slug);
+            const pageDataCurrent = await database.page.data.get(formData.pageUuid);
+            if (pageDataCurrent.slug !== formData.slug) {
+                route.slug.validate(formData.slug);
+            }
             await database.page.data.update(formData.pageUuid, formData.slug, formData.title, formData.description, formData.html, formData.css, formData.js, formData.audience, formData.restricted, formData.published, formData.userUuid);
             await database.pageHasResource.division.update(formData.pageUuid, formData.division);
             await database.pageHasResource.membership.update(formData.pageUuid, formData.membership);
