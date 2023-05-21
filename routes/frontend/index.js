@@ -98,7 +98,8 @@ router.use(async function(req, res, next) {
             }
         } else {
             const t0 = performance.now();
-            res.locals = Object.assign(res.locals, cachedContext);
+            // res.locals needs to have priority in order to reflect request level information, e.g. locale
+            res.locals = {...cachedContext, ...res.locals};
             console.log(`res locals compiled from cache after ${performance.now() - t0} ms`)
         };
         // remove temporary listener data
