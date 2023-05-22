@@ -24,6 +24,7 @@ router.use(cors());
 // ----------
 // verify that the request is authorized
 router.get("/:resource?*", async function(req, res, next) {
+    console.log(req.connection.remoteAddress)
     // get the current timestamp for calculating the execution time
     res.locals.execution_start = performance.now();
     try {
