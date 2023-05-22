@@ -151,7 +151,7 @@ async function renderSite(slug, options) {
 
 function updateSite(html, css, js, url, selector) {
     const htmlRange = document.createRange().createContextualFragment(html);
-    document.querySelector(selector).innerHTML = htmlRange.querySelector(selector).innerHTML;
+    document.querySelector(selector).replaceWith(htmlRange.querySelector(selector));
     document.querySelector('script[data-core-type="inject"]').innerHTML = js;
     eval(js);
     document.querySelector('style[data-core-type="inject"]').innerHTML = css;
