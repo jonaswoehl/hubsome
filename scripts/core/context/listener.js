@@ -4,6 +4,8 @@ import * as shared from "../../shared/index.js";
 import * as coreCacheCore from "../cache/core.js";
 import * as coreCacheSession from "../cache/session.js";
 import * as coreContextShared from "./shared.js";
+import * as session from "../../session/index.js";
+import * as database from "../../database/index.js";
 const core = {
     cache: {
         core: coreCacheCore,
@@ -21,7 +23,7 @@ async function get(sessionId) {
             client: {
                 // method for rerendering the dom
                 refresh: (async function(querySelector) {
-                    const cacheSession = core.cache.session.get(sessionId);
+                    const cacheSession = core.cache.session.get(this);
                     const cacheSessionTmp = {
                         ...cacheSession,
                         ...cacheSession._tmp
@@ -122,6 +124,21 @@ async function get(sessionId) {
                 session_id: sessionId,
                 socket: socketSession.get(sessionId)
             },
+            session: {
+                getIssuer: (function() {
+                    return session.registry.getIssuer(this)
+                }).bind(sessionId),
+                getIssuerConfig: (async function() {
+                    const issuer = session.registry.getIssuer(this);
+                    const config = await database[issuer.resource].config.getCustom(issuer.uuid);
+                    return config
+                }).bind(sessionId),
+                setIssuerConfig: (async function(config) {
+                    const issuer = session.registry.getIssuer(this);
+                    await database[issuer.resource].config.updateCustom(config, issuer.uuid);
+                    return true
+                }).bind(sessionId)
+            },
             // method for getting a namespace and its values from the session cache
             getValue: (function(namespace) {
                 const cacheSession = core.cache.session.get(sessionId);
@@ -139,8 +156,10 @@ async function get(sessionId) {
             // may be necessary to restrict access
             setTempValue: (function(namespace, data) {
                 const cacheSession = core.cache.session.get(sessionId);
-                cacheSession["_tmp"] = {};
-                cacheSession["_tmp"][namespace] = data;
+                if (!cacheSession._tmp) {
+                    cacheSession._tmp = {};
+                }
+                cacheSession._tmp[namespace] = data;
                 core.cache.session.set(sessionId, cacheSession);
                 return true
             }).bind(sessionId)

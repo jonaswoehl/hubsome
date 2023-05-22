@@ -18,6 +18,17 @@ function register(sessionId, resource, resourceUuid) {
     }
 }
 
+function getIssuer(sessionId) {
+    try {
+        if (!resourceRegistry.has(sessionId)) {
+            return null
+        }
+        return resourceRegistry.get(sessionId);
+    } catch(error) {
+        throw error
+    }
+}
+
 /**
  * 
  * @param { object } req 
@@ -124,4 +135,4 @@ function getResourceBySessionId(sessionId) {
     }
 }
 
-export { register, deregister, registerIssuer, getSessionIdByResource, getResourceBySessionId }
+export { register, deregister, registerIssuer, getIssuer, getSessionIdByResource, getResourceBySessionId }
