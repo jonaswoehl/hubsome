@@ -11,6 +11,7 @@ import * as core from "../../scripts/core/index.js";
 import * as route from "../../scripts/route/index.js";
 import * as locale from "../../scripts/locale/index.js";
 import * as database from "../../scripts/database/index.js";
+import * as theme from "../../scripts/theme/index.js";
 
 router.get("/*", async function (req, res) {
     const themeActive = core.cache.theme.get("data");
@@ -144,7 +145,7 @@ router.get("/*", async function (req, res) {
         // --------------------
         database.event.data.create("page", pageData.uuid, "view");
         console.log(`it took ${performance.now() - t0} ms from start to before render`)
-        return res.render(cacheThemeView.includes(slug) ? slug : "default", {
+        return res.render(theme.active.getRenderingView(pageData), {
             slug: slug,
             content: content,
             data: {

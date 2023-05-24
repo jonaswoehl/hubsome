@@ -1,14 +1,15 @@
 import * as shared from "../../shared/index.js";
 
-import {Init as SettingCoreArticleInit} from "../setting/core/article.js";
-import {Init as SettingCoreBrandInit} from "../setting/core/brand.js";
-import {Init as SettingCoreImageInit} from "../setting/core/image.js";
-import {Init as SettingCoreLanguageInit} from "../setting/core/language.js";
-import {Init as SettingCoreLinkInit} from "../setting/core/link.js";
-import {Init as SettingCoreSocialInit} from "../setting/core/social.js";
-import {Init as SettingCoreTerminologyInit} from "../setting/core/terminology.js";
-import {Init as MemberConfigInit} from "../member/config.js";
-import {Init as UserConfiginit} from "../user/config.js";
+import { Init as SettingCoreArticleInit } from "../setting/core/article.js";
+import { Init as SettingCoreBrandInit } from "../setting/core/brand.js";
+import { Init as SettingCoreImageInit } from "../setting/core/image.js";
+import { Init as SettingCoreLanguageInit } from "../setting/core/language.js";
+import { Init as SettingCoreLinkInit } from "../setting/core/link.js";
+import { Init as SettingCoreSocialInit } from "../setting/core/social.js";
+import { Init as SettingCoreTerminologyInit } from "../setting/core/terminology.js";
+import { Init as MemberConfigInit } from "../member/config.js";
+import { Init as UserConfiginit } from "../user/config.js";
+import { Init as SettingThemeViewInit } from "../setting/theme/view.js";
 
 // uuid setup
 const uuidThemeFile = shared.uuid.create();
@@ -902,7 +903,8 @@ export default {
       ('core', 'language', '${JSON.stringify(new SettingCoreLanguageInit(uuidLanguageDefault))}', 'setup'),
       ('core', 'link', '${JSON.stringify(new SettingCoreLinkInit())}', 'setup'),
       ('core', 'social', '${JSON.stringify(new SettingCoreSocialInit())}', 'setup'),
-      ('core', 'terminology', '${JSON.stringify(new SettingCoreTerminologyInit())}', 'setup')
+      ('core', 'terminology', '${JSON.stringify(new SettingCoreTerminologyInit())}', 'setup'),
+      ('theme', 'view', '${JSON.stringify(new SettingThemeViewInit())}', 'setup')
     `
   },
   share: {

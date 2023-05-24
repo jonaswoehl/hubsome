@@ -1,5 +1,6 @@
 import * as database from "../database/index.js";
 import * as config from "../../config.js";
+import * as core from "../core/index.js";
 import { promises as fs } from "fs";
 import path from "path";
 
@@ -52,6 +53,9 @@ function getDirectory(themeData) {
 function getView(themeData) {
     return new Promise(async function(resolve, reject) {
         try {
+            if (!themeData) {
+                themeData = await get();
+            }
             const themeDirectory = await getDirectory(themeData);
             const themeViewDirectory = path.join(themeDirectory, "views");
             try {
@@ -72,6 +76,25 @@ function getView(themeData) {
             reject(error)
         }
     })
+}
+
+function getRenderingView(pageData) {
+    const themeView = core.cache.theme.get("view");
+    const coreSetting = core.cache.core.get("setting");
+    if (themeView.includes(pageData.slug)) {
+        return slug
+    }
+    if (coreSetting.theme.view.mapping && pageData.tag) {
+        for (const mapping of coreSetting.theme.view.mapping) {
+            const index = pageData.tag.findIndex(function(item) {
+                return item.uuid === mapping.tag_uuid
+            })
+            if (index !== -1) {
+                return mapping.view
+            }
+        }
+    }
+    return "default"
 }
 
 function getLayout(themeData) {
@@ -172,4 +195,4 @@ function initializeExtensionToDatabase(themeData) {
     })
 }
 
-export {get, getView, getLayout, getHelper, getListener, initializeExtensionToDatabase}
+export { get, getView, getLayout, getHelper, getListener, initializeExtensionToDatabase, getRenderingView }

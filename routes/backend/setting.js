@@ -8,7 +8,7 @@ import os from "os";
 // custom modules
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
-import * as shared from "../../scripts/shared/index.js";
+import * as theme from "../../scripts/theme/index.js";
 import * as core from "../../scripts/core/index.js";
 
 router.get("/", function(req, res) {
@@ -93,7 +93,8 @@ router.get("/core", async function(req, res) {
 })
 
 router.get("/theme", async function(req, res) {
-  let themeActiveData = await database.theme.data.getActive();
+  const themeActiveData = await database.theme.data.getActive();
+  themeActiveData.view = await theme.active.getView();
   res.render("site/setting/theme", {
     title: [{
       name: "Einstellung",
@@ -102,8 +103,12 @@ router.get("/theme", async function(req, res) {
       name: "Theme",
       link: "/backend/setting/theme"
     }],
+    view: await database.setting.theme.view.get(),
     theme: {
       active: themeActiveData
+    },
+    tag: {
+      internal: await database.tag.all.getInternal()
     }
   })
 })

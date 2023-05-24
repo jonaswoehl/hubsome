@@ -1,2 +1,3 @@
-import * as image from "./image.js";
-export {image};
+import * as view from "./view.js";
+
+export { view };

@@ -1241,6 +1241,24 @@ export default function (socket, sessionData) {
         }
     });
 
+    socket.on("backend/setting/theme/update", async function(data, callback) {
+        try {
+            const viewSettingCurrent = await database.setting.theme.view.get();
+            if (data.mapping) {
+                viewSettingCurrent.mapping = data.mapping;
+            }
+            await database.setting.theme.view.update(viewSettingCurrent);
+            callback({
+                status: "success"
+            })
+        } catch(error) {
+            callback({
+                status: "error",
+                error: error
+            })
+        }
+    })
+
     socket.on("backend/setting/core/update", async function (data) {
         try {
             switch (data.type) {
@@ -1326,7 +1344,7 @@ export default function (socket, sessionData) {
         }
     })
 
-    socket.on("backend/theme/update", async function (data) {
+    socket.on("backend/theme/update", async function (data, callback) {
         try {
             await database.theme.data.updateConfigCustom({
                 category_id: data.category,
@@ -1335,11 +1353,11 @@ export default function (socket, sessionData) {
                 user_uuid: data.user_uuid
             });
             core.cache.session.clear();
-            socket.emit("backend/theme/update", {
+            callback("backend/theme/update", {
                 status: "success"
             })
         } catch (error) {
-            socket.emit("backend/theme/update", {
+            callback("backend/theme/update", {
                 status: "error",
                 message: error
             })
