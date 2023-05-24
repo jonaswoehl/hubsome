@@ -208,6 +208,11 @@ function getPublic(context, req, res) {
                 business: await database.business.data.get(coreBusinessUuid),
                 social: await database.setting.core.social.get()
             }
+            context.core = {
+                locale: {
+                    available: await database.setting.core.language.getAvailable()
+                }
+            }
             const coreCacheNavigation = cacheCore.get("navigation");
             if (coreCacheNavigation !== null) {
                 for (const navigationItem of coreCacheNavigation) {
