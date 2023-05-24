@@ -17,8 +17,9 @@ class Init {
 
 class Collection {
   constructor(tagUuid, slug) {
-    this.tag_uuid = tagUuid;
+    this.tag_uuid = tagUuid ?? null;
     this.slug = slug;
+    this.default = false;
   }
 }
 
@@ -114,6 +115,9 @@ function updateCollection(collectionData) {
   return new Promise(async function(resolve, reject) {
     try {
       let linkData = await get();
+      for (const collection of collectionData) {
+        collection.default = false;
+      }
       linkData.collection = collectionData;
       await update(linkData);
       resolve();
