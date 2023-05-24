@@ -1,7 +1,6 @@
 import express from "express";
 import * as shared from "../../scripts/shared/index.js";
-import { getExecutionTime } from "./index.js";
-import * as database from "../../scripts/database/index.js";
+import { getExecutionTime } from "./shared.js";
 import bodyParser from "body-parser";
 const router = express.Router();
 import hook from "../../scripts/hook/index.js";

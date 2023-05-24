@@ -1,5 +1,5 @@
 import express from "express";
-import { getExecutionTime } from "./index.js";
+import { getExecutionTime } from "./shared.js";
 const router = express.Router();
 
 router.get("/", function(req, res, next) {

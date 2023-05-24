@@ -1,0 +1,108 @@
+import * as core from "../../scripts/core/index.js";
+import * as extension from "../../scripts/extension/index.js";
+
+
+/**
+ * 
+ * @returns a string representing the execution time in ms with an accuracy of two digits
+ */
+function getExecutionTime(referenceTimestamp) {
+    return `${(performance.now() - referenceTimestamp).toFixed(2)} ms`
+}
+
+/**
+ * 
+ * @param {*} apiData 
+ * @param {*} resourceData 
+ * @returns 
+ */
+function filterInternalProperty(apiData, resourceData) {
+    if (resourceData === null) {
+        return
+    }
+    // properties that are not part of the database structure but are created from core scripts
+    const internalProperty = ["custom"];
+    for (const property of internalProperty) {
+        if (property in resourceData === false) {
+            continue
+        }
+        delete resourceData[property]
+    }
+    if (apiData.config.property.exclude === null) {
+        return true
+    }
+    filterKeys(resourceData);
+    function filterKeys(item) {
+        if (typeof item !== "object") {
+            return
+        }
+        for (const property in item) {
+            if (apiData.config.property.exclude.some(function (internalPropertyItem) {
+                return internalPropertyItem == property || internalProperty.some(function (item) {
+                    return item == property
+                })
+            })) {
+                delete item[property]
+            } else {
+                if (typeof item[property] !== "object") {
+                    continue
+                }
+                filterInternalProperty(apiData, item[property]);
+            }
+        }
+    }
+}
+
+/**
+ * 
+ * @param {*} resourceData 
+ * @param {*} resource 
+ * @param {*} options 
+ * @param {*} sessionId 
+ * @returns 
+ */
+async function extendExtensionData(resourceData, resource, options, sessionId) {
+    try {
+        const cacheExtension = core.cache.core.get("extension");
+        for (const extensionItem of cacheExtension) {
+            try {
+                if ("setting" in extensionItem.config && "core" in extensionItem.config.setting && "api" in extensionItem.config.setting.core && resource in extensionItem.config.setting.core.api && "extend" in extensionItem.config.setting.core.api[resource]) {
+                    const extensionObject = await extension.get(extensionItem.code);
+                    const contextExtension = await core.context.extension.get(extensionItem.code, sessionId);
+                    for (const extendItem of extensionItem.config.setting.core.api[resource].extend) {
+                        const t0 = performance.now()
+                        try {
+                            if (extendItem.async == true) {
+                                resourceData[extendItem.id] = await extensionObject[extendItem.method](options, null, contextExtension);
+                            } else {
+                                resourceData[extendItem.id] = extensionObject[extendItem.method](options, null, contextExtension);
+                            }
+                            if ("property" in extendItem && extendItem.property.exclude !== null && Array.isArray(extendItem.property.exclude)) {
+                                for (const excludeItem of extendItem.property.exclude) {
+                                    if (excludeItem in resourceData[extendItem.id]) {
+                                        delete resourceData[extendItem.id][excludeItem]
+                                    }
+                                }
+                            }
+                        } catch (error) {
+                            resourceData[extendItem.id] = null;
+                            // throw error
+                        }
+                        console.log(`[routes/api][extendExtensionData] executed extension ${extendItem.id} in ${performance.now() - t0} ms`)
+                    }
+                } else {
+                    throw "no methods available"
+                }
+            } catch (error) {
+                console.log(error)
+                // console.log(`[api/extension] error at extendExtensionData for extension ${extensionItem.code}: ${error}`)
+            }
+        }
+        return true
+    } catch (error) {
+        console.log(error)
+        throw error
+    }
+}
+
+export { getExecutionTime, extendExtensionData, filterInternalProperty }

@@ -14,7 +14,7 @@ function get(key, clone) {
     }
 }
 
-function getResource(resource, key, value) {
+function getResourceByKey(resource, key, value, clone) {
     try {
         const cacheCore = get(resource, false);
         if (cacheCore === null) {
@@ -26,7 +26,7 @@ function getResource(resource, key, value) {
         if (index === -1) {
             throw "item not found in cache"
         }
-        return cacheCore[index]
+        return clone ? structuredClone(cacheCore[index]) : cacheCore[index]
     } catch(error) {
         console.log(error)
         throw error
@@ -384,11 +384,15 @@ function initializeDatabaseSetting() {
             const settingCoreLink = await database.setting.core.link.get();
             const settingCoreLanguageAvailable = await database.setting.core.language.getAvailable();
             const settingCoreArticle = await database.setting.core.article.get();
+            const settingThemeView = await database.setting.theme.view.get();
             const setting = {
                 core: {
                     article: settingCoreArticle,
                     language: settingCoreLanguageAvailable,
                     link: settingCoreLink
+                },
+                theme: {
+                    view: settingThemeView
                 }
             }
             cache.delete("setting");
@@ -552,4 +556,4 @@ function initialize() {
     })
 }
 
-export {cache, get, getResource, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseCart, initializeDatabaseChat, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseCurrency, initializeDatabaseDivision, initializeDatabaseExtension, initializeDatabaseField, initializeDatabaseFile, initializeDatabaseInquiry, initializeDatabaseLocale, initializeDatabaseMember, initializeDatabaseMembership, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseShare, initializeDatabaseSetting, initializeDatabaseTheme, initializeDatabaseUser}
+export {cache, get, getResourceByKey, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseCart, initializeDatabaseChat, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseCurrency, initializeDatabaseDivision, initializeDatabaseExtension, initializeDatabaseField, initializeDatabaseFile, initializeDatabaseInquiry, initializeDatabaseLocale, initializeDatabaseMember, initializeDatabaseMembership, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseShare, initializeDatabaseSetting, initializeDatabaseTheme, initializeDatabaseUser}
