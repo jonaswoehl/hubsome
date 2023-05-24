@@ -1,11 +1,9 @@
 import * as database from "../database/index.js";
-import { Server } from "socket.io";
 import socketFrontendRoute from "./frontend.js";
 import socketBackendRoute from "./backend.js";
 import { sessionCookieName } from "../session/setup/index.js";
 import { cache as cacheTheme } from "../core/cache/theme.js";
 import * as core from "../core/index.js";
-import * as file from "../file/index.js";
 
 const socketExtension = new Map();
 const socketSession = new Map();
@@ -29,8 +27,8 @@ export default function (server) {
     namespaceFrontend.on("connection", async function (socket) {
         const sessionData = await getSessionDataFromSocket(socket);
         // execute all pending callbacks
-        socketSession.set(sessionData.session_id, socket);
-        executeSocketCallback(sessionData.session_id);
+        registerSessionSocket(sessionData.session_id, socket, "frontend");
+        executeSocketCallback(sessionData.session_id, "frontend");
         // clear the caches when the socket disconnects
         socket.on("disconnection", function() {
             socketSession.delete(sessionData.session_id);
@@ -40,12 +38,12 @@ export default function (server) {
         // callback for client-side listener calls
         socket.on("listener", async function(listenerData) {
             try {
-                if (socketListener.has(sessionData.session_id) === false) {
+                if (!socketListener.has(sessionData.session_id)) {
                     throw "session id not present in socketListener map"
                 }
-                const listenerSession = socketListener.get(sessionData.session_id);
+                const listenerSession = socketListener.get(sessionData.session_id).frontend;
                 const { uuid, target } = listenerData;
-                if (listenerSession.has(uuid) === false) {
+                if (!listenerSession.has(uuid)) {
                     throw `listener with uid ${uuid} not found in session listener map for session id ${sessionData.session_id}`
                 }
                 const { name, data } = listenerSession.get(uuid);
@@ -113,19 +111,27 @@ async function getSessionDataFromSocket(socket) {
  * 
  * @param {string} sessionId the session id the callback was initialized for
  */
-function executeSocketCallback(sessionId) {
-    if (socketSession.has(sessionId) && socketExtension.has(sessionId)) {
-        const callbackArray = socketExtension.get(sessionId);
-        const socket = socketSession.get(sessionId);
-        for (const { uuid, data, route } of callbackArray) {
-            socket.emit(route, {
-                status: "success",
-                uuid: uuid,
-                data: data
-            })
-        }
-        socketExtension.delete(sessionId)
+function executeSocketCallback(sessionId, target) {
+    if (!socketSession.has(sessionId)) {
+        return
     }
+    if (!socketExtension.has(sessionId)) {
+        return
+    }
+    const callbackArray = socketExtension.get(sessionId);
+    const socketSessionDataset = socketSession.get(sessionId);
+    if (!socketSessionDataset[target]) {
+        return
+    }
+    for (const { uuid, data, route } of callbackArray[target]) {
+        socketSessionDataset[target].emit(route, {
+            status: "success",
+            uuid: uuid,
+            data: data
+        })
+    }
+    callbackArray[target].clear();
+    socketExtension.set(sessionId, callbackArray)
 }
 
 /**
@@ -135,18 +141,24 @@ function executeSocketCallback(sessionId) {
  * @param {*} callbackData 
  * @param {*} callbackRoute 
  */
-function addSocketCallback(sessionId, callbackUuid, callbackData, callbackRoute) {
-    if (socketExtension.has(sessionId) === false) {
-        socketExtension.set(sessionId, [])
+function addSocketCallback(sessionId, target, callbackUuid, callbackData, callbackRoute) {
+    if (!target) {
+        target = "frontend"
+    }
+    if (!socketExtension.has(sessionId)) {
+        socketExtension.set(sessionId, {
+            frontend: new Set(),
+            backend: new Set()
+        })
     }
     const callbackArray = socketExtension.get(sessionId);
-    callbackArray.push({
+    callbackArray[target].add({
         uuid: callbackUuid,
         data: callbackData,
         route: callbackRoute
     });
     socketExtension.set(sessionId, callbackArray);
-    executeSocketCallback(sessionId);
+    executeSocketCallback(sessionId, target);
 }
 
 /**
@@ -157,22 +169,60 @@ function addSocketCallback(sessionId, callbackUuid, callbackData, callbackRoute)
  * @param { string } listenerEvent 
  * @param { object } listenerData 
  */
-function addSocketSessionListener(sessionId, listenerUuid, listenerName, listenerEvent, listenerData, listenerOptions) {
-    if (socketListener.has(sessionId) === false) {
-        socketListener.set(sessionId, new Map());
+function addSocketSessionListener(sessionId, target, listenerUuid, listenerName, listenerEvent, listenerData, listenerOptions) {
+    if (!socketListener.has(sessionId)) {
+        socketListener.set(sessionId, {
+            frontend: new Map(),
+            backend: new Map()
+        });
     };
-    const map = socketListener.get(sessionId);
-    map.set(listenerUuid, {
+    const sessionListenerRegistry = socketListener.get(sessionId);
+    sessionListenerRegistry[target].set(listenerUuid, {
         name: listenerName,
         event: listenerEvent,
         data: listenerData,
         options: listenerOptions
     });
-    socketListener.set(sessionId, map);
+    socketListener.set(sessionId, sessionListenerRegistry);
 };
 
-function clearSocketSessionListener(sessionId) {
-    socketListener.delete(sessionId);
+function clearSocketSessionListener(sessionId, target) {
+    if (!target) {
+        target = "frontend"
+    }
+    if (!socketListener.has(sessionId)) {
+        return
+    }
+    const sessionListenerRegistry = socketListener.get(sessionId);
+    sessionListenerRegistry[target] = new Map();
+    socketListener.set(sessionId, sessionListenerRegistry);
 }
 
-export { getSessionIdFromSocket, socketExtension, socketSession, socketSessionCore, addSocketSessionListener, clearSocketSessionListener, addSocketCallback, executeSocketCallback }
+function unregisterSessionSocket(sessionId, target) {
+    if (!target) {
+        target = "frontend"
+    }
+    if (!socketSession.has(sessionId)) {
+        return
+    }
+    const dataset = socketSession.get(sessionId);
+    dataset[target] = null;
+    socketSession.set(sessionId, dataset);
+}
+
+function registerSessionSocket(sessionId, socket, target) {
+    if (!target) {
+        target = "frontend"
+    }
+    if (!socketSession.has(sessionId)) {
+        socketSession.set(sessionId, {
+            frontend: null,
+            backend: null
+        })
+    }
+    const dataset = socketSession.get(sessionId);
+    dataset[target] = socket;
+    socketSession.set(dataset);
+}
+
+export { getSessionIdFromSocket, socketExtension, socketSession, socketSessionCore, addSocketSessionListener, clearSocketSessionListener, addSocketCallback, unregisterSessionSocket }

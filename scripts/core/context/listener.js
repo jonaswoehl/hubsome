@@ -6,6 +6,7 @@ import * as coreCacheSession from "../cache/session.js";
 import * as coreContextShared from "./shared.js";
 import * as session from "../../session/index.js";
 import * as database from "../../database/index.js";
+import * as locale from "../../locale/index.js";
 const core = {
     cache: {
         core: coreCacheCore,
@@ -16,7 +17,7 @@ const core = {
     }
 }
 
-async function get(sessionId) {
+async function get(sessionId, target) {
     try {
         const contextShared = await core.context.shared.get();
         const context = {
@@ -36,7 +37,7 @@ async function get(sessionId) {
                         } 
                     } = cacheSession;
                     // clear all listener reference to prevent unnecessary memory usage, since the uuids are invalid after re-rendering
-                    clearSocketSessionListener(this);
+                    // clearSocketSessionListener(this);
                     const uuid = shared.uuid.create();
                     const data = {
                         site: await hook["render/site"](sessionId, resource, resource_slug, cacheSessionTmp, { layout: true }),
@@ -44,9 +45,21 @@ async function get(sessionId) {
                     }
                     addSocketCallback(
                         this, 
+                        target,
                         uuid, 
                         data, 
                         "_core/client/refresh"
+                    );
+                    return true
+                }).bind(sessionId),
+                //
+                reload: (function() {
+                    addSocketCallback(
+                        this, 
+                        target,
+                        shared.uuid.create(), 
+                        null, 
+                        "_core/client/reload"
                     );
                     return true
                 }).bind(sessionId),
@@ -55,6 +68,7 @@ async function get(sessionId) {
                     const uuid = shared.uuid.create();
                     addSocketCallback(
                         this, 
+                        target,
                         uuid, 
                         {
                             buffer: fileBuffer, 
@@ -69,6 +83,7 @@ async function get(sessionId) {
                     const uuid = shared.uuid.create();
                     addSocketCallback(
                         this,
+                        target,
                         uuid,
                         {
                             method: method,
@@ -83,6 +98,7 @@ async function get(sessionId) {
                     const uuid = shared.uuid.create();
                     addSocketCallback(
                         this,
+                        target,
                         uuid,
                         {
                             query_selector: querySelector,
@@ -98,6 +114,7 @@ async function get(sessionId) {
                     const uuid = shared.uuid.create();
                     addSocketCallback(
                         this,
+                        target,
                         uuid,
                         {
                             query_selector: querySelector,
@@ -112,6 +129,7 @@ async function get(sessionId) {
                     const uuid = shared.uuid.create();
                     addSocketCallback(
                         this,
+                        target,
                         uuid,
                         {
                             key: key,
@@ -122,20 +140,30 @@ async function get(sessionId) {
                     return true
                 }).bind(sessionId),
                 session_id: sessionId,
-                socket: socketSession.get(sessionId)
+                socket: target ? socketSession.get(sessionId)[target] : socketSession.get(sessionId).frontend
             },
             session: {
-                getIssuer: (function() {
-                    return session.registry.getIssuer(this)
+                getIssuer: (function(target) {
+                    return session.registry.getIssuer(this, target)
                 }).bind(sessionId),
-                getIssuerConfig: (async function() {
-                    const issuer = session.registry.getIssuer(this);
+                getIssuerConfig: (async function(target) {
+                    const issuer = session.registry.getIssuer(this, target);
                     const config = await database[issuer.resource].config.getCustom(issuer.uuid);
                     return config
                 }).bind(sessionId),
-                setIssuerConfig: (async function(config) {
-                    const issuer = session.registry.getIssuer(this);
+                setIssuerConfig: (async function(config, target) {
+                    const issuer = session.registry.getIssuer(this, target);
                     await database[issuer.resource].config.updateCustom(config, issuer.uuid);
+                    return true
+                }).bind(sessionId),
+                setLocale: (async function(localeRequested) {
+                    if (await locale.request.isLocaleSupported(localeRequested) === false) {
+                        throw `locale ${localeRequested} is not supported`
+                    }
+                    const sessionData = await database.session.data.getBySessionId(this);
+                    sessionData.data.locale = localeRequested;
+                    await database.session.data.updateData(this, sessionData.data);
+                    core.cache.session.clearBySession(this);
                     return true
                 }).bind(sessionId)
             },

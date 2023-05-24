@@ -1,6 +1,7 @@
 import { create } from "../shared/uuid.js";
 import { cache as cacheTheme } from "../core/cache/theme.js"
 import { addSocketSessionListener } from "../socket/connection.js";
+import { getDataFromHash } from "./shared.js";
 import Handlebars from "handlebars";
 
 export default function (event, listener, options) {
@@ -21,7 +22,7 @@ export default function (event, listener, options) {
             timeout: options.hash.timeout && typeof options.hash.timeout === "number" ? options.hash.timeout : false,
             once: options.hash.once && options.hash.once === true ? true : false
         };
-        addSocketSessionListener(options.data.root.session.id, uuid, listener, event, getDataFromHash(options.hash), listenerOptions);
+        addSocketSessionListener(options.data.root.session.id, options.data.engine.identifier, uuid, listener, event, getDataFromHash(options.hash, "option"), listenerOptions);
         const listenerDataset = [];
         listenerDataset.push(`data-listener-event="${event}"`);
         listenerDataset.push(`data-listener-uuid="${uuid}"`);
@@ -38,26 +39,3 @@ export default function (event, listener, options) {
     }
 }
 
-/**
- * 
- * @param { object } hash 
- * @returns 
- */
-function getDataFromHash(hash) {
-    // check if any hashes where provided via the view
-    if (Object.keys(hash).length === 0) {
-        return null
-    }
-    const result = {};
-    for (const key in hash) {
-        const regexIdentifier = /^data-/gm;
-        if (regexIdentifier.test(key)) {
-            result[key.replace(regexIdentifier, "")] = hash[key]
-        }
-    }
-    // return null if no hashes with "data-" prefix where found
-    if (Object.keys(result).length > 0) {
-        return result
-    }
-    return null
-}

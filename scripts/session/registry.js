@@ -9,21 +9,45 @@ const resourceRegistry = new Map();
  */
 function register(sessionId, resource, resourceUuid) {
     try {
-        resourceRegistry.set(sessionId, {
-            resource: resource,
-            uuid: resourceUuid
-        });
+        if (!resourceRegistry.has(sessionId)) {
+            resourceRegistry.set(sessionId, {
+                frontend: null,
+                backend: null
+            })
+        }
+        const dataset = resourceRegistry.get(sessionId);
+        switch (resource) {
+            case "advisor":
+            case "member":
+            case "guest":
+                dataset.frontend = {
+                    resource: resource,
+                    uuid: resourceUuid
+                };
+                break;
+            case "user":
+                dataset.backend = {
+                    resource: resource,
+                    uuid: resourceUuid
+                };
+                break;
+        }
+        resourceRegistry.set(sessionId, dataset);
     } catch (error) {
         throw error
     }
 }
 
-function getIssuer(sessionId) {
+function getIssuer(sessionId, target) {
     try {
         if (!resourceRegistry.has(sessionId)) {
             return null
         }
-        return resourceRegistry.get(sessionId);
+        const dataset = resourceRegistry.get(sessionId);
+        if (target) {
+            return dataset[target]
+        }
+        return dataset.frontend
     } catch(error) {
         throw error
     }
@@ -37,10 +61,24 @@ function getIssuer(sessionId) {
  */
 async function registerIssuer(req, resource, resourceUuid) {
     try {
-        req.session.issuer = {
-            resource: resource,
-            uuid: resourceUuid
-        };
+        if (!req.session.issuer) {
+            req.session.issuer = {}
+        }
+        switch(resource) {
+            case "advisor":
+            case "member":
+            case "guest":
+                req.session.issuer.frontend = {
+                    resource: resource,
+                    uuid: resourceUuid
+                }
+                break;
+            case "user":
+                req.session.issuer.backend = {
+                    resource: resource,
+                    uuid: resourceUuid
+                }
+        }
         req.session[resource] = {
             uuid: resourceUuid
         };
@@ -87,13 +125,17 @@ function deregister(req) {
         const regexBackend = /\/backend/gm;
         const target = regexBackend.test(req.headers.referer) === true ? "backend" : "frontend";
         delete req.session.signin[target];
-        resourceRegistry.delete()
+        delete req.session.issuer[target];
+        const registryData = resourceRegistry.get(req.sessionID);
+        registryData[target] = null;
+        resourceRegistry.set(req.sessionID, registryData);
         switch (target) {
             case "frontend":
                 clearCacheSession(req.sessionID);
                 break;
         };
         if (Object.keys(req.session.signin).length === 0) {
+            resourceRegistry.delete(req.sessionID);
             req.session.destroy();
         }
     } catch (error) {

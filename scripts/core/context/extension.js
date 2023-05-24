@@ -17,7 +17,7 @@ async function get(extensionId, sessionId) {
             socket: {
                 emit: (function(route, data) {
                     const uuid = createUuid();
-                    addSocketCallback(this, uuid, data, route)
+                    addSocketCallback(this, "frontend", uuid, data, route)
                 }).bind(sessionId)
             },
             store: {

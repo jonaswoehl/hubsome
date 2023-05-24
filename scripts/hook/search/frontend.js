@@ -9,39 +9,38 @@ export default async function(sessionId, query, options) {
         }
         const sessionData = await database.session.data.getBySessionId(sessionId);
         const cacheSession = core.cache.session.get(sessionId);
-        const cache = options?.core ? cacheSession : cacheSession.session[sessionData.data.issuer.resource];
+        const cache = options?.core ? cacheSession : cacheSession.session[sessionData.data.issuer.frontend.resource];
         const result = {};
         if (!shared.regex.validSearchCharacter.test(query)) {
             throw "invalid search query"
-        } else {
-            for (const parentKey in cache) {
-                if (Array.isArray(cache[parentKey]) === false) {
-                    continue
-                }
-                if (options?.resource && options?.resource.includes(parentKey) === false) {
-                    continue
-                }
-                // initialize the set inside the results object
-                // needs to be a set since an item can match for multiple properties (e.g. "name", "description" if they both contain the article name)
-                // may be empty after the filtering if not matches where found
-                result[parentKey] = new Set();
-                // initialize the array that will hold all properties that will be filtered for
-                const targetProperty = getSearchProperty(parentKey);
-                // iterate over the filterable properties to check for matches
-                for (const targetPropertyItem of targetProperty) {
-                    // iterate over all searchable resources
-                    if (cache[parentKey] !== null) {
-                        for (const cacheItem of cache[parentKey]) {
-                            // check if the desired property is a searchable string and check if the query matches
-                            if (typeof cacheItem[targetPropertyItem] === "string" && cacheItem[targetPropertyItem].toLowerCase().includes(query.toLowerCase())) {
-                                // if a match was found the respective item appended to the result object
-                                result[parentKey].add(cacheItem)
-                            }
+        }
+        for (const parentKey in cache) {
+            if (Array.isArray(cache[parentKey]) === false) {
+                continue
+            }
+            if (options?.resource && options?.resource.includes(parentKey) === false) {
+                continue
+            }
+            // initialize the set inside the results object
+            // needs to be a set since an item can match for multiple properties (e.g. "name", "description" if they both contain the article name)
+            // may be empty after the filtering if not matches where found
+            result[parentKey] = new Set();
+            // initialize the array that will hold all properties that will be filtered for
+            const targetProperty = getSearchProperty(parentKey);
+            // iterate over the filterable properties to check for matches
+            for (const targetPropertyItem of targetProperty) {
+                // iterate over all searchable resources
+                if (cache[parentKey] !== null) {
+                    for (const cacheItem of cache[parentKey]) {
+                        // check if the desired property is a searchable string and check if the query matches
+                        if (typeof cacheItem[targetPropertyItem] === "string" && cacheItem[targetPropertyItem].toLowerCase().includes(query.toLowerCase())) {
+                            // if a match was found the respective item appended to the result object
+                            result[parentKey].add(cacheItem)
                         }
                     }
                 }
-                result[parentKey] = [...result[parentKey]]
             }
+            result[parentKey] = [...result[parentKey]]
         }
         if (options?.limit_resource) {
             for (const resource of options.resource) {

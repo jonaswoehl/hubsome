@@ -43,7 +43,8 @@ export default function(identifier, method, options) {
                         ...data
                     }
                 );
-                addSocketCallback(options.data.root.session.id, uuid, result, "_core/client/render-async")
+                addSocketCallback(options.data.root.session.id, options.data.engine.identifier, uuid, result, "_core/client/render-async")
+                return
             }
             // method was called asynchronously
             const t1 = performance.now();
@@ -61,7 +62,7 @@ export default function(identifier, method, options) {
                         ...data
                     }
                 );
-                addSocketCallback(options.data.root.session.id, uuid, result, "_core/client/render-async");
+                addSocketCallback(options.data.root.session.id, options.data.engine.identifier, uuid, result, "_core/client/render-async");
             }
         })();
         if (options.data) {

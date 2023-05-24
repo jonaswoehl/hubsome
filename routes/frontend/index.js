@@ -13,7 +13,7 @@ import * as shared from "../../scripts/shared/index.js";
 import * as database from "../../scripts/database/index.js";
 import * as extension from "../../scripts/extension/index.js";
 import * as session from "../../scripts/session/index.js";
-import { clearSocketSessionListener } from "../../scripts/socket/connection.js";
+import { clearSocketSessionListener, unregisterSessionSocket } from "../../scripts/socket/connection.js";
 const sessionContext = {};
 const sessionExpress = {};
 // --------------------------------------------------
@@ -30,7 +30,8 @@ router.use("/favicon.ico", function(req, res, next) {
 
 router.use(function(req, res, next) {
     // clear all listener reference to prevent unnecessary memory usage, since the uuids are invalid after re-rendering
-    clearSocketSessionListener(req.sessionID);
+    unregisterSessionSocket(req.sessionID, "frontend");
+    clearSocketSessionListener(req.sessionID, "frontend");
     next();
 });
 
@@ -56,7 +57,7 @@ router.use(async function(req, res, next) {
 
 // update the object based session registry store based on the database based session store
 router.use(function(req, res, next) {
-    session.registry.register(req.sessionID, req.session.issuer.resource, req.session.issuer.uuid);
+    session.registry.register(req.sessionID, req.session.issuer.frontend.resource, req.session.issuer.frontend.uuid);
     next();
 })
 

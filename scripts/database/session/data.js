@@ -53,4 +53,4 @@ function updateData(sessionId, data) {
     })
 }
 
-export { getBySessionId, updateCookieConsent }
+export { getBySessionId, updateCookieConsent, updateData }
