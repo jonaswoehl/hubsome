@@ -1,10 +1,24 @@
 const socket = new SocketClient("/");
 
 socket.on("_core/client/refresh", function (response) {
-    console.log(response)
     const { html, css, js, url } = response.data.site;
     updateSite(html, css, js, url, response.data.query_selector);
 });
+
+socket.on("_core/client/redirect", function (response) {
+    const { url, query } = response.data;
+    const urlNew = new URL(url);
+    if (query) {
+        for (const key in query) {
+            urlNew.searchParams.set(key, query[key])
+        }
+    }
+    window.location.href = urlNew;
+})
+
+socket.on("_core/client/reload", function() {
+    window.location.reload()
+})
 
 socket.on("_core/client/focus", function(response) {
     if (response.data.focus) {
@@ -27,6 +41,8 @@ socket.on("_core/client/set-param", function(response) {
 socket.on("_core/client/render-async", function (response) {
     const target = document.querySelector(`[data-async-uuid="${response.uuid}"]`);
     const htmlRange = document.createRange().createContextualFragment(response.data);
+    initializeListener(htmlRange);
+    initializeCoreAnchor(htmlRange);
     target.replaceWith(htmlRange);
 });
 
@@ -63,8 +79,9 @@ function downloadBuffer(buffer, fileName) {
     tempLink.remove();
 }
 
-function initializeListener() {
-    for (const listener of document.querySelectorAll("[data-listener-uuid]")) {
+function initializeListener(parentElement) {
+    const target = parentElement ?? document;
+    for (const listener of target.querySelectorAll("[data-listener-uuid]")) {
         const { listenerUuid, listenerEvent, listenerTimeout, listenerTarget } = listener.dataset;
         listener.removeEventListener(listenerEvent, executeListener);
         listener.addEventListener(listenerEvent, executeListener);
@@ -111,8 +128,9 @@ function initializeListener() {
 initializeCoreAnchor();
 initializeListener();
 
-function initializeCoreAnchor() {
-    const anchor = document.querySelectorAll('a[data-slug]');
+function initializeCoreAnchor(parentElement) {
+    const target = parentElement ?? document;
+    const anchor = target.querySelectorAll('a[data-slug]');
     for (const item of anchor) {
         async function eventListener(event) {
             event.preventDefault();
@@ -151,11 +169,12 @@ async function renderSite(slug, options) {
 
 function updateSite(html, css, js, url, selector) {
     const htmlRange = document.createRange().createContextualFragment(html);
-    document.querySelector(selector).replaceWith(htmlRange.querySelector(selector));
+    const replacement = htmlRange.querySelector(selector);
+    document.querySelector(selector).replaceWith(replacement);
     document.querySelector('script[data-core-type="inject"]').innerHTML = js;
     eval(js);
     document.querySelector('style[data-core-type="inject"]').innerHTML = css;
     window.history.pushState(window.location.origin + url, "", window.location.origin + url);
-    initializeCoreAnchor();
-    initializeListener();
+    initializeCoreAnchor(replacement);
+    initializeListener(replacement);
 }
