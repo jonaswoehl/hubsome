@@ -81,4 +81,4 @@ function update(viewSetting) {
     })
 }
 
-export { get, update }
+export { Init, get, update }
