@@ -4,6 +4,7 @@ import * as core from "../core/index.js";
 import Handlebars from "handlebars";
 
 import { addSocketCallback } from "../socket/connection.js";
+import { getAsyncTag } from "./shared.js";
 
 export default function(identifier, method, options) {
     try {
@@ -25,7 +26,7 @@ export default function(identifier, method, options) {
             const sessionCache = core.cache.session.get(options.data.root.session.id);
             const templateOptions = {};
             for (const key in options.hash) {
-                const regexOption = /option_/gm;
+                const regexOption = /option-/gm;
                 if (regexOption.test(key)) {
                     templateOptions[key.replace(regexOption, "")] = options.hash[key]
                 }
@@ -72,7 +73,7 @@ export default function(identifier, method, options) {
         }
         const body = options.fn(this, options);
         // return the dom placeholder that will be replaced after successfull execution
-        const tag = options.hash.loading && options.hash.loading === true ? "div" : "template";
+        const tag = getAsyncTag(options.hash);
         return `<${tag} data-async-uuid="${uuid}" data-core-type="extension">${body}</${tag}>`
     } catch(error) {
         return error
