@@ -31,19 +31,17 @@ async function getDefault() {
  * 
  * @returns all languages generally supported by the cms
  */
-function getValid() {
-    return new Promise(async function(resolve, reject) {
-        try {
-            const cacheCoreCountry = core.cache.core.get("country");
-            const countryAll = cacheCoreCountry !== undefined ? cacheCoreCountry : await database.country.all.get();
-            const localeValid = [...new Set(countryAll.map(function(item) {
-                return item.language
-            }))]
-            resolve(localeValid)
-        } catch(error) {
-            reject(error)
-        }
-    })
+async function getValid() {
+    try {
+        const cacheCoreCountry = core.cache.core.get("country");
+        const countryAll = cacheCoreCountry !== undefined ? cacheCoreCountry : await database.country.all.get();
+        const localeValid = [...new Set(countryAll.map(function(item) {
+            return item.language
+        }))]
+        return localeValid
+    } catch(error) {
+        throw error
+    }
 }
 
 /**
@@ -63,14 +61,12 @@ async function isLocaleValid(locale) {
  * @param {String} locale string representation of the locale to be checked for the support by the app (set by the user via the backend)
  * @returns a boolean
  */
-function isLocaleSupported(locale) {
-    return new Promise(async function(resolve, reject) {
-        const localeSupported = await getSupported();
-        const valid = localeSupported.some(function(localeSupportedItem) {
-            return localeSupportedItem == locale
-        })
-        resolve(valid)
+async function isLocaleSupported(locale) {
+    const localeSupported = await getSupported();
+    const valid = localeSupported.some(function(localeSupportedItem) {
+        return localeSupportedItem == locale
     })
+    return valid
 }
 
 /**
@@ -81,6 +77,9 @@ function isLocaleSupported(locale) {
  */
 async function getCurrent(req, res) {
     try {
+        if (req.session.locale && await isLocaleSupported(req.session.locale)) {
+            return req.session.locale
+        }
         // get the requested path with possibly containing locale, collection and slug
         const params = "params" in req && "0" in req.params ? req.params["0"] : "";
         // define the supported locales

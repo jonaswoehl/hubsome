@@ -40,9 +40,9 @@ function getAvailable() {
       const countryUuid = languageData.available;
       const tmpArray = [];
       if (countryUuid.length > 0) {
-        await Promise.all(countryUuid.map(async function(countryUuidItem) {
-          tmpArray.push(await database.country.data.get(countryUuidItem))
-        }))
+        for (const item of countryUuid) {
+          tmpArray.push(await database.country.data.get(item))
+        }
       }
       resolve(tmpArray);
     } catch(error) {
