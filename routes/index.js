@@ -43,6 +43,7 @@ export default function(app) {
         }
         next();
     })
+    app.set("trust proxy", 1);
     // ----------
     // functional routes
     // ----------

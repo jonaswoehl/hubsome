@@ -6,10 +6,12 @@ const router = express.Router();
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
+import * as config from "../../config.js";
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 import * as locale from "../../scripts/locale/index.js";
 import * as apiShared from "./shared.js";
+import rateLimit from "express-rate-limit";
 
 import routeArticle from "./article.js";
 import routeStatus from "./status.js";
@@ -28,7 +30,6 @@ router.use(cors());
 // ----------
 // verify that the request is authorized
 router.get("/:endpoint?*", async function(req, res, next) {
-    console.log(req.connection.remoteAddress)
     // get the current timestamp for calculating the execution time
     res.locals.execution_start = performance.now();
     try {
@@ -95,15 +96,32 @@ router.get("/:resource/*", async function(req, res, next) {
             error: error
         })
     }
+});
+
+const limit = rateLimit({
+    windowMs: config.api.rate_limit.default_window,
+    max: function(req, res) {
+        return res.locals.api.rate_limit ?? config.api.rate_limit.default_requests_per_window
+    },
+    message: function(req, res) {
+        return `you have reached your quota limit of ${res.locals.api.rate_limit ?? config.api.rate_limit.default_requests_per_window} request per 60 seconds`
+    },
+    handler: function(req, res, next, options) {
+        res.status(options.statusCode).send(options.message);
+    },
+    skip: function(req, res) {
+        return ["::1"].includes(req.ip)
+    }
 })
 
+router.use(limit);
+
 router.get("/:resource/*", async function(req, res, next) {
+    console.log(req.rateLimit)
     try {
-        const localeRequest = req.query.locale ?? null;
-        if (localeRequest && await locale.request.isLocaleSupported(localeRequest) === false) {
+        if (req.query.locale && await locale.request.isLocaleSupported(req.query.locale) === false) {
             throw "locale is not supported"
         }
-        res.locals.locale = localeRequest;
         next();
     } catch(error) {
         // handling of global error

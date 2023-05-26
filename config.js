@@ -5,6 +5,13 @@ import * as url from 'url';
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 import * as packageJson from "./package.json" assert { type: "json" };
 
+const api = {
+    rate_limit: {
+        default_window: parseInt(process.env.API_DEFAULT_WINDOW) || 1 * 60 * 1000,
+        default_requests_per_window: parseInt(process.env.API_DEFAULT_REQUEST_PER_WINDOW) || 20
+    }
+}
+
 const app = {
     name: process.env.APP_NAME || packageJson.default.name,
     port: {
