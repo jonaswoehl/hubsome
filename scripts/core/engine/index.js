@@ -159,7 +159,7 @@ class Engine {
             const renderOptions = await this.getRenderOptions(options, "view");
             console.log(`getRenderOptions took ${performance.now() - t1} ms`);
             let html = this.renderTemplate(template, options, renderOptions);
-            html = this.extendWithLayout(html, options, options, renderOptions);
+            html = await this.extendWithLayout(html, options, options, renderOptions);
             return html
         } catch(error) {
             throw error
