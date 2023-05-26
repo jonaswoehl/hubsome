@@ -3,31 +3,30 @@
 export default function (method, format, value, options) {
     try {
         let result;
+        if (arguments.length === 3) {
+            value = arguments[1];
+            options = arguments[2];
+        }
+        const localeStringOptions = {
+            minimumFractionDigits: options.hash.decimal ?? 2,
+            maximumFractionDigits: options.hash.decimal ?? 2
+        }
         switch (method) {
+            case "number":
+                if (typeof value !== "number") {
+                    value = parseFloat(value)
+                }
+                return value.toLocaleString("de-DE", localeStringOptions)
             case "currency":
+                if (typeof value !== "number") {
+                    value = parseFloat(value)
+                }
                 switch (format) {
                     case "eur":
-                        if (typeof value !== "number") {
-                            value = parseFloat(value)
-                        }
-                        value = value.toFixed(2);
-                        let stringified = value.toString();
-                        result = stringified.replace(/\.|\,/gm, function (match) {
-                            switch (match) {
-                                case ".":
-                                    return ",";
-                                case ",":
-                                    return ".";
-                            }
-                        });
-                        if (options.hash.output && options.hash.output === "value") {
-                            break;
-                        }
-                        result = result.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-                        result += " €"
-                        break;
+                        localeStringOptions.style = "currency";
+                        localeStringOptions.currency = "EUR";
+                        return value.toLocaleString("de-DE", localeStringOptions);
                 }
-                break;
             case "date":
                 // convert to date object
                 let date;
@@ -104,3 +103,17 @@ export default function (method, format, value, options) {
             return error
         }
     }
+
+function decimalDotToComma(value) {
+    if (typeof value === "number") {
+        value = value.toString()
+    }
+    return value.replace(/\.|\,/gm, function (match) {
+        switch (match) {
+            case ".":
+                return ",";
+            case ",":
+                return ".";
+        }
+    });
+}
