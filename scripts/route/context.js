@@ -253,7 +253,7 @@ function getPublic(context, req, res) {
                     root: settingCoreLink.root
                 }
             }
-            context.inject = new PublicInjectInit(await inject.getHeader(), await inject.getFooter());
+            context.inject = new PublicInjectInit(await inject.getHeader(), inject.getFooter());
             // ----------
             // advisor
             // ----------

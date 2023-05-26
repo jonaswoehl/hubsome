@@ -8,7 +8,11 @@ const core = {
 }
 import * as locale from "../locale/index.js";
 import * as theme from "../theme/index.js";
-import { initializeCache as initializeMediaCache } from "../helper/media.js"
+import { initializeCache as initializeMediaCache } from "../helper/media.js";
+import { minify } from "terser";
+import { promises as fs } from "fs";
+import path from "path";
+import * as config from "../../config.js";
 
 async function execute() {
     try {
@@ -37,6 +41,23 @@ async function execute() {
         await locale.dictionary.index();
         logPerformance("locale");
         await core.server.ssh.create();
+        // client scripts
+        const clientScripts = await fs.readdir(path.join(config.app.root, config.app.client.path, config.app.client.directory));
+        const regexExtension = /(?<!\.min)\.js$/gm;
+        for (const script of clientScripts) {
+            if (!regexExtension.test(script)) {
+                continue
+            }
+            const filePath = path.join(config.app.root, config.app.client.path, config.app.client.directory, script);
+            const scriptContent = await fs.readFile(filePath, {
+                encoding: "utf-8"
+            });
+            const { code } = await minify(scriptContent);
+            await fs.writeFile(filePath.replace(regexExtension, ".min.js"), code, {
+                encoding: "utf-8"
+            })
+        }
+        logPerformance("client scripts", "minified");
         return
     } catch(error) {
         console.log(`error booting: ${error}`)
@@ -45,9 +66,10 @@ async function execute() {
 }
 
 let referenceTime;
-function logPerformance(resource) {
+function logPerformance(resource, action) {
     const executionTime = performance.now() - referenceTime;
-    console.log(`[scripts/core/boot] ${resource} cached within ${executionTime.toFixed(2)} ms`);
+    console.log(`[scripts/core/boot] ${resource} ${action ?? "cached"} within ${executionTime.toFixed(2)} ms`);
+    referenceTime = performance.now()
 }
 
 export { execute }

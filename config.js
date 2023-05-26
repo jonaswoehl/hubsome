@@ -79,6 +79,10 @@ const resource = {
     }
 }
 
+const performance = {
+    minify: process.env.MINIFY || process.env.NODE_ENV === "production",
+}
+
 const security = {
     token_length: 32,
     token_durability: 60 // minutes

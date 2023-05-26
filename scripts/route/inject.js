@@ -88,10 +88,16 @@ function getFooter(options) {
 }
 
 function getSiteFooter(siteData, type) {
+    let injectScript = "";
+    if (siteData.js_minified) {
+        injectScript = siteData.js_minified
+    } else if (siteData.js) {
+        injectScript = siteData.js
+    }
     return `
-        <script type="text/javascript" src="/${config.app.client.alias}/socket.js"></script>
-        <script type="text/javascript" src="/${config.app.client.alias}/main.js"></script>
-        <script type="text/javascript" data-core-type="inject">${siteData.js ? siteData.js : ""}</script>
+        <script type="text/javascript" src="/${config.app.client.alias}/socket${config.performance.minify ? ".min" : ""}.js"></script>
+        <script type="text/javascript" src="/${config.app.client.alias}/main${config.performance.minify ? ".min" : ""}.js"></script>
+        <script type="text/javascript" data-core-type="inject">${injectScript}</script>
     `
 }
 
