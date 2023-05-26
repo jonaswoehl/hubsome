@@ -85,7 +85,12 @@ const performance = {
 
 const security = {
     token_length: 32,
-    token_durability: 60 // minutes
+    token_durability: 60, // minutes
+    session: {
+        default_window: parseInt(process.env.SECURITY_SESSION_DEFAULT_WINDOW) || 60 * 60 * 1000,
+        secret: process.env.SECURITY_SESSION_SECRET || "session_cookie_secret",
+        key: process.env.SECURITY_SESSION_KEY || "session"
+    }
 }
 
 const ssh2 = {
@@ -97,4 +102,4 @@ const ssh2 = {
     }
 }
 
-export { app, database, email, resource, security, ssh2 }
+export { api, app, database, email, performance, resource, security, ssh2 }

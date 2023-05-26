@@ -1,9 +1,9 @@
 import * as database from "../database/index.js";
 import socketFrontendRoute from "./frontend.js";
 import socketBackendRoute from "./backend.js";
-import { sessionCookieName } from "../session/setup/index.js";
 import { cache as cacheTheme } from "../core/cache/theme.js";
 import * as core from "../core/index.js";
+import * as config from "../../config.js";
 
 const socketExtension = new Map();
 const socketSession = new Map();
@@ -90,7 +90,7 @@ export default function (server) {
  */
 function getSessionIdFromSocket(socket) {
     // get the session id from the header of the socket request
-    const regex = new RegExp(`.*${sessionCookieName}=s%3A|\\..*`, "g");
+    const regex = new RegExp(`.*${config.security.session.key}=s%3A|\\..*`, "g");
     return socket.handshake.headers.cookie.replace(regex, "")
 }
 

@@ -23,20 +23,18 @@ const sessionStore = new MYSQLStore({
     }
 });
 
-const sessionCookieName = "session";
-
 export default function (app) {
     // set the session on every request
     app.use(session({
-        key: sessionCookieName,
-        secret: "session_cookie_secret",
+        key: config.security.session.key,
+        secret: config.security.session.secret,
         store: sessionStore,
         resave: true,
         rolling: true,
         secure: true,
         saveUninitialized: true,
         cookie: {
-            maxAge: 60 * 60 * 1000
+            maxAge: config.security.session.default_window
         }
     }));
     // make the session object available in the template
@@ -52,4 +50,4 @@ export default function (app) {
     })
 }
 
-export { sessionCookieName, sessionStore }
+export { sessionStore }
