@@ -3,6 +3,7 @@ import { addSocketCallback } from "../socket/connection.js";
 import { getDataFromHash, getAsyncTag } from "./shared.js";
 import * as shared from "../shared/index.js"
 import Handlebars from "handlebars";
+import hook from "../hook/index.js";
 
 export default function(route, options) {
     const uuid = shared.uuid.create()
@@ -11,24 +12,9 @@ export default function(route, options) {
     }
     (async function() {
         const t0 = performance.now();
-        process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
-        const url = new URL(`https://localhost:${config.app.port.https}/api/${route}`);
-        const queryOption = getDataFromHash(options.hash, "query");
-        if (queryOption) {
-            for (const key in queryOption) {
-                url.searchParams.set(key, queryOption[key])
-            }
-        };
-        const response = await fetch(url, {
-            headers: {
-                "Authorization": "Bearer 7f74390d02fefc7729157f0d763768f760130666"
-            }
-        });
-        const data = await response.json();
-        const result = options.hash.raw ? options.fn(data) : options.fn(data.data);
-        console.log(`api helper executed in ${performance.now() - t0} ms`)
-        addSocketCallback(options.data.root.session.id, options.data.engine.identifier, uuid, result, "_core/client/render-async");
-        process.env.NODE_TLS_REJECT_UNAUTHORIZED = "1";
+        const result = await hook["api/route/article/get"](null, options.data.root.session.id, getDataFromHash(options.hash, "query"));
+        console.log(`[helper/api] executed within ${performance.now() - t0} ms`)
+        addSocketCallback(options.data.root.session.id, options.data.engine.identifier, uuid, options.fn(result), "_core/client/render-async");
     })();
     if (options.data) {
         const data = Handlebars.createFrame(options.data);

@@ -1,0 +1,34 @@
+import * as core from "../../../../core/index.js";
+import * as locale from "../../../../locale/index.js";
+import { filterInternalProperty, extendExtensionData } from "../../../../../routes/api/shared.js";
+
+export default async function (apiData, sessionId, query) {
+    try {
+        const { 
+            reference_number: referenceNumber,
+            uuid,
+            locale: localeRequest
+        } = query;
+        if (!referenceNumber && !uuid) {
+            throw "missing identifier of type 'reference_number' or 'uuid'"
+        }
+        const articleData = uuid ? core.cache.core.getResourceByKey("article", "uuid", uuid, true) : core.cache.core.getResourceByKey("article", "reference_number", referenceNumber, true);
+        if (localeRequest) {
+            await locale.localize.resource(articleData, "article", localeRequest)
+        }
+        const t2 = performance.now();
+        await extendExtensionData(articleData, "article", {
+            reference_number: referenceNumber,
+            locale: localeRequest
+        }, sessionId);
+        console.log(`[routes/api][extendExtensionData] extending all extensions took ${performance.now() - t2} ms`)
+        const t1 = performance.now();
+        if (apiData) {
+            filterInternalProperty(apiData, articleData);
+        }
+        console.log(`[routes/api][filterInternalProperty] done after ${performance.now() - t1} ms`)
+        return articleData
+    } catch(error) {
+        throw error
+    }
+}
