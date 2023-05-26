@@ -6,7 +6,9 @@ import Handlebars from "handlebars";
 export default function (context, options) {
 	try {
 		let result = "";
-		if (typeof context === "object") {
+		const isObject = typeof context === "object";
+		const objectKeys = isObject ? Object.keys(context) : null;
+		if (isObject) {
 			context = Object.values(context)
 		}
 		if (context && context.length > 0) {
@@ -150,9 +152,12 @@ export default function (context, options) {
 					if (iteration == context.length - 1) {
 						data.last = true;
 					}
+					if (isObject) {
+						data.key = objectKeys[iteration]
+					}
 					result += options.fn(context[iteration], {
 						data: data
-					})
+					});
 					iteration++;
 				}
 			}
