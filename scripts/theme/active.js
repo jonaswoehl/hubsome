@@ -133,6 +133,17 @@ async function getHelper(themeData) {
     }
 }
 
+async function getExtension(themeData) {
+    try {
+        const themeActive = themeData ?? await get();
+        const pathDirectory = path.join(config.app.root, `content/themes/${themeActive.file.name}/extensions/index.js`);
+        const extension = await import(pathDirectory);
+        return extension
+    } catch(error) {
+        throw error
+    }
+}
+
 async function getListener(themeData) {
     try {
         const themeActive = themeData !== undefined ? themeData: await get();
@@ -195,4 +206,4 @@ function initializeExtensionToDatabase(themeData) {
     })
 }
 
-export { get, getView, getLayout, getHelper, getListener, initializeExtensionToDatabase, getRenderingView }
+export { get, getView, getLayout, getHelper, getExtension, getListener, initializeExtensionToDatabase, getRenderingView }

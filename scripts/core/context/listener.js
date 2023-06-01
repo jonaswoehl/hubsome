@@ -7,6 +7,8 @@ import * as coreContextShared from "./shared.js";
 import * as session from "../../session/index.js";
 import * as database from "../../database/index.js";
 import * as locale from "../../locale/index.js";
+import * as theme from "../../theme/index.js";
+
 const core = {
     cache: {
         core: coreCacheCore,
@@ -167,6 +169,7 @@ async function get(sessionId, target) {
                     return true
                 }).bind(sessionId)
             },
+            extension: await theme.active.getExtension(),
             // method for getting a namespace and its values from the session cache
             getValue: (function(namespace) {
                 const cacheSession = core.cache.session.get(sessionId);
