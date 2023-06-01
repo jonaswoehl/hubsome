@@ -171,6 +171,7 @@ async function get(sessionId, target) {
                 }).bind(sessionId)
             },
             extension: await theme.active.getExtension(),
+            hook: hook,
             // method for getting a namespace and its values from the session cache
             getValue: (function(namespace) {
                 const cacheSession = core.cache.session.get(sessionId);
