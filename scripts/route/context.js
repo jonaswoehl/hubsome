@@ -12,7 +12,6 @@ import { cache as cacheCore } from "../core/cache/core.js";
 function getMember(memberUuid, context) {
     return new Promise(async function(resolve, reject) {
         try {
-            context.session = {};
             // ----------
             // member
             // ----------
@@ -162,7 +161,6 @@ function getMember(memberUuid, context) {
 function getAdvisor(advisorUuid, context) {
     return new Promise(async function(resolve, reject) {
         try {
-            context.session = {};
             context.session.advisor = await database.advisor.data.get(advisorUuid);
             // context.session.advisor.business = await database.businessHasResource.advisor.getBusiness(context.session.advisor.uuid);
             context.session.advisor.business = await database.business.data.get(context.session.advisor.business_uuid);
@@ -394,6 +392,7 @@ async function getRequestInformation(context, req, res) {
     try {
         context.session = {
             ...req.session,
+            ...context.session,
             ...{
                 id: req.sessionID
             }
