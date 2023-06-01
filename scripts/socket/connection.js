@@ -18,6 +18,9 @@ export default function (server) {
     namespaceCore.on("connection", async function(socket) {
         const sessionData = await getSessionDataFromSocket(socket);
         socketSessionCore.set(sessionData.session_id, socket);
+        socket.on("disconnection", function() {
+            socketSessionCore.delete(sessionData.session_id);
+        })
     })
     
     namespaceFrontend.on("disconnection", function() {
@@ -31,13 +34,14 @@ export default function (server) {
         executeSocketCallback(sessionData.session_id, "frontend");
         // clear the caches when the socket disconnects
         socket.on("disconnection", function() {
-            socketSession.delete(sessionData.session_id);
+            // socketSession.delete(sessionData.session_id);
+            // unregisterSessionSocket(sessionData.session_id, "frontend");
             socketExtension.delete(sessionData.session_id);
-            socketSessionCore.delete(sessionData.session_id);
         });
         // callback for client-side listener calls
         socket.on("listener", async function(listenerData) {
             try {
+                console.log(socket.handshake.client_uuid);
                 if (!socketListener.has(sessionData.session_id)) {
                     throw "session id not present in socketListener map"
                 }
@@ -131,7 +135,7 @@ function executeSocketCallback(sessionId, target) {
         })
     }
     callbackArray[target].clear();
-    socketExtension.set(sessionId, callbackArray)
+    // socketExtension.set(sessionId, callbackArray)
 }
 
 /**
@@ -157,7 +161,7 @@ function addSocketCallback(sessionId, target, callbackUuid, callbackData, callba
         data: callbackData,
         route: callbackRoute
     });
-    socketExtension.set(sessionId, callbackArray);
+    // socketExtension.set(sessionId, callbackArray);
     executeSocketCallback(sessionId, target);
 }
 
@@ -183,7 +187,7 @@ function addSocketSessionListener(sessionId, target, listenerUuid, listenerName,
         data: listenerData,
         options: listenerOptions
     });
-    socketListener.set(sessionId, sessionListenerRegistry);
+    // socketListener.set(sessionId, sessionListenerRegistry);
 };
 
 function clearSocketSessionListener(sessionId, target) {
@@ -195,7 +199,7 @@ function clearSocketSessionListener(sessionId, target) {
     }
     const sessionListenerRegistry = socketListener.get(sessionId);
     sessionListenerRegistry[target] = new Map();
-    socketListener.set(sessionId, sessionListenerRegistry);
+    // socketListener.set(sessionId, sessionListenerRegistry);
 }
 
 function unregisterSessionSocket(sessionId, target) {
@@ -207,7 +211,7 @@ function unregisterSessionSocket(sessionId, target) {
     }
     const dataset = socketSession.get(sessionId);
     dataset[target] = null;
-    socketSession.set(sessionId, dataset);
+    // socketSession.set(sessionId, dataset);
 }
 
 function registerSessionSocket(sessionId, socket, target) {
@@ -222,7 +226,7 @@ function registerSessionSocket(sessionId, socket, target) {
     }
     const dataset = socketSession.get(sessionId);
     dataset[target] = socket;
-    socketSession.set(dataset);
+    // socketSession.set(sessionId, dataset);
 }
 
 export { getSessionIdFromSocket, socketExtension, socketSession, socketSessionCore, addSocketSessionListener, clearSocketSessionListener, addSocketCallback, unregisterSessionSocket }

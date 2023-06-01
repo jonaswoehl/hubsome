@@ -142,12 +142,12 @@ class Server {
                         this.transferQueue.delete(transferRoute)
                     }
                 }
-                this.clientRegistry.delete(clientUuid);
                 try {
                     await this.executeEvent("disconnection", null, null, clientUuid);
                 } catch(error) {
                     console.log(error)
                 }
+                this.clientRegistry.delete(clientUuid);
             }.bind(this)
 
             webSocket.on("message", async function(emitData) {
@@ -564,12 +564,12 @@ class Server {
     }
 
     registerOn(clientUuid, uuid, namespace, route, callback) {
-        if (this.onQueue.has(route) === false) {
+        if (!this.onQueue.has(route)) {
             this.onQueue.set(route, new Map());
         };
         const routeQueue = this.onQueue.get(route);
-        for (const { callback: callbackOriginal } of routeQueue.values()) {
-            if (callbackOriginal.toString() === callback.toString()) {
+        for (const { callback: callbackOriginal, client_uuid: clientUuidOriginal } of routeQueue.values()) {
+            if (clientUuid === clientUuidOriginal && callbackOriginal.toString() === callback.toString()) {
                 return
             }
         }
@@ -669,8 +669,8 @@ class Server {
             this.transferQueue.set(route, new Map())
         };
         const routeTransferQueue = this.transferQueue.get(route);
-        for (const { callback: callbackOriginal } of routeTransferQueue.values()) {
-            if (callbackOriginal.toString() === callback.toString()) {
+        for (const { callback: callbackOriginal, client_uuid: clientUuidOriginal } of routeTransferQueue.values()) {
+            if (clientUuid === clientUuidOriginal && callbackOriginal.toString() === callback.toString()) {
                 return
             }
         };
@@ -689,7 +689,7 @@ class Server {
     async executeEvent(route, packetNamespace, data, clientUuid) {
         // check, if there is a server-side listener for this route
         // if not, inform the client
-        if (this.onQueue.has(route) === false) {
+        if (!this.onQueue.has(route)) {
             throw new this.SocketStatus(6, "nolistener_for_route");
         };
         // check if namespaces where registerted and get them, if so
