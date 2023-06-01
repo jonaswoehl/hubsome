@@ -158,6 +158,30 @@ async function getListener(themeData) {
     }
 }
 
+async function initializeConfig(themeData) {
+    try {
+        const themeActive = themeData !== undefined ? themeData : await get();
+        const themePathRoot = path.join(config.app.root, `content/themes/${themeActive.file.name}`);
+        const pathConfig = path.join(themePathRoot, "config.json");
+        try {
+            await fs.access(pathConfig);
+        } catch(error) {
+            throw `missing config.json in theme`
+        }
+        const configUpdated = JSON.parse(await fs.readFile(pathConfig, {
+            encoding: "utf8"
+        }));
+        if (configUpdated === themeActive.config) {
+            console.log("NOT UPDATING CONFIG")
+            return
+        }
+        await database.theme.data.updateConfig(themeActive.uuid, configUpdated, "setup");
+        return true
+    } catch(error) {
+        throw error
+    }
+}
+
 function initializeExtensionToDatabase(themeData) {
     return new Promise(async function(resolve, reject) {
         try {
@@ -206,4 +230,4 @@ function initializeExtensionToDatabase(themeData) {
     })
 }
 
-export { get, getView, getLayout, getHelper, getExtension, getListener, initializeExtensionToDatabase, getRenderingView }
+export { get, getView, getLayout, getHelper, getExtension, getListener, initializeConfig, initializeExtensionToDatabase, getRenderingView }

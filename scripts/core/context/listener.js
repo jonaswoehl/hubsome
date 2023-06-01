@@ -1,6 +1,7 @@
 import { addSocketCallback, clearSocketSessionListener, socketSession } from "../../socket/connection.js";
 import hook from "../../hook/index.js";
 import * as shared from "../../shared/index.js";
+import * as coreCacheTheme from "../cache/theme.js";
 import * as coreCacheCore from "../cache/core.js";
 import * as coreCacheSession from "../cache/session.js";
 import * as coreContextShared from "./shared.js";
@@ -43,7 +44,7 @@ async function get(sessionId, target) {
                     const uuid = shared.uuid.create();
                     const data = {
                         site: await hook["render/site"](sessionId, resource, resource_slug, cacheSessionTmp, { layout: true }),
-                        query_selector: querySelector ? querySelector : '[data-core-type="root"]'
+                        query_selector: querySelector ? querySelector : (coreCacheTheme.get("data").config.setting?.client?.root_query_selector ?? "main")
                     }
                     addSocketCallback(
                         this, 

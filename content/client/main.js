@@ -42,7 +42,6 @@ socket.on("_core/client/render-async", function (response) {
     const target = document.querySelector(`[data-async-uuid="${response.uuid}"]`);
     const htmlRange = document.createRange().createContextualFragment(response.data);
     initializeListener(htmlRange);
-    initializeCoreAnchor(htmlRange);
     target.replaceWith(htmlRange);
 });
 
@@ -125,49 +124,10 @@ function initializeListener(parentElement) {
     }
 }
 
-initializeCoreAnchor();
 initializeListener();
 
-function initializeCoreAnchor(parentElement) {
-    const target = parentElement ?? document;
-    const anchor = target.querySelectorAll('a[data-slug]');
-    for (const item of anchor) {
-        async function eventListener(event) {
-            event.preventDefault();
-            const slug = item.dataset.slug;
-            const siteData = await renderSite(slug);
-        }
-        try {
-            item.removeEventListener("click", eventListener);
-        } catch (error) { }
-        item.addEventListener("click", eventListener);
-    }
-}
-
-async function renderSite(slug, options) {
-    function render(slug, options) {
-        return new Promise(function (resolve, reject) {
-            try {
-                socket.emit("render", {
-                    slug: slug,
-                    options: options
-                }, function (response) {
-                    if (response.status === "error") {
-                        throw response.error
-                    }
-                    resolve(response.data)
-                })
-            } catch (error) {
-                reject(error)
-            }
-        })
-    };
-    const siteData = await render(slug, options);
-    const { html, css, js, url } = siteData;
-    updateSite(html, css, js, url, document.querySelector('[data-core-type="root"]'));
-}
-
 function updateSite(html, css, js, url, selector) {
+    console.log(arguments)
     const htmlRange = document.createRange().createContextualFragment(html);
     const replacement = htmlRange.querySelector(selector);
     document.querySelector(selector).replaceWith(replacement);
@@ -175,6 +135,5 @@ function updateSite(html, css, js, url, selector) {
     eval(js);
     document.querySelector('style[data-core-type="inject"]').innerHTML = css;
     window.history.pushState(window.location.origin + url, "", window.location.origin + url);
-    initializeCoreAnchor(replacement);
     initializeListener(replacement);
 }

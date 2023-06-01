@@ -110,11 +110,11 @@ function getConfigCustom(themeUuid) {
     })
   }
 
-function updateConfig(data) {
+function updateConfig(themeUuid, config, userUuid) {
     return new Promise(async function(resolve, reject) {
         connection.query({
             sql: "UPDATE theme SET config=?, updated_by=? WHERE uuid=?",
-            values: [JSON.stringify(data.config), data.user_uuid, data.theme_uuid]
+            values: [JSON.stringify(config), userUuid, themeUuid]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)
@@ -148,11 +148,7 @@ function updateConfigCustom(data) {
           configData.custom[indexCategory].content[indexSetting].value = settingItem.value;
         })
         // if all items where processed, write the updated config to the database
-        await updateConfig({
-            config: configData,
-            user_uuid: data.user_uuid,
-            theme_uuid: data.theme_uuid
-        });
+        await updateConfig(data.theme_uuid, configData, data.user_uuid)
         resolve();
       } catch(error) {
         reject(error)
@@ -175,4 +171,4 @@ function setActive(themeUuid) {
     })
 }
 
-export {create, getActive, getDefault, getConfigCustom, updateConfigCustom, setActive};
+export {create, getActive, getDefault, getConfig, getConfigCustom, updateConfig, updateConfigCustom, setActive};
