@@ -9,15 +9,9 @@ function create(length) {
 };
 
 function getExpiryDate(date, minutes) {
-  let duration = config.security.token_durability;
-  if (typeof minutes !== "undefined") {
-    duration = minutes
-  }
-  let inputDate = date;
-  if (typeof date !== "object") {
-    inputDate = new Date(date)
-  }
-  let expiryDate = new Date(inputDate.getTime() + duration * 60 * 1000)
+  const duration = minutes ? minutes * 60 * 1000 : config.security.token_window;
+  const inputDate = typeof date !== "object" ? new Date(date) : date;
+  const expiryDate = new Date(inputDate.getTime() + duration)
   return expiryDate
 }
 

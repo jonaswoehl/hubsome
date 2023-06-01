@@ -85,7 +85,7 @@ const performance = {
 
 const security = {
     token_length: 32,
-    token_durability: 60, // minutes
+    token_window: parseInt(process.env.SECURITY_TOKEN_WINDOW) || 60 * 60 * 1000,
     session: {
         default_window: parseInt(process.env.SECURITY_SESSION_DEFAULT_WINDOW) || 60 * 60 * 1000,
         secret: process.env.SECURITY_SESSION_SECRET || "session_cookie_secret",
