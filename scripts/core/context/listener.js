@@ -192,9 +192,16 @@ async function get(sessionId, target) {
                     cacheSession._tmp = {};
                 }
                 cacheSession._tmp[namespace] = data;
-                core.cache.session.set(sessionId, cacheSession);
+                // core.cache.session.set(sessionId, cacheSession);
                 return true
-            }).bind(sessionId)
+            }).bind(sessionId),
+            getTempValue: (function() {
+                const cacheSession = core.cache.session.get(sessionId);
+                if (!cacheSession._tmp) {
+                    return {}
+                }
+                return cacheSession._tmp
+            })
         }
         return Object.assign(context, contextShared)
     } catch(error) {
