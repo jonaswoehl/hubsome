@@ -102,7 +102,9 @@ router.use(async function(req, res, next) {
             // res.locals needs to have priority in order to reflect request level information, e.g. locale
             res.locals = {
                 ...cachedContext,
-                connection: {...res.locals.connection}
+                connection: {
+                    ...res.locals.connection
+                }
             };
             console.log(`res locals compiled from cache after ${performance.now() - t0} ms`)
         };

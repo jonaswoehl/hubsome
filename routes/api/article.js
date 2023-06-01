@@ -13,7 +13,7 @@ router.get("/get", async function(req, res, next) {
     try {
         // get the current timestamp for calculating the execution time
         const executionStart = performance.now();
-        const result = await hook["api/route/article/get"](res.locals.api, res.locals.session.id, req.query);
+        const result = await hook["api/route/article/get"](res.locals.api, req.sessionID, req.query);
         // write a record to the database for statistics
         database.event.data.create("api", res.locals.api.uuid, "request_success");
         // send the request result

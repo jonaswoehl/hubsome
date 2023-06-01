@@ -75,36 +75,38 @@ function getMember(memberUuid, context) {
             // ----------
             // get all articles
             const coreCacheArticle = core.cache.core.get("article");
-            const articleAll = coreCacheArticle.filter(function(item) {
-                return item.active === true
-            })
-            // initialize the array that will hold all articles visible for the member
-            const memberArticle = [];
-            // iterate over all article to see if they have membership restrictions and if they are met by the member
-            for (const articleItem of articleAll) {
-                // get all memberships linked to the article
-                const articleMembership = await database.articleHasResource.membership.getMembership(articleItem.uuid);
-                // if the article is not restricted to certain memberships, it can be visible for the member
-                if (articleMembership == null) {
-                    memberArticle.push(articleItem)
-                } else {
-                    // if the article has membership restrictions, check if the member meets them
-                    if (context.session.member.membership !== null && articleMembership.some(function(membershipItem) {
-                        return membershipItem.uuid == context.session.member.business.membership_uuid
-                    })) {
+            if (coreCacheArticle) {
+                const articleAll = coreCacheArticle.filter(function(item) {
+                    return item.active === true
+                })
+                // initialize the array that will hold all articles visible for the member
+                const memberArticle = [];
+                // iterate over all article to see if they have membership restrictions and if they are met by the member
+                for (const articleItem of articleAll) {
+                    // get all memberships linked to the article
+                    const articleMembership = await database.articleHasResource.membership.getMembership(articleItem.uuid);
+                    // if the article is not restricted to certain memberships, it can be visible for the member
+                    if (articleMembership == null) {
                         memberArticle.push(articleItem)
+                    } else {
+                        // if the article has membership restrictions, check if the member meets them
+                        if (context.session.member.membership !== null && articleMembership.some(function(membershipItem) {
+                            return membershipItem.uuid == context.session.member.business.membership_uuid
+                        })) {
+                            memberArticle.push(articleItem)
+                        }
                     }
                 }
+                for (const item of memberArticle) {
+                    item.file = {
+                        media: {
+                            custom: await database.file.all.getByPathRegex(file.utility.createMediaPathRelative("article", item.uuid, "custom"))
+                        }
+                    }
+                }
+                // make the filtered articles available for the member
+                context.session.member.article = memberArticle;
             }
-            // make the filtered articles available for the member
-            context.session.member.article = memberArticle;
-            await Promise.all(context.session.member.article.map(async function(item) {
-                item.file = {
-                    media: {
-                        custom: await database.file.all.getByPathRegex(file.utility.createMediaPathRelative("article", item.uuid, "custom"))
-                    }
-                }
-            }))
             // get all article groups
             const articleGroup = await database.setting.core.article.getGroupAll({
                 extend: {
@@ -388,85 +390,89 @@ class ContextRequestInformationConnectionInit {
     }
 }
 
-function getRequestInformation(context, req, res) {
-    return new Promise(async function(resolve, reject) {
-        try {
-            context.session.id = req.sessionID;
-            context.connection.request.original_url = req.originalUrl;
-            context.connection.request.base_url = req.baseUrl;
-            context.connection.request.path = req.path;
-            context.connection.request.query = req.query;
-            context.connection.request.locale = res !== undefined ? res.locals.connection.request.locale : null;
+async function getRequestInformation(context, req, res) {
+    try {
+        context.session = {
+            ...req.session,
+            ...{
+                id: req.sessionID
+            }
+        };
+        // context.session.id = req.sessionID;
+        context.connection.request.original_url = req.originalUrl;
+        context.connection.request.base_url = req.baseUrl;
+        context.connection.request.path = req.path;
+        context.connection.request.query = req.query;
+        context.connection.request.locale = res !== undefined ? res.locals.connection.request.locale : null;
+        
+        context.site.url.path = req.path;
+        context.site.url.base = req.baseUrl;
 
-            context.site.url.path = req.path;
-            context.site.url.base = req.baseUrl;
-
-            const resource = ["advisor", "member"];
-            let sessionResource = null;
-            for (const resourceItem of resource) {
-                if (resourceItem in req.session && "session" in context && resourceItem in context.session) {
-                    sessionResource = {
-                        resource: resourceItem,
-                        uuid: req.session[resourceItem].uuid
-                    }
-                }
-            };
-            // ----------
-            // resource config
-            // ----------
-            for (const resourceItem of resource) {
-                if ("session" in context && resourceItem in context.session) {
-                    context.session[resourceItem].config = await database[resourceItem].config.get(context.session[resourceItem].uuid);
-                }                
-            };
-            // // ----------
-            // cookie consent
-            // ----------
-            if ("cookie_consent" in req.session === false) {
-                // set the essential cookies as accepted by default
-                req.session.cookie_consent = {
-                    submit: false,
-                    consent: null
-                }
-                const cookie = cacheCore.get("cookie");
-                const cookieEssential = cookie !== null ? cookie.filter(function(cookieItem) {
-                    return cookieItem.type === "essential"
-                }) : null;
-                // write the essential cookies as consented into the session
-                if (cookieEssential !== null) {
-                    req.session.cookie_consent.consent = cookieEssential.map(function(cookieItem) {
-                        return cookieItem.uuid
-                    })
+        const resource = ["advisor", "member"];
+        let sessionResource = null;
+        for (const resourceItem of resource) {
+            if (resourceItem in req.session && "session" in context && resourceItem in context.session) {
+                sessionResource = {
+                    resource: resourceItem,
+                    uuid: req.session[resourceItem].uuid
                 }
             }
-            // write the currently accepted cookies to res.locals
-            context.session.cookie_consent = req.session.cookie_consent;
-            // ----------
-            // scripts depending on cookie consent
-            // ----------
-            const scriptCache = cacheCore.get("script");
-            context.session.script = null;
-            if (scriptCache !== null) {
-                context.session.script = [...scriptCache].filter(function(scriptItem) {
-                    try {
-                        if (scriptItem.cookie !== null) {
-                            for (const cookieItem of scriptItem.cookie) {
-                                if (context.session.cookie_consent.consent.includes(cookieItem.uuid) === false) {
-                                    throw "cookie permission missing"
-                                }                                
-                            };
-                        }
-                        return true
-                    } catch(error) {
-                        return false
-                    }
-                });      
+        };
+        // ----------
+        // resource config
+        // ----------
+        for (const resourceItem of resource) {
+            if ("session" in context && resourceItem in context.session) {
+                context.session[resourceItem].config = await database[resourceItem].config.get(context.session[resourceItem].uuid);
+            }                
+        };
+        // ----------
+        // cookie consent
+        // ----------
+        if (!req.session.cookie_consent) {
+            // set the essential cookies as accepted by default
+            req.session.cookie_consent = {
+                submit: false,
+                consent: null
             }
-            resolve(context)
-        } catch(error) {
-            reject(error)
+            const cookie = cacheCore.get("cookie");
+            const cookieEssential = cookie !== null ? cookie.filter(function(cookieItem) {
+                return cookieItem.type === "essential"
+            }) : null;
+            // write the essential cookies as consented into the session
+            if (cookieEssential !== null) {
+                req.session.cookie_consent.consent = cookieEssential.map(function(cookieItem) {
+                    return cookieItem.uuid
+                })
+            }
         }
-    })
+        // write the currently accepted cookies to res.locals
+        context.session.cookie_consent = req.session.cookie_consent;
+        // ----------
+        // scripts depending on cookie consent
+        // ----------
+        const scriptCache = cacheCore.get("script");
+        context.session.script = null;
+        if (scriptCache !== null) {
+            context.session.script = [...scriptCache].filter(function(scriptItem) {
+                try {
+                    if (scriptItem.cookie !== null) {
+                        for (const cookieItem of scriptItem.cookie) {
+                            if (context.session.cookie_consent.consent.includes(cookieItem.uuid) === false) {
+                                throw "cookie permission missing"
+                            }                                
+                        };
+                    }
+                    return true
+                } catch(error) {
+                    return false
+                }
+            });      
+        }
+        return context
+    } catch(error) {
+        throw error
+    }
 }
 
 export {getMember, getAdvisor, getPublic, getRequestInformation, ContextRequestInformationConnectionInit}

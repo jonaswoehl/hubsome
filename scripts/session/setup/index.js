@@ -41,10 +41,7 @@ export default function (app) {
     app.use(function (req, res, next) {
         // create a shallow copy of the session object to prevent overloading the session store with the extended information
         res.locals.session = {
-            ...req.session,
-            ...{
-                id: req.sessionID
-            }
+            ...req.session
         };
         next();
     })
