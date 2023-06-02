@@ -134,6 +134,5 @@ function updateSite(html, css, js, url, selector) {
     document.querySelector('script[data-core-type="inject"]').innerHTML = js;
     eval(js);
     document.querySelector('style[data-core-type="inject"]').innerHTML = css;
-    window.history.pushState(window.location.origin + url, "", window.location.origin + url);
     initializeListener(replacement);
 }
