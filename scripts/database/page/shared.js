@@ -4,6 +4,9 @@ import * as setting from "../setting/index.js";
 import * as route from "../../route/index.js";
 import { minify as minifyJS } from "terser";
 import { Configuration, OpenAIApi } from "openai";
+import CleanCss from "clean-css";
+
+
 /*
 const configuration = new Configuration({
     apiKey: process.env.OPENAI_API_KEY
@@ -59,6 +62,12 @@ async function extendWithResource(pageItem) {
             pageItem.js_minified = code ?? null;
         } catch(error) {
             pageItem.js_minified = null;
+        }
+        try {
+            const { styles: minified } = new CleanCss().minify(pageItem.css);
+            pageItem.css_minified = minified;
+        } catch(error) {
+            pageItem.css_minified = null;
         }
         return pageItem
     } catch(error) {

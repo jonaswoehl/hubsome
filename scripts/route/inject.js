@@ -65,11 +65,17 @@ async function getMetaDescription() {
 }
 
 function getSiteHeader(siteData, type) {
+    let injectStyle = null;
+    if (siteData.css_minified) {
+        injectStyle = siteData.css_minified
+    } else if (siteData.css) {
+        injectStyle = siteData.css
+    }
     return `
         <meta property="og:title" content="${siteData.title}"/>
         <meta property="og:description" content="${"excerpt" in siteData ? siteData.excerpt : ""}">
         <meta property="og:type" content="${typeof type !== "undefined" && type == "post" ? "article": "website"}">
-        ${siteData.css !== null || siteData.css !== "" ? `<style data-core-type="inject">${siteData.css}</style>`: ""}
+        ${injectStyle ? `<style data-core-type="inject">${injectStyle}</style>`: ""}
     `
 }
 
@@ -88,7 +94,7 @@ function getFooter(options) {
 }
 
 function getSiteFooter(siteData, type) {
-    let injectScript = "";
+    let injectScript = null;
     if (siteData.js_minified) {
         injectScript = siteData.js_minified
     } else if (siteData.js) {
@@ -97,7 +103,8 @@ function getSiteFooter(siteData, type) {
     return `
         <script type="text/javascript" src="/${config.app.client.alias}/socket${config.performance.minify ? ".min" : ""}.js"></script>
         <script type="text/javascript" src="/${config.app.client.alias}/main${config.performance.minify ? ".min" : ""}.js"></script>
-        <script type="text/javascript" data-core-type="inject">${injectScript}</script>
+        ${injectScript ? `<script type="text/javascript" data-core-type="inject">${injectScript}</script>` : ""}
+        
     `
 }
 
