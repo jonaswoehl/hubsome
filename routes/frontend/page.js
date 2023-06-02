@@ -59,10 +59,10 @@ router.get("/*", async function (req, res) {
      * @returns 
      */
     function processPermission(pageData) {
-        if (pageData.published == false) {
+        if (!pageData.published) {
             throw new Status(404)
         }
-        if (pageData.restricted == false) {
+        if (!pageData.restricted) {
             return true
         }
         if (pageData.membership && pageData.membership.length > 0) {
