@@ -130,6 +130,8 @@ async function get(sessionId, target) {
                 // 
                 setParam: (function(key, value) {
                     const uuid = shared.uuid.create();
+                    const cacheSession = core.cache.session.get(sessionId);
+                    cacheSession.connection.request.query[key] = value;
                     addSocketCallback(
                         this,
                         target,
