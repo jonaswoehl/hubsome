@@ -37,14 +37,6 @@ export default function (app) {
             maxAge: config.security.session.default_window
         }
     }));
-    // make the session object available in the template
-    app.use(function (req, res, next) {
-        // create a shallow copy of the session object to prevent overloading the session store with the extended information
-        res.locals.session = {
-            ...req.session
-        };
-        next();
-    })
 }
 
 export { sessionStore }
