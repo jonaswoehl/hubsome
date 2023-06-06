@@ -13,7 +13,8 @@ import * as theme from "../../theme/index.js";
 const core = {
     cache: {
         core: coreCacheCore,
-        session: coreCacheSession
+        session: coreCacheSession,
+        theme: coreCacheTheme
     },
     context: {
         shared: coreContextShared
@@ -42,9 +43,18 @@ async function get(sessionId, target) {
                     // clear all listener reference to prevent unnecessary memory usage, since the uuids are invalid after re-rendering
                     // clearSocketSessionListener(this);
                     const uuid = shared.uuid.create();
+                    const { html, css, js, url } = await hook["render/site"](sessionId, resource, resource_slug, cacheSessionTmp, { 
+                        layout: true,
+                        data: {
+                            origin: "listener"
+                        } 
+                    });
                     const data = {
-                        site: await hook["render/site"](sessionId, resource, resource_slug, cacheSessionTmp, { layout: true }),
-                        query_selector: querySelector ? querySelector : (coreCacheTheme.get("data").config.setting?.client?.root_query_selector ?? "main")
+                        html,
+                        css,
+                        js,
+                        url,
+                        query_selector: querySelector ?? (core.cache.theme.get("data").config.setting?.client?.root_query_selector ?? "main")
                     }
                     addSocketCallback(
                         this, 
@@ -192,7 +202,7 @@ async function get(sessionId, target) {
             setValue: (function(namespace, data) {
                 const cacheSession = core.cache.session.get(sessionId);
                 cacheSession[namespace] = data;
-                core.cache.session.set(sessionId, cacheSession);
+                // core.cache.session.set(sessionId, cacheSession);
                 return true
             }).bind(sessionId),
             // method for setting or overwriting values in the sessioncache by namespace
