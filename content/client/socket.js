@@ -88,7 +88,7 @@ class SocketClient {
                     case 7:
                         if (packetProgress < 100) {
                             for (const transferUuid of this.transferQueue.get(packetRoute).keys()) {
-                                this.executeTransfer(packetRoute, transferUuid)
+                                this.executeTransfer(packetRoute, transferUuid);
                             }
                         }
                         return
@@ -372,7 +372,10 @@ class SocketClient {
         const transferDataset = transferRouteQueue.get(transferUuid);
         transferDataset.progress = progressRequested;
         this.transferQueue.set(transferDataset);
-        console.log(this.transferQueue)
+        transferDataset.callback({
+            status: progressRequested < 100 ? "pending" : "done",
+            progress: progressRequested
+        })
     }
 
     registerTransfer(uuid, route, buffer, callback) {
@@ -398,9 +401,8 @@ class SocketClient {
         let iteration = 1;
         for (let index = 0; index.toFixed(4) < buffer.byteLength; index += chunkSize) {
             const chunk = fileByteArray.slice(index, index + chunkSize);
-            tmpArray.push(chunk)
-            console.log(`iteration ${iteration}`, index, chunkSize * iteration, buffer.byteLength)
-            iteration++
+            tmpArray.push(chunk);
+            iteration++;
         };
         routeTransferQueue.set(uuid, new this.TransferPacket(route, tmpArray, callback));
         this.transferQueue.set(route, routeTransferQueue)
