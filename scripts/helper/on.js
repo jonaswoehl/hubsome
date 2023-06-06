@@ -13,7 +13,7 @@ export default function (event, listener, options) {
         if (listener in listenerTheme === false) {
             throw "listener not found in theme"
         }
-        const eventValid = ["input", "click", "hover", "mouseover", "mousein", "mouseout", "intersect", "dragenter", "submit"];
+        const eventValid = ["input", "click", "hover", "mouseover", "mousein", "mouseout", "intersect", "dragenter", "drop", "submit"];
         if (eventValid.includes(event) === false) {
             throw "invalid event"
         }
