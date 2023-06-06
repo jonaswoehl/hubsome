@@ -159,8 +159,16 @@ async function get(sessionId, target) {
                 setIssuerConfig: (async function(config, target) {
                     const issuer = session.registry.getIssuer(this, target);
                     await database[issuer.resource].config.updateCustom(config, issuer.uuid);
+                    const cacheSession = core.cache.session.get(sessionId);
+                    cacheSession.session[issuer.resource].config.custom = config;
+                    cacheSession.session.issuer[target ?? "frontend"].config.custom = config;
                     return true
                 }).bind(sessionId),
+                resetIssuerConfig: (async function(target) {
+                    const issuer = session.registry.getIssuer(this, target);
+                    await database[issuer.resource].config.resetCustom(this);
+                    return true
+                }.bind(sessionId)),
                 setLocale: (async function(localeRequested) {
                     if (await locale.request.isLocaleSupported(localeRequested) === false) {
                         throw `locale ${localeRequested} is not supported`
