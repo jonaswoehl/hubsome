@@ -16,13 +16,16 @@ const database = {
   event: event
 }
 import * as shared from "../../shared/index.js";
+import * as theme from "../../theme/index.js";
 
 function create(genderUuid, title, firstName, lastName, email, businessUuid, divisionUuid, emailUpdate, active, userUuid) {
-  return new Promise(function(resolve, reject) {
+  return new Promise(async function(resolve, reject) {
     const uuid = shared.uuid.create();
+    const themeActive = await theme.active.get();
+    const themeConfigInit = themeActive.config.setting?.advisor?.config?.init ?? null;
     connection.query({
-      sql: "INSERT INTO advisor (uuid, gender_uuid, title, first_name, last_name, email, business_uuid, division_uuid, email_update, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      values: [uuid, genderUuid, title, firstName, lastName, email, businessUuid, divisionUuid, emailUpdate, active, userUuid]
+      sql: "INSERT INTO advisor (uuid, gender_uuid, title, first_name, last_name, email, business_uuid, division_uuid, email_update, active, config, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      values: [uuid, genderUuid, title, firstName, lastName, email, businessUuid, divisionUuid, emailUpdate, active, userUuid, JSON.stringify(themeConfigInit)]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)

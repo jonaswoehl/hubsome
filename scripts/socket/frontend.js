@@ -3,6 +3,7 @@ import * as database from "../database/index.js";
 import * as shared from "../shared/index.js";
 import * as route from "../route/index.js";
 import * as extension from "../extension/index.js";
+import * as theme from "../theme/index.js";
 import hook from "../hook/index.js";
 
 export default async function (socket, sessionData) {
@@ -136,6 +137,20 @@ export default async function (socket, sessionData) {
             if (typeof data == "object") {
                 await database.advisor.config.updateCustom(data, advisor.uuid);
             };
+            callback({
+                status: "success"
+            })
+        } catch (error) {
+            callback({
+                status: "error",
+                error: error
+            })
+        }
+    })
+    socket.on("advisor/config/reset", async function (data, callback) {
+        try {
+            const advisor = await getSessionAdvisor();
+            await database.advisor.config.resetCustom(advisor.uuid);
             callback({
                 status: "success"
             })

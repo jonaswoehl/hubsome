@@ -3,69 +3,83 @@
 // e.g. database
 // --------------------------------------------------
 import connection from "../setup/connection.js";
-import * as shared from "../../shared/index.js";
+import * as theme from "../../theme/index.js";
 
 class Init {
-  constructor() {
-    this.custom = {}
-  }
+	constructor() {
+		this.custom = {}
+	}
 }
 
 function get(advisorUuid) {
-  return new Promise(function(resolve, reject) {
-    connection.query({
-      sql: "SELECT * FROM advisor WHERE uuid=?",
-      values: [advisorUuid]
-    }, function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
-        resolve(JSON.parse(results[0].config))
-      }
-    })
-  })
+	return new Promise(function (resolve, reject) {
+		connection.query({
+			sql: "SELECT * FROM advisor WHERE uuid=?",
+			values: [advisorUuid]
+		}, function (error, results, fields) {
+			if (error) {
+				reject(error)
+			} else {
+				resolve(JSON.parse(results[0].config))
+			}
+		})
+	})
 }
 
 function getCustom(advisorUuid) {
-  return new Promise(function(resolve, reject) {
-    connection.query({
-      sql: "SELECT * FROM advisor WHERE uuid=?",
-      values: [advisorUuid]
-    }, function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
-        let result = null;
-        if (results[0].config !== null) {
-          let config = JSON.parse(results[0].config);
-          if ("custom" in config) {
-            result = config.custom
-          }
-        }
-        resolve(result)
-      }
-    })
-  })
+	return new Promise(function (resolve, reject) {
+		connection.query({
+			sql: "SELECT * FROM advisor WHERE uuid=?",
+			values: [advisorUuid]
+		}, async function (error, results, fields) {
+			if (error) {
+				reject(error)
+			} else {
+				let result = null;
+				if (results[0].config) {
+					const config = JSON.parse(results[0].config);
+					if (config.custom) {
+						result = config.custom
+					}
+				} else {
+					const themeActive = await theme.active.get();
+					const themeConfigInit = themeActive.config.setting?.advisor?.config?.init ?? null;
+					if (themeConfigInit) {
+						await resetCustom(advisorUuid)
+					}
+					result = themeConfigInit;
+				}
+				resolve(result)
+			}
+		})
+	})
 }
 
 function updateCustom(configCustom, advisorUuid) {
-  return new Promise(async function(resolve, reject) {
-    let config = await get(advisorUuid);
-    if (config == null) {
-      config = new Init();
-    }
-    config.custom = configCustom;
-    connection.query({
-      sql: "UPDATE advisor SET config=? WHERE uuid=?",
-      values: [JSON.stringify(config), advisorUuid]
-    }, function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
-        resolve()
-      }
-    })
-  })
+	return new Promise(async function (resolve, reject) {
+		let config = await get(advisorUuid);
+		if (config == null) {
+			config = new Init();
+		}
+		config.custom = configCustom;
+		connection.query({
+			sql: "UPDATE advisor SET config=? WHERE uuid=?",
+			values: [JSON.stringify(config), advisorUuid]
+		}, function (error, results, fields) {
+			if (error) {
+				reject(error)
+			} else {
+				resolve()
+			}
+		})
+	})
 }
 
-export {Init, get, getCustom, updateCustom};
+async function resetCustom(advisorUuid) {
+	const themeActive = await theme.active.get();
+	const themeConfigInit = themeActive.config.setting?.advisor?.config?.init ?? null;
+	await updateCustom(themeConfigInit, advisorUuid);
+	return
+}
+
+export { Init, get, getCustom, updateCustom, resetCustom };
