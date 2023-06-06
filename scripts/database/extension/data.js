@@ -79,4 +79,37 @@ function updateData(extensionUuid, data) {
     })
 }
 
-export { create, get, getByCode, updateData }
+function getConfig(extensionUuid) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "SELECT * FROM extension WHERE uuid=?",
+            values: [extensionUuid]
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                if (results.length === 0 || !results[0].config) {
+                    resolve(null)
+                }
+                resolve(JSON.parse(results[0].config))
+            }
+        })
+    })
+}
+
+function updateConfig(extensionUuid, config) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "UPDATE extension SET config=? WHERE uuid=?",
+            values: [JSON.stringify(config), extensionUuid]
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+export { create, get, getByCode, getConfig, updateData, updateConfig }

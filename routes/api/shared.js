@@ -66,10 +66,10 @@ async function extendExtensionData(resourceData, resource, options, sessionId) {
         const cacheExtension = core.cache.core.get("extension");
         for (const extensionItem of cacheExtension) {
             try {
-                if ("setting" in extensionItem.config && "core" in extensionItem.config.setting && "api" in extensionItem.config.setting.core && resource in extensionItem.config.setting.core.api && "extend" in extensionItem.config.setting.core.api[resource]) {
+                if (extensionItem.config.setting?.core?.api?.extend?.[resource]) {
                     const extensionObject = await extension.get(extensionItem.code);
                     const contextExtension = await core.context.extension.get(extensionItem.code, sessionId);
-                    for (const extendItem of extensionItem.config.setting.core.api[resource].extend) {
+                    for (const extendItem of extensionItem.config.setting.core.api.extend[resource]) {
                         const t0 = performance.now()
                         try {
                             if (extendItem.async == true) {
@@ -105,4 +105,42 @@ async function extendExtensionData(resourceData, resource, options, sessionId) {
     }
 }
 
-export { getExecutionTime, extendExtensionData, filterInternalProperty }
+async function registerExtensionData(req, res, next) {
+    try {
+        const { 
+            endpoint, 
+            method: identifier 
+        } = req.params;
+        const cacheExtension = core.cache.core.get("extension");
+        const result = {};
+        for (const extensionItem of cacheExtension) {
+            if (extensionItem.config.setting?.core?.api?.register?.[endpoint]) {
+                if (!extensionItem.config.setting.core.api.register[endpoint][identifier]) {
+                    throw `method ${identifier} not defined for api endpoint ${endpoint}`
+                }
+                const { method, id, async } = extensionItem.config.setting.core.api.register[endpoint][identifier];
+                const extensionObject = await extension.get(extensionItem.code);
+                const contextExtension = await core.context.extension.get(extensionItem.code, req.sessionID);
+                const responseData = async ? await extensionObject[method](req.query, null, contextExtension) : extensionObject[method](req.query, null, contextExtension);
+                const obj = {};
+                if (id) {
+                    obj[id] = responseData
+                }
+                Object.assign(result, id ? obj : responseData)
+            }
+        }
+        return res.json({
+            status: "success",
+            data: result
+        })
+    } catch(error) {
+        console.log(error)
+        res.json({
+            status: "error",
+            time: api.shared.getExecutionTime(res.locals.execution_start),
+            error: error
+        })
+    }
+}
+
+export { getExecutionTime, extendExtensionData, filterInternalProperty, registerExtensionData }

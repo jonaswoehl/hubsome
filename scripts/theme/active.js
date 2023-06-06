@@ -182,6 +182,41 @@ async function initializeConfig(themeData) {
     }
 }
 
+async function initializeExtensionConfig(themeData) {
+    const themeActive = themeData !== undefined ? themeData : await get();
+    const themePathRoot = path.join(config.app.root, `content/themes/${themeActive.file.name}`);
+    const pathDirectory = path.join(themePathRoot, "extensions");
+    // get the extensions in the directory
+    const extensionDirectory = await fs.readdir(pathDirectory);
+    for (const extensionItem of extensionDirectory) {
+        try {
+            const stat = await fs.lstat(path.join(pathDirectory, extensionItem));
+            if (stat.isDirectory() === false) {
+                continue
+            };
+            const indexContent = await fs.readFile(path.join(pathDirectory, "index.js"), {
+                encoding: "utf8"
+            });
+            const regexImportName = new RegExp(`^.*${extensionItem}.*`, "gm");
+            const extensionId = indexContent.match(regexImportName)[0].match(/(?<=as\s).*?(?=\sfrom)/g)[0];
+            const extensionExisting = await database.extension.data.getByCode(extensionId);
+            if (!extensionExisting) {
+                return
+            }
+            const configPath = path.join(pathDirectory, extensionItem, "config.json");
+            await fs.access(configPath);
+            const configContent = await fs.readFile(configPath);
+            if (configContent === JSON.stringify(extensionExisting.config)) {
+                console.log("config unchanged")
+            }
+            await database.extension.data.updateConfig(extensionExisting.uuid, JSON.parse(configContent));
+        } catch(error) {
+            console.log(error)
+        }
+    }
+    return
+}
+
 function initializeExtensionToDatabase(themeData) {
     return new Promise(async function(resolve, reject) {
         try {
@@ -230,4 +265,4 @@ function initializeExtensionToDatabase(themeData) {
     })
 }
 
-export { get, getView, getLayout, getHelper, getExtension, getListener, initializeConfig, initializeExtensionToDatabase, getRenderingView }
+export { get, getView, getLayout, getHelper, getExtension, getListener, initializeConfig, initializeExtensionConfig, initializeExtensionToDatabase, getRenderingView }

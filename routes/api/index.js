@@ -80,7 +80,7 @@ router.use("/status", routeStatus);
 router.get("/:resource/*", async function(req, res, next) {
     try {
         // evaluate wether the token was given the necessary permissions in the backend
-        if (res.locals.api.config.resource[req.params.resource].active === false) {
+        if (res.locals.api.config.resource[req.params.resource]?.active === false) {
             // write a record to the database for statistics
             await database.event.data.create("api", res.locals.api.uuid, "request_error-permission");
             throw `permission to resource ${req.params.resource} denied`;
@@ -135,6 +135,28 @@ router.get("/:resource/*", async function(req, res, next) {
 
 router.use("/order", routeOrder);
 router.use("/article", routeArticle);
+
+router.get("/:endpoint/:method", async function(req, res, next) {
+    try {
+        try {
+            await api.shared.registerExtensionData(req, res, next);
+        } catch(error) {
+            next()
+        }
+    } catch(error) {
+        res.json({
+
+        })
+    }
+})
+
+router.get("/:endpoint/:method", function(req, res, next) {
+    res.json({
+        status: "error",
+        time: api.shared.getExecutionTime(res.locals.execution_start),
+        error: "no matching endpoint found"
+    })
+})
 
 
 process.on("unhandledRejection", function (reason, promise) {

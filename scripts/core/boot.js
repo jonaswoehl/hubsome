@@ -30,6 +30,7 @@ async function execute() {
         await core.cache.theme.initialize();
         logPerformance("theme cache");
         await theme.active.initializeConfig();
+        await theme.active.initializeExtensionConfig();
         await theme.active.initializeExtensionToDatabase();
         logPerformance("extension");
         core.engine.initializeFrontend();
