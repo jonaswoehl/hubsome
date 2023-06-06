@@ -13,7 +13,7 @@ class Server {
         this.clientRegistry = new Map();
         this.namespaceRegistry = new Map();
         this.onQueue = new Map();
-        this.transferQueue = new Map();
+        this.receiveQueue = new Map();
         this.onceRegistry = new Map();
         this.emitQueue = new Map();
         this.useQueue = new Map();
@@ -79,8 +79,8 @@ class Server {
                 this.emit = function(route, data) {
                     thisClass.registerEmit(clientUuid, new thisClass.EventPacketOutgoing(route, data))
                 }.bind(this);
-                this.transfer = function(route, callback) {
-                    thisClass.registerTransfer(clientUuid, null, this.namespace, route, callback)
+                this.receive = function(route, callback) {
+                    thisClass.registerReceive(clientUuid, null, this.namespace, route, callback)
                 }.bind(this);
                 this.off = function(route) {
                     thisClass.off(route, this.namespace)
@@ -132,14 +132,14 @@ class Server {
                     }
                     this.onQueue.set(onRoute, onRouteQueue)
                 };
-                for (const [ transferRoute, transferRouteQueue ] of this.transferQueue.entries()) {
-                    for (const [ transferUuid, transferDataset ] of transferRouteQueue.entries()) {
-                        if (transferDataset.client_uuid === clientUuid) {
-                            transferRouteQueue.delete(transferUuid);
+                for (const [ receiveRoute, receiveRouteQueue ] of this.receiveQueue.entries()) {
+                    for (const [ receiveUuid, receiveDataset ] of receiveRouteQueue.entries()) {
+                        if (receiveDataset.client_uuid === clientUuid) {
+                            receiveRouteQueue.delete(receiveUuid);
                         }
                     }
-                    if (transferRouteQueue.size === 0) {
-                        this.transferQueue.delete(transferRoute)
+                    if (receiveRouteQueue.size === 0) {
+                        this.receiveQueue.delete(receiveRoute)
                     }
                 }
                 try {
@@ -187,33 +187,34 @@ class Server {
                             // transfer
                             case 7:
                                 if (!packetData) {
-                                    throw "transfer packet missing data chunk"
+                                    throw "receive packet missing data chunk"
                                 }
-                                if (!this.transferQueue.has(packetRoute)) {
-                                    throw new this.SocketStatus(6, "no_transfer_listener")
+                                if (!this.receiveQueue.has(packetRoute)) {
+                                    throw new this.SocketStatus(6, "no_receive_listener")
                                 }
-                                const transferRouteQueue = this.transferQueue.get(packetRoute);
-                                for (const [transferUuid, transferDataset] of transferRouteQueue.entries()) {
+                                const receiveRouteQueue = this.receiveQueue.get(packetRoute);
+                                for (const [receiveUuid, receiveDataset] of receiveRouteQueue.entries()) {
                                     switch (packet.progress) {
                                         case 0:
-                                            transferDataset.status = "in_progress";
+                                            receiveDataset.status = "in_progress";
                                             break;
                                         case 100:
-                                            transferDataset.status = "done";
+                                            receiveDataset.status = "done";
                                             break;
                                     }
-                                    transferDataset.progress = packet.progress;
-                                    transferDataset.buffer.push(packetData);
-                                    transferRouteQueue.set(transferUuid, transferDataset);
-                                    this.transferQueue.set(packetRoute, transferRouteQueue);
-                                    transferDataset.callback(
+                                    receiveDataset.progress = packet.progress;
+                                    receiveDataset.buffer.push(packetData);
+                                    receiveRouteQueue.set(receiveUuid, receiveDataset);
+                                    this.receiveQueue.set(packetRoute, receiveRouteQueue);
+                                    receiveDataset.callback(
                                         {
-                                            status: transferDataset.status,
-                                            progress: transferDataset.progress,
+                                            status: receiveDataset.status,
+                                            progress: receiveDataset.progress,
                                         }, 
-                                        transferDataset.progress === 100 ? Buffer.from(transferDataset.buffer.flat()) : null)
+                                        receiveDataset.progress === 100 ? Buffer.from(receiveDataset.buffer.flat()) : null
+                                    )
                                 }
-                                this.registerEmit(clientUuid, new this.TransferProgressPacket(packetRoute, packet.progress), true);
+                                this.registerEmit(clientUuid, new this.ReceiveProgressPacket(packetRoute, packet.progress), true);
                                 break;
                             default:
                                 return
@@ -350,7 +351,7 @@ class Server {
             }
         };
 
-        this.TransferProgressPacket = class TransferProgressPacket {
+        this.ReceiveProgressPacket = class ReceiveProgressPacket {
             constructor(route, progress) {
                 this.type = 7;
                 this.route = route;
@@ -425,7 +426,7 @@ class Server {
             }
         }
 
-        this.TransferQueueDataset = class TransferQueueDataset {
+        this.ReceiveQueueDataset = class ReceiveQueueDataset {
             constructor(clientUuid, callback) {
                 this.client_uuid = clientUuid;
                 this.callback = callback;
@@ -654,22 +655,22 @@ class Server {
         }
     }
 
-    transfer(route, callback) {
+    receive(route, callback) {
         let namespace = null;
         if (arguments.length > 2) {
             namespace = arguments[0];
             route = arguments[arguments.length - 2];
             callback = arguments[arguments.length -1];
         }
-        this.registerTransfer(null, null, namespace, route, callback);
+        this.registerReceive(null, null, namespace, route, callback);
     }
 
-    registerTransfer(clientUuid, uuid, namespace, route, callback) {
-        if (!this.transferQueue.has(route)) {
-            this.transferQueue.set(route, new Map())
+    registerReceive(clientUuid, uuid, namespace, route, callback) {
+        if (!this.receiveQueue.has(route)) {
+            this.receiveQueue.set(route, new Map())
         };
-        const routeTransferQueue = this.transferQueue.get(route);
-        for (const { callback: callbackOriginal, client_uuid: clientUuidOriginal } of routeTransferQueue.values()) {
+        const routeReceiveQueue = this.receiveQueue.get(route);
+        for (const { callback: callbackOriginal, client_uuid: clientUuidOriginal } of routeReceiveQueue.values()) {
             if (clientUuid === clientUuidOriginal && callbackOriginal.toString() === callback.toString()) {
                 return
             }
@@ -678,8 +679,8 @@ class Server {
         if (!uuid) {
             uuid = shared.uuid.create()
         }
-        routeTransferQueue.set(uuid, new this.TransferQueueDataset(clientUuid, callback));
-        this.transferQueue.set(route, routeTransferQueue);
+        routeReceiveQueue.set(uuid, new this.ReceiveQueueDataset(clientUuid, callback));
+        this.receiveQueue.set(route, routeReceiveQueue);
         if (namespace) {
             const namespaceQueue = this.namespaceRegistry.get(namespace);
             namespaceQueue.add(uuid)
