@@ -99,6 +99,18 @@ export default function (context, options) {
 						}
 					}
 				}
+				function getSortProperty(item, selector) {
+					if (/\./gm.test(selector)) {
+						let result = item;
+						const split = selector.split(".");
+						for (const item of split) {
+							result = result[item]
+						}
+						return result
+					}
+					return item[selector]
+				}
+
 				// after all filtering is done
 				if (options.hash.sort) {
 					if (/:/gm.test(options.hash.sort)) {
@@ -106,10 +118,12 @@ export default function (context, options) {
 						switch (sortMethod) {
 							case "descending":
 								context.sort(function(a, b) {
-									if (a[sortKey] > b[sortKey]) {
+									a = getSortProperty(a, sortKey);
+									b = getSortProperty(b, sortKey);
+									if (a > b) {
 										return -1
 									}
-									if (a[sortKey] < b[sortKey]) {
+									if (a < b) {
 										return 1
 									}
 									return 0
@@ -117,10 +131,12 @@ export default function (context, options) {
 								break;
 							case "ascending":
 								context.sort(function(a, b) {
-									if (a[sortKey] > b[sortKey]) {
+									a = getSortProperty(a, sortKey);
+									b = getSortProperty(b, sortKey);
+									if (a > b) {
 										return 1
 									}
-									if (a[sortKey] < b[sortKey]) {
+									if (a < b) {
 										return -1
 									}
 									return 0
