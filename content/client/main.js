@@ -1,8 +1,14 @@
 const socket = new SocketClient("/");
 
 socket.on("_core/client/refresh", function (response) {
-    const { html, css, js, url } = response.data.site;
-    updateSite(html, css, js, url, response.data.query_selector);
+    const { 
+        html, 
+        css, 
+        js, 
+        url, 
+        query_selector 
+    } = response.data;
+    updateSiteFragment(html, css, js, url, query_selector);
 });
 
 socket.on("_core/client/redirect", function (response) {
@@ -46,10 +52,13 @@ socket.on("_core/client/render-async", function (response) {
 });
 
 socket.on("_core/client/execute", function(response) {
-    switch (response.status) {
-        case "success":
-            eval(`${response.data.method}(${response.data.data.join(", ")})`)
-            break;
+    if (response.status !== "success") {
+        return
+    }
+    try {
+        window[response.data.method](...response.data.data);
+    } catch(error) {
+        console.log(error)
     }
 });
 
@@ -111,8 +120,10 @@ function initializeListener(parentElement) {
                         this.value = element.value !== "" ? element.value : null;
                     }
                 }
-                const targetDefault = new TargetData(event.target);
-                const targetCustom = listenerTarget ? [...event.target.querySelectorAll(listenerTarget)].map(function(item) {
+                // necessary in case a child element of the listener target triggers the event
+                const target = event.target.dataset.listenerUuid ? event.target : event.target.closest("[data-listener-uuid]")
+                const targetDefault = new TargetData(target);
+                const targetCustom = listenerTarget ? [...target.querySelectorAll(listenerTarget)].map(function(item) {
                     return new TargetData(item)
                 }) : null;
                 socket.emit("listener", {
@@ -126,13 +137,15 @@ function initializeListener(parentElement) {
 
 initializeListener();
 
-function updateSite(html, css, js, url, selector) {
-    console.log(arguments)
+function updateSiteFragment(html, css, js, url, selector) {
     const htmlRange = document.createRange().createContextualFragment(html);
     const replacement = htmlRange.querySelector(selector);
+    const script = document.createElement("script");
+    script.innerHTML = js;
+    // replacement.appendChild(script)
     document.querySelector(selector).replaceWith(replacement);
-    document.querySelector('script[data-core-type="inject"]').innerHTML = js;
-    eval(js);
-    document.querySelector('style[data-core-type="inject"]').innerHTML = css;
+    // document.querySelector('script[data-core-type="inject"]').innerHTML = js;
+    eval(js)
+    // document.querySelector('style[data-core-type="inject"]').innerHTML = css;
     initializeListener(replacement);
 }
