@@ -6,9 +6,7 @@ const database = {
 function extend(themeData) {
     return new Promise(async function(resolve, reject) {
         try {
-            if (themeData.config) {
-                themeData.config = JSON.parse(themeData.config);
-            }
+            themeData.config = themeData.config ? JSON.parse(themeData.config) : null;
             themeData.file = themeData.file_uuid !== null ? await database.file.data.get(themeData.file_uuid) : null;
             resolve(themeData);
         } catch(error) {

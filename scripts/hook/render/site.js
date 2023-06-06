@@ -25,7 +25,7 @@ export default async function (sessionId, resource, slug, context, options) {
             context: resource
         })
         const html = await core.engine.frontend.renderString(
-            resourceData.html !== null ? resourceData.html : "", 
+            resourceData.html ?? "", 
             contextRender,
             options
         )

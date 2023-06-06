@@ -102,7 +102,7 @@ class Engine {
             renderOptions.data = Object.assign(renderOptions.data, options.data);
             renderOptions.helpers = Object.assign(renderOptions.helpers, options.helpers);
             // if value of options.layout is a boolean
-            if ("layout" in options && typeof options.layout === "boolean") {
+            if (options.layout && typeof options.layout === "boolean") {
                 renderOptions.layout = options.layout ? this.config.layout_default : null;
             };
             // if no layout was found yet, check if a template type was provided
