@@ -176,18 +176,24 @@ try {
                     // ----------
                     // setting - core - link
                     // ----------
-                    let rootURL = updateCategoryItem.querySelector('input[name="root-url"]').value;
-                    let rootName = updateCategoryItem.querySelector('input[name="root-name"]').value;
-                    let collection = updateCategoryItem.querySelectorAll('.form_section[data-type="collection"] .form-setting-core_item-row:not([data-template="true"])');
-                    let collectionArray = [];
-                    collection.forEach(function (collectionItem) {
-                        let collectionObject = {};
-                        let tagInternalUuid = collectionItem.querySelector("#select_tag").dataset.resourceGroupUuid;
-                        let slug = collectionItem.querySelector('input[name="slug"]').value;
-                        collectionObject.tag_uuid = tagInternalUuid;
-                        collectionObject.slug = slug;
+                    const rootURL = updateCategoryItem.querySelector('input[name="root-url"]').value;
+                    const rootName = updateCategoryItem.querySelector('input[name="root-name"]').value;
+                    const collection = updateCategoryItem.querySelectorAll('.form_section[data-type="collection"] .form-setting-core_item-row:not([data-template="true"])');
+                    const collectionArray = [];
+                    for (const collectionItem of collection) {
+                        const collectionObject = {};
+                        if (collectionItem.dataset.default === "true") {
+                            collectionObject.default = true;
+                            collectionObject.type = collectionItem.dataset.type;
+                            collectionObject.slug = collectionItem.querySelector('input[name="slug"]').value;
+                        } else {
+                            const tagInternalUuid = collectionItem.querySelector("#select_tag").dataset.resourceGroupUuid;
+                            const slug = collectionItem.querySelector('input[name="slug"]').value;
+                            collectionObject.tag_uuid = tagInternalUuid;
+                            collectionObject.slug = slug;
+                        }
                         collectionArray.push(collectionObject);
-                    });
+                    }
                     socket.emit("backend/setting/core/update", {
                         user: userUuid,
                         collection: collectionArray,

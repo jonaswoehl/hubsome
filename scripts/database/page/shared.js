@@ -56,7 +56,7 @@ async function extendWithResource(pageItem) {
         pageItem.membership = await database.pageHasResource.membership.getMembership(pageItem.uuid);
         pageItem.role = await database.pageHasResource.role.getRole(pageItem.uuid);
         pageItem.tag = await database.pageHasResource.tag.getTag(pageItem.uuid);
-        pageItem.url = route.site.getUrl(pageItem);
+        pageItem.url = await route.site.getUrl(pageItem);
         try {
             const { code } = await minifyJS(pageItem.js)
             pageItem.js_minified = code ?? null;

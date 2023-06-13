@@ -17,15 +17,11 @@ router.get("/*", async function (req, res) {
     const themeActive = core.cache.theme.get("data");
     const localeAssigned = res.locals.connection.request.locale;
     const routeItem = route.slug.getRouteItem(req.params["0"], localeAssigned);
-    const cacheCorePage = core.cache.core.get("page");
+    const cacheCorePage = [...core.cache.core.get("page"), ...core.cache.core.get("post")];
     const cacheThemeView = core.cache.theme.get("view");
     let slug = route.slug.extractFromRouteItem(routeItem);
     // initialize the variable that will hold the compiled html to be insertend in the {{{content}}} block in the view
     try {
-        // --------------------
-        // publically available pages
-        // when public == true and published == true and pageHasMembership == null
-        // --------------------
         switch (slug) {
             case "index":
                 return res.redirect(`/${localeAssigned}`);
@@ -43,7 +39,7 @@ router.get("/*", async function (req, res) {
         // check the necessary permissions and re-route if necessary
         processPermission(pageData);
         // check if the page belongs to a collection and re-route if necessary
-        processCollection(pageData);
+        await processCollection(pageData);
         // render the page to the client
         return renderPage(pageData);
     } catch (error) {
@@ -100,12 +96,12 @@ router.get("/*", async function (req, res) {
      * @param { object } pageData 
      * @returns a redirect, if applicable
      */
-    function processCollection(pageData) {
+    async function processCollection(pageData) {
         // evaluate wether there are any collections to process
         // to prevent infinite loops, make sure that a collection redirect is only done 
         if (routeItem && routeItem.length <= 1) {
             // resolve the actual apge url including possible collections
-            const pageURL = route.site.getUrl(pageData, localeAssigned);
+            const pageURL = await route.site.getUrl(pageData, localeAssigned);
             // check if the final url contains a collection (2 or more "/")
             if (/\/.*\/.*\//g.test(pageURL)) {
                 // if a collection was detected, redirect to the proper url

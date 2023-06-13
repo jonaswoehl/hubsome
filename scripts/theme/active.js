@@ -78,7 +78,7 @@ function getView(themeData) {
     })
 }
 
-function getRenderingView(pageData) {
+function getRenderingView(pageData, siteType) {
     const themeView = core.cache.theme.get("view");
     const coreSetting = core.cache.core.get("setting");
     if (themeView.includes(pageData.slug)) {
@@ -93,6 +93,9 @@ function getRenderingView(pageData) {
                 return mapping.view
             }
         }
+    }
+    if (siteType && themeView.includes(siteType)) {
+        return siteType
     }
     return "default"
 }

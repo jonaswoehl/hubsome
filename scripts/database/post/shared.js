@@ -4,16 +4,14 @@ const database = {
     postHasResource: postHasResource
 }
 
-function extend(postItem) {
-    return new Promise(async function(resolve, reject) {
-        try {
-            postItem.tag = await database.postHasResource.tag.getTag(postItem.uuid);
-            postItem.url = route.site.getUrl(postItem);
-            resolve(postItem)
-        } catch(error) {
-            reject(error)
-        }
-    })
+async function extend(postItem) {
+    try {
+        postItem.tag = await database.postHasResource.tag.getTag(postItem.uuid);
+        postItem.url = await route.site.getUrl(postItem, null, "post");
+        return postItem
+    } catch(error) {
+        throw error
+    }
 }
 
 export {extend}

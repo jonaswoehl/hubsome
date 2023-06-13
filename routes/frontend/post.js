@@ -13,6 +13,7 @@ import * as shared from "../../scripts/shared/index.js";
 import * as route from "../../scripts/route/index.js";
 
 router.get("/:slug", async function(req, res) {
+  console.log(`REQUESTED POST ${req.params.slug}`)
   const themeActive = core.cache.theme.get("data");
   const themeViewsDirectory = path.join(themeActive.file.path_absolute, "views");
   let slug = req.params.slug;

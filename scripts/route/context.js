@@ -227,7 +227,7 @@ function getPublic(context, req, res) {
                                     if (cacheCorePageIndex !== -1) {
                                         resourceItem = {...resourceItem, ...cacheCorePage[cacheCorePageIndex]}
                                     }
-                                    resourceItem.url = route.site.getUrl(resourceItem, res.locals.connection.request.locale);
+                                    resourceItem.url = await route.site.getUrl(resourceItem, res.locals.connection.request.locale);
                                     try {
                                         await locale.localize.resource(cacheItem, "page", res.locals.connection.request.locale)
                                     } catch(error) {}
