@@ -57,6 +57,8 @@ function createPathTree(pathName) {
 // necessary for fs operations
 function makePathAbsolute(pathRelative, resourceGroup) {
   switch (resourceGroup) {
+    case "asset":
+      return path.join(config.app.root, config.app.asset.path, config.app.asset.directory, pathRelative);
     case "file":
       // path is from a file of type "file" (user managable in the backend)
       return path.join(config.app.root, config.app.file.path, config.app.file.directory, pathRelative);
