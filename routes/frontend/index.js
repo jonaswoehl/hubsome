@@ -114,9 +114,11 @@ router.use(async function(req, res, next) {
         }
         // update the cache with request specific information
         await route.context.getRequestInformation(res.locals, req, res);
-        res.locals.session.issuer.frontend = {
-            ...res.locals.session.issuer.frontend,
-            ...res.locals.session[res.locals.session.issuer.frontend.resource]
+        if (req.session.issuer.frontend) {
+            res.locals.session.issuer.frontend = {
+                ...res.locals.session.issuer.frontend,
+                ...res.locals.session[req.session.issuer.frontend.resource]
+            }
         }
         next();
     } catch(error) {
