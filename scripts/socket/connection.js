@@ -41,22 +41,22 @@ export default function (server) {
         // callback for client-side listener calls
         socket.on("listener", async function(listenerData) {
             try {
-                console.log(socket.handshake.client_uuid);
                 if (!socketListener.has(sessionData.session_id)) {
                     throw "session id not present in socketListener map"
                 }
                 const listenerSession = socketListener.get(sessionData.session_id).frontend;
-                const { uuid, target } = listenerData;
+                const { uuid, target, trigger } = listenerData;
                 if (!listenerSession.has(uuid)) {
                     throw `listener with uid ${uuid} not found in session listener map for session id ${sessionData.session_id}`
                 }
                 const { name, data } = listenerSession.get(uuid);
+                const triggerData = trigger ? listenerSession.get(trigger).data : null;
                 const listenerTheme = cacheTheme.get("listener");
                 if (name in listenerTheme === false) {
                     throw `listener "${name}" not found in theme`
                 };
                 // execute the listener
-                listenerTheme[name](target, data, core.cache.session.get(sessionData.session_id, true), await core.context.listener.get(sessionData.session_id));
+                listenerTheme[name](target, trigger ? {...data, ...triggerData} : data, core.cache.session.get(sessionData.session_id, true), await core.context.listener.get(sessionData.session_id));
             } catch(error) {
                 console.log(error)
             }

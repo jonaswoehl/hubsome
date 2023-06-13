@@ -6,11 +6,16 @@ import Handlebars from "handlebars";
 
 export default function (event, listener, options) {
     try {
+        if (arguments.length === 2) {
+            event = arguments[0];
+            listener = null;
+            options = arguments[1];
+        }
         const listenerTheme = cacheTheme.get("listener");
-        if (listenerTheme === null) {
+        if (!listenerTheme) {
             throw "no listeners found in theme"
         }
-        if (listener in listenerTheme === false) {
+        if (listener && listener in listenerTheme === false) {
             throw "listener not found in theme"
         }
         const eventValid = ["input", "click", "hover", "mouseover", "mousein", "mouseout", "intersect", "dragenter", "drop", "submit"];
@@ -24,13 +29,19 @@ export default function (event, listener, options) {
         };
         addSocketSessionListener(options.data.root.session.id, options.data.engine.identifier, uuid, listener, event, getDataFromHash(options.hash, "option"), listenerOptions);
         const listenerDataset = [];
-        listenerDataset.push(`data-listener-event="${event}"`);
         listenerDataset.push(`data-listener-uuid="${uuid}"`);
+        listenerDataset.push(`data-listener-event="${event}"`);
         if (options.hash.target) {
             listenerDataset.push(`data-listener-target="${options.hash.target}"`)
         }
         if (listenerOptions.timeout) {
             listenerDataset.push(`data-listener-timeout="${listenerOptions.timeout}"`)
+        }
+        if (options.hash.name) {
+            listenerDataset.push(`data-listener-name="${options.hash.name}"`)
+        }
+        if (options.hash.for) {
+            listenerDataset.push(`data-listener-for="${options.hash.for}"`)
         }
         return new Handlebars.SafeString(listenerDataset.join(" "))
     } catch (error) {

@@ -89,12 +89,45 @@ function downloadBuffer(buffer, fileName) {
 
 function initializeListener(parentElement) {
     const target = parentElement ?? document;
-    for (const listener of target.querySelectorAll("[data-listener-uuid]")) {
-        const { listenerUuid, listenerEvent, listenerTimeout, listenerTarget } = listener.dataset;
+    for (const listener of target.querySelectorAll("[data-listener-event]")) {
+        const { listenerUuid, listenerEvent, listenerTimeout, listenerTarget, listenerName, listenerFor } = listener.dataset;
+        if (listenerFor) {
+            const listenerTarget = document.querySelector(`[data-listener-name="${listenerFor}"]`);
+            const { listenerEvent: listenerTargetEvent } = listenerTarget.dataset;
+            listener.removeEventListener(listenerEvent, executeForListener);
+            listener.addEventListener(listenerEvent, executeForListener);
+            const timeout = [];
+            function executeForListener(event) {
+                event.preventDefault();
+                if (listenerTimeout) {
+                    // clear all current timeouts
+                    for (const item of timeout) {
+                        window.clearTimeout(item)
+                    }
+                    // create a timeout and store the id for reference in the timout array
+                    // avoids one socket request per key stroke
+                    const timeoutID = window.setTimeout(executeDispatch, parseInt(listenerTimeout));
+                    timeout.push(timeoutID);
+                } else {
+                    executeDispatch();
+                }
+                function executeDispatch() {
+                    const eventObject = new Event(listenerTargetEvent, {
+                        cancelable: true
+                    });
+                    eventObject.listener = {
+                        trigger: listenerUuid
+                    }
+                    listenerTarget.dispatchEvent(eventObject);
+                }
+            }
+            continue
+        }
         listener.removeEventListener(listenerEvent, executeListener);
         listener.addEventListener(listenerEvent, executeListener);
         const timeout = [];
         function executeListener(event) {
+            console.log(event)
             event.preventDefault();
             if (listenerTimeout) {
                 // clear all current timeouts
@@ -117,7 +150,15 @@ function initializeListener(parentElement) {
                         }
                         this.tag = element.tagName.toLowerCase();
                         this.type = element.type ?? null;
-                        this.value = element.value !== "" ? element.value : null;
+                        switch (element.type) {
+                            case "checkbox":
+                                this.value = element.checked;
+                                break;
+                            default:
+                                this.value = element.value !== "" ? element.value : null;
+                                break;
+                        }
+                        
                     }
                 }
                 // necessary in case a child element of the listener target triggers the event
@@ -128,7 +169,8 @@ function initializeListener(parentElement) {
                 }) : null;
                 socket.emit("listener", {
                     uuid: listenerUuid,
-                    target: targetCustom ?? targetDefault
+                    target: targetCustom ?? targetDefault,
+                    trigger: event.listener?.trigger ?? null
                 })
             }
         }
