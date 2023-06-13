@@ -44,7 +44,7 @@ router.use("/*", async function(req, res, next) {
 });
 
 router.use(async function(req, res, next) {
-    if ("signin" in req.session === false && !req.session.guest) {
+    if (!req.session.signin?.frontend && !req.session.guest) {
         const guestData = await database.guest.data.getBySessionId(req.sessionID);
         const guestUuid = guestData ? guestData.uuid : shared.uuid.create();
         if (guestData === null) {

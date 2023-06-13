@@ -16,16 +16,12 @@ export default function(resource, options) {
         }
         let locals = {};
         // also process cases where no "_locals" object is present (e.g. when the helper was called via engine.frontend().renderView()) where there is no res.locals context
-        if (typeof options == "object" && "data" in options && "root" in options.data) {
-            if ("_locals" in options.data.root) {
-                locals = options.data.root._locals
-            } else {
-                locals = options.data.root
-            }
+        if (options?.data?.root) {
+            locals = options.data.root._locals ?? options.data.root
         }
         // resource="[RESOURCE]" may be provided when calling the helper to overwrite the resource given as first parameter
         // this may improve the readability of the helper
-        if ("resource" in options.hash) {
+        if (options.hash.resource) {
             resource = options.hash.resource;
             // pass information about the retreived context from the get helper
         }

@@ -3,6 +3,9 @@
 export default function (method, format, value, options) {
     try {
         let result;
+        if (!value) {
+            throw `invalid value ${value}`
+        }
         if (arguments.length === 3) {
             value = arguments[1];
             options = arguments[2];
@@ -68,39 +71,53 @@ export default function (method, format, value, options) {
                 switch (format) {
                     case "dd":
                         result = day;
+                        break;
                     case "dd.mm.":
                         result = `${day}.${month}.`;
+                        break;
                     case "dd.mm.yyyy":
                         result = `${day}.${month}.${year}`;
+                        break;
                     case "dd.mm.yyyy hh:mm":
                         result = `${day}.${month}.${year} ${hour}:${minute}`;
+                        break;
                     case "yyyy-mm-dd":
                         result = `${year}-${month}-${day}`;
+                        break;
                     case "yy-mm-dd_hh-mm-ss":
                         result = `${year}-${month}-${day}_${hour}-${minute}-${second}`;
+                        break;
                     case "hh-mm-ss":
                         result = `${hour}-${minute}-${second}`;
+                        break;
                     case "hh:mm:ss":
                         result = `${hour}:${minute}:${second}`;
+                        break;
                     case "hh-mm":
                         result = `${hour}-${minute}`;
+                        break;
                     case "hh:mm":
                         result = `${hour}:${minute}`;
+                        break;
                     case "day_name":
                         const localeString = "locale" in options.hash ? options.hash.locale : "de-DE"
                         result = date.toLocaleDateString(localeString, {
                             weekday: "long"
-                        })
+                        });
+                        break;
                     case "original":
                         result = date;
+                        break;
                     default:
                         result = `${day}.${month}.${year}, ${hour}:${minute}:${second}`;
+                        break;
                 };
                 break;
             }
             return result
         } catch (error) {
-            return error
+            console.log(error)
+            return ""
         }
     }
 

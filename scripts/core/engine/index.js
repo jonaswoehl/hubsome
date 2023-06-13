@@ -153,11 +153,11 @@ class Engine {
     async renderViewFromFile(filePath, options) {
         try {
             const template = await this.getTemplateFromFile(filePath, {
-                cache: options.cache
+                cache: options?.cache ?? false
             }, "view");
             const t1 = performance.now()
             const renderOptions = await this.getRenderOptions(options, "view");
-            console.log(`getRenderOptions took ${performance.now() - t1} ms`);
+            console.log(`[engine] getRenderOptions took ${performance.now() - t1} ms`);
             let html = this.renderTemplate(template, options, renderOptions);
             html = await this.extendWithLayout(html, options, options, renderOptions);
             return html
@@ -207,12 +207,10 @@ class Engine {
         try {
             filePath = path.resolve(filePath);
             const cache = this.cache[type].compiled;
-            const template = options.cache && cache[filePath];
-
+            const template = options.cache && cache[filePath] ? cache[filePath] : null;
             if (template) {
                 return template
             }
-
             try {
                 await fs.access(filePath);
                 const templateString = await fs.readFile(filePath, {
