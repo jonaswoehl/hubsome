@@ -4,6 +4,11 @@ import { filterInternalProperty, extendExtensionData } from "../../../../../rout
 
 export default async function (apiData, sessionId, query) {
     try {
+        if (arguments.length === 2) {
+            apiData = null;
+            sessionId = arguments[0];
+            query = arguments[1];
+        }
         const { 
             reference_number: referenceNumber,
             uuid,

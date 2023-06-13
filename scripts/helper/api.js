@@ -12,7 +12,7 @@ export default function(route, options) {
     }
     (async function() {
         const t0 = performance.now();
-        const result = await hook["api/route/article/get"](null, options.data.root.session.id, getDataFromHash(options.hash, "query"));
+        const result = await hook["api/route/article/get"](options.data.root.session.id, getDataFromHash(options.hash, "query"));
         console.log(`[helper/api] executed within ${performance.now() - t0} ms`)
         addSocketCallback(options.data.root.session.id, options.data.engine.identifier, uuid, options.fn(result), "_core/client/render-async");
     })();
