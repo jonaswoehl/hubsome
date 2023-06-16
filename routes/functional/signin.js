@@ -14,6 +14,7 @@ import * as shared from "../../scripts/shared/index.js";
 import * as config from "../../config.js";
 import * as core from "../../scripts/core/index.js";
 import * as session from "../../scripts/session/index.js";
+import * as theme from "../../scripts/theme/index.js";
 import hook from "../../scripts/hook/index.js"
 
 /*
@@ -27,12 +28,9 @@ router.post("/:target?", bodyParser.urlencoded({ extended: true }), async functi
     const themeActive = core.cache.theme.get("data");
     const target = req.params.target ?? "frontend";
     const viewDirectory = target === "backend" ? "views" : `content/themes/${themeActive.file.name}/views`;
-    let viewName = "default.hbs";
-    try {
-        await fs.access(path.join(config.app.root, viewDirectory, "status.hbs"));
-        viewName = "status.hbs";
-    } catch(error) {
-        console.log(error)
+    let viewName = "status.hbs";
+    if (target === "frontend") {
+        viewName = `${theme.active.getStatusRenderingView(200)}.hbs`;
     }
     try {
         const { issuer, resource } = await hook["session/signin/request"](req.sessionID, target, req.body.email, req.query.redirect);
@@ -50,14 +48,8 @@ router.post("/:target?", bodyParser.urlencoded({ extended: true }), async functi
         return res.send(html)
     } catch(error) {
         console.log(error)
-        try {
-            await fs.access(path.join(config.app.root, viewDirectory, "status.hbs"));
-            viewName = "status.hbs";
-        } catch(error) {
-
-        }
         const html = await core.engine[target].renderViewFromFile(path.join(viewDirectory, viewName), {
-            status: new shared.status.Status(400),
+            status: error,
             error: error
         });
         return res.send(html);
@@ -73,7 +65,6 @@ member: https://[domain]/signin/[token]
 user: https://[domain]/signin/[token]
 */
 router.get("/:token", async function(req, res) {
-    const cacheThemeView = core.cache.theme.get("view");
     try {
         const { issuer, resource, token } = await hook["session/signin/verify"](req.sessionID, req.params.token);
         if ("guest" in req.session) {
@@ -91,7 +82,7 @@ router.get("/:token", async function(req, res) {
                 return res.redirect(targetUrlFrontend);
         }
     } catch(error) {
-        return res.render(cacheThemeView.includes("status") ? "status" : "default", {
+        return res.render(theme.active.getStatusRenderingView(error.code), {
           status: error
         })
     }

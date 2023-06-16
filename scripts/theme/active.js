@@ -78,15 +78,26 @@ function getView(themeData) {
     })
 }
 
-function getRenderingView(pageData, siteType) {
+function getStatusRenderingView(statusCode) {
+    const themeView = core.cache.theme.get("view");
+    if (statusCode && themeView.includes(`status_${statusCode}`)) {
+        return `status_${statusCode}`
+    }
+    if (themeView.includes("status")) {
+        return "status"
+    }
+    return "default"
+}
+
+function getRenderingSiteView(siteData) {
     const themeView = core.cache.theme.get("view");
     const coreSetting = core.cache.core.get("setting");
-    if (themeView.includes(pageData.slug)) {
+    if (themeView.includes(siteData.slug)) {
         return slug
     }
-    if (coreSetting.theme.view.mapping && pageData.tag) {
+    if (coreSetting.theme.view.mapping && siteData.tag) {
         for (const mapping of coreSetting.theme.view.mapping) {
-            const index = pageData.tag.findIndex(function(item) {
+            const index = siteData.tag.findIndex(function(item) {
                 return item.uuid === mapping.tag_uuid
             })
             if (index !== -1) {
@@ -94,8 +105,9 @@ function getRenderingView(pageData, siteType) {
             }
         }
     }
-    if (siteType && themeView.includes(siteType)) {
-        return siteType
+    const { _type: type } = siteData;
+    if (type && themeView.includes(type)) {
+        return type
     }
     return "default"
 }
@@ -268,4 +280,4 @@ function initializeExtensionToDatabase(themeData) {
     })
 }
 
-export { get, getView, getLayout, getHelper, getExtension, getListener, initializeConfig, initializeExtensionConfig, initializeExtensionToDatabase, getRenderingView }
+export { get, getView, getLayout, getHelper, getExtension, getListener, initializeConfig, initializeExtensionConfig, initializeExtensionToDatabase, getRenderingSiteView, getStatusRenderingView }
