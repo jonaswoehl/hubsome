@@ -707,6 +707,7 @@ export default {
       page_uuid VARCHAR(36) NOT NULL,
       resource_uuid VARCHAR(36) NOT NULL,
       resource VARCHAR(50) NOT NULL,
+      relation VARCHAR(50) DEFAULT NULL,
       PRIMARY KEY (id)
     )
     `,
@@ -743,6 +744,7 @@ export default {
       post_uuid VARCHAR(36) NOT NULL,
       resource_uuid VARCHAR(36) NOT NULL,
       resource VARCHAR(50) NOT NULL,
+      relation VARCHAR(50) DEFAULT NULL,
       PRIMARY KEY (id)
     )
     `,
