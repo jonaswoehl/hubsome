@@ -29,6 +29,7 @@ async function get(sessionId, target) {
                 // method for rerendering the dom
                 refresh: (async function(querySelector) {
                     const cacheSession = core.cache.session.get(this);
+                    cacheSession.connection.request.initial = false;
                     const cacheSessionTmp = {
                         ...cacheSession,
                         ...cacheSession._tmp
@@ -67,6 +68,8 @@ async function get(sessionId, target) {
                 }).bind(sessionId),
                 //
                 reload: (function() {
+                    const cacheSession = core.cache.session.get(this);
+                    cacheSession.connection.request.initial = false;
                     addSocketCallback(
                         this, 
                         target,
@@ -154,6 +157,36 @@ async function get(sessionId, target) {
                     );
                     return true
                 }).bind(sessionId),
+                // 
+                clearParams: (function() {
+                    const uuid = shared.uuid.create();
+                    const cacheSession = core.cache.session.get(sessionId);
+                    cacheSession.connection.request.query = {};
+                    addSocketCallback(
+                        this,
+                        target,
+                        uuid,
+                        null,
+                        "_core/client/clear-params"
+                    );
+                    return true
+                }).bind(sessionId),
+                // 
+                deleteParam: (function(key) {
+                    const uuid = shared.uuid.create();
+                    const cacheSession = core.cache.session.get(sessionId);
+                    delete cacheSession.connection.request.query[key];
+                    addSocketCallback(
+                        this,
+                        target,
+                        uuid,
+                        {
+                            key: key
+                        },
+                        "_core/client/delete-param"
+                    );
+                    return true
+                }).bind(sessionId),
                 session_id: sessionId,
                 socket: target ? socketSession.get(sessionId)[target] : socketSession.get(sessionId).frontend
             },
@@ -216,12 +249,12 @@ async function get(sessionId, target) {
                 // core.cache.session.set(sessionId, cacheSession);
                 return true
             }).bind(sessionId),
-            getTempValue: (function() {
+            getTempValue: (function(namespace) {
                 const cacheSession = core.cache.session.get(sessionId);
                 if (!cacheSession._tmp) {
                     return {}
                 }
-                return cacheSession._tmp
+                return namespace ? cacheSession._tmp[namespace] : cacheSession._tmp
             })
         }
         return Object.assign(context, contextShared)
