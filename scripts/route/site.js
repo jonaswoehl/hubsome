@@ -8,7 +8,13 @@ async function getUrl(resourceData, localeRequest, type) {
 		if (!resourceData) {
 			throw "invalid resource data input"
 		}
-		const collection = cacheCore.get("collection");
+		const {
+			core: {
+				link: {
+					collection
+				}
+			}
+		} = cacheCore.get("setting");
 		const collectionSlugItem = [];
 		if (type) {
 			switch (type) {
