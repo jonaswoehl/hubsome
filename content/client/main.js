@@ -38,14 +38,35 @@ socket.on("_core/client/value", function(response) {
     document.querySelector(response.data.query_selector).value = response.data.value;
 });
 
+socket.on("_core/client/delete-param", function(response) {
+    const urlCurrent = new URL(window.location);
+    urlCurrent.searchParams.delete(response.data.key);
+    window.history.pushState({}, "", urlCurrent);
+})
+
+socket.on("_core/client/clear-params", function() {
+    const urlCurrent = new URL(window.location);
+    const deleteKey = [];
+    for (const key of urlCurrent.searchParams.keys()) {
+        deleteKey.push(key)
+    }
+    for (const key of deleteKey) {
+        urlCurrent.searchParams.delete(key)
+    }
+    window.history.pushState({}, "", urlCurrent);
+})
+
 socket.on("_core/client/set-param", function(response) {
     const urlCurrent = new URL(window.location);
     urlCurrent.searchParams.set(response.data.key, response.data.value);
-    window.history.pushState({}, "", urlCurrent)
+    window.history.pushState({}, "", urlCurrent);
 })
 
 socket.on("_core/client/render-async", function (response) {
     const target = document.querySelector(`[data-async-uuid="${response.uuid}"]`);
+    if (!target) {
+        return
+    }
     const htmlRange = document.createRange().createContextualFragment(response.data);
     initializeListener(htmlRange);
     target.replaceWith(htmlRange);
@@ -94,6 +115,9 @@ function initializeListener(parentElement) {
         if (listenerFor) {
             const listenerTarget = document.querySelector(`[data-listener-name="${listenerFor}"]`);
             const { listenerEvent: listenerTargetEvent } = listenerTarget.dataset;
+            if (listenerEvent === "init") {
+                executeForListener(getListenerForOptions(listener))
+            }
             listener.removeEventListener(listenerEvent, executeForListener);
             listener.addEventListener(listenerEvent, executeForListener);
             const timeout = [];
@@ -123,11 +147,22 @@ function initializeListener(parentElement) {
             }
             continue
         }
+        function getListenerForOptions(target) {
+            return {
+                preventDefault: function() {
+                    return true
+                },
+                target
+            }
+        }
+        if (listenerEvent === "init") {
+            executeListener(getListenerForOptions(listener))
+            continue
+        }
         listener.removeEventListener(listenerEvent, executeListener);
         listener.addEventListener(listenerEvent, executeListener);
         const timeout = [];
         function executeListener(event) {
-            console.log(event)
             event.preventDefault();
             if (listenerTimeout) {
                 // clear all current timeouts
@@ -180,6 +215,7 @@ function initializeListener(parentElement) {
 initializeListener();
 
 function updateSiteFragment(html, css, js, url, selector) {
+    console.log(selector)
     const htmlRange = document.createRange().createContextualFragment(html);
     const replacement = htmlRange.querySelector(selector);
     const script = document.createElement("script");
