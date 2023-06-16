@@ -87,6 +87,9 @@ export default function (method, format, value, options) {
                     case "yy-mm-dd_hh-mm-ss":
                         result = `${year}-${month}-${day}_${hour}-${minute}-${second}`;
                         break;
+                    case "yyyy-mm-dd hh:mm:ss":
+                        result = `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+                        break;
                     case "hh-mm-ss":
                         result = `${hour}-${minute}-${second}`;
                         break;
