@@ -56,11 +56,11 @@ function getBySlug(slug) {
   })
 }
 
-function update(postUuid, slug, title, html, css, js, excerpt, published, featured, userUuid) {
+function update(postUuid, slug, title, html, css, js, excerpt, published, featured, publishedAt, userUuid) {
   return new Promise(function(resolve, reject) {
     connection.query({
-      sql: "UPDATE post SET slug=?, title=?, html=?, css=?, js=?, excerpt=?, published=?, featured=?, updated_by=? WHERE uuid=?",
-      values: [slug, title, html, css, js, excerpt, published, featured, userUuid, postUuid]
+      sql: "UPDATE post SET slug=?, title=?, html=?, css=?, js=?, excerpt=?, published=?, featured=?, published_at=?, updated_by=? WHERE uuid=?",
+      values: [slug, title, html, css, js, excerpt, published, featured, publishedAt, userUuid, postUuid]
     }, function(error, results, fields) {
       if (error) {
         reject(error)

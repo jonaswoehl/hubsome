@@ -29,15 +29,8 @@ router.get("/", async function(req, res) {
 })
 
 router.get("/:uuid/edit", async function(req, res) {
-  let postUuid = req.params.uuid;
+  const postUuid = req.params.uuid;
   // retreive the required information from the database
-  let postData = await database.post.data.get(postUuid);
-  let membershipData = await database.membership.all.get();
-  let userData = await database.user.all.get();
-  let tagData = await database.tag.all.get();
-  let postMembership = await database.postHasResource.membership.getMembership(postUuid);
-  let postTag = await database.postHasResource.tag.getTag(postUuid);
-  let postUser = await database.postHasResource.user.getUser(postUuid);
   // render the site
   res.render("site/post/edit", {
     title: [{
@@ -48,14 +41,14 @@ router.get("/:uuid/edit", async function(req, res) {
       link: "/backend/post"
     }],
     post: {
-      data: postData,
-      membership: postMembership,
-      tag: postTag,
-      user: postUser
+      data: await database.post.data.get(postUuid),
+      membership: await database.postHasResource.membership.getMembership(postUuid),
+      tag: await database.postHasResource.tag.getTag(postUuid),
+      author: await database.postHasResource.user.getAuthor(postUuid)
     },
-    membership: membershipData,
-    tag: tagData,
-    user: userData
+    membership: await database.membership.all.get(),
+    tag: await database.tag.all.get(),
+    user: await database.user.all.get()
   })
 })
 

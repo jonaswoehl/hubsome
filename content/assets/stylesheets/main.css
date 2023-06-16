@@ -2058,7 +2058,7 @@ account edit (member, user, business, ...)
 .backend_content-account-event {
   padding: 2rem;
 }
-input[type="text"], textarea {
+input[type="text"], input[type="datetime-local"], textarea {
   padding: 0.6rem;
   border-radius: var(--border-radius-regular);
   color: var(--color-elaskon-generic-white);

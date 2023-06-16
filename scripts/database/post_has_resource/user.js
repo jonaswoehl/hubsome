@@ -53,6 +53,40 @@ function getUser(postUuid) {
   })
 }
 
+function getAuthor(postUuid) {
+  return new Promise(async function(resolve, reject) {
+    function getUserUuid(postUuid) {
+      return new Promise(function(resolve, reject) {
+        connection.query({
+          sql: "SELECT * FROM post_has_resource WHERE post_uuid=? AND resource=? AND relation=?",
+          values: [postUuid, "user", "author"]
+        }, function(error, results, fields) {
+          if (error) {
+            reject(error)
+          } else {
+            if (results.length > 0) {
+              resolve(results)
+            } else {
+              resolve(null)
+            }
+          }
+        })
+      })
+    }
+    const userUuid = await getUserUuid(postUuid);
+    if (!userUuid) {
+      resolve(null)
+      return
+    }
+    const tmpArray = [];
+    for (const item of userUuid) {
+      tmpArray.push(await database.user.data.get(item.resource_uuid))
+    }
+    resolve(tmpArray)
+
+  })
+}
+
 function removePost() {
 
 }
@@ -61,7 +95,7 @@ function removeUser() {
 
 }
 
-function update(postUuid, userArray) {
+function update(postUuid, userArray, relation) {
   return new Promise(async function(resolve, reject) {
     // clear all entries associated with the post uuid
     await clear(postUuid);
@@ -71,10 +105,10 @@ function update(postUuid, userArray) {
       let insertArray = [];
       // add all rows to be inserted into the array
       userArray.forEach(function(item) {
-        insertArray.push([postUuid, item, "user"])
+        insertArray.push([postUuid, item, "user", relation])
       })
       connection.query({
-        sql: "INSERT INTO post_has_resource (post_uuid, resource_uuid, resource) VALUES ?",
+        sql: "INSERT INTO post_has_resource (post_uuid, resource_uuid, resource, relation) VALUES ?",
         values: [insertArray]
       }, function(error, results, fields) {
         if (error) {
@@ -89,4 +123,4 @@ function update(postUuid, userArray) {
   })
 }
 
-export {clear, getPost, getUser, removePost, removeUser, update};
+export {clear, getPost, getUser, getAuthor, removePost, removeUser, update};

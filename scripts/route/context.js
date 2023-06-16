@@ -180,7 +180,9 @@ function getAdvisor(advisorUuid, context) {
             const pageAll = cacheCore.get("page");
             context.session.advisor.page = pageAll;
             context.page = pageAll;
-            context.session.advisor.post = await database.post.all.get();
+            const postAll = cacheCore.get("post");
+            context.session.advisor.post = postAll;
+            context.post = postAll;
             resolve(context)
         } catch(error) {
             reject(error)
@@ -398,6 +400,7 @@ async function getRequestInformation(context, req, res) {
             }
         };
         // context.session.id = req.sessionID;
+        context.connection.request.initial = true;
         context.connection.request.original_url = req.originalUrl;
         context.connection.request.base_url = req.baseUrl;
         context.connection.request.path = req.path;

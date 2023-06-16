@@ -46,13 +46,10 @@ function initializeDatabaseAdvisor() {
     return new Promise(async function(resolve, reject) {
         try {
             const advisor = await database.advisor.all.get();
-            if (advisor !== null) {
-                await Promise.all(advisor.map(async function(advisorItem) {
-                    advisorItem.business = null;
-                    if (advisorItem.business_uuid !== null) {
-                        advisorItem.business = await database.business.data.get(advisorItem.business_uuid)
-                    }
-                }))                
+            if (advisor) {
+                for (const item of advisor) {
+                    await database.advisor.shared.extend(item);
+                }
             }
             cache.delete("advisor");
             cache.set("advisor", advisor);
@@ -130,19 +127,6 @@ function initializeDatabaseChat() {
             }
             cache.delete("chat");
             cache.set("chat", chat);
-            resolve();
-        } catch(error) {
-            reject(error)
-        }
-    })
-}
-
-function initializeDatabaseCollection() {
-    return new Promise(async function(resolve, reject) {
-        try {
-            const collection = await database.setting.core.link.getCollectionAll();
-            cache.delete("collection");
-            cache.set("collection", collection);
             resolve();
         } catch(error) {
             reject(error)
@@ -366,7 +350,8 @@ function initializeDatabasePost() {
             const post = await database.post.all.get();
             if (post !== null) {
                 for (const postItem of post) {
-                    await database.post.shared.extend(postItem)
+                    await database.post.shared.extend(postItem);
+                    await database.post.shared.extendWithResource(postItem);
                 }
             }
             cache.delete("post");
@@ -511,8 +496,6 @@ function initialize() {
             await initializeDatabaseCart();
             // chat
             await initializeDatabaseChat();
-            // collection
-            await initializeDatabaseCollection();
             // cookie
             await initializeDatabaseCookie();
             // country
@@ -556,4 +539,4 @@ function initialize() {
     })
 }
 
-export {cache, get, getResourceByKey, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseCart, initializeDatabaseChat, initializeDatabaseCollection, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseCurrency, initializeDatabaseDivision, initializeDatabaseExtension, initializeDatabaseField, initializeDatabaseFile, initializeDatabaseInquiry, initializeDatabaseLocale, initializeDatabaseMember, initializeDatabaseMembership, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseShare, initializeDatabaseSetting, initializeDatabaseTheme, initializeDatabaseUser}
+export {cache, get, getResourceByKey, clear, initialize, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseCart, initializeDatabaseChat, initializeDatabaseCookie, initializeDatabaseCountry, initializeDatabaseCurrency, initializeDatabaseDivision, initializeDatabaseExtension, initializeDatabaseField, initializeDatabaseFile, initializeDatabaseInquiry, initializeDatabaseLocale, initializeDatabaseMember, initializeDatabaseMembership, initializeDatabaseNavigation, initializeDatabasePage, initializeDatabasePost, initializeDatabaseScript, initializeDatabaseShare, initializeDatabaseSetting, initializeDatabaseTheme, initializeDatabaseUser}

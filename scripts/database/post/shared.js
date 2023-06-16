@@ -1,7 +1,9 @@
 import * as route from "../../route/index.js";
 import * as postHasResource from "../post_has_resource/index.js";
+import * as user from "../user/index.js";
 const database = {
-    postHasResource: postHasResource
+    postHasResource,
+    user
 }
 
 async function extend(postItem) {
@@ -14,4 +16,18 @@ async function extend(postItem) {
     }
 }
 
-export {extend}
+async function extendWithResource(postItem) {
+    try {
+        postItem.author = await database.postHasResource.user.getAuthor(postItem.uuid);
+        if (postItem.author) {
+            for (const author of postItem.author) {
+                await database.user.shared.extend(author)
+            }
+        }
+        return postItem
+    } catch(error) {
+        throw error
+    }
+}
+
+export { extend, extendWithResource }

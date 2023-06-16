@@ -58,6 +58,10 @@
             </div>
             {{> input/toggle attribute="featured" targetGroup=post.data resource="post"}}
           </div>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="published-at">Veröffentlichtungszeitpunkt</label>
+            <input type="datetime-local" name="published-at" value="{{format "date" "yyyy-mm-dd hh:mm:ss" post.data.published_at}}">
+          </div>
           {{!-- membership multi select --}}
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="referenceNumber">Zielgruppe(n)</label>
@@ -70,7 +74,7 @@
           {{!-- user multi select --}}
           <div class="form_section-element form_input-container">
             <label class="form_input-label" for="referenceNumber">Author</label>
-            {{> input/multi-select resourceGroup="user" selectOption=user selectResult=post.user}}
+            {{> input/multi-select resourceGroup="author" selectOption=user selectResult=post.author}}
           </div>
           {{!-- tag multi select --}}
           <div class="form_section-element form_input-container">
