@@ -25,12 +25,12 @@ export default async function(sessionId, targetNamespace, emailAddress, redirect
         // get the uuid of the member or user
         const uuid = await database[resource].data.getUuid(emailAddress);
         // get the data of the user that requested the signin
-        const recipientData = await database[resource].data.get(uuid);
-        // get the business data if the user is assigned to a business
-        const recipientBusiness = recipientData.business_uuid ? await database.business.data.get(recipientData.business_uuid) : null;
+        const recipientData = core.cache.core.get(resource).find(function(item) {
+            return item.uuid === uuid
+        });
         // check if either the user or the business is not marked as active
         // if so, deny the signin
-        if (!recipientData.active || (recipientBusiness && !recipientBusiness.active)) {
+        if (!recipientData.active || (recipientData.business && !recipientData.business.active)) {
             throw new shared.status.Status(403)
         }
         // generate a token for the sign in event
