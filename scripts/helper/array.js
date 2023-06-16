@@ -56,6 +56,11 @@ export default function (method, array, options) {
                     throw "input is not array"
                 }
                 break;
+            case "from":
+                array = [...arguments].slice(1, -1);
+                options = arguments[arguments.length -1];
+                return array
+                break;
         }
     } catch (error) {
         return error
