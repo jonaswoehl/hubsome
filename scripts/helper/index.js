@@ -18,6 +18,7 @@ import link from "./link.js";
 import lookupArray from "./lookup_array.js";
 import math from "./math.js";
 import media from "./media.js";
+import object from "./object.js";
 import on from "./on.js";
 import set from "./set.js";
 import string from "./string.js";
@@ -29,4 +30,4 @@ import svg from "./svg.js";
 import thumbnail from "./thumbnail.js";
 import typeOf from "./type_of.js";
 
-export {api, array, asset, avatar, calculate, concat, data, date, expand, extension, foreach, format, fileSize, get, has, insert, link, lookupArray, math, media, on, set, string, stringReplace, stringSlice, stringSplit, terminology, svg, thumbnail, typeOf};
+export {api, array, asset, avatar, calculate, concat, data, date, expand, extension, foreach, format, fileSize, get, has, insert, link, lookupArray, math, media, object, on, set, string, stringReplace, stringSlice, stringSplit, terminology, svg, thumbnail, typeOf};
