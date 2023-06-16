@@ -19,7 +19,7 @@ const sessionExpress = {};
 // --------------------------------------------------
 // routes
 // --------------------------------------------------
-import pageRoute from "./page.js";
+import siteRoute from "./site.js";
 import postRoute from "./post.js";
 import shareRoute from "./share.js";
 import tagRoute from "./tag.js";
@@ -166,7 +166,7 @@ router.use("/:locale?/e/:extension_uuid", async function(req, res, next) {
 router.use("/*/share", shareRoute);
 router.use("/post", postRoute);
 router.use("/tag", tagRoute);
-router.use("/", pageRoute);
+router.use("/", siteRoute);
 
 export default router;
 export {sessionContext, sessionExpress};

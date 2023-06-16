@@ -17,8 +17,15 @@ router.get("/*", async function (req, res) {
     const themeActive = core.cache.theme.get("data");
     const localeAssigned = res.locals.connection.request.locale;
     const routeItem = route.slug.getRouteItem(req.params["0"], localeAssigned);
-    const cacheCorePage = [...core.cache.core.get("page"), ...core.cache.core.get("post")];
-    const cacheThemeView = core.cache.theme.get("view");
+    const siteMap = new Map();
+    for (const page of core.cache.core.get("page")) {
+        page._type = "page";
+        siteMap.set(page.slug, page);
+    }
+    for (const post of core.cache.core.get("post")) {
+        post._type = "post";
+        siteMap.set(post.slug, post);
+    }
     let slug = route.slug.extractFromRouteItem(routeItem);
     // initialize the variable that will hold the compiled html to be insertend in the {{{content}}} block in the view
     try {
@@ -29,21 +36,18 @@ router.get("/*", async function (req, res) {
                 slug = "index";
                 break;
         };
-        const pageIndex = cacheCorePage.findIndex(function (pageItem) {
-            return pageItem.slug === slug
-        });
-        if (pageIndex === -1) {
+        if (!siteMap.has(slug)) {
             throw new Status(404)
         };
-        const pageData = cacheCorePage[pageIndex];
+        const siteData = siteMap.get(slug);
         // check the necessary permissions and re-route if necessary
-        processPermission(pageData);
+        processPermission(siteData);
         // check if the page belongs to a collection and re-route if necessary
-        await processCollection(pageData);
+        await processCollection(siteData);
         // render the page to the client
-        return renderPage(pageData);
+        return renderSite(siteData);
     } catch (error) {
-        return res.render(cacheThemeView.includes("status") ? "status" : "default", {
+        return res.render(theme.active.getStatusRenderingView(error.code), {
             slug: slug,
             status: error
         })
@@ -51,19 +55,19 @@ router.get("/*", async function (req, res) {
 
     /**
      * 
-     * @param { object } pageData 
+     * @param { object } siteData 
      * @returns 
      */
-    function processPermission(pageData) {
-        if (!pageData.published) {
+    function processPermission(siteData) {
+        if (!siteData.published) {
             throw new Status(404)
         }
-        if (!pageData.restricted) {
+        if (!siteData.restricted) {
             return true
         }
-        if (pageData.membership && pageData.membership.length > 0) {
+        if (siteData.membership && siteData.membership.length > 0) {
             // check if the business of the member has the appropriate membership to access the site
-            if ("member" in req.session && res.locals.member.business.membership_uuid !== null && pageData.membership.some(function (item) {
+            if ("member" in req.session && res.locals.member.business.membership_uuid !== null && siteData.membership.some(function (item) {
                 return item.uuid == res.locals.member.business.membership_uuid
             }) == false) {
                 // if the member is not eligible, throw an error
@@ -75,10 +79,7 @@ router.get("/*", async function (req, res) {
             return true
         }
         // check if a signin page is registered in the database
-        const pageSigninIndex = cacheCorePage.findIndex(function (pageItem) {
-            return pageItem.slug === "signin"
-        });
-        if (pageSigninIndex === -1) {
+        if (!siteMap.has("signin")) {
             throw new Status(404)
         }
         // redirecting to dedicated signin page
@@ -93,15 +94,15 @@ router.get("/*", async function (req, res) {
 
     /**
      * shared function for redirecting to the appropriate collection, if applicable
-     * @param { object } pageData 
+     * @param { object } siteData 
      * @returns a redirect, if applicable
      */
-    async function processCollection(pageData) {
+    async function processCollection(siteData) {
         // evaluate wether there are any collections to process
         // to prevent infinite loops, make sure that a collection redirect is only done 
         if (routeItem && routeItem.length <= 1) {
             // resolve the actual apge url including possible collections
-            const pageURL = await route.site.getUrl(pageData, localeAssigned);
+            const pageURL = await route.site.getUrl(siteData, localeAssigned);
             // check if the final url contains a collection (2 or more "/")
             if (/\/.*\/.*\//g.test(pageURL)) {
                 // if a collection was detected, redirect to the proper url
@@ -112,40 +113,40 @@ router.get("/*", async function (req, res) {
 
     /**
      * shared function for rendering a page using the data from the database
-     * @param { object } pageData 
+     * @param { object } siteData 
      * @returns the rendered html to the client via the view engine
      */
-    async function renderPage(pageData) {
+    async function renderSite(siteData) {
         const t0 = performance.now();
-        res.locals.connection.request.resource = "page";
-        res.locals.connection.request.resource_uuid = pageData.uuid;
-        res.locals.connection.request.resource_slug = pageData.slug;
+        res.locals.connection.request.resource = siteData._type;
+        res.locals.connection.request.resource_uuid = siteData.uuid;
+        res.locals.connection.request.resource_slug = siteData.slug;
         try {
-            await locale.localize.resource(pageData, "page", localeAssigned);
-        } catch (error) { };
-        res.locals.site.current = { ...{ resource: "page" }, ...pageData };
-        // if pageData is valid, overwrite the content variable
-        const content = await core.engine.frontend.renderString(pageData.html ? pageData.html : "", {
+            await locale.localize.resource(siteData, siteData._type, localeAssigned);
+        } catch (error) {};
+        res.locals.site.current = { ...{ resource: "page" }, ...siteData };
+        // if siteData is valid, overwrite the content variable
+        const content = await core.engine.frontend.renderString(siteData.html ? siteData.html : "", {
             ...res.locals,
             ...{
                 themePath: themeActive.file.path_absolute,
                 context: "page"
             }
         })
-        res.locals.site.request = pageData;
-        res.locals.inject.header = route.inject.getSiteHeader(pageData);
-        res.locals.inject.footer = route.inject.getSiteFooter(pageData);
+        res.locals.site.request = siteData;
+        res.locals.inject.header = route.inject.getSiteHeader(siteData);
+        res.locals.inject.footer = route.inject.getSiteFooter(siteData);
         core.cache.session.set(req.sessionID, res.locals);
         // --------------------
         // regular route
         // --------------------
-        database.event.data.create("page", pageData.uuid, "view");
+        database.event.data.create("page", siteData.uuid, "view");
         console.log(`it took ${performance.now() - t0} ms from start to before render`)
-        return res.render(theme.active.getRenderingView(pageData), {
+        return res.render(theme.active.getRenderingSiteView(siteData), {
             slug: slug,
             content: content,
             data: {
-                context: "page"
+                context: siteData._type
             }
         });
     }
