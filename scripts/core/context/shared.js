@@ -8,7 +8,6 @@ const apiContext = {};
 const regex = /api\/route\//gm;
 for (const key in hook.default) {
     if (regex.test(key)) {
-        console.log(key)
         apiContext[key.replace(regex, "")] = hook.default[key]
     }
 }
@@ -30,6 +29,7 @@ async function get() {
                 }
             },
             engine: core.engine.frontend,
+            
             locale: {
                 localize: async function(resourceData, resource, targetLocale) {
                     return await locale.localize.resource(resourceData, resource, targetLocale);

@@ -62,9 +62,7 @@ function get(advisorUuid) {
         reject(error)
       } else {
         if (results.length > 0) {
-          const result = results[0];
-          await database.advisor.shared.extend(result);
-          resolve(result)          
+          resolve(results[0])        
         } else {
           resolve(null)
         }

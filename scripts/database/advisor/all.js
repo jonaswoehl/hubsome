@@ -22,9 +22,6 @@ function get() {
         reject(error)
       } else {
         if (results.length > 0) {
-          await Promise.all(results.map(async function(item) {
-            await database.advisor.shared.extend(item)
-          }));
           resolve(results)
         } else {
           resolve(null)
