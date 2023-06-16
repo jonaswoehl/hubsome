@@ -2,6 +2,7 @@ import * as config from "../../config.js";
 import connection from "./connection.js";
 import * as session from "../session/index.js";
 import * as core from "../core/index.js";
+import inlineCss from "inline-css";
 
 async function send(recipientData, tokenData, resource, sessionId) {
     try {
@@ -43,12 +44,15 @@ async function send(recipientData, tokenData, resource, sessionId) {
             }
         };
         const html = await renderEngine.renderViewFromFile(viewPath, context);
+        const inlined = await inlineCss(html, {
+            url: "filePath"
+        });
         await connection.sendMail({
             from: config.email.sender.signin,
             to: recipientData.email,
             subject: "Ihr Login-Link",
             text: "Textversion",
-            html: html
+            html: inlined
         });
         return true
     } catch (error) {
