@@ -26,7 +26,7 @@ export default async function(sessionId, query, options) {
             // may be empty after the filtering if not matches where found
             result[parentKey] = new Set();
             // initialize the array that will hold all properties that will be filtered for
-            const targetProperty = getSearchProperty(parentKey);
+            const targetProperty = options?.property ?? getSearchProperty(parentKey);
             // iterate over the filterable properties to check for matches
             for (const targetPropertyItem of targetProperty) {
                 // iterate over all searchable resources
