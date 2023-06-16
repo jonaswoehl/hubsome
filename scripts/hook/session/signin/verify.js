@@ -2,6 +2,7 @@ import * as core from "../../../core/index.js";
 import * as database from "../../../database/index.js";
 import * as session from "../../../session/index.js";
 import * as shared from "../../../shared/index.js";
+import * as config from "../../../../config.js";
 
 export default async function(sessionId, token) {
     try {
@@ -18,12 +19,21 @@ export default async function(sessionId, token) {
             // create a record in the event table
             await database.event.data.create(tokenData.resource, tokenData.resource_uuid, "signin");
         }
-        // destroy the token after it was used successfully for signing in
-        await database.token.data.destroy(tokenData.resource, token);
+        if (config.security.signin.token_window_offset) {
+            setTimeout(function() {
+                // destroy the token after it was used successfully for signing in
+                database.token.data.destroy(tokenData.resource, token);
+            }, config.security.signin.token_window_offset)
+        } else {
+            // destroy the token after it was used successfully for signing in
+            await database.token.data.destroy(tokenData.resource, token);
+        }
         // clear the cache for the session id in case one already exists (e.g. already signed in to the backend) and to force a rebuild
         core.cache.session.clearBySession(sessionId);
         session.registry.register(sessionId, tokenData.resource, tokenData.resource_uuid);
-        const issuer = await database[tokenData.resource].data.get(tokenData.resource_uuid);
+        const issuer = core.cache.core.get(tokenData.resource).find(function(item) {
+            return item.uuid === tokenData.resource_uuid
+        })
         return {
             issuer: issuer,
             resource: tokenData.resource,

@@ -90,6 +90,9 @@ const security = {
         default_window: parseInt(process.env.SECURITY_SESSION_DEFAULT_WINDOW) || 60 * 60 * 1000,
         secret: process.env.SECURITY_SESSION_SECRET || "session_cookie_secret",
         key: process.env.SECURITY_SESSION_KEY || "session"
+    },
+    signin: {
+        token_window_offset: parseInt(process.env.SECURITY_SIGNIN_TOKEN_WINDOW_OFFSET) || null
     }
 }
 
