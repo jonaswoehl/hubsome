@@ -1261,28 +1261,28 @@ export default function (socket, sessionData) {
 
     socket.on("backend/setting/core/update", async function (data) {
         try {
+            const cacheUpdateQueue = new Set();
             switch (data.type) {
                 case "brand":
                     await database.setting.core.brand.updateBusiness(data.business.uuid);
-                    core.cache.session.clear();
                     break;
                 case "image":
                     await database.setting.core.image.updateSize(data.size);
                     break;
                 case "language":
                     await database.setting.core.language.updateAvailable(data.language.available);
-                    core.cache.session.clear();
                     break;
                 case "link":
                     await database.setting.core.link.updateRoot(data.root);
                     await database.setting.core.link.updateCollection(data.collection);
+                    cacheUpdateQueue.add(core.cache.core.initializeDatabasePage);
+                    cacheUpdateQueue.add(core.cache.core.initializeDatabasePost);
                     break;
                 case "social":
                     await database.setting.core.social.update({
                         user_uuid: data.user_uuid,
                         social: data.social
                     });
-                    core.cache.session.clear();
                     break;
                 case "terminology":
                     await database.setting.core.terminology.updateResource(data.resource);
@@ -1292,7 +1292,6 @@ export default function (socket, sessionData) {
                         user_uuid: data.user_uuid,
                         group: data.group
                     });
-                    core.cache.session.clear();
                     break;
                 case "mailbox":
                     if (data.mailbox.length > 0) {
@@ -1332,6 +1331,9 @@ export default function (socket, sessionData) {
                     break;
             };
             await core.cache.core.initializeDatabaseSetting();
+            for (const initializeMethod of cacheUpdateQueue.values()) {
+                await initializeMethod();
+            }
             core.cache.session.clear();
             socket.emit("backend/setting/core/update", {
                 status: "success"
@@ -1516,10 +1518,10 @@ export default function (socket, sessionData) {
         try {
             route.slug.validate(formData.slug);
             cleanupClientData(formData);
-            await database.post.data.update(formData.postUuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.excerpt, formData.published, formData.featured, formData.userUuid);
+            await database.post.data.update(formData.postUuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.excerpt, formData.published, formData.featured, formData.publishedAt, formData.userUuid);
             await database.postHasResource.membership.update(formData.postUuid, formData.membership);
             await database.postHasResource.tag.update(formData.postUuid, formData.tag);
-            await database.postHasResource.user.update(formData.postUuid, formData.user);
+            await database.postHasResource.user.update(formData.postUuid, formData.author, "author");
             await core.cache.core.initializeDatabasePost();
             core.cache.session.clear();
             socket.emit("backend/post/edit", {
