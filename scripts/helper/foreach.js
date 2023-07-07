@@ -16,7 +16,7 @@ export default function (context, options) {
 			if (options.data) {
 				data = Handlebars.create().createFrame(options.data);
 			}
-			if ("hash" in options && "id" in options.hash) {
+			if (options.hash?.id) {
 				let navigationIndex = context.findIndex(function (item) {
 					return item.code == options.hash.id
 				});
@@ -32,14 +32,14 @@ export default function (context, options) {
 				// make sure that the filter hash was provided and that it looks valid (format [key]:[value] or [key]: [value])
 				if ("filter" in options.hash && /:/g.test(options.hash.filter)) {
 					// strip away the whitespaces and get multiple filter options if present
-					let filterItems = options.hash.filter.replace(" ", "").split(",");
+					const filterItems = options.hash.filter.split(",");
 					// check if multiple filter options where found
 					if (filterItems.length > 0) {
 						// filter for each filter option one by one
 						// the order of the filter queries matters
-						filterItems.forEach(function (item) {
+						for (const item of filterItems) {
 							filterContext(context, item)
-						})
+						}
 					} else {
 						// only filter once
 						filterContext(context, options.hash.filter)
@@ -47,34 +47,45 @@ export default function (context, options) {
 					// shared function that applies the detected filter
 					function filterContext(contextModified, filterQuery) {
 						// get each key and value of the individual filter query
-						let components = filterQuery.split(":");
-						let key = components[0];
-						let value = components[1];
+						let method = null;
+						const regexMethod = /[A-Z].*?(?=\()/gm;
+						if (regexMethod.test(filterQuery)) {
+							method = filterQuery.match(regexMethod)[0].toLowerCase();
+						}
+						filterQuery = filterQuery.replace(regexMethod, "").replace(/^\(|\)$/gm, "")
+						let [ key, value ] = filterQuery.split(":");
+						if (/true|false/g.test(value)) {
+							value = (value === "true")
+						}
 						// enable the use of booleans by converting them from type "string" to "boolean"
-
 						let level = null;
 						if (/\./g.test(key)) {
 							level = key.split(".");
 							applyFilter(contextModified, level)
 						} else {
-							if (/true|false/g.test(value)) {
-								value = (value === "true")
-							}
 							applyFilter(contextModified, key)
 						}
 
 						function applyFilter(contextModified, key) {
 							// filtering
 							context = contextModified.filter(function (item) {
-								if (Array.isArray(key) && typeof item[key[0]] == "object") {
+								if (Array.isArray(key) && typeof item[key[0]] === "object") {
 									// ----------
 									// multi dimensional filters
 									// ----------
 									try {
 										let object = item[key[0]];
 										// start with an offset of one index since the [0] is the identifier of the root object
-										key.slice(1).forEach(function (keyItem) {
+										for (const keyItem of key.slice(1)) {
 											// check if the current level is present as object key in the current iteration
+											if (method && Array.isArray(object)) {
+												switch (method) {
+													case "some":
+														return object.some(function(item) {
+															return item[keyItem] == value
+														})
+												}
+											}
 											if (keyItem in object) {
 												// overwrite the root object for the next iteration step
 												object = object[keyItem]
@@ -82,9 +93,10 @@ export default function (context, options) {
 												// exit the iterations to return false for the filter item
 												throw "not found"
 											}
-										})
+
+										}
 										// when all keys where processed, the array item can be marked as true to remain in the filter
-										return true
+										return object == value
 									} catch (error) {
 										// an error was thrown which means that the filter does not apply, so "false" can be returned
 										return false
