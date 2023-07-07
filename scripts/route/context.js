@@ -15,15 +15,11 @@ function getMember(memberUuid, context) {
             // ----------
             // member
             // ----------
-            context.session.member = null;
-            const cacheCoreMember = cacheCore.get("member");
-            if (cacheCoreMember !== null) {
-                const memberIndex = cacheCoreMember.findIndex(function(memberItem) {
-                    return memberItem.uuid === memberUuid
-                })
-                if (memberIndex !== -1) {
-                    context.session.member = cacheCoreMember[memberIndex]
-                }
+            context.session.member = cacheCore.get("member")?.find(function(item) {
+                return item.uuid === memberUuid
+            })
+            if (!context.session.member) {
+                throw "member not found"
             }
             // ----------
             // membership
@@ -161,9 +157,12 @@ function getMember(memberUuid, context) {
 function getAdvisor(advisorUuid, context) {
     return new Promise(async function(resolve, reject) {
         try {
-            context.session.advisor = await database.advisor.data.get(advisorUuid);
-            // context.session.advisor.business = await database.businessHasResource.advisor.getBusiness(context.session.advisor.uuid);
-            context.session.advisor.business = await database.business.data.get(context.session.advisor.business_uuid);
+            context.session.advisor = cacheCore.get("advisor")?.find(function(item) {
+                return item.uuid === advisorUuid
+            });
+            if (!context.session.advisor) {
+                throw "advisor not found"
+            }
             // ----------
             // inquiries
             // ----------
@@ -177,7 +176,9 @@ function getAdvisor(advisorUuid, context) {
                 article: true
               }
             })
-            const pageAll = cacheCore.get("page");
+            const pageAll = cacheCore.get("page").filter(function(item) {
+                return item.published
+            });
             context.session.advisor.page = pageAll;
             context.page = pageAll;
             const postAll = cacheCore.get("post");
@@ -207,7 +208,9 @@ function getPublic(context, req, res) {
             const coreBusinessUuid = await database.setting.core.brand.getBusiness();
             const settingCoreLink = await database.setting.core.link.get();
             context.brand = {
-                business: await database.business.data.get(coreBusinessUuid),
+                business: cacheCore.get("business").find(function(item) {
+                    return item.uuid === coreBusinessUuid
+                }),
                 social: await database.setting.core.social.get()
             }
             context.core = {
@@ -216,27 +219,30 @@ function getPublic(context, req, res) {
                 }
             }
             const coreCacheNavigation = cacheCore.get("navigation");
-            if (coreCacheNavigation !== null) {
+            if (coreCacheNavigation) {
                 for (const navigationItem of coreCacheNavigation) {
-                    if (navigationItem.section !== null) {
-                        for (const sectionItem of navigationItem.section) {
-                            if (sectionItem.item !== null) {
-                                await Promise.all(sectionItem.item.map(async function(resourceItem, index) {
-                                    const cacheCorePage = cacheCore.get("page");
-                                    const cacheCorePageIndex = cacheCorePage.findIndex(function(pageItem) {
-                                        return pageItem.uuid == resourceItem.uuid
-                                    })
-                                    if (cacheCorePageIndex !== -1) {
-                                        resourceItem = {...resourceItem, ...cacheCorePage[cacheCorePageIndex]}
-                                    }
-                                    resourceItem.url = await route.site.getUrl(resourceItem, res.locals.connection.request.locale);
-                                    try {
-                                        await locale.localize.resource(cacheItem, "page", res.locals.connection.request.locale)
-                                    } catch(error) {}
-                                    sectionItem.item[index] = resourceItem
-                                }))                                
-                            }                            
-                        }                     
+                    if (!navigationItem.section) {
+                        continue
+                    }
+                    for (const sectionItem of navigationItem.section) {
+                        if (!sectionItem.item) {
+                            continue
+                        }
+                        let iteration = 0;
+                        for (const resourceItem of sectionItem.item) {
+                            const cacheCorePage = cacheCore.get("page")?.find(function(item) {
+                                return item.published && item.uuid === resourceItem.uuid
+                            });
+                            if (cacheCorePage) {
+                                Object.assign(resourceItem, cacheCorePage)
+                            }
+                            resourceItem.url = await route.site.getUrl(resourceItem, res.locals.connection.request.locale);
+                            try {
+                                await locale.localize.resource(cacheCorePage, "page", res.locals.connection.request.locale)
+                            } catch(error) {}
+                            sectionItem.item[iteration] = resourceItem;
+                            iteration++;
+                        }                         
                     }                    
                 }
             }
