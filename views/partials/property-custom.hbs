@@ -6,9 +6,9 @@
                 <p>{{description}}</p>
             {{/if}}
             {{#has type "==" "html"}}{{> input/editor-code input=(lookup ../../resource code) language="html" resourceGroup="field" name=code}}{{/has}}
-            {{#has type "==" "text"}}<input type="text" name="{{code}}" {{#if ../../resource.version}}value{{else}}placeholder{{/if}}="{{lookup ../../resource code}}">{{/has}}
-            {{#has type "==" "variable"}}<input type="text" name="{{code}}" {{#if ../../resource.version}}value{{else}}placeholder{{/if}}="{{lookup ../../resource code}}">{{/has}}
-            {{#has type "==" "number"}}<input type="number" step=".01" name="{{code}}" {{#if ../../resource.version}}value{{else}}placeholder{{/if}}="{{lookup ../../resource code}}">{{/has}}
+            {{#has type "==" "text"}}<input type="text" name="{{code}}" {{#unless ../../resource.version}}placeholder="{{lookup ../../resource code}}"{{/unless}} value="{{lookup ../../resource code}}">{{/has}}
+            {{#has type "==" "variable"}}<input type="text" name="{{code}}" {{#unless ../../resource.version}}placeholder="{{lookup ../../resource code}}"{{/unless}} value="{{lookup ../../resource code}}">{{/has}}
+            {{#has type "==" "number"}}<input type="number" step=".01" name="{{code}}" {{#unless ../../resource.version}}placeholder="{{lookup ../../resource code}}"{{/unless}} value="{{lookup ../../resource code}}">{{/has}}
         </div>
     {{/lookupArray}}
 {{/foreach}}
