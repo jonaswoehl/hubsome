@@ -1518,7 +1518,7 @@ export default function (socket, sessionData) {
         try {
             route.slug.validate(formData.slug);
             cleanupClientData(formData);
-            await database.post.data.update(formData.postUuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.excerpt, formData.published, formData.featured, formData.publishedAt, formData.userUuid);
+            await database.post.data.update(formData.postUuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.excerpt, formData.published, formData.restricted, formData.featured, formData.publishedAt, formData.userUuid);
             await database.postHasResource.membership.update(formData.postUuid, formData.membership);
             await database.postHasResource.tag.update(formData.postUuid, formData.tag);
             await database.postHasResource.user.update(formData.postUuid, formData.author, "author");

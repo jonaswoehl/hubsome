@@ -56,11 +56,11 @@ function getBySlug(slug) {
   })
 }
 
-function update(postUuid, slug, title, html, css, js, excerpt, published, featured, publishedAt, userUuid) {
+function update(postUuid, slug, title, html, css, js, excerpt, published, restricted, featured, publishedAt, userUuid) {
   return new Promise(function(resolve, reject) {
     connection.query({
-      sql: "UPDATE post SET slug=?, title=?, html=?, css=?, js=?, excerpt=?, published=?, featured=?, published_at=?, updated_by=? WHERE uuid=?",
-      values: [slug, title, html, css, js, excerpt, published, featured, publishedAt, userUuid, postUuid]
+      sql: "UPDATE post SET slug=?, title=?, html=?, css=?, js=?, excerpt=?, published=?, restricted=?, featured=?, published_at=?, updated_by=? WHERE uuid=?",
+      values: [slug, title, html, css, js, excerpt, published, restricted, featured, publishedAt, userUuid, postUuid]
     }, function(error, results, fields) {
       if (error) {
         reject(error)
@@ -125,4 +125,19 @@ function updateJs(postUuid, js) {
   })
 }
 
-export {create, get, getBySlug, update, updateHtml, updateCss, updateJs};
+function updateProperty(uuid, property, value) {
+  return new Promise(function(resolve, reject) {
+      connection.query({
+          sql: "UPDATE post SET ??=? WHERE uuid=?",
+          values: [property, value, uuid]
+      }, function(error, results, fields) {
+          if (error) {
+              reject(error)
+          } else {
+              resolve()
+          }
+      })
+  })
+}
+
+export {create, get, getBySlug, update, updateHtml, updateCss, updateJs, updateProperty};

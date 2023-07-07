@@ -57,6 +57,7 @@ try {
 		const excerpt = formPostEdit.querySelector('textarea[name="excerpt"]').value;
 		const published = (formPostEdit.querySelector('.toggle[data-resource="post"][data-attribute="published"]').dataset.active === "true");
 		const featured = (formPostEdit.querySelector('.toggle[data-resource="post"][data-attribute="featured"]').dataset.active === "true");
+		const restricted = (formPostEdit.querySelector('.toggle[data-resource="post"][data-attribute="restricted"]').dataset.active === "true");
 		const membership = [];
 		formPostEdit.querySelectorAll("#multi-select_membership .multi-select_result").forEach(function (item) {
 			membership.push(item.dataset.uuid)
@@ -81,6 +82,7 @@ try {
 			excerpt,
 			published,
 			featured,
+			restricted,
 			membership,
 			tag,
 			author,
