@@ -41,6 +41,10 @@
       <div>API-Anfragen</div>
       {{> input/color-picker attribute="background" resource="dashboard-chart-main-api-request" targetGroup=session.user.config.dashboard.chart.main.api.request.color}}
       {{> input/toggle attribute="visible" resource="dashboard-chart-main-api-request" targetGroup=session.user.config.dashboard.chart.main.api.request}}
+      {{!-- page --}}
+      <div>Seitenaufrufe</div>
+      {{> input/color-picker attribute="background" resource="dashboard-chart-main-page-view" targetGroup=session.user.config.dashboard.chart.main.page.view.color}}
+      {{> input/toggle attribute="visible" resource="dashboard-chart-main-page-view" targetGroup=session.user.config.dashboard.chart.main.page.view}}
     </div>
     {{!-- submit button --}}
     <button class="button button_main-action" type="submit" name="button">Aktualisieren</button>
