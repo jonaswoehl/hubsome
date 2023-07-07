@@ -73,6 +73,12 @@
       <div class="content-form-slide">
         <section class="form_section">
           <h1 class="form_section-title">Kategorisierung</h1>
+          {{!-- vendor select --}}
+          <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+          <div class="form_section-element form_input-container">
+            <label class="form_input-label" for="referenceNumber">Hersteller</label>
+            {{> input/select resourceGroup="vendor" selectOption=business targetGroup=article}}
+          </div>
           {{!-- tag internal multi select --}}
           <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
           <div class="form_section-element form_input-container">
