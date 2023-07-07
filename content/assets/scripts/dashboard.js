@@ -56,6 +56,14 @@ if (formDashboardChartMainFilter) {
             }
           }
         },
+        page: {
+          view: {
+            visible: document.querySelector('.toggle[data-resource="dashboard-chart-main-page-view"][data-attribute="visible"]').dataset.active == "true" ? true : false,
+            color: {
+              background: document.querySelector('.color-picker[data-type="hex"][data-resource="dashboard-chart-main-page-view"][data-attribute="background"]').dataset.value !== "" ? document.querySelector('.color-picker[data-type="hex"][data-resource="dashboard-chart-main-page-view"][data-attribute="background"]').dataset.value : null
+            }
+          }
+        },
         user: {
           create: {
             visible: document.querySelector('.toggle[data-resource="dashboard-chart-main-user-create"][data-attribute="visible"]').dataset.active == "true" ? true : false,

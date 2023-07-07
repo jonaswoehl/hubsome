@@ -54,6 +54,14 @@ class Init {
               }
             }
           },
+          page: {
+            view: {
+              visible: true,
+              color: {
+                background: "#ffffff"
+              }
+            }
+          },
           share: {
             create: {
               visible: true,

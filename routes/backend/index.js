@@ -134,6 +134,9 @@ router.get("/", async function(req, res) {
         create: await getDataset("member", "create"),
         signin: await getDataset("member", "signin")
       },
+      page: {
+        view: await getDataset("page", "view")
+      },
       share: {
         create: await getDataset("share", "create"),
         view: await getDataset("share", "view")
