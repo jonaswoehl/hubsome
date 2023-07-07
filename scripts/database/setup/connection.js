@@ -11,6 +11,5 @@ export default mysql.createConnection({
   database: config.database.connection.database,
 	port: config.database.connection.port,
   user: config.database.connection.user,
-  password: config.database.connection.password,
-  timezone: "+02:00"
+  password: config.database.connection.password
 });
