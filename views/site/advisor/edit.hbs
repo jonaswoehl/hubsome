@@ -69,6 +69,7 @@
         </section>
         <section>
           {{!-- custom properties --}}
+          {{> property-custom resource=advisor resource_string="advisor"}}
           {{#foreach advisor.custom}}
             {{#lookupArray ../core.property.advisor "code" this}}
               <div class="form_section-element form_input-container" data-type="property">
