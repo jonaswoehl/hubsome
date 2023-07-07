@@ -2,6 +2,14 @@ import ssh2 from "ssh2";
 import { promises as fs } from "fs";
 import path from "path";
 import { Blob } from 'node:buffer';
+import TurndownService from "turndown";
+const turndownService = new TurndownService({
+    bulletListMarker: "-",
+    headingStyle: "atx",
+    emDelimiter: "*"
+});
+import { marked } from "marked";
+import prettier from "prettier";
 import * as database from "../../database/index.js";
 import * as coreCache from "../cache/index.js";
 import * as config from "../../../config.js";
@@ -111,9 +119,15 @@ async function create() {
                             }
                             // will have the entries of the currently requested directory inside
                             const directoryEntry = [];
+                            console.log(handle.toString())
                             switch (handle.toString()) {
                                 case "/.":
                                 case "/":
+                                    directoryEntry.push({
+                                        filename: "article",
+                                        longname: getFileLongname("article", "directory"),
+                                        attrs: getFileAttributes("", "directory")
+                                    })
                                     directoryEntry.push({
                                         filename: "page",
                                         longname: getFileLongname("page", "directory"),
@@ -127,7 +141,7 @@ async function create() {
                                     break;
                                 case "/page":
                                     const pageAll = core.cache.core.get("page");
-                                    if (pageAll !== null) {
+                                    if (pageAll) {
                                         for (const pageItem of pageAll) {
                                             directoryEntry.push({
                                                 filename: pageItem.slug,
@@ -139,7 +153,7 @@ async function create() {
                                     break;
                                 case "/post":
                                     const postAll = core.cache.core.get("post");
-                                    if (postAll !== null) {
+                                    if (postAll) {
                                         for (const postItem of postAll) {
                                             directoryEntry.push({
                                                 filename: postItem.slug,
@@ -149,24 +163,66 @@ async function create() {
                                         }
                                     }
                                     break;
+                                case "/article":
+                                    const articleAll = core.cache.core.get("article");
+                                    if (articleAll) {
+                                        for (const articleItem of articleAll) {
+                                            directoryEntry.push({
+                                                filename: articleItem.name,
+                                                longname: getFileLongname(articleItem.name, "directory"),
+                                                attrs: getFileAttributes("", "directory")
+                                            })
+                                        }
+                                    }
+                                    break;
                                 default:
-                                    const requestResourceData = getRequestResourceData(handle.toString() + "/index.placeholder");
-                                    if (requestResourceData !== null) {
-                                        directoryEntry.push({
-                                            filename: "index.hbs",
-                                            longname: getFileLongname("index.hbs", "file"),
-                                            attrs: getFileAttributes(requestResourceData.resource_data.html, "file")
-                                        })
-                                        directoryEntry.push({
-                                            filename: "index.css",
-                                            longname: getFileLongname("index.css", "file"),
-                                            attrs: getFileAttributes(requestResourceData.resource_data.css, "file")
-                                        })
-                                        directoryEntry.push({
-                                            filename: "index.js",
-                                            longname: getFileLongname("index.js", "file"),
-                                            attrs: getFileAttributes(requestResourceData.resource_data.js, "file")
-                                        })                                        
+                                    const requestResourceData = getRequestResourceData(handle.toString(), true);
+                                    if (!requestResourceData) {
+                                        return
+                                    }
+                                    switch (requestResourceData.resource) {
+                                        case "article":
+                                            for (const property of ["description"]) {
+                                                directoryEntry.push({
+                                                    filename: `${property}.md`,
+                                                    longname: getFileLongname(`${property}.md`, "file"),
+                                                    attrs: getFileAttributes(requestResourceData.resource_data[property])
+                                                })
+                                            }
+                                            for (const field of core.cache.core.get("field")) {
+                                                if (field.resource !== "article" || !["html", "text"].includes(field.type)) {
+                                                    continue
+                                                }
+                                                directoryEntry.push({
+                                                    filename: `${field.code}.md`,
+                                                    longname: getFileLongname(`${field.code}.md`, "file"),
+                                                    attrs: getFileAttributes(requestResourceData.resource_data[field.code])
+                                                })
+                                            }
+                                            break;
+                                        case "page":
+                                        case "post":
+                                            directoryEntry.push({
+                                                filename: "index.hbs",
+                                                longname: getFileLongname("index.hbs", "file"),
+                                                attrs: getFileAttributes(requestResourceData.resource_data.html, "file")
+                                            })
+                                            directoryEntry.push({
+                                                filename: "index.md",
+                                                longname: getFileLongname("index.md", "file"),
+                                                attrs: getFileAttributes(requestResourceData.resource_data.md, "file")
+                                            })
+                                            directoryEntry.push({
+                                                filename: "index.css",
+                                                longname: getFileLongname("index.css", "file"),
+                                                attrs: getFileAttributes(requestResourceData.resource_data.css, "file")
+                                            })
+                                            directoryEntry.push({
+                                                filename: "index.js",
+                                                longname: getFileLongname("index.js", "file"),
+                                                attrs: getFileAttributes(requestResourceData.resource_data.js, "file")
+                                            })  
+                                            break;
                                     }
                                     break;
                             }
@@ -215,30 +271,53 @@ async function create() {
                             }
                             contentCached = offsetCache.get(handle.toString());
                             if ((offset === 0 && data.length < (256 * 1024 / 8)) || data.length < (256 * 1024 / 8)) {
-                                const requestResourceData = getRequestResourceData(handle.toString());
-                                if (requestResourceData.resource_data !== null) {
-                                    switch (requestResourceData.format) {
-                                        case "hbs":
-                                            database[requestResourceData.resource].data.updateHtml(requestResourceData.resource_data.uuid, contentCached);
-                                            break;
-                                        case "css":
-                                            database[requestResourceData.resource].data.updateCss(requestResourceData.resource_data.uuid, contentCached);
-                                            break;
-                                        case "js":
-                                            database[requestResourceData.resource].data.updateJs(requestResourceData.resource_data.uuid, contentCached);
-                                            break;
+                                (async function() {
+                                    const requestResourceData = getRequestResourceData(handle.toString());
+                                    if (requestResourceData.resource_data !== null) {
+                                        switch (requestResourceData.format) {
+                                            case "hbs":
+                                                await database[requestResourceData.resource].data.updateHtml(requestResourceData.resource_data.uuid, contentCached);
+                                                break;
+                                            case "md":
+                                                const html = marked.parse(contentCached, {
+                                                    mangle: false,
+                                                    headerIds: false
+                                                });
+                                                const formatted = prettier.format(html, {
+                                                    parser: "html",
+                                                    tabWidth: 4
+                                                });
+                                                switch (requestResourceData.property) {
+                                                    case "index":
+                                                        await database[requestResourceData.resource].data.updateHtml(requestResourceData.resource_data.uuid, formatted);
+                                                        break;
+                                                    default:
+                                                        await database[requestResourceData.resource].data.updateProperty(requestResourceData.resource_data.uuid, requestResourceData.property, formatted);
+                                                        break;
+                                                }
+                                                break;
+                                            case "css":
+                                                await database[requestResourceData.resource].data.updateCss(requestResourceData.resource_data.uuid, contentCached);
+                                                break;
+                                            case "js":
+                                                await database[requestResourceData.resource].data.updateJs(requestResourceData.resource_data.uuid, contentCached);
+                                                break;
+                                        }
+                                        switch (requestResourceData.resource) {
+                                            case "article":
+                                                await core.cache.core.initializeDatabaseArticle();
+                                                break;
+                                            case "page":
+                                                await core.cache.core.initializeDatabasePage();
+                                                break;
+                                            case "post":
+                                                await core.cache.core.initializeDatabasePost();
+                                                break;
+                                        }
+                                        core.cache.session.clear();
                                     }
-                                    switch (requestResourceData.resource) {
-                                        case "page":
-                                            core.cache.core.initializeDatabasePage();
-                                            break;
-                                        case "post":
-                                            core.cache.core.initializeDatabasePost();
-                                            break;
-                                    }
-                                    core.cache.session.clear();
-                                }
-                                offsetCache.delete(handle.toString());
+                                    offsetCache.delete(handle.toString());
+                                })();
                             }
                             sftp.status(reqId, STATUS_CODE.OK);
                         })
@@ -290,7 +369,7 @@ function isFile(path) {
  * @param {String} path requested file path in the format /{resource}/{slug}/main.{format}
  * @returns {Object} containing various information about the requested resource and the requested content (hbs, css or js)
  */
-function getRequestResourceData(path) {
+function getRequestResourceData(path, fileListRequest) {
     try {
         // "path" may be a buffer, so it needs to be converted to a string in this case
         if (typeof path !== "string") {
@@ -301,38 +380,66 @@ function getRequestResourceData(path) {
         if (regex.test(path)) {
             path = path.replace(regex, "")
         }
-        const pathComponent = path.split("/");
-        const resource = pathComponent[1];
-        const slug = pathComponent[pathComponent.length - 2];
-        const format = pathComponent.pop().split(".").pop(); 
-        const pageAll = core.cache.core.get(resource);
-        const indexSlug = Array.isArray(pageAll) ? pageAll.findIndex(function(pageItem) {
-            return pageItem.slug == slug
-        }) : -1;
-        if (indexSlug === -1) {
-            throw `page with slug ${slug} and path ${path} not found`
+        console.log(path)
+        const [ resource, identifier, file ] = path.split("/").slice(1);
+        const [ property, format ] = file ? file.split(".") : [null, null];
+        console.log(resource, identifier, file, property, format)
+        let resourceData = null;
+        let fileContent = "";
+        if (["masterkey"].includes(property)) {
+            return {
+                resource,
+                resource_data: null,
+                content: fileContent,
+                format
+            }
         }
-        const pageData = pageAll[indexSlug]
-        let fileContent = ""; 
-        switch (format) {
-            case "hbs":
-                fileContent = pageData.html
+        switch (resource) {
+            case "page":
+            case "post":
+                resourceData = core.cache.core.get(resource).find(function(item) {
+                    return item.slug === identifier
+                })
+                if (!resourceData) {
+                    throw `site with slug ${identifier} and path ${path} not found`
+                }
+                switch (format) {
+                    case "hbs":
+                        fileContent = resourceData.html
+                        break;
+                    case "md":
+                        fileContent = resourceData.html && resourceData.html !== "" ? turndownService.turndown(resourceData.html) : "";
+                        break;
+                    case "css":
+                        fileContent = resourceData.css
+                        break;
+                    case "js":
+                        fileContent = resourceData.js
+                        break;
+                }
+                if (!fileContent) {
+                    fileContent = ""
+                }
                 break;
-            case "css":
-                fileContent = pageData.css
+            case "article":
+                resourceData = core.cache.core.get("article").find(function(item) {
+                    return item.name === identifier
+                })
+                if (!resourceData) {
+                    throw `article ${identifier} not found`
+                }
+                if (fileListRequest) {
+                    break;
+                }
+                fileContent = resourceData[property] && resourceData[property] !== "" ? turndownService.turndown(resourceData[property]) : ""
                 break;
-            case "js":
-                fileContent = pageData.js
-                break;
-        }
-        if (fileContent === null) {
-            fileContent = ""
         }
         return {
-            resource: resource,
-            resource_data: pageData,
+            resource,
+            resource_data: resourceData,
             content: fileContent,
-            format: format
+            property,
+            format
         }
     } catch(error) {
         console.log(`error at getRequestResourceData: ${error}`)
