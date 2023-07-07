@@ -147,4 +147,19 @@ function updateJs(postUuid, js) {
   })
 }
 
-export {create, get, getBySlug, update, updateHtml, updateCss, updateJs};
+function updateProperty(uuid, property, value) {
+  return new Promise(function(resolve, reject) {
+      connection.query({
+          sql: "UPDATE page SET ??=? WHERE uuid=?",
+          values: [property, value, uuid]
+      }, function(error, results, fields) {
+          if (error) {
+              reject(error)
+          } else {
+              resolve()
+          }
+      })
+  })
+}
+
+export {create, get, getBySlug, update, updateHtml, updateCss, updateJs, updateProperty};
