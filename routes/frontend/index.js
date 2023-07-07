@@ -24,26 +24,25 @@ import postRoute from "./post.js";
 import shareRoute from "./share.js";
 import tagRoute from "./tag.js";
 
-router.use("/favicon.ico", function(req, res, next) {
+router.use("/favicon.ico", function (req, res, next) {
     return res.status(404)
 });
 
-router.use(function(req, res, next) {
+router.use(function (req, res, next) {
     // clear all listener reference to prevent unnecessary memory usage, since the uuids are invalid after re-rendering
     unregisterSessionSocket(req.sessionID, "frontend");
     clearSocketSessionListener(req.sessionID, "frontend");
     next();
 });
 
-// detect the appropriate locale and redirect, if necessary
-router.use("/*", async function(req, res, next) {
-  // initialize the connection object for further access
-  res.locals.connection = new route.context.ContextRequestInformationConnectionInit();
-  res.locals.connection.request.locale = await locale.request.getCurrent(req, res);
-  next();
+// initialize the connection object that will hold request information
+router.use("/*", async function (req, res, next) {
+    // initialize the connection object for further access
+    res.locals.connection = new route.context.ContextRequestInformationConnectionInit();
+    next();
 });
 
-router.use(async function(req, res, next) {
+router.use(async function (req, res, next) {
     if (!req.session.signin?.frontend && !req.session.guest) {
         const guestData = await database.guest.data.getBySessionId(req.sessionID);
         const guestUuid = guestData ? guestData.uuid : shared.uuid.create();
@@ -56,7 +55,7 @@ router.use(async function(req, res, next) {
 });
 
 // update the object based session registry store based on the database based session store
-router.use(function(req, res, next) {
+router.use(function (req, res, next) {
     session.registry.register(req.sessionID, req.session.issuer.frontend.resource, req.session.issuer.frontend.uuid);
     next();
 })
@@ -64,7 +63,7 @@ router.use(function(req, res, next) {
 // --------------------------------------------------
 // data defined in res.locals is available in every route from here
 // --------------------------------------------------
-router.use(async function(req, res, next) {
+router.use(async function (req, res, next) {
     try {
         const t0 = performance.now();
         // get the cached context for the session id of the request
@@ -121,7 +120,7 @@ router.use(async function(req, res, next) {
             }
         }
         next();
-    } catch(error) {
+    } catch (error) {
         console.log(`error when creating cache for request: ${error}`)
         console.trace(error)
         res.render("status", {
@@ -130,14 +129,21 @@ router.use(async function(req, res, next) {
     }
 });
 
-router.use("/:locale?/e/:extension_uuid", async function(req, res, next) {
+// detect the appropriate locale and redirect, if necessary
+router.use("/*", async function (req, res, next) {
+    // initialize the connection object for further access
+    res.locals.connection.request.locale = await locale.request.getCurrent(req, res);
+    next();
+});
+
+router.use("/:locale?/e/:extension_uuid", async function (req, res, next) {
     try {
         console.log("request for " + req.params.extension_uuid)
         const cacheExtension = core.cache.core.get("extension");
         if (cacheExtension === null) {
             throw "no extensions found"
         };
-        const extensionIndex = cacheExtension.findIndex(function(item) {
+        const extensionIndex = cacheExtension.findIndex(function (item) {
             return item.uuid === req.params.extension_uuid
         });
         if (extensionIndex === -1) {
@@ -151,10 +157,10 @@ router.use("/:locale?/e/:extension_uuid", async function(req, res, next) {
         }
         res.locals = Object.assign(res.locals, extensionContext);
         extensionImport.router(req, res, next);
-    } catch(error) {
+    } catch (error) {
         console.log(error)
         res.status(500).send(error)
-    }   
+    }
 })
 
 
@@ -169,4 +175,4 @@ router.use("/tag", tagRoute);
 router.use("/", siteRoute);
 
 export default router;
-export {sessionContext, sessionExpress};
+export { sessionContext, sessionExpress };

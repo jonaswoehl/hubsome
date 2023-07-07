@@ -70,7 +70,7 @@ function localize(propertyToLocalize, resourceData, resource, targetLocale, loca
             continue
         }
         for (const localeItem of localeResource) {
-            resourceData[property] = resourceData[property].replaceAll(localeItem.de, localeItem[targetLocale] !== null ? localeItem[targetLocale] : localeItem.de)
+            resourceData[property] = resourceData[property].replaceAll(localeItem.de, localeItem[targetLocale] ?? localeItem.de)
         }
     }
     return resourceData

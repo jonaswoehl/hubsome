@@ -8,7 +8,7 @@ import * as core from "../core/index.js";
 async function getSupported() {
     try {
         const cacheCoreSetting = core.cache.core.get("setting");
-        const languageAvailable = cacheCoreSetting !== undefined ? cacheCoreSetting.core.language : await database.setting.core.language.getAvailable() ;
+        const languageAvailable = cacheCoreSetting ? cacheCoreSetting.core.language : await database.setting.core.language.getAvailable() ;
         const localeSupported = [...new Set(languageAvailable.map(function(item) {
             return item.language
         }))];
@@ -33,8 +33,7 @@ async function getDefault() {
  */
 async function getValid() {
     try {
-        const cacheCoreCountry = core.cache.core.get("country");
-        const countryAll = cacheCoreCountry !== undefined ? cacheCoreCountry : await database.country.all.get();
+        const countryAll = core.cache.core.get("country") ?? await database.country.all.get();
         const localeValid = [...new Set(countryAll.map(function(item) {
             return item.language
         }))]
@@ -81,33 +80,11 @@ async function getCurrent(req, res) {
             return req.session.locale
         }
         // get the requested path with possibly containing locale, collection and slug
-        const params = "params" in req && "0" in req.params ? req.params["0"] : "";
+        const params = req.params?.["0"] ?? "";
         // define the supported locales
         const localeSupported = await getSupported();
-        let localeSessionMember = null;
-        if ("signin" in req.session && "frontend" in req.session.signin) {
-            const resource = ["member", "advisor"];
-            let resourceActive = null;
-            for (const item of resource) {
-                if (item in req.session) {
-                    resourceActive = item
-                }
-            }
-            const cacheCoreResource = core.cache.core.get(resourceActive);
-            const indexResource = cacheCoreResource.findIndex(function(resourceItem) {
-                return resourceItem.uuid === req.session[resourceActive].uuid
-            });
-            const resourceData = cacheCoreResource !== null && indexResource !== -1 ? cacheCoreResource[indexResource] : null;
-            if (resourceData !== null && resourceData.business_uuid !== null) {
-                const cacheCoreBusiness = core.cache.core.get("business");
-                const indexBusiness = cacheCoreBusiness.findIndex(function(businessItem) {
-                    return businessItem.uuid === resourceData.business_uuid
-                })
-                const businessData = cacheCoreBusiness !== null && indexBusiness !== -1 ? cacheCoreBusiness[indexBusiness] : null;
-                businessData.country !== null ? localeSessionMember = businessData.country.language : localeSessionMember = null;
-            }
-        }
-        const localeFallback = localeSessionMember !== null && await isLocaleSupported(localeSessionMember) ? localeSessionMember : localeSupported[0];
+        const localeSessionMember = res.locals.session.signin?.frontend ? res.locals.session.issuer.frontend.business.country.locale : null;
+        const localeFallback = localeSessionMember && await isLocaleSupported(localeSessionMember) ? localeSessionMember : localeSupported[0];
         const requestLocale = params !== "" ? params.split("/")[0] : null;
         // check if a locale is in the requested url and if it matches one of the supported ones
         if (typeof res !== "undefined" && requestLocale == null) {
