@@ -16,23 +16,23 @@ async function extend(advisorItem, options) {
 		if (advisorItem.config) {
 			advisorItem.config = JSON.parse(advisorItem.config)
 		}
-		if (options !== undefined && "business" in options) {
+		if (options?.business) {
 			advisorItem.business = options.business
 		} else {
-			advisorItem.business = advisorItem.business_uuid !== null ? await database.business.data.get(advisorItem.buiness_uuid) : null;
-			if (advisorItem.business !== null) {
+			advisorItem.business = advisorItem.business_uuid ? await database.business.data.get(advisorItem.business_uuid) : null;
+			if (advisorItem.business) {
 				await database.business.shared.extendResource(advisorItem.business)
 			}
 		}
-		if (options !== undefined && "division" in options) {
+		if (options?.division) {
 			advisorItem.division = options.division;
 		} else {
-			advisorItem.division = advisorItem.division_uuid !== null ? await database.division.data.get(advisorItem.division_uuid) : null;
-			if (advisorItem.division !== null) {
+			advisorItem.division = advisorItem.division_uuid ? await database.division.data.get(advisorItem.division_uuid) : null;
+			if (advisorItem.division) {
 				await database.division.shared.extend(advisorItem.division);
 			}
 		}
-		advisorItem.gender = advisorItem.gender_uuid !== null ? await database.gender.data.get(advisorItem.gender_uuid) : null;
+		advisorItem.gender = advisorItem.gender_uuid ? await database.gender.data.get(advisorItem.gender_uuid) : null;
 		return advisorItem
 	} catch (error) {
 		throw error

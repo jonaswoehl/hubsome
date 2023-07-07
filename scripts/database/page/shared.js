@@ -5,8 +5,6 @@ import * as route from "../../route/index.js";
 import { minify as minifyJS } from "terser";
 import { Configuration, OpenAIApi } from "openai";
 import CleanCss from "clean-css";
-
-
 /*
 const configuration = new Configuration({
     apiKey: process.env.OPENAI_API_KEY

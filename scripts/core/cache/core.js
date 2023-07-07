@@ -182,7 +182,7 @@ function initializeDatabaseDivision() {
     return new Promise(async function(resolve, reject) {
         try {
             const division = await database.division.all.get();
-            if (division !== null) {
+            if (division) {
                 for (const divisionItem of division) {
                     await database.division.shared.extend(divisionItem)
                 }
