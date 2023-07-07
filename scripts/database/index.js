@@ -37,6 +37,8 @@ import * as page from "./page/index.js";
 import * as pageHasResource from "./page_has_resource/index.js";
 import * as post from "./post/index.js";
 import * as postHasResource from "./post_has_resource/index.js";
+import * as project from "./project/index.js";
+import * as projectHasResource from "./project_has_resource/index.js";
 import * as promotion from "./promotion/index.js";
 import * as promotionHasResource from "./promotion_has_resource/index.js";
 import * as inquiry from "./inquiry/index.js";
@@ -56,6 +58,70 @@ import * as tag from "./tag/index.js";
 import * as theme from "./theme/index.js";
 import * as token from "./token/index.js";
 import * as user from "./user/index.js";
+import * as vacancy from "./vacancy/index.js";
 import * as voucher from "./voucher/index.js";
 
-export {advisor, api, apiHasResource, article, articleHasResource, business, businessHasResource, cart, cartHasResource, chat, chatHasResource, cookie, component, country, currency, division, email, emailHasResource, event, extension, field, file, fileHasResource, gender, guest, inquiry, inquiryHasResource, locale, mailbox, member, membership, message, messageHasResource, navigation, navigationHasResource, order, orderHasResource, page, pageHasResource, post, postHasResource, promotion, promotionHasResource, role, roleHasResource, script, scriptHasResource, section, sectionHasResource, session, setting, setup, share, survey, tag, theme, token, user, voucher}
+export {
+    advisor, 
+    api, 
+    apiHasResource, 
+    article, 
+    articleHasResource, 
+    business, 
+    businessHasResource, 
+    cart, 
+    cartHasResource, 
+    chat, 
+    chatHasResource, 
+    cookie, 
+    component, 
+    country, 
+    currency, 
+    division, 
+    email, 
+    emailHasResource, 
+    event, 
+    extension, 
+    field, 
+    file, 
+    fileHasResource, 
+    gender, 
+    guest, 
+    inquiry, 
+    inquiryHasResource, 
+    locale, 
+    mailbox, 
+    member, 
+    membership, 
+    message, 
+    messageHasResource, 
+    navigation, 
+    navigationHasResource, 
+    order, 
+    orderHasResource, 
+    page, 
+    pageHasResource, 
+    post, 
+    postHasResource, 
+    project,
+    projectHasResource,
+    promotion, 
+    promotionHasResource, 
+    role, 
+    roleHasResource, 
+    script, 
+    scriptHasResource, 
+    section, 
+    sectionHasResource, 
+    session, 
+    setting, 
+    setup, 
+    share, 
+    survey, 
+    tag, 
+    theme, 
+    token, 
+    user, 
+    vacancy,
+    voucher
+}
