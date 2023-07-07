@@ -65,11 +65,11 @@ try {
     let divisionUuid = formAdvisorEdit.querySelector("#select_division").dataset.resourceGroupUuid;
     let emailUpdate = (formAdvisorEdit.querySelector('.toggle[data-resource="advisor"][data-attribute="email_update"]').dataset.active === "true");
     let active = (formAdvisorEdit.querySelector('.toggle[data-resource="advisor"][data-attribute="active"]').dataset.active === "true");
-    let field = [];
+    const field = [];
     formAdvisorEdit.querySelectorAll('.form_section-element[data-type="field"]').forEach(function(item) {
-      let input = item.querySelector('input[type="text"], input[type="number"], textarea');
+      const input = item.querySelector('input[type="text"], input[type="number"], textarea');
       field.push({
-        code: input.name,
+        uuid: item.dataset.uuid,
         value: input.value
       })
     })
@@ -87,7 +87,6 @@ try {
       active: active,
       field: field
     }
-    console.log(formData)
     socket.emit("backend/advisor/edit", formData)
     }
   } catch(error) {
