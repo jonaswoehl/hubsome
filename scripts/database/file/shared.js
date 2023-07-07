@@ -5,6 +5,7 @@ function extend(fileItem) {
                 if (fileItem.config !== null) {
                     fileItem.config = JSON.parse(fileItem.config)
                 }
+                fileItem._type = "file";
             } catch(error) {}
             resolve(fileItem)
         } catch(error) {

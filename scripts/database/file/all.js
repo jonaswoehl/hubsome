@@ -105,6 +105,7 @@ function getByPathRegex(pathRegex) {
             } else {
                 if (results.length > 0) {
                     for (const resultItem of results) {
+                        resultItem.path_relative = resultItem.path.replace(pathRegex, "")
                         await database.file.shared.extend(resultItem)
                     }
                     resolve(results)
