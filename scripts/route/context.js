@@ -314,9 +314,9 @@ function getPublic(context, req, res) {
             // ----------
             context.page = null;
             const page = cacheCore.get("page");
-            if (page !== null) {
+            if (page) {
                 const pagePublic = page.filter(function(pageItem) {
-                    return pageItem.published == true && pageItem.restricted == false
+                    return pageItem.published && !pageItem.restricted
                 });
                 context.page = pagePublic;                
             }
