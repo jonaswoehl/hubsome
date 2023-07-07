@@ -92,6 +92,7 @@ export default {
       price_cost DECIMAL(15,2) DEFAULT 0.00,
       price_sales DECIMAL(15,2) DEFAULT 0.00,
       stock MEDIUMINT(10) UNSIGNED DEFAULT 0,
+      vendor_uuid VARCHAR(36) DEFAULT NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       created_by VARCHAR(36) NOT NULL,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

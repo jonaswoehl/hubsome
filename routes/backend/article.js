@@ -103,6 +103,7 @@ router.get("/:uuid/edit", async function(req, res) {
     }],
     article: articleData,
     articleAll: articleAllData,
+    business: await database.business.all.get(),
     membership: membershipData,
     tag: {
       internal: tagInternalData,

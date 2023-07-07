@@ -62,6 +62,7 @@ if (formArticleUpdate) {
     const priceSales = formArticleUpdate.querySelector('input[name="price_sales"]').value;
     const active = (formArticleUpdate.querySelector('.toggle[data-resource="article"][data-attribute="active"]').dataset.active == "true");
     const uuid = formArticleUpdate.dataset.uuid;
+    const vendorUuid = formArticleUpdate.querySelector('.select[data-resource="vendor"] .select_option-active').dataset.resourceGroupUuid;
     const tagInternal = [];
     formArticleUpdate.querySelectorAll("#multi-select_results-tag-internal .multi-select_result").forEach(function(item) {
       tagInternal.push(item.dataset.uuid)
@@ -100,7 +101,8 @@ if (formArticleUpdate) {
       tag_external: tagExternal,
       article: article,
       membership: membership,
-      field: field
+      field: field,
+      vendor_uuid: vendorUuid
     }, function(response) {
       socketStatusOverlay(response)
       toggleOverlay(overlayProcess, false);

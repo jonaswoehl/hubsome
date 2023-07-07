@@ -378,7 +378,7 @@ export default function (socket, sessionData) {
     socket.on("backend/article/update", async function (data, callback) {
         try {
             cleanupClientData(data);
-            await database.article.data.update(data.uuid, data.reference_number, data.name, data.description, data.price_cost, data.price_sales, data.version, data.active, data.field, data.user_uuid);
+            await database.article.data.update(data.uuid, data.reference_number, data.name, data.description, data.price_cost, data.price_sales, data.version, data.active, data.vendor_uuid, data.field, data.user_uuid);
             await database.articleHasResource.tag.update(data.uuid, data.tag_interal !== null || data.tag_external !== null ? [...data.tag_internal || [], ...data.tag_external || []] : null);
             await database.articleHasResource.article.update(data.uuid, data.article);
             await database.articleHasResource.membership.update(data.uuid, data.membership);
