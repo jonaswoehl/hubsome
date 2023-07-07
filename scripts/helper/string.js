@@ -14,7 +14,7 @@ export default function(method, string, options) {
                 break;
             case "replace":
                 if ("replacement" in options.hash) {
-                    result = string.replace(options.hash.selector, options.hash.replacement)
+                    result = string.replace(new RegExp(options.hash.selector, "gm"), options.hash.replacement)
                 }
                 break;
             case "split":
