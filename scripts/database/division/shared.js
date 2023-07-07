@@ -8,10 +8,10 @@ function extend(divisionItem) {
     return new Promise(async function(resolve, reject) {
         try {
             divisionItem.advisor = await database.advisor.all.getByDivision(divisionItem.uuid);
-            if (divisionItem.advisor !== null) {
+            if (divisionItem.advisor) {
                 for (const advisorItem of divisionItem.advisor) {
                     await database.advisor.shared.extend(advisorItem, {
-                        division: null
+                        division: divisionItem
                     });
                 }
             };
