@@ -215,11 +215,8 @@ function initializeListener(parentElement) {
 initializeListener();
 
 function updateSiteFragment(html, css, js, url, selector) {
-    console.log(selector)
     const htmlRange = document.createRange().createContextualFragment(html);
-    const replacement = htmlRange.querySelector(selector);
-    const script = document.createElement("script");
-    script.innerHTML = js;
+    const replacement = htmlRange.querySelector(selector);;
     // replacement.appendChild(script)
     document.querySelector(selector).replaceWith(replacement);
     // document.querySelector('script[data-core-type="inject"]').innerHTML = js;
