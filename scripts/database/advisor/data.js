@@ -7,13 +7,15 @@ import * as business from "../business/index.js";
 import * as division from "../division/index.js";
 import * as event from "../event/index.js";
 import * as advisorShared from "./shared.js";
+import * as field from "../field/index.js";
 const database = {
   advisor: {
     shared: advisorShared
   },
-  business: business,
-  division: division,
-  event: event
+  business,
+  division,
+  event,
+  field
 }
 import * as shared from "../../shared/index.js";
 import * as theme from "../../theme/index.js";
@@ -25,7 +27,7 @@ function create(genderUuid, title, firstName, lastName, email, businessUuid, div
     const themeConfigInit = themeActive.config.setting?.advisor?.config?.init ?? null;
     connection.query({
       sql: "INSERT INTO advisor (uuid, gender_uuid, title, first_name, last_name, email, business_uuid, division_uuid, email_update, active, config, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      values: [uuid, genderUuid, title, firstName, lastName, email, businessUuid, divisionUuid, emailUpdate, active, userUuid, JSON.stringify(themeConfigInit)]
+      values: [uuid, genderUuid, title, firstName, lastName, email, businessUuid, divisionUuid, emailUpdate, active, JSON.stringify(themeConfigInit), userUuid]
     }, async function(error, results, fields) {
       if (error) {
         reject(error)
@@ -86,8 +88,13 @@ function getUuid(advisorEmail) {
   })
 }
 
-function update(advisorUuid, genderUuid, title, firstName, lastName, email, businessUuid, divisionUuid, emailUpdate, active, userUuid) {
-  return new Promise(async function(resolve, reject) {
+function update(advisorUuid, genderUuid, title, firstName, lastName, email, businessUuid, divisionUuid, emailUpdate, active, field, userUuid) {
+  return new Promise(async function(resolve, reject) {        
+    if (field !== null) {
+      for (const fieldItem of field) {
+          await database.field.shared.updateResourceField("advisor", advisorUuid, fieldItem.uuid, fieldItem.value);
+      }
+    }
     connection.query({
       sql: "UPDATE advisor SET gender_uuid=?, title=?, first_name=?, last_name=?, email=?, business_uuid=?, division_uuid=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
       values: [genderUuid, title, firstName, lastName, email, businessUuid, divisionUuid, emailUpdate, active, userUuid, advisorUuid]

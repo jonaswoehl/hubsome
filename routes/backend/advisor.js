@@ -38,18 +38,16 @@ router.get("/:uuid/edit", async function(req, res) {
 	const advisorUuid = req.params.uuid;
   // retreive the necessary  data from the database
 	const advisorData = await database.advisor.data.get(advisorUuid);
+  await database.advisor.shared.extend(advisorData);
+  database.field.shared.markField("advisor", advisorData)
   const businessData = await database.business.all.get();
   if (businessData !== null) {
-    await Promise.all(businessData.map(async function(businessItem) {
-      await database.business.shared.extendResource(businessItem)
-    }))    
+    for (const item of businessData) {
+      await database.business.shared.extendResource(item);
+    } 
   }
   const divisionData = await database.division.all.get();
   const genderData = await database.gender.all.get();
-  advisorData.business = await database.business.data.get(advisorData.business_uuid);
-  advisorData.has_business = await database.businessHasResource.advisor.getBusiness(advisorUuid);
-  advisorData.division = await database.division.data.get(advisorData.division_uuid);
-  advisorData.gender = await database.gender.data.get(advisorData.gender_uuid);
   // initialize the variables as empty and with no type (otherwise it would be detected in the handlebars helper in any case)
   let createdBy;
   let updatedBy;
@@ -79,7 +77,8 @@ router.get("/:uuid/edit", async function(req, res) {
 		advisor: advisorData,
     business: businessData,
     division: divisionData,
-    gender: genderData
+    gender: genderData,
+    field: await database.field.all.getByResource("advisor")
   })
 })
 
@@ -89,7 +88,7 @@ router.get("/delete", async function(req, res) {
   let advisorUuid = req.query.uuid;
   // delete the advisor in all relevant database entries
   await database.advisor.data.remove(advisorUuid);
-  await database.businessHasResource.advisor.removeadvisor(advisorUuid);
+  await database.businessHasResource.advisor.removeAdvisor(advisorUuid);
   // redirect to the advisor list
   res.redirect("/backend/advisor");
 })
