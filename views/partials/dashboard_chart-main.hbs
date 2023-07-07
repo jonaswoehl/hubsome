@@ -30,6 +30,12 @@
                     <div>Erstellte {{terminology type="resource" term="member"}}</div>
                     <div>{{array "length" (lookup ../event.member.create.data @key)}}</div>
                 {{/if}}
+                {{!-- page --}}
+                {{#if ../session.user.config.dashboard.chart.main.page.view.visible}}
+                    <div class="preview" style="background-color: {{../session.user.config.dashboard.chart.main.page.view.color.background}};"></div>
+                    <div>Aufrufe von {{terminology type="resource" term="page"}}</div>
+                    <div>{{array "length" (lookup ../event.page.view.data @key)}}</div>
+                {{/if}}
                 {{#if ../session.user.config.dashboard.chart.main.member.signin.visible}}
                     <div class="preview" style="background-color: {{../session.user.config.dashboard.chart.main.member.signin.color.background}};"></div>
                     <div>Anmeldungen {{terminology type="resource" term="member"}}</div>
@@ -178,6 +184,19 @@
                 pointRadius: pointRadius,
                 cubicInterpolationMode: "monotone",
                 data: [{{#each event.member.create.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}]
+            }, 
+            {{/if}}
+            {{!-- member --}}
+            {{#if session.user.config.dashboard.chart.main.page.view.visible}}
+            {
+                label: "Ansichten {{terminology type="resource" term="page"}}",
+                fill: fill,
+                backgroundColor: convertHexToRgba("{{session.user.config.dashboard.chart.main.page.view.color.background}}", 0.8),
+                borderWidth: lineWidth,
+                pointStyle: pointStyle,
+                pointRadius: pointRadius,
+                cubicInterpolationMode: "monotone",
+                data: [{{#each event.page.view.data}}{{this.length}}{{#unless @last}},{{/unless}}{{/each}}]
             }, 
             {{/if}}
             {{#if session.user.config.dashboard.chart.main.member.signin.visible}}
