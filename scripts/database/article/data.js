@@ -96,7 +96,7 @@ function getByReferenceNumber(referenceNumber) {
     })
 }
 
-function update(uuid, referenceNumber, name, description, priceCost, priceSales, version, active, field, userUuid) {
+function update(uuid, referenceNumber, name, description, priceCost, priceSales, version, active, vendorUuid, field, userUuid) {
     return new Promise(async function (resolve, reject) {
         if (field !== null) {
             for (const fieldItem of field) {
@@ -104,8 +104,8 @@ function update(uuid, referenceNumber, name, description, priceCost, priceSales,
             }
         }
         connection.query({
-            sql: "UPDATE article SET reference_number=?, name=?, description=?, price_cost=?, price_sales=?, version=?, active=?, updated_by=? WHERE uuid=?",
-            values: [referenceNumber, name, description, priceCost, priceSales, version, active, userUuid, uuid]
+            sql: "UPDATE article SET reference_number=?, name=?, description=?, price_cost=?, price_sales=?, version=?, active=?, vendor_uuid=?, updated_by=? WHERE uuid=?",
+            values: [referenceNumber, name, description, priceCost, priceSales, version, active, vendorUuid, userUuid, uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -168,4 +168,19 @@ function updateConfig(uuid, config) {
     })
 }
 
-export { InitConfig, create, get, getActive, getByReferenceNumber, update, migrate, updateConfig };
+function updateProperty(uuid, property, value) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "UPDATE article SET ??=? WHERE uuid=?",
+            values: [property, value, uuid]
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+export { InitConfig, create, get, getActive, getByReferenceNumber, update, migrate, updateConfig, updateProperty };
