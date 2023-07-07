@@ -219,7 +219,6 @@ async function get(sessionId, target) {
                     const sessionData = await database.session.data.getBySessionId(this);
                     sessionData.data.locale = localeRequested;
                     await database.session.data.updateData(this, sessionData.data);
-                    core.cache.session.clearBySession(this);
                     return true
                 }).bind(sessionId)
             },
