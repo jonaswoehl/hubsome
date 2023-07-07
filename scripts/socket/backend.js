@@ -633,8 +633,10 @@ export default function (socket, sessionData) {
     // editing of an advisor
     socket.on("backend/advisor/edit", async function (formData) {
         try {
-            await database.advisor.data.update(formData.advisorUuid, formData.genderUuid, formData.title, formData.firstName, formData.lastName, formData.email, formData.businessUuid, formData.divisionUuid, formData.emailUpdate, formData.active, formData.userUuid);
+            await database.advisor.data.update(formData.advisorUuid, formData.genderUuid, formData.title, formData.firstName, formData.lastName, formData.email, formData.businessUuid, formData.divisionUuid, formData.emailUpdate, formData.active, formData.field, formData.userUuid);
             await core.cache.core.initializeDatabaseAdvisor();
+            await core.cache.core.initializeDatabaseBusiness();
+            await core.cache.core.initializeDatabaseDivision();
             core.cache.session.clear();
             socket.emit("backend/advisor/edit", {
                 status: "success"
@@ -1724,25 +1726,28 @@ export default function (socket, sessionData) {
                 layout: false,
                 event: {
                     api: {
-                        request: await getDashboardChartMainDataset("api", "request")
+                      request: await getDashboardChartMainDataset("api", "request"),
                     },
                     business: {
-                        create: await getDashboardChartMainDataset("business", "create")
+                      create: await getDashboardChartMainDataset("business", "create")
                     },
                     file: {
-                        upload: await getDashboardChartMainDataset("file", "upload")
+                      upload: await getDashboardChartMainDataset("file", "upload")
                     },
                     member: {
-                        create: await getDashboardChartMainDataset("member", "create"),
-                        signin: await getDashboardChartMainDataset("member", "signin")
+                      create: await getDashboardChartMainDataset("member", "create"),
+                      signin: await getDashboardChartMainDataset("member", "signin")
+                    },
+                    page: {
+                      view: await getDashboardChartMainDataset("page", "view")
                     },
                     share: {
-                        create: await getDashboardChartMainDataset("share", "create"),
-                        view: await getDashboardChartMainDataset("share", "view")
+                      create: await getDashboardChartMainDataset("share", "create"),
+                      view: await getDashboardChartMainDataset("share", "view")
                     },
                     user: {
-                        create: await getDashboardChartMainDataset("user", "create"),
-                        signin: await getDashboardChartMainDataset("user", "signin")
+                      create: await getDashboardChartMainDataset("user", "create"),
+                      signin: await getDashboardChartMainDataset("user", "signin")
                     }
                 },
                 session: {
