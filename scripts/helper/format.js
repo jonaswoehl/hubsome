@@ -11,8 +11,8 @@ export default function (method, format, value, options) {
             options = arguments[2];
         }
         const localeStringOptions = {
-            minimumFractionDigits: options.hash.decimal ?? 2,
-            maximumFractionDigits: options.hash.decimal ?? 2
+            minimumFractionDigits: options?.hash.decimal ?? 2,
+            maximumFractionDigits: options?.hash.decimal ?? 2
         }
         switch (method) {
             case "number":
@@ -30,6 +30,33 @@ export default function (method, format, value, options) {
                         localeStringOptions.currency = "EUR";
                         return value.toLocaleString("de-DE", localeStringOptions);
                 }
+            case "file_size":
+                const megaByte = value / (1024 * 1024);
+                // default
+                let fileSizeConverted = megaByte;
+                let unit = format ?? "mb";
+                switch (format) {
+                    case "mb":
+                        break;
+                    case "gb":
+                        fileSizeConverted = megaByte / 1024;
+                        unit = "gb";
+                        break;
+                    case "kb":
+                        fileSizeConverted = megaByte * 1024;
+                        unit = "kb";
+                        break;
+                    default:
+                        if (megaByte > 1024) {
+                          fileSizeConverted = megaByte / 1024;
+                          unit = "gb";
+                        } else if (megaByte < 1 ) {
+                          fileSizeConverted = megaByte * 1024;
+                          unit = "kb";
+                        }
+                        break;
+                }
+                return fileSizeConverted.toFixed(2) + " " + unit;
             case "date":
                 // convert to date object
                 let date;
@@ -103,7 +130,7 @@ export default function (method, format, value, options) {
                         result = `${hour}:${minute}`;
                         break;
                     case "day_name":
-                        const localeString = "locale" in options.hash ? options.hash.locale : "de-DE"
+                        const localeString = options?.hash.locale ?? "de-DE"
                         result = date.toLocaleDateString(localeString, {
                             weekday: "long"
                         });
