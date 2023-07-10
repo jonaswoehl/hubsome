@@ -333,6 +333,7 @@ function addFileBrowserEventListener(fileBrowserItem) {
                 tag.push(item.dataset.uuid)
             });
             let active = (formFileEdit.querySelector('.toggle[data-resource="file"][data-attribute="active"]').dataset.active === "true");
+            const version = formFileEdit.querySelector('input[name="version"]').value;
             socket.emit("backend/file/update", {
                 batch: false,
                 user_uuid: userUuid,
@@ -343,7 +344,8 @@ function addFileBrowserEventListener(fileBrowserItem) {
                 advisor: advisor,
                 membership: membership,
                 tag: tag,
-                active: active
+                active: active,
+                version
             })
         })
         socket.on("backend/file/update", function (data) {

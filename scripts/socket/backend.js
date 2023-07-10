@@ -891,7 +891,7 @@ export default function (socket, sessionData) {
             } else {
                 // editing of a singular file
                 await file.system.rename(data.file_uuid, data.name);
-                await database.file.data.update(data.file_uuid, data.name, data.display_name, data.description, data.active, data.user_uuid);
+                await database.file.data.update(data.file_uuid, data.name, data.display_name, data.description, data.version, data.active, data.user_uuid);
                 await database.fileHasResource.advisor.update(data.file_uuid, data.advisor);
                 await database.fileHasResource.membership.update(data.file_uuid, data.membership);
                 await database.fileHasResource.tag.update(data.file_uuid, data.tag);
