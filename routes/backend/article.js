@@ -11,12 +11,14 @@ import * as core from "../../scripts/core/index.js";
 router.get("/", async function(req, res) {
   const queryLimit = "limit" in req.query ? parseInt(req.query.limit) : 25;
   const queryOrderBy = "order_by" in req.query ? req.query.order_by : "name";
-  const queryPage = "page" in req.query ? parseInt(req.query.page) : 1;
+  const queryPage = "page" in req.query ? parseInt(req.query.page) : 0;
   const queryOffset = queryPage * queryLimit;
-  let articleAll = await database.article.all.get();
-  const pagination = new route.pagination.ResourcePagination(articleAll, queryLimit, queryPage, queryOrderBy);
-  route.pagination.orderAlphabetically(articleAll, "name");
-  articleAll = route.pagination.trimArray(articleAll, queryLimit, queryOffset);
+  let articleAll = core.cache.core.get("article") ?? null;
+  const pagination = articleAll ? new route.pagination.ResourcePagination(articleAll, queryLimit, queryPage, queryOrderBy) : null;
+  if (articleAll) {
+    route.pagination.orderAlphabetically(articleAll, "name");
+    articleAll = route.pagination.trimArray(articleAll, queryLimit, queryOffset);
+  }
   res.render("site/article/index", {
     title: [{
       name: "Artikel",

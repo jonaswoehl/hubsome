@@ -820,6 +820,11 @@ lists
   padding: 0.2rem 1.4rem;
   border-radius: 0.8rem;
 }
+.patch-source_linkage {
+  background-color: white;
+  color: var(--color-elaskon-generic-dark);
+  margin: 0 1rem;
+}
 .patch_status-active {
   background-color: var(--color-elaskon-product-accent-green);
 }

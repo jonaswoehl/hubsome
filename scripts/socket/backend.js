@@ -1280,6 +1280,11 @@ export default function (socket, sessionData) {
                     cacheUpdateQueue.add(core.cache.core.initializeDatabasePage);
                     cacheUpdateQueue.add(core.cache.core.initializeDatabasePost);
                     break;
+                case "linkage":
+                    await database.setting.core.linkage.updateServer(data.server, data.user);
+                    await database.setting.core.linkage.updateClient(data.client, data.user);
+                    cacheUpdateQueue.add(core.cache.core.initializeDatabaseSetting);
+                    break;
                 case "social":
                     await database.setting.core.social.update({
                         user_uuid: data.user_uuid,
