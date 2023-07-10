@@ -78,10 +78,13 @@ function getMember(memberUuid, context) {
                 const memberArticle = [];
                 // iterate over all article to see if they have membership restrictions and if they are met by the member
                 for (const articleItem of articleAll) {
+                    if (!articleItem.active) {
+                        continue
+                    }
                     // get all memberships linked to the article
                     const articleMembership = await database.articleHasResource.membership.getMembership(articleItem.uuid);
                     // if the article is not restricted to certain memberships, it can be visible for the member
-                    if (articleMembership == null) {
+                    if (!articleMembership) {
                         memberArticle.push(articleItem)
                     } else {
                         // if the article has membership restrictions, check if the member meets them
@@ -170,7 +173,9 @@ function getAdvisor(advisorUuid, context) {
             // ----------
             // articles
             // ----------
-            context.session.advisor.article = core.cache.core.get("article");
+            context.session.advisor.article = core.cache.core.get("article")?.filter(function(item) {
+                return item.active
+            });
             context.session.advisor.article_group = await database.setting.core.article.getGroupAll({
               extend: {
                 article: true
@@ -343,11 +348,10 @@ function getPublic(context, req, res) {
             // get all articles
             context.article = null;
             context.article_group = null;
-            const article = cacheCore.get("article");
-            if (article !== null) {
-                const articlePublic = article.filter(function(articleItem) {
-                    return articleItem.active == true && articleItem.membership == null
-                })
+            const articlePublic = cacheCore.get("article")?.filter(function(articleItem) {
+                return articleItem.active == true && articleItem.membership == null
+            })
+            if (articlePublic) {
                 context.article = articlePublic;
                 // get all article groups
                 const articleGroup = await database.setting.core.article.getGroupAll({
@@ -355,7 +359,7 @@ function getPublic(context, req, res) {
                         article: true
                     }
                 })
-                if (articleGroup !== null) {
+                if (articleGroup) {
                     // iterate over the article groups and only keep the articles that where previously marked as available for the member
                     for (const articleGroupItem of articleGroup) {
                         if (articleGroupItem.article !== null && articleGroupItem.article.length > 0) {
