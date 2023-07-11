@@ -32,4 +32,25 @@ router.get("/get", async function(req, res, next) {
     }
 })
 
+router.get("/list", async function(req, res, next) {
+    try {
+        // get the current timestamp for calculating the execution time
+        const executionStart = performance.now();
+        const result = await hook["api/route/article/list"](res.locals.api, req.sessionID, req.query);
+        // send the request result
+        res.json({
+            status: "success",
+            time: getExecutionTime(executionStart),
+            data: result
+        })
+    } catch(error) {
+        console.log(error)
+        res.json({
+            status: "error",
+            time: getExecutionTime(res.locals.execution_start),
+            error: error
+        })
+    }
+})
+
 export default router;

@@ -1,4 +1,5 @@
 import apiRouteArticleGet from "./api/route/article/get.js";
+import apiRouteArticleList from "./api/route/article/list.js";
 import cartAddArticle from "./cart/add_article.js";
 import cartCreate from "./cart/create.js";
 import cartGetByOwner from "./cart/get_by_owner.js";
@@ -13,6 +14,7 @@ import sessionSigninVerify from "./session/signin/verify.js";
 
 export default {
     "api/route/article/get": apiRouteArticleGet,
+    "api/route/article/list": apiRouteArticleList,
     "cart/add_article": cartAddArticle,
     "cart/checkout": orderCreateFromCart,
     "cart/create": cartCreate,
