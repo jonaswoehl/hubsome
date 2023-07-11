@@ -13,11 +13,7 @@ router.get("/", async function(req, res) {
   const queryOrderBy = "order_by" in req.query ? req.query.order_by : "name";
   const queryPage = "page" in req.query ? parseInt(req.query.page) : 0;
   const queryOffset = queryPage * queryLimit;
-<<<<<<< HEAD
-  let articleAll = await database.article.all.get();
-=======
   let articleAll = core.cache.core.get("article") ?? null;
->>>>>>> c3adfa0c8348ce7c1510876fb9ec19df5ddf226d
   const pagination = articleAll ? new route.pagination.ResourcePagination(articleAll, queryLimit, queryPage, queryOrderBy) : null;
   if (articleAll) {
     route.pagination.orderAlphabetically(articleAll, "name");
