@@ -36,7 +36,7 @@ router.use(function (req, res, next) {
 });
 
 // initialize the connection object that will hold request information
-router.use("/*", async function (req, res, next) {
+router.use("/*", function (req, res, next) {
     // initialize the connection object for further access
     res.locals.connection = new route.context.ContextRequestInformationConnectionInit();
     next();
