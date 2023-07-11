@@ -11,6 +11,8 @@ import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 import * as locale from "../../scripts/locale/index.js";
 import * as apiShared from "./shared.js";
+import * as route from "../../scripts/route/index.js";
+import * as core from "../../scripts/core/index.js";
 import rateLimit from "express-rate-limit";
 
 import routeArticle from "./article.js";
@@ -111,6 +113,40 @@ const limit = rateLimit({
     },
     skip: function(req, res) {
         return ["::1"].includes(req.ip)
+    }
+})
+
+// initialize the connection object that will hold request information
+router.use("/*", function (req, res, next) {
+    // initialize the connection object for further access
+    res.locals.connection = new route.context.ContextRequestInformationConnectionInit();
+    next();
+});
+
+router.use(async function(req, res, next) {
+    try {
+        const t0 = performance.now();
+        // get the cached context for the session id of the request
+        let cachedContext = core.cache.session.get(req.sessionID);
+        console.log(`received data from cache after ${performance.now() - t0} ms`)
+        // no context is cached yet, build the cache
+        if (!cachedContext) {
+            await route.context.getPublic(res.locals, req, res);
+            // write the compiled context to the cache identified by the session id
+            core.cache.session.set(req.sessionID, structuredClone(res.locals));
+        } else {
+            const t0 = performance.now();
+            // res.locals needs to have priority in order to reflect request level information, e.g. locale
+            res.locals = cachedContext;
+            console.log(`res locals compiled from cache after ${performance.now() - t0} ms`)
+        };
+        next();
+    } catch (error) {
+        console.log(`error when creating cache for request: ${error}`)
+        console.trace(error)
+        res.render("status", {
+            error: new shared.status.Status(503)
+        })
     }
 })
 
