@@ -14,9 +14,11 @@ router.get("/", async function(req, res) {
   const queryPage = "page" in req.query ? parseInt(req.query.page) : 1;
   const queryOffset = queryPage * queryLimit;
   let articleAll = await database.article.all.get();
-  const pagination = new route.pagination.ResourcePagination(articleAll, queryLimit, queryPage, queryOrderBy);
-  route.pagination.orderAlphabetically(articleAll, "name");
-  articleAll = route.pagination.trimArray(articleAll, queryLimit, queryOffset);
+  const pagination = articleAll ? new route.pagination.ResourcePagination(articleAll, queryLimit, queryPage, queryOrderBy) : null;
+  if (articleAll) {
+    route.pagination.orderAlphabetically(articleAll, "name");
+    articleAll = route.pagination.trimArray(articleAll, queryLimit, queryOffset);
+  }
   res.render("site/article/index", {
     title: [{
       name: "Artikel",
