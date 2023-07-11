@@ -381,6 +381,7 @@ function initializeDatabasePost() {
 function initializeDatabaseSetting() {
     return new Promise(async function(resolve, reject) {
         try {
+            const settingCoreAccess = await database.setting.core.access.get();
             const settingCoreLink = await database.setting.core.link.get();
             const settingCoreLanguageAvailable = await database.setting.core.language.getAvailable();
             const settingCoreArticle = await database.setting.core.article.get();
@@ -388,6 +389,7 @@ function initializeDatabaseSetting() {
             const settingThemeView = await database.setting.theme.view.get();
             const setting = {
                 core: {
+                    access: settingCoreAccess,
                     article: settingCoreArticle,
                     language: settingCoreLanguageAvailable,
                     link: settingCoreLink,

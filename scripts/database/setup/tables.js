@@ -10,6 +10,8 @@ import { Init as SettingCoreTerminologyInit } from "../setting/core/terminology.
 import { Init as MemberConfigInit } from "../member/config.js";
 import { Init as UserConfiginit } from "../user/config.js";
 import { Init as SettingThemeViewInit } from "../setting/theme/view.js";
+import { Init as SettingCoreAccessInit } from "../setting/core/access.js";
+import { Init as SettingCoreLinkageInit } from "../setting/core/linkage.js";
 
 // uuid setup
 const uuidThemeFile = shared.uuid.create();
@@ -930,11 +932,13 @@ export default {
     `,
     dropQuery: "DROP TABLE IF EXISTS setting",
     defaultInsertQuery: `INSERT INTO setting (kind, type, data, created_by) VALUES
+      ('core', 'access', '${JSON.stringify(new SettingCoreAccessInit())}', 'setup'),
       ('core', 'article', '${JSON.stringify(new SettingCoreArticleInit())}', 'setup'),
       ('core', 'brand', '${JSON.stringify(new SettingCoreBrandInit())}', 'setup'),
       ('core', 'image', '${JSON.stringify(new SettingCoreImageInit())}', 'setup'),
       ('core', 'language', '${JSON.stringify(new SettingCoreLanguageInit(uuidLanguageDefault))}', 'setup'),
       ('core', 'link', '${JSON.stringify(new SettingCoreLinkInit())}', 'setup'),
+      ('core', 'linkage', '${JSON.stringify(new SettingCoreLinkageInit())}', 'setup'),
       ('core', 'social', '${JSON.stringify(new SettingCoreSocialInit())}', 'setup'),
       ('core', 'terminology', '${JSON.stringify(new SettingCoreTerminologyInit())}', 'setup'),
       ('theme', 'view', '${JSON.stringify(new SettingThemeViewInit())}', 'setup')
