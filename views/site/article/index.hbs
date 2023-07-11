@@ -30,7 +30,7 @@
             {{{avatar first_initial=name update=false resource_group="article" resource_uuid=uuid size="s"}}}
           </div>
           <div class="list-column_main">
-            <div class="list-row_title">{{name}}</div>
+            <div class="list-row_title">{{name}}{{#has _source "==" "linkage"}}<span class="patch patch-source_linkage">extern</span>{{/has}}</div>
             <div class="list-row_information">
               <span class="list-row_information-item">{{reference_number}}</span>
             </div>

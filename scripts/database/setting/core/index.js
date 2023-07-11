@@ -4,6 +4,7 @@ import * as email from "./email.js";
 import * as language from "./language.js";
 import * as link from "./link.js";
 import * as image from "./image.js";
+import * as linkage from "./linkage.js";
 import * as social from "./social.js";
 import * as terminology from "./terminology.js";
-export {article, brand, email, language, link, image, social, terminology}
+export {article, brand, email, language, link, image, linkage, social, terminology}

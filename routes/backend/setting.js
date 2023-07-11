@@ -38,6 +38,8 @@ router.get("/core", async function(req, res) {
   const linkRoot = await database.setting.core.link.getRoot();
   const collectionAll = await database.setting.core.link.getCollectionAll();
   const collectionAllExtended = await extendCollectionAll(collectionAll);
+  // linkage
+  const linkage = await database.setting.core.linkage.get();
   // social data
   const socialData = await database.setting.core.social.get();
   function extendCollectionAll(collectionAll) {
@@ -68,6 +70,7 @@ router.get("/core", async function(req, res) {
       name: "Core",
       link: "/backend/setting/core"
     }],
+    api: await database.api.all.get(),
     business: businessData,
     country: countryData,
     image: {
@@ -80,6 +83,7 @@ router.get("/core", async function(req, res) {
       root: linkRoot,
       collection: collectionAllExtended
     },
+    linkage: linkage,
     mailbox: mailboxData,
     brand: {
       business: res.locals.core.brand.business,

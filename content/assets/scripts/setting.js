@@ -204,6 +204,30 @@ try {
                         type: "link"
                     })
                     break;
+                case "linkage":
+                    const serverArray = [];
+                    const server = updateCategoryItem.querySelectorAll('.form_section[data-type="linkage-server"] .form-setting-core_item-row:not([data-template="true"])')
+                    for (const item of server) {
+                        serverArray.push({
+                            domain: item.querySelector('input[name="domain"]').value,
+                            token: item.querySelector('input[name="token"]').value
+                        })
+                    }
+                    const clientArray = [];
+                    const client = updateCategoryItem.querySelectorAll('.form_section[data-type="linkage-client"] .form-setting-core_item-row:not([data-template="true"])')
+                    for (const item of client) {
+                        clientArray.push({
+                            domain: item.querySelector('input[name="domain"]').value,
+                            token: item.querySelector('input[name="token"]').value
+                        })
+                    }
+                    socket.emit("backend/setting/core/update", {
+                        user: userUuid,
+                        server: serverArray,
+                        client: clientArray,
+                        type: "linkage"
+                    })
+                    break;
                 case "social":
                     // ----------
                     // setting - core - social
