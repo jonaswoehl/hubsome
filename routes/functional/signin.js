@@ -4,14 +4,12 @@ built in modules
 import express from "express";
 const router = express.Router();
 import path from "path";
-import { promises as fs } from "fs";
 import bodyParser from "body-parser";
 /*
 custom modules
 */
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
-import * as config from "../../config.js";
 import * as core from "../../scripts/core/index.js";
 import * as session from "../../scripts/session/index.js";
 import * as theme from "../../scripts/theme/index.js";

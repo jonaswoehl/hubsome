@@ -22,7 +22,7 @@ export default async function(sessionId, targetNamespace, emailAddress, redirect
         if (!emailAdressIsVerified) {
             throw new shared.status.Status(403)
         }
-        if (!core.cache.core.get("setting").core.access[target][resource]) {
+        if (target === "frontend" && !core.cache.core.get("setting").core.access.frontend[resource]) {
             throw new shared.status.Status(403)
         }
         // get the uuid of the member or user
