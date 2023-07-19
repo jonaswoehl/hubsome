@@ -2,14 +2,7 @@ import ssh2 from "ssh2";
 import { promises as fs } from "fs";
 import path from "path";
 import { Blob } from 'node:buffer';
-import TurndownService from "turndown";
-const turndownService = new TurndownService({
-    bulletListMarker: "-",
-    headingStyle: "atx",
-    emDelimiter: "*"
-});
-import { marked } from "marked";
-import prettier from "prettier";
+import { htmlToMarkdown, markdownToHtml, prettify } from "../../shared/convert.js";
 import * as database from "../../database/index.js";
 import * as coreCache from "../cache/index.js";
 import * as config from "../../../config.js";
@@ -138,6 +131,11 @@ async function create() {
                                         longname: getFileLongname("post", "directory"),
                                         attrs: getFileAttributes("", "directory")
                                     })
+                                    directoryEntry.push({
+                                        filename: "vacancy",
+                                        longname: getFileLongname("vacancy", "directory"),
+                                        attrs: getFileAttributes("", "directory")
+                                    })
                                     break;
                                 case "/page":
                                     const pageAll = core.cache.core.get("page");
@@ -175,6 +173,18 @@ async function create() {
                                         }
                                     }
                                     break;
+                                case "/vacancy":
+                                    const vacancyAll = core.cache.core.get("vacancy");
+                                    if (vacancyAll) {
+                                        for (const vacancy of vacancyAll) {
+                                            directoryEntry.push({
+                                                filename: vacancy.title,
+                                                longname: getFileLongname(vacancy.title, "directory"),
+                                                attrs: getFileAttributes("", "directory")
+                                            })
+                                        }
+                                    }
+                                    break;
                                 default:
                                     const requestResourceData = getRequestResourceData(handle.toString(), true);
                                     if (!requestResourceData) {
@@ -191,6 +201,25 @@ async function create() {
                                             }
                                             for (const field of core.cache.core.get("field")) {
                                                 if (field.resource !== "article" || !["html", "text"].includes(field.type)) {
+                                                    continue
+                                                }
+                                                directoryEntry.push({
+                                                    filename: `${field.code}.md`,
+                                                    longname: getFileLongname(`${field.code}.md`, "file"),
+                                                    attrs: getFileAttributes(requestResourceData.resource_data[field.code])
+                                                })
+                                            }
+                                            break;
+                                        case "vacancy":
+                                            for (const property of ["description", "assignment", "qualification", "benefit"]) {
+                                                directoryEntry.push({
+                                                    filename: `${property}.md`,
+                                                    longname: getFileLongname(`${property}.md`, "file"),
+                                                    attrs: getFileAttributes(requestResourceData.resource_data[property])
+                                                })
+                                            }
+                                            for (const field of core.cache.core.get("field")) {
+                                                if (field.resource !== "vacancy" || !["html", "text"].includes(field.type)) {
                                                     continue
                                                 }
                                                 directoryEntry.push({
@@ -279,14 +308,8 @@ async function create() {
                                                 await database[requestResourceData.resource].data.updateHtml(requestResourceData.resource_data.uuid, contentCached);
                                                 break;
                                             case "md":
-                                                const html = marked.parse(contentCached, {
-                                                    mangle: false,
-                                                    headerIds: false
-                                                });
-                                                const formatted = prettier.format(html, {
-                                                    parser: "html",
-                                                    tabWidth: 4
-                                                });
+                                                const html = markdownToHtml(contentCached);
+                                                const formatted = prettify(html, "html");
                                                 switch (requestResourceData.property) {
                                                     case "index":
                                                         await database[requestResourceData.resource].data.updateHtml(requestResourceData.resource_data.uuid, formatted);
@@ -312,6 +335,9 @@ async function create() {
                                                 break;
                                             case "post":
                                                 await core.cache.core.initializeDatabasePost();
+                                                break;
+                                            case "vacancy":
+                                                await core.cache.core.initializeDatabaseVacancy();
                                                 break;
                                         }
                                         core.cache.session.clear();
@@ -408,7 +434,7 @@ function getRequestResourceData(path, fileListRequest) {
                         fileContent = resourceData.html
                         break;
                     case "md":
-                        fileContent = resourceData.html && resourceData.html !== "" ? turndownService.turndown(resourceData.html) : "";
+                        fileContent = resourceData.html ? htmlToMarkdown(resourceData.html) : "";
                         break;
                     case "css":
                         fileContent = resourceData.css
@@ -431,7 +457,19 @@ function getRequestResourceData(path, fileListRequest) {
                 if (fileListRequest) {
                     break;
                 }
-                fileContent = resourceData[property] && resourceData[property] !== "" ? turndownService.turndown(resourceData[property]) : ""
+                fileContent = resourceData[property] ? htmlToMarkdown(resourceData[property]) : ""
+                break;
+            case "vacancy":
+                resourceData = core.cache.core.get("vacancy").find(function(item) {
+                    return item.title === identifier
+                })
+                if (!resourceData) {
+                    throw `vacancy ${identifier} not found`
+                }
+                if (fileListRequest) {
+                    break;
+                }
+                fileContent = resourceData[property] ? htmlToMarkdown(resourceData[property]) : ""
                 break;
         }
         return {
