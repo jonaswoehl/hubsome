@@ -18,6 +18,8 @@ import rateLimit from "express-rate-limit";
 import routeArticle from "./article.js";
 import routeStatus from "./status.js";
 import routeOrder from "./order.js";
+import routeAdvisor from "./advisor.js";
+import routeBusiness from "./business.js";
 
 const api = {
     shared: apiShared
@@ -169,8 +171,10 @@ router.get("/:resource/*", async function(req, res, next) {
     }
 })
 
-router.use("/order", routeOrder);
+router.use("/advisor", routeAdvisor);
 router.use("/article", routeArticle);
+router.use("/business", routeBusiness);
+router.use("/order", routeOrder);
 
 router.get("/:endpoint/:method", async function(req, res, next) {
     try {

@@ -1,3 +1,5 @@
+import apiRouteAdvisorGet from "./api/route/advisor/get.js";
+import apiRouteAdvisorList from "./api/route/advisor/list.js";
 import apiRouteArticleGet from "./api/route/article/get.js";
 import apiRouteArticleList from "./api/route/article/list.js";
 import cartAddArticle from "./cart/add_article.js";
@@ -13,6 +15,8 @@ import sessionSigninRequest from "./session/signin/request.js";
 import sessionSigninVerify from "./session/signin/verify.js";
 
 export default {
+    "api/route/advisor/get": apiRouteAdvisorGet,
+    "api/route/advisor/list": apiRouteAdvisorList,
     "api/route/article/get": apiRouteArticleGet,
     "api/route/article/list": apiRouteArticleList,
     "cart/add_article": cartAddArticle,
