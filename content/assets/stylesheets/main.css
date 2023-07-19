@@ -2063,7 +2063,7 @@ account edit (member, user, business, ...)
 .backend_content-account-event {
   padding: 2rem;
 }
-input[type="text"], input[type="datetime-local"], textarea {
+input[type="text"], input[type="date"], input[type="datetime-local"], textarea {
   padding: 0.6rem;
   border-radius: var(--border-radius-regular);
   color: var(--color-elaskon-generic-white);
@@ -3572,9 +3572,12 @@ expand helper
   height: 4rem;
 }
 
-#form_post-edit .file-dropzone {
+:is(#form_post-edit, #form-vacancy-update) .file-dropzone {
   height: 10rem;
-  padding: 0;
+  padding: unset;
+}
+.file-dropzone {
+  max-height: 25vh;
 }
 .expand[data-active="false"] .expand-header {
   opacity: 0.2;
