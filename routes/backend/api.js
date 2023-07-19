@@ -28,6 +28,7 @@ router.get("/", async function(req, res) {
 router.get("/:uuid/edit", async function(req, res) {
   const apiUuid = req.params.uuid;
   const apiData = await database.api.data.get(apiUuid);
+  database.api.shared.extend(apiData);
   const apiToken = await database.token.data.get(apiData.token_uuid);
   const apiEvent = await database.event.data.getByResourceAndDate("api", apiUuid, "current_month", "day");
   const apiEventPrevious = await database.event.data.getByResourceAndDate("api", apiUuid, "previous_month", "day");
