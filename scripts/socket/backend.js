@@ -8,6 +8,8 @@ import * as session from "../session/index.js";
 import * as route from "../route/index.js";
 import * as core from "../core/index.js";
 
+import ExcelJS from "exceljs";
+
 import { getDataset as getDashboardChartMainDataset } from "../../routes/backend/index.js";
 
 import path from "path";
@@ -15,6 +17,7 @@ import * as url from 'url';
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 
 import { thumbnailSupportedExtensions } from "../file/system.js";
+import { markdownToHtml } from "../shared/convert.js";
 
 export default function (socket, sessionData) {
     /**
@@ -236,8 +239,7 @@ export default function (socket, sessionData) {
         try {
             const articleAll = core.cache.core.get("article");
             const data = {
-                article: articleAll,
-                article_group: await database.setting.core.article.getGroupAll()
+                article: articleAll
             }
             socket.emit("search/index/article", {
                 status: "success",
@@ -254,17 +256,16 @@ export default function (socket, sessionData) {
         try {
             const data = {
                 article: await database.article.all.get(),
-                // article_group: await database.setting.core.article.getGroupAll(),
                 advisor: await database.advisor.all.get(),
                 // api: await database.api.all.get(),
-                business: await database.business.all.get(),
+                // business: await database.business.all.get(),
                 // division: core.cache.core.get("division"),
                 // email: await database.email.all.get(),
-                file: await database.file.all.get(),
+                // file: await database.file.all.get(),
                 // inquiry: await database.inquiry.all.get(),
-                member: await database.member.all.get(),
+                // member: await database.member.all.get(),
                 page: await database.page.all.get(),
-                // post: core.cache.core.get("post"),
+                post: core.cache.core.get("post"),
                 // tag: core.cache.core.get("tag"),
                 // user: core.cache.core.get("user")
             }
@@ -382,17 +383,218 @@ export default function (socket, sessionData) {
             await database.articleHasResource.tag.update(data.uuid, data.tag_interal !== null || data.tag_external !== null ? [...data.tag_internal || [], ...data.tag_external || []] : null);
             await database.articleHasResource.article.update(data.uuid, data.article);
             await database.articleHasResource.membership.update(data.uuid, data.membership);
+            /*
             (async function() {
                 await core.cache.core.initializeDatabaseArticle();
                 core.cache.session.clear();
             })();
-            callback("backend/article/update", {
+            */
+            callback({
                 status: "success"
             });
         } catch (error) {
-            callback("backend/article/update", {
+            callback({
                 status: "error",
                 error: error
+            })
+        }
+    })
+    const importQueue = new Map();
+    socket.receive("backend/article/import", async function(status, data) {
+        if (status.status === "done") {
+            const workbook = new ExcelJS.Workbook();
+            const loaded = await workbook.xlsx.load(data);
+            const worksheet = loaded.worksheets[0];
+            const uuid = shared.uuid.create();
+            const importDataset = {
+                uuid,
+                column: [],
+                data: [],
+                media: []
+            };
+            const columnRegistry = new Map();
+            worksheet.columns.forEach(function(column) {
+                function getColumnData(columnText) {
+                    const columnData = {
+                        name: null,
+                        format: null,
+                        type: null
+                    }
+                    if (/\[.*?\]/gm.test(columnText)) {
+                        const [ columnName, inputConfig ] = columnText.replace(/\]$/gm, "").split("[");
+                        columnData.name = columnName;
+                        const config = inputConfig.split(",");
+                        console.log(config)
+                        for (const item of config) {
+                            try {
+                                if (!/:/gm.test(item)) {
+                                    throw `input config of column ${columnName} is missing ":" character (${item})`;
+                                }
+                                const [ selector, value ] = item.split(":");
+                                switch (selector) {
+                                    case "format":
+                                        if (!["md", "html", "url"].includes(value)) {
+                                            throw `invalid selector ${value} as format for column ${columnName}`;
+                                        }
+                                        columnData.format = value;
+                                        break;
+                                    case "type":
+                                        switch (columnName) {
+                                            case "media":
+                                                if (!["avatar"].includes(value)) {
+                                                    throw `invalid media type ${value}`
+                                                }
+                                                columnData.type = value;
+                                                break;
+                                        }
+                                        break;
+                                }
+                            } catch(error) {
+                                console.log(error)
+                                continue
+                            }
+                        }
+                    } else {
+                        columnData.name = columnText
+                    }
+                    return columnData
+                }
+
+                const { 
+                    name: columnName, 
+                    format: columnFormat
+                } = getColumnData(column.values[1]);
+                columnRegistry.set(columnName, {
+                    name: columnName,
+                    format: columnFormat
+                })
+                column.key = columnName;
+                const columnFunctional = ["media"];
+                if (columnFunctional.includes(columnName) || database.article.setup.column[columnName] || core.cache.core.get("field")?.some(function(item) {
+                    return item.code === columnName
+                })) {
+                    importDataset.column.push(columnName)
+                } else {
+                    console.log(`ignored column ${columnName}`)
+                }
+            })
+            if (importDataset.column.length === 0) {
+                return socket.emit("backend/article/import", {
+                    status: "error"
+                })
+            }
+            worksheet.eachRow(function(row, rowNumber) {
+                if (rowNumber === 1) {
+                    return
+                }
+                const dataset = {};
+                for (const column of importDataset.column) {
+                    const { format, type } = columnRegistry.get(column);
+                    let value = row.getCell(column).value;
+                    switch (column) {
+                        case "media":
+                            switch (format) {
+                                case "url":
+                                    if (!dataset[column] || !Array.isArray(dataset[column])) {
+                                        dataset[column] = [];
+                                    }
+                                    dataset[column].push({
+                                        url: value,
+                                        type: type
+                                    })
+                                    break;
+                            }
+                            break;
+                        default:
+                            switch (format) {
+                                case "md":
+                                    value = markdownToHtml(value);
+                                    break;
+                            }
+                            dataset[column] = value;
+                            break;
+                    }
+                }
+                importDataset.data.push(dataset)
+            })
+            importQueue.set(uuid, importDataset);
+            socket.emit("backend/article/import", {
+                status: "success",
+                data: importDataset
+            })
+        }
+    })
+    socket.on("backend/article/import/confirm", async function(importUuid, callback) {
+        try {
+            if (!importQueue.has(importUuid)) {
+                throw `uuid ${importUuid} not found in import queue`
+            }
+            const importData = importQueue.get(importUuid);
+            const sessionUser = await getSessionUser();
+            console.log(sessionUser)
+            for (const dataset of importData.data) {
+                try {
+                    const { uuid, reference_number, name, config, active, description, user_uuid, vendor_uuid, price_cost, price_sales } = dataset;
+                    const dataExisting = uuid ? await database.article.data.get(uuid) : await database.article.data.getByReferenceNumber(reference_number);
+                    if (dataExisting) {
+                        console.log(`import of article ${reference_number} already exists`)
+                        for (const insertKey in dataset) {
+                            switch (insertKey) {
+                                case "media":
+                                    for (const item of dataset[insertKey]) {
+                                        const response = await fetch(item.url);
+                                        const buffer = await response.arrayBuffer();
+                                        await file.system.upload(Buffer.from(buffer), {
+                                            kind: "media",
+                                            resize: true,
+                                            resource_uuid: dataExisting.uuid,
+                                            resource_group: "article",
+                                            media_resource_group: "avatar",
+                                            extension: item.url.split("/").at(-1).replace(/.*\./gm, ""),
+                                            user_uuid: sessionUser.uuid
+                                        })
+                                    }
+                                    continue;
+                            }
+                            await database.article.data.updateProperty(dataExisting.uuid, insertKey, dataset[insertKey])
+                        }
+                        continue
+                    }
+                    
+                    for (const [ columnName, columnData ] of Object.entries(database.article.setup.column)) {
+                        if (columnData.required && !["uuid", "id"].includes(columnName) && columnName in dataset === false) {
+                            throw `missing required column '${columnName}' in import data`
+                        }
+                    }
+                    const insertUuid = shared.uuid.create();
+                    await database.article.data.create({
+                        uuid: insertUuid,
+                        reference_number,
+                        name,
+                        config: config ?? null,
+                        active: active ?? false,
+                        description: description ?? null,
+                        user_uuid: user_uuid ?? "import",
+                        vendor_uuid: vendor_uuid ?? null
+                    })
+                    for (const insertKey in dataset) {
+                        if (!database.article.setup.column[insertKey]) {
+                            await database.article.data.updateProperty(insertUuid, insertKey, dataset[insertKey])
+                        }
+                    }
+                    console.log(`successfully imported article ${name} with reference_number ${reference_number}`)
+                } catch(error) {
+                    console.log(error)
+                }
+            }
+            importQueue.delete(importUuid);
+            callback({
+                status: "success"
+            })
+        } catch(error) {
+            callback({
+                status: "error",
+                error
             })
         }
     })
@@ -670,6 +872,7 @@ export default function (socket, sessionData) {
     socket.on("backend/api/edit", async function (data) {
         try {
             await database.api.data.update(data.api_uuid, data.name, data.description, data.config, data.active, data.user_uuid);
+            await core.cache.core.initializeDatabaseApi();
             socket.emit("backend/api/edit", {
                 status: "success"
             })
@@ -1294,12 +1497,6 @@ export default function (socket, sessionData) {
                 case "terminology":
                     await database.setting.core.terminology.updateResource(data.resource);
                     break;
-                case "article":
-                    await database.setting.core.article.updateGroup({
-                        user_uuid: data.user_uuid,
-                        group: data.group
-                    });
-                    break;
                 case "mailbox":
                     if (data.mailbox.length > 0) {
                         await Promise.all(data.mailbox.map(async function (item) {
@@ -1590,6 +1787,43 @@ export default function (socket, sessionData) {
             })
         }
     })
+
+    // --------------------------------------------------
+    // vacancy
+    // --------------------------------------------------
+    socket.on("backend/vacancy/create", async function (data, callback) {
+        try {
+            const uuid = shared.uuid.create();
+            await database.vacancy.data.create(uuid, data.title, null, null, null, null, null, null, data.business_uuid, null, false, data.user_uuid);
+            await core.cache.core.initializeDatabaseVacancy();
+            core.cache.session.clear();
+            callback({
+                status: "success"
+            })
+        } catch (error) {
+            callback({
+                status: "error",
+                error
+            })
+        }
+    })
+
+    socket.on("backend/vacancy/update", async function (data, callback) {
+        try {
+            cleanupClientData(data);
+            await database.vacancy.data.update(data.uuid, data.title, data.description, data.assignment, data.qualification, data.benefit, data.start_at, data.end_at, data.business_uuid, data.division_uuid, data.active, data.user_uuid);
+            await core.cache.core.initializeDatabaseVacancy();
+            core.cache.session.clear();
+            callback({
+                status: "success"
+            })
+        } catch (error) {
+            callback({
+                status: "error",
+                error
+            })
+        }
+    })    
 
     // --------------------------------------------------
     // rendering of views and partials
@@ -1983,13 +2217,13 @@ export default function (socket, sessionData) {
 // shared function to improve data consistency for database inserts
 // ----------
 function cleanupClientData(data) {
-    for (let key in data) {
+    for (const key in data) {
         if (Array.isArray(data[key]) && data[key].length > 0) {
             data[key].forEach(function (item) {
                 cleanupClientData(item)
             })
         } else {
-            if (data[key] === "" || (Array.isArray(data[key]) && data[key].length == 0)) {
+            if (data[key] === undefined || data[key] === "" || (Array.isArray(data[key]) && data[key].length == 0)) {
                 data[key] = null
             }
         }

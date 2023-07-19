@@ -109,3 +109,81 @@ if (formArticleUpdate) {
     })
   });
 }
+
+
+const overlayArticleImport = document.querySelector("#overlay-article-import");
+if (overlayArticleImport) {
+    const toggleArticleImport = document.querySelector("#toggle-article-import");
+    toggleArticleImport.addEventListener("click", function() {
+        displayOverlay(overlayArticleImport);  
+    })
+    const formArticleImport = overlayArticleImport.querySelector("#form-article-import");
+    const fileDropzone = overlayArticleImport.querySelector(".file-dropzone");
+    const inputFile = fileDropzone.querySelector('input[type="file"]');
+    fileDropzone.addEventListener("dragover", function(event) {
+        event.preventDefault()
+    })
+    fileDropzone.addEventListener("dragenter", function(event) {
+        event.preventDefault()
+    })
+    fileDropzone.addEventListener("dragleave", function(event) {
+        event.preventDefault()
+    })
+    fileDropzone.addEventListener("drop", async function(event) {
+        event.preventDefault();
+        inputFile.files = event.dataTransfer.files;
+		function readFile() {
+			return new Promise(function(resolve, reject) {
+				const reader = new FileReader();
+				reader.addEventListener("loadend", function(event) {
+                    if (event.target.readyState === FileReader.DONE) {
+                        resolve(reader.result)
+                    }
+				}, false);
+				reader.readAsArrayBuffer(inputFile.files[0]);
+			})
+		}
+		const buffer = await readFile();
+        socket.transfer("backend/article/import", buffer, function(status) {
+            
+        })
+        socket.on("backend/article/import", function(response) {
+            if (response.status !== "success") {
+                return
+            }
+            const { data } = response;
+            const articleImportSummary = overlayArticleImport.querySelector("#article-import-summary");
+            const table = document.createElement("table");
+            const tableHeader = document.createElement("tr");
+            for (const item of data.column) {
+                const th = document.createElement("th");
+                th.textContent = item;
+                tableHeader.appendChild(th);
+            }
+            table.appendChild(tableHeader);
+            for (const item of data.data) {
+                const tr = document.createElement("tr");
+                for (const value of Object.values(item)) {
+                    const td = document.createElement("td");
+                    td.textContent = value;
+                    tr.appendChild(td);
+                }
+                table.appendChild(tr);
+            }
+            formArticleImport.dataset.uuid = data.uuid;
+            articleImportSummary.appendChild(table);
+        })
+    })
+    console.log(formArticleImport)
+    formArticleImport.addEventListener("submit", function(event) {
+        event.preventDefault();
+        const { uuid } = formArticleImport.dataset;
+        if (!uuid) {
+            throw "no uuid found"
+        }
+        socket.emit("backend/article/import/confirm", uuid, function(response) {
+            console.log(response)
+            socketStatusOverlay(response)
+        });
+    })
+}
