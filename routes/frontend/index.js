@@ -71,7 +71,8 @@ router.use(async function (req, res, next) {
         console.log(`received data from cache after ${performance.now() - t0} ms`)
         // no context is cached yet, build the cache
         if (!cachedContext) {
-            await route.context.getPublic(res.locals, req, res);
+            await route.context.getFrontendPublic(res.locals, req, res);
+            await route.context.getShared(res.locals, req, res);
             // only make the following data available when the member is signed in
             if (req.session.signin) {
                 // --------------------

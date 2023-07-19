@@ -3,7 +3,6 @@ import * as inject from "./inject.js";
 import * as file from "../file/index.js";
 import * as locale from "../locale/index.js";
 import * as route from "../route/index.js";
-import * as core from "../core/index.js";
 import { cache as cacheCore } from "../core/cache/core.js";
 
 // --------------------
@@ -69,7 +68,7 @@ function getMember(memberUuid, context) {
             // articles
             // ----------
             // get all articles
-            const coreCacheArticle = core.cache.core.get("article");
+            const coreCacheArticle = cacheCore.get("article");
             if (coreCacheArticle) {
                 const articleAll = coreCacheArticle.filter(function(item) {
                     return item.active === true
@@ -104,28 +103,7 @@ function getMember(memberUuid, context) {
                 }
                 // make the filtered articles available for the member
                 context.session.member.article = memberArticle;
-            }
-            // get all article groups
-            const articleGroup = await database.setting.core.article.getGroupAll({
-                extend: {
-                    article: true
-                }
-            })
-            if (articleGroup !== null) {
-                // iterate over the article groups and only keep the articles that where previously marked as available for the member
-                for (const articleGroupItem of articleGroup) {
-                    if (articleGroupItem.article !== null && articleGroupItem.article.length > 0) {
-                        articleGroupItem.article = articleGroupItem.article.filter(function(item) {
-                            return memberArticle.some(function(memberArticleItem) {
-                                return memberArticleItem.uuid == item.uuid
-                            })
-                        })
-                    }                    
-                }                 
-            }
-   
-            // make the filtered article groups available for the member
-            context.session.member.article_group = articleGroup;          
+            } 
             // ----------
             // cart
             // ----------
@@ -173,14 +151,9 @@ function getAdvisor(advisorUuid, context) {
             // ----------
             // articles
             // ----------
-            context.session.advisor.article = core.cache.core.get("article")?.filter(function(item) {
+            context.session.advisor.article = cacheCore.get("article")?.filter(function(item) {
                 return item.active
             });
-            context.session.advisor.article_group = await database.setting.core.article.getGroupAll({
-              extend: {
-                article: true
-              }
-            })
             const pageAll = cacheCore.get("page").filter(function(item) {
                 return item.published
             });
@@ -203,186 +176,178 @@ class PublicInjectInit {
     }
 }
 
+async function getApi(context, req, res) {
+    try {
+        return context
+    } catch(error) {
+        throw error
+    }
+}
+
+async function getShared(context, req, res) {
+    try {
+        context.page = null;
+        const page = cacheCore.get("page");
+        if (page) {
+            const pagePublic = page.filter(function(pageItem) {
+                return pageItem.published && !pageItem.restricted
+            });
+            context.page = pagePublic;                
+        }
+        context.post = null;
+        const post = cacheCore.get("post");
+        if (post !== null) {
+            const postPublic = post.filter(function(postItem) {
+                return postItem.published == true && postItem.restricted == false
+            });
+            context.post = postPublic;                
+        }
+        // ----------
+        // articles
+        // ----------
+        // get all articles
+        context.article = null;
+        const articlePublic = cacheCore.get("article")?.filter(function(articleItem) {
+            return articleItem.active == true && articleItem.membership == null
+        })
+        if (articlePublic) {
+            context.article = articlePublic;
+        }
+
+        // ----------
+        // member
+        // ----------
+        context.member = cacheCore.get("member");
+        // ----------
+        // division
+        // ----------
+        context.division = cacheCore.get("division");
+        // ----------
+        // field
+        // ----------
+        context.field = cacheCore.get("field");
+        // ----------
+        // share
+        // ----------
+        context.share = cacheCore.get("share");
+        // ----------
+        // advisor
+        // ----------
+        context.advisor = cacheCore.get("advisor");
+        // ----------
+        // business
+        // ----------
+        context.business = cacheCore.get("business");
+        // ----------
+        // country
+        // ----------
+        context.country = cacheCore.get("country");
+
+        const settingCoreLink = await database.setting.core.link.get();
+        context.site = {
+            name: settingCoreLink.root.name,
+            url: {
+                root: settingCoreLink.root
+            }
+        }
+        // ----------
+        // file
+        // ----------
+        const file = cacheCore.get("file");
+        context.file = null;
+        if (file !== null) {
+            context.file = [];
+            for (const fileItem of file) {
+                if (fileItem.kind === "file") {
+                    context.file.push(fileItem)
+                }
+            }
+        }
+        // ----------
+        // locale
+        // ----------
+        context.locale = cacheCore.get("locale");
+        // ----------
+        // vacancy
+        // ----------
+        context.vacancy = cacheCore.get("vacancy")?.filter(function(item) {
+            return item.active
+        }) ?? null;
+        return context
+    } catch(error) {
+        throw error
+    }
+}
+
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)
 // --------------------
-function getPublic(context, req, res) {
-    return new Promise(async function(resolve, reject) {
-        try {
-            // get the business that runs the plattform and write it to the session for displaying purpose
-            const coreBusinessUuid = await database.setting.core.brand.getBusiness();
-            const settingCoreLink = await database.setting.core.link.get();
-            context.brand = {
-                business: cacheCore.get("business").find(function(item) {
-                    return item.uuid === coreBusinessUuid
-                }),
-                social: await database.setting.core.social.get()
+async function getFrontendPublic(context, req, res) {        
+    try {
+        // get the business that runs the plattform and write it to the session for displaying purpose
+        const coreBusinessUuid = await database.setting.core.brand.getBusiness();
+        context.brand = {
+            business: cacheCore.get("business").find(function(item) {
+                return item.uuid === coreBusinessUuid
+            }),
+            social: await database.setting.core.social.get()
+        }
+        context.core = {
+            locale: {
+                available: await database.setting.core.language.getAvailable()
             }
-            context.core = {
-                locale: {
-                    available: await database.setting.core.language.getAvailable()
+        }
+        const coreCacheNavigation = cacheCore.get("navigation");
+        if (coreCacheNavigation) {
+            for (const navigationItem of coreCacheNavigation) {
+                if (!navigationItem.section) {
+                    continue
                 }
-            }
-            const coreCacheNavigation = cacheCore.get("navigation");
-            if (coreCacheNavigation) {
-                for (const navigationItem of coreCacheNavigation) {
-                    if (!navigationItem.section) {
+                for (const sectionItem of navigationItem.section) {
+                    if (!sectionItem.item) {
                         continue
                     }
-                    for (const sectionItem of navigationItem.section) {
-                        if (!sectionItem.item) {
-                            continue
+                    let iteration = 0;
+                    for (const resourceItem of sectionItem.item) {
+                        const cacheCorePage = cacheCore.get("page")?.find(function(item) {
+                            return item.published && item.uuid === resourceItem.uuid
+                        });
+                        if (cacheCorePage) {
+                            Object.assign(resourceItem, cacheCorePage)
                         }
-                        let iteration = 0;
-                        for (const resourceItem of sectionItem.item) {
-                            const cacheCorePage = cacheCore.get("page")?.find(function(item) {
-                                return item.published && item.uuid === resourceItem.uuid
-                            });
-                            if (cacheCorePage) {
-                                Object.assign(resourceItem, cacheCorePage)
-                            }
-                            resourceItem.url = await route.site.getUrl(resourceItem, res.locals.connection.request.locale);
-                            try {
-                                await locale.localize.resource(cacheCorePage, "page", res.locals.connection.request.locale)
-                            } catch(error) {}
-                            sectionItem.item[iteration] = resourceItem;
-                            iteration++;
-                        }                         
-                    }                    
-                }
+                        resourceItem.url = await route.site.getUrl(resourceItem, res.locals.connection.request.locale);
+                        try {
+                            await locale.localize.resource(cacheCorePage, "page", res.locals.connection.request.locale)
+                        } catch(error) {}
+                        sectionItem.item[iteration] = resourceItem;
+                        iteration++;
+                    }                         
+                }                    
             }
-            context.navigation = coreCacheNavigation;
-            // get the active theme to retreive its config for the frontend
-            const themeActive = await database.theme.data.getActive();
-            const themeConfigCustom = themeActive !== null ? await database.theme.data.getConfigCustom(themeActive.uuid) : null;
-            context.theme = {
-                setting: {
-                    custom: themeConfigCustom
-                }
-            }
-            context.site = {
-                name: settingCoreLink.root.name,
-                url: {
-                    root: settingCoreLink.root
-                }
-            }
-            context.inject = new PublicInjectInit(await inject.getHeader(), inject.getFooter());
-            // ----------
-            // advisor
-            // ----------
-            context.advisor = cacheCore.get("advisor");
-            // ----------
-            // business
-            // ----------
-            context.business = cacheCore.get("business");
-            // ----------
-            // country
-            // ----------
-            context.country = cacheCore.get("country");
-            // ----------
-            // cookie
-            // ----------
-            const cookie = cacheCore.get("cookie");
-            context.cookie = cookie !== undefined && cookie !== null ? database.cookie.shared.groupByType(cookie) : null;
-            if (context.cookie !== null) {
-                context.cookie.all = cookie;
-            }
-            // ----------
-            // division
-            // ----------
-            context.division = cacheCore.get("division");
-            // ----------
-            // field
-            // ----------
-            context.field = cacheCore.get("field");
-            // ----------
-            // share
-            // ----------
-            context.share = cacheCore.get("share");
-            // ----------
-            // file
-            // ----------
-            const file = cacheCore.get("file");
-            context.file = null;
-            if (file !== null) {
-                context.file = [];
-                for (const fileItem of file) {
-                    if (fileItem.kind === "file") {
-                        context.file.push(fileItem)
-                    }
-                }
-            }
-            // ----------
-            // locale
-            // ----------
-            context.locale = cacheCore.get("locale");
-            // ----------
-            // member
-            // ----------
-            context.member = cacheCore.get("member");
-            // ----------
-            // pages
-            // ----------
-            context.page = null;
-            const page = cacheCore.get("page");
-            if (page) {
-                const pagePublic = page.filter(function(pageItem) {
-                    return pageItem.published && !pageItem.restricted
-                });
-                context.page = pagePublic;                
-            }
-            // ----------
-            // posts
-            // ----------
-            context.post = null;
-            const post = cacheCore.get("post");
-            if (post !== null) {
-                const postPublic = post.filter(function(postItem) {
-                    return postItem.published == true && postItem.restricted == false
-                });
-                context.post = postPublic;                
-            }
-            // ----------
-            // articles
-            // ----------
-            // get all articles
-            context.article = null;
-            context.article_group = null;
-            const articlePublic = cacheCore.get("article")?.filter(function(articleItem) {
-                return articleItem.active == true && articleItem.membership == null
-            })
-            if (articlePublic) {
-                context.article = articlePublic;
-                // get all article groups
-                const articleGroup = await database.setting.core.article.getGroupAll({
-                    extend: {
-                        article: true
-                    }
-                })
-                if (articleGroup) {
-                    // iterate over the article groups and only keep the articles that where previously marked as available for the member
-                    for (const articleGroupItem of articleGroup) {
-                        if (articleGroupItem.article !== null && articleGroupItem.article.length > 0) {
-                            articleGroupItem.article = articleGroupItem.article.filter(function(item) {
-                                return articlePublic.some(function(publicArticleItem) {
-                                    return publicArticleItem.uuid == item.uuid
-                                })
-                            })
-                        }                        
-                    }
-                }
-                // make the filtered article groups available for the member
-                context.article_group = articleGroup;
-            }
-            // ----------
-            // properties
-            // ----------
-            context.setting = cacheCore.get("setting");
-            resolve(context)
-        } catch(error) {
-            reject(error)
         }
-    })
+        context.navigation = coreCacheNavigation;
+        // get the active theme to retreive its config for the frontend
+        const themeActive = await database.theme.data.getActive();
+        const themeConfigCustom = themeActive !== null ? await database.theme.data.getConfigCustom(themeActive.uuid) : null;
+        context.theme = {
+            setting: {
+                custom: themeConfigCustom
+            }
+        }
+        context.inject = new PublicInjectInit(await inject.getHeader(), inject.getFooter());
+        // ----------
+        // cookie
+        // ----------
+        const cookie = cacheCore.get("cookie");
+        context.cookie = cookie !== undefined && cookie !== null ? database.cookie.shared.groupByType(cookie) : null;
+        if (context.cookie !== null) {
+            context.cookie.all = cookie;
+        }
+        context.setting = cacheCore.get("setting");
+        return context
+    } catch(error) {
+        throw error
+    }
 }
 
 class ContextRequestInformationConnectionInit {
@@ -487,4 +452,12 @@ async function getRequestInformation(context, req, res) {
     }
 }
 
-export {getMember, getAdvisor, getPublic, getRequestInformation, ContextRequestInformationConnectionInit}
+export {
+    getApi,
+    getMember, 
+    getAdvisor, 
+    getFrontendPublic, 
+    getShared,
+    getRequestInformation, 
+    ContextRequestInformationConnectionInit
+}
