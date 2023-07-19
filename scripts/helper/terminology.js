@@ -17,8 +17,6 @@ export default function(options) {
                         return "Berater";
                     case "article":
                         return "Artikel";
-                    case "article_group":
-                        return "Artikelgruppe";
                     case "business":
                         return "Unternehmen";
                     case "division":

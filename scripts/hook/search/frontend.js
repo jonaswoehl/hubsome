@@ -65,9 +65,6 @@ function getSearchProperty(resource) {
         case "article":
             property.push("uuid", "name", "reference_number", "description")
             break;
-        case "article_group":
-            property.push("name")
-            break;
         case "business":
             property.push("uuid", "alias", "name", "city")
             break;

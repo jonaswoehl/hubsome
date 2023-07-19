@@ -22,10 +22,10 @@ class InitConfig {
 
 function create(data) {
     return new Promise(function (resolve, reject) {
-        const uuid = "uuid" in data ? data.uuid : shared.uuid.create();
+        const uuid = data.uuid ?? shared.uuid.create();
         connection.query({
-            sql: "INSERT INTO article (uuid, reference_number, name, type, config, active, description, created_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, data.reference_number, data.name, data.type, data.config, data.active, data.description, data.user_uuid]
+            sql: "INSERT INTO article (uuid, reference_number, name, config, active, description, vendor_uuid, created_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [uuid, data.reference_number, data.name, data.config, data.active, data.description, data.vendor_uuid, data.user_uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)
