@@ -100,7 +100,7 @@ function initializeDatabaseApi() {
             const api = await database.api.all.get();
             if (api) {
                 for (const item of api) {
-                    database.api.shared.extend(item)
+                   await database.api.shared.extend(item)
                 }
             }
             cache.delete("api");

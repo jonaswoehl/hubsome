@@ -3,7 +3,9 @@ export default {
         id: {
             type: "VARCHAR(50)",
             required: true,
-            unique: true
+            unique: true,
+            unsigned: true,
+            auto_increment: true
         },
         uuid: {
             type: "VARHCAR(36)",

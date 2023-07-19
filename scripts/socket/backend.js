@@ -869,15 +869,16 @@ export default function (socket, sessionData) {
         }
     })
     // editing of an api access
-    socket.on("backend/api/edit", async function (data) {
+    socket.on("backend/api/edit", async function (data, callback) {
         try {
             await database.api.data.update(data.api_uuid, data.name, data.description, data.config, data.active, data.user_uuid);
+            await database.apiHasResource.article.updateArticle(data.api_uuid, data.article)
             await core.cache.core.initializeDatabaseApi();
-            socket.emit("backend/api/edit", {
+            callback({
                 status: "success"
             })
         } catch (error) {
-            socket.emit("backend/api/edit", {
+            callback({
                 status: "error",
                 error: error
             })
