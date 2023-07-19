@@ -10,6 +10,7 @@ async function extend(postItem) {
     try {
         postItem.tag = await database.postHasResource.tag.getTag(postItem.uuid);
         postItem.url = await route.site.getUrl(postItem, null, "post");
+        postItem._resource = "post";
         return postItem
     } catch(error) {
         throw error

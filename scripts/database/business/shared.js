@@ -35,6 +35,7 @@ function extendResource(businessItem, options) {
             //         })
             //     }
             // }
+            businessItem._resource = "business";
             resolve(businessItem);
         } catch(error) {
             reject(error)
