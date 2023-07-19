@@ -90,7 +90,6 @@ async function execute() {
                 }
             }
         }
-        console.log(core.cache.core.get("article"))
         return
     } catch(error) {
         console.log(`error booting: ${error}`)

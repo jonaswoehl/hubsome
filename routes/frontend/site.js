@@ -19,11 +19,11 @@ router.get("/*", async function (req, res) {
     const routeItem = route.slug.getRouteItem(req.params["0"], localeAssigned);
     const siteMap = new Map();
     for (const page of core.cache.core.get("page")) {
-        page._type = "page";
+        page._resource = "page";
         siteMap.set(page.slug, page);
     }
     for (const post of core.cache.core.get("post")) {
-        post._type = "post";
+        post._resource = "post";
         siteMap.set(post.slug, post);
     }
     let slug = route.slug.extractFromRouteItem(routeItem);
@@ -118,11 +118,11 @@ router.get("/*", async function (req, res) {
      */
     async function renderSite(siteData) {
         const t0 = performance.now();
-        res.locals.connection.request.resource = siteData._type;
+        res.locals.connection.request.resource = siteData._resource;
         res.locals.connection.request.resource_uuid = siteData.uuid;
         res.locals.connection.request.resource_slug = siteData.slug;
         try {
-            await locale.localize.resource(siteData, siteData._type, localeAssigned);
+            await locale.localize.resource(siteData, siteData._resource, localeAssigned);
         } catch (error) {};
         res.locals.site.current = { ...{ resource: "page" }, ...siteData };
         // if siteData is valid, overwrite the content variable
@@ -140,13 +140,13 @@ router.get("/*", async function (req, res) {
         // --------------------
         // regular route
         // --------------------
-        database.event.data.create("page", siteData.uuid, "view");
+        // database.event.data.create("page", siteData.uuid, "view");
         console.log(`it took ${performance.now() - t0} ms from start to before render`)
         return res.render(theme.active.getRenderingSiteView(siteData), {
             slug: slug,
             content: content,
             data: {
-                context: siteData._type
+                context: siteData._resource
             }
         });
     }
