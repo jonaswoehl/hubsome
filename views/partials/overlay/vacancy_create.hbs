@@ -1,0 +1,29 @@
+<div id="overlay-vacancy-create" class="overlay-static hidden" data-autofocus="true">
+    <form id="form-vacancy-create" method="post">
+        <h1>{{terminology.resource.vacancy}} hinzufügen</h1>
+        <section class="form_section">
+            <div class="form_section-element form_section-row">
+                {{!-- name --}}
+                <div class="form_section-element form_input-container">
+                    <label class="form_input-label" for="title">Bezeichnung</label>
+                    <input type="text" name="title" value="">
+                </div>
+                {{!-- row --}}
+                <section class="form_section">
+                    <h1 class="form_section-title">Unternehmen</h1>
+                    {{!-- row --}}
+                    <div class="form_section-element form_input-container">
+                        {{!-- business select --}}
+                        <label class="form_input-label" for="business">Unternehmen</label>
+                        <select name="business">
+                            {{#foreach business}}
+                                <option value="{{uuid}}" {{#if @first}}selected{{/if}}>{{name}}</option>
+                            {{/foreach}}
+                        </select>
+                    </div>
+                </section>
+            </div>
+        </section>
+        <button class="button button_main-action" type="submit" name="button">{{terminology.resource.vacancy}} hinzufügen</button>
+    </form>
+</div>
