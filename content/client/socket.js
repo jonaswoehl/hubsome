@@ -398,12 +398,14 @@ class SocketClient {
             fileByteArray.push(a)
         }
         const tmpArray = [];
-        let iteration = 1;
-        for (let index = 0; index.toFixed(4) < buffer.byteLength; index += chunkSize) {
+        let iteration = 0;
+        let index = 0;
+        while (iteration < 100) {
             const chunk = fileByteArray.slice(index, index + chunkSize);
-            tmpArray.push(chunk);
+            tmpArray.push(chunk)
+            index = chunkSize * (iteration + 1)
             iteration++;
-        };
+        }
         routeTransferQueue.set(uuid, new this.TransferPacket(route, tmpArray, callback));
         this.transferQueue.set(route, routeTransferQueue)
         this.executeTransfer(route, uuid, 1);

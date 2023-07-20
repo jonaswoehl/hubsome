@@ -29,25 +29,25 @@ function create(userUuid) {
             // initialize the object that will hold all tables as keys and their inserts as values
             const backup = new BackupInit();
             // iterate over all tables and get all records
-            await Promise.all(tableAll.map(async function(table) {
+            for (const table of tableAll) {
                 const tableName = Object.values(table)[0];
                 const tableObjectName = tableName.replace(/_./g, function(item) {
-                return item.toUpperCase().replace("_", "")
+                    return item.toUpperCase().replace("_", "")
                 })
                 if (tableObjectName in database && tableName !== "session") {
-                backup.data[tableName] = await database[tableObjectName].all.get();
+                    backup.data[tableName] = await database[tableObjectName].all.get();
                 }
-            }));
+            }
             const timestamp = helper.date(new Date(), "yy-mm-dd_hh-mm-ss");
             const buffer = Buffer.from(JSON.stringify(backup));
             await file.system.upload(buffer, {
                 kind: "backup",
                 type: "file",
                 path: "/database",
-                name: timestamp + "_backup",
-                display_name: "Database Backup (" + timestamp + ")",
+                name: `${timestamp}_backup`,
+                display_name: `Database Backup (${timestamp})`,
                 extension: ".json",
-                user_uuid: userUuid !== undefined ? userUuid : "core"
+                user_uuid: userUuid ?? "core"
             });
             resolve(buffer)
         } catch(error) {

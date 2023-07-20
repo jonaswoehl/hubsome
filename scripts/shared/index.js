@@ -1,3 +1,4 @@
+import * as convert from "./convert.js";
 import * as date from "./date.js";
 import debug from "./debug.js";
 import * as password from "./password.js";
@@ -5,4 +6,14 @@ import * as regex from "./regex.js";
 import * as status from "./status.js";
 import * as token from "./token.js";
 import * as uuid from "./uuid.js";
-export {date, debug, password, regex, status, token, uuid};
+
+export {
+    convert,
+    date,
+    debug,
+    password,
+    regex,
+    status,
+    token,
+    uuid
+};

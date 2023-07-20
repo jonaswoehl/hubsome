@@ -53,7 +53,7 @@ async function extend(articleItem, options) {
             file: await database.articleHasResource.file.getFile(articleItem.uuid)
         };
         const cacheCoreSetting = core.cache.core.get("setting");
-        const urlRoot = cacheCoreSetting.core.link.root.url !== null ? cacheCoreSetting.core.link.root.url : config.app.url;
+        const urlRoot = cacheCoreSetting.core.link.root.url ?? config.app.url;
         if (articleItem.file.media.avatar !== null) {
             for (const avatar of articleItem.file.media.avatar) {
                 avatar.url = new URL(path.join(config.app.media.directory + avatar.path, avatar.name + avatar.extension), urlRoot);

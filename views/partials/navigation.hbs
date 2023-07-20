@@ -132,6 +132,12 @@
       {{{svg "images/icons/arrow.svg" class="navigation-group-icon"}}}
       <ul class="navigation-group-item">
         <h2>Kommunikation</h2>
+        <li class="navigation-item">
+          <a href="/backend/vacancy">
+            <div class="navigation-item_icon">{{{svg "images/icons/user.svg"}}}</div>
+            <div class="navigation-item_name">Stellenausschreibung</div>
+          </a>
+        </li>
         {{#if session.user.hasComponent.email}}
           <li class="navigation-item">
             <a href="/backend/email">

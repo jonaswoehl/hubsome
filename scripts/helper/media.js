@@ -93,6 +93,8 @@ export default function (type, options) {
             try {
                 if ("resource" in options.hash) {
                     resource = options.hash.resource
+                } else if (this._resource) {
+                    resource = this._resource
                 } else if ("context" in options.data) {
                     resource = options.data.context
                 } else if ("context" in options.data.root) {
@@ -107,24 +109,21 @@ export default function (type, options) {
                 if ("uuid" in options.hash) {
                     uuid = options.hash.uuid
                 }
-                if (resource == "brand") {
-                    resource = "business";
-                    if ("_locals" in options.data.root && "brand" in options.data.root._locals && "business" in options.data.root._locals && options.data.root._locals.business !== null) {
-                        uuid = options.data.root._locals.brand.business.uuid;
-                    } else if ("brand" in options.data.root && "business" in options.data.root.brand && options.data.root.brand.business !== null) {
-                        uuid = options.data.root.brand.business.uuid
-                    }
+                switch (resource) {
+                    case "brand":
+                        if (options.data.root._locals?.brand && options.data.root._locals?.business) {
+                            uuid = options.data.root._locals.brand.business.uuid
+                        } else if (options.data.root.brand?.business) {
+                            uuid = options.data.root.brand.business.uuid;
+                        }
+                        break;
                 }
                 switch (type) {
                     case "cover":
-                        mediaExists("post", pathRelative)
+                        mediaExists(resource ?? "post", pathRelative)
                         break;
                     case "avatar":
-                        if (resource !== null) {
-                            mediaExists(resource, pathRelative)
-                        } else {
-                            mediaExists("advisor", pathRelative)
-                        }
+                        mediaExists(resource ?? "advisor", pathRelative)
                         break;
                     case "thumbnail":
                         mediaExists("file", pathRelative)

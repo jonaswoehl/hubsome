@@ -1880,9 +1880,6 @@ if (searchOverlay && searchToggle) {
           case "article":
             targetProperty.push("name", "reference_number")
             break;
-          case "article_group":
-            targetProperty.push("name")
-            break;
           case "api":
             targetProperty.push("name", "description")
             break;
@@ -1958,12 +1955,6 @@ if (searchOverlay && searchToggle) {
                     <div>${item.reference_number ? item.reference_number : item.version == true ? '<div class="patch">Varianten-Artikel</div>' : ""}</div>
                   `
                   urlSearchResultItem = `/backend/article/${item.uuid}/edit`
-                  break;
-                case "article_group":
-                  htmlSearchResultItem = `
-                    <div>${item.name}</div>
-                  `
-                  urlSearchResultItem = `/barticle`
                   break;
                 case "api":
                   htmlSearchResultItem = `

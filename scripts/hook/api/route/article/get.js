@@ -17,7 +17,19 @@ export default async function (apiData, sessionId, query) {
         if (!referenceNumber && !uuid) {
             throw "missing identifier of type 'reference_number' or 'uuid'"
         }
-        const articleData = uuid ? core.cache.core.getResourceByKey("article", "uuid", uuid, true) : core.cache.core.getResourceByKey("article", "reference_number", referenceNumber, true);
+        const identifierType = uuid ? "uuid" : "reference_number";
+        const identifier = query[identifierType];
+        if (apiData?.article && !apiData.article.some(function(item) {
+            if (item.version) {
+                return item.children.some(function(child) {
+                    return child[identifierType] === identifier
+                })
+            }
+            return item[identifierType] === identifier
+        })) {
+            throw `access to article with ${identifierType} ${identifier} denied`
+        }
+        const articleData = core.cache.core.getResourceByKey("article", identifierType, identifier, true);
         if (localeRequest) {
             await locale.localize.resource(articleData, "article", localeRequest)
         }

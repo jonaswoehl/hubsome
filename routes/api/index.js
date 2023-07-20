@@ -18,6 +18,8 @@ import rateLimit from "express-rate-limit";
 import routeArticle from "./article.js";
 import routeStatus from "./status.js";
 import routeOrder from "./order.js";
+import routeAdvisor from "./advisor.js";
+import routeBusiness from "./business.js";
 
 const api = {
     shared: apiShared
@@ -50,17 +52,17 @@ router.get("/:endpoint?*", async function(req, res, next) {
         } catch(error) {
             throw new shared.status.Status(403)
         }
-        const tokenData = await database.token.data.getByToken(token);
+        const tokenData = core.cache.core.getResourceByKey("token", "token", token);
         // get the api rights linked to the request token
-        const apiData = await database.api.data.get(tokenData.resource_uuid);
-        if (apiData.active === false) {
+        const apiData = core.cache.core.getResourceByKey("api", "uuid", tokenData.resource_uuid);
+        if (!apiData.active) {
             // write a record to the database for statistics
             await database.event.data.create("api", apiData.uuid, "request_error-inactive");
             // api access is not marked as "active"
             // hand an error message to the global error
             throw "token suspended"
         }
-        if (apiData.config.access.permission.read === false) {
+        if (!apiData.config.access.permission.read) {
             // write a record to the database for statistics
             await database.event.data.create("api", apiData.uuid, "request_error-permission");
             throw "permission for method 'read' denied";
@@ -82,13 +84,13 @@ router.use("/status", routeStatus);
 router.get("/:resource/*", async function(req, res, next) {
     try {
         // evaluate wether the token was given the necessary permissions in the backend
-        if (res.locals.api.config.resource[req.params.resource]?.active === false) {
+        if (!res.locals.api.config.resource[req.params.resource]?.active) {
             // write a record to the database for statistics
             await database.event.data.create("api", res.locals.api.uuid, "request_error-permission");
             throw `permission to resource ${req.params.resource} denied`;
         }
         // write a record to the database for statistics
-        database.event.data.create("api", res.locals.api.uuid, "request");
+        // database.event.data.create("api", res.locals.api.uuid, "request");
         next();
     } catch(error) {
         // handling of global error
@@ -127,13 +129,14 @@ router.use(async function(req, res, next) {
     try {
         const t0 = performance.now();
         // get the cached context for the session id of the request
-        let cachedContext = core.cache.session.get(req.sessionID);
+        let cachedContext = core.cache.session.get(res.locals.api.uuid);
         console.log(`received data from cache after ${performance.now() - t0} ms`)
         // no context is cached yet, build the cache
         if (!cachedContext) {
-            await route.context.getPublic(res.locals, req, res);
+            await route.context.getShared(res.locals, req, res);
+            await route.context.getApi(res.locals, req, res);
             // write the compiled context to the cache identified by the session id
-            core.cache.session.set(req.sessionID, structuredClone(res.locals));
+            core.cache.session.set(res.locals.api.uuid, structuredClone(res.locals));
         } else {
             const t0 = performance.now();
             // res.locals needs to have priority in order to reflect request level information, e.g. locale
@@ -169,8 +172,10 @@ router.get("/:resource/*", async function(req, res, next) {
     }
 })
 
-router.use("/order", routeOrder);
+router.use("/advisor", routeAdvisor);
 router.use("/article", routeArticle);
+router.use("/business", routeBusiness);
+router.use("/order", routeOrder);
 
 router.get("/:endpoint/:method", async function(req, res, next) {
     try {

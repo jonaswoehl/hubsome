@@ -56,12 +56,6 @@ router.get("/core", async function(req, res) {
       }
     })
   }
-  const articleGroup = await database.setting.core.article.getGroupAll();
-  if (articleGroup !== null) {
-    for (const articleGroupItem of articleGroup) {
-      articleGroupItem.tag = await database.tag.data.get(articleGroupItem.tag_uuid);
-    }
-  }
   res.render("site/setting/core", {
     title: [{
       name: "Einstellung",
@@ -87,9 +81,6 @@ router.get("/core", async function(req, res) {
     mailbox: mailboxData,
     brand: {
       business: res.locals.core.brand.business,
-    },
-    article: {
-      group: articleGroup
     },
     social: socialData,
     tag_internal: tagInternalData,

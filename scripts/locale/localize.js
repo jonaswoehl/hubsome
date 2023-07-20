@@ -17,10 +17,10 @@ const locale = {
 async function resource(resourceData, resource, targetLocale) {
         try {
             const t0 = performance.now()
-            if (resourceData === undefined || resource === undefined) {
+            if (!resourceData || !resource) {
                 throw "invalid input for localizing"
             }
-            if (targetLocale === undefined) {
+            if (!targetLocale) {
                 const localeDefault = await locale.request.getDefault();
                 targetLocale = localeDefault.language;
             }

@@ -110,4 +110,15 @@ function updateSessionResourceChat(resourceUuid, resource, sessionId) {
     })
 }
 
-export {cache, get, set, clear, clearBySession, clearCart, clearSessionResourceCart, updateCart, updateSessionResourceCart, updateSessionResourceChat}
+export {
+    cache, 
+    get, 
+    set, 
+    clear, 
+    clearBySession, 
+    clearCart, 
+    clearSessionResourceCart, 
+    updateCart, 
+    updateSessionResourceCart, 
+    updateSessionResourceChat
+}

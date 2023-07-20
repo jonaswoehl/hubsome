@@ -35,6 +35,7 @@ import settingRoute from "./setting.js";
 import signinRoute from "./signin.js";
 import tagRoute from "./tag.js";
 import userRoute from "./user.js";
+import vacancyRoute from "./vacancy.js";
 
 // --------------------------------------------------
 // data defined in res.locals is available in every route from here
@@ -206,6 +207,7 @@ router.use("/script", scriptRoute);
 router.use("/signin", signinRoute);
 router.use("/tag", tagRoute);
 router.use("/user", userRoute);
+router.use("/vacancy", vacancyRoute);
 router.use("/setting", settingRoute);
 
 export default router;

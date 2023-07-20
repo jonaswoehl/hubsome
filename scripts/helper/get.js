@@ -7,7 +7,7 @@
 // --------------------------------------------------
 import Handlebars from "handlebars";
 
-export default function(resource, options) {
+export default function (resource, options) {
     try {
         // create a handlebars frame to provide additional data inside the {{#get}}{{/get}} helper
         let data;
@@ -25,29 +25,28 @@ export default function(resource, options) {
             resource = options.hash.resource;
             // pass information about the retreived context from the get helper
         }
-        let result = "";
         let context;
         // ----------
         // nested resource input
         // ----------
         if (/\./g.test(resource)) {
-            context = {...locals};
+            context = { ...locals };
             const level = resource.split(".");
-            level.map(function(levelItem) {
+            level.map(function (levelItem) {
                 context !== null && levelItem in context ? context = context[levelItem] : context = null
             })
         }
         // make sure to get the resource from the right place by implementing fallbacks
-        if (resource in locals) {
+        if (locals[resource]) {
             // resource is not assigned to a particular resource (e.g. member or user)
             context = [...locals[resource]]
-        } else if ("member" in locals && resource in locals.member) {
+        } else if (resource.locals.member?.[resource]) {
             // resource is assigned to member
             context = [...locals.member[resource]]
-        } else if ("advisor" in locals && resource in locals.advisor) {
+        } else if (resource.locals.advisor?.[resource]) {
             // resource is assigned to advisor
             context = [...locals.advisor[resource]]
-        } else if ("user" in locals && resource in locals.user) {
+        } else if (resource.locals.user?.[resource]) {
             // resource is assigned to advisor
             context = [...locals.user[resource]]
         }
@@ -61,7 +60,7 @@ export default function(resource, options) {
                 if (filterItems.length > 0) {
                     // filter for each filter option one by one
                     // the order of the filter queries matters
-                    filterItems.forEach(function(item) {
+                    filterItems.forEach(function (item) {
                         filterContext(context, item)
                     })
                 } else {
@@ -71,9 +70,7 @@ export default function(resource, options) {
                 // shared function that applies the detected filter
                 function filterContext(contextModified, filterQuery) {
                     // get each key and value of the individual filter query
-                    let components = filterQuery.replace(/,|\s/g, "").split(":");
-                    let key = components[0];
-                    let value = components[1];
+                    let [ key, value ] = filterQuery.replace(/,|\s/g, "").split(":");
                     if (/\./g.test(key)) {
                         let level = key.split(".");
                         applyFilter(contextModified, level);
@@ -86,7 +83,7 @@ export default function(resource, options) {
                     }
                     function applyFilter(contextModified, key) {
                         // filtering
-                        context = contextModified.filter(function(item) {
+                        context = contextModified.filter(function (item) {
                             if (Array.isArray(key) && typeof item[key[0]] == "object") {
                                 // ----------
                                 // multi dimensional filters
@@ -94,7 +91,7 @@ export default function(resource, options) {
                                 try {
                                     let object = item[key[0]];
                                     // start with an offset of one index since the [0] is the identifier of the root object
-                                    key.slice(1).forEach(function(keyItem) {
+                                    key.slice(1).forEach(function (keyItem) {
                                         // check if the current level is present as object key in the current iteration
                                         if (keyItem in object) {
                                             // overwrite the root object for the next iteration step
@@ -106,7 +103,7 @@ export default function(resource, options) {
                                     })
                                     // when all keys where processed, the array item can be marked as true to remain in the filter
                                     return true
-                                } catch(error) {
+                                } catch (error) {
                                     // an error was thrown which means that the filter does not apply, so "false" can be returned
                                     return false
                                 }
@@ -116,20 +113,18 @@ export default function(resource, options) {
                                 // ----------
                                 return item[key] == value
                             }
-                        })
+                        });
+                        if (context.length > 0) {
+                            context = context[0]
+                        } else {
+                            context = null
+                        }
                     }
                 }
             }
-            if (context.length > 0) {
-                result = options.fn(context[0], {
-                    data: data
-                })
-            } else {
-                result = options.inverse(this)
-            }
         }
-        return result
-    } catch(error) {
+        return context ? options.fn(context, { data: data }) : options.inverse(this)
+    } catch (error) {
         return ""
     }
 }

@@ -86,7 +86,6 @@ export default {
       uuid VARCHAR(36) NOT NULL UNIQUE,
       reference_number VARCHAR(255) NOT NULL UNIQUE,
       name VARCHAR(255) NOT NULL,
-      type VARCHAR(50) NOT NULL,
       config TEXT,
       version BOOLEAN NOT NULL DEFAULT false,
       active BOOLEAN NOT NULL DEFAULT false,
@@ -1079,9 +1078,14 @@ export default {
       uuid VARCHAR(36) NOT NULL UNIQUE,
       title VARCHAR(255) NOT NULL,
       description LONGTEXT,
-      division_uuid VARCHAR(36),
+      assignment LONGTEXT,
+      qualification LONGTEXT,
+      benefit LONGTEXT,
       start_at TIMESTAMP,
       end_at TIMESTAMP,
+      business_uuid VARCHAR(36),
+      division_uuid VARCHAR(36),
+      active BOOLEAN NOT NULL DEFAULT FALSE,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       created_by VARCHAR(36) NOT NULL,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -1091,6 +1095,17 @@ export default {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS vacancy"
+  },
+  vacancy_has_resource: {
+    createQuery: `CREATE TABLE IF NOT EXISTS vacancy_has_resource (
+      id INT(4) UNSIGNED AUTO_INCREMENT,
+      vacancy_uuid VARCHAR(36) NOT NULL,
+      resource_uuid VARCHAR(36) NOT NULL,
+      resource VARCHAR(50) NOT NULL,
+      PRIMARY KEY (id)
+    )
+    `,
+    dropQuery: "DROP TABLE IF EXISTS vacancy_has_resource"
   },
   voucher: {
     createQuery: `CREATE TABLE IF NOT EXISTS voucher (

@@ -109,8 +109,6 @@ function get(apiUuid) {
       if (error) {
         reject(error)
       } else {
-        // parse the config data which is stored as string
-        results[0].config = JSON.parse(results[0].config);
         resolve(results[0]);
       }
     })
