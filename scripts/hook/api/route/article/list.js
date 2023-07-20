@@ -8,9 +8,20 @@ export default async function (apiData, sessionId, query) {
             query = arguments[1];
         }
         const uuid = new Set();
-        const { article } = core.cache.session.get(sessionId);
-        for (const item of article) {
-            uuid.add(item.uuid)
+        if (apiData?.article) {
+            for (const item of apiData.article) {
+                uuid.add(item.uuid)
+                if (item.version) {
+                    for (const child of item.children) {
+                        uuid.add(child.uuid);
+                    }
+                }
+            }
+        } else {
+            const { article } = core.cache.session.get(sessionId);
+            for (const item of article) {
+                uuid.add(item.uuid)
+            }
         }
         return [...uuid]
     } catch(error) {
