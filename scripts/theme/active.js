@@ -105,7 +105,7 @@ function getRenderingSiteView(siteData) {
             }
         }
     }
-    const { _type: type } = siteData;
+    const { _resource: type } = siteData;
     if (type && themeView.includes(type)) {
         return type
     }
