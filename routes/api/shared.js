@@ -17,7 +17,7 @@ function getExecutionTime(referenceTimestamp) {
  * @returns 
  */
 function filterInternalProperty(apiData, resourceData) {
-    if (resourceData === null) {
+    if (!resourceData) {
         return
     }
     // properties that are not part of the database structure but are created from core scripts
@@ -28,7 +28,7 @@ function filterInternalProperty(apiData, resourceData) {
         }
         delete resourceData[property]
     }
-    if (apiData.config.property.exclude === null) {
+    if (!apiData.config.property.exclude) {
         return true
     }
     filterKeys(resourceData);
