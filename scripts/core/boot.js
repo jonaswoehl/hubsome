@@ -6,6 +6,7 @@ const core = {
     engine: coreEngine,
     server: coreServer
 }
+import * as linkage from "../linkage/index.js";
 import * as locale from "../locale/index.js";
 import * as theme from "../theme/index.js";
 import { initializeCache as initializeMediaCache } from "../helper/media.js";
@@ -60,37 +61,8 @@ async function execute() {
             })
         }
         logPerformance("client scripts", "minified");
-        const setting = core.cache.core.get("setting");
-        if (setting.core.linkage.server) {
-            for (const item of setting.core.linkage.server) {
-                try {
-                    const responseList = await fetch(`${item.domain}/api/article/list`, {
-                        method: "get",
-                        headers: {
-                            "Authorization": `Bearer ${item.token}`
-                        }
-                    });
-                    const { data: articleAvailable } = await responseList.json();
-                    console.log(articleAvailable)
-                    for (const uuid of articleAvailable) {
-                        const responseArticleData = await fetch(`${item.domain}/api/article/get?${new URLSearchParams({
-                            uuid
-                        })}`, {
-                            method: "get",
-                            headers: {
-                                "Authorization": `Bearer ${item.token}`
-                            }
-                        });
-                        const { data: articleData } = await responseArticleData.json();
-                        articleData._source = "linkage";
-                        core.cache.core.addToResource("article", articleData);
-                    }
-                } catch(error) {
-                    console.log(error)
-                }
-            }
-        }
-        console.log(core.cache.core.get("article"))
+        await linkage.initialize();
+        logPerformance("linkage", "initialized");
         return
     } catch(error) {
         console.log(`error booting: ${error}`)
