@@ -29,7 +29,9 @@ async function extend(advisorItem, options) {
 		} else {
 			advisorItem.division = advisorItem.division_uuid ? await database.division.data.get(advisorItem.division_uuid) : null;
 			if (advisorItem.division) {
-				await database.division.shared.extend(advisorItem.division);
+				await database.division.shared.extend(advisorItem.division, {
+					advisor: advisorItem
+				});
 			}
 		}
 		advisorItem.gender = advisorItem.gender_uuid ? await database.gender.data.get(advisorItem.gender_uuid) : null;

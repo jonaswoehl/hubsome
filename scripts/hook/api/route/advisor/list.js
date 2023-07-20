@@ -12,7 +12,6 @@ export default async function (apiData, sessionId, query) {
         if (!advisor) {
             return null
         }
-        console.log(advisor)
         for (const item of advisor) {
             uuid.add(item.uuid)
         }

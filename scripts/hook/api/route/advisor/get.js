@@ -14,12 +14,9 @@ export default async function (apiData, sessionId, query) {
             locale: localeRequest
         } = query;
         if (!uuid) {
-            throw "missing identifier of type 'reference_number'"
+            throw "missing identifier of type 'uuid'"
         }
         const advisorData = core.cache.core.getResourceByKey("advisor", "uuid", uuid, true);
-        if (localeRequest) {
-            await locale.localize.resource(advisorData, "advisor", localeRequest)
-        }
         const t1 = performance.now();
         if (apiData) {
             filterInternalProperty(apiData, advisorData);

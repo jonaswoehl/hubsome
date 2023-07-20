@@ -8,8 +8,6 @@ router.get("/get", async function(req, res, next) {
         // get the current timestamp for calculating the execution time
         const executionStart = performance.now();
         const result = await hook["api/route/advisor/get"](res.locals.api, res.locals.api.uuid, req.query);
-        // write a record to the database for statistics
-        database.event.data.create("api", res.locals.api.uuid, "request_success");
         // send the request result
         res.json({
             status: "success",
@@ -27,7 +25,6 @@ router.get("/get", async function(req, res, next) {
 
 router.get("/list", async function(req, res, next) {
     try {
-        console.log("LIST ADVISOR")
         // get the current timestamp for calculating the execution time
         const executionStart = performance.now();
         const result = await hook["api/route/advisor/list"](res.locals.api, res.locals.api.uuid, req.query);

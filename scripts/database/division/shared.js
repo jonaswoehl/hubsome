@@ -4,10 +4,10 @@ const database = {
     advisor: advisor
 }
 
-function extend(divisionItem) {
-    return new Promise(async function(resolve, reject) {
-        try {
-            divisionItem.advisor = await database.advisor.all.getByDivision(divisionItem.uuid);
+async function extend(divisionItem, options) {
+    try {
+        divisionItem.advisor = await database.advisor.all.getByDivision(divisionItem.uuid);
+        if (!options?.advisor) {
             if (divisionItem.advisor) {
                 for (const advisorItem of divisionItem.advisor) {
                     await database.advisor.shared.extend(advisorItem, {
@@ -15,11 +15,11 @@ function extend(divisionItem) {
                     });
                 }
             };
-            resolve(divisionItem)
-        } catch(error) {
-            reject(error)
         }
-    })
+        return divisionItem
+    } catch(error) {
+        throw error
+    }
 }
 
 export {extend}
