@@ -35,9 +35,7 @@
             {{{avatar first_initial=this.first_name last_initial=this.last_name update=false resource_group="advisor" resource_uuid=this.uuid size="s"}}}
           </div>
           <div class="list-column_main">
-            <div class="list-row_title">
-              {{this.first_name}} {{this.last_name}}
-            </div>
+            <div class="list-row_title">{{first_name}} {{last_name}} {{#has _source "==" "linkage"}}<span class="patch patch-source_linkage">extern</span>{{/has}}</div>
             <div class="list-row_information">
               <span class="list-row_information-item">{{this.email}}</span>
             </div>
