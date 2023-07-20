@@ -20,12 +20,15 @@ export default async function (apiData, sessionId, query) {
         const identifierType = uuid ? "uuid" : "reference_number";
         const identifier = query[identifierType];
         if (apiData?.article && !apiData.article.some(function(item) {
+            if (item[identifierType] === identifier) {
+                return true
+            }
             if (item.version) {
                 return item.children.some(function(child) {
                     return child[identifierType] === identifier
                 })
             }
-            return item[identifierType] === identifier
+            return false
         })) {
             throw `access to article with ${identifierType} ${identifier} denied`
         }
