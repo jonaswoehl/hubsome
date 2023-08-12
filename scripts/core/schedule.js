@@ -1,6 +1,6 @@
 import { CronJob } from "cron";
 import * as database from "../database/index.js";
-import { cache as cacheSession } from "./cache/session.js";
+import { cache } from "./index.js";
 import { socketSession } from "../socket/connection.js";
 
 // --------------------
@@ -17,7 +17,7 @@ const sessionExpiryCheck = new CronJob("* * * * *", async function() {
     // delete all session references, if no session is registered anymore
     if (!sessionAll) {
         socketSession.clear();
-        cacheSession.clear();
+        cache.session.clear();
         if (guestAll) {
             for (const guest of guestAll) {
                 await database.guest.data.clear(guest.uuid)
@@ -34,16 +34,18 @@ const sessionExpiryCheck = new CronJob("* * * * *", async function() {
         }
     }
     // delete inactive session caches
-    if (cacheSession.size > 0) {
-        // iterate over all session ids from the cache
-        for (const cacheItem of cacheSession.keys()) {
-            // check if the session is not active anymore
-            // if it doesnt exist anymore, clear the data from the cache
-            if (!sessionAll.some(function(sessionItem) {
-                return sessionItem.session_id == cacheItem
-            })) {
-                // delete the session data from the cache
-                cacheSession.delete(cacheItem)
+    for (const target in cache.session.cache) {
+        if (cache.session.cache[target].size > 0) {
+            // iterate over all session ids from the cache
+            for (const cacheItem of cache.session.cache[target].keys()) {
+                // check if the session is not active anymore
+                // if it doesnt exist anymore, clear the data from the cache
+                if (!sessionAll.some(function(sessionItem) {
+                    return sessionItem.session_id == cacheItem
+                })) {
+                    // delete the session data from the cache
+                    cache.session.cache[target].delete(cacheItem)
+                }
             }
         }
     }

@@ -1,8 +1,11 @@
 import * as core from "../../core/index.js";
 
-export default async function (sessionId, resource, slug, context, options) {
+export default async function (sessionId, resource, slug, context, options, target) {
     try {
-        const sessionCache = core.cache.session.get(sessionId);
+        if (!target) {
+            target = "frontend"
+        }
+        const sessionCache = core.cache.session.get(sessionId, target, true);
         if (!sessionCache[resource]) {
             throw "no pages available"
         }

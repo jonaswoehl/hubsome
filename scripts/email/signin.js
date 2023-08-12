@@ -8,6 +8,7 @@ async function send(recipientData, tokenData, resource, sessionId) {
     try {
         const cacheThemeView = core.cache.theme.get("view");
         const cacheThemeLayout = core.cache.theme.get("layout");
+        const target = resource === "user" ? "backend" : "frontend";
         // ----------
         // default behaviour
         // ----------
@@ -34,7 +35,7 @@ async function send(recipientData, tokenData, resource, sessionId) {
         // ----------
         recipientData.resource = resource;
         const context = {
-            ...core.cache.session.get(sessionId), ...{
+            ...core.cache.session.get(sessionId, target, true), ...{
                 layout: layout,
                 signin: {
                     url: session.signinUrl.create(tokenData.token),

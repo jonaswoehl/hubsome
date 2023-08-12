@@ -1,22 +1,34 @@
-const cache = new Map();
+const cache = {
+    frontend: new Map(),
+    backend: new Map(),
+    api: new Map()
+};
 import * as database from "../../database/index.js";
 import { getSessionIdByResource } from "../../session/registry.js";
 
-function get(sessionId, clone) {
+function get(sessionId, target, clone) {
     try {
-        if (cache.has(sessionId) === false) {
+        if (!cache[target].has(sessionId)) {
             return null
         }
-        return clone !== undefined && clone === true ? structuredClone(cache.get(sessionId)) : cache.get(sessionId)
+        return clone ? structuredClone(cache[target].get(sessionId)) : cache[target].get(sessionId)
     } catch(error) {
         throw error
     }
 }
 
-function set(sessionId, data) {
+function set(sessionId, data, target) {
     try {
-        cache.set(sessionId, data);
+        cache[target].set(sessionId, data);
         return true
+    } catch(error) {
+        throw error
+    }
+}
+
+function has(target, key) {
+    try {
+        return cache[target].has(key)
     } catch(error) {
         throw error
     }
@@ -24,58 +36,73 @@ function set(sessionId, data) {
 
 function clear() {
     try {
-        cache.clear();
+        for (const target in cache) {
+            cache[target].clear()
+        }
         return true
     } catch(error) {
         throw error
     }
 }
 
-function clearBySession(sessionId) {
+function clearByTarget(target) {
     try {
-        cache.delete(sessionId);
+        if (!cache[target]) {
+            throw `invalid cache target ${target}`
+        }
+        cache[target].clear();
         return true
     } catch(error) {
         throw error
     }
 }
 
-function updateCart(resourceUuid, resource, sessionId) {
-    return new Promise(async function(resolve, reject) {
-        try {
-            const cartData = await database.cart.data.getByResource(resource, resourceUuid);
-            await database.cart.shared.extendResource(cartData);
-            const cacheSession = get(sessionId);
-            cacheSession.cart = cartData;
-            set(sessionId, cacheSession);
-            resolve();
-        } catch(error) {
-            reject(error)
+function clearBySession(sessionId, target) {
+    try {
+        if (!target) {
+            cache.frontend.delete(sessionId);
+            cache.backend.delete(sessionId);
+            return true
         }
-    })
+        cache[target].delete(sessionId);
+        return true
+    } catch(error) {
+        throw error
+    }
 }
 
-function updateSessionResourceCart(resourceUuid, resource) {
-    return new Promise(async function(resolve, reject) {
-        try {
-            const sessionId = getSessionIdByResource(resourceUuid);
-            const cartData = await database.cart.data.getByResource(resource, resourceUuid);
-            await database.cart.shared.extendResource(cartData);
-            const cacheSession = get(sessionId);
-            cacheSession.session[resource].cart = cartData;
-            set(sessionId, cacheSession);
-            resolve();
-        } catch(error) {
-            reject(error)
-        }
-    })
+async function updateCart(resourceUuid, resource, sessionId) {
+    try {
+        const cartData = await database.cart.data.getByResource(resource, resourceUuid);
+        await database.cart.shared.extendResource(cartData);
+        const cacheSession = get(sessionId, "frontend");
+        cacheSession.cart = cartData;
+        set(sessionId, cacheSession, "frontend");
+        return true
+    } catch(error) {
+        throw error
+    }
+}
+
+async function updateSessionResourceCart(resourceUuid, resource) {
+    try {
+        const sessionId = getSessionIdByResource(resourceUuid);
+        const cartData = await database.cart.data.getByResource(resource, resourceUuid);
+        await database.cart.shared.extendResource(cartData);
+        const cacheSession = get(sessionId, "frontend");
+        cacheSession.session[resource].cart = cartData;
+        set(sessionId, cacheSession, "frontend");
+        return true
+    } catch(error) {
+        throw error
+    }
 }
 
 function clearCart(sessionId) {
     try {
-        const cacheSession = get(sessionId);
+        const cacheSession = get(sessionId, "frontend");
         cacheSession.cart = null;
-        cache.set(sessionId, cacheSession);
+        set(sessionId, cacheSession, "frontend");
         return true
     } catch(error) {
         throw error
@@ -84,37 +111,37 @@ function clearCart(sessionId) {
 
 function clearSessionResourceCart(resource, sessionId) {
     try {
-        const cacheSession = get(sessionId);
+        const cacheSession = get(sessionId, "frontend");
         cacheSession.session[resource].cart = null;
-        cache.set(sessionId, cacheSession);
+        set(sessionId, cacheSession, "frontend");
         return true
     } catch(error) {
         throw error
     }
 }
 
-function updateSessionResourceChat(resourceUuid, resource, sessionId) {
-    return new Promise(async function(resolve, reject) {
-        try {
-            const chatData = await database.chat.data.getByResource(resourceUuid, resource);
-            if (chatData !== null) {
-                await database.chat.shared.extend(chatData)            
-            }
-            const cacheSession = get(sessionId);
-            cacheSession.session[resource].chat = chatData;
-            set(sessionId, cacheSession);
-            resolve();   
-        } catch(error) {
-            reject(error)
+async function updateSessionResourceChat(resourceUuid, resource, sessionId) {
+    try {
+        const chatData = await database.chat.data.getByResource(resourceUuid, resource);
+        if (chatData !== null) {
+            await database.chat.shared.extend(chatData)            
         }
-    })
+        const cacheSession = get(sessionId, "frontend");
+        cacheSession.session[resource].chat = chatData;
+        set(sessionId, cacheSession, "frontend");
+        return true
+    } catch(error) {
+        throw error
+    }
 }
 
 export {
     cache, 
     get, 
     set, 
+    has,
     clear, 
+    clearByTarget,
     clearBySession, 
     clearCart, 
     clearSessionResourceCart, 

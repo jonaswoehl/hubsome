@@ -1,5 +1,5 @@
 import { create } from "../shared/uuid.js";
-import { cache as cacheTheme } from "../core/cache/theme.js"
+import * as core from "../core/index.js";
 import { addSocketSessionListener } from "../socket/connection.js";
 import { getDataFromHash } from "./shared.js";
 import Handlebars from "handlebars";
@@ -11,7 +11,7 @@ export default function (event, listener, options) {
             listener = null;
             options = arguments[1];
         }
-        const listenerTheme = cacheTheme.get("listener");
+        const listenerTheme = options.data.engine.identifier === "frontend" ? core.cache.theme.get("listener", false) : core.cache.core.get("listener", false);
         if (!listenerTheme) {
             throw "no listeners found in theme"
         }

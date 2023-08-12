@@ -41,7 +41,7 @@ router.post("/:target?", bodyParser.urlencoded({ extended: true }), async functi
             }
         };        
         // choose the right rendering engine depending on the source of the signin request
-        const cache = core.cache.session.get(req.sessionID);
+        const cache = core.cache.session.get(req.sessionID, target, true);
         const html = await core.engine[target].renderViewFromFile(path.join(viewDirectory, viewName), {...cache, ...context});
         return res.send(html)
     } catch(error) {

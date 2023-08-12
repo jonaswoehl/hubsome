@@ -10,7 +10,7 @@ export default function(identifier, method, options) {
     try {
         const uuid = crypto.randomUUID();
         (async function() {
-            const cacheCoreExtension = core.cache.core.get("extension");
+            const cacheCoreExtension = core.cache.core.get("extension", false);
             if (cacheCoreExtension === null) {
                 return
             }
@@ -23,7 +23,7 @@ export default function(identifier, method, options) {
             const themeActive = core.cache.theme.get("data");
             const extensionRoot = await import(path.join(themeActive.file.path_absolute, "extensions", "index.js"));
             const contextExtension = await core.context.extension.get(identifier, options.data.root.session.id);
-            const sessionCache = core.cache.session.get(options.data.root.session.id);
+            const sessionCache = core.cache.session.get(options.data.root.session.id, "frontend", false);
             const templateOptions = {};
             for (const key in options.hash) {
                 const regexOption = /option-/gm;

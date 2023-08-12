@@ -490,7 +490,7 @@ export default async function (socket, sessionData) {
 
     socket.on("search/index", function (data, callback) {
         try {
-            const cache = core.cache.session.get(sessionData.session_id);
+            const cache = core.cache.session.get(sessionData.session_id, "frontend", true);
             callback({
                 status: "success",
                 data: cache
@@ -606,7 +606,7 @@ export default async function (socket, sessionData) {
     socket.on("extension", async function (data, callback) {
         try {
             const extensionRoot = await extension.get(data.id);
-            const cacheSession = core.cache.session.get(sessionData.session_id);
+            const cacheSession = core.cache.session.get(sessionData.session_id, "frontend", true);
             const extensionContext = await core.context.extension.get(data.id, sessionData.session_id);
             // execute the method
             let async = false;

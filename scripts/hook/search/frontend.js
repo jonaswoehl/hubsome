@@ -8,7 +8,7 @@ export default async function(sessionId, query, options) {
             throw "no query parameter defined"
         }
         const sessionData = await database.session.data.getBySessionId(sessionId);
-        const cacheSession = core.cache.session.get(sessionId);
+        const cacheSession = core.cache.session.get(sessionId, "frontend", false);
         const cache = options?.core ? cacheSession : cacheSession.session[sessionData.data.issuer.frontend.resource];
         const result = {};
         if (!shared.regex.validSearchCharacter.test(query)) {
