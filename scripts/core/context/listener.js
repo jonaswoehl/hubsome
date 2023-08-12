@@ -9,6 +9,7 @@ import * as session from "../../session/index.js";
 import * as database from "../../database/index.js";
 import * as locale from "../../locale/index.js";
 import * as theme from "../../theme/index.js";
+import { backend } from "../engine/index.js";
 
 const core = {
     cache: {
@@ -21,14 +22,14 @@ const core = {
     }
 }
 
-async function get(sessionId, target) {
+async function get(sessionId, target, options) {
     try {
         const contextShared = await core.context.shared.get();
         const context = {
             client: {
                 // method for rerendering the dom
                 refresh: (async function(querySelector) {
-                    const cacheSession = core.cache.session.get(this);
+                    const cacheSession = core.cache.session.get(this, target, false);
                     cacheSession.connection.request.initial = false;
                     const cacheSessionTmp = {
                         ...cacheSession,
@@ -44,18 +45,35 @@ async function get(sessionId, target) {
                     // clear all listener reference to prevent unnecessary memory usage, since the uuids are invalid after re-rendering
                     // clearSocketSessionListener(this);
                     const uuid = shared.uuid.create();
-                    const { html, css, js, url } = await hook["render/site"](sessionId, resource, resource_slug, cacheSessionTmp, { 
-                        layout: true,
-                        data: {
-                            origin: "listener"
-                        } 
-                    });
                     const data = {
-                        html,
-                        css,
-                        js,
-                        url,
+                        html: null,
+                        css: null,
+                        js: null,
+                        url: null,
                         query_selector: querySelector ?? (core.cache.theme.get("data").config.setting?.client?.root_query_selector ?? "main")
+                    }
+                    switch (target) {
+                        case "frontend":
+                            const { html, css, js, url } = await hook["render/site"](sessionId, resource, resource_slug, cacheSessionTmp, { 
+                                layout: true,
+                                data: {
+                                    origin: "listener"
+                                } 
+                            }, target);
+                            data.html = html;
+                            data.css = css;
+                            data.js = js;
+                            data.url = url;
+                            break;
+                        case "backend":
+                            data.html = await backend.renderViewFromFile(shared.path.makeAbsolute(cacheSessionTmp._view, "view"), {
+                                ...cacheSessionTmp,
+                                layout: true,
+                                data: {
+                                    origin: "listener"
+                                }
+                            })
+                            break;
                     }
                     addSocketCallback(
                         this, 
@@ -68,7 +86,7 @@ async function get(sessionId, target) {
                 }).bind(sessionId),
                 //
                 reload: (function() {
-                    const cacheSession = core.cache.session.get(this);
+                    const cacheSession = core.cache.session.get(this, target, false);
                     cacheSession.connection.request.initial = false;
                     addSocketCallback(
                         this, 
@@ -143,7 +161,7 @@ async function get(sessionId, target) {
                 // 
                 setParam: (function(key, value) {
                     const uuid = shared.uuid.create();
-                    const cacheSession = core.cache.session.get(sessionId);
+                    const cacheSession = core.cache.session.get(sessionId, target, false);
                     cacheSession.connection.request.query[key] = value;
                     addSocketCallback(
                         this,
@@ -160,7 +178,7 @@ async function get(sessionId, target) {
                 // 
                 clearParams: (function() {
                     const uuid = shared.uuid.create();
-                    const cacheSession = core.cache.session.get(sessionId);
+                    const cacheSession = core.cache.session.get(sessionId, target, false);
                     cacheSession.connection.request.query = {};
                     addSocketCallback(
                         this,
@@ -174,7 +192,7 @@ async function get(sessionId, target) {
                 // 
                 deleteParam: (function(key) {
                     const uuid = shared.uuid.create();
-                    const cacheSession = core.cache.session.get(sessionId);
+                    const cacheSession = core.cache.session.get(sessionId, target, false);
                     delete cacheSession.connection.request.query[key];
                     addSocketCallback(
                         this,
@@ -187,27 +205,71 @@ async function get(sessionId, target) {
                     );
                     return true
                 }).bind(sessionId),
+                addClass: (function(querySelector, className) {
+                    const uuid = shared.uuid.create();
+                    addSocketCallback(
+                        this,
+                        target,
+                        uuid,
+                        {
+                            query_selector: querySelector,
+                            class: className
+                        },
+                        "_core/client/add-class"
+                    );
+                    return true
+                }).bind(sessionId),
+                removeClass: (function(querySelector, className) {
+                    const uuid = shared.uuid.create();
+                    addSocketCallback(
+                        this,
+                        target,
+                        uuid,
+                        {
+                            query_selector: querySelector,
+                            class: className
+                        },
+                        "_core/client/remove-class"
+                    );
+                    return true
+                }).bind(sessionId),
+                addDataAttribute: (function(querySelector, attributeName, attributeValue) {
+                    const uuid = shared.uuid.create();
+                    addSocketCallback(
+                        this,
+                        target,
+                        uuid,
+                        {
+                            query_selector: querySelector,
+                            name: attributeName,
+                            value: attributeValue
+                        },
+                        "_core/client/add-data-attribute"
+                    );
+                    return true
+                }).bind(sessionId),
                 session_id: sessionId,
                 socket: target ? socketSession.get(sessionId)[target] : socketSession.get(sessionId).frontend
             },
             session: {
+                id: sessionId,
                 getIssuer: (function(target) {
                     return session.registry.getIssuer(this, target)
                 }).bind(sessionId),
-                getIssuerConfig: (async function(target) {
+                getIssuerConfig: (async function() {
                     const issuer = session.registry.getIssuer(this, target);
                     const config = await database[issuer.resource].config.getCustom(issuer.uuid);
                     return config
                 }).bind(sessionId),
-                setIssuerConfig: (async function(config, target) {
+                setIssuerConfig: (async function(config) {
                     const issuer = session.registry.getIssuer(this, target);
                     await database[issuer.resource].config.updateCustom(config, issuer.uuid);
-                    const cacheSession = core.cache.session.get(sessionId);
+                    const cacheSession = core.cache.session.get(sessionId, target, false);
                     cacheSession.session[issuer.resource].config.custom = config;
                     cacheSession.session.issuer[target ?? "frontend"].config.custom = config;
                     return true
                 }).bind(sessionId),
-                resetIssuerConfig: (async function(target) {
+                resetIssuerConfig: (async function() {
                     const issuer = session.registry.getIssuer(this, target);
                     await database[issuer.resource].config.resetCustom(this);
                     return true
@@ -226,30 +288,28 @@ async function get(sessionId, target) {
             hook: hook,
             // method for getting a namespace and its values from the session cache
             getValue: (function(namespace) {
-                const cacheSession = core.cache.session.get(sessionId);
+                const cacheSession = core.cache.session.get(sessionId, target, false);
                 return cacheSession[namespace]
             }).bind(sessionId),
             // method for setting or overwriting values in the sessioncache by namespace
             // may be necessary to restrict access
             setValue: (function(namespace, data) {
-                const cacheSession = core.cache.session.get(sessionId);
+                const cacheSession = core.cache.session.get(sessionId, target, false);
                 cacheSession[namespace] = data;
-                // core.cache.session.set(sessionId, cacheSession);
                 return true
             }).bind(sessionId),
             // method for setting or overwriting values in the sessioncache by namespace
             // may be necessary to restrict access
             setTempValue: (function(namespace, data) {
-                const cacheSession = core.cache.session.get(sessionId);
+                const cacheSession = core.cache.session.get(sessionId, target, false);
                 if (!cacheSession._tmp) {
                     cacheSession._tmp = {};
                 }
                 cacheSession._tmp[namespace] = data;
-                // core.cache.session.set(sessionId, cacheSession);
                 return true
             }).bind(sessionId),
             getTempValue: (function(namespace) {
-                const cacheSession = core.cache.session.get(sessionId);
+                const cacheSession = core.cache.session.get(sessionId, target, false);
                 if (!cacheSession._tmp) {
                     return {}
                 }
