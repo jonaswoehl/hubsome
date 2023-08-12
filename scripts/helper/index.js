@@ -20,6 +20,7 @@ import math from "./math.js";
 import media from "./media.js";
 import object from "./object.js";
 import on from "./on.js";
+import paginate from "./paginate.js";
 import set from "./set.js";
 import string from "./string.js";
 import stringReplace from "./string_replace.js";
