@@ -22,6 +22,7 @@ import object from "./object.js";
 import on from "./on.js";
 import paginate from "./paginate.js";
 import set from "./set.js";
+import sort from "./sort.js";
 import string from "./string.js";
 import stringReplace from "./string_replace.js";
 import stringSlice from "./string_slice.js";
