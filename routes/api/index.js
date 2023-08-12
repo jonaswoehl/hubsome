@@ -129,14 +129,14 @@ router.use(async function(req, res, next) {
     try {
         const t0 = performance.now();
         // get the cached context for the session id of the request
-        let cachedContext = core.cache.session.get(res.locals.api.uuid);
+        let cachedContext = core.cache.session.get(res.locals.api.uuid, "api", true);
         console.log(`received data from cache after ${performance.now() - t0} ms`)
         // no context is cached yet, build the cache
         if (!cachedContext) {
             await route.context.getShared(res.locals, req, res);
             await route.context.getApi(res.locals, req, res);
             // write the compiled context to the cache identified by the session id
-            core.cache.session.set(res.locals.api.uuid, structuredClone(res.locals));
+            core.cache.session.set(res.locals.api.uuid, structuredClone(res.locals), "api");
         } else {
             const t0 = performance.now();
             // res.locals needs to have priority in order to reflect request level information, e.g. locale
