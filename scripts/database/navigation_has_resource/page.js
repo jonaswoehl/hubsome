@@ -28,11 +28,11 @@ function getPage(navigationUuid) {
         const pageUuid = await getPageUuid();
         if (pageUuid !== null) {
             const tmpArray = [];
-            await Promise.all(pageUuid.map(async function(pageItem) {
+            for (const pageItem of pageUuid) {
                 const pageData = await database.page.data.get(pageItem.resource_uuid);
                 await database.page.shared.extend(pageData);
                 tmpArray.push(pageData)
-            }))
+            }
             resolve(tmpArray)
         } else {
             resolve(null)

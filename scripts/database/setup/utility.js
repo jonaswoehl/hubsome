@@ -38,13 +38,13 @@ function getPropertyAll() {
       const propertyResource = ["file", "membership", "tag"]
       const propertyRelationship = ["children", "parent"];
       const property = [...propertyResource, ...propertyRelationship];
-      await Promise.all(tableAll.map(async function(table) {
+      for (const table of tableAll) {
         const tableName = Object.values(table)[0];
         const column = await getColumn(tableName);
         column.forEach(function(item) {
           property.push(item.Field)
         })
-      }))
+      }
       resolve([...new Set(property)])
     } catch(error) {
       reject(error)

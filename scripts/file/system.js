@@ -158,10 +158,10 @@ function remove(fileUuid) {
             if (fileData.config !== null && "version" in fileData.config) {
                 if (fileData.config.version.length > 0) {
                     // delete all versions
-                    await Promise.all(fileData.config.version.map(async function (versionItemUuid) {
-                        let versionFileData = await database.file.data.get(versionItemUuid);
+                    for (const versionItemUuid of fileData.config.version) {
+                        const versionFileData = await database.file.data.get(versionItemUuid);
                         await removeFileItem(versionFileData)
-                    }))
+                    }
                 }
             } else {
                 // file has no versions, so only the file itself needs to be removed
@@ -257,21 +257,23 @@ function upload(buffer, data) {
                         // get the relative path in the media directory for the file to be uploaded
                         mediaPathRelative = file.utility.createMediaPathRelative("file", createdFile.uuid, "thumbnail");
                         imageSize = await database.setting.core.image.getSize();
-                        await Promise.all(imageSize.map(async function (imageSizeItem, index) {
+                        let index = 0;
+                        for (const imageSizeItem of imageSize) {
                             let fileName = "thumbnail";
                             let width = 250;
                             if (index !== imageSize.length - 1) {
                                 fileName += ("_" + imageSizeItem.name);
                                 width = parseInt(imageSizeItem.width)
                             }
-                            await Promise.all(thumbnailFormat.map(async function (thumbnailFormatItem) {
+                            for (const thumbnailFormatItem of thumbnailFormat) {
                                 const thumbnailBuffer = await file.image.resize(buffer, data.extension, thumbnailFormatItem, width);
                                 const thumbnailPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + thumbnailFormatItem), "media")
                                 await writeFile(thumbnailBuffer, thumbnailPath);
                                 stat = fs.statSync(thumbnailPath);
                                 await database.file.data.create(fileName, null, null, "media", "file", mediaPathRelative, thumbnailFormatItem, stat.size, null, true, new Date.now(), "core")
-                            }));
-                        }))
+                            }
+                            index++;
+                        }
                     }
                     break;
                 // ----------
@@ -299,7 +301,7 @@ function upload(buffer, data) {
                             // ----------
                             // automatic image resizing
                             // ----------
-                            if (data.resize == true) {
+                            if (data.resize) {
                                 // get the different media sizes defined in the theme from the database
                                 imageSize = await database.setting.core.image.getSize();
                                 // ----------
@@ -307,7 +309,7 @@ function upload(buffer, data) {
                                 // ----------
                                 for (const thumbnailFormatItem of thumbnailFormat) {
                                     // resizeUuid[thumbnailFormatItem] = [];
-                                    await Promise.all(imageSize.map(async function (imageSizeItem) {
+                                    for (const imageSizeItem of imageSize) {
                                         // construct the file name containing the current size
                                         let fileName = data.name + "_" + imageSizeItem.name;
                                         // construct the file path on the server to which the file will be uploaded
@@ -325,7 +327,7 @@ function upload(buffer, data) {
                                             stat: stat,
                                             media_path_relative: mediaPathRelative
                                         });
-                                    }))
+                                    }
                                 }
 
                                 // ----------
@@ -333,7 +335,7 @@ function upload(buffer, data) {
                                 // ----------
                                 // update the file name
                                 fileName = data.name;
-                                await Promise.all(thumbnailFormat.map(async function (thumbnailFormatItem) {
+                                for (const thumbnailFormatItem of thumbnailFormat) {
                                     // update the absolute file path
                                     targetPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + thumbnailFormatItem), data.kind);
                                     // write the file to disk
@@ -350,7 +352,7 @@ function upload(buffer, data) {
                                             original: thumbnailFormatItem == ".webp" ? true : false
                                         }
                                     });
-                                }))
+                                }
                             } else {
                                 // update the absolute file path
                                 targetPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, data.name + data.extension), data.kind);
@@ -371,7 +373,7 @@ function upload(buffer, data) {
                             for (const thumbnailFormatItem of thumbnailFormat) {
                                 // resizeUuid[thumbnailFormatItem] = [];
                                 // process the uploaded file for each size individually
-                                await Promise.all(imageSize.map(async function (imageSizeItem) {
+                                for (const imageSizeItem of imageSize) {
                                     // construct the file name containing the current size
                                     let fileName = "background_" + imageSizeItem.name;
                                     // construct the file path on the server to which the file will be uploaded
@@ -389,14 +391,14 @@ function upload(buffer, data) {
                                         stat: stat,
                                         media_path_relative: mediaPathRelative
                                     });
-                                }))
+                                }
                             }
                             // ----------
                             // original file
                             // ----------
                             // update the file name
                             fileName = "background_original";
-                            await Promise.all(thumbnailFormat.map(async function (thumbnailFormatItem) {
+                            for (const thumbnailFormatItem of thumbnailFormat) {
                                 // update the absolute file path
                                 targetPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + thumbnailFormatItem), data.kind);
                                 // write the file to disk
@@ -413,7 +415,7 @@ function upload(buffer, data) {
                                         original: true
                                     }
                                 });
-                            }));
+                            }
                             break;
                         default:
                             // get the relative path in the media directory for the file to be uploaded
@@ -423,7 +425,7 @@ function upload(buffer, data) {
                             for (const thumbnailFormatItem of thumbnailFormat) {
                                 // resizeUuid[thumbnailFormatItem] = [];
                                 // process the uploaded file for each size individually
-                                await Promise.all(imageSize.map(async function (imageSizeItem) {
+                                for (const imageSizeItem of imageSize) {
                                     // construct the file name containing the current size
                                     let fileName = data.media_resource_group + "_" + imageSizeItem.name;
                                     // construct the file path on the server to which the file will be uploaded
@@ -441,14 +443,14 @@ function upload(buffer, data) {
                                         stat: stat,
                                         media_path_relative: mediaPathRelative
                                     });
-                                }))
+                                }
                             }
                             // ----------
                             // original file
                             // ----------
                             // update the file name
                             fileName = data.media_resource_group;
-                            await Promise.all(thumbnailFormat.map(async function (thumbnailFormatItem) {
+                            for (const thumbnailFormatItem of thumbnailFormat) {
                                 // update the absolute file path
                                 targetPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + thumbnailFormatItem), data.kind);
                                 // write the file to disk
@@ -465,7 +467,7 @@ function upload(buffer, data) {
                                         original: true
                                     }
                                 });
-                            }))
+                            }
                             break;
                     }
                     break;

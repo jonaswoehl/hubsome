@@ -46,10 +46,10 @@ function getArticle(tagUuid) {
         let tmpArray = null;
         if (articleUuid.length > 0) {
             tmpArray = [];
-            await Promise.all(articleUuid.map(async function (item) {
+            for (const item of articleUuid) {
                 const articleData = await database.article.data.get(item.article_uuid);
                 tmpArray.push(articleData);
-            }))
+            }
         }
         resolve(tmpArray)
     })

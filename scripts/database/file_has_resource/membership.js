@@ -48,9 +48,9 @@ function getFile(membershipUuid) {
     let tmpArray = null;
     if (fileUuid.length > 0) {
       tmpArray = [];
-      await Promise.all(fileUuid.map(async function(item, index) {
+      for (const item of fileUuid) {
         tmpArray.push(await database.file.data.get(item.file_uuid));
-      }))
+      }
     }
     resolve(tmpArray)
   })
@@ -65,7 +65,7 @@ function getFileByPath(membershipUuid, filePath) {
     // initialize the result array
     let tmpArray = [];
     if (fileUuid.length > 0 && fileByPath.length > 0) {
-      await Promise.all(fileByPath.map(async function(fileByPathItem, index) {
+      for (const fileByPathItem of fileByPath) {
         // check if the particular file uuid is present in the requested path
         if (fileUuid.some(function(fileUuidItem) {
           return fileUuidItem.file_uuid == fileByPathItem.uuid
@@ -73,7 +73,7 @@ function getFileByPath(membershipUuid, filePath) {
           // if a match was found push the file item data to the result array
           tmpArray.push(fileByPathItem);
         }
-      }))
+      }
       resolve(tmpArray)
     } else {
       resolve(null)
@@ -100,9 +100,9 @@ function getMembership(fileUuid) {
     let membershipUuid = await getMembershipUuid(fileUuid);
     let tmpArray = [];
     if (membershipUuid.length > 0) {
-      await Promise.all(membershipUuid.map(async function(item) {
+      for (const item of membershipUuid) {
         tmpArray.push(await database.membership.data.get(item.resource_uuid))
-      }))
+      }
       resolve(tmpArray)
     } else {
       resolve(null)
@@ -138,9 +138,9 @@ function update(fileUuid, membershipArray) {
       uuid.push(fileUuid)
     }
     // clear all entries of the uuids that existed before
-    await Promise.all(uuid.map(async function(item) {
+    for (const item of uuid) {
       await clear(item);
-    }))
+    }
     if (membershipArray.length > 0) {
       // recreate the entries again
       // initialize the array for bulk inserting into the database

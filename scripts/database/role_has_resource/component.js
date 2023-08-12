@@ -53,10 +53,10 @@ function getComponent(roleUuid) {
     const componentUuid = await getComponentUuid(roleUuid);
     if (componentUuid !== null) {
       const tmpArray = [];
-      await Promise.all(componentUuid.map(async function(item) {
+      for (const item of componentUuid) {
         const componentData = await database.component.data.get(item.resource_uuid);
         tmpArray.push(componentData)
-      }));
+      }
       resolve(tmpArray)
     } else {
       resolve(null)

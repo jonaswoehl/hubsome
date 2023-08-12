@@ -20,7 +20,7 @@ import * as shared from "../shared/index.js";
 function compile(fileData) {
   return new Promise(async function(resolve, reject) {
     let filePath = [];
-    await Promise.all(fileData.map(async function(fileItem, index) {
+    for (const fileItem of fileData) {
       let fileItemData = await database.file.data.get(fileItem.uuid);
       let pathRelative;
       if (fileItemData.type == "directory") {
@@ -39,7 +39,7 @@ function compile(fileData) {
         name: name,
         path: pathAbsolute
       });
-    }))
+    }
     resolve(filePath)
   })
 }

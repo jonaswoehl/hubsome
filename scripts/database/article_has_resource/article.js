@@ -48,10 +48,10 @@ function getArticleChildren(articleUuid) {
     let tmpArray = null;
     if (articleChildrenUuid.length > 0) {
       tmpArray = [];
-      await Promise.all(articleChildrenUuid.map(async function(item) {
+      for (const item of articleChildrenUuid) {
         const articleData = await database.article.data.get(item.resource_uuid);
         tmpArray.push(articleData)
-      }))
+      }
     }
     resolve(tmpArray)
   })

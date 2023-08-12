@@ -73,9 +73,9 @@ function updateLanguageAvailable(columnName) {
                 return collumCurrentItem.Field === languageAvailableItem.language
             }) === -1
         })
-        await Promise.all(missingLocaleLanguage.map(async function(locale) {
+        for (const locale of missingLocaleLanguage) {
             await addLocaleColumn(locale.language)
-        }))
+        }
         resolve()
     })
 }

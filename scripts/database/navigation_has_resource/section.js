@@ -26,11 +26,11 @@ function getSection(navigationUuid, extend) {
         const sectionUuid = await getSectionUuid(navigationUuid);
         if (sectionUuid !== null) {
             const tmpArray = [];
-            await Promise.all(sectionUuid.map(async function(sectionItem) {
+            for (const sectionItem of sectionUuid) {
                 const sectionData = await database.section.data.get(sectionItem.resource_uuid);
                 await database.section.shared.extend(sectionData);
                 tmpArray.push(sectionData)
-            }))
+            }
             resolve(tmpArray)
         } else {
             resolve(null)

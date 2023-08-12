@@ -80,9 +80,9 @@ function getRole(pageUuid) {
     let roleUuid = await getRoleUuid(pageUuid);
     let tmpArray = [];
     if (roleUuid.length > 0) {
-      await Promise.all(roleUuid.map(async function(item) {
+      for (const item of roleUuid) {
         tmpArray.push(await database.role.data.get(item.resource_uuid));
-      }))
+      }
       resolve(tmpArray)
     } else {
       resolve(null)

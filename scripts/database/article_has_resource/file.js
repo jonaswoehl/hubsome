@@ -57,14 +57,14 @@ function getArticle(fileUuid) {
         })
       })
     }
-    let articleUuid = await getArticleUuid(fileUuid);
+    const articleUuid = await getArticleUuid(fileUuid);
     let tmpArray = null;
     if (articleUuid.length > 0) {
       tmpArray = [];
-      await Promise.all(articleUuid.map(async function(item) {
+      for (const item of articleUuid) {
         const articleData = await database.article.data.get(item.article_uuid);
         tmpArray.push(articleData)
-      }))
+      }
     }
     resolve(tmpArray)
   })
@@ -91,9 +91,9 @@ function getFile(articleUuid) {
     let tmpArray = null;
     if (fileUuid.length > 0) {
       tmpArray = [];
-      await Promise.all(fileUuid.map(async function(item) {
+      for (const item of fileUuid) {
         tmpArray.push(await database.file.data.get(item.resource_uuid))
-      }))
+      }
     }
     resolve(tmpArray)
   })

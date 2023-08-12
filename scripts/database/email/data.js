@@ -56,19 +56,19 @@ function getRecipient(emailUuid) {
   return new Promise(async function(resolve, reject) {
     let resourceUuid = await database.emailHasResource.all.getByEmail(emailUuid, "list");
     let recipient = [];
-    await Promise.all(resourceUuid.map(async function(item) {
+    for (const item of resourceUuid) {
       switch(item.resource) {
         case "business":
           recipient.push(await database.member.all.getByBusiness(item.resource_uuid))
           break;
         case "membership":
           let businessByMembership = await database.business.all.getByMembership(item.resource_uuid);
-          await Promise.all(businessByMembership.map(async function(businessItem) {
+          for (const businessItem of businessByMembership) {
             recipient.push(await database.member.all.getByBusiness(businessItem.uuid))
-          }))
+          }
           break;
       }
-    }))
+    }
     if (recipient.length > 0) {
       // flatten the hierarchy of the array since it might be nested
       recipient = recipient.flat()

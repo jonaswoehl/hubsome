@@ -43,9 +43,9 @@ function getAdvisor(fileUuid) {
     let advisorUuid = await getAdvisorUuid(fileUuid);
     let tmpArray = [];
     if (advisorUuid.length > 0) {
-      await Promise.all(advisorUuid.map(async function(item) {
+      for (const item of advisorUuid) {
         tmpArray.push(await database.advisor.data.get(item.resource_uuid));
-      }));
+      }
       resolve(tmpArray)
     } else {
       resolve(null)

@@ -44,9 +44,9 @@ function getScript(cookieUuid) {
     let tmpArray = null;
     if (scriptUuid.length > 0) {
       tmpArray = [];
-      await Promise.all(scriptUuid.map(async function(item) {
+      for (const item of scriptUuid) {
         tmpArray.push(await database.script.data.get(item.script_uuid))
-      }))
+      }
     }
     resolve(tmpArray)
   })
@@ -73,9 +73,9 @@ function getCookie(scriptUuid) {
     let tmpArray = null;
     if (cookieUuid.length > 0) {
       tmpArray = [];
-      await Promise.all(cookieUuid.map(async function(item) {
+      for (const item of cookieUuid) {
         tmpArray.push(await database.cookie.data.get(item.resource_uuid))
-      }))
+      }
     }
     resolve(tmpArray)
   })

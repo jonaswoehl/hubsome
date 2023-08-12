@@ -70,13 +70,13 @@ function getByEmail(emailUuid, mode) {
           default:
             if (results.length > 0) {
               // initialize the array that will hold the resources sorted by name
-              let sorted = {};
-              await Promise.all(results.map(async function(resultItem) {
+              const sorted = {};
+              for (const resultItem of results) {
                 if (resultItem.resource in sorted == false) {
                   sorted[resultItem.resource] = [];
                 }
                 sorted[resultItem.resource].push(await database[resultItem.resource].data.get(resultItem.resource_uuid))
-              }))
+              }
               resolve(sorted)
             } else {
               // there were no resources linked to the email

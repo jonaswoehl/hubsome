@@ -12,8 +12,8 @@ function index() {
             // pages
             const pageAll = core.cache.core.get("page");
             const fieldAll = core.cache.core.get("field");
-            if (pageAll !== null) {
-                await Promise.all(pageAll.map(async function(pageItem) {
+            if (pageAll) {
+                for (const pageItem of pageAll) {
                     // html
                     if (pageItem.html !== null && pageItem.html !== "") {
                         const term = extractTermFromHtml(pageItem.html);
@@ -25,14 +25,14 @@ function index() {
                         }
                     };
                     // fields
-                    if (fieldAll !== null) {
+                    if (fieldAll) {
                         await localizeFields(fieldAll, "page", pageItem)
                     };
-                }))
+                }
             }
 
             const articleAll = core.cache.core.get("article", false);
-            if (articleAll !== null) {
+            if (articleAll) {
                 for (const article of articleAll) {
                     if (article.parent !== null) {
                         continue

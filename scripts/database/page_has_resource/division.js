@@ -80,9 +80,9 @@ function getDivision(pageUuid) {
     let divisionUuid = await getDivisionUuid(pageUuid);
     let tmpArray = [];
     if (divisionUuid.length > 0) {
-      await Promise.all(divisionUuid.map(async function(item) {
+      for (const item of divisionUuid) {
         tmpArray.push(await database.division.data.get(item.resource_uuid));
-      }))
+      }
       resolve(tmpArray)
     } else {
       resolve(null)

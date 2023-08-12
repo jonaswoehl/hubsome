@@ -45,11 +45,11 @@ function getChat(messageUuid) {
         let chatUuid = await getChatUuid(messageUuid);
         if (chatUuid.length > 0) {
             let tmpArray = [];
-            await Promise.all(chatUuid.map(async function(item) {
+            for (const item of chatUuid) {
                 tmpArray.push(await database.chat.data.get({
                     uuid: item.chat_uuid
                 }))
-            }))
+            }
             resolve(tmpArray)
         } else {
             resolve(null)

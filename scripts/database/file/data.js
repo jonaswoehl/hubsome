@@ -70,11 +70,13 @@ function getPathLevel(pathName, pathPrefix) {
     // cut off the first element since it is always ""
     pathLevel.shift();
     let result = [];
-    await Promise.all(pathLevel.map(async function(pathLevelItem, index) {
+    let index = 0;
+    for (const pathLevelItem of pathLevel) {
       let pathLevelItemPath = pathLevel.slice(0, index);
       let pathLevelItemData = await getByNameAndPath(pathLevelItem, `${typeof pathPrefix !== "undefined" ? pathPrefix : "/"}${pathLevelItemPath.join("/")}`);
       result.push(pathLevelItemData);
-    }))
+      index++;
+    }
     resolve(result)
   })
 }
@@ -178,11 +180,11 @@ function removeNestedFilePath(parrentPath) {
 
 function removeResourceLink(fileUuid) {
   return new Promise(async function(resolve, reject) {
-    await Promise.all(config.resource.file.linkable.map(async function(item) {
+    for (const item of config.resource.file.linkable) {
       try {
         await database[`${item}HasResource`].file.removeFile(fileUuid);
       } catch {};
-    }));
+    }
     resolve();
   })
 }

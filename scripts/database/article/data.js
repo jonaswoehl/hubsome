@@ -137,7 +137,7 @@ function migrate(fileBuffer, fileType) {
                 insertData.push(rowData);
             }
         })
-        await Promise.all(insertData.map(async function (item) {
+        for (const item of insertData) {
             await create({
                 reference_number: item.reference_number,
                 name: item.name,
@@ -148,7 +148,7 @@ function migrate(fileBuffer, fileType) {
                 description_internal: null,
                 user_uuid: "import"
             })
-        }))
+        }
         resolve();
     })
 }

@@ -105,9 +105,9 @@ function getBusiness(memberUuid) {
     let tmpArray = null;
     if (businessUuid.length > 0) {
       tmpArray = [];
-      await Promise.all(businessUuid.map(async function(item) {
+      for (const item of businessUuid) {
         tmpArray.push(await database.business.data.get(item.business_uuid))
-      }))
+      }
     };
     resolve(tmpArray);
   })

@@ -41,9 +41,9 @@ function getActive() {
         reject(error)
       } else {
         if (results.length > 0) {
-          await Promise.all(results.map(async function(item) {
+          for (const item of results) {
             await database.advisor.shared.extend(item)
-          }))
+          }
         }
         resolve(results)
       }

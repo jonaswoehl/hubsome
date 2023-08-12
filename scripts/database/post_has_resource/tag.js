@@ -44,9 +44,9 @@ function getPost(tagUuid) {
     }
     let postUuid = await getPostUuid(tagUuid);
     let tmpArray = [];
-    await Promise.all(postUuid.map(async function(item) {
+    for (const item of postUuid) {
       tmpArray.push(await database.post.data.get(item.post_uuid))
-    }))
+    }
     resolve(tmpArray);
   })
 }

@@ -61,9 +61,9 @@ function getPage(fileUuid) {
     let tmpArray = null;
     if (pageUuid.length > 0) {
       tmpArray = [];
-      await Promise.all(pageUuid.map(async function(item) {
+      for (const item of pageUuid) {
         tmpArray.push(await database.page.data.get(item.page_uuid))
-      }))
+      }
     }
     resolve(tmpArray)
   })
@@ -90,9 +90,9 @@ function getFile(pageUuid) {
     let tmpArray = null;
     if (fileUuid.length > 0) {
       tmpArray = [];
-      await Promise.all(fileUuid.map(async function(item) {
+      for (const item of fileUuid) {
         tmpArray.push(await database.file.data.get(item.resource_uuid))
-      }))
+      }
     }
     resolve(tmpArray)
   })

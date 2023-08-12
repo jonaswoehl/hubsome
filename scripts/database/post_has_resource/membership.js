@@ -46,9 +46,9 @@ function getPost(membershipUuid) {
       let postUuid = await getPostUuid(membershipUuid);
       let tmpArray = [];
       if (postUuid.length > 0) {
-        await Promise.all(postUuid.map(async function(item) {
+        for (const item of postUuid) {
           tmpArray.push(await database.post.data.get(item.post_uuid));
-        }));
+        }
       }
       resolve(tmpArray)
     } else {
@@ -77,9 +77,9 @@ function getMembership(postUuid) {
     let membershipUuid = await getMembershipUuid(postUuid);
     if (membershipUuid.length > 0) {
       let tmpArray = [];
-      await Promise.all(membershipUuid.map(async function(item) {
+      for (const item of membershipUuid) {
         tmpArray.push(await database.membership.data.get(item.resource_uuid))
-      }))
+      }
       resolve(tmpArray)
     } else {
       resolve(null)

@@ -45,11 +45,11 @@ function getInquiry(advisorUuid) {
         let inquiryUuid = await getInquiryUuid(advisorUuid);
         if (inquiryUuid.length > 0) {
             let tmpArray = [];
-            await Promise.all(inquiryUuid.map(async function(item) {
+            for (const item of inquiryUuid) {
                 tmpArray.push(await database.inquiry.data.get({
                     uuid: item.inquiry_uuid
                 }))
-            }))
+            }
             resolve(tmpArray)
         } else {
             resolve(null)
