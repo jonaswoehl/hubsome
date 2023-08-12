@@ -102,6 +102,7 @@ function getSiteFooter(siteData, type) {
     }
     return `
         <script type="text/javascript" src="/${config.app.client.alias}/socket${config.performance.minify ? ".min" : ""}.js"></script>
+        <script type="text/javascript">const socket = new SocketClient("/");</script>
         <script type="text/javascript" src="/${config.app.client.alias}/main${config.performance.minify ? ".min" : ""}.js"></script>
         ${injectScript ? `<script type="text/javascript" data-core-type="inject">${injectScript}</script>` : ""}
         

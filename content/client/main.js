@@ -1,5 +1,3 @@
-const socket = new SocketClient("/");
-
 socket.on("_core/client/refresh", function (response) {
     const { 
         html, 
