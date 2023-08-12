@@ -1,16 +1,25 @@
 export default function(array, key, value, options) {
-    if (Array.isArray(array)) {
-        let index = array.findIndex(function(item) {
-            if (typeof item == "object") {
-                return item[key] == value
-            } else {
-                return false
-            }
-        })
-        if (index !== -1) {
-            return options.fn(array[index])
-        } else {
-            return ""
+    try {
+        if (!Array.isArray(array)) {
+            throw "expecting array as input"
         }
+        if (Array.isArray(array)) {
+            const result = array.find(function(item) {
+                if (typeof item !== "object") {
+                    return false
+                }
+                return item[key] === value
+            })
+            if (!result) {
+                return ""
+            }
+            if (options.fn) {
+                return options.fn(result)
+            }
+            return result
+        }
+    } catch(error) {
+        console.log(error)
+        return ""
     }
 }
