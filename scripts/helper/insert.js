@@ -1,14 +1,12 @@
-/*
-Inserts a piece of code into a target-block, e.g. from a particular view into the main layout
-Usage:
-  source: {{#insert "[blockname]"}}[code]{{/insert}}
-  target: {{{insert.[blockname]}}}
-*/
-
-export default function(target, block) {
-  if (!this.insert) {
-    this.insert = {};
-  };
-  this.insert[target] = block.fn(this);
-  return null;
+export default function (target, options) {
+    const { overwrite } = options.hash;
+    if (!options.data.root.insert) {
+        options.data.root.insert = {};
+    };
+    if (!overwrite && target in options.data.root.insert && typeof options.data.root.insert[target] === "string") {
+        options.data.root.insert[target] += options.fn(this)
+    } else {
+        options.data.root.insert[target] = options.fn(this);
+    }
+    return null;
 }
