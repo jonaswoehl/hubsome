@@ -9,41 +9,8 @@ const router = express.Router();
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 
-router.get("/", async function(req, res) {
-  let membershipAll = await database.membership.all.get();
-  let membershipAllExtended = await extendMembership(membershipAll);
-  function extendMembership(membershipAll) {
-    return new Promise(async function(resolve, reject) {
-      if (membershipAll.length > 0) {
-        let resultArray = [];
-        await Promise.all(membershipAll.map(async function(membershipItem) {
-          let membershipBusinessCount = await database.membership.data.getBusinessCount(membershipItem.uuid);
-          membershipItem.businessCount = membershipBusinessCount;
-          let membershipPageCount = await database.membership.data.getPageCount(membershipItem.uuid);
-          membershipItem.pageCount = membershipPageCount;
-          let membershipPostCount = await database.membership.data.getPostCount(membershipItem.uuid);
-          membershipItem.postCount = membershipPostCount;
-          // push the modified object to the array
-          resultArray.push(membershipItem);
-        }))
-        resolve(resultArray)
-      } else {
-        resolve(membershipAll)
-      }
-    })
-  }
-  res.render("site/membership/index", {
-    title: [{
-      name: "Einstellung",
-      link: "/backend/setting"
-    }, {
-      name: res.locals.terminology.resource.membership,
-      link: "/backend/membership"
-    }],
-    membership: {
-      data: membershipAllExtended
-    }
-  })
+router.get("/", function(req, res) {
+  res.render("site/membership/index", {})
 })
 
 router.get("/:uuid/edit", async function(req, res) {

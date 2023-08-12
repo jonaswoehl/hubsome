@@ -38,7 +38,7 @@ router.use(function (req, res, next) {
 // initialize the connection object that will hold request information
 router.use("/*", function (req, res, next) {
     // initialize the connection object for further access
-    res.locals.connection = new route.context.ContextRequestInformationConnectionInit();
+    res.locals.connection = new route.context.ContextRequestInformationConnectionInit(req);
     next();
 });
 
@@ -67,41 +67,28 @@ router.use(async function (req, res, next) {
     try {
         const t0 = performance.now();
         // get the cached context for the session id of the request
-        let cachedContext = core.cache.session.get(req.sessionID);
+        const contextCached = core.cache.session.get(req.sessionID, "frontend", false);
         console.log(`received data from cache after ${performance.now() - t0} ms`)
         // no context is cached yet, build the cache
-        if (!cachedContext) {
+        if (!contextCached) {
             await route.context.getFrontendPublic(res.locals, req, res);
             await route.context.getShared(res.locals, req, res);
             // only make the following data available when the member is signed in
             if (req.session.signin) {
-                // --------------------
-                // member
-                // --------------------
                 if (req.session.member) {
-                    // extend res.locals with the member specific context
                     await route.context.getMember(req.session.member.uuid, res.locals);
                 }
-                // --------------------
-                // advisor
-                // --------------------
                 if (req.session.advisor) {
-                    // extend res.locals with the advisor specific context
                     await route.context.getAdvisor(req.session.advisor.uuid, res.locals)
                 }
             }
             // write the compiled context to the cache identified by the session id
-            core.cache.session.set(req.sessionID, structuredClone(res.locals));
-            sessionContext[req.sessionID] = res.locals;
-            sessionExpress[req.sessionID] = {
-                req: req,
-                res: res
-            }
+            core.cache.session.set(req.sessionID, structuredClone(res.locals), "frontend");
         } else {
             const t0 = performance.now();
             // res.locals needs to have priority in order to reflect request level information, e.g. locale
             res.locals = {
-                ...cachedContext,
+                ...contextCached,
                 connection: {
                     ...res.locals.connection
                 }

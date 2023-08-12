@@ -9,43 +9,8 @@ custom modules
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 
-router.get("/", async function(req, res) {
-  // retreive the necessary data from the database
-  let userAll = await database.user.all.get();
-    // initialize the array that will hold the user and its additional information
-  let userAllExtended = await extendUser(userAll);
-  function extendUser(userAll) {
-    return new Promise(async function(resolve, reject) {
-      if (userAll.length > 0) {
-        let resultArray = [];
-        await Promise.all(userAll.map(async function(userItem) {
-          // get the role information for a single user
-          let userRole = await database.role.data.get(userItem.role_uuid);
-          // add the additional information to the user object
-          userItem.roleData = userRole;
-          // push the modified user object to the new array so the data can be accessed in the template
-          resultArray.push(userItem);
-        }))
-        resolve(resultArray)
-      } else {
-        resolve(userAll)
-      }
-    })
-  }
-
-  // fetch the necessary data for the select inputs
-  let genderAll = await database.gender.all.get();
-  let roleAll = await database.role.all.get();
-  // render the site
-  res.render("site/user/index", {
-    title: [{
-      name: res.locals.terminology.resource.user,
-      link: "/backend/user"
-    }],
-    user: userAllExtended,
-    gender: genderAll,
-    role: roleAll
-  })
+router.get("/", function(req, res) {
+  res.render("site/user/index", {})
 });
 
 router.get("/:uuid/edit", async function(req, res) {

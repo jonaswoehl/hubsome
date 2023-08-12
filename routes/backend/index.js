@@ -3,10 +3,14 @@
 // --------------------------------------------------
 import express from "express";
 const router = express.Router();
+import path from "path";
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
+import * as core from "../../scripts/core/index.js";
+import { ContextRequestInformationConnectionInit } from "../../scripts/route/context.js";
 import * as database from "../../scripts/database/index.js";
+import * as route from "../../scripts/route/index.js";
 // --------------------------------------------------
 // routes
 // --------------------------------------------------
@@ -28,6 +32,7 @@ import membershipRoute from "./membership.js";
 import navigationRoute from "./navigation.js";
 import pageRoute from "./page.js";
 import postRoute from "./post.js";
+import promotionRoute from "./promotion.js";
 import inquiryRoute from "./inquiry.js";
 import roleRoute from "./role.js";
 import scriptRoute from "./script.js";
@@ -37,149 +42,125 @@ import tagRoute from "./tag.js";
 import userRoute from "./user.js";
 import vacancyRoute from "./vacancy.js";
 
-// --------------------------------------------------
-// data defined in res.locals is available in every route from here
-// --------------------------------------------------
-router.use(async function(req, res, next) {
-  // get the business that runs the plattform and write it to the session for displaying purpose
-  let coreBusinessUuid = await database.setting.core.brand.getBusiness();
-  class CoreInit {
-    constructor() {
-      this.brand = {
-        business: null
-      };
-      this.link = {
-        root: null
-      };
-      this.property = null;
-    }
-  }
-  res.locals.core = new CoreInit();
-  res.locals.core.brand.business = await database.business.data.get(coreBusinessUuid);
-  res.locals.core.link.root = await database.setting.core.link.getRoot();
-  res.locals.terminology = await database.setting.core.terminology.get();
-  class SiteInit {
-    constructor() {
-      this.url = {
-        path: null,
-        base: null
-      }
-    }
-  }
-  res.locals.site = new SiteInit();
-  res.locals.site.url.path = req.path;
-  res.locals.site.url.base = req.baseUrl;
-  next();
-})
+router.use("/*", function (req, res, next) {
+    // initialize the connection object for further access
+    res.locals.connection = new ContextRequestInformationConnectionInit(req);
+    next();
+});
 
 // --------------------------------------------------
 // check if the user has an active and signed in session
 // --------------------------------------------------
-router.use(async function(req, res, next) {
-  // if the user is already signed
-  if (req.session.user) {
-    // update the role of a user on every call to make sure that changed roles take effect immediately
-    res.locals.session.user = await database.user.data.get(req.session.user.uuid);
-    if (res.locals.session.user.role_uuid !== null) {
-      res.locals.session.user.role = await database.role.data.get(res.locals.session.user.role_uuid);
-      res.locals.session.user.component = await database.roleHasResource.component.getComponent(res.locals.session.user.role_uuid);
-      res.locals.session.user.hasComponent = await database.roleHasResource.component.hasComponent(res.locals.session.user.role_uuid);
-      res.locals.session.user.config = await database.user.config.get(res.locals.session.user.uuid);
-    };
-    // exit this middleware of app.use() and proceed to the next one
-    next();
-  } else {
-    // ignore special cases to prevent infinite loops
-    // case "/" is when the user filled out the sign in form and was redirected to the email confirmation
-    // case "/signin" is when the user comes from the signin email with the signin link
-    if (req.path === "/backend" || req.path === "/signin") {
-      // exit this middleware of app.use() and proceed to the next one
-      next();
-    } else {
-      // redirect to the landing page to enforce the sign in
-      res.redirect("/backend/signin");
+router.use(function (req, res, next) {
+    // if the user is already signed
+    console.log(!req.session.user, req.path === "/", req.path === "/signin", req.path)
+    if (!req.session.user && !(req.path === "/" || req.path === "/signin")) {
+        // ignore special cases to prevent infinite loops
+        // case "/" is when the user filled out the sign in form and was redirected to the email confirmation
+        // case "/signin" is when the user comes from the signin email with the signin link
+        // redirect to the landing page to enforce the sign in
+        return res.redirect("/backend/signin");
     }
-  }
+    next();
+})
+
+router.use(function (req, res, next) {
+    const contextCached = core.cache.session.get(req.sessionID, "backend", false);
+    if (!contextCached) {
+        route.context.getUser(res.locals, req);
+        core.cache.session.set(req.sessionID, structuredClone(res.locals), "backend");
+    } else {
+        res.locals = {
+            ...contextCached,
+            connection: {
+                ...res.locals.connection
+            }
+        }
+    }
+    if (res.locals._tmp) {
+        delete res.locals._tmp;
+    }
+    next();
 })
 
 // --------------------------------------------------
 // dashboard
 // --------------------------------------------------
-router.get("/", async function(req, res) {
-  let sessionUser = await database.session.all.getResource("user");
-  let sessionMember = await database.session.all.getResource("member");
-  let sessionAdvisor = await database.session.all.getResource("advisor");
-  res.render("site/index", {
-    title: [{
-      name: "Dashboard",
-      link: "/backend/dashboard"
-    }],
-    style: {
-      content: {
-        header: {
-          visible: false
+router.get("/", async function (req, res) {
+    let sessionUser = await database.session.all.getResource("user");
+    let sessionMember = await database.session.all.getResource("member");
+    let sessionAdvisor = await database.session.all.getResource("advisor");
+    res.render("site/index", {
+        title: [{
+            name: "Dashboard",
+            link: "/backend/dashboard"
+        }],
+        style: {
+            content: {
+                header: {
+                    visible: false
+                }
+            }
+        },
+        event: {
+            api: {
+                request: await getDataset("api", "request"),
+            },
+            business: {
+                create: await getDataset("business", "create")
+            },
+            file: {
+                upload: await getDataset("file", "upload")
+            },
+            member: {
+                create: await getDataset("member", "create"),
+                signin: await getDataset("member", "signin")
+            },
+            page: {
+                view: await getDataset("page", "view")
+            },
+            share: {
+                create: await getDataset("share", "create"),
+                view: await getDataset("share", "view")
+            },
+            user: {
+                create: await getDataset("user", "create"),
+                signin: await getDataset("user", "signin")
+            }
+        },
+        sign_in: {
+            advisor: sessionAdvisor,
+            member: sessionMember,
+            user: sessionUser
         }
-      }
-    },
-    event: {
-      api: {
-        request: await getDataset("api", "request"),
-      },
-      business: {
-        create: await getDataset("business", "create")
-      },
-      file: {
-        upload: await getDataset("file", "upload")
-      },
-      member: {
-        create: await getDataset("member", "create"),
-        signin: await getDataset("member", "signin")
-      },
-      page: {
-        view: await getDataset("page", "view")
-      },
-      share: {
-        create: await getDataset("share", "create"),
-        view: await getDataset("share", "view")
-      },
-      user: {
-        create: await getDataset("user", "create"),
-        signin: await getDataset("user", "signin")
-      }
-    },
-    sign_in: {
-      advisor: sessionAdvisor,
-      member: sessionMember,
-      user: sessionUser
-    }
-  });
+    });
 })
 
 function getDataset(resource, event) {
-  return new Promise(async function(resolve, reject) {
-    try {
-      const data = await database.event.all.getByResourceAndDate(resource, event, "current_month", "day");
-      const previous = await database.event.all.getByResourceAndDate(resource, event, "previous_month", "day");
-      const length = sumEventActions(data);
-      const trend = ((length / sumEventActions(previous) * 100) - 100).toFixed(2);
+    return new Promise(async function (resolve, reject) {
+        try {
+            const data = await database.event.all.getByResourceAndDate(resource, event, "current_month", "day");
+            const previous = await database.event.all.getByResourceAndDate(resource, event, "previous_month", "day");
+            const length = sumEventActions(data);
+            const trend = ((length / sumEventActions(previous) * 100) - 100).toFixed(2);
 
-      function sumEventActions(data) {
-        let length = 0;
-        Object.entries(data).forEach(function(item) {
-          length += item[1].length
-        })
-        return length
-      }
-      resolve({
-        data: data,
-        previous: previous,
-        length: length,
-        trend: trend
-      })
-    } catch(error) {
-      reject(error)
-    }
-  })
+            function sumEventActions(data) {
+                let length = 0;
+                Object.entries(data).forEach(function (item) {
+                    length += item[1].length
+                })
+                return length
+            }
+            resolve({
+                data: data,
+                previous: previous,
+                length: length,
+                trend: trend
+            })
+        } catch (error) {
+            reject(error)
+        }
+    })
 }
 
 
@@ -201,6 +182,7 @@ router.use("/membership", membershipRoute);
 router.use("/navigation", navigationRoute);
 router.use("/page", pageRoute);
 router.use("/post", postRoute);
+router.use("/promotion", promotionRoute);
 router.use("/inquiry", inquiryRoute);
 router.use("/role", roleRoute);
 router.use("/script", scriptRoute);
@@ -211,4 +193,4 @@ router.use("/vacancy", vacancyRoute);
 router.use("/setting", settingRoute);
 
 export default router;
-export {getDataset}
+export { getDataset }

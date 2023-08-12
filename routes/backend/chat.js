@@ -8,20 +8,8 @@ const router = express.Router();
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
 
-router.get("/", async function(req, res) {
-    const chatAll = await database.chat.all.get();
-    if (chatAll !== null) {
-        for (const chatItem of chatAll) {
-            await database.chat.shared.extend(chatItem)
-        }
-    }
-    res.render("site/chat/index", {
-        title: [{
-            name: "Chat",
-            link: "/backend/chat"
-        }],
-        chat: chatAll
-    })
+router.get("/", function(req, res) {
+    res.render("site/chat/index", {})
 })
 
 router.get("/:uuid/edit", async function(req, res) {

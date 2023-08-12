@@ -7,22 +7,9 @@ const router = express.Router();
 // custom modules
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
-import * as shared from "../../scripts/shared/index.js";
 
-router.get("/", async function(req, res) {
-    const inquiryAll = await database.inquiry.all.get();
-    if (inquiryAll !== null) {
-        for (const inquiryItem of inquiryAll) {
-            await database.inquiry.shared.extend(inquiryItem);
-        }        
-    }
-    res.render("site/inquiry/index", {
-        title: [{
-            name: "Anfrage",
-            link: "/backend/inquiry"
-          }],
-          inquiry: inquiryAll
-    })
+router.get("/", function(req, res) {
+    res.render("site/inquiry/index", {})
 })
 
 router.get("/:uuid/edit", async function(req, res) {

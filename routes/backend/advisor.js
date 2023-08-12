@@ -8,29 +8,8 @@ custom modules
 */
 import * as database from "../../scripts/database/index.js";
 
-router.get("/", async function(req, res) {
-  // retreive the necessary data from the database
-  const advisorData = await database.advisor.all.get();
-  // retreive the necessary data from the database
-  const businessAll = await database.business.all.get();
-  if (businessAll !== null) {
-    await businessAll.map(async function(businessItem) {
-      await database.business.shared.extendResource(businessItem)
-    })    
-  }
-  const divisionAll = await database.division.all.get();
-  const genderAll = await database.gender.all.get();
-  // render the site
-  res.render("site/advisor/index", {
-    title: [{
-      name: res.locals.terminology.resource.advisor,
-      link: "/backend/advisor"
-    }],
-    advisor: advisorData,
-    business: businessAll,
-    division: divisionAll,
-    gender: genderAll
-  })
+router.get("/", function(req, res) {
+  res.render("site/advisor/index", {})
 });
 
 router.get("/:uuid/edit", async function(req, res) {

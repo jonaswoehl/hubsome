@@ -8,17 +8,8 @@ const router = express.Router();
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
 
-router.get("/", async function(req, res) {
-    const fieldAll = await database.field.all.get();
-    res.render("site/field/index", {
-        title: [{
-            name: "Feld",
-            link: "/backend/field"
-        }],
-        field: fieldAll,
-        resource: database.field.shared.resource,
-        type: database.field.shared.type
-    })
+router.get("/", function(req, res) {
+    res.render("site/field/index", {})
 })
 
 router.get("/:uuid/edit", async function(req, res) {

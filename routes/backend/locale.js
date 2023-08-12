@@ -8,15 +8,8 @@ const router = express.Router();
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
 
-router.get("/", async function(req, res) {
-    const localeAll = await database.locale.all.get();
-    res.render("site/locale/index", {
-        title: [{
-            name: "Übersetzung",
-            link: "/backend/locale"
-        }],
-        locale: localeAll
-    })
+router.get("/", function(req, res) {
+    res.render("site/locale/index", {})
 })
 
 router.get("/:language?/:resource?/:resource_uuid?/edit", async function(req, res) {

@@ -7,12 +7,8 @@ const router = express.Router();
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 
-router.get("/", async function(req, res) {
-  // get the business that runs the plattform and write it to the session for displaying purpose
-  let coreBusinessUuid = await database.setting.core.brand.getBusiness();
-  res.render("site/signin", {
-    layout: "site"
-  });
+router.get("/", function(req, res) {
+  res.render("site/signin", {});
 })
 
 export default router;

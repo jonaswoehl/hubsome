@@ -8,31 +8,8 @@ custom modules
 */
 import * as database from "../../scripts/database/index.js";
 
-router.get("/", async function(req, res) {
-  // get all registered members
-  const memberAll = await database.member.all.get();
-  if (memberAll !== null) {
-    await Promise.all(memberAll.map(async function(memberItem) {
-      await database.member.shared.extend(memberItem)
-    }))
-  }
-  const genderAll = await database.gender.all.get();
-  const businessAll = await database.business.all.get();
-  if (businessAll !== null) {
-    await Promise.all(businessAll.map(async function(businessItem) {
-      await database.business.shared.extendResource(businessItem)
-    }))    
-  }
-  // render the site
-  res.render("site/member/index", {
-    title: [{
-      name: res.locals.terminology.resource.member,
-      link: "/backend/member"
-    }],
-    member: memberAll,
-    gender: genderAll,
-    business: businessAll
-  })
+router.get("/", function(req, res) {
+  res.render("site/member/index", {})
 })
 
 /*

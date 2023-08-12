@@ -8,22 +8,8 @@ const router = express.Router();
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
 
-router.get("/", async function (req, res, next) {
-    const vacancyAll = await database.vacancy.all.get();
-    if (vacancyAll) {
-        for (const item of vacancyAll) {
-            await database.vacancy.shared.extend(item)
-        }
-    }
-    const businessAll = await database.business.all.get();
-    res.render("site/vacancy/index", {
-        title: [{
-            name: res.locals.terminology.resource.vacancy,
-            link: "/backend/vacancy"
-        }],
-        business: businessAll,
-        vacancy: vacancyAll
-    })
+router.get("/", function (req, res, next) {
+    res.render("site/vacancy/index", {})
 })
 
 router.get("/:uuid/edit", async function (req, res, next) {

@@ -9,28 +9,18 @@ const router = express.Router();
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 
-router.get("/", async function(req, res) {
-  let emailData = await database.email.all.get();
-  let emailDataExtended = await extendEmailData(emailData);
-  res.render("site/email/index", {
-    title: [{
-      name: "E-Mail",
-      link: "/backend/email"
-    }],
-    email: {
-      data: emailDataExtended
-    }
-  })
+router.get("/", function(req, res) {
+  res.render("site/email/index", {})
 })
 
 function extendEmailData(emailData) {
   return new Promise(async function(resolve, reject) {
     if (emailData.length > 0) {
       let resultArray = [];
-      await Promise.all(emailData.map(async function(emailDataItem) {
+      for (const emailDataItem of emailData) {
         emailDataItem.recipient = await database.emailHasResource.all.getByEmail(emailDataItem.uuid, null);
         resultArray.push(emailDataItem);
-      }))
+      }
       resolve(resultArray)
     } else {
       resolve(emailData)
@@ -41,9 +31,9 @@ function extendEmailData(emailData) {
 router.get("/add", async function(req, res) {
   const advisorData = await database.advisor.all.get();
   const businessData = await database.business.all.get();
-  await Promise.all(businessData.map(async function(businessItem) {
+  for (const businessItem of businessData) {
     await database.business.shared.extendResource(businessItem)
-  }))
+  }
   const memberData = await database.member.all.get();
   const membershipData = await database.membership.all.get();
   res.render("site/email/add", {
@@ -69,9 +59,9 @@ router.get("/:uuid/edit", async function(req, res) {
   emailData.mailbox = await database.mailbox.data.get(emailData.mailbox_uuid);
   const advisorData = await database.advisor.all.get();
   const businessData = await database.business.all.get();
-  await Promise.all(businessData.map(async function(businessItem) {
+  for (const businessItem of businessData) {
     await database.business.shared.extendResource(businessItem)
-  }))
+  }
   const divisionData = await database.division.all.get();
   const memberData = await database.member.all.get();
   const membershipData = await database.membership.all.get();

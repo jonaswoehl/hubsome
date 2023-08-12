@@ -10,7 +10,6 @@ import { Status } from "../../scripts/shared/status.js";
 import * as core from "../../scripts/core/index.js";
 import * as route from "../../scripts/route/index.js";
 import * as locale from "../../scripts/locale/index.js";
-import * as database from "../../scripts/database/index.js";
 import * as theme from "../../scripts/theme/index.js";
 
 router.get("/*", async function (req, res) {
@@ -136,7 +135,7 @@ router.get("/*", async function (req, res) {
         res.locals.site.request = siteData;
         res.locals.inject.header = route.inject.getSiteHeader(siteData);
         res.locals.inject.footer = route.inject.getSiteFooter(siteData);
-        core.cache.session.set(req.sessionID, res.locals);
+        core.cache.session.set(req.sessionID, res.locals, "frontend");
         // --------------------
         // regular route
         // --------------------

@@ -8,20 +8,8 @@ const router = express.Router();
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
 
-router.get("/", async function(req, res) {
-  let fileBackup = await database.file.all.getByKind("backup");
-  res.render("site/backup/index", {
-    title: [{
-      name: "Einstellung",
-      link: "/backend/setting"
-    }, {
-      name: "Datensicherung",
-      link: "/backend/backup"
-    }],
-    file: {
-      data: fileBackup
-    }
-  })
+router.get("/", function(req, res) {
+  res.render("site/backup/index", {})
 })
 
 export default router;

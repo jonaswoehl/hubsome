@@ -7,100 +7,69 @@ import path from "path";
 // --------------------------------------------------
 // custom modules
 // --------------------------------------------------
-import * as config from "../../config.js";
 import * as database from "../../scripts/database/index.js";
-import * as shared from "../../scripts/shared/index.js";
 
-router.get("/", async function(req, res) {
-  let tagAll = await database.tag.all.get();
-  let tagAllExtended = await extendTag(tagAll);
-  function extendTag(tagAll) {
-    return new Promise(async function(resolve, reject) {
-      if (tagAll.length > 0) {
-        let resultArray = [];
-        await Promise.all(tagAll.map(async function(tagItem, index) {
-          let tagPostCount = await database.tag.data.getPostCount(tagItem.uuid);
-          tagItem.postCount = tagPostCount;
-          // push the modified object to the array
-          resultArray.push(tagItem);
-        }))
-        resolve(resultArray)
-      } else {
-        resolve(tagAll)
-      }
-    })
-  }
-  res.render("site/tag/index", {
-    title: [{
-      name: "Einstellung",
-      link: "/backend/setting"
-    }, {
-      name: "Tag",
-      link: "/backend/tag"
-    }],
-    tag: {
-      data: tagAllExtended
-    }
-  })
+router.get("/", function (req, res) {
+    res.render("site/tag/index", {})
 })
 
-router.get("/edit", async function(req, res) {
-  // get the uuid from the query paramter in the request url
-  let tagUuid = req.query.uuid;
-  // retreive the necessary data from the database
-  let tagData = await database.tag.data.get(tagUuid);
-  let tagPostAll = await database.postHasResource.tag.getPost(tagUuid);
-  let tagPost = await getResource(tagPostAll, "post");
-  function getResource(tagResourceAll, resourceGroup) {
-    return new Promise(function(resolve, reject) {
-      if (tagResourceAll.length > 0) {
-        let resultArray = [];
-        tagResourceAll.forEach(async function(tagResourceItem, index) {
-          let resourceData = await database[resourceGroup].data.get(tagResourceItem[resourceGroup + "_uuid"]);
-          resultArray.push(resourceData);
-          if (index == tagResourceAll.length - 1) {
-            resolve(resultArray);
-          }
+router.get("/edit", async function (req, res) {
+    // get the uuid from the query paramter in the request url
+    let tagUuid = req.query.uuid;
+    // retreive the necessary data from the database
+    let tagData = await database.tag.data.get(tagUuid);
+    let tagPostAll = await database.postHasResource.tag.getPost(tagUuid);
+    let tagPost = await getResource(tagPostAll, "post");
+    function getResource(tagResourceAll, resourceGroup) {
+        return new Promise(function (resolve, reject) {
+            if (tagResourceAll.length > 0) {
+                let resultArray = [];
+                tagResourceAll.forEach(async function (tagResourceItem, index) {
+                    let resourceData = await database[resourceGroup].data.get(tagResourceItem[resourceGroup + "_uuid"]);
+                    resultArray.push(resourceData);
+                    if (index == tagResourceAll.length - 1) {
+                        resolve(resultArray);
+                    }
+                })
+            } else {
+                resolve(null)
+            }
         })
-      } else {
-        resolve(null)
-      }
-    })
-  }
-  // initialize the variables as empty and with no type (otherwise it would be detected in the handlebars helper in any case)
-  let createdBy;
-  let updatedBy;
-  if (tagData.created_by !== "setup") {
-    // check if the advisor was created on the database setup
-    createdBy = await database.user.data.get(tagData.created_by);
-  } else {
-    // set the variable type as object
-    createdBy = new Object();
-    // display an information that the dataset was created on database creation
-    createdBy.placeholder = "Setup-Prozess"
-  }
-  if (tagData.updated_by !== null) {
-    // check if the advisor was created on the database setup
-    updatedBy = await database.user.data.get(tagData.updated_by);
-  }
-  res.render("site/tag/edit", {
-    title: [{
-      name: "Einstellung",
-      link: "/backend/setting"
-    }, {
-      name: "Tag",
-      link: "/backend/tag"
-    }, {
-      name: "Bearbeiten",
-      link: "/backend/tag"
-    }],
-    tag: {
-      created_by: createdBy,
-      data: tagData,
-      post: tagPost,
-      updated_by: updatedBy
     }
-  })
+    // initialize the variables as empty and with no type (otherwise it would be detected in the handlebars helper in any case)
+    let createdBy;
+    let updatedBy;
+    if (tagData.created_by !== "setup") {
+        // check if the advisor was created on the database setup
+        createdBy = await database.user.data.get(tagData.created_by);
+    } else {
+        // set the variable type as object
+        createdBy = new Object();
+        // display an information that the dataset was created on database creation
+        createdBy.placeholder = "Setup-Prozess"
+    }
+    if (tagData.updated_by !== null) {
+        // check if the advisor was created on the database setup
+        updatedBy = await database.user.data.get(tagData.updated_by);
+    }
+    res.render("site/tag/edit", {
+        title: [{
+            name: "Einstellung",
+            link: "/backend/setting"
+        }, {
+            name: "Tag",
+            link: "/backend/tag"
+        }, {
+            name: "Bearbeiten",
+            link: "/backend/tag"
+        }],
+        tag: {
+            created_by: createdBy,
+            data: tagData,
+            post: tagPost,
+            updated_by: updatedBy
+        }
+    })
 })
 
 export default router;

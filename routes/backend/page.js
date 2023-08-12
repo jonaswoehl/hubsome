@@ -8,122 +8,78 @@ const router = express.Router();
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
 import * as file from "../../scripts/file/index.js";
+import * as core from "../../scripts/core/index.js";
 
-router.get("/", async function(req, res) {
-  // retreive the required information from the database
-  const pageData = await database.page.all.get();
-  await Promise.all(pageData.map(async function(pageItem) {
-    await database.page.shared.extendWithResource(pageItem)
-  }))
-  const collection = [];
-  pageData.forEach(function(page) {
-    // get only the collection slug for grouping pages by their collection
-    const collectionMatch = page.url.match(/\/.*\/.*\//g);
-    let collectionSlug = "";
-    // make sure that a collection was found before overwriting the empty collectionSlug variable
-    if (collectionMatch !== null && collectionMatch.length > 0) {
-      collectionSlug = collectionMatch[0]
+router.get("/", function (req, res) {
+    // retreive the required information from the database
+    const pageData = core.cache.core.get("page", false);
+    const collection = [];
+    for (const page of pageData) {
+        // get only the collection slug for grouping pages by their collection
+        const collectionMatch = page.url.match(/\/.*\/.*\//g);
+        let collectionSlug = "";
+        // make sure that a collection was found before overwriting the empty collectionSlug variable
+        if (collectionMatch !== null && collectionMatch.length > 0) {
+            collectionSlug = collectionMatch[0]
+        }
+        // ----------
+        // sort the pages by collection
+        // ----------
+        // check if the collection is already present in the collection array
+        if (collection.some(function (item) {
+            return item.collection == collectionSlug
+        })) {
+            // get the index of the collection inside the collection array
+            let index = collection.findIndex(function (test) {
+                return test.collection == collectionSlug
+            });
+            // add the current page item to the proper collection inside the array
+            collection[index].page.push(page)
+        } else {
+            // if the collection is not yet in the collection array, create it
+            collection.push({
+                collection: collectionSlug,
+                page: [page]
+            })
+        }
+
     }
-    // ----------
-    // sort the pages by collection
-    // ----------
-    // check if the collection is already present in the collection array
-    if (collection.some(function(item) {
-      return item.collection == collectionSlug
-    })) {
-      // get the index of the collection inside the collection array
-      let index = collection.findIndex(function(test) {
-        return test.collection == collectionSlug
-      });
-      // add the current page item to the proper collection inside the array
-      collection[index].page.push(page)
-    } else {
-      // if the collection is not yet in the collection array, create it
-      collection.push({
-        collection: collectionSlug,
-        page: [page]
-      })
-    }
-  })
-  // sort the collections array alphabetically by the collection name
-  collection.sort(function(a, b) {
-    return a.collection.localeCompare(b.collection)
-  })
-  const linkRoot = await database.setting.core.link.getRoot();
-  // render the site
-  res.render("site/page/index", {
-    title: [{
-      name: "Seite",
-      link: "/backend/page"
-    }],
-    collection: collection,
-    page: {
-      data: pageData
-    },
-    link: {
-      root: linkRoot
-    }
-  })
+    // sort the collections array alphabetically by the collection name
+    collection.sort(function (a, b) {
+        return a.collection.localeCompare(b.collection)
+    })
+    // render the site
+    res.render("site/page/index", {
+        title: [{
+            name: "Seite",
+            link: "/backend/page"
+        }],
+        collection: collection,
+        page: {
+            data: pageData
+        }
+    })
 })
 
-router.get("/:uuid/edit", async function(req, res) {
-  const pageUuid = req.params.uuid;
-  // retreive the required information from the database
-  const pageData = await database.page.data.get(pageUuid);
-  await database.page.shared.extendWithResource(pageData)
-  const membershipData = await database.membership.all.get();
-  const pageMembership = await database.pageHasResource.membership.getMembership(pageUuid);
-  const divisionData = await database.division.all.get();
-  const pageDivsion = await database.pageHasResource.division.getDivision(pageUuid);
-  const roleData = await database.role.all.get();
-  const pageRole = await database.pageHasResource.role.getRole(pageUuid);
-  const pageTag = await database.pageHasResource.tag.getTag(pageUuid);
-  const tagData = await database.tag.all.getInternal();
-  const pathData = await database.file.all.getByPath(file.utility.createMediaPathRelative("page", pageUuid, "custom"));
-  const resource = [{
-    uuid: "advisor",
-    name: res.locals.terminology.resource.advisor
-  }, {
-    uuid: "member",
-    name: res.locals.terminology.resource.member
-  }, {
-    uuid: "user",
-    name: res.locals.terminology.resource.user
-  }];
-  // render the site
-  res.render("site/page/edit", {
-    title: [{
-      name: "Seite",
-      link: "/backend/page"
-    }, {
-      name: "Bearbeiten",
-      link: "/backend/page"
-    }],
-    page: {
-      data: pageData,
-      division: pageDivsion,
-      membership: pageMembership,
-      role: pageRole,
-      tag: pageTag
-    },
-    file: {
-      path: {
-        data: pathData
-      },
-      view: {
-        hidden: {
-          size: true,
-          sidebar: true,
-          updated_at: true
-        }
-      }
-    },
-    membership: membershipData,
-    division: divisionData,
-    role: roleData,
-    tag: tagData,
-    resource: resource
-  })
+router.get("/:uuid/edit", async function (req, res) {
+    const { uuid } = req.params;
+    // retreive the required information from the database
+    const pageData = await database.page.data.get(uuid);
+    database.page.shared.extend(pageData);
+    await database.page.shared.extendWithResource(pageData);
+    const pathData = await database.file.all.getByPath(file.utility.createMediaPathRelative("page", uuid, "custom"));
+    const languageSupported = await database.setting.core.language.getAvailable();
+    // render the site
+    res.render("site/page/edit", {
+        title: [{
+            name: "Seite",
+            link: "/backend/page"
+        }, {
+            name: "Bearbeiten",
+            link: "/backend/page"
+        }],
+        page: pageData
+    })
 })
 
 export default router;

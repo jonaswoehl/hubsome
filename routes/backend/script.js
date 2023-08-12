@@ -8,15 +8,8 @@ const router = express.Router();
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
 
-router.get("/", async function(req, res) {
-    const scriptAll = await database.script.all.get();
-    res.render("site/script/index", {
-        title: [{
-            name: "Scripts",
-            link: "/backend/script"
-        }],
-        script: scriptAll
-    })
+router.get("/", function(req, res) {
+    res.render("site/script/index", {})
 })
 
 router.get("/:uuid/edit", async function(req, res) {

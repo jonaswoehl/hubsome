@@ -8,37 +8,8 @@ const router = express.Router();
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
 
-router.get("/", async function(req, res) {
-  let divisionAll = await database.division.all.get();
-  let divisionAllExtended = await extendDivision(divisionAll);
-  function extendDivision(divisionAll) {
-    return new Promise(async function(resolve, reject) {
-      if (divisionAll.length > 0) {
-        let resultArray = [];
-        await Promise.all(divisionAll.map(async function(divisionItem) {
-          let divisionAdvisorCount = await database.division.data.getAdvisorCount(divisionItem.uuid);
-          divisionItem.advisorCount = divisionAdvisorCount;
-          // push the modified object to the array
-          resultArray.push(divisionItem);
-        }))
-        resolve(resultArray)
-      } else {
-        resolve(divisionAll)
-      }
-    })
-  }
-  res.render("site/division/index", {
-    title: [{
-      name: "Einstellung",
-      link: "/backend/setting"
-    }, {
-      name: res.locals.terminology.resource.division,
-      link: "/backend/division"
-    }],
-    division: {
-      data: divisionAllExtended
-    }
-  })
+router.get("/", function(req, res) {
+  res.render("site/division/index", {})
 })
 
 router.get("/edit", async function(req, res) {

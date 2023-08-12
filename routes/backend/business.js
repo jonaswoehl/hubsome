@@ -8,30 +8,8 @@ custom modules
 */
 import * as database from "../../scripts/database/index.js";
 
-router.get("/", async function(req, res) {
-  // get all businesses
-  const businessAll = await database.business.all.get();
-  if (businessAll !== null) {
-    await Promise.all(businessAll.map(async function(businessItem) {
-      await database.business.shared.extendResource(businessItem);
-      businessItem.memberCount = await database.business.data.getMemberCount(businessItem.uuid);
-    }))    
-  }
-  // render the overview of the businesses
-  res.render("site/business/index", {
-    title: [{
-      name: res.locals.terminology.resource.business,
-      link: "/backend/business"
-    }],
-    business: businessAll,
-    fileType: [{
-      uuid: "xlsx",
-      name: "Excel"
-    }, {
-      uuid: "csv",
-      name: "CSV"
-    }]
-  })
+router.get("/", function(req, res) {
+  res.render("site/business/index", {})
 })
 
 router.get("/:uuid/edit", async function(req, res) {
@@ -47,23 +25,6 @@ router.get("/:uuid/edit", async function(req, res) {
   const businessCountry = await database.country.data.get(businessData.country_uuid);
   const businessAdvisor = await database.businessHasResource.advisor.getAdvisor(businessUuid);
   const contactData = await database.businessHasResource.contact.getMember(businessUuid);
-  // initialize the variables as empty and with no type (otherwise it would be detected in the handlebars helper in any case)
-  let createdBy;
-  let updatedBy;
-  // evaluate which names to display
-  if (businessData.created_by !== "setup") {
-    // check if the advisor was created on the database setup
-    createdBy = await database.user.data.get(businessData.created_by);
-  } else {
-    // set the variable type as object
-    createdBy = new Object();
-    // display an information that the dataset was created on database creation
-    createdBy.placeholder = "Setup-Prozess"
-  }
-  if (businessData.updated_by !== null) {
-    // check if the advisor was created on the database setup
-    updatedBy = await database.user.data.get(businessData.updated_by);
-  }
   res.render("site/business/edit", {
     title: [{
       name: res.locals.terminology.resource.business,

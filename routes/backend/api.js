@@ -9,20 +9,8 @@ const router = express.Router();
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
 
-router.get("/", async function (req, res) {
-    let apiData = await database.api.all.get();
-    res.render("site/api/index", {
-        title: [{
-            name: "Einstellung",
-            link: "/backend/setting"
-        }, {
-            name: "API-Zugang",
-            link: "/backend/api"
-        }],
-        api: {
-            data: apiData
-        }
-    })
+router.get("/", function (req, res) {
+    res.render("site/api/index", {})
 })
 
 router.get("/:uuid/edit", async function (req, res) {

@@ -12,13 +12,7 @@ import * as theme from "../../scripts/theme/index.js";
 import * as core from "../../scripts/core/index.js";
 
 router.get("/", function(req, res) {
-  // render the site
-  res.render("site/setting/list", {
-    title: [{
-      name: "Einstellung",
-      link: "/backend/setting"
-    }],
-  })
+  res.render("site/setting/index", {})
 })
 
 router.get("/core", async function(req, res) {

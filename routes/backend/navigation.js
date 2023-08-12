@@ -8,25 +8,8 @@ const router = express.Router();
 // --------------------------------------------------
 import * as database from "../../scripts/database/index.js";
 
-router.get("/", async function(req, res) {
-  const navigationFrontendAll = await database.navigation.all.getByType("frontend");
-  if (navigationFrontendAll !== null) {
-    for (const navigationItem of navigationFrontendAll) {
-      await database.navigation.shared.extend(navigationItem)
-    }    
-  }
-  res.render("site/navigation/index", {
-    title: [{
-      name: "Einstellung",
-      link: "/backend/setting"
-    }, {
-      name: "Navigation",
-      link: "/backend/navigation"
-    }],
-    navigation: {
-      data: navigationFrontendAll
-    }
-  })
+router.get("/", function(req, res) {
+  res.render("site/navigation/index", {})
 })
 
 router.get("/:uuid/edit", async function(req, res) {
