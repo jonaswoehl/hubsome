@@ -44,6 +44,8 @@ class Engine {
             }
         };
 
+        this.callbackQueue = new Map();
+
         this.engine = this.expressRenderView.bind(this)
     }
 
@@ -148,7 +150,6 @@ class Engine {
      * 
      * @param {*} filePath 
      * @param {*} options 
-     * @param {*} callback 
      */
     async renderViewFromFile(filePath, options) {
         try {
@@ -157,9 +158,20 @@ class Engine {
             }, "view");
             const t1 = performance.now()
             const renderOptions = await this.getRenderOptions(options, "view");
+            const regexRoot = new RegExp(`^${path.join(config.app.root, config.app.view.path ?? "", config.app.view.directory)}/`, "gm");
+            renderOptions.data.engine.view = filePath.replace(regexRoot, "");
             console.log(`[engine] getRenderOptions took ${performance.now() - t1} ms`);
             let html = this.renderTemplate(template, options, renderOptions);
             html = await this.extendWithLayout(html, options, options, renderOptions);
+            if (this.callbackQueue.has("renderViewFromFile")) {
+                for (const callback of this.callbackQueue.get("renderViewFromFile").values()) {
+                    if (callback.constructor.name === "AsyncFunction") {
+                        await callback(filePath, options, html)
+                    } else {
+                        callback(filePath, options, html)
+                    }
+                }
+            }
             return html
         } catch(error) {
             throw error
@@ -313,6 +325,23 @@ class Engine {
         }
     }
 
+    on(listener, callback) {
+        try {
+            switch (listener) {
+                case "renderViewFromFile":
+                    if (!this.callbackQueue.has(listener)) {
+                        this.callbackQueue.set(listener, new Set())
+                    }
+                    this.callbackQueue.get(listener).add(callback)
+                    break;
+                default:
+                    throw `listener "${listener}" invalid`
+            }
+        } catch(error) {
+            throw error
+        }
+    }
+
 }
 
 
@@ -323,6 +352,12 @@ const backend = new Engine({
     helpers: helperBackend,
     identifier: "backend"
 });
+
+backend.on("renderViewFromFile", function(filePath, options, html) {
+    const cache = core.cache.session.get(options.session.id, "backend");
+    const regex = new RegExp(`^${path.join(config.app.root, config.app.view.path ?? "", config.app.view.directory)}/|\.hbs$`, "gm");
+    cache._view = filePath.replaceAll(regex, "");
+})
 
 
 import * as coreCache from "../cache/index.js";
