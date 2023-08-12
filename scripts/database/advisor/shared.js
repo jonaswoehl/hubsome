@@ -35,6 +35,7 @@ async function extend(advisorItem, options) {
 			}
 		}
 		advisorItem.gender = advisorItem.gender_uuid ? await database.gender.data.get(advisorItem.gender_uuid) : null;
+		advisorItem._resource = "advisor";
 		return advisorItem
 	} catch (error) {
 		throw error

@@ -39,6 +39,7 @@ function extend(chatItem, options) {
                 }
             }
             chatItem[chatItem.resource] = await database[chatItem.resource].data.get(chatItem.resource_uuid);
+            chatItem._resource = "chat";
             resolve(chatItem)
         } catch(error) {
             reject(error)

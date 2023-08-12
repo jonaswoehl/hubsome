@@ -26,6 +26,7 @@ function extend(memberItem, options) {
             // memberItem.membership = memberItem.membership_uuid !== null ? await database.membership.data.get(memberItem.membership_uuid) : null;
             memberItem.event = await database.event.data.getByResource("member", memberItem.uuid);
             memberItem.gender = memberItem.gender_uuid !== null ? await database.gender.data.get(memberItem.gender_uuid) : null;
+            memberItem._resource = "member";
             resolve(memberItem)
         } catch(error) {
             reject(error)

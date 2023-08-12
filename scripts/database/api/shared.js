@@ -14,6 +14,8 @@ async function extend(apiItem) {
                 await database.article.shared.extend(item);
             }
         }
+        apiItem._resource = "api";
+        return apiItem
     } catch (error) {
         throw error
     }

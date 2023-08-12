@@ -18,7 +18,6 @@ const database = {
 const defaultColumn = ["id", "uuid", "reference_number", "name", "type", "config", "active", "description", "price_cost", "price_sales", "vendor_uuid", "created_at", "created_by", "updated_at", "updated_by", "version"];
 async function extend(articleItem, options) {
     try {
-        articleItem._resource = "article";
         articleItem.config = JSON.parse(articleItem.config);
         const settingCoreArticle = await database.setting.core.article.get();
         const parentData = await database.articleHasResource.article.getArticleParent(articleItem.uuid);
@@ -52,7 +51,7 @@ async function extend(articleItem, options) {
             },
             file: await database.articleHasResource.file.getFile(articleItem.uuid)
         };
-        const cacheCoreSetting = core.cache.core.get("setting");
+        const cacheCoreSetting = core.cache.core.get("setting", false);
         const urlRoot = cacheCoreSetting.core.link.root.url ?? config.app.url;
         if (articleItem.file.media.avatar !== null) {
             for (const avatar of articleItem.file.media.avatar) {
@@ -66,6 +65,7 @@ async function extend(articleItem, options) {
             articleItem.vendor = await database.business.data.get(articleItem.vendor_uuid);
             await database.business.shared.extendResource(articleItem.vendor);
         }
+        articleItem._resource = "article";
         return articleItem
     } catch (error) {
         throw error

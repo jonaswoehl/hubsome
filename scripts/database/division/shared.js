@@ -16,6 +16,7 @@ async function extend(divisionItem, options) {
                 }
             };
         }
+        divisionItem._resource = "division";
         return divisionItem
     } catch(error) {
         throw error

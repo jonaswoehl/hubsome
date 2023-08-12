@@ -58,6 +58,7 @@ function extendResource(cartItem) {
                     cartItem.currency = currencyData                    
                 }
             }
+            cartItem._resource = "cart";
             resolve(cartItem);
         } catch(error) {
             reject(error)
