@@ -25,6 +25,10 @@ const app = {
         path: "content",
         directory: "assets"
     },
+    view: {
+        path: null,
+        directory: "views"
+    },
     file: {
         path: "content",
         directory: "files"
