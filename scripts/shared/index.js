@@ -2,6 +2,7 @@ import * as convert from "./convert.js";
 import * as date from "./date.js";
 import debug from "./debug.js";
 import * as password from "./password.js";
+import * as path from "./path.js";
 import * as regex from "./regex.js";
 import * as status from "./status.js";
 import * as token from "./token.js";
@@ -11,6 +12,7 @@ export {
     convert,
     date,
     debug,
+    path,
     password,
     regex,
     status,
