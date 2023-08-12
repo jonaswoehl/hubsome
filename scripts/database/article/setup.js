@@ -1,7 +1,7 @@
 export default {
     column: {
         id: {
-            type: "VARCHAR(50)",
+            type: "INT(4)",
             required: true,
             unique: true,
             unsigned: true,
