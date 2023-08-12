@@ -9,12 +9,12 @@ import { cache as cacheCore } from "../core/cache/core.js";
 //  @context is the object that will be extended with the member specific data (typically res.locals)
 // --------------------
 function getMember(memberUuid, context) {
-    return new Promise(async function(resolve, reject) {
+    return new Promise(async function (resolve, reject) {
         try {
             // ----------
             // member
             // ----------
-            context.session.member = cacheCore.get("member")?.find(function(item) {
+            context.session.member = cacheCore.get("member")?.find(function (item) {
                 return item.uuid === memberUuid
             })
             if (!context.session.member) {
@@ -34,10 +34,10 @@ function getMember(memberUuid, context) {
             }
             // extend the post data
             if (context.session.member.post !== null && context.session.member.post.length > 0) {
-                await Promise.all(context.session.member.post.map(async function(item) {
+                for (const item of context.session.member.post) {
                     item.tag = await database.postHasResource.tag.getTag(item.uuid);
                     item.user = await database.postHasResource.user.getUser(item.uuid);
-                }));
+                }
             }
             // ----------
             // inquiries
@@ -70,7 +70,7 @@ function getMember(memberUuid, context) {
             // get all articles
             const coreCacheArticle = cacheCore.get("article");
             if (coreCacheArticle) {
-                const articleAll = coreCacheArticle.filter(function(item) {
+                const articleAll = coreCacheArticle.filter(function (item) {
                     return item.active === true
                 })
                 // initialize the array that will hold all articles visible for the member
@@ -87,7 +87,7 @@ function getMember(memberUuid, context) {
                         memberArticle.push(articleItem)
                     } else {
                         // if the article has membership restrictions, check if the member meets them
-                        if (context.session.member.membership !== null && articleMembership.some(function(membershipItem) {
+                        if (context.session.member.membership !== null && articleMembership.some(function (membershipItem) {
                             return membershipItem.uuid == context.session.member.business.membership_uuid
                         })) {
                             memberArticle.push(articleItem)
@@ -103,13 +103,13 @@ function getMember(memberUuid, context) {
                 }
                 // make the filtered articles available for the member
                 context.session.member.article = memberArticle;
-            } 
+            }
             // ----------
             // cart
             // ----------
             context.session.member.cart = null;
             const cacheCoreCart = cacheCore.get("cart");
-            const cacheCoreCartIndex = cacheCoreCart.findIndex(function(cartItem) {
+            const cacheCoreCartIndex = cacheCoreCart.findIndex(function (cartItem) {
                 return cartItem.resource == "member" && cartItem.resource_uuid == context.session.member.uuid
             })
             if (cacheCoreCartIndex !== -1) {
@@ -121,7 +121,7 @@ function getMember(memberUuid, context) {
             context.session.member.chat = null;
             const cacheCoreChat = cacheCore.get("chat");
             if (cacheCoreChat !== null) {
-                context.session.member.chat = cacheCoreChat.filter(function(item) {
+                context.session.member.chat = cacheCoreChat.filter(function (item) {
                     return item.resource === "member" && item.resource_uuid === context.session.member.uuid
                 })
             }
@@ -132,13 +132,30 @@ function getMember(memberUuid, context) {
     })
 }
 
+function getUser(context, req) {
+    for (const resource of cacheCore.keys()) {
+        try {
+            context[resource] = structuredClone(cacheCore.get(resource))
+        } catch {
+            console.log("ERROR")
+        }
+    }
+    if (context.session.user) {
+        context.session.user = cacheCore.get("user").find(function (item) {
+            return item.uuid === context.session.user.uuid
+        })
+    }
+    updateSessionData(context, req);
+    return context
+}
+
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)
 // --------------------
 function getAdvisor(advisorUuid, context) {
-    return new Promise(async function(resolve, reject) {
+    return new Promise(async function (resolve, reject) {
         try {
-            context.session.advisor = cacheCore.get("advisor")?.find(function(item) {
+            context.session.advisor = cacheCore.get("advisor")?.find(function (item) {
                 return item.uuid === advisorUuid
             });
             if (!context.session.advisor) {
@@ -151,10 +168,10 @@ function getAdvisor(advisorUuid, context) {
             // ----------
             // articles
             // ----------
-            context.session.advisor.article = cacheCore.get("article")?.filter(function(item) {
+            context.session.advisor.article = cacheCore.get("article")?.filter(function (item) {
                 return item.active
             });
-            const pageAll = cacheCore.get("page").filter(function(item) {
+            const pageAll = cacheCore.get("page").filter(function (item) {
                 return item.published
             });
             context.session.advisor.page = pageAll;
@@ -163,7 +180,7 @@ function getAdvisor(advisorUuid, context) {
             context.session.advisor.post = postAll;
             context.post = postAll;
             resolve(context)
-        } catch(error) {
+        } catch (error) {
             reject(error)
         }
     })
@@ -179,7 +196,7 @@ class PublicInjectInit {
 async function getApi(context, req, res) {
     try {
         return context
-    } catch(error) {
+    } catch (error) {
         throw error
     }
 }
@@ -189,25 +206,25 @@ async function getShared(context, req, res) {
         context.page = null;
         const page = cacheCore.get("page");
         if (page) {
-            const pagePublic = page.filter(function(pageItem) {
+            const pagePublic = page.filter(function (pageItem) {
                 return pageItem.published && !pageItem.restricted
             });
-            context.page = pagePublic;                
+            context.page = pagePublic;
         }
         context.post = null;
         const post = cacheCore.get("post");
         if (post !== null) {
-            const postPublic = post.filter(function(postItem) {
+            const postPublic = post.filter(function (postItem) {
                 return postItem.published == true && postItem.restricted == false
             });
-            context.post = postPublic;                
+            context.post = postPublic;
         }
         // ----------
         // articles
         // ----------
         // get all articles
         context.article = null;
-        const articlePublic = cacheCore.get("article")?.filter(function(articleItem) {
+        const articlePublic = cacheCore.get("article")?.filter(function (articleItem) {
             return articleItem.active == true && articleItem.membership == null
         })
         if (articlePublic) {
@@ -270,11 +287,11 @@ async function getShared(context, req, res) {
         // ----------
         // vacancy
         // ----------
-        context.vacancy = cacheCore.get("vacancy")?.filter(function(item) {
+        context.vacancy = cacheCore.get("vacancy")?.filter(function (item) {
             return item.active
         }) ?? null;
         return context
-    } catch(error) {
+    } catch (error) {
         throw error
     }
 }
@@ -282,12 +299,12 @@ async function getShared(context, req, res) {
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)
 // --------------------
-async function getFrontendPublic(context, req, res) {        
+async function getFrontendPublic(context, req, res) {
     try {
         // get the business that runs the plattform and write it to the session for displaying purpose
         const coreBusinessUuid = await database.setting.core.brand.getBusiness();
         context.brand = {
-            business: cacheCore.get("business").find(function(item) {
+            business: cacheCore.get("business").find(function (item) {
                 return item.uuid === coreBusinessUuid
             }),
             social: await database.setting.core.social.get()
@@ -309,7 +326,7 @@ async function getFrontendPublic(context, req, res) {
                     }
                     let iteration = 0;
                     for (const resourceItem of sectionItem.item) {
-                        const cacheCorePage = cacheCore.get("page")?.find(function(item) {
+                        const cacheCorePage = cacheCore.get("page")?.find(function (item) {
                             return item.published && item.uuid === resourceItem.uuid
                         });
                         if (cacheCorePage) {
@@ -318,11 +335,11 @@ async function getFrontendPublic(context, req, res) {
                         resourceItem.url = await route.site.getUrl(resourceItem, res.locals.connection.request.locale);
                         try {
                             await locale.localize.resource(cacheCorePage, "page", res.locals.connection.request.locale)
-                        } catch(error) {}
+                        } catch (error) { }
                         sectionItem.item[iteration] = resourceItem;
                         iteration++;
-                    }                         
-                }                    
+                    }
+                }
             }
         }
         context.navigation = coreCacheNavigation;
@@ -345,43 +362,44 @@ async function getFrontendPublic(context, req, res) {
         }
         context.setting = cacheCore.get("setting");
         return context
-    } catch(error) {
+    } catch (error) {
         throw error
     }
 }
 
 class ContextRequestInformationConnectionInit {
-    constructor() {
+    constructor(req) {
         this.request = {
-            original_url: null,
-            base_url: null,
-            path: null,
-            query: null,
+            original_url: req?.originalUrl ?? null,
+            base_url: req?.baseUrl ?? null,
+            path: req?.path ?? null,
+            query: req?.query ?? null,
             resource: null,
             resource_uuid: null,
             resource_slug: null,
-            locale: null
+            locale: null,
+            initial: true
         }
     }
 }
 
+function updateSessionData(context, req) {
+    context.session = {
+        ...req.session,
+        ...context.session,
+        ...{
+            id: req.sessionID
+        }
+    };
+    return context
+}
+
 async function getRequestInformation(context, req, res) {
     try {
-        context.session = {
-            ...req.session,
-            ...context.session,
-            ...{
-                id: req.sessionID
-            }
-        };
+        updateSessionData(context, req);
         // context.session.id = req.sessionID;
-        context.connection.request.initial = true;
-        context.connection.request.original_url = req.originalUrl;
-        context.connection.request.base_url = req.baseUrl;
-        context.connection.request.path = req.path;
-        context.connection.request.query = req.query;
-        context.connection.request.locale = res !== undefined ? res.locals.connection.request.locale : null;
-        
+        context.connection.request.locale = res?.locals.connection.request.locale ?? null;
+
         context.site.url.path = req.path;
         context.site.url.base = req.baseUrl;
 
@@ -401,7 +419,7 @@ async function getRequestInformation(context, req, res) {
         for (const resourceItem of resource) {
             if ("session" in context && resourceItem in context.session) {
                 context.session[resourceItem].config = await database[resourceItem].config.get(context.session[resourceItem].uuid);
-            }                
+            }
         };
         // ----------
         // cookie consent
@@ -413,12 +431,12 @@ async function getRequestInformation(context, req, res) {
                 consent: null
             }
             const cookie = cacheCore.get("cookie");
-            const cookieEssential = cookie !== null ? cookie.filter(function(cookieItem) {
+            const cookieEssential = cookie !== null ? cookie.filter(function (cookieItem) {
                 return cookieItem.type === "essential"
             }) : null;
             // write the essential cookies as consented into the session
             if (cookieEssential !== null) {
-                req.session.cookie_consent.consent = cookieEssential.map(function(cookieItem) {
+                req.session.cookie_consent.consent = cookieEssential.map(function (cookieItem) {
                     return cookieItem.uuid
                 })
             }
@@ -431,33 +449,34 @@ async function getRequestInformation(context, req, res) {
         const scriptCache = cacheCore.get("script");
         context.session.script = null;
         if (scriptCache !== null) {
-            context.session.script = [...scriptCache].filter(function(scriptItem) {
+            context.session.script = [...scriptCache].filter(function (scriptItem) {
                 try {
                     if (scriptItem.cookie !== null) {
                         for (const cookieItem of scriptItem.cookie) {
                             if (context.session.cookie_consent.consent.includes(cookieItem.uuid) === false) {
                                 throw "cookie permission missing"
-                            }                                
+                            }
                         };
                     }
                     return true
-                } catch(error) {
+                } catch (error) {
                     return false
                 }
-            });      
+            });
         }
         return context
-    } catch(error) {
+    } catch (error) {
         throw error
     }
 }
 
 export {
     getApi,
-    getMember, 
-    getAdvisor, 
-    getFrontendPublic, 
+    getMember,
+    getAdvisor,
+    getFrontendPublic,
     getShared,
-    getRequestInformation, 
+    getUser,
+    getRequestInformation,
     ContextRequestInformationConnectionInit
 }

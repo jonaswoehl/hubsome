@@ -35,16 +35,15 @@ const database = {
 }
 
 function extend(pageItem) {
-    return new Promise(async function(resolve, reject) {
-        try {
-            if (pageItem.audience !== null) {
-                pageItem.audience = JSON.parse(pageItem.audience)
-            }
-            resolve(pageItem)
-        } catch(error) {
-            reject(error)
+    try {
+        if (pageItem.audience) {
+            pageItem.audience = JSON.parse(pageItem.audience)
         }
-    })
+        pageItem._resource = "page";
+        return pageItem
+    } catch(error) {
+        throw error
+    }
 }
 
 async function extendWithResource(pageItem) {
@@ -73,4 +72,7 @@ async function extendWithResource(pageItem) {
     }
 }
 
-export {extend, extendWithResource}
+export {
+    extend, 
+    extendWithResource
+}

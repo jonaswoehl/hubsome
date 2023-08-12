@@ -1,13 +1,20 @@
 import * as database from "../../database/index.js";
+import * as config from "../../../config.js";
+
+import path from "path";
+
 const cache = new Map();
+
 function get(key, clone) {
     try {
+        const t0 = performance.now();
         const cacheCore = cache.get(key);
-        if (cacheCore === undefined) {
+        if (!cacheCore) {
             return null
-        } else {
-            return clone === undefined || clone === true ? structuredClone(cacheCore) : cacheCore
         }
+        const result = clone ? structuredClone(cacheCore) : cacheCore;
+        // console.log(`got ${key} from cache core within ${performance.now() - t0} ms`)
+        return result
     } catch (error) {
         throw error
     }
@@ -56,60 +63,54 @@ function clear() {
     }
 }
 
-function initializeDatabaseAdvisor() {
-    return new Promise(async function (resolve, reject) {
-        try {
-            const advisor = await database.advisor.all.get();
-            if (advisor) {
-                for (const item of advisor) {
-                    await database.advisor.shared.extend(item);
-                }
+async function initializeDatabaseAdvisor() {
+    try {
+        const advisor = await database.advisor.all.get();
+        if (advisor) {
+            for (const item of advisor) {
+                await database.advisor.shared.extend(item);
             }
-            cache.delete("advisor");
-            cache.set("advisor", advisor);
-            resolve();
-        } catch (error) {
-            reject(error)
         }
-    })
+        cache.delete("advisor");
+        cache.set("advisor", advisor);
+        return advisor
+    } catch (error) {
+        throw error
+    }
 }
 
-function initializeDatabaseArticle() {
-    return new Promise(async function (resolve, reject) {
-        try {
-            const article = await database.article.all.get();
-            const fieldArticle = await database.field.all.getByResource("article");
-            if (article) {
-                for (const item of article) {
-                    await database.article.shared.extend(item);
-                    database.field.shared.segmentField("article", item, fieldArticle);
-                }
+async function initializeDatabaseArticle() {
+    try {
+        const article = await database.article.all.get();
+        const fieldArticle = await database.field.all.getByResource("article");
+        if (article) {
+            for (const item of article) {
+                await database.article.shared.extend(item);
+                database.field.shared.segmentField("article", item, fieldArticle);
             }
-            cache.delete("article");
-            cache.set("article", article);
-            resolve();
-        } catch (error) {
-            reject(error)
         }
-    })
+        cache.delete("article");
+        cache.set("article", article);
+        return article
+    } catch (error) {
+        throw error
+    }
 }
 
-function initializeDatabaseApi() {
-    return new Promise(async function (resolve, reject) {
-        try {
-            const api = await database.api.all.get();
-            if (api) {
-                for (const item of api) {
-                   await database.api.shared.extend(item)
-                }
+async function initializeDatabaseApi() {
+    try {
+        const api = await database.api.all.get();
+        if (api) {
+            for (const item of api) {
+                await database.api.shared.extend(item)
             }
-            cache.delete("api");
-            cache.set("api", api);
-            resolve();
-        } catch (error) {
-            reject(error)
         }
-    })
+        cache.delete("api");
+        cache.set("api", api);
+        return api
+    } catch (error) {
+        throw error
+    }
 }
 
 function initializeDatabaseBusiness() {
@@ -148,53 +149,53 @@ function initializeDatabaseCart() {
     })
 }
 
-function initializeDatabaseChat() {
-    return new Promise(async function (resolve, reject) {
-        try {
-            const chat = await database.chat.all.get();
-            if (chat !== null) {
-                for (const chatItem of chat) {
-                    await database.chat.shared.extend(chatItem)
-                }
+async function initializeDatabaseChat() {
+    try {
+        const chat = await database.chat.all.get();
+        if (chat !== null) {
+            for (const chatItem of chat) {
+                await database.chat.shared.extend(chatItem)
             }
-            cache.delete("chat");
-            cache.set("chat", chat);
-            resolve();
-        } catch (error) {
-            reject(error)
         }
-    })
+        cache.delete("chat");
+        cache.set("chat", chat);
+        return chat
+    } catch (error) {
+        throw error
+    }
 }
 
-function initializeDatabaseCookie() {
-    return new Promise(async function (resolve, reject) {
-        try {
-            const cookie = await database.cookie.all.get();
-            if (cookie !== null) {
-                await Promise.all(cookie.map(async function (cookieItem) {
-                    await database.cookie.shared.extend(cookieItem)
-                }));
+async function initializeDatabaseCookie() {
+    try {
+        const cookie = await database.cookie.all.get();
+        if (cookie !== null) {
+            for (const cookieItem of cookie) {
+                await database.cookie.shared.extend(cookieItem)
             }
-            cache.delete("cookie");
-            cache.set("cookie", cookie);
-            resolve();
-        } catch (error) {
-            reject(error)
         }
-    })
+        cache.delete("cookie");
+        cache.set("cookie", cookie);
+        return cookie
+    } catch (error) {
+        throw error
+    }
 }
 
-function initializeDatabaseCountry() {
-    return new Promise(async function (resolve, reject) {
-        try {
-            const country = await database.country.all.get();
-            cache.delete("country");
-            cache.set("country", country);
-            resolve();
-        } catch (error) {
-            reject(error)
+async function initializeDatabaseCountry() {
+    try {
+        const country = await database.country.all.get();
+        cache.delete("country");
+        cache.set("country", country);
+        const setting = cache.get("setting");
+        const languageAvailable = [];
+        for (const uuid of setting.core.language.available) {
+            languageAvailable.push(getResourceByKey("country", "uuid", uuid, false))
         }
-    })
+        setting.core.language.available = languageAvailable;
+        return country
+    } catch (error) {
+        throw error
+    }
 }
 
 function initializeDatabaseCurrency() {
@@ -357,82 +358,76 @@ function initializeDatabaseNavigation() {
     })
 }
 
-function initializeDatabasePage() {
-    return new Promise(async function (resolve, reject) {
-        try {
-            const page = await database.page.all.get();
-            if (page !== null) {
-                await Promise.all(page.map(async function (pageItem) {
-                    await database.page.shared.extend(pageItem);
-                    await database.page.shared.extendWithResource(pageItem);
-                }))
+async function initializeDatabasePage() {
+    try {
+        const page = await database.page.all.get();
+        if (page) {
+            for (const pageItem of page) {
+                await database.page.shared.extend(pageItem);
+                await database.page.shared.extendWithResource(pageItem);
             }
-            cache.delete("page");
-            cache.set("page", page);
-            resolve();
-        } catch (error) {
-            reject(error)
         }
-    })
+        cache.delete("page");
+        cache.set("page", page);
+        return page
+    } catch (error) {
+        throw error
+    }
 }
 
-function initializeDatabasePost() {
-    return new Promise(async function (resolve, reject) {
-        try {
-            const post = await database.post.all.get();
-            if (post !== null) {
-                for (const postItem of post) {
-                    await database.post.shared.extend(postItem);
-                    await database.post.shared.extendWithResource(postItem);
-                }
+async function initializeDatabasePost() {
+    try {
+        const post = await database.post.all.get();
+        if (post) {
+            for (const postItem of post) {
+                await database.post.shared.extend(postItem);
+                await database.post.shared.extendWithResource(postItem);
             }
-            cache.delete("post");
-            cache.set("post", post);
-            resolve();
-        } catch (error) {
-            reject(error)
         }
-    })
+        cache.delete("post");
+        cache.set("post", post);
+        return post
+    } catch (error) {
+        throw error
+    }
 }
 
-function initializeDatabaseSetting() {
-    return new Promise(async function (resolve, reject) {
-        try {
-            const settingCoreAccess = await database.setting.core.access.get();
-            const settingCoreLink = await database.setting.core.link.get();
-            const settingCoreLanguageAvailable = await database.setting.core.language.getAvailable();
-            const settingCoreArticle = await database.setting.core.article.get();
-            const settingCoreLinkage = await database.setting.core.linkage.get();
-            const settingThemeView = await database.setting.theme.view.get();
-            const setting = {
-                core: {
-                    access: settingCoreAccess,
-                    article: settingCoreArticle,
-                    language: settingCoreLanguageAvailable,
-                    link: settingCoreLink,
-                    linkage: settingCoreLinkage
-                },
-                theme: {
-                    view: settingThemeView
-                }
+async function initializeDatabaseSetting() {
+    try {
+        const settingCoreAccess = await database.setting.core.access.get();
+        const settingCoreLink = await database.setting.core.link.get();
+        const settingCoreLanguage = await database.setting.core.language.get();
+        const settingCoreArticle = await database.setting.core.article.get();
+        const settingCoreLinkage = await database.setting.core.linkage.get();
+        const settingThemeView = await database.setting.theme.view.get();
+        const setting = {
+            core: {
+                access: settingCoreAccess,
+                article: settingCoreArticle,
+                language: settingCoreLanguage,
+                link: settingCoreLink,
+                linkage: settingCoreLinkage
+            },
+            theme: {
+                view: settingThemeView
             }
-            cache.delete("setting");
-            cache.set("setting", setting);
-            resolve();
-        } catch (error) {
-            reject(error)
         }
-    })
+        cache.delete("setting");
+        cache.set("setting", setting);
+        return setting
+    } catch (error) {
+        throw error
+    }
 }
 
 function initializeDatabaseScript() {
     return new Promise(async function (resolve, reject) {
         try {
             const script = await database.script.all.get();
-            if (script !== null) {
-                await Promise.all(script.map(async function (scriptItem) {
+            if (script) {
+                for (const scriptItem of script) {
                     scriptItem.cookie = await database.scriptHasResource.cookie.getCookie(scriptItem.uuid);
-                }))
+                }
             }
             cache.delete("script");
             cache.set("script", script);
@@ -447,10 +442,10 @@ function initializeDatabaseRole() {
     return new Promise(async function (resolve, reject) {
         try {
             const role = await database.role.all.get();
-            if (role !== null) {
-                await Promise.all(role.map(async function (roleItem) {
+            if (role) {
+                for (const roleItem of role) {
                     await database.role.shared.extendWithResource(roleItem);
-                }))
+                }
             }
             cache.delete("role");
             cache.set("role", role);
@@ -459,6 +454,17 @@ function initializeDatabaseRole() {
             reject(error)
         }
     })
+}
+
+async function initializeDatabaseTag() {
+    try {
+        const tag = await database.tag.all.get();
+        cache.delete("tag");
+        cache.set("tag", tag);
+        return tag
+    } catch (error) {
+        throw error
+    }
 }
 
 function initializeDatabaseTheme() {
@@ -479,137 +485,145 @@ function initializeDatabaseTheme() {
     })
 }
 
-function initalizeDatabaseToken() {
-    return new Promise(async function (resolve, reject) {
-        try {
-            const token = await database.token.all.get();
-            cache.delete("token");
-            cache.set("token", token);
-            resolve();
-        } catch (error) {
-            reject(error)
-        }
-    })
+async function initalizeDatabaseToken() {
+    try {
+        const token = await database.token.all.get();
+        cache.delete("token");
+        cache.set("token", token);
+        return token
+    } catch (error) {
+        throw error
+    }
 }
 
-function initializeDatabaseShare() {
-    return new Promise(async function (resolve, reject) {
-        try {
-            const share = await database.share.all.get();
-            if (share !== null) {
-                for (const shareItem of share) {
-                    await database.share.shared.extend(shareItem);
-                }
+async function initializeDatabaseShare() {
+    try {
+        const share = await database.share.all.get();
+        if (share !== null) {
+            for (const shareItem of share) {
+                await database.share.shared.extend(shareItem);
             }
-            cache.delete("share");
-            cache.set("share", share);
-            resolve();
-        } catch (error) {
-            reject(error)
         }
-    })
+        cache.delete("share");
+        cache.set("share", share);
+        return share
+    } catch (error) {
+        throw error
+    }
 }
 
-function initializeDatabaseUser() {
-    return new Promise(async function (resolve, reject) {
-        try {
-            const user = await database.user.all.get();
-            if (user !== null) {
-                await Promise.all(user.map(async function (userItem) {
-                    await database.user.shared.extend(userItem)
-                }))
+async function initializeDatabaseUser() {
+    try {
+        const user = await database.user.all.get();
+        if (user) {
+            for (const userItem of user) {
+                await database.user.shared.extend(userItem)
             }
-            cache.delete("user");
-            cache.set("user", user);
-            resolve();
-        } catch (error) {
-            reject(error)
         }
-    })
+        cache.delete("user");
+        cache.set("user", user);
+        return user
+    } catch (error) {
+        throw error
+    }
 }
 
-function initializeDatabaseVacancy() {
-    return new Promise(async function (resolve, reject) {
-        try {
-            const vacancy = await database.vacancy.all.get();
-            if (vacancy) {
-                for (const item of vacancy) {
-                    database.vacancy.shared.extend(item)
-                }
+async function initializeDatabaseVacancy() {
+    try {
+        const vacancy = await database.vacancy.all.get();
+        if (vacancy) {
+            for (const item of vacancy) {
+                database.vacancy.shared.extend(item)
             }
-            cache.delete("vacancy");
-            cache.set("vacancy", vacancy);
-            resolve();
-        } catch (error) {
-            reject(error)
         }
-    })
+        cache.delete("vacancy");
+        cache.set("vacancy", vacancy);
+        return vacancy
+    } catch (error) {
+        throw error
+    }
 }
 
-function initialize() {
-    return new Promise(async function (resolve, reject) {
-        try {
-            // setting
-            await initializeDatabaseSetting();
-            // field
-            await initializeDatabaseField();
-            // advisor
-            await initializeDatabaseAdvisor();
-            // article
-            await initializeDatabaseArticle();
-            // api
-            await initializeDatabaseApi();
-            // business
-            await initializeDatabaseBusiness();
-            // cart
-            await initializeDatabaseCart();
-            // chat
-            await initializeDatabaseChat();
-            // cookie
-            await initializeDatabaseCookie();
-            // country
-            await initializeDatabaseCountry();
-            // currency
-            await initializeDatabaseCurrency();
-            // division
-            await initializeDatabaseDivision();
-            // extension
-            await initializeDatabaseExtension();
-            // file
-            await initializeDatabaseFile();
-            // inquiry
-            await initializeDatabaseInquiry();
-            // locale
-            await initializeDatabaseLocale();
-            // member
-            await initializeDatabaseMember();
-            // membership
-            await initializeDatabaseMembership();
-            // navigation
-            await initializeDatabaseNavigation();
-            // page
-            await initializeDatabasePage();
-            // post
-            await initializeDatabasePost();
-            // role
-            await initializeDatabaseRole();
-            // script
-            await initializeDatabaseScript();
-            // share
-            await initializeDatabaseShare();
-            // theme
-            await initializeDatabaseTheme();
-            // token
-            await initalizeDatabaseToken();
-            // user
-            await initializeDatabaseUser();
-            // vacancy
-            await initializeDatabaseVacancy();
-            resolve();
-        } catch (error) {
-            reject(error)
+async function initializeListener(themeData) {
+    try {
+        const pathDirectory = path.join(config.app.root, `scripts/listener/index.js`);
+        const listener = await import(pathDirectory);
+        if (!listener.default) {
+            throw "listener index.js is missing default export"
         }
-    })
+        cache.delete("listener");
+        cache.set("listener", listener.default);
+        return listener.default
+    } catch(error) {
+        throw error
+    }
+}
+
+async function initialize() {
+    try {
+        await initializeListener();
+        // setting
+        await initializeDatabaseSetting();
+        // field
+        await initializeDatabaseField();
+        // advisor
+        await initializeDatabaseAdvisor();
+        // article
+        await initializeDatabaseArticle();
+        // api
+        await initializeDatabaseApi();
+        // business
+        await initializeDatabaseBusiness();
+        // cart
+        await initializeDatabaseCart();
+        // chat
+        await initializeDatabaseChat();
+        // cookie
+        await initializeDatabaseCookie();
+        // country
+        await initializeDatabaseCountry();
+        // currency
+        await initializeDatabaseCurrency();
+        // division
+        await initializeDatabaseDivision();
+        // extension
+        await initializeDatabaseExtension();
+        // file
+        await initializeDatabaseFile();
+        // inquiry
+        await initializeDatabaseInquiry();
+        // locale
+        await initializeDatabaseLocale();
+        // member
+        await initializeDatabaseMember();
+        // membership
+        await initializeDatabaseMembership();
+        // navigation
+        await initializeDatabaseNavigation();
+        // page
+        await initializeDatabasePage();
+        // post
+        await initializeDatabasePost();
+        // role
+        await initializeDatabaseRole();
+        // script
+        await initializeDatabaseScript();
+        // share
+        await initializeDatabaseShare();
+        // tag
+        await initializeDatabaseTag();
+        // theme
+        await initializeDatabaseTheme();
+        // token
+        await initalizeDatabaseToken();
+        // user
+        await initializeDatabaseUser();
+        // vacancy
+        await initializeDatabaseVacancy();
+        return
+    } catch (error) {
+        throw error
+    }
 }
 
 export {
@@ -642,8 +656,10 @@ export {
     initializeDatabaseScript,
     initializeDatabaseShare,
     initializeDatabaseSetting,
+    initializeDatabaseTag,
     initializeDatabaseTheme,
     initalizeDatabaseToken,
     initializeDatabaseUser,
-    initializeDatabaseVacancy
+    initializeDatabaseVacancy,
+    initializeListener
 }

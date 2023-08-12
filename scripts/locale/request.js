@@ -8,7 +8,7 @@ import * as core from "../core/index.js";
 async function getSupported() {
     try {
         const cacheCoreSetting = core.cache.core.get("setting");
-        const languageAvailable = cacheCoreSetting ? cacheCoreSetting.core.language : await database.setting.core.language.getAvailable() ;
+        const languageAvailable = cacheCoreSetting ? cacheCoreSetting.core.language.available : await database.setting.core.language.getAvailable() ;
         const localeSupported = [...new Set(languageAvailable.map(function(item) {
             return item.language
         }))];

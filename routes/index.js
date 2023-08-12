@@ -71,12 +71,11 @@ export default function (app) {
 		// proceed to the next middleware which does the actual routing
 		next();
 	});
-	// the routing is done in separate files
 	app.use("/backend", backendRoute);
 	// ----------
 	// frontend
 	// ----------
-	// needs to be at the end, otherwise all requests are caught by the "/" path
+	// needs to be at the end, otherwise all requests are caught by the "/" route
 	app.use("/", function (req, res, next) {
 		// set the default views path to the /views directory inside the currently active theme folder
 		app.set("views", path.join(config.app.root, config.app.theme.path, config.app.theme.directory, themeActive.file.name, "views"));
@@ -85,6 +84,5 @@ export default function (app) {
 		// proceed to the next middleware which does the actual routing
 		next();
 	});
-	// the routing is done in separate files
 	app.use("/", frontendRoute);
 };

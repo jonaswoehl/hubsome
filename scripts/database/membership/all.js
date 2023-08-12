@@ -18,7 +18,11 @@ function get() {
       if (error) {
         reject(error)
       } else {
-        resolve(results)
+        if (results.length > 0) {
+          resolve(results)
+        } else {
+          resolve(null)
+        }
       }
     })
   })

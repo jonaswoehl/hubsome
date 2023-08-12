@@ -4,50 +4,46 @@ import * as core from "../core/index.js";
 import { promises as fs } from "fs";
 import path from "path";
 
-function get() {
-    return new Promise(async function(resolve, reject) {
-        try {
-            let themeActive = await database.theme.data.getActive();
-            if (themeActive === null) {
-                // get the default theme
-                const themeDefault = await database.theme.data.getDefault();
-                if (themeDefault === null) {
-                    const themeAll = await database.theme.all.get();
-                    if (themeAll === null) {
-                        throw "no themes found"
-                    }
-                    // set the first theme available as active
-                    await database.theme.data.setActive(themeAll[0].uuid);
-                    themeActive = themeAll[0];
+async function get() {
+    try {
+        let themeActive = await database.theme.data.getActive();
+        if (!themeActive) {
+            // get the default theme
+            const themeDefault = await database.theme.data.getDefault();
+            if (!themeDefault) {
+                const themeAll = await database.theme.all.get();
+                if (!themeAll) {
+                    throw "no themes found"
                 }
-                await database.theme.data.setActive(themeDefault.uuid);
-                themeActive = themeDefault;
+                // set the first theme available as active
+                await database.theme.data.setActive(themeAll[0].uuid);
+                themeActive = themeAll[0];
             }
-            await database.theme.shared.extend(themeActive);
-            if (themeActive.file !== null) {
-                themeActive.file.path_absolute = await getDirectory(themeActive);                
-            }
-            resolve(themeActive)
-        } catch(error) {
-            reject(error)
+            await database.theme.data.setActive(themeDefault.uuid);
+            themeActive = themeDefault;
         }
-    })
+        await database.theme.shared.extend(themeActive);
+        if (themeActive.file) {
+            themeActive.file.path_absolute = await getDirectory(themeActive);                
+        }
+        return themeActive
+    } catch(error) {
+        throw error
+    }
 }
 
-function getDirectory(themeData) {
-    return new Promise(async function(resolve, reject) {
+async function getDirectory(themeData) {
+    try {
+        const themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, themeData.file.name);
         try {
-            const themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, themeData.file.name);
-            try {
-                await fs.access(themeDirectory)
-            } catch(error) {
-                throw `can not access path ${themeDirectory}`
-            }
-            resolve(themeDirectory)
+            await fs.access(themeDirectory)
         } catch(error) {
-            reject(error)
+            throw `can not access path ${themeDirectory}`
         }
-    })
+        return themeDirectory
+    } catch(error) {
+        throw error
+    }
 }
 
 function getView(themeData) {
@@ -139,7 +135,7 @@ function getLayout(themeData) {
 
 async function getHelper(themeData) {
     try {
-        const themeActive = themeData !== undefined ? themeData : await get();
+        const themeActive = themeData ?? await get();
         const pathDirectory = path.join(config.app.root, `content/themes/${themeActive.file.name}/helpers/index.js`);
         const helper = await import(pathDirectory);
         return helper
@@ -161,7 +157,7 @@ async function getExtension(themeData) {
 
 async function getListener(themeData) {
     try {
-        const themeActive = themeData !== undefined ? themeData: await get();
+        const themeActive = themeData ?? await get();
         const pathDirectory = path.join(config.app.root, `content/themes/${themeActive.file.name}/listeners/index.js`);
         const listener = await import(pathDirectory);
         if (!listener.default) {
@@ -175,7 +171,7 @@ async function getListener(themeData) {
 
 async function initializeConfig(themeData) {
     try {
-        const themeActive = themeData !== undefined ? themeData : await get();
+        const themeActive = themeData ?? await get();
         const themePathRoot = path.join(config.app.root, `content/themes/${themeActive.file.name}`);
         const pathConfig = path.join(themePathRoot, "config.json");
         try {
@@ -198,7 +194,7 @@ async function initializeConfig(themeData) {
 }
 
 async function initializeExtensionConfig(themeData) {
-    const themeActive = themeData !== undefined ? themeData : await get();
+    const themeActive = themeData ?? await get();
     const themePathRoot = path.join(config.app.root, `content/themes/${themeActive.file.name}`);
     const pathDirectory = path.join(themePathRoot, "extensions");
     // get the extensions in the directory
@@ -235,7 +231,7 @@ async function initializeExtensionConfig(themeData) {
 function initializeExtensionToDatabase(themeData) {
     return new Promise(async function(resolve, reject) {
         try {
-            const themeActive = themeData !== undefined ? themeData : await get();
+            const themeActive = themeData ?? await get();
             const themePathRoot = path.join(config.app.root, `content/themes/${themeActive.file.name}`);
             const pathDirectory = path.join(themePathRoot, "extensions");
             // get the extensions in the directory
@@ -280,4 +276,16 @@ function initializeExtensionToDatabase(themeData) {
     })
 }
 
-export { get, getView, getLayout, getHelper, getExtension, getListener, initializeConfig, initializeExtensionConfig, initializeExtensionToDatabase, getRenderingSiteView, getStatusRenderingView }
+export { 
+    get, 
+    getView, 
+    getLayout, 
+    getHelper, 
+    getExtension, 
+    getListener, 
+    initializeConfig, 
+    initializeExtensionConfig, 
+    initializeExtensionToDatabase, 
+    getRenderingSiteView, 
+    getStatusRenderingView 
+}

@@ -13,8 +13,6 @@ import ExcelJS from "exceljs";
 import { getDataset as getDashboardChartMainDataset } from "../../routes/backend/index.js";
 
 import path from "path";
-import * as url from 'url';
-const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 
 import { thumbnailSupportedExtensions } from "../file/system.js";
 import { markdownToHtml } from "../shared/convert.js";
@@ -1500,7 +1498,7 @@ export default function (socket, sessionData) {
                     break;
                 case "mailbox":
                     if (data.mailbox.length > 0) {
-                        await Promise.all(data.mailbox.map(async function (item) {
+                        for (const item of data.mailbox) {
                             if (item.uuid !== null) {
                                 await database.mailbox.data.update({
                                     title: item.title,
@@ -1531,7 +1529,7 @@ export default function (socket, sessionData) {
                                     user_uuid: data.user_uuid
                                 })
                             }
-                        }))
+                        }
                     }
                     break;
             };

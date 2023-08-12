@@ -6,16 +6,15 @@ const database = {
     user: user
 }
 
-function extendWithResource(roleItem) {
-    return new Promise(async function(resolve, reject) {
-        try {
-            roleItem.user = await database.user.all.getByRole(roleItem.uuid);
-            roleItem.component = await database.roleHasResource.component.getComponent(roleItem.uuid);
-            resolve(roleItem)
-        } catch(error) {
-            reject(error)
-        }
-    })
+async function extendWithResource(roleItem) {
+    try {
+        roleItem.user = await database.user.all.getByRole(roleItem.uuid);
+        roleItem.component = await database.roleHasResource.component.getComponent(roleItem.uuid);
+        roleItem._resource = "role";
+        return roleItem
+    } catch(error) {
+        throw error
+    }
 }
 
 export {extendWithResource}

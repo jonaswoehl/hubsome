@@ -62,7 +62,6 @@ class Server {
                 if (!clientUuid) {
                     clientUuid = shared.uuid.create();
                 }
-                this.server = webSocket.server;
                 this.handshake = {
                     headers: request.headers,
                     client_uuid: clientUuid
@@ -143,7 +142,7 @@ class Server {
                     }
                 }
                 try {
-                    await this.executeEvent("disconnection", null, null, clientUuid);
+                    await this.executeEvent("disconnection", null, [clientSocket.webSocket], clientUuid);
                 } catch(error) {
                     console.log(error)
                 }
@@ -181,6 +180,7 @@ class Server {
                                 const { 
                                     webSocket: clientSocket 
                                 } = this.clientRegistry.get(clientUuid);
+                                await this.executeEvent("connection", null, [clientSocket], clientUuid);
                                 await this.executeEvent("connection", packetData[0].namespace, [clientSocket], clientUuid);
                                 this.registerEmit(clientUuid, new this.HandshakePacket(clientUuid), true);
                                 break;

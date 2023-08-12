@@ -4,11 +4,10 @@ import * as theme from "../../theme/index.js";
 function get(key) {
     try {
         const cacheTheme = cache.get(key);
-        if (cacheTheme === undefined) {
+        if (!cacheTheme) {
             return null
-        } else {
-            return cacheTheme
         }
+        return cacheTheme
     } catch(error) {
         throw error
     }
@@ -48,4 +47,9 @@ function initialize() {
     })
 }
 
-export {cache, get, clear, initialize}
+export {
+    cache, 
+    get, 
+    clear, 
+    initialize
+}
