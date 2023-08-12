@@ -1,6 +1,7 @@
 import * as core from "../../../../core/index.js";
 import * as locale from "../../../../locale/index.js";
 import { filterInternalProperty, extendExtensionData } from "../../../../../routes/api/shared.js";
+import { filterByQuery } from "../../../../shared/filter.js";
 
 export default async function (apiData, sessionId, query) {
     try {
@@ -33,6 +34,16 @@ export default async function (apiData, sessionId, query) {
             throw `access to article with ${identifierType} ${identifier} denied`
         }
         const articleData = core.cache.core.getResourceByKey("article", identifierType, identifier, true);
+        function passesFilterQuery(articleData) {
+            if (!apiData?.config.resource.article.filter?.query) {
+                return true
+            }
+            const filterResult = filterByQuery(Array.of(articleData), apiData.config.resource.article.filter.query);
+            return filterResult ? true : false
+        }
+        if (!passesFilterQuery(articleData)) {
+            throw `access to article with ${identifierType} ${identifier} denied`
+        }
         if (localeRequest) {
             await locale.localize.resource(articleData, "article", localeRequest)
         }
@@ -49,6 +60,7 @@ export default async function (apiData, sessionId, query) {
         console.log(`[routes/api][filterInternalProperty] done after ${performance.now() - t1} ms`)
         return articleData
     } catch(error) {
+        console.log("ERROR AT GET", error)
         throw error
     }
 }

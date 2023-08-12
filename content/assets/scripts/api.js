@@ -48,7 +48,10 @@ if (formApiEdit) {
                         active: (formApiEdit.querySelector('.toggle[data-resource="advisor"][data-attribute="active"]').dataset.active == "true")
                     },
                     article: {
-                        active: (formApiEdit.querySelector('.toggle[data-resource="article"][data-attribute="active"]').dataset.active == "true")
+                        active: (formApiEdit.querySelector('.toggle[data-resource="article"][data-attribute="active"]').dataset.active == "true"),
+                        filter: {
+                            query: formApiEdit.querySelector('input[type="text"][name="article-filter-query"]').value
+                        }
                     },
                     business: {
                         active: (formApiEdit.querySelector('.toggle[data-resource="business"][data-attribute="active"]').dataset.active == "true")
