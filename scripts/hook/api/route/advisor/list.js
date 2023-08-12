@@ -8,7 +8,7 @@ export default async function (apiData, sessionId, query) {
             query = arguments[1];
         }
         const uuid = new Set();
-        const { advisor } = core.cache.session.get(sessionId);
+        const { advisor } = core.cache.session.get(sessionId, "frontend", true);
         if (!advisor) {
             return null
         }
