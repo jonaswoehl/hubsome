@@ -1,57 +1,9 @@
-{{!-- insert for the header of the content --}}
-{{#insert "backend_content-header"}}
-  <div class="content-header_item content-header_icons">
-    <div class="content-header_icon-section">
-      <div class="content-header_icon list-select_toggle icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
-      <div class="content-header_icon file-browser-icon_batch-edit icon-toggle">{{{svg "images/icons/edit.svg"}}}</div>
-      <div class="content-header_icon file-browser-icon_batch-delete icon-toggle">{{{svg "images/icons/bin.svg"}}}</div>
-    </div>
-    <div class="content-header_icon-section">
-      <div class="content-header_icon search_toggle search_toggle-list">{{{svg "images/icons/search.svg"}}}</div>
-    </div>
-  </div>
-  <div class="button button_main-action" data-resource="script" data-action="create">Script hinzufügen</div>
-{{/insert}}
+<aside>
 
-{{#if script}}
-  {{!-- main content --}}
-  <ul class="content-item list" data-list-select="true" data-search="true">
-    {{!-- header row --}}
-    <li class="list-header list-item">
-        <div class="list-column_aside list-row-select">{{!-- placeholder --}}</div>
-        <div class="list-column list-column_avatar">{{!-- placeholder --}}</div>
-        <div class="list-column_main">Bezeichnung</div>
-    </li>
-    {{!-- entry rows --}}
-    {{#foreach script}}
-      <li class="list-row list-item">
-        <div class="file-list-column list-column_aside file-list-icon list-row-select icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
-        <a class="list-column_anchor" href="/backend/script/{{uuid}}/edit">
-          <div class="list-column list-column_avatar">
-            {{{avatar first_initial=name update=false resource_group="script" resource_uuid=uuid size="s"}}}
-          </div>
-          <div class="list-column_main">
-            <div class="list-row_title">{{name}}</div>
-            <div class="list-row_information">
-              <span class="list-row_information-item">{{code}}</span>
-            </div>
-          </div>
-        </a>
-      </li>
-    {{/foreach}}
-  </ul>
-{{else}}
-  <div class="content-list-placeholder">
-    Bisher wurden keine Scripts definiert.
-  </div>
-{{/if}}
+</aside>
+<div>
+    {{> resource-list resource=script resource_string="script"}}
+</div>
+<aside>
 
-{{#insert "scripts"}}
-  <script type="text/javascript" src="{{asset "scripts/script.js"}}"></script>
-{{/insert}}
-
-{{#insert "overlay"}}
-  {{> overlay/script_create}}
-  {{> overlay/success}}
-  {{> overlay/error}}
-{{/insert}}
+</aside>

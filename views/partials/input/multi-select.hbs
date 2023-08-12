@@ -1,42 +1,103 @@
-<div class="multi-select multi-select_{{resourceGroup}}" id="multi-select_{{resourceGroup}}" data-resource="{{resourceGroup}}" {{#if limit}}data-limit="{{limit}}"{{/if}}>
-  <ul class="multi-select_options" data-visible="false">
-    {{#each selectOption}}
-      <li class="multi-select_option" data-uuid="{{#if ../type}}{{#if uuid}}{{uuid}}{{else}}{{#has ../type "==" "this"}}{{this}}{{/has}}{{/if}}{{else}}{{uuid}}{{/if}}"{{#if this.internal}} data-style="dark"{{/if}}>
-        {{#if ../type}}
-          {{#has ../type "==" "this"}}<span>{{this}}</span>{{/has}}
-          {{#has ../type "==" "code"}}<span>{{code}}</span>{{/has}}
-        {{else}}
-          {{#if name}}
-            <span>{{name}}</span>
-          {{else if first_name}}
-            <span>{{first_name}} {{last_name}}</span>
-          {{else if title}}
-            <span>{{title}}</span> <span class="font_secondary multi-select_option-description">/{{slug}}</span>
-          {{/if}}
-        {{/if}}
-      </li>
-    {{/each}}
-  </ul>
-  <ul class="multi-select_results" id="multi-select_results-{{resourceGroup}}">
-    {{#each selectResult}}
-      <li class="multi-select_result" data-uuid="{{#if ../type}}{{#if uuid}}{{uuid}}{{else}}{{#has ../type "==" "this"}}{{this}}{{/has}}{{/if}}{{else}}{{uuid}}{{/if}}" data-visible="true"{{#if internal}} data-style="dark"{{/if}}>
-        <span class="multi-select_result-value">
-          {{#if ../type}}
-            {{#has ../type "==" "this"}}{{this}}{{/has}}
-            {{#has ../type "==" "code"}}{{code}}{{/has}}
-          {{else}}
-            {{#if this.name}}
-              {{this.name}}
-            {{else if this.first_name}}
-              {{this.first_name}} {{this.last_name}}
-            {{else if this.title}}
-              <span>{{this.title}}</span> <span class="font_secondary multi-select_option-description">/{{this.slug}}</span>
-            {{/if}}
-          {{/if}}
-        </span>
-        <span class="multi-select_result-toggle">x</span>
-      </li>
-    {{/each}}
-  </ul>
-  <input class="multi-select_input" type="text" name="multi-select_input" value="" placeholder="Suchbegriff eingeben">
+<div class="multi-select">
+    <div class="input">
+        <div class="results">
+            {{#foreach result}}
+                <div class="item" data-uuid="{{uuid}}">
+                    <span>{{name}}</span>
+                    <span class="remove icon-toggle">x</span>
+                </div>
+            {{/foreach}}
+        </div>
+        <input type="text" name="query">
+    </div>
+    <div class="options hidden">
+        {{#foreach option}}
+            <div class="item{{#if (array "some" ../result key="uuid" match=uuid)}} hidden{{/if}}" data-uuid="{{uuid}}">
+                <span>{{name}}</span>
+                <span class="remove icon-toggle hidden">x</span>
+            </div>
+        {{/foreach}}
+    </div>
+    <input type="hidden" name="uuid" value="{{#foreach result}}{{uuid}}{{#unless @last}},{{/unless}}{{/foreach}}">
 </div>
+
+<style>
+    .multi-select, .multi-select .input {
+        position: relative;
+    }
+
+    .multi-select .input {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        width: 100%;
+        gap: 1rem;
+        border: 1px solid var(--color-primary-shade-1);
+        overflow: hidden;
+        overflow-x: scroll;
+        scrollbar-width: none;
+    }
+
+    .multi-select input[type="text"] {
+        width: 100%;
+        min-width: 4rem;
+        border: unset;
+        border-radius: unset;
+    }
+
+    .multi-select .results {
+        display: grid;
+        grid-auto-flow: column;
+        gap: 1rem;
+        margin: auto;
+        padding: 0.5rem;
+    }
+
+    .multi-select .results .item {
+        padding: 0.5rem 1rem;
+        background-color: var(--color-primary-dark);
+        color: var(--color-primary-light);
+        width: fit-content;
+        border-radius: 8px;
+        margin: auto 0;
+        white-space: nowrap;
+    }
+
+    .multi-select .options {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        background-color: var(--color-primary-light);
+        padding: 0.5rem;
+        display: grid;
+        grid-auto-flow: row;
+        gap: 0.5rem;
+        z-index: 2;
+        transition: all var(--transition-regular);
+        max-height: 50vh;
+        overflow-y: scroll;
+        width: 100%;
+    }
+    
+    .multi-select .options.hidden {
+        visibility: hidden;
+        opacity: 0;
+    }
+
+    .multi-select .options .item.disabled {
+        opacity: 0.2;
+        pointer-events: none;
+    }
+
+    .multi-select .options .item.hidden {
+        display: none;
+    }
+
+    .multi-select .item .remove {
+        margin-left: 0.5rem;
+        cursor: pointer;
+    }
+
+    .multi-select .item .remove.hidden {
+        display: none;
+    }
+</style>

@@ -1,35 +1,14 @@
-{{!-- insert for the header of the content --}}
-{{#insert "backend_content-header"}}
-<div class="content-header_item content-header_icons">
-  <div class="content-header_icon-section">
-    <div class="content-header_icon file-browser-icon_file-upload icon-toggle">{{{svg "images/icons/upload.svg"}}}</div>
-    <div class="content-header_icon file-browser-icon_file-download-list icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
-    <div class="content-header_icon file-browser-icon_directory-create icon-toggle">{{{svg "images/icons/directory.svg"}}}</div>
-  </div>
-  <div class="content-header_icon-section">
-    <div class="content-header_icon list-select_toggle icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
-    <div class="content-header_icon file-browser-icon_batch-edit icon-toggle">{{{svg "images/icons/edit.svg"}}}</div>
-    <div class="content-header_icon file-browser-icon_batch-delete icon-toggle">{{{svg "images/icons/bin.svg"}}}</div>
-  </div>
-  <div class="content-header_icon-section">
-    <div class="content-header_icon search_toggle search_toggle-list icon-toggle">{{{svg "images/icons/search.svg"}}}</div>
-  </div>
-</div>
-{{/insert}}
-{{> file_browser}}
+{{#unless connection.request.query.path}}
+    <script>
+        window.location.href = "/backend/file?path=/";
+    </script>
+{{/unless}}
 
-{{!-- overlays --}}
-{{#insert "overlay"}}
-  {{> overlay/file_upload}}
-  {{> overlay/file_create type="directory" path=path}}
-  {{> overlay/file_batch-delete}}
-  {{> overlay/file_delete}}
-  {{> overlay/file_share}}
-  {{> overlay/file_batch-edit}}
-  {{> overlay/success}}
-  {{> overlay/error}}
-{{/insert}}
-{{!-- scripts --}}
-{{#insert "scripts"}}
-  <script type="text/javascript" src="{{asset "scripts/file.js"}}"></script>
-{{/insert}}
+<aside>
+</aside>
+<div>
+    {{> file-browser file=(filter file "kind:file")}}
+</div>
+<aside>
+
+</aside>

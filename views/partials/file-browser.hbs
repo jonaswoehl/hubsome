@@ -1,0 +1,142 @@
+<div class="file-browser" {{#if id}}data-browser-id="{{id}}"{{/if}}>
+    <div class="toolbar resource-toolbar">
+        <div class="navigation">
+            {{#if file_browser_path_trace}}
+                <div class="item" {{on "click" "file/navigate-browser" option-path="/"}}>__</div>
+                {{#foreach file_browser_path_trace}}
+                    <span class="separator">/</span>
+                    <div class="item" data-uuid="{{uuid}}" {{on "click" "file/navigate-browser" option-file=this option-browser_id=../id}}">{{name}}</div>
+                {{/foreach}}
+            {{/if}}
+        </div>
+        <div class="icons">
+            <div class="icon-toggle">{{{svg "images/icons/directory.svg"}}}</div>
+            <div class="icon-toggle">{{{svg "images/icons/upload.svg"}}}</div>
+            <div class="icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
+            <div class="icon-toggle">{{{svg "images/icons/bin.svg"}}}</div>
+        </div>
+    </div>
+    <div class="header">
+        <div>Name</div>
+        <div>Geändert</div>
+        <div>Geändert von</div>
+        <div>Größe</div>
+        <div>Version</div>
+    </div>
+    {{#unless root}}{{set "root" ""}}{{/unless}}
+    {{#foreach file filter=(concat "path:" root @root.connection.request.query.path) sort="name:ascending"}}
+        {{#unless config.hidden}}
+            <div class="item" data-uuid="{{uuid}}" {{#has type "===" "directory"}}{{on "click" "file/navigate-browser" option-file=this option-browser_id=../id option-root=../root}}{{/has}}>
+                <div>{{name}}{{#has type "===" "file"}}{{this.extension}}{{/has}}</div>
+                <div>{{#has type "===" "file"}}{{format "date" "dd.mm.yyyy hh:mm" updated_at}}{{/has}}</div>
+                <div>{{#filter @root.user (concat "uuid:" created_by)}}{{first_name}} {{last_name}}{{/filter}}</div>
+                <div>{{format "file_size" "mb" size}}</div>
+                <div>{{version}}</div>
+                <div class="context-menu hidden">
+                    <div class="icon-toggle">{{{svg "images/icons/share.svg"}}}</div>
+                    <span>Umbenennen</span>
+                    <div class="icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
+                    <a href="/download/{{uuid}}">Herunterladen</a>
+                    <div class="icon-toggle">{{{svg "images/icons/bin.svg"}}}</div>
+                    <span>Löschen</span>
+                </div>
+            </div>
+        {{/unless}}
+    {{/foreach}}
+</div>
+
+<script>
+    const fileBrowser = document.querySelectorAll(".file-browser");
+    for (const item of fileBrowser) {
+        const fileItem = item.querySelectorAll(".item");
+        for (const file of fileItem) {
+            file.addEventListener("contextmenu", function() {
+                event.preventDefault();
+                const contextMenu = item.querySelector(".context-menu");
+                contextMenu.classList.toggle("hidden");
+            })
+        }
+    }
+</script>
+
+
+
+<style>
+    .file-browser {
+        display: grid;
+        grid-auto-flow: row;
+        grid-template-columns: 1fr repeat(4, auto);
+        gap: 0 2rem;
+        border: 1px solid var(--color-primary-shade-1);
+    }
+
+    .file-browser .resource-toolbar {
+        grid-template-columns: 1fr auto;
+        z-index: unset;
+    }
+
+    .file-browser .navigation {
+        display: grid;
+        grid-auto-flow: column;
+        justify-content: start;
+    }
+
+    .file-browser .navigation .separator {
+        margin: 0 1rem;
+    }
+
+    .file-browser .header {
+        font-weight: 600;
+    }
+
+    .file-browser > * {
+        display: grid;
+        grid-column: 1 / -1;
+        padding: 0.8rem 1rem;
+        border-bottom: 1px solid var(--color-primary-shade-1);
+    }
+
+    .file-browser > *:is(.header, .item) {
+        grid-template-columns: subgrid;
+    }
+
+    .file-browser .item {
+        transition: all var(--transition-regular);
+        cursor: pointer;
+        position: relative;
+    }
+
+    .file-browser .item:hover {
+        background-color: var(--color-primary-shade-1);
+    }
+
+    .file-browser .item .context-menu {
+        display: grid;
+        grid-auto-flow: row;
+        grid-template-columns: auto 1fr;
+        gap: 0.5rem 1rem;
+        width: fit-content;
+        position: absolute;
+        top: 100%;
+        padding: 1rem;
+        background-color: var(--color-primary-light);
+        z-index: 2;
+        pointer-events: all;
+    }
+
+    .file-browser .item .context-menu.hidden {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .file-browser .item .context-menu svg {
+        --dimension: 1rem;
+        height: var(--dimension);
+        max-width: var(--dimension);
+    }
+
+    .file-browser .item .context-menu svg * {
+        stroke: var(--color-primary-dark);
+    }
+
+</style>

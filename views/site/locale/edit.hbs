@@ -1,38 +1,46 @@
-{{!-- insert for the header of the content --}}
-{{#insert "backend_content-header"}}
-  <div class="content-header_item">
-    <div class="content-header_icons">
-      <div class="content-header_icon-section">
-        <a class="content-header_icon" href="/backend/article/delete?uuid={{article.data.uuid}}">
-          {{{svg "images/icons/bin.svg"}}}
-        </a>
-      </div>
-    </div>
-  </div>
-  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_locale-update">Speichern</button>
-{{/insert}}
+<aside>
 
-<form id="form_locale-update">
-  <div>
-    {{locale.length}} Elemente
-  </div>
+</aside>
+<form class="locale-list" {{on "submit" "locale/update" option-page_uuid="uuid"}}>
+    <div class="resource-toolbar">
+        <div class="icons">
+            <div class="icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
+            <div class="icon-toggle">{{{svg "images/icons/upload.svg"}}}</div>
+        </div>
+        <button type="submit">Änderungen speichern</button>
+        {{#insert "overlay"}}
+            <form id="overlay-page-delete" class="overlay-static overlay-confirm hidden" {{on "submit" "page/delete" option-uuid=uuid target="input" name="page-delete"}}>
+                <h2>Möchten Sie die {{terminology type="resource" term="page"}} {{slug}} wirklich löschen?</h2>
+                <p>Das Löschen kann im Anschluss nicht mehr rückgänig gemacht werden.</p>
+                <input type="text" name="slug" placeholder="Geben Sie zur Bestätigung '{{slug}}' ein.">
+                <button class="delete" type="submit" {{on "click" for="page-delete"}}>{{terminology type="resource" term="page"}} löschen</button>
+            </form>
+        {{/insert}}
+    </div>
     {{#foreach locale}}
-        <div class="locale-item" data-uuid="{{uuid}}">
-            <div>{{de}}</div>
-            <div>
-                <input type="text" value="{{#lookup this ../language}}{{this}}{{/lookup}}" placeholder="Übersetzung für {{de}} hier eintragen" data-language="{{../language}}">
-            </div>
+        <div>
+            <p>{{de}}</p>
+        </div>
+        <div>
+            <input type="text" value="{{#lookup this ../language}}{{this}}{{/lookup}}" placeholder="{{string "uppercase" ../language}} Version hinterlegen">
         </div>
     {{/foreach}}
 </form>
+<aside>
 
-{{!-- custom inserts into layout --}}
-{{!-- overlays --}}
-{{#insert "overlay"}}
-  {{> overlay/success}}
-  {{> overlay/error}}
-{{/insert}}
-{{!-- scripts --}}
-{{#insert "scripts"}}
-  <script type="text/javascript" src="{{asset "scripts/locale.js"}}"></script>
+</aside>
+
+{{#insert "style"}}
+    <style>
+        .locale-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem 10vw;
+            align-content: start;
+        }
+
+        .locale-list .resource-toolbar {
+            grid-column: 1 / -1;
+        }
+    </style>
 {{/insert}}

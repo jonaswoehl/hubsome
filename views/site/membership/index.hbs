@@ -1,63 +1,9 @@
-{{!-- insert for the header of the content --}}
-{{#insert "backend_content-header"}}
-  <div class="content-header_item content-header_icons">
-    <div class="content-header_icon-section">
-      <div class="content-header_icon search_toggle search_toggle-list">{{{svg "images/icons/search.svg"}}}</div>
-    </div>
-  </div>
-  <div class="button button_main-action" data-resource="membership" data-action="create">{{terminology type="resource" term="membership"}} hinzufügen</div>
+<aside>
 
-{{/insert}}
+</aside>
+<div>
+    {{> resource-list resource=membership resource_string="membership"}}
+</div>
+<aside>
 
-{{#if membership.data}}
-  {{!-- main content --}}
-  <ul class="content-item list" data-search="true">
-    {{!-- header row --}}
-    <li class="list-header list-item">
-      <div class="list-column_main">{{terminology type="resource" term="membership"}}</div>
-      <div class="list-column">Anzahl Seiten</div>
-      <div class="list-column">Anzahl Beiträge</div>
-      <div class="list-column">Anzahl {{terminology type="resource" term="business"}}</div>
-    </li>
-    {{!-- entry rows --}}
-    {{#each membership.data}}
-      <li class="list-row list-item">
-        <a class="list-column_anchor" href="/backend/membership/{{uuid}}/edit">
-          <div class="list-column_main">
-            <div class="list-row_title">
-              {{name}}
-            </div>
-            <div class="list-row_information">
-              <span class="list-row_information-item">Letzte Änderung: {{date this.updated_at "dd.mm.yyyy"}} {{#if this.updated_by}}von {{this.updated_by}}{{/if}}</span>
-            </div>
-          </div>
-          <div class="list-column">
-            {{pageCount}}
-          </div>
-          <div class="list-column">
-            {{postCount}}
-          </div>
-          <div class="list-column">
-            {{businessCount}}
-          </div>
-        </a>
-      </li>
-    {{/each}}
-  </ul>
-{{else}}
-  <div class="content-list-placeholder">
-    Bisher sind keine {{terminology type="resource" term="membership"}} vorhanden.
-  </div>
-{{/if}}
-
-
-
-{{#insert "scripts"}}
-  <script type="text/javascript" src="{{asset "scripts/membership.js"}}"></script>
-{{/insert}}
-
-{{#insert "overlay"}}
-  {{> overlay/membership_create}}
-  {{> overlay/success}}
-  {{> overlay/error}}
-{{/insert}}
+</aside>

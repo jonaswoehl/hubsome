@@ -1,74 +1,9 @@
-{{!-- insert for the header of the content --}}
-{{#insert "backend_content-header"}}
-  <div class="content-header_item content-header_icons">
-    <div class="content-header_icon-section">
-      <div class="content-header_icon search_toggle search_toggle-list">{{{svg "images/icons/upload.svg"}}}</div>
-      <div class="content-header_icon search_toggle search_toggle-list">{{{svg "images/icons/download.svg"}}}</div>
-    </div>
-    <div class="content-header_icon-section">
-      <div class="content-header_icon list-select_toggle icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
-      <div class="content-header_icon file-browser-icon_batch-edit icon-toggle">{{{svg "images/icons/edit.svg"}}}</div>
-      <div class="content-header_icon file-browser-icon_batch-delete icon-toggle">{{{svg "images/icons/bin.svg"}}}</div>
-    </div>
-    <div class="content-header_icon-section">
-      <div class="content-header_icon search_toggle search_toggle-list">{{{svg "images/icons/search.svg"}}}</div>
-    </div>
-  </div>
-  <div class="button button_main-action" data-resource="member" data-action="create">{{terminology type="resource" term="member"}} hinzufügen</div>
-{{/insert}}
+<aside>
 
-{{#if member}}
-  {{!-- main content --}}
-  <ul class="content-item list" data-list-select="true" data-search="true">
-    {{!-- header row --}}
-    <li class="list-header list-item">
-      <div class="list-column_aside list-row-select">{{!-- placeholder --}}</div>
-      <div class="list-column list-column_avatar">{{!-- placeholder --}}</div>
-      <div class="list-column_main">Name</div>
-      <div class="list-column">Gruppe</div>
-      <div class="list-column">Status</div>
-    </li>
-    {{!-- entry rows --}}
-    {{#each member}}
-      <li class="list-row list-item">
-        <div class="file-list-column list-column_aside file-list-icon list-row-select icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
-        <a class="list-column_anchor" href="/backend/member/{{uuid}}/edit">
-          <div class="list-column list-column_avatar">
-            {{{avatar first_initial=this.first_name last_initial=this.last_name update=false resource_group="member" resource_uuid=this.uuid size="s"}}}
-          </div>
-          <div class="list-column_main">
-            <div class="list-row_title">
-              {{this.first_name}} {{this.last_name}}
-            </div>
-            <div class="list-row_information">
-              <span class="list-row_information-item">{{this.business.name}}</span>
-              <span class="list-row_information-item">{{this.email}}</span>
-            </div>
-          </div>
-          <div class="list-column">
-            {{this.membershipData.name}}
-          </div>
-          <div class="list-column">
-            <span class="patch patch_status-{{#if this.active}}active">aktiv{{else}}inactive">inaktiv{{/if}}</span>
-          </div>
-        </a>
-      </li>
-    {{/each}}
-  </ul>
-{{else}}
-  <div class="content-list-placeholder">
-    Bisher wurden keine {{terminology type="resource" term="member"}} vorhanden.
-  </div>
-{{/if}}
+</aside>
+<div>
+    {{> resource-list resource=member resource_string="member"}}
+</div>
+<aside>
 
-
-
-{{#insert "scripts"}}
-  <script type="text/javascript" src="{{asset "scripts/member.js"}}"></script>
-{{/insert}}
-
-{{#insert "overlay"}}
-  {{> overlay/success}}
-  {{> overlay/error}}
-  {{> overlay/member_create}}
-{{/insert}}
+</aside>

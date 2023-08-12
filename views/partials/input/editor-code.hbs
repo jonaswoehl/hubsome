@@ -1,6 +1,17 @@
-{{!-- has to be used with ~ in order to prevent whitespaces --}}
-{{!-- usage: {{~> input/editor-code language="[e.g. html] resourceGroup=[e.g. post]"}} --}}
-<div class="editor" data-language="{{language}}" data-property="{{property}}">
-  <textarea name="{{#if name}}{{name}}{{else}}editor-code_input{{/if}}" class="editor-item editor-input" id="editor-code_{{resourceGroup}}-{{language}}_input" placeholder="{{language}} hinzufügen">{{input}}</textarea>
-  <div class="editor-item editor-preview" id="editor-code_{{resourceGroup}}-{{language}}_preview"></div>
-</div>
+<div class="monaco-editor" data-editor-id="{{name}}"></div>
+{{#insert "head" overwrite=true}}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.15.6/min/vs/loader.js"></script>
+{{/insert}}
+<script>
+    require.config({ paths: { 'vs': 'https://unpkg.com/monaco-editor@0.8.3/min/vs' } });
+    window.MonacoEnvironment = { getWorkerUrl: () => URL.createObjectURL(new Blob([`self.MonacoEnvironment = { baseUrl: 'https://unpkg.com/monaco-editor@0.41.0/min/' }; importScripts('https://unpkg.com/monaco-editor@0.41.0/min/vs/base/worker/workerMain.js');`], { type: 'text/javascript' })) };
+
+    require(["vs/editor/editor.main"], function () {
+        monaco.editor.create(document.querySelector('.monaco-editor[data-editor-id="{{name}}"]'), {
+            value: `{{string "replace" value selector="\n" replacement="\n" safe_string=true}}`,
+            language: '{{#if language}}{{language}}{{else}}handlebars{{/if}}',
+            theme: 'vs-dark',
+            automaticLayout: true
+        });
+    });
+</script>

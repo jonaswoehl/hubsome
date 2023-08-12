@@ -1,0 +1,141 @@
+<aside>
+
+</aside>
+<div id="setting">
+    <section class="setting-category">
+        <a href="/backend/navigation">
+            {{{svg "images/icons/sidebar.svg"}}}
+            <div>Navigation</div>
+            <div>Verwaltung von Navigationen und Navigationselementen</div>
+        </a>
+        <a href="/backend/tag">
+            {{{svg "images/icons/tag.svg"}}}
+            <div>Tags</div>
+            <div>Verwaltung von Tags</div>
+        </a>
+        <a href="/backend/locale">
+            {{{svg "images/icons/translate.svg"}}}
+            <div>Übersetzungen</div>
+            <div>Verwaltung von Übersetzungen</div>
+        </a>
+        <a href="/backend/cookie">
+            {{{svg "images/icons/cookie.svg"}}}
+            <div>Cookies</div>
+            <div>Verwaltung von Cookies</div>
+        </a>
+        <a href="/backend/script">
+            {{{svg "images/icons/code.svg"}}}
+            <div>Scripts</div>
+            <div>Verwaltung von Script-Tags</div>
+        </a>
+        <a href="/backend/field">
+            {{{svg "images/icons/template_grid.svg"}}}
+            <div>Felder</div>
+            <div>Verwaltung von individuellen Eigenschaften für Resourcen</div>
+        </a>
+    </section>
+    <section class="setting-category">
+        <a href="/backend/membership">
+            {{{svg "images/icons/user-group.svg"}}}
+            <div>{{terminology type="resource" term="membership"}}</div>
+            <div>Verwaltung von Zugriffsberechtigungen für {{terminology type="resource" term="member"}}</div>
+        </a>
+        <a href="/backend/division">
+            {{{svg "images/icons/division.svg"}}}
+            <div>{{terminology type="resource" term="division"}}</div>
+            <div>Verwaltung der unternehmensinternen {{terminology type="resource" term="division"}}-Struktur für {{terminology type="resource" term="advisor"}}</div>
+        </a>
+        <a href="/backend/role">
+            {{{svg "images/icons/lock.svg"}}}
+            <div>{{terminology type="resource" term="role"}}</div>
+            <div>Definition von Rollen und Zugriffsberechtigungen für das Backend</div>
+        </a>
+    </section>
+    <section class="setting-category">
+        <a href="/backend/setting/email/template">
+            {{{svg "images/icons/template_grid.svg"}}}
+            <div>Vorlagen</div>
+            <div>Erstellung und Anpassung von E-Mail-Vorlagen</div>
+        </a>
+    </section>
+    <section class="setting-category">
+        <a href="/backend/setting/theme">
+            {{{svg "images/icons/theme.svg"}}}
+            <div>Theme</div>
+            <div>Anpassung von Theme-Einstellungen für das Frontend</div>
+        </a>
+        <a href="/backend/api">
+            {{{svg "images/icons/api.svg"}}}
+            <div>API</div>
+            <div>Verwaltung der Zugriffsrechte und verfügbaren Daten für API-Zugriffe</div>
+        </a>
+        <a href="/backend/setting/core">
+            {{{svg "images/icons/configuration.svg"}}}
+            <div>Konfiguration</div>
+            <div>Anpassung grundlegender App-Einstellungen</div>
+        </a>
+        <a href="/backend/backup">
+            {{{svg "images/icons/download.svg"}}}
+            <div>Datensicherung</div>
+            <div>Import und Export von Plattform-Daten</div>
+        </a>
+        <a href="/backend/setting/system">
+            {{{svg "images/icons/progress.svg"}}}
+            <div>Systeminformationen</div>
+            <div>Allgemeine Informationen zum System</div>
+        </a>
+    </section>
+</div>
+<aside>
+
+</aside>
+
+<style>
+    #setting {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+        gap: 1rem;
+    }
+
+    .setting-category {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: subgrid;
+    }
+
+    .setting-category h2 {
+        grid-column: 1 / -1;
+    }
+
+    .setting-category a {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        grid-template-rows: auto auto;
+        gap: 0 2rem;
+        padding: 2rem;
+        border: 1px solid var(--color-primary-shade-1);
+    }
+
+    .setting-category a svg {
+        height: 2rem;
+        max-width: 2rem;
+        margin-right: 1rem;
+        display: block;
+        grid-row: 1 / -1;
+        margin: auto 0;
+    }
+
+    .setting-category a svg * {
+        stroke: var(--color-primary-dark);
+        stroke-width: 1;
+    }
+
+    .setting-category a div:first-of-type {
+        font-size: 1.4rem;
+        font-weight: 500;
+    }
+
+    .setting-category a div:last-of-type {
+        grid-column: 2;
+    }
+</style>

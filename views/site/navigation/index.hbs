@@ -1,48 +1,9 @@
-{{!-- insert for the header of the content --}}
-{{#insert "backend_content-header"}}
-  <div class="content-header_item content-header_icons">
-    <div class="content-header_icon-section">
-      <div class="content-header_icon search_toggle search_toggle-list">{{{svg "images/icons/search.svg"}}}</div>
-    </div>
-  </div>
-  <div class="button button_main-action" data-resource="navigation" data-action="create">Navigation hinzufügen</div>
-{{/insert}}
+<aside>
 
-{{#if navigation.data}}
-  {{!-- main content --}}
-  <ul class="content-item list" data-search="true">
-    {{!-- header row --}}
-    <li class="list-header list-item">
-      <div class="list-column_main">Bezeichnung</div>
-    </li>
-    {{!-- entry rows --}}
-    {{#each navigation.data}}
-      <li class="list-row list-item">
-        <a class="list-column_anchor" href="/backend/navigation/{{uuid}}/edit">
-          <div class="list-column_main">
-            <div class="list-row_title">
-              {{name}}
-            </div>
-            <div class="list-row_information">
-              <span class="list-row_information-item">{{code}}</span>
-            </div>
-          </div>
-        </a>
-      </li>
-    {{/each}}
-  </ul>
-{{else}}
-  <div class="content-list-placeholder">
-    Bisher sind keine Navigationen vorhanden.
-  </div>
-{{/if}}
+</aside>
+<div>
+    {{> resource-list resource=navigation resource_string="navigation"}}
+</div>
+<aside>
 
-{{#insert "scripts"}}
-  <script type="text/javascript" src="{{asset "scripts/navigation.js"}}"></script>
-{{/insert}}
-
-{{#insert "overlay"}}
-  {{> overlay/navigation_create}}
-  {{> overlay/success}}
-  {{> overlay/error}}
-{{/insert}}
+</aside>

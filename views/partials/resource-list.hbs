@@ -1,0 +1,69 @@
+{{#if resource}}
+    {{#unless connection.request.query.limit}}{{set "connection.request.query.limit" 25}}{{/unless}}
+    {{#unless connection.request.query.page}}{{set "connection.request.query.page" 0}}{{/unless}}
+    {{#paginate resource sort="name:ascending" limit=connection.request.query.limit page=connection.request.query.page}}
+        <div class="resource-toolbar">
+            <div class="pagination">
+                <div>{{terminology type="resource" term=../resource_string}} gesamt: {{meta.total}}</div>
+                {{#with page}}
+                    <div class="page-select">
+                        <span>Seite</span> 
+                        <select name="page">
+                            {{#foreach all}}
+                                <option value="{{index}}" {{#if current}}selected{{/if}}>{{index}}</option>
+                            {{/foreach}}
+                        </select>
+                        <span>von {{total}}</span>
+                    </div>
+                    <div>
+                        <a href="/backend/{{../../resource_string}}?page={{previous}}">vorherige</a>
+                        <a href="/backend/{{../../resource_string}}?page={{next}}">nächste</a>
+                    </div>
+                    <input type="number" name="limit" value="{{../meta.limit}}">
+                {{/with}}
+            </div>
+            <div class="icons">
+                <div class="icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
+                <div class="icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
+                <div class="icon-toggle">{{{svg "images/icons/upload.svg"}}}</div>
+                <div class="icon-toggle">{{{svg "images/icons/bin.svg"}}}</div>
+            </div>
+            <button id="toggle-{{../resource_string}}-create">{{terminology type="resource" term=../resource_string}} erstellen</button>
+            {{#insert "overlay"}}
+                <form id="overlay-{{../resource_string}}-create" class="overlay-static hidden" {{on "submit" (concat ../resource_string "/create") target="input" name=(concat ../resource_string "-create")}}>
+                    <h2>{{terminology type="resource" term=../resource_string}} erstellen</h2>
+                    <label for="title">Titel</label>
+                    <input type="text" name="title" placeholder="Titel">
+                    <label for="slug">Slug</label>
+                    <input type="text" name="slug" placeholder="Slug">
+                    <input type="hidden" name="user_uuid" value="{{@rootsession.user.uuid}}">
+                    <button type="submit" {{on "click" for=(concat ../resource_string "-create")}}>{{terminology type="resource" term=../resource_string}} erstellen</button>
+                </form>
+            {{/insert}}
+        </div>
+        <div class="resource-list">
+            <div class="list-header">
+                <div>Bezeichnung</div>
+                <div>Artikelnummer</div>
+                <div>Aktiv</div>
+            </div>
+            {{#foreach current}}
+                <div class="item">
+                    <a href="/backend/{{../../resource_string}}/{{uuid}}/edit">
+                        <div>
+                            <span>{{name}}</span>
+                            {{#if version}}<span class="patch">Varianten-Artikel</span>{{/if}}
+                        </div>
+                        {{#if vendor}}{{#with vendor}}<div class="description">{{#if alias}}{{alias}}{{else}}{{name}}{{/if}}</div>{{/with}}{{/if}}
+                    </a>
+                    <div>{{reference_number}}</div>
+                    <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                </div>
+            {{/foreach}}
+        </div>
+    {{/paginate}}
+{{else}}
+    <div class="placeholder">
+        Bisher sind keine {{terminology type="resource" term=resource_string}} vorhanden.
+    </div>
+{{/if}}

@@ -1,164 +1,127 @@
-{{!-- insert for the header of the content --}}
-{{#insert "backend_content-header"}}
-  <div class="content-header_item content-header_icons">
-    <div class="content-header_icon-section">
-      <div class="content-header_icon icon-toggle" id="editor_sidebar-toggle">{{{svg "images/icons/sidebar.svg"}}}</div>
-    </div>
-    <div class="content-header_icon-section">
-      <div class="content-header_icon icon-toggle">{{{svg "images/icons/share.svg"}}}</div>
-      <div class="content-header_icon file-browser-icon_batch-edit icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
-    </div>
-    <div class="content-header_icon-section">
-      <a class="content-header_icon" href="/backend/page/delete?uuid={{page.data.uuid}}">{{{svg "images/icons/bin.svg"}}}</a>
-    </div>
-  </div>
-  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_page-edit">Speichern</button>
-{{/insert}}
 
-<form class="content-item" id="form_page-edit" method="post" data-shortcut="true">
-  <div class="content-form content-editor">
-    <nav>
-      <div class="slide-toggle">HTML</div>
-      <div class="slide-toggle">JS</div>
-      <div class="slide-toggle">CSS</div>
-        <div class="indicator"></div>
-    </nav>
-    <main class="content">
-      <div class="content-form-slide">
-        <div class="content-editor-item content-editor-main">
-          <input type="hidden" name="pageUuid" value="{{page.data.uuid}}">
-          <input class="editor-title" type="text" name="title" value="{{page.data.title}}" placeholder="Titel der Seite">
-          {{!-- editor html --}}
-          {{~> input/editor-code input=page.data.html language="html" resourceGroup="page"}}
+{{#with page}}
+    <aside>
+        <nav>
+            {{#foreach @root.title}}
+                <a href="{{link}}">{{name}}</a>
+            {{/foreach}}
+        </nav>
+        <section>
+            {{@root.core.setting}}
+            <strong>Verfügbare Übersetzungen</strong>
+            <div class="locale-available">
+                {{#foreach @root.setting.core.language.available}}
+                    <a href="/backend/locale/{{language}}/page/{{../uuid}}/edit" class="locale-available">
+                        <span class="locale">{{string "uppercase" language}}</span>
+                        <span>({{name}})</span>
+                    </a>
+                {{/foreach}}
+            </div>
+        </section>
+    </aside>
+    <form {{on "submit" "article/update" option-uuid=uuid target="input, textarea"}}>
+        <div class="resource-toolbar">
+            <div class="icons">
+                <div class="icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
+                <div class="icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
+                <div class="icon-toggle">{{{svg "images/icons/upload.svg"}}}</div>
+                {{#unless default}}<div class="icon-toggle" data-action="delete">{{{svg "images/icons/bin.svg"}}}</div>{{/unless}}
+            </div>
+            <button type="submit">Änderungen speichern</button>
+            {{#insert "overlay"}}
+                <form id="overlay-page-delete" class="overlay-static overlay-confirm hidden" {{on "submit" "page/delete" option-uuid=uuid target="input" name="page-delete"}}>
+                    <h2>Möchten Sie die {{terminology type="resource" term="page"}} {{slug}} wirklich löschen?</h2>
+                    <p>Das Löschen kann im Anschluss nicht mehr rückgänig gemacht werden.</p>
+                    <input type="text" name="slug" placeholder="Geben Sie zur Bestätigung '{{slug}}' ein.">
+                    <button class="delete" type="submit" {{on "click" for="page-delete"}}>{{terminology type="resource" term="page"}} löschen</button>
+                </form>
+            {{/insert}}
         </div>
+        <section>
+            <div class="site-editor">
+                <div class="monaco-editor" data-language="html"></div>
+                <div class="monaco-editor" data-language="js"></div>
+                <div class="monaco-editor" data-language="css"></div>
+                <!-- https://github.com/Microsoft/monaco-editor/blob/master/docs/integrate-amd-cross.md -->
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.15.6/min/vs/loader.js"></script>
+                <script>
+                    require.config({ paths: { 'vs': 'https://unpkg.com/monaco-editor@0.8.3/min/vs' } });
+                    window.MonacoEnvironment = { getWorkerUrl: () => proxy };
 
-      </div>
-      <div class="content-form-slide">
-        {{~> input/editor-code input=page.data.js language="js" resourceGroup="page"}}
+                    const proxy = URL.createObjectURL(new Blob([`
+            self.MonacoEnvironment = {
+            baseUrl: 'https://unpkg.com/monaco-editor@0.41.0/min/'
+            };
+            importScripts('https://unpkg.com/monaco-editor@0.41.0/min/vs/base/worker/workerMain.js');
+        `], { type: 'text/javascript' }));
+                    require(["vs/editor/editor.main"], function () {
+                            monaco.editor.create(document.querySelector('.monaco-editor[data-language="html"]'), {
+                                value: `{{string "replace" html selector="\n" replacement="\n" safe_string=true}}`,
+                                language: 'handlebars',
+                                theme: 'vs-dark'
+                            });
+                            monaco.editor.create(document.querySelector('.monaco-editor[data-language="js"]'), {
+                                value: `{{string "replace" js selector="\n" replacement="\n" safe_string=true}}`,
+                                language: 'js',
+                                theme: 'vs-dark'
+                            });
+                            monaco.editor.create(document.querySelector('.monaco-editor[data-language="css"]'), {
+                                value: `{{string "replace" css selector="\n" replacement="\n" safe_string=true}}`,
+                                language: 'css',
+                                theme: 'vs-dark'
+                            });
+                    });
+                </script>
+                <style>
+                    .site-editor {
+                        display: grid;
+                        grid-template-columns: repeat(3, 1fr);
+                        gap: 2rem;
+                    }
+                    .monaco-editor {
+                        height: 100vh;
+                    }
+                </style>
+            </div>
+        </section>
+        <section>
+            <label for="tag-internal">Interne Tags</label>
+            {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter tag "internal:true")}}
+            <label for="tag-external">Externe Tags</label>
+            {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter tag "internal:false")}}
+        </section>
+    </form>
+    <aside>
+        <section>
+            <label for="slug">Slug</label>
+            <input type="text" name="slug" value="{{slug}}" placeholder="Slug eingeben" onkeydown="validateSlug(this)" oninput="updateSlugPreview(this)">
+            <p class="slug-preview">
+                <span class="root">{{@root.setting.core.link.root.url}}/</span><span class="slug">{{slug}}</span>
+            </p>
+        </section>
+        <section>
+            <label for="title">Titel</label>
+            <input type="text" name="title" value="{{title}}" placeholder="Titel eingeben">
+            <label for="description">Beschreibung</label>
+            <textarea name="description" rows="10">{{description}}</textarea>
+        </section>
+        <section>
+            <h1>Zugriffsberechtigungen</h1>
+            <label for="published">Veröffentlicht</label>
+            {{> input/toggle name="published" active=published}}
+            <label for="restricted">Eingeschränkter Zugriff</label>
+            {{> input/toggle name="restricted" active=restricted}}
+        </section>
 
-      </div>
-      <div class="content-form-slide">
-        {{~> input/editor-code input=page.data.css language="css" resourceGroup="page"}}
-      </div>
-    </main>
-  </div>
-  {{!-- main section --}}
-  {{!-- sidebar --}}
-  <div class="content-editor-item content-editor-sidebar" id="editor_sidebar" data-visible="{{#if session.user.config.editor.sidebar.visible}}{{session.user.config.editor.sidebar.visible}}{{else}}false{{/if}}">
-    <div class="content-form">
-      <nav>
-        <div class="slide-toggle">Allgemein</div>
-        <div class="slide-toggle">Dateien</div>
-        <div class="slide-toggle">Sprachen</div>
-        <div class="indicator"></div>
-      </nav>
-      <main class="content">
-        <div class="content-form-slide">
-          <section class="form_section">
-            <h1>Allgemein</h1>
-            <div class="form_input-container">
-              <label for="description">Kurzbeschreibung</label>
-              <textarea name="description" rows="2" placeholder="Kurzbeschreibung">{{page.data.description}}</textarea>
-            </div>
-            <h1 class="form_section-title">Sichtbarkeit</h1>
-            {{!-- row --}}
-            <div class="form_section-element">
-              {{!-- slug --}}
-              <div class="form_input-container">
-                <label class="form_input-label" for="slug">page-URL</label>
-                <input type="text" name="slug" value="{{page.data.slug}}">
-                <div class="content-editor-slug-preview">{{core.link.root.url}}{{stringReplace page.data.url page.data.slug ""}}<span class="font_strong" id="slug-preview-value">{{page.data.slug}}</span></div>
-              </div>
-            </div>
-            {{!-- tag multi select --}}
-            <div class="form_section-element form_input-container">
-              <label class="form_input-label" for="referenceNumber">Interne Tags</label>
-              {{> input/multi-select resourceGroup="tag" selectOption=tag selectResult=page.tag}}
-            </div>
-            {{!-- published --}}
-            <div class="form_section-element">
-              <div class="form_section-item-toggle-information">
-                <div class="form_section-item-toggle-header">Veröffentlicht</div>
-              </div>
-              {{> input/toggle attribute="published" targetGroup=page.data resource="page"}}
-            </div>
-            <p>Sofern aktiv, ist der Inhalt unter Berücksichtigung eventueller weiterer Einschränkungen sichtbar.</p>
-          </section>
-          <section>
-            <h1 class="form_section-title">Zugriffsberechtigungen</h1>
-              {{!-- restricted --}}
-              <div class="form_section-element">
-                <div class="form_section-item-toggle-information">
-                  <div class="form_section-item-toggle-header">Eingeschränkter Zugriff</div>
-                </div>
-              {{> input/toggle attribute="restricted" targetGroup=page.data resource="page"}}
-            </div>
-            <p>Sofern aktiv, ist der Inhalt lediglich für eingeloggte Nutzer sichtbar.</p>
-            <h2>Weitere Einschränkungen</h2>
-            {{!-- restricted --}}
-            <div class="form_section-element form_input-container">
-              <label class="form_input-label" for="referenceNumber">Zielgruppe</label>
-              {{> input/button-multi-select select_option=resource target=page.data resource="page" property="audience"}}
-            </div>
-            <p>Werden keine Einschränkungen hinsichtlich der Zielgruppe definiert, ist der Inhalt für alle Zielgruppen sichtbar.</p>
-            {{!-- membership multi select --}}
-            <div class="form_section-element form_input-container" data-resource="membership">
-              <label class="form_input-label" for="referenceNumber">Auf {{terminology type="resource" term="membership"}} beschränken</label>
-              {{> input/multi-select this resourceGroup="membership" selectOption=membership selectResult=page.membership}}
-            </div>
-            {{!-- division multi select --}}
-            <div class="form_section-element form_input-container" data-resource="division">
-              <label class="form_input-label" for="referenceNumber">Auf {{terminology type="resource" term="division"}} beschränken</label>
-              {{> input/multi-select this resourceGroup="division" selectOption=division selectResult=page.division}}
-            </div>
-            {{!-- role multi select --}}
-            <div class="form_section-element form_input-container" data-resource="role">
-              <label class="form_input-label" for="referenceNumber">Auf {{terminology type="resource" term="role"}} beschränken</label>
-              {{> input/multi-select this resourceGroup="role" selectOption=role selectResult=page.role}}
-            </div>
-          </section>
-        </div>
-        <div class="content-form-slide">
-          <section class="form_section form_section-editor-code">
-            <h1 class="form_section-title">Dateien</h1>
-            <div class="file-browser">
-              {{!-- header --}}
-              <div class="file-browser-header">
-                <div class="file-list-action">
-                  <div class="file-list-icon list-select_toggle icon-toggle" data-action="select">{{{svg "images/icons/list-select.svg"}}}</div>
-                  <div class="file-list-icon icon-toggle" data-action="upload">{{{svg "images/icons/upload.svg"}}}</div>
-                  <div class="file-list-icon file-browser-icon_batch-delete icon-toggle" data-action="delete">{{{svg "images/icons/bin.svg"}}}</div>
-                </div>
-                <div class="file-list-layout-toggle">
-                  <div class="file-list-icon icon-toggle" data-layout="list" data-active="{{#has session.user.config.file.list.layout "==" "list"}}true{{else}}false{{/has}}">{{{svg "images/icons/list.svg"}}}</div>
-                  <div class="file-list-icon icon-toggle" data-layout="grid" data-active="{{#has session.user.config.file.list.layout "==" "grid"}}true{{else}}false{{/has}}">{{{svg "images/icons/grid.svg"}}}</div>
-                </div>
-              </div>
-              {{!-- file list --}}
-              {{> file_list}}
-            </div>
-          </section>
-        </div>
-        <div class="content-form-slide">
-          <a href="/backend/locale/en/page/{{page.data.uuid}}/edit">EN</a>
-        </div>
-      </main>
-    </div>
-  </div>
+    </aside>
+{{/with}}
 
-</form>
-
-{{!-- custom inserts into layout --}}
-{{!-- overlays --}}
-{{#insert "overlay"}}
-  {{> overlay/success}}
-  {{> overlay/error}}
-  {{> overlay/file_upload kind="media" uuid=page.data.uuid resource-group="page" media-resource-group="custom"}}
-  {{> overlay/file_batch-delete}}
-  {{> overlay/file_delete}}
-{{/insert}}
-{{!-- scripts --}}
-{{#insert "scripts"}}
-  <script type="text/javascript" src="{{asset "scripts/file.js"}}"></script>
-  <script type="text/javascript" src="{{asset "scripts/page.js"}}"></script>
+{{#insert "script"}}
+    <script>
+        const togglePageDelete = document.querySelector('.icon-toggle[data-action="delete"]');
+        const overlayPageDelete = document.querySelector("#overlay-page-delete");
+        togglePageDelete.addEventListener("click", function() {
+            toggleOverlay(overlayPageDelete, true);
+        });
+    </script>
 {{/insert}}

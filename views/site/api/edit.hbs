@@ -56,6 +56,10 @@
                         <label for="article">Verknüpfte Artikel</label>
                         {{> input/multi-select resourceGroup="article" selectOption=article selectResult=api.data.article}}
                     </div>
+                    <div class="form_input-container font_secondary">
+                        <label for="filter-query">Filter Query</label>
+                        <input type="text" name="article-filter-query" value="{{api.data.config.resource.article.filter.query}}" placeholder="Filter Query eingeben">
+                    </div>
                 {{/expand}}
                 {{#expand title=(terminology type="resource" term="advisor") description="" data-active=api.data.config.resource.advisor.active button="Erweitern"}}
                     <div class="form_input-container">
