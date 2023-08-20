@@ -15,6 +15,7 @@ import fileSize from "./file_size.js";
 import get from "./get.js";
 import has from "./has.js";
 import insert from "./insert.js";
+import instanceOf from "./instance_of.js";
 import link from "./link.js";
 import lookupArray from "./lookup_array.js";
 import math from "./math.js";
@@ -51,6 +52,7 @@ export {
     get, 
     has, 
     insert, 
+    instanceOf,
     link, 
     lookupArray, 
     math, 
