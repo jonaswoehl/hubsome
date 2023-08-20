@@ -59,25 +59,14 @@ function getIssuer(sessionId, target) {
  * @param { string } resource 
  * @param { string } resourceUuid
  */
-async function registerIssuer(req, resource, resourceUuid) {
+async function registerIssuer(req, resource, resourceUuid, target) {
     try {
         if (!req.session.issuer) {
             req.session.issuer = {}
         }
-        switch(resource) {
-            case "advisor":
-            case "member":
-            case "guest":
-                req.session.issuer.frontend = {
-                    resource: resource,
-                    uuid: resourceUuid
-                }
-                break;
-            case "user":
-                req.session.issuer.backend = {
-                    resource: resource,
-                    uuid: resourceUuid
-                }
+        req.session.issuer[target] = {
+            resource: resource,
+            uuid: resourceUuid
         }
         req.session[resource] = {
             uuid: resourceUuid
@@ -177,4 +166,11 @@ function getResourceBySessionId(sessionId) {
     }
 }
 
-export { register, deregister, registerIssuer, getIssuer, getSessionIdByResource, getResourceBySessionId }
+export { 
+    register, 
+    deregister, 
+    registerIssuer, 
+    getIssuer, 
+    getSessionIdByResource, 
+    getResourceBySessionId 
+}

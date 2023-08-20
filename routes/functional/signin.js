@@ -71,7 +71,7 @@ router.get("/:token", async function(req, res) {
         };
         // check if the token contains a redirect url
         const targetUrlFrontend = token.config !== null && "redirect" in token.config ? token.config.redirect : "/";
-        await session.registry.registerIssuer(req, resource, issuer.uuid);
+        session.registry.registerIssuer(req, resource, issuer.uuid, resource === "user" ? "backend" : "frontend");
         // redirect to appropriate landingpage
         switch (resource) {
             case "user":

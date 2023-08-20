@@ -45,11 +45,11 @@ router.use("/*", function (req, res, next) {
 router.use(async function (req, res, next) {
     if (!req.session.signin?.frontend && !req.session.guest) {
         const guestData = await database.guest.data.getBySessionId(req.sessionID);
-        const guestUuid = guestData ? guestData.uuid : shared.uuid.create();
-        if (guestData === null) {
+        const guestUuid = guestData?.uuid ?? shared.uuid.create();
+        if (!guestData) {
             await database.guest.data.create(null, null, null, null, null, req.sessionID, guestUuid);
         };
-        await session.registry.registerIssuer(req, "guest", guestUuid);
+        session.registry.registerIssuer(req, "guest", guestUuid, "frontend");
     };
     next();
 });
@@ -70,7 +70,7 @@ router.use(async function (req, res, next) {
         const contextCached = core.cache.session.get(req.sessionID, "frontend", false);
         console.log(`received data from cache after ${performance.now() - t0} ms`)
         // no context is cached yet, build the cache
-        if (!contextCached) {
+        if (!contextCached || contextCached._clear) {
             await route.context.getFrontendPublic(res.locals, req, res);
             await route.context.getShared(res.locals, req, res);
             // only make the following data available when the member is signed in
@@ -87,12 +87,8 @@ router.use(async function (req, res, next) {
         } else {
             const t0 = performance.now();
             // res.locals needs to have priority in order to reflect request level information, e.g. locale
-            res.locals = {
-                ...contextCached,
-                connection: {
-                    ...res.locals.connection
-                }
-            };
+            contextCached.connection = res.locals.connection;
+            res.locals = contextCached;
             console.log(`res locals compiled from cache after ${performance.now() - t0} ms`)
         };
         // remove temporary listener data
