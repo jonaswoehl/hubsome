@@ -3,16 +3,16 @@
 export default function (method, format, value, options) {
     try {
         let result;
-        if (!value) {
-            throw `invalid value ${value}`
-        }
         if (arguments.length === 3) {
             value = arguments[1];
             options = arguments[2];
         }
+        if (!value) {
+            throw `invalid value ${value}`
+        }
         const localeStringOptions = {
-            minimumFractionDigits: options?.hash.decimal ?? 2,
-            maximumFractionDigits: options?.hash.decimal ?? 2
+            minimumFractionDigits: options?.hash?.decimal ?? 2,
+            maximumFractionDigits: options?.hash?.decimal ?? 2
         }
         switch (method) {
             case "number":
@@ -88,12 +88,12 @@ export default function (method, format, value, options) {
                         throw "invalid input"
                 }
                 // extract the individual information
-                let year = date.getFullYear();
-                let month = ("0" + (date.getMonth() + 1)).slice(-2);
-                let day = ("0" + date.getDate()).slice(-2);
-                let hour = ("0" + date.getHours()).slice(-2);
-                let minute = ("0" + date.getMinutes()).slice(-2);
-                let second = ("0" + date.getSeconds()).slice(-2);
+                const year = date.getFullYear();
+                const month = ("0" + (date.getMonth() + 1)).slice(-2);
+                const day = ("0" + date.getDate()).slice(-2);
+                const hour = ("0" + date.getHours()).slice(-2);
+                const minute = ("0" + date.getMinutes()).slice(-2);
+                const second = ("0" + date.getSeconds()).slice(-2);
 
                 switch (format) {
                     case "dd":
@@ -130,7 +130,7 @@ export default function (method, format, value, options) {
                         result = `${hour}:${minute}`;
                         break;
                     case "day_name":
-                        const localeString = options?.hash.locale ?? "de-DE"
+                        const localeString = options?.hash?.locale ?? "de-DE"
                         result = date.toLocaleDateString(localeString, {
                             weekday: "long"
                         });
