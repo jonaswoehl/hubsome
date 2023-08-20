@@ -18,7 +18,7 @@
             </div>
         {{/foreach}}
     </div>
-    <input type="hidden" name="uuid" value="{{#foreach result}}{{uuid}}{{#unless @last}},{{/unless}}{{/foreach}}">
+    <input type="hidden" name="{{name}}" value="{{#foreach result}}{{uuid}}{{#unless @last}},{{/unless}}{{/foreach}}">
 </div>
 
 <style>
