@@ -219,6 +219,48 @@ function rename(fileUuid, nameNew) {
     })
 }
 
+async function generateThumbnail(buffer, fileData) {
+    try {
+        function thumbnailSupported(thumbnailExtension) {
+            // make sure that all cases are processed, e.g. .JPG instead of .jpg
+            return fileData.extension.toLowerCase() == thumbnailExtension
+        }
+        // check if a thumbnail can be generated
+        if (!thumbnailSupportedExtensions.some(thumbnailSupported)) {
+            throw "can not generate thumbnail"
+        }
+
+        // check if there is already an entry matching the name and relative path
+        const createdFile = await database.file.data.getByNameExtensionAndPath(fileData.name, fileData.extension, fileData.path);
+        // get the relative path in the media directory for the file to be uploaded
+        const mediaPathRelative = file.utility.createMediaPathRelative("file", createdFile.uuid, "thumbnail");
+        const imageSize = await database.setting.core.image.getSize();
+        let index = 0;
+        const thumbnailUuid = [];
+        for (const imageSizeItem of imageSize) {
+            let fileName = "thumbnail";
+            let width = 250;
+            if (index !== imageSize.length - 1) {
+                fileName += ("_" + imageSizeItem.name);
+                width = parseInt(imageSizeItem.width)
+            }
+            for (const thumbnailFormatItem of thumbnailFormat) {
+                const thumbnailBuffer = await file.image.resize(buffer, fileData.extension, thumbnailFormatItem, width);
+                const thumbnailPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + thumbnailFormatItem), "media")
+                await writeFile(thumbnailBuffer, thumbnailPath);
+                const stat = fs.statSync(thumbnailPath);
+                const uuid = shared.uuid.create();
+                await database.file.data.create(fileName, null, null, "media", "file", mediaPathRelative, thumbnailFormatItem, stat.size, null, true, new Date(), "core", uuid)
+                thumbnailUuid.push(uuid)
+            }
+            index++;
+        }
+        return thumbnailUuid.length > 0 ? thumbnailUuid : null
+    } catch(error) {
+        throw error
+    }
+}
+
 function upload(buffer, data) {
     return new Promise(async function (resolve, reject) {
         try {
@@ -245,36 +287,7 @@ function upload(buffer, data) {
                     // -----
                     // thumbnail
                     // -----
-                    // function for checking if the upload file type is valid for thumbnail conversion
-                    function thumbnailSupported(thumbnailExtension) {
-                        // make sure that all cases are processed, e.g. .JPG instead of .jpg
-                        return data.extension.toLowerCase() == thumbnailExtension
-                    }
-                    // check if a thumbnail can be generated
-                    if (thumbnailSupportedExtensions.some(thumbnailSupported)) {
-                        // check if there is already an entry matching the name and relative path
-                        const createdFile = await database.file.data.getByNameExtensionAndPath(data.name, data.extension, data.path);
-                        // get the relative path in the media directory for the file to be uploaded
-                        mediaPathRelative = file.utility.createMediaPathRelative("file", createdFile.uuid, "thumbnail");
-                        imageSize = await database.setting.core.image.getSize();
-                        let index = 0;
-                        for (const imageSizeItem of imageSize) {
-                            let fileName = "thumbnail";
-                            let width = 250;
-                            if (index !== imageSize.length - 1) {
-                                fileName += ("_" + imageSizeItem.name);
-                                width = parseInt(imageSizeItem.width)
-                            }
-                            for (const thumbnailFormatItem of thumbnailFormat) {
-                                const thumbnailBuffer = await file.image.resize(buffer, data.extension, thumbnailFormatItem, width);
-                                const thumbnailPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + thumbnailFormatItem), "media")
-                                await writeFile(thumbnailBuffer, thumbnailPath);
-                                stat = fs.statSync(thumbnailPath);
-                                await database.file.data.create(fileName, null, null, "media", "file", mediaPathRelative, thumbnailFormatItem, stat.size, null, true, new Date.now(), "core")
-                            }
-                            index++;
-                        }
-                    }
+                    await generateThumbnail(buffer, data);
                     break;
                 // ----------
                 // file of kind "media"
@@ -573,4 +586,15 @@ function writeFile(buffer, targetPath) {
     })
 }
 
-export { create, indexFiles, move, read, remove, rename, upload, writeFile, thumbnailSupportedExtensions };
+export { 
+    create, 
+    generateThumbnail,
+    indexFiles, 
+    move, 
+    read, 
+    remove, 
+    rename, 
+    upload, 
+    writeFile, 
+    thumbnailSupportedExtensions 
+};
