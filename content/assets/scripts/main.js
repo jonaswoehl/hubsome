@@ -10,8 +10,22 @@ document.addEventListener("keydown", function (event) {
     }
 })
 
-const blurElements = document.querySelectorAll("body > :is(header, main)");
+const blurElements = document.querySelectorAll("body > :is(header, main, footer)");
+
+function toggleBlurElements(visible) {
+    for (const item of blurElements) {
+        if (visible) {
+            item.classList.remove("blur")
+        }  else {
+            item.classList.add("blur")
+        }
+    }
+}
+
 function toggleOverlay(overlay, visible) {
+    if (typeof overlay === "string") {
+        overlay = document.querySelector(overlay)
+    }
     if (!overlay) {
         throw `invalid overlay element`
     }
@@ -26,7 +40,6 @@ function toggleOverlay(overlay, visible) {
                     item.removeEventListener("transitionend", addClickListener)
                 }
                 function handleBlurElementClick() {
-                    console.log("RUN")
                     toggleOverlay(overlay, false);
                     for (const item of blurElements) {
                         item.removeEventListener("click", handleBlurElementClick)
@@ -73,7 +86,7 @@ function displayStatusOverlay(overlay, message, visible) {
 }
 
 function toggle(item) {
-    const checkbox = item.querySelector('input[type="checkbox"][name="active"]');
+    const checkbox = item.querySelector('input[type="checkbox"]');
     switch (item.dataset.active) {
         case "true":
             item.dataset.active = "false";
@@ -148,7 +161,7 @@ function initializeMultiSelect(item) {
     const multiSelectInputContainer = item.querySelector(".input");
     multiSelectInputContainer.scrollLeft = multiSelectInputContainer.getBoundingClientRect().width;
     const input = item.querySelector('input[name="query"]');
-    const inputUuid = item.querySelector('input[name="uuid"]');
+    const inputUuid = item.querySelector('input[type="hidden"]');
     input.addEventListener("focus", showMultiSelectOptions);
     input.addEventListener("blur", hideMultiSelectOptions);
     for (const option of multiSelectOptionsItem) {
@@ -186,4 +199,9 @@ function initializeMultiSelect(item) {
         }
         inputUuid.value = uuid.join(",")
     }
+}
+
+function toggleLoadingOverlay(visible) {
+    const loadingOverlay = document.querySelector("#overlay-loading");
+    toggleOverlay(loadingOverlay, visible)
 }
