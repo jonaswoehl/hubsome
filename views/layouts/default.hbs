@@ -10,10 +10,10 @@
     <meta name="viewport" content="initial-scale=1.0, user-scalable=no, width=device-width">
     <meta name="theme-color" content="#17171A">
     {{{insert.head}}}
-    <title>{{setting.core.link.root.name}} / Backend</title>
+    <title>{{setting.core.link.root.name}} - Backend</title>
 </head>
 
-<body>
+<body data-theme="light">
     <header>
         <nav>
             {{#filter session.user.role.component "code:dashboard"}}
@@ -121,20 +121,31 @@
                 {{#foreach search_main_result}}
                     {{#if this}}
                         <div class="search-result-resource">
-                            <h2>{{terminology type="resource" term=@key}}</h2>
+                            <h2>{{terminology type="resource" term=@key}} <span>{{this.length}} Ergebnisse</span></h2>
                             {{#foreach this sort="name:ascending"}}
-                                <a class="search-result-item" href="/backend/{{_resource}}/{{uuid}}/edit">
-                                    {{#has _resource "==" "article"}}
+                                <a class="search-result-item" href="/backend/{{_resource}}/edit?uuid={{uuid}}">
+                                    {{#has (instanceOf this) "regex" "article"}}
                                         <div>
                                             <span>{{name}}</span>
                                             {{#if version}}<span class="patch">Version</span>{{/if}}
                                         </div>
-                                        <div>
+                                        <div class="description">
                                             {{reference_number}}
                                         </div>
                                     {{/has}}
-                                    {{#has _resource "==" "page"}}
-                                        {{title}}
+                                    {{#has (instanceOf this) "regex" "page|post"}}
+                                        <div>
+                                            <span>{{title}}</span>
+                                        </div>
+                                        <div class="description">
+                                            <span>{{url}}</span>
+                                        </div>
+                                    {{/has}}
+                                    {{#has (instanceOf this) "regex" "business|membership|tag|api|division|role"}}
+                                        <div>
+                                            <span>{{name}}</span>
+                                        </div>
+                                        <div>{{slug}}</div>
                                     {{/has}}
                                 </a>
                             {{/foreach}}
@@ -152,12 +163,29 @@
     <main>
         {{{view}}}
     </main>
+    <footer>
+        <div>
+            {{#with setting.core.brand.business}}
+                <span>{{name}}</span>
+            {{/with}}
+        </div>
+        <div></div>
+        <div>
+            {{#with setting.core.link.root}}
+                <span>{{name}}</span>
+                <span>{{url}}</span>
+            {{/with}}
+        </div>
+    </footer>
     <aside>
         <div id="overlay-status-success" class="overlay-status hidden">
             <p></p>
         </div>
         <div id="overlay-status-error" class="overlay-status hidden">
             <p></p>
+        </div>
+        <div id="overlay-loading" class="overlay-static hidden">
+            <p>In Bearbeitung.</p>
         </div>
         {{{insert.overlay}}}
     </aside>
@@ -166,7 +194,7 @@
     <script type="text/javascript">
         const socket = new SocketClient("/backend");
     </script>
-    <script type="text/javascript" src="/core/main.js"></script>
+    <script defer type="text/javascript" src="/core/main.js"></script>
     <script type="text/javascript" src="{{asset "scripts/main.js"}}"></script>
     {{{insert.script}}}
 </body>

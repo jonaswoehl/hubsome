@@ -9,10 +9,13 @@ export default async function(query, options) {
         const cache = {
             advisor: core.cache.core.get("advisor"),
             article: core.cache.core.get("article"),
+            business: core.cache.core.get("business"),
             member: core.cache.core.get("member"),
             membership: core.cache.core.get("membership"),
             page: core.cache.core.get("page"),
-            post: core.cache.core.get("post")
+            post: core.cache.core.get("post"),
+            user: core.cache.core.get("user"),
+            vacancy: core.cache.core.get("vacancy")
         }
         const result = {};
         if (!shared.regex.validSearchCharacter.test(query)) {
