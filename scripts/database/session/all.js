@@ -23,6 +23,9 @@ function get() {
                 reject(error)
             } else {
                 if (results.length > 0) {
+                    for (const item of results) {
+                        item.data = JSON.parse(item.data)
+                    }
                     resolve(results)
                 } else {
                     resolve(null)
