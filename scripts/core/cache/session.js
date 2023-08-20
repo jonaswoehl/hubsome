@@ -45,6 +45,17 @@ function clear() {
     }
 }
 
+function clearOnRefresh() {
+    try {
+        for (const target in cache) {
+            cache[target]._clear = true;
+        }
+        return true
+    } catch(error) {
+        throw error
+    }
+}
+
 function clearByTarget(target) {
     try {
         if (!cache[target]) {
@@ -68,6 +79,25 @@ function clearBySession(sessionId, target) {
         return true
     } catch(error) {
         throw error
+    }
+}
+
+function updateResourceByUuid(resource, resourceData) {
+    for (const target in cache) {
+        if (cache[target].size === 0) {
+            continue
+        }
+        for (const [ sessionId, sessionCache ] of cache[target].entries()) {
+            const index = sessionCache[resource].findIndex(function(item) {
+                return item.uuid === resourceData.uuid
+            })
+            if (index === -1) {
+                console.log(`${resource} with uuid ${resourceData.uuid} not found in session cache of session id ${sessionId}`)
+                continue
+            }
+            console.log(`${resource}${resourceData.name ? ` ${resourceData.name}` : ""} with uuid ${resourceData.uuid} updated in session cache of session id ${sessionId} at index ${index}`)
+            sessionCache[resource][index] = resourceData;
+        }
     }
 }
 
@@ -141,11 +171,13 @@ export {
     set, 
     has,
     clear, 
+    clearOnRefresh,
     clearByTarget,
     clearBySession, 
     clearCart, 
     clearSessionResourceCart, 
     updateCart, 
     updateSessionResourceCart, 
-    updateSessionResourceChat
+    updateSessionResourceChat,
+    updateResourceByUuid
 }

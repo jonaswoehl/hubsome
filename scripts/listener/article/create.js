@@ -2,13 +2,19 @@ import hook from "../../hook/index.js";
 
 export default async function (target, options, utility) {
     try {
-        const { client } = utility;
+        const { client, session } = utility;
+        client.execute("toggleLoadingOverlay", true);
         const articleData = {};
         for (const item of target) {
             articleData[item.attributes.name] = item.value
         }
-        console.log(articleData)
+        const { uuid: created_by } = session.getIssuer();
+        articleData.created_by = created_by;
         await hook["article/create"](articleData);
+        await client.refresh(".resource-list");
+        client.execute("toggleLoadingOverlay", false);
+        client.execute("displayStatusOverlay", "#overlay-status-success", `Artikel ${articleData.name} erfolgreich erstellt.`);
+        client.execute("toggleOverlay", "#overlay-article-create", false);
     } catch(error) {
         throw error
     }

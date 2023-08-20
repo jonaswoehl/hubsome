@@ -20,19 +20,34 @@ class InitConfig {
     }
 }
 
-function create(data) {
+function create(articleData) {
     return new Promise(function (resolve, reject) {
-        const uuid = data.uuid ?? shared.uuid.create();
-        connection.query({
-            sql: "INSERT INTO article (uuid, reference_number, name, config, active, description, vendor_uuid, created_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, data.reference_number, data.name, data.config, data.active, data.description, data.vendor_uuid, data.user_uuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
+        try {
+            const { 
+                uuid = shared.uuid.create(),
+                reference_number = null, 
+                name = null, 
+                config = null, 
+                active = false, 
+                description = null, 
+                vendor_uuid = null, 
+                created_by 
+            } = articleData;
+            if (!created_by) {
+                throw "missing created_by"
             }
-        })
+            connection.query({
+                sql: "INSERT INTO article (uuid, reference_number, name, config, active, description, vendor_uuid, created_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?)",
+                values: [uuid, reference_number, name, config, active, description, vendor_uuid, created_by]
+            }, function (error, results, fields) {
+                if (error) {
+                    throw error
+                }
+                resolve()
+            })
+        } catch(error) {
+            reject(error)
+        }
     })
 }
 
@@ -96,23 +111,39 @@ function getByReferenceNumber(referenceNumber) {
     })
 }
 
-function update(uuid, referenceNumber, name, description, priceCost, priceSales, version, active, vendorUuid, field, userUuid) {
+function update(articleData) {
     return new Promise(async function (resolve, reject) {
-        if (field !== null) {
-            for (const fieldItem of field) {
-                await database.field.shared.updateResourceField("article", uuid, fieldItem.uuid, fieldItem.value);
+        try {
+            const {
+                uuid,
+                reference_number = null,
+                name = null,
+                version = false,
+                active = false,
+                description = null,
+                price_cost = null,
+                price_sales = null,
+                vendor_uuid = null,
+                updated_by
+            } = articleData;
+            if (!uuid) {
+                throw "missing uuid"
             }
-        }
-        connection.query({
-            sql: "UPDATE article SET reference_number=?, name=?, description=?, price_cost=?, price_sales=?, version=?, active=?, vendor_uuid=?, updated_by=? WHERE uuid=?",
-            values: [referenceNumber, name, description, priceCost, priceSales, version, active, vendorUuid, userUuid, uuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
+            if (!updated_by) {
+                throw "missing updated_by"
+            }
+            connection.query({
+                sql: "UPDATE article SET reference_number=?, name=?, description=?, price_cost=?, price_sales=?, version=?, active=?, vendor_uuid=?, updated_by=? WHERE uuid=?",
+                values: [reference_number, name, description, price_cost, price_sales, version, active, vendor_uuid, updated_by, uuid]
+            }, function (error, results, fields) {
+                if (error) {
+                    throw error
+                }
                 resolve()
-            }
-        })
+            })
+        } catch(error) {
+            reject(error)
+        }
     })
 }
 

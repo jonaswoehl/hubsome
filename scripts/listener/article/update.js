@@ -1,9 +1,73 @@
+import hook from "../../hook/index.js";
 
-
-export default function (target, options, utility) {
+export default async function (target, options, utility) {
     try {
-
+        const { client, session } = utility;
+        client.execute("toggleLoadingOverlay", true);
+        const { uuid } = options;
+        const { uuid: updated_by } = session.getIssuer();
+        const articleData = {
+            uuid,
+            reference_number: undefined,
+            name: undefined,
+            version: undefined,
+            active: undefined,
+            description: undefined,
+            price_cost: undefined,
+            price_sales: undefined,
+            vendor_uuid: undefined,
+            updated_by,
+            article: [],
+            tag: [],
+            membership: [],
+            field: []
+        };
+        for (const item of target) {
+            switch (item.attributes.name) {
+                case "tag_internal":
+                case "tag_external":
+                    if (item.value) {
+                        for (const uuid of item.value.split(",")) {
+                            articleData.tag.push(uuid)
+                        }
+                    }
+                    break;
+                case "article":
+                    if (item.value) {
+                        for (const uuid of item.value.split(",")) {
+                            articleData.article.push(uuid)
+                        }
+                    }
+                    break;
+                case "membership":
+                    if (item.value) {
+                        for (const uuid of item.value.split(",")) {
+                            articleData.membership.push(uuid)
+                        }
+                    }
+                    break;
+                case "vendor":
+                    articleData.vendor_uuid = item.value !== "null" ? item.value : null;
+                    break;
+                default:
+                    if (item.attributes.name in articleData) {
+                        articleData[item.attributes.name] = item.value;
+                        continue
+                    }
+                    articleData.field.push({
+                        code: item.attributes.name,
+                        value: item.value
+                    })
+                    break;
+            }
+        }
+        console.log(articleData)
+        await hook["article/update"](articleData);
+        await client.refresh();
+        client.execute("toggleLoadingOverlay", false);
+        client.execute("displayStatusOverlay", "#overlay-status-success", `Artikel ${articleData.name} erfolgreich aktualisiert.`);
     } catch(error) {
+        console.log(error)
         throw error
     }
 }
