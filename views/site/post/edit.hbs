@@ -1,0 +1,13 @@
+{{#filter @root.post (concat "uuid:" connection.request.query.uuid) output="first"}}
+    <form {{on "submit" "article/update" option-uuid=uuid}}>
+        <aside>
+
+        </aside>
+        <div>
+            <h1>{{title}}</h1>
+        </div>
+        <aside>
+
+        </aside>
+    </form>
+{{/filter}}
