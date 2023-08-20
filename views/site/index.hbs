@@ -1,21 +1,198 @@
-<div id="dashboard-main">
-  <div class="dashboard-header">
-    Guten Tag, {{session.user.first_name}}
-  </div>
-  {{!--  main chart --}}
-  <div class="chart">
-    <div class="chart-toolbar">
-      <div class="icon-toggle" data-target="chart-main-filter">
-        {{{svg "images/icons/filter.svg"}}}
-      </div>
-    </div>
-    {{> dashboard_chart-main}}
-  </div>
-</div>
+<aside>
 
-{{#insert "overlay"}}
-  {{> overlay/dashboard_chart-main-filter}}
+</aside>
+<div>
+    <section>
+        <h1>Aktive Sitzungen</h1>
+        <div id="session-active">
+        {{> resource resource="member"}}
+        {{> resource resource="advisor"}}
+        {{> resource resource="user"}}
+        {{#*inline "resource"}}
+            <div class="item">
+                <h2>{{terminology type="resource" term=resource}}</h2>
+                {{#filter session_active (concat "data." resource)}}
+                    <table>
+                        <tr>
+                            <th>Name</th>
+                            <th>Aktiv seit</th>
+                            <th>Zuletzt aktiv</th>
+                        </tr>
+                        {{#foreach this}}
+                            <tr>
+                                {{#filter (lookup @root ../../resource) (concat "uuid:" (lookup (lookup data ../../resource) "uuid")) output="first"}}
+                                    <td>
+                                        <a href="/backend/{{../../../resource}}/edit?uuid={{uuid}}">
+                                            <span>{{first_name}} {{last_name}}</span>
+                                            {{#has ../session_id "===" @root.session.id}}<span>{{{svg "images/icons/profile.svg"}}}</span>{{/has}}
+                                        </a>
+                                    </td>
+                                {{/filter}}
+                                <td>{{format "date" created_at}}</td>
+                                <td>{{format "date" updated_at}}</td>
+                            </tr>
+                        {{/foreach}}
+                    </table>
+                {{else}}
+                    <p>Aktuell ist kein {{terminology type="resource" term=resource}} aktiv.</p>
+                {{/filter}}
+            </div>
+        {{/inline}}
+        </div>
+    </section>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.3/dist/chart.umd.min.js"></script>
+    <section id="events">
+        <div id="chart-api" class="chart">
+            <canvas></canvas>
+        </div>
+        <div id="chart-signin" class="chart">
+            <canvas></canvas>
+        </div>
+    </section>
+</div>
+<aside>
+
+</aside>
+
+{{#insert "script"}}
+    <script>
+        const chartOptions = {
+            maintainAspectRation: false,
+            responsive: true,
+            scales: {
+                x: {
+                    display: false
+                },
+                y: {
+                    display: false
+                }
+            },
+            plugins: {
+                legend: {
+                    labels: {
+                        font: {
+                            size: 12,
+                            family: "Source Sans Pro",
+                            weight: 400
+                        }
+                    }
+                }
+            }
+        };
+        const datasetOptions = {
+            cubicInterpolationMode: "monotone",
+            spanGaps: true,
+            borderWidth: 1,
+            borderColor: "rgba(0, 0, 0)",
+            pointStyle: "circle",
+            pointRadius: 0,
+            fill: false
+        }
+        new Chart(
+            document.querySelector("#chart-api canvas"),
+            {
+                type: "line",
+                options: chartOptions,
+                data: {
+                    labels: [{{#foreach (sort (filter event (concat "resource:api,TYPE_DATE(created_at)>:TYPE_DATE(" (date "new" "last_month") ")")) "past_days_by_day")}}"{{@key}}"{{#unless @last}},{{/unless}}{{/foreach}}],
+                    datasets: [
+                        {
+                            label: "API",
+                            data: [{{#foreach (sort (filter event (concat "resource:api,TYPE_DATE(created_at)>:TYPE_DATE(" (date "new" "last_month") ")")) "past_days_by_day")}}"{{this.length}}"{{#unless @last}},{{/unless}}{{/foreach}}],
+                            ...datasetOptions
+                        }
+                    ]
+                }
+            }
+        );
+        new Chart(
+            document.querySelector("#chart-signin canvas"),
+            {
+                type: "line",
+                options: chartOptions,
+                data: {
+                    labels: [{{#foreach (sort (filter event (concat "resource:advisor,event:signin,TYPE_DATE(created_at)>:TYPE_DATE(" (date "new" "last_month") ")")) "past_days_by_day")}}"{{@key}}"{{#unless @last}},{{/unless}}{{/foreach}}],
+                    datasets: [
+                        {
+                            label: "{{terminology type="resource" term="advisor"}}",
+                            data: [{{#foreach (sort (filter event (concat "resource:advisor,event:signin,TYPE_DATE(created_at)>:TYPE_DATE(" (date "new" "last_month") ")")) "past_days_by_day")}}"{{this.length}}"{{#unless @last}},{{/unless}}{{/foreach}}],
+                            ...datasetOptions
+                        },
+                        {
+                            label: "{{terminology type="resource" term="member"}}",
+                            data: [{{#foreach (sort (filter event (concat "resource:member,event:signin,TYPE_DATE(created_at)>:TYPE_DATE(" (date "new" "last_month") ")")) "past_days_by_day")}}"{{this.length}}"{{#unless @last}},{{/unless}}{{/foreach}}],
+                            ...datasetOptions
+                        },
+                        {
+                            label: "{{terminology type="resource" term="user"}}",
+                            data: [{{#foreach (sort (filter event (concat "resource:user,event:signin,TYPE_DATE(created_at)>:TYPE_DATE(" (date "new" "last_month") ")")) "past_days_by_day")}}"{{this.length}}"{{#unless @last}},{{/unless}}{{/foreach}}],
+                            ...datasetOptions
+                        }
+                    ]
+                }
+            }
+        );
+    </script>
 {{/insert}}
-{{#insert "scripts"}}
-  <script type="text/javascript" src="{{asset "scripts/dashboard.js"}}"></script>
-{{/insert}}
+
+<style>
+    #session-active {
+        display: grid;
+        grid-auto-flow: column;
+        gap: 4rem;
+        grid-auto-columns: 1fr;
+    }
+
+    #session-active .item {
+        padding: 2rem;
+        border: 1px solid var(--color-primary-shade-1);
+        border-radius: 6px;
+    }
+
+    #session-active .item h2 {
+        margin-bottom: 1rem;
+    }
+
+    #session-active .item svg {
+        height: 1rem;
+        display: inline-block;
+        margin-left: 1rem;
+    }
+
+    #session-active .item svg * {
+        stroke: var(--color-primary-dark);
+    }
+
+    #session-active table {
+        border-spacing: 0;
+        text-align: left;
+        width: 100%;
+    }
+
+    #session-active table tr :is(td, th) {
+        border-bottom: 1px solid var(--color-primary-shade-1);
+        padding: 0.5rem;
+    }
+
+    #session-active table tr th {
+        border-bottom-color: var(--color-primary-dark);
+    }
+
+    #events {
+        display: grid;
+        grid-auto-flow: column;
+        gap: 4rem;
+    }
+
+    #events .chart {
+        height: 25vh;
+        width: 100%;
+        position: relative;
+    }
+
+     #events .chart canvas {
+        height: 100%;
+        width: 100%;
+     }
+
+</style>
