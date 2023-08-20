@@ -10,6 +10,7 @@ import * as database from "../../database/index.js";
 import * as locale from "../../locale/index.js";
 import * as theme from "../../theme/index.js";
 import { backend } from "../engine/index.js";
+import htmlParser from "node-html-parser";
 
 const core = {
     cache: {
@@ -75,6 +76,11 @@ async function get(sessionId, target, options) {
                             })
                             break;
                     }
+                    /*
+                    const t0 = performance.now()
+                    console.log(htmlParser.parse(data.html).querySelector(querySelector).innerHTML)
+                    console.log(`parsing html with selector ${querySelector} took ${performance.now() - t0} ms`)
+                    */
                     addSocketCallback(
                         this, 
                         target,
@@ -253,7 +259,7 @@ async function get(sessionId, target, options) {
             },
             session: {
                 id: sessionId,
-                getIssuer: (function(target) {
+                getIssuer: (function() {
                     return session.registry.getIssuer(this, target)
                 }).bind(sessionId),
                 getIssuerConfig: (async function() {
