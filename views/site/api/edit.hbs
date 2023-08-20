@@ -1,200 +1,116 @@
-{{!-- insert for the header of the content --}}
-{{#insert "backend_content-header"}}
-<button class="content-header_item button button_main-action" type="submit" name="button"
-    form="form_api-edit">Speichern</button>
-{{/insert}}
-{{!-- header --}}
-<div class="content-item content-profile-header">
-    <div class="content-profile-header-item">
-        <div class="content-profile-header-icon">
-            {{{svg "images/icons/code-bracket.svg"}}}
-        </div>
-        <div class="">
-            <div class="content-profile-header-primary">{{api.data.name}}</div>
-            <div class="content-profile-header-secondary">{{> profile-header_event resource=api}}</div>
-        </div>
-    </div>
-    <div class="content-profile-header-item chart-api">
-        <canvas id="chart-api"></canvas>
-    </div>
-</div>
-{{!-- quick action --}}
-<div class="content-item content-profile-action">
-    <div class="content-profile-action-item">
-        <div class="font_secondary patch_code" data-clipboard="target">{{api.token.token}}</div>
-        <div class="icon-toggle" data-action="clipboard">{{{svg "images/icons/copy.svg"}}}</div>
-    </div>
-</div>
-{{!-- main content --}}
-<form class="content-item content-profile-body form_api" id="form_api-edit" method="post" data-uuid="{{api.data.uuid}}"
-    data-shortcut="true">
-    <div class="content-form">
-        <nav>
-            <div class="slide-toggle">Allgemein</div>
-            <div class="slide-toggle">Resourcen</div>
-            <div class="slide-toggle">Zugriffsberechtigungen</div>
-            <div class="slide-toggle">Statistik</div>
-            <div class="indicator"></div>
-        </nav>
-        <main>
-            <div>
-                {{!-- name --}}
-                <div class="form_section-element form_input-container">
-                    <label class="form_input-label" for="name">Name</label>
-                    <input type="text" name="name" value="{{api.data.name}}">
-                </div>
-                {{!-- description --}}
-                <div class="form_section-element form_input-container">
-                    <label class="form_input-label" for="description">Beschreibung</label>
-                    <textarea name="description">{{api.data.description}}</textarea>
-                </div>
-            </div>
-            <div>
-                {{#expand title=(terminology type="resource" term="article") description="" data-active=api.data.config.resource.article.active button="Erweitern"}}       
-                    {{> input/toggle attribute="active" resource="article" targetGroup=api.data.config.resource.article}}
-                    <div class="form_input-container">
-                        <label for="article">Verknüpfte Artikel</label>
-                        {{> input/multi-select resourceGroup="article" selectOption=article selectResult=api.data.article}}
-                    </div>
-                    <div class="form_input-container font_secondary">
-                        <label for="filter-query">Filter Query</label>
-                        <input type="text" name="article-filter-query" value="{{api.data.config.resource.article.filter.query}}" placeholder="Filter Query eingeben">
-                    </div>
-                {{/expand}}
-                {{#expand title=(terminology type="resource" term="advisor") description="" data-active=api.data.config.resource.advisor.active button="Erweitern"}}
-                    <div class="form_input-container">
-                        <label for="active">Aktiv</label>
-                        {{> input/toggle attribute="active" resource="advisor" targetGroup=api.data.config.resource.advisor}}
-                    </div>
-                {{/expand}}
-                {{#expand title=(terminology type="resource" term="business") description="" data-active=api.data.config.resource.business.active button="Erweitern"}}
-                    {{> input/toggle attribute="active" resource="business" targetGroup=api.data.config.resource.business}}
-                {{/expand}}
-                {{#expand title=(terminology type="resource" term="division") description="" data-active=api.data.config.resource.division.active button="Erweitern"}}
-                    {{> input/toggle attribute="active" resource="division" targetGroup=api.data.config.resource.division}}
-                {{/expand}}
-                {{#expand title=(terminology type="resource" term="member") description="" data-active=api.data.config.resource.member.active button="Erweitern"}}
-                    {{> input/toggle attribute="active" resource="member" targetGroup=api.data.config.resource.member}}
-                {{/expand}}
-                {{#expand title=(terminology type="resource" term="membership") description="" data-active=api.data.config.resource.membership.active button="Erweitern"}}
-                    {{> input/toggle attribute="active" resource="membership" targetGroup=api.data.config.membership}}
-                {{/expand}}
-                {{#expand title=(terminology type="resource" term="page") description="" data-active=api.data.config.resource.page.active button="Erweitern"}}
-                    {{> input/toggle attribute="active" resource="page" targetGroup=api.data.config.page}}
-                {{/expand}}
-                {{#expand title=(terminology type="resource" term="post") description="" data-active=api.data.config.resource.post.active button="Erweitern"}}
-                    {{> input/toggle attribute="active" resource="post" targetGroup=api.data.config.post}}
-                {{/expand}}
-                {{#expand title=(terminology type="resource" term="tag") description="" data-active=api.data.config.resource.tag.active button="Erweitern"}}
-                    {{> input/toggle attribute="active" resource="tag" targetGroup=api.data.config.tag}}
-                {{/expand}}
-                <ul class="list">
-                    <li class="list-item">
-                        <div class="">Lesen</div>
-                        {{> input/toggle attribute="read" resource="api" targetGroup=api.data.config.access.permission}}
-                    </li>
-                    <li class="list-item">
-                        <div class="">Schreiben</div>
-                        {{> input/toggle attribute="write" resource="api"
-                        targetGroup=api.data.config.access.permission}}
-                    </li>
-                    <li class="list-item">
-                        <div class="">Bearbeiten</div>
-                        {{> input/toggle attribute="edit" resource="api" targetGroup=api.data.config.access.permission}}
-                    </li>
-                </ul>
-            </div>
-            <div>
-                <h1 class="form_section-title">Eigenschaften ausschließen</h1>
-                <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Adipisci ipsam dolore culpa hic porro
-                    eligendi
-                    consequatur, laboriosam, cumque provident iusto mollitia vero quae optio distinctio, aliquid minima
-                    suscipit.
-                    Recusandae, quae.</p>
-                <div class="form_section-element form_input-container">
-                    <label class="form_input-label" for="referenceNumber">Eigenschaften</label>
-                    {{> input/multi-select type="this" resourceGroup="exclude" selectOption=database.property
-                    selectResult=api.data.config.property.exclude}}
-                </div>
-                {{!-- active --}}
-                <div class="form_section-element">
-                    <div class="form_section-item-toggle-information">
-                        <div class="form_section-item-toggle-header">Status</div>
-                        <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, sind über
-                            diesen Zugang
-                            keine Abfragen möglich.</div>
-                    </div>
-                    {{> input/toggle attribute="active" resource="api" targetGroup=api.data}}
-                </div>
-            </div>
-        </main>
-    </div>
-</form>
+{{#filter @root.api (concat "uuid:" @root.connection.request.query.uuid) output="first"}}
+    <aside>
 
-{{!-- custom inserts into layout --}}
-{{!-- overlays --}}
-{{#insert "overlay"}}
-    {{> overlay/success}}
-    {{> overlay/error}}
-{{/insert}}
-{{!-- scripts --}}
-{{#insert "scripts"}}
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.1/chart.min.js"></script>
-<script type="text/javascript" src="{{asset "scripts/api.js"}}"></script>
-<script type="text/javascript">
+    </aside>
+    <form>
+        <section>
 
-    let currentDate = new Date();
-    {{!-- main chart --}}
-    const labels = [{{#each api.event.data}}"{{@key}}"{{#unless @last}}, {{/unless}}{{/each}}];
-    let lineWidth = 2;
-    const dataApi = {
-        labels: labels,
-        datasets: [{
-            backgroundColor: css.variable.color.dark_shade_3,
-            borderColor: css.variable.color.dark_shade_3,
-            borderWidth: 2,
-            pointRadius: 0,
-            cubicInterpolationMode: "monotone",
-            spanGaps: true,
-            data: [{{#each api.event.data}}{{this.length}}{{#unless @last}}, {{/unless}}{{/each}}],
-      }, {
-        backgroundColor: css.variable.color.dark_shade_3,
-            borderColor: css.variable.color.dark_shade_3,
-                borderWidth: 2,
-                    pointRadius: 0,
-                        cubicInterpolationMode: "monotone",
-                            spanGaps: true,
-                                borderDash: [4, 4],
-                                    data: [{{#each api.event.previous}} {{this.length}} {{#unless @last}}, {{/unless}}{{/each}}],
-      }]
-    };
-    const configApi = {
-        type: "line",
-        data: dataApi,
-        options: {
-            maintainAspectRatio: false,
-            responsive: true,
-            plugins: {
-                legend: {
-                    display: false
-                },
-                tooltip: {
-                    enabled: false
-                }
-            },
-            scales: {
-                x: {
-                    display: false
-                },
-                y: {
-                    display: false
-                }
-            }
+        </section>
+        <div id="api-resource-config">
+            <nav>
+                {{> nav-item resource="advisor"}}
+                {{> nav-item resource="article"}}
+                {{> nav-item resource="business"}}
+                {{> nav-item resource="division"}}
+                {{> nav-item resource="file"}}
+                {{> nav-item resource="member"}}
+                {{> nav-item resource="membership"}}
+                {{> nav-item resource="page"}}
+                {{> nav-item resource="post"}}
+                {{> nav-item resource="role"}}
+                {{> nav-item resource="user"}}
+                {{#*inline "nav-item"}}
+                    <div class="item icon-toggle">{{terminology type="resource" term=resource}}</div>
+                    {{> input/toggle active=(lookup (lookup config.resource resource) "active") name="active"}}
+                {{/inline}}
+            </nav>
+            <div>
+                {{> resource-item resource="advisor"}}
+                {{> resource-item resource="article"}}
+                {{> resource-item resource="business"}}
+                {{> resource-item resource="division"}}
+                {{> resource-item resource="file"}}
+                {{> resource-item resource="member"}}
+                {{> resource-item resource="membership"}}
+                {{> resource-item resource="page"}}
+                {{> resource-item resource="post"}}
+                {{> resource-item resource="role"}}
+                {{> resource-item resource="user"}}
+                {{#*inline "resource-item"}}
+                    <div>
+                        <h3>{{terminology type="resource" term=resource}}</h3>
+                        <label for="resource">Ressourcen</label>
+                        {{> input/multi-select option=(lookup @root resource) result=(lookup this resource)}}
+                        <label for="filter_query">Filter Query</label>
+                        <input type="text" name="filter_query" value="{{#with (lookup config.resource resource)}}{{filter.query}}{{/with}}">
+                    </div>
+                {{/inline}}
+            </div>
+        </div>
+    </form>
+    <aside>
+        <label for="active">Aktiv</label>
+        {{> input/toggle name="active"}}
+    </aside>
+{{/filter}}
+
+{{#insert "style"}}
+    <style>
+        #api-resource-config {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 2rem;
+            height: 50vh;
+            overflow: hidden;
         }
-    };
 
-    // render the chart
-    const chartMain = new Chart(document.querySelector('#chart-api'), configApi);
+        #api-resource-config > * {
+            height: 100%;
+        }
 
-</script>
+        #api-resource-config > nav {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 0.5rem 2rem;
+            align-content: start;
+        }
+
+        #api-resource-config > nav .toggle {
+            height: 1rem;
+        }
+
+        #api-resource-config > div {
+            display: grid;
+            grid-auto-flow: row;
+            grid-auto-rows: 100%;
+            transition: all var(--transition-regular);
+        }
+
+        #api-resource-config > nav .item.active {
+            font-weight: 600;
+        }
+    </style>
+{{/insert}}
+
+{{#insert "script"}}
+    <script>
+        const apiResurceConfig = document.querySelector("#api-resource-config");
+        const navItem = apiResurceConfig.querySelectorAll("nav > .item");
+        const content = apiResurceConfig.querySelector(":scope > div");
+        console.log(content)
+        let index = 0;
+        for (const item of navItem) {
+            if (index === 0) {
+                item.classList.add("active")
+            }
+            item.addEventListener("click", function() {
+                content.style.transform = `translateY(${-1 * 100 * this}%)`;
+                for (const item of navItem) {
+                    item.classList.remove("active")
+                }
+                item.classList.add("active");
+            }.bind(index))
+            index++;
+        }
+    </script>
 {{/insert}}
