@@ -82,4 +82,9 @@ function updateSize(data) {
   })
 }
 
-export {Init, getSize, updateSize};
+export {
+  Init, 
+  get,
+  getSize, 
+  updateSize
+};

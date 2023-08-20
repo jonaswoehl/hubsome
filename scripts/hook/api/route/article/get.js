@@ -11,11 +11,11 @@ export default async function (apiData, sessionId, query) {
             query = arguments[1];
         }
         const { 
-            reference_number: referenceNumber,
+            reference_number,
             uuid,
             locale: localeRequest
         } = query;
-        if (!referenceNumber && !uuid) {
+        if (!reference_number && !uuid) {
             throw "missing identifier of type 'reference_number' or 'uuid'"
         }
         const identifierType = uuid ? "uuid" : "reference_number";
@@ -49,7 +49,7 @@ export default async function (apiData, sessionId, query) {
         }
         const t2 = performance.now();
         await extendExtensionData(articleData, "article", {
-            reference_number: referenceNumber,
+            reference_number,
             locale: localeRequest
         }, sessionId);
         console.log(`[routes/api][extendExtensionData] extending all extensions took ${performance.now() - t2} ms`)
@@ -60,7 +60,6 @@ export default async function (apiData, sessionId, query) {
         console.log(`[routes/api][filterInternalProperty] done after ${performance.now() - t1} ms`)
         return articleData
     } catch(error) {
-        console.log("ERROR AT GET", error)
         throw error
     }
 }

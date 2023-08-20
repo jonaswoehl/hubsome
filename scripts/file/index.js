@@ -5,4 +5,13 @@ import * as system from "./system.js";
 import * as table from "./table.js";
 import * as theme from "./theme.js";
 import * as utility from "./utility.js";
-export {archive, document, image, system, table, theme, utility};
+
+export {
+    archive, 
+    document, 
+    image, 
+    system, 
+    table, 
+    theme, 
+    utility
+};
