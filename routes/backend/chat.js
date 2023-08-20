@@ -1,19 +1,14 @@
-// --------------------------------------------------
-// built in modules
-// --------------------------------------------------
 import express from "express";
 const router = express.Router();
-// --------------------------------------------------
-// custom modules
-// --------------------------------------------------
+
 import * as database from "../../scripts/database/index.js";
 
 router.get("/", function(req, res) {
     res.render("site/chat/index", {})
 })
 
-router.get("/:uuid/edit", async function(req, res) {
-    const chatUuid = req.params.uuid;
+router.get("/edit", async function(req, res) {
+    const chatUuid = req.query.uuid;
     const chatData = await database.chat.data.get(chatUuid);
     await database.chat.shared.extend(chatData);
     if (chatData.message !== null) {

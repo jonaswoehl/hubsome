@@ -1,73 +1,12 @@
-/*
-built in modules
-*/
 import express from "express";
 const router = express.Router();
-/*
-custom modules
-*/
-import * as database from "../../scripts/database/index.js";
 
-router.get("/", function(req, res) {
-  res.render("site/member/index", {})
-})
-
-/*
-setup of further routes
-*/
-router.get("/:uuid/edit", async function (req, res) {
-  // get the uuid from the query paramter in the request url
-  const memberUuid = req.params.uuid;
-  // fetch the needed data from the database
-  const memberData = await database.member.data.get(memberUuid);
-  if (memberData !== null) {
-    await database.member.shared.extend(memberData)
-  }
-  const businessData = await database.business.all.get();
-  if (businessData !== null) {
-    for (const businessItem of businessData) {
-      await database.business.shared.extendResource(businessItem)
-    }   
-  }
-  const membershipData = await database.membership.all.get();
-  const genderData = await database.gender.all.get();
-  // initialize the variables as empty and with no type (otherwise it would be detected in the handlebars helper in any case)
-  let createdBy;
-  let updatedBy;
-  // evaluate which names to display
-  if (memberData.created_by !== "setup") {
-    // check if the advisor was created on the database setup
-    createdBy = await database.user.data.get(memberData.created_by);
-  } else {
-    // set the variable type as object
-    createdBy = new Object();
-    // display an information that the dataset was created on database creation
-    createdBy.placeholder = "Setup-Prozess"
-  }
-  if (memberData.updated_by !== null) {
-    // check if the advisor was created on the database setup
-    updatedBy = await database.user.data.get(memberData.updated_by);
-  }
-  // render the site
-  res.render("site/member/edit", {
-    title: [{
-      name: res.locals.terminology.resource.member,
-      link: "/backend/member"
-    }, {
-      name: "Bearbeiten",
-      link: "/backend/member"
-    }],
-    business: businessData,
-    gender: genderData,
-    member: memberData,
-    membership: membershipData
-  })
+router.get("/", function (req, res) {
+    res.render("site/member/index", {})
 });
 
-router.get("/delete", async function(req, res) {
-  let memberUuid = req.query.uuid;
-  await database.member.data.remove(memberUuid);
-  res.redirect("/backend/member")
-})
+router.get("/edit", function (req, res) {
+    res.render("site/member/edit", {})
+});
 
 export default router;

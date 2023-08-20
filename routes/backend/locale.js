@@ -1,33 +1,12 @@
-// --------------------------------------------------
-// built in modules
-// --------------------------------------------------
 import express from "express";
 const router = express.Router();
-// --------------------------------------------------
-// custom modules
-// --------------------------------------------------
-import * as database from "../../scripts/database/index.js";
 
-router.get("/", function(req, res) {
+router.get("/", function (req, res) {
     res.render("site/locale/index", {})
-})
+});
 
-router.get("/:language?/:resource?/:resource_uuid?/edit", async function(req, res) {
-    const language = "language" in req.params ? req.params.language : null;
-    const resource = "resource" in req.params ? req.params.resource : null;
-    const resourceUuid = "resource_uuid" in req.params ? req.params.resource_uuid : null;
-    const localeResourceAll = await database.locale.all.getByResource(resourceUuid, resource);
-    res.render("site/locale/edit", {
-        title: [{
-            name: "Einstellung",
-            link: "/backend/setting"
-        }, {
-            name: "Übersetzung",
-            link: "/backend/locale"
-        }],
-        locale: localeResourceAll,
-        language: language
-    })
-})
+router.get("/:language?/:resource?/:resource_uuid?/edit", function (req, res) {
+    res.render("site/locale/edit", {})
+});
 
 export default router;

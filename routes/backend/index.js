@@ -1,19 +1,13 @@
-// --------------------------------------------------
-// built in modules
-// --------------------------------------------------
 import express from "express";
 const router = express.Router();
-import path from "path";
-// --------------------------------------------------
-// custom modules
-// --------------------------------------------------
+
 import * as core from "../../scripts/core/index.js";
 import { ContextRequestInformationConnectionInit } from "../../scripts/route/context.js";
 import * as database from "../../scripts/database/index.js";
 import * as route from "../../scripts/route/index.js";
-// --------------------------------------------------
-// routes
-// --------------------------------------------------
+import * as session from "../../scripts/session/index.js";
+import * as shared from "../../scripts/shared/index.js";
+
 import advisorRoute from "./advisor.js";
 import apiRoute from "./api.js";
 import articleRoute from "./article.js";
@@ -48,13 +42,24 @@ router.use("/*", function (req, res, next) {
     next();
 });
 
+router.use(async function (req, res, next) {
+    if (!req.session.signin?.backend && !req.session.guest) {
+        const guestData = await database.guest.data.getBySessionId(req.sessionID);
+        const guestUuid = guestData?.uuid ?? shared.uuid.create();
+        if (!guestData) {
+            await database.guest.data.create(null, null, null, null, null, req.sessionID, guestUuid);
+        };
+        session.registry.registerIssuer(req, "guest", guestUuid, "backend");
+    };
+    next();
+});
+
 // --------------------------------------------------
 // check if the user has an active and signed in session
 // --------------------------------------------------
 router.use(function (req, res, next) {
     // if the user is already signed
-    console.log(!req.session.user, req.path === "/", req.path === "/signin", req.path)
-    if (!req.session.user && !(req.path === "/" || req.path === "/signin")) {
+    if (!req.session.user && (req.path === "/" || req.path !== "/signin")) {
         // ignore special cases to prevent infinite loops
         // case "/" is when the user filled out the sign in form and was redirected to the email confirmation
         // case "/signin" is when the user comes from the signin email with the signin link
@@ -65,17 +70,18 @@ router.use(function (req, res, next) {
 })
 
 router.use(function (req, res, next) {
+    session.registry.register(req.sessionID, req.session.issuer.backend.resource, req.session.issuer.backend.uuid);
+    next();
+})
+
+router.use(function (req, res, next) {
     const contextCached = core.cache.session.get(req.sessionID, "backend", false);
-    if (!contextCached) {
+    if (!contextCached || contextCached._clear) {
         route.context.getUser(res.locals, req);
         core.cache.session.set(req.sessionID, structuredClone(res.locals), "backend");
     } else {
-        res.locals = {
-            ...contextCached,
-            connection: {
-                ...res.locals.connection
-            }
-        }
+        contextCached.connection = res.locals.connection;
+        res.locals = contextCached;
     }
     if (res.locals._tmp) {
         delete res.locals._tmp;
@@ -87,52 +93,9 @@ router.use(function (req, res, next) {
 // dashboard
 // --------------------------------------------------
 router.get("/", async function (req, res) {
-    let sessionUser = await database.session.all.getResource("user");
-    let sessionMember = await database.session.all.getResource("member");
-    let sessionAdvisor = await database.session.all.getResource("advisor");
     res.render("site/index", {
-        title: [{
-            name: "Dashboard",
-            link: "/backend/dashboard"
-        }],
-        style: {
-            content: {
-                header: {
-                    visible: false
-                }
-            }
-        },
-        event: {
-            api: {
-                request: await getDataset("api", "request"),
-            },
-            business: {
-                create: await getDataset("business", "create")
-            },
-            file: {
-                upload: await getDataset("file", "upload")
-            },
-            member: {
-                create: await getDataset("member", "create"),
-                signin: await getDataset("member", "signin")
-            },
-            page: {
-                view: await getDataset("page", "view")
-            },
-            share: {
-                create: await getDataset("share", "create"),
-                view: await getDataset("share", "view")
-            },
-            user: {
-                create: await getDataset("user", "create"),
-                signin: await getDataset("user", "signin")
-            }
-        },
-        sign_in: {
-            advisor: sessionAdvisor,
-            member: sessionMember,
-            user: sessionUser
-        }
+        event: await database.event.all.get(),
+        session_active: await database.session.all.get()
     });
 })
 
