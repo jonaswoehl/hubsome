@@ -1,6 +1,6 @@
 <div class="history">
     <div>Erstellt:</div>
-    <div>{{format "date" "dd.mm.yyyy hh:mm" created_at}} von {{#filter @root.user (concat "uuid:" created_by) output="first"}}<strong>{{first_name}} {{last_name}}</strong> {{{avatar first_initial=first_name last_initial=last_name size="s"}}}{{/filter}}</strong></div>
+    <div>{{format "date" "dd.mm.yyyy hh:mm" created_at}} von {{#filter @root.user (concat "uuid:" created_by) output="first"}}<strong>{{first_name}} {{last_name}}</strong>{{/filter}}</div>
     <div>Zuletzt bearbeitet:</div>
-    <div>{{format "date" "dd.mm.yyyy hh:mm" updated_at}} von {{#filter @root.user (concat "uuid:" updated_by) output="first"}}<strong>{{first_name}} {{last_name}}</strong> {{{avatar first_initial=first_name last_initial=last_name size="s"}}}{{/filter}}</strong></div>
+    <div>{{format "date" "dd.mm.yyyy hh:mm" updated_at}} von {{#filter @root.user (concat "uuid:" updated_by) output="first"}}<strong>{{first_name}} {{last_name}}</strong>{{/filter}}</div>
 </div>

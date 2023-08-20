@@ -3,6 +3,12 @@
 </aside>
 <div>
     {{> resource-list resource=tag resource_string="tag"}}
+    {{#*inline "overlay/resource-add"}}
+        <label for="first_name">Vorname</label>
+        <input type="text" name="first_name" placeholder="Vorname">
+        <label for="last_name">Nachname</label>
+        <input type="text" name="last_name" placeholder="Nachname">
+    {{/inline}}
 </div>
 <aside>
 

@@ -30,35 +30,113 @@
             </div>
             <button id="toggle-{{../resource_string}}-create">{{terminology type="resource" term=../resource_string}} erstellen</button>
             {{#insert "overlay"}}
-                <form id="overlay-{{../resource_string}}-create" class="overlay-static hidden" {{on "submit" (concat ../resource_string "/create") target="input" name=(concat ../resource_string "-create")}}>
+                <form id="overlay-{{../resource_string}}-create" class="overlay-static hidden" {{on "submit" (concat ../resource_string "/create") target=":is(input, select)[name]" name=(concat ../resource_string "-create")}}>
                     <h2>{{terminology type="resource" term=../resource_string}} erstellen</h2>
-                    <label for="title">Titel</label>
-                    <input type="text" name="title" placeholder="Titel">
-                    <label for="slug">Slug</label>
-                    <input type="text" name="slug" placeholder="Slug">
-                    <input type="hidden" name="user_uuid" value="{{@rootsession.user.uuid}}">
+                    {{> overlay/resource-add}}
                     <button type="submit" {{on "click" for=(concat ../resource_string "-create")}}>{{terminology type="resource" term=../resource_string}} erstellen</button>
                 </form>
+            {{/insert}}
+            {{#insert "script"}}
+                <script>
+                    const buttonResourceCreate = document.querySelector("#toggle-{{../resource_string}}-create");
+                    const overlayResourceCreate = document.querySelector("#overlay-{{../resource_string}}-create");
+                    console.log(overlayResourceCreate)
+                    buttonResourceCreate.addEventListener("click", function() {
+                        toggleOverlay(overlayResourceCreate)
+                    })
+                </script>
             {{/insert}}
         </div>
         <div class="resource-list">
             <div class="list-header">
-                <div>Bezeichnung</div>
-                <div>Artikelnummer</div>
-                <div>Aktiv</div>
+                {{#has ../resource_string "regex" "article"}}
+                    <div></div>
+                    <div>Bezeichnung</div>
+                    <div>Artikelnummer</div>
+                    <div>Aktiv</div>
+                {{/has}}
+                {{#has ../resource_string "regex" "page|post"}}
+                    <div>Titel</div>
+                    <div>Slug</div>
+                    <div>URL</div>
+                    <div>Aktiv</div>
+                {{/has}}
+                {{#has ../resource_string "regex" "business|membership|tag|api|division|role"}}
+                    <div>Bezeichnung</div>
+                    <div>Slug</div>
+                    <div>Aktiv</div>
+                {{/has}}
+                {{#has ../resource_string "regex" "vacancy"}}
+                    <div>Bezeichnung</div>
+                    <div>Abteilung</div>
+                    <div>Aktiv</div>
+                {{/has}}
+                {{#has ../resource_string "regex" "advisor|member|user"}}
+                    <div>Name</div>
+                    <div>Unternehmen</div>
+                    <div>Aktiv</div>
+                {{/has}}
             </div>
             {{#foreach current}}
-                <div class="item">
-                    <a href="/backend/{{../../resource_string}}/{{uuid}}/edit">
+               <a href="/backend/{{../../resource_string}}/edit?uuid={{uuid}}" class="item">
+                    {{#has (instanceOf this) "regex" "article"}}
+                        <div>{{{avatar first_initial=name}}}</div>
                         <div>
-                            <span>{{name}}</span>
-                            {{#if version}}<span class="patch">Varianten-Artikel</span>{{/if}}
+                            <div>
+                                <span>{{name}}</span>
+                                {{#if version}}<span class="patch">Varianten-Artikel</span>{{/if}}
+                            </div>
                         </div>
-                        {{#if vendor}}{{#with vendor}}<div class="description">{{#if alias}}{{alias}}{{else}}{{name}}{{/if}}</div>{{/with}}{{/if}}
-                    </a>
-                    <div>{{reference_number}}</div>
-                    <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
-                </div>
+                        <div>{{reference_number}}</div>
+                        <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                    {{/has}}
+                    {{#has (instanceOf this) "regex" "page|post"}}
+                        <div>{{{avatar first_initial=title}}}</div>
+                        <div>
+                            <div>
+                                <span>{{title}}</span>
+                            </div>
+                        </div>
+                        <div>{{slug}}</div>
+                        <div>{{url}}</div>
+                        <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                    {{/has}}
+                    {{#has (instanceOf this) "regex" "business|membership|tag|api|division|role"}}
+                        <div>{{{avatar first_initial=name}}}</div>
+                        <div>
+                            <div>
+                                <span>{{name}}</span>
+                            </div>
+                        </div>
+                        <div>{{slug}}</div>
+                        <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                    {{/has}}
+                    {{#has (instanceOf this) "regex" "vacancy"}}
+                        <div>{{{avatar first_initial=title}}}</div>
+                        <div>
+                            <div>
+                                <span>{{title}}</span>
+                            </div>
+                        </div>
+                        <div>{{division.name}}</div>
+                        <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                    {{/has}}
+                    {{#has (instanceOf this) "regex" "advisor|member|user"}}
+                        <div>{{{avatar first_initial=first_name last_initial=last_name}}}</div>
+                        <div>
+                            <div>
+                                <span>{{#if title}}{{title}} {{/if}}{{first_name}} {{last_name}}</span>
+                            </div>
+                            <div class="description">{{email}}</div>
+                        </div>
+                        <div>
+                            {{#with business}}
+                                <div class="description">{{#if alias}}{{alias}}{{else}}{{name}}{{/if}}</div>
+                            {{/with}}
+                        </div>
+                        <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                    {{/has}}
+                </a>
             {{/foreach}}
         </div>
     {{/paginate}}
