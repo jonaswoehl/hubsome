@@ -10,8 +10,8 @@
             {{/if}}
         </div>
         <div class="icons">
-            <div class="icon-toggle">{{{svg "images/icons/directory.svg"}}}</div>
-            <div class="icon-toggle">{{{svg "images/icons/upload.svg"}}}</div>
+            <div class="icon-directory-create icon-toggle">{{{svg "images/icons/directory.svg"}}}</div>
+            <div class="icon-file-create icon-toggle">{{{svg "images/icons/upload.svg"}}}</div>
             <div class="icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
             <div class="icon-toggle">{{{svg "images/icons/bin.svg"}}}</div>
         </div>
@@ -45,98 +45,141 @@
     {{/foreach}}
 </div>
 
-<script>
-    const fileBrowser = document.querySelectorAll(".file-browser");
-    for (const item of fileBrowser) {
-        const fileItem = item.querySelectorAll(".item");
-        for (const file of fileItem) {
-            file.addEventListener("contextmenu", function() {
-                event.preventDefault();
-                const contextMenu = item.querySelector(".context-menu");
-                contextMenu.classList.toggle("hidden");
+{{#insert "overlay"}}
+    <form id="overlay-directory-create" class="overlay-static hidden" {{on "submit" "file/create-directory" target="input"}}>
+        <label for="name">Bezeichnung</label>
+        <input type="text" name="name" placeholder="Bezeichnung">
+        <input type="hidden" name="path" value="{{@root.connection.request.query.path}}">
+        <input type="hidden" name="user_uuid" value="{{@root.session.user.uuid}}">
+        <button type="submit">Erstellen</button>
+    </form>
+
+    <form id="overlay-file-create" class="overlay-static hidden" {{on "submit" "file/create-file" target="input" name="upload-file"}}>
+        <div class="file-dropzone">
+            <input type="file" class="hidden" {{on "submit" of="upload-file" type="transfer" name="file"}}>
+        </div>
+        <input type="text" name="name" placeholder="Dateiname">
+        <input type="hidden" name="path" value="{{@root.connection.request.query.path}}">
+        <input type="hidden" name="created_by" value="{{@root.session.user.uuid}}">
+        <button type="submit">Hochladen</button>
+    </form>
+{{/insert}}
+
+{{#insert "script"}}
+    <script>
+        const fileBrowser = document.querySelectorAll(".file-browser");
+        for (const item of fileBrowser) {
+            initializeFileBrowser(item);
+        }
+        function initializeFileBrowser(item) {
+            if (typeof item === "string") {
+                item = document.querySelector(item)
+            }
+            const fileItem = item.querySelectorAll(".item");
+            for (const file of fileItem) {
+                file.addEventListener("contextmenu", function() {
+                    event.preventDefault();
+                    const contextMenu = item.querySelector(".context-menu");
+                    contextMenu.classList.toggle("hidden");
+                })
+            }
+
+            const iconDirectoryCreate = item.querySelector(".icon-directory-create");
+            const overlayDirectoryCreate = document.querySelector("#overlay-directory-create");
+            iconDirectoryCreate.addEventListener("click", function() {
+                toggleOverlay(overlayDirectoryCreate)
+            })
+
+            const iconFileCreate = document.querySelector(".icon-file-create");
+            const overlayFileCreate = document.querySelector("#overlay-file-create")
+            iconFileCreate.addEventListener("click", function() {
+                toggleOverlay(overlayFileCreate)
+            })
+            overlayFileCreate.addEventListener("submit", function() {
+                console.log("SUBMIT CREATE")
             })
         }
-    }
-</script>
+    </script>
+{{/insert}}
 
+{{#insert "style"}}
+    <style>
+        .file-browser {
+            display: grid;
+            grid-auto-flow: row;
+            grid-template-columns: 1fr repeat(4, auto);
+            gap: 0 2rem;
+            border: 1px solid var(--color-primary-shade-1);
+        }
 
+        .file-browser .resource-toolbar {
+            grid-template-columns: 1fr auto;
+            z-index: unset;
+        }
 
-<style>
-    .file-browser {
-        display: grid;
-        grid-auto-flow: row;
-        grid-template-columns: 1fr repeat(4, auto);
-        gap: 0 2rem;
-        border: 1px solid var(--color-primary-shade-1);
-    }
+        .file-browser .navigation {
+            display: grid;
+            grid-auto-flow: column;
+            justify-content: start;
+        }
 
-    .file-browser .resource-toolbar {
-        grid-template-columns: 1fr auto;
-        z-index: unset;
-    }
+        .file-browser .navigation .separator {
+            margin: 0 1rem;
+        }
 
-    .file-browser .navigation {
-        display: grid;
-        grid-auto-flow: column;
-        justify-content: start;
-    }
+        .file-browser .header {
+            font-weight: 600;
+        }
 
-    .file-browser .navigation .separator {
-        margin: 0 1rem;
-    }
+        .file-browser > * {
+            display: grid;
+            grid-column: 1 / -1;
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid var(--color-primary-shade-1);
+        }
 
-    .file-browser .header {
-        font-weight: 600;
-    }
+        .file-browser > *:is(.header, .item) {
+            grid-template-columns: subgrid;
+        }
 
-    .file-browser > * {
-        display: grid;
-        grid-column: 1 / -1;
-        padding: 0.8rem 1rem;
-        border-bottom: 1px solid var(--color-primary-shade-1);
-    }
+        .file-browser .item {
+            transition: all var(--transition-regular);
+            cursor: pointer;
+            position: relative;
+        }
 
-    .file-browser > *:is(.header, .item) {
-        grid-template-columns: subgrid;
-    }
+        .file-browser .item:hover {
+            background-color: var(--color-primary-shade-1);
+        }
 
-    .file-browser .item {
-        transition: all var(--transition-regular);
-        cursor: pointer;
-        position: relative;
-    }
+        .file-browser .item .context-menu {
+            display: grid;
+            grid-auto-flow: row;
+            grid-template-columns: auto 1fr;
+            gap: 0.5rem 1rem;
+            width: fit-content;
+            position: absolute;
+            top: 100%;
+            padding: 1rem;
+            background-color: var(--color-primary-light);
+            z-index: 2;
+            pointer-events: all;
+        }
 
-    .file-browser .item:hover {
-        background-color: var(--color-primary-shade-1);
-    }
+        .file-browser .item .context-menu.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
 
-    .file-browser .item .context-menu {
-        display: grid;
-        grid-auto-flow: row;
-        grid-template-columns: auto 1fr;
-        gap: 0.5rem 1rem;
-        width: fit-content;
-        position: absolute;
-        top: 100%;
-        padding: 1rem;
-        background-color: var(--color-primary-light);
-        z-index: 2;
-        pointer-events: all;
-    }
+        .file-browser .item .context-menu svg {
+            --dimension: 1rem;
+            height: var(--dimension);
+            max-width: var(--dimension);
+        }
 
-    .file-browser .item .context-menu.hidden {
-        opacity: 0;
-        pointer-events: none;
-    }
+        .file-browser .item .context-menu svg * {
+            stroke: var(--color-primary-dark);
+        }
 
-    .file-browser .item .context-menu svg {
-        --dimension: 1rem;
-        height: var(--dimension);
-        max-width: var(--dimension);
-    }
-
-    .file-browser .item .context-menu svg * {
-        stroke: var(--color-primary-dark);
-    }
-
-</style>
+    </style>
+{{/insert}}
