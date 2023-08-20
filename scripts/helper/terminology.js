@@ -1,44 +1,17 @@
+import { core as cacheCore } from "../core/cache/index.js";
+
 export default function(options) {
     try {
-        let terminology;
-        if (options.data.root._locals) {
-            terminology = options.data.root._locals.terminology;
-        }
-        if (typeof terminology == "object" && terminology[options.hash.type][options.hash.term]) {
-            return terminology[options.hash.type][options.hash.term]
-        } else {
-            if (options.hash.fallback) {
-                // if fallback was provided inside the helper call
-                return options.hash.fallback
-            } else {
-                // if no fallback was provided inside the helper call
-                switch (options.hash.term) {
-                    case "advisor":
-                        return "Berater";
-                    case "article":
-                        return "Artikel";
-                    case "business":
-                        return "Unternehmen";
-                    case "division":
-                        return "Abteilung";
-                    case "file":
-                        return "Datei";
-                    case "member":
-                        return "Mitglied";
-                    case "membership":
-                        return "Mitgliedschaft";
-                    case "page":
-                        return "Seite";
-                    case "role":
-                        return "Rolle";
-                    case "user":
-                        return "Benutzer";
-                    default:
-                        return "error (undefined)";
+        const setting = cacheCore.get("setting");
+        switch (options.hash.type) {
+            case "resource":
+                if (!setting.core.terminology.resource[options.hash.term]) {
+                    throw "resource not found"
                 }
-            }
+                return setting.core.terminology.resource[options.hash.term]
         }
     } catch(error) {
-        return error
+        console.log(error)
+        return ""
     }
 }
