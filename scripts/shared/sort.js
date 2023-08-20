@@ -1,3 +1,5 @@
+import { format } from "../helper/index.js";
+
 function getSortProperty(item, selector) {
     if (/\./gm.test(selector)) {
         let result = item;
@@ -13,10 +15,10 @@ function getSortProperty(item, selector) {
 function sortByQuery(array, query) {
     try {
         if (/:/gm.test(query)) {
-            const [ sortKey, sortMethod ] = query.split(":");
+            const [sortKey, sortMethod] = query.split(":");
             switch (sortMethod) {
                 case "descending":
-                    array.sort(function(a, b) {
+                    array.sort(function (a, b) {
                         a = getSortProperty(a, sortKey);
                         b = getSortProperty(b, sortKey);
                         if (a > b) {
@@ -29,7 +31,7 @@ function sortByQuery(array, query) {
                     })
                     break;
                 case "ascending":
-                    array.sort(function(a, b) {
+                    array.sort(function (a, b) {
                         a = getSortProperty(a, sortKey);
                         b = getSortProperty(b, sortKey);
                         if (a > b) {
@@ -45,22 +47,92 @@ function sortByQuery(array, query) {
                     throw "invalid sorting method provided"
             }
         } else {
-            array.sort(function(a, b) {
+            array.sort(function (a, b) {
                 if (a > b) {
                     return -1
                 }
-                if (a <b) {
+                if (a < b) {
                     return 1
                 }
                 return 0
             })
         }
         return array
-    } catch(error) {
+    } catch (error) {
+        throw error
+    }
+}
+
+function sortByDate(array, method, key) {
+    try {
+        switch (method) {
+            case "by_day": {
+                const dayObject = {};
+                for (const item of array) {
+                    // construct the string that will be the name of the date
+                    const dateString = format("date", "yyyy-mm-dd", item[key], {});
+                    if (!dayObject[dateString]) {
+                        dayObject[dateString] = [];
+                    }
+                    // push the current event item to the object
+                    dayObject[dateString].push(item);
+                }
+                return dayObject;
+            }
+            case "past_days_by_day": {
+                const dayObject = {};
+                const dateToday = new Date();
+                const dateNextStep = new Date(new Date().setMonth(dateToday.getMonth() - 1));
+                while (dateNextStep <= dateToday) {
+                    dayObject[format("date", "yyyy-mm-dd", dateNextStep.toDateString(), {})] = []
+                    dateNextStep.setDate(dateNextStep.getDate() + 1)
+                }
+                for (const item of array) {
+                    // construct the string that will be the name of the date
+                    const dateString = format("date", "yyyy-mm-dd", item[key], {});
+                    if (!dayObject[dateString]) {
+                        continue
+                    }
+                    // push the current event item to the object
+                    dayObject[dateString].push(item);
+                }
+                return dayObject;
+            }
+            case "full_month_by_day": {
+                const dayObject = {};
+                function getDaysInMonth(year, month) {
+                    return new Date(year, month, 0).getDate();
+                }
+                // extract the first entry of the results and set it as the basis for the sorting
+                const rootDate = new Date(array.at(0)[key]);
+                const rootYear = rootDate.getFullYear();
+                const rootMonth = rootDate.getMonth() + 1;
+                const rootMonthDayCount = getDaysInMonth(rootYear, rootMonth);
+                // write all days of the current month into the object and initialize the array that will hold the events of each day
+                let index = 0;
+                while (index < rootMonthDayCount) {
+                    const dateString = format("date", "yyyy-mm-dd", `${rootYear}-${rootMonth}-${index + 1}`, {});
+                    dayObject[dateString] = [];
+                    index++;
+                }
+                for (const item of array) {
+                    // construct the string that will be the name of the date
+                    const dateString = format("date", "yyyy-mm-dd", item[key], {});
+                    if (!dayObject[dateString]) {
+                        continue
+                    }
+                    // push the current event item to the object
+                    dayObject[dateString].push(item);
+                }
+                return dayObject;
+            }
+        }
+    } catch (error) {
         throw error
     }
 }
 
 export {
+    sortByDate,
     sortByQuery
 }
