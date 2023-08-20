@@ -108,8 +108,15 @@ function downloadBuffer(buffer, fileName) {
 
 function initializeListener(parentElement) {
     const target = parentElement ?? document;
-    for (const listener of target.querySelectorAll("[data-listener-event]")) {
-        const { listenerUuid, listenerEvent, listenerTimeout, listenerTarget, listenerName, listenerFor } = listener.dataset;
+    const listeners = [...target.querySelectorAll("[data-listener-event]")];
+    if (target.dataset?.listenerEvent) {
+        listeners.push(target)
+    }
+    for (const listener of listeners) {
+        const { listenerUuid, listenerEvent, listenerTimeout, listenerTarget, listenerName, listenerFor, listenerOf, listenerType } = listener.dataset;
+        if (listenerOf) {
+            continue
+        }
         if (listenerFor) {
             const listenerTarget = document.querySelector(`[data-listener-name="${listenerFor}"]`);
             const { listenerEvent: listenerTargetEvent } = listenerTarget.dataset;
@@ -174,7 +181,7 @@ function initializeListener(parentElement) {
             } else {
                 executeSocket();
             }
-            function executeSocket() {
+            async function executeSocket() {
                 class TargetData {
                     constructor(element) {
                         this.attributes = {};
@@ -200,11 +207,47 @@ function initializeListener(parentElement) {
                 const targetCustom = listenerTarget ? [...target.querySelectorAll(listenerTarget)].map(function(item) {
                     return new TargetData(item)
                 }) : null;
-                socket.emit("listener", {
-                    uuid: listenerUuid,
-                    target: targetCustom ?? targetDefault,
-                    trigger: event.listener?.trigger ?? null
-                })
+                emitSocket();
+                function emitSocket(trigger) {
+                    socket.emit("listener", {
+                        uuid: listenerUuid,
+                        target: targetCustom ?? targetDefault,
+                        trigger: trigger ?? (event.listener?.trigger ?? null)
+                    });
+                }
+
+                const targetListenerName = target.dataset.listenerName;
+                if (targetListenerName) {
+                    const listenerOf = document.querySelectorAll(`[data-listener-of="${targetListenerName}"][data-listener-event="${target.dataset.listenerEvent}"]`);
+                    for (const item of listenerOf) {
+                        const { listenerUuid, listenerType, listenerName } = item.dataset;
+                        switch (listenerType) {
+                            case "transfer":
+                                if (!(item.tagName === "INPUT" && item.type === "file")) {
+                                    continue
+                                }
+                                function readFile() {
+                                    return new Promise(function(resolve, reject) {
+                                        const reader = new FileReader();
+                                        reader.addEventListener("loadend", function(event) {
+                                            if (event.target.readyState === FileReader.DONE) {
+                                                resolve(reader.result)
+                                            }
+                                        }, false);
+                                        reader.readAsArrayBuffer(item.files[0]);
+                                    })
+                                }
+                                const buffer = await readFile();
+                                socket.transfer(listenerName, buffer, function() {
+                                    console.log(arguments)
+                                })
+                                break;
+                            default:
+                                emitSocket(listenerUuid);
+                                break;
+                        }
+                    }
+                }
             }
         }
     }
@@ -214,11 +257,21 @@ initializeListener();
 
 function updateSiteFragment(html, css, js, url, selector) {
     const htmlRange = document.createRange().createContextualFragment(html);
-    const replacement = htmlRange.querySelector(selector);;
-    // replacement.appendChild(script)
-    document.querySelector(selector).replaceWith(replacement);
-    // document.querySelector('script[data-core-type="inject"]').innerHTML = js;
-    eval(js)
-    // document.querySelector('style[data-core-type="inject"]').innerHTML = css;
-    initializeListener(replacement);
+    const regex = /\,\s/gm;
+    if (regex.test(selector)) {
+        for (const target of selector.split(regex)) {
+            replace(target)
+        }
+    } else {
+        replace(selector)
+    }
+    function replace(selector) {
+        const replacement = htmlRange.querySelector(selector);
+        // replacement.appendChild(script)
+        document.querySelector(selector).replaceWith(replacement);
+        // document.querySelector('script[data-core-type="inject"]').innerHTML = js;
+        eval(js)
+        // document.querySelector('style[data-core-type="inject"]').innerHTML = css;
+        initializeListener(replacement);
+    }
 }

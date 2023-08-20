@@ -19,7 +19,7 @@ export default function (event, listener, options) {
             throw "listener not found in theme"
         }
         const eventValid = ["input", "click", "hover", "mouseover", "mousein", "mouseout", "intersect", "dragenter", "drop", "submit", "load", "init"];
-        if (eventValid.includes(event) === false) {
+        if (!eventValid.includes(event)) {
             throw "invalid event"
         }
         const uuid = create();
@@ -42,6 +42,12 @@ export default function (event, listener, options) {
         }
         if (options.hash.for) {
             listenerDataset.push(`data-listener-for="${options.hash.for}"`)
+        }
+        if (options.hash.of) {
+            listenerDataset.push(`data-listener-of="${options.hash.of}"`)
+        }
+        if (options.hash.type) {
+            listenerDataset.push(`data-listener-type="${options.hash.type}"`)
         }
         return new Handlebars.SafeString(listenerDataset.join(" "))
     } catch (error) {
