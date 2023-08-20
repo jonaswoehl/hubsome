@@ -24,6 +24,25 @@ function get(fieldUuid) {
     })
 }
 
+function getByCode(fieldCode) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "SELECT * FROM field WHERE code=?",
+            values: [fieldCode]
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                if (results.length > 0) {
+                    resolve(results[0])
+                } else {
+                    resolve(null)
+                }
+            }
+        })
+    })
+}
+
 function create(fieldUuid, resource, type, code, name, description, prefix, suffix, localize, userUuid) {
     return new Promise(function(resolve, reject) {
         if (fieldUuid === null) {
@@ -72,4 +91,10 @@ function remove(fieldUuid) {
     })
 }
 
-export {get, create, update, remove}
+export {
+    get, 
+    getByCode,
+    create, 
+    update, 
+    remove
+}

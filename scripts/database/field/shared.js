@@ -75,10 +75,29 @@ function insertColumn(resource, columnName, dataType) {
   }
 
 
-function updateResourceField(resource, resourceUuid, fieldUuid, fieldValue) {
+function updateResourceField(resource, resourceUuid, fieldValue, fieldData) {
     return new Promise(async function (resolve, reject) {
         try {
-            const field = await database.field.data.get(fieldUuid);
+            connection.query({
+                sql: `UPDATE ${resource} SET ${fieldData.code}=? WHERE uuid=?`,
+                values: [fieldValue, resourceUuid]
+            }, function(error, results, fields) {
+                if (error) {
+                    reject(error)
+                } else {
+                    resolve()
+                }
+            })
+        } catch (error) {
+            reject(error)
+        }
+    })
+}
+
+function updateResourceFieldByCode(resource, resourceUuid, fieldCode, fieldValue) {
+    return new Promise(async function (resolve, reject) {
+        try {
+            const field = await database.field.data.getByCode(fieldCode);
             connection.query({
                 sql: `UPDATE ${resource} SET ${field.code}=? WHERE uuid=?`,
                 values: [fieldValue, resourceUuid]
@@ -195,4 +214,4 @@ function segmentField(resource, resourceItem, field) {
     }
 }
 
-export {resource, type, createResourceField, updateResourceField, removeResourceField, composeField, markField, segmentField}
+export {resource, type, createResourceField, updateResourceField, updateResourceFieldByCode, removeResourceField, composeField, markField, segmentField}
