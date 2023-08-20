@@ -1,11 +1,627 @@
-<form>
+<aside></aside>
+<div id="setting-core-update">
     <section>
+        <h1>Seite</h1>
+        <form {{on "submit" "setting/core/update-brand" target="input, select"}}>
+        {{#expand title="Branding" description="Grundlegende Einstellungen zur Marke der Plattform."}}
+            <section>
+                <h2>Unternehmensdaten</h2>
+                <label for="business">Unternehmen</label>
+                <select name="business">
+                    {{#foreach @root.business}}
+                        <option value="{{uuid}}" {{#has uuid "===" @root.setting.core.brand.business.uuid}}selected{{/has}}>{{name}}</option>
+                    {{/foreach}}
+                </select>
+            </section>
+            <section>
+                <h2>Grafiken</h2>
+            </section>
+        {{/expand}}
+        </form>
+        <form {{on "submit" "setting/core/update-link" target="input, select"}}>
+            {{> form-header}}
+            {{#expand title="Linkstruktur" description="Zusammensetzung der URLs für Backend und Frontend und Strukturierung von Inhalten."}}
+                <section>
+                    <h2>Domain</h2>
+                    <label for="root_url">Seiten-Name</label>
+                    <input type="text" name="root_name" value="{{setting.core.link.root.name}}" placeholder="Root Name">
+                    <label for="root_url">Stamm-URL</label>
+                    <input type="text" name="root_url" value="{{setting.core.link.root.url}}" placeholder="Root URL">
+                </section>
+                <section>
+                    <h2>Collections</h2>
+                    <p>
+                        Kollektionen ermöglichen es, die URL-Struktur der Plattform zu erweitern und somit eine thematische und
+                        semantische Gliederung der Seiten vorzunehmen.<br>
+                        Seiten können einer zuvor definierten Kollektion durch die Zuweisung eines internen Tags zugeordnet werden.
+                    </p>
+                    <h3>Systemseitige Collections</h3>
+                    <div id="collection-default" class="collection-list">
+                        {{#foreach setting.core.link.collection filter="default:true"}}
+                            <div class="collection">
+                                <div>
+                                    <label for="slug">Slug</label>
+                                    <input class="font-secondary" type="text" name="slug" value="{{slug}}" placeholder="Slug">
+                                </div>
+                                <p>
+                                    {{#has type "===" "post"}}
+                                        Standard-Collection, in welcher ein {{terminology type="resource" term="post"}} kategorisiert wird. Ein {{terminology type="resource" term="post"}} kann um weitere Collections ergänzt werden.
+                                    {{/has}}
+                                </p>
+                            </div>
+                        {{/foreach}}
+                    </div>
+                    <h3>Individuelle Collections</h3>
+                    <div id="collection-custom" class="collection-list">
+                        {{#foreach setting.core.link.collection filter="default:false"}}
+                            <div class="collection">
+                                <div>
+                                    <label for="slug">Slug</label>
+                                    <input class="font-secondary" type="text" name="slug" value="{{slug}}" placeholder="Slug">
+                                    <div class="preview">{{@root.setting.core.link.root.url}}/<strong class="slug-preview">{{slug}}</strong>/[resource-slug]</div>
+                                </div>
+                                <div>
+                                    <label for="tag_internal">Interner Tag</label>
+                                    <select name="tag" data-collection="{{slug}}">
+                                        {{#foreach @root.tag filter="internal:true"}}
+                                            <option value="{{uuid}}" {{#has uuid "===" ../tag_uuid}}selected{{/has}}>{{name}}</option>
+                                        {{/foreach}}
+                                    </select>
+                                </div>
+                                <div class="button" data-action="delete">
+                                    Löschen
+                                </div>
+                            </div>
+                        {{/foreach}}
+                        <div class="collection placeholder">
+                                <div>
+                                    <label for="slug">Slug</label>
+                                    <input class="font-secondary" type="text" name="slug" value="{{slug}}" placeholder="Slug">
+                                    <div class="preview">{{@root.setting.core.link.root.url}}/<strong class="slug-preview">{{slug}}</strong>/[resource-slug]</div>
+                                </div>
+                                <div>
+                                    <label for="tag_internal">Interner Tag</label>
+                                    <select>
+                                        {{#foreach @root.tag filter="internal:true"}}
+                                            <option value="{{uuid}}" {{#has uuid "===" ../tag_uuid}}selected{{/has}}>{{name}}</option>
+                                        {{/foreach}}
+                                    </select>
+                                </div>
+                                <div class="button" data-action="add">
+                                    Hinzufügen
+                                </div>
+                        </div>
+                    </div>
+                </section>
+            {{/expand}}
+        </form>
+        <form {{on "submit" "setting/core/update-social" target="input, select"}}>
+            {{> form-header}}
+            {{#expand title="Verlinkungen" description="Weiterführende Links, soziale Netzwerke."}}
+                <section>
+                    <h2>Kanäle</h2>
+                    <div>
+                        <label for="facebook_url">Facebook</label>
+                        <input type="text" value="{{setting.core.social.facebook.url}}">
+                    </div>
+                    <div>
+                        <label for="facebook_url">LinkedIn</label>
+                        <input type="text" value="{{setting.core.social.linkedin.url}}">
+                    </div>
+                    <div>
+                        <label for="facebook_url">Website</label>
+                        <input type="text" value="{{setting.core.social.website.url}}">
+                    </div>
+                </section>
+            {{/expand}}
+        </form>
+        <form {{on "submit" "setting/core/update-linkage" target="input, select"}}>
+            {{> form-header}}
+            {{#expand title="Anbindungen" description="Bereitstellung und Konfiguration von Verlinkungen zur programmgesteuerten Freigabe und Abfrage von Ressourcen via API-Schnittstelle."}}
+                <section>
+                    <h2>Server</h2>
+                    <p>Erfassung aller Core-Instanzen von denen Daten automatisch abgefragt werden. Der Umfang der Daten und die entsprechenden Berechtigungen werden durch den Server definiert.</p>
+                    <div class="linkage-list">
+                        {{#foreach setting.core.linkage.server}}
+                            <div class="linkage">
+                                <div>
+                                    <label for="domain">Domain</label>
+                                    <input type="text" name="domain" value="{{domain}}" placeholder="https://example.com">
+                                </div>
+                                <div>
+                                    <label for="token">API-Schlüssel</label>
+                                    <input class="font-secondary" type="text" name="token" value="{{token}}">
+                                </div>
+                                <div>
+                                    <label for="active">Aktiviert</label>
+                                    {{> input/toggle active=active}}
+                                </div>
+                                <div>
+                                    Löschen
+                                </div>
+                            </div>
+                        {{/foreach}}
+                        <div class="linkage placeholder">
+                            <div>
+                                <label for="domain">Domain</label>
+                                <input type="text" name="domain" placeholder="https://example.com">
+                            </div>
+                            <div>
+                                <label for="token">API-Schlüssel</label>
+                                <input class="font-secondary" type="text" name="token" placeholder="123456890">
+                            </div>
+                            <div>
+                                <label for="active">Aktiviert</label>
+                                {{> input/toggle active=active}}
+                            </div>
+                            <div class="button" data-action="add">
+                                Hinzufügen
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <section>
+                    <h2>Client</h2>
+                    <p>An diese Core-Instanz angebundene externe Seiten. Durch die Definition der Zugriffsquelle wird die Sicherheit der Daten erhöht.</p>
+                    <div class="linkage-list">
+                        {{#foreach setting.core.linkage.client}}
+                            <div class="linkage">
+                                <div>
+                                    <label for="domain">Domain</label>
+                                    <input type="text" name="domain" value="{{domain}}" placeholder="https://example.com">
+                                </div>
+                                <div>
+                                    <label for="active">Aktiviert</label>
+                                    {{> input/toggle active=active}}
+                                </div>
+                                <div>
+                                    Löschen
+                                </div>
+                            </div>
+                        {{/foreach}}
+                        <div class="linkage placeholder">
+                            <div>
+                                <label for="domain">Domain</label>
+                                <input type="text" name="domain" placeholder="https://example.com">
+                            </div>
+                            <div>
+                                <label for="domain">API</label>
+                                <select name="api">
+                                    {{#foreach @root.api}}
+                                        <option value="{{uuid}}">{{name}}</option>
+                                    {{/foreach}}
+                                </select>
+                            </div>
+                            <div>
+                                <label for="active">Aktiviert</label>
+                                {{> input/toggle active=active}}
+                            </div>
+                            <div class="button" data-action="add">
+                                Hinzufügen
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            {{/expand}}
+        </form>
+    </section>
 
-    </section>
     <section>
+        <h1>Sprache</h1>
+        <form {{on "submit" "setting/core/update-language" target="input, select"}}>
+            {{> form-header}}
+            {{#expand title="Verfügbare Sprachen" description="Auswahl der verfügbaren Sprachversionen für die Inhalte des Frontends."}}
+                <section>
+                    <label for="country">Sprachen</label>
+                    {{> input/multi-select option=@root.country result=setting.core.language.available}}
+                </section>
+            {{/expand}}
+        </form>
+        <form {{on "submit" "setting/core/update-terminology" target="input, select"}}>
+            {{> form-header}}
+            {{#expand title="Terminologie" description="Individualisierung der Bezeichnungen von Core-Resourcen."}}
+                <div class="resource">
+                    <h3>Berater <span>advisor</span></h3>
+                    <p>Mitarbeiter des Unternehmens, von dem diese Plattform betrieben wird. Sie können Unternehmen (<span class="patch_resource">business</span>) oder Mitgliedern (<span class="patch_resource">member</span>) zugewiesen werden - beispielsweise als persönlicher Ansprechpartner.</p>
+                    <div>
+                        <label for="advisor">Bezeichnung</label>
+                        <input type="text" name="advisor" value="{{terminology type="resource" term="advisor"}}">
+                    </div>
+                </div>
+                <div class="resource">
+                    <h3>Unternehmen <span>business</span></h3>
+                    <p>Wirtschaftlich eigenständige Subjekte, bei welchen die Mitglieder (<span class="patch_resource">member</span>) und Benutzer (<span class="patch_resource">user</span>) beschäftigt sind.</p>
+                    <div>
+                        <label for="business">Bezeichnung</label>
+                        <input type="text" name="business" value="{{terminology type="resource" term="business"}}">
+                    </div>
+                </div>
+                <div class="resource">
+                    <h3>Abteilung <span>division</span></h3>
+                    <p>Organisationseinheiten des Unternehmens, welches diese Publikation betreibt. Sie können Beratern (<span class="patch_resource">advisor</span>) zugeordnet werden und können im Theme beispielsweise zur Kategorisierung von diesen verwendet werden.</p>
+                    <div>
+                        <label for="division">Bezeichnung</label>
+                        <input type="text" name="divison" value="{{terminology type="resource" term="division"}}">
+                    </div>
+                </div>
+                <div class="resource">
+                    <h3>Mitglied <span>member</span></h3>
+                    <p>Die primäre Zielgruppe der Plattform. Hierbei handelt es sich um Mitarbeiter von Unternehmen (<span class="patch_resource">business</span>), typischerweise als "Kunden" bezeichnet.</p>
+                    <div>
+                        <label for="member">Bezeichnung</label>
+                        <input type="text" name="member" value="{{terminology type="resource" term="member"}}">
+                    </div>
+                </div>
+                <div class="resource">
+                    <h3>Mitgliedschaft <span>membership</span></h3>
+                    <p>Dienen der Kategorisierung von Mitgliedern (<span class="patch_resource">member</span>) und/oder von Unternehmen (<span class="patch_resource">business</span>), um zielgruppenspezifische Inhalte zu ermöglichen.</p>
+                    <div>
+                        <label for="membership">Bezeichnung</label>
+                        <input type="text" name="membership" value="{{terminology type="resource" term="membership"}}">
+                    </div>
+                </div>
+                <div class="resource">
+                    <h3>Rolle <span>role</span></h3>
+                    <p>Zugriffsberechtigungen der Nutzer (<span class="patch_resource">user</span>) für das Backend. Analog zu dem Prinzip von Mitgliedschaften (<span class="patch_resource">membership</span>).</p>
+                    <div>
+                        <label for="role">Bezeichnung</label>
+                        <input type="text" name="role" value="{{terminology type="resource" term="role"}}">
+                    </div>
+                </div>
+                <div class="resource">
+                    <h3>User <span>user</span></h3>
+                    <p>Personen mit Zugriff für das Backend. Die Sicht- und Zugriffsrechte werden über die Rollen (<span class="patch_resource">role</span>) definiert.</p>
+                    <div>
+                        <label for="user">Bezeichnung</label>
+                        <input type="text" name="user" value="{{terminology type="resource" term="user"}}">
+                    </div>
+                </div>
+            {{/expand}}
+        </form>
+    </section>
 
-    </section>
     <section>
-        
+        <h1>Dateisystem</h1>
+        <form {{on "submit" "setting/core/update-image" target="input, select"}}>
+            {{> form-header}}
+            {{#expand title="Bildgrößen" description="Definition von Versionen und Auflösungen für die automatische Medienkonvertierung."}}
+                <div class="image-size-list">
+                    {{#foreach setting.core.image.size}}
+                        <div class="image-size">
+                            <div>
+                                <label for="id">Name</label>
+                                <input type="text" name="name" value="{{name}}">
+                            </div>
+                            <div>
+                                <label for="height">Höhe</label>
+                                <input type="text" name="height" value="{{height}}">
+                            </div>
+                            <div>
+                                <label for="height">Breite</label>
+                                <input type="text" name="width" value="{{width}}">
+                            </div>
+                            <div class="button" data-action="delete">
+                                Löschen
+                            </div>
+                        </div>
+                    {{/foreach}}
+                    <div class="image-size placeholder">
+                        <div>
+                            <label for="id">Name</label>
+                            <input type="text" name="name" value="{{name}}">
+                        </div>
+                        <div>
+                            <label for="height">Höhe</label>
+                            <input type="text" name="height" value="{{height}}">
+                        </div>
+                        <div>
+                            <label for="height">Breite</label>
+                            <input type="text" name="width" value="{{width}}">
+                        </div>
+                        <div class="button" data-action="add">
+                            Hinzufügen
+                        </div>
+                    </div>
+                </div>
+            {{/expand}}
+        </form>
     </section>
-</form>
+
+    <section>
+        <h1>E-Mail</h1>
+        {{#expand title="Postfächer" description="Verwaltung verschiedener hinterlegter E-Mail-Accounts."}}
+            <section>
+                <div class="mailbox-list">
+                    {{#foreach mailbox}}
+                        {{#expand title=title description=address}}
+                            <div class="mailbox">
+                                <div>
+                                    <label for="title">Aktiv</label>
+                                    {{> input/toggle active=active}}
+                                </div>
+                                <div>
+                                    <label for="title">Standard</label>
+                                    {{> input/toggle active=default}}
+                                </div>                            
+                                <div>
+                                    <label for="title">Bezeichnung</label>
+                                    <input type="text" name="title" value="{{title}}">
+                                </div>
+                                <div>
+                                    <label for="description">Beschreibung</label>
+                                    <textarea name="description" rows="3">{{description}}</textarea>
+                                </div>
+                                <h3>Absender</h3>
+                                <div>
+                                    <label for="name">Name</label>
+                                    <input type="text" name="name" value="{{name}}">
+                                </div>
+                                <div>
+                                    <label for="address">Adresse</label>
+                                    <input type="text" name="address" value="{{address}}">
+                                </div>
+                                <h3>Verbindung</h3>
+                                <div>
+                                    <label for="server">Server</label>
+                                    <input type="text" name="server" value="{{server}}">
+                                </div>
+                                <div>
+                                    <label for="user">Benutzer</label>
+                                    <input type="text" name="user" value="{{user}}">
+                                </div>
+                                <div>
+                                    <label for="password">Passwort</label>
+                                    <input type="password" name="password" value="{{password}}">
+                                </div>
+                            </div>
+                        {{/expand}}
+                    {{/foreach}}
+                    <div class="placeholder">
+                        {{#expand title="Name" description="Beschreibung" editable=true}}
+                            <div class="mailbox">
+                                <div>
+                                    <label for="title">Aktiv</label>
+                                    {{> input/toggle active=active}}
+                                </div>
+                                <div>
+                                    <label for="title">Standard</label>
+                                    {{> input/toggle active=default}}
+                                </div>     
+                                <div>
+                                    <label for="title">Bezeichnung</label>
+                                    <input type="text" name="title">
+                                </div>
+                                <div>
+                                    <label for="description">Beschreibung</label>
+                                    <textarea name="description" rows="3"></textarea>
+                                </div>
+                                <h3>Absender</h3>
+                                <div>
+                                    <label for="name">Name</label>
+                                    <input type="text" name="name">
+                                </div>
+                                <div>
+                                    <label for="address">Adresse</label>
+                                    <input type="text" name="address">
+                                </div>
+                                <h3>Verbindung</h3>
+                                <div>
+                                    <label for="server">Server</label>
+                                    <input type="text" name="server">
+                                </div>
+                                <div>
+                                    <label for="user">Benutzer</label>
+                                    <input type="text" name="user">
+                                </div>
+                                <div>
+                                    <label for="password">Passwort</label>
+                                    <input type="password" name="password">
+                                </div>
+                            </div>
+                        {{/expand}}
+                    </div>
+                </div>
+            </section>
+        {{/expand}}
+    </section>
+</div>
+<aside></aside>
+
+{{#*inline "form-header"}}
+    <div class="header">
+        <div>Es gibt ungespeicherte Änderungen</div>
+        <button data-action="reset">Änderungen zurücksetzen</button>
+        <button type="submit">Änderungen speichern</button>    
+    </div>
+{{/inline}}
+
+{{#insert "style"}}
+    <style>
+        #setting-core-update .expand section:not(:last-of-type) {
+            margin-bottom: 2rem;
+        }
+
+        #setting-core-update form:not(:last-of-type) {
+            margin-bottom: 1rem;
+        }
+
+         #setting-core-update form {
+            position: relative;
+         }
+
+         #setting-core-update form[data-update="true"] .expand .header {
+            background-color: green;
+         }
+
+        form > .header {
+            display: grid;
+            grid-template-columns: 1fr repeat(2, auto);
+            align-items: center;
+            gap: 1rem;
+            height: 0px;
+            overflow: hidden;
+            transition: all var(--transition-regular);
+        }
+
+        form[data-update="true"] > .header {
+            height: 100%;
+            padding: 2rem;
+        }
+
+        .collection-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr) auto;
+            gap: 1rem 2rem;
+        }
+
+        .collection-list:not(:last-of-type) {
+            margin-bottom: 2rem;
+        }
+
+        .collection-list .collection {
+            display: grid;
+            grid-template-columns: subgrid;
+            grid-column: 1 / -1;
+        }
+
+        .collection-list .collection .preview {
+            margin-top: 0.5rem;
+        }
+
+        .collection-list .collection p {
+            margin-bottom: unset;
+        }
+
+        .linkage-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto auto;
+            gap: 0 2rem;
+        }
+
+        .linkage-list .linkage {
+            display: grid;
+            grid-template-columns: subgrid;
+            grid-column: 1 / -1;
+        }
+
+        .image-size-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr) auto;
+            gap: 1rem 2rem;
+        }
+
+        .image-size-list .image-size {
+            display: grid;
+            grid-template-columns: subgrid;
+            grid-column: 1 / -1;
+        }
+
+        .placeholder {
+            opacity: 0.5;
+            transition: opacity var(--transition-regular);
+        }
+
+        .placeholder:hover {
+            opacity: 1;
+        }
+
+
+        .resource h3 span {
+            display: inline-block;
+            padding: 0.2rem 0.8rem;
+            margin-left: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background-color: var(--color-primary-shade-1);
+            border-radius: 12px;
+            font-family: "Source Code Pro";
+        }
+
+        .resource:not(:last-of-type) {
+            margin-bottom: 2rem;
+        }
+
+        .mailbox-list h3 {
+            grid-column: 1 / -1;
+        }
+
+        .mailbox-list .mailbox {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0 2rem;
+        }
+
+    </style>
+{{/insert}}
+
+{{#insert "script"}}
+    <script>
+        const settingCoreEdit = document.querySelector("#setting-core-update");
+        const expand = document.querySelectorAll(".expand");
+        for (const item of expand) {
+            addExpandEventListener(item)
+        }
+
+        function addExpandEventListener(expandItem) {
+            const expandButton = expandItem.querySelector(".header .button");
+            expandButton.addEventListener("click", function() {
+                expandItem.dataset.expand = expandItem.dataset.expand === "true" ? "false" : "true";
+            })
+        }
+
+        const placeholder = document.querySelectorAll(".placeholder");
+        for (const item of placeholder) {
+            const buttonAdd = item.querySelector('[data-action="add"]');
+            if (!buttonAdd) {
+                continue
+            }
+            buttonAdd.addEventListener("click", function() {
+                const clone = item.cloneNode(true);
+                clone.classList.remove("placeholder");
+                const buttonCloned = clone.querySelector(".button");
+                buttonCloned.dataset.action = "delete";
+                buttonCloned.addEventListener("click", function() {
+                    this.parentNode.remove()
+                })
+                buttonCloned.textContent = "Löschen";
+                for (const input of item.querySelectorAll("input")) {
+                    input.value = "";
+                }
+                item.parentNode.insertBefore(clone, item);
+            })
+        }
+
+        const buttonDelete = document.querySelectorAll('[data-action="delete"]');
+        for (const item of buttonDelete) {
+            item.addEventListener("click", function() {
+                this.parentNode.remove()
+            })
+        }
+
+        const inputItem = settingCoreEdit.querySelectorAll(":scope form > .expand :is(input, select)");
+        for (const item of inputItem) {
+            item.addEventListener("input", function() {
+                this.closest("form").dataset.update = "true"
+            })
+        }
+
+        const form = settingCoreEdit.querySelectorAll("form");
+        for (const item of form) {
+            const html = item.outerHTML;
+            const resetButton = item.querySelector('.header [data-action="reset"]');
+            if (!resetButton) {
+                continue
+            }
+            resetButton.addEventListener("click", resetButtonListener);
+
+            function resetButtonListener() {
+                const newForm = document.createRange().createContextualFragment(html);
+                for (const expand of newForm.querySelectorAll(".expand")) {
+                    console.log(expand)
+                    addExpandEventListener(expand)
+                }
+                item.replaceWith(newForm)
+            }
+        }
+    </script>
+{{/insert}}
