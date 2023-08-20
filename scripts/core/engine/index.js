@@ -356,6 +356,9 @@ const backend = new Engine({
 backend.on("renderViewFromFile", function(filePath, options, html) {
     const cache = core.cache.session.get(options.session.id, "backend");
     const regex = new RegExp(`^${path.join(config.app.root, config.app.view.path ?? "", config.app.view.directory)}/|\.hbs$`, "gm");
+    if (!cache) {
+        return
+    }
     cache._view = filePath.replaceAll(regex, "");
 })
 
