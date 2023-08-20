@@ -6,9 +6,6 @@ function filterByQuery(data, query) {
         if (!query) {
             throw "missing query"
         }
-        if (!/:/g.test(query)) {
-            throw "invalid filter query"
-        }
         // strip away the whitespaces and get multiple filter options if present
         const filterItems = query.split(",");
         // check if multiple filter options where found
@@ -25,15 +22,38 @@ function filterByQuery(data, query) {
         // shared function that applies the detected filter
         function filterContext(contextModified, filterQuery) {
             // get each key and value of the individual filter query
-            let method = null;
-            const regexMethod = /[A-Z].*?(?=\()/gm;
+            let method;
+            const regexMethod = /^(?!TYPE_)[A-Z].*?(?=\()/gm;
             if (regexMethod.test(filterQuery)) {
                 method = filterQuery.match(regexMethod)[0].toLowerCase();
+                filterQuery = filterQuery.replace(regexMethod, "").replace(/^\(|\)$/gm, "");
             }
-            filterQuery = filterQuery.replace(regexMethod, "").replace(/^\(|\)$/gm, "")
-            let [ key, value ] = filterQuery.split(":");
+            let operand;
+            for (const item of ["<:", "<", ">:", ">", "!::", "!:", "::", ":"]) {
+                if (filterQuery.includes(item)) {
+                    operand = item;
+                    break;
+                }
+            }
+            let [ key, value ] = filterQuery.split(operand);
             if (/true|false/g.test(value)) {
                 value = (value === "true")
+            }
+            const itemType = [];
+            const regexType = /(?<=TYPE_).*?(?=\()/gm;
+            if (regexType.test(key)) {
+                itemType.push(key.match(regexType)[0].toLowerCase().replace(/^\(|\)$/gm, ""));
+                key = key.match(/(?<=\().*?(?=\))/gm)[0]
+
+            } else {
+                itemType.push(null)
+            }
+            if (regexType.test(value)) {
+                itemType.push(value.match(regexType)[0].toLowerCase().replace(/^\(|\)$/gm, ""));
+                value = value.match(/(?<=\().*?(?=\))/gm)[0]
+
+            } else {
+                itemType.push(null)
             }
             // enable the use of booleans by converting them from type "string" to "boolean"
             let level = null;
@@ -74,7 +94,7 @@ function filterByQuery(data, query) {
 
                             }
                             // when all keys where processed, the array item can be marked as true to remain in the filter
-                            return object == value
+                            return processResult(object, value)
                         } catch (error) {
                             // an error was thrown which means that the filter does not apply, so "false" can be returned
                             return false
@@ -83,8 +103,56 @@ function filterByQuery(data, query) {
                         // ----------
                         // one dimensional filter
                         // ----------
-                        return item[key] == value
+                        return processResult(item[key], value)
                     }
+
+                    function processResult(item, value) {
+                        if (value === undefined) {
+                            return true
+                        }
+                        const [ keyType, valueType ] = itemType;
+                        if (keyType) {
+                            switch (keyType) {
+                                case "date":
+                                    item = new Date(item);
+                                    break;
+                                case "int":
+                                    item = parseInt(item);
+                                    break;
+                            }
+                        }
+                        if (valueType) {
+                            switch (valueType) {
+                                case "date":
+                                    value = new Date(value);
+                                    break;
+                                case "int":
+                                    value = parseInt(value);
+                                    break;
+                            }
+                        }
+                        switch (operand) {
+                            case ":":
+                                return item == value
+                            case "::":
+                                return item === value
+                            case ">":
+                                return item > value
+                            case "<":
+                                return item < value
+                            case ">:":
+                                return item >= value
+                            case "<:":
+                                return item <= value
+                            case "!:":
+                                return item != value
+                            case "!::":
+                                return item !== value
+                            default:
+                                throw "no operand found"
+                        }
+                    }
+
                 })
             }
         }
