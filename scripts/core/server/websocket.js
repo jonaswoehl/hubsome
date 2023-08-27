@@ -205,15 +205,17 @@ class Server {
                                             break;
                                     }
                                     receiveDataset.progress = packet.progress;
-                                    receiveDataset.buffer.push(packetData);
+                                    const [ packetDataBuffer, packetDataOptions ] = packetData;
+                                    receiveDataset.buffer.push(packetDataBuffer);
                                     receiveRouteQueue.set(receiveUuid, receiveDataset);
                                     this.receiveQueue.set(packetRoute, receiveRouteQueue);
                                     receiveDataset.callback(
                                         {
                                             status: receiveDataset.status,
-                                            progress: receiveDataset.progress,
+                                            progress: receiveDataset.progress
                                         }, 
-                                        receiveDataset.progress === 100 ? Buffer.from(receiveDataset.buffer.flat()) : null
+                                        receiveDataset.progress === 100 ? Buffer.from(receiveDataset.buffer.flat()) : null,
+                                        packetDataOptions ?? null
                                     )
                                 }
                                 this.registerEmit(clientUuid, new this.ReceiveProgressPacket(packetRoute, packet.progress), true);
