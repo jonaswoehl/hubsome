@@ -6,7 +6,7 @@ import { ContextRequestInformationConnectionInit } from "../../scripts/route/con
 import * as database from "../../scripts/database/index.js";
 import * as route from "../../scripts/route/index.js";
 import * as session from "../../scripts/session/index.js";
-import * as shared from "../../scripts/shared/index.js";
+import { unregisterSessionSocket, clearSocketSessionListener } from "../../scripts/socket/connection.js";
 
 import advisorRoute from "./advisor.js";
 import apiRoute from "./api.js";
@@ -36,27 +36,20 @@ import tagRoute from "./tag.js";
 import userRoute from "./user.js";
 import vacancyRoute from "./vacancy.js";
 
+router.use(function (req, res, next) {
+    // clear all listener reference to prevent unnecessary memory usage, since the uuids are invalid after re-rendering
+    unregisterSessionSocket(req.sessionID, "backend");
+    clearSocketSessionListener(req.sessionID, "backend");
+    next();
+});
+
 router.use("/*", function (req, res, next) {
     // initialize the connection object for further access
     res.locals.connection = new ContextRequestInformationConnectionInit(req);
     next();
 });
 
-router.use(async function (req, res, next) {
-    if (!req.session.signin?.backend && !req.session.guest) {
-        const guestData = await database.guest.data.getBySessionId(req.sessionID);
-        const guestUuid = guestData?.uuid ?? shared.uuid.create();
-        if (!guestData) {
-            await database.guest.data.create(null, null, null, null, null, req.sessionID, guestUuid);
-        };
-        session.registry.registerIssuer(req, "guest", guestUuid, "backend");
-    };
-    next();
-});
-
-// --------------------------------------------------
 // check if the user has an active and signed in session
-// --------------------------------------------------
 router.use(function (req, res, next) {
     // if the user is already signed
     if (!req.session.user && (req.path === "/" || req.path !== "/signin")) {
@@ -70,7 +63,9 @@ router.use(function (req, res, next) {
 })
 
 router.use(function (req, res, next) {
-    session.registry.register(req.sessionID, req.session.issuer.backend.resource, req.session.issuer.backend.uuid);
+    if (req.session.signin?.backend) {
+        session.registry.register(req.sessionID, req.session.issuer.backend.resource, req.session.issuer.backend.uuid);
+    }
     next();
 })
 
@@ -89,9 +84,7 @@ router.use(function (req, res, next) {
     next();
 })
 
-// --------------------------------------------------
 // dashboard
-// --------------------------------------------------
 router.get("/", async function (req, res) {
     res.render("site/index", {
         event: await database.event.all.get(),
