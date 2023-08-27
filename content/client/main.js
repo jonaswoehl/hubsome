@@ -120,8 +120,15 @@ function initializeListener(parentElement) {
         if (listenerFor) {
             const listenerTarget = document.querySelector(`[data-listener-name="${listenerFor}"]`);
             const { listenerEvent: listenerTargetEvent } = listenerTarget.dataset;
-            if (listenerEvent === "init") {
-                executeForListener(getListenerForOptions(listener))
+            switch (listenerEvent) {
+                case "init":
+                    executeForListener(getListenerForOptions(listener));
+                    break;
+                case "drop":
+                    listenerTarget.addEventListener("dragover", function(event) {
+                        event.preventDefault()
+                    })
+                    break;
             }
             listener.removeEventListener(listenerEvent, executeForListener);
             listener.addEventListener(listenerEvent, executeForListener);
@@ -160,9 +167,15 @@ function initializeListener(parentElement) {
                 target
             }
         }
-        if (listenerEvent === "init") {
-            executeListener(getListenerForOptions(listener))
-            continue
+        switch (listenerEvent) {
+            case "init":
+                executeListener(getListenerForOptions(listener));
+                continue;
+            case "drop":
+                listener.addEventListener("dragover", function(event) {
+                    event.preventDefault()
+                })
+                break;
         }
         listener.removeEventListener(listenerEvent, executeListener);
         listener.addEventListener(listenerEvent, executeListener);
@@ -207,7 +220,13 @@ function initializeListener(parentElement) {
                 const targetCustom = listenerTarget ? [...target.querySelectorAll(listenerTarget)].map(function(item) {
                     return new TargetData(item)
                 }) : null;
+                const { listenerType } = target.dataset;
                 emitSocket();
+                switch (listenerType) {
+                    case "transfer":
+                        transferTarget(target, listenerName);
+                        return;
+                }
                 function emitSocket(trigger) {
                     socket.emit("listener", {
                         uuid: listenerUuid,
@@ -223,30 +242,40 @@ function initializeListener(parentElement) {
                         const { listenerUuid, listenerType, listenerName } = item.dataset;
                         switch (listenerType) {
                             case "transfer":
-                                if (!(item.tagName === "INPUT" && item.type === "file")) {
-                                    continue
-                                }
-                                function readFile() {
-                                    return new Promise(function(resolve, reject) {
-                                        const reader = new FileReader();
-                                        reader.addEventListener("loadend", function(event) {
-                                            if (event.target.readyState === FileReader.DONE) {
-                                                resolve(reader.result)
-                                            }
-                                        }, false);
-                                        reader.readAsArrayBuffer(item.files[0]);
-                                    })
-                                }
-                                const buffer = await readFile();
-                                socket.transfer(listenerName, buffer, function() {
-                                    console.log(arguments)
-                                })
+                                transferTarget(item, listenerName);
                                 break;
                             default:
                                 emitSocket(listenerUuid);
                                 break;
                         }
                     }
+                }
+
+                async function transferTarget(item, receiveName) {
+                    if (!(item.tagName === "INPUT" && item.type === "file")) {
+                        return
+                    }
+                    const { name, type, size } = item.files[0];
+                    const transferOptions = {
+                        name,
+                        size,
+                        type
+                    };
+                    function readFile() {
+                        return new Promise(function(resolve, reject) {
+                            const reader = new FileReader();
+                            reader.addEventListener("loadend", function(event) {
+                                if (event.target.readyState === FileReader.DONE) {
+                                    resolve(reader.result)
+                                }
+                            }, false);
+                            reader.readAsArrayBuffer(item.files[0]);
+                        })
+                    }
+                    const buffer = await readFile();
+                    socket.transfer(receiveName, buffer, transferOptions, function() {
+                        console.log(arguments)
+                    })
                 }
             }
         }
