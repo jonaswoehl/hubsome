@@ -1,6 +1,135 @@
-<div class="history">
-    <div>Erstellt:</div>
-    <div>{{format "date" "dd.mm.yyyy hh:mm" created_at}} von {{#filter @root.user (concat "uuid:" created_by) output="first"}}<strong>{{first_name}} {{last_name}}</strong>{{/filter}}</div>
-    <div>Zuletzt bearbeitet:</div>
-    <div>{{format "date" "dd.mm.yyyy hh:mm" updated_at}} von {{#filter @root.user (concat "uuid:" updated_by) output="first"}}<strong>{{first_name}} {{last_name}}</strong>{{/filter}}</div>
+<div class="resource-toolbar">
+    <div>
+        <span>{{terminology type="resource" term=(instanceOf this)}}:</span>
+        <span>
+            <strong>
+                {{#has (instanceOf this) "regex" "article|business|role|tag"}}{{name}}{{/has}}
+                {{#has (instanceOf this) "regex" "page|post|vacancy"}}{{title}}{{/has}}
+                {{#has (instanceOf this) "regex" "member|user|advisor"}}{{first_name}} {{last_name}}{{/has}}
+            </strong>
+        </span>
+    </div>
+    <div class="icons">
+        <div class="icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
+        <div class="icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
+        <div class="icon-toggle">{{{svg "images/icons/upload.svg"}}}</div>
+        {{#unless default}}<div class="icon-toggle" data-action="delete">{{{svg "images/icons/bin.svg"}}}</div>{{/unless}}
+    </div>
+    <button type="submit">Änderungen speichern</button>
+    {{#insert "overlay"}}
+        <form id="overlay-{{instanceOf this}}-delete" class="overlay-static overlay-confirm hidden" {{on "submit" (concat (instanceOf this) "/delete") option-uuid=uuid target="input" name=(concat (instanceOf this) "-delete")}}>
+            <h2>Möchten Sie {{terminology type="resource" term=(instanceOf this)}} wirklich löschen?</h2>
+            <p>Das Löschen kann im Anschluss nicht mehr rückgänig gemacht werden.</p>
+            {{#has (instanceOf this) "regex" "article|business|role|tag"}}
+                <input type="text" name="name" placeholder="Geben Sie zur Bestätigung '{{name}}' ein.">
+            {{/has}}
+            {{#has (instanceOf this) "regex" "page|post"}}
+                <input type="text" name="slug" placeholder="Geben Sie zur Bestätigung '{{slug}}' ein.">
+            {{/has}}
+            {{#has (instanceOf this) "regex" "promotion|vacancy"}}
+                <input type="text" name="title" placeholder="Geben Sie zur Bestätigung '{{title}}' ein.">
+            {{/has}}
+            {{#has (instanceOf this) "regex" "member|user|advisor"}}
+                <input type="text" name="full_name" placeholder="Geben Sie zur Bestätigung '{{first_name}} {{last_name}}' ein.">
+            {{/has}}
+            <button class="delete" type="submit" {{on "click" for=(concat (instanceOf this) "-delete")}}>{{terminology type="resource" term=(instanceOf this)}} löschen</button>
+        </form>
+    {{/insert}}
 </div>
+<section class="resource-header">
+    {{#has (instanceOf this) "regex" "article|business|role"}}
+        {{{avatar first_initial=name size="m" update=true resource_group=_resource resource_uuid=uuid}}}
+    {{/has}}
+    {{#has (instanceOf this) "regex" "page|post|vacancy"}}
+        {{{avatar first_initial=title size="m" update=true resource_group=_resource resource_uuid=uuid}}}
+    {{/has}}
+    {{#has (instanceOf this) "regex" "member|user|advisor"}}
+        {{{avatar first_initial=firs_name last_initial=last_name size="m" update=true resource_group=_resource resource_uuid=uuid}}}
+    {{/has}}
+    <div>
+        <div class="name">
+            {{#has (instanceOf this) "regex" "article|business"}}
+                <h2>{{name}}</h2>
+            {{/has}}
+            {{#has (instanceOf this) "regex" "page|post|vacancy"}}
+                <h2>{{title}}</h2>
+            {{/has}}
+            {{#has (instanceOf this) "regex" "member|user|advisor"}}
+                <h2>{{first_name}} {{last_name}}</h2>
+            {{/has}}
+        </div>
+        <div class="history">
+            <div>Erstellt:</div>
+            <div>{{format "date" "dd.mm.yyyy hh:mm" created_at}} von {{#filter @root.user (concat "uuid:" created_by) output="first"}}<strong>{{first_name}} {{last_name}}</strong>{{/filter}}</div>
+            {{#if updated_by}}
+                <div>Zuletzt bearbeitet:</div>
+                <div>{{format "date" "dd.mm.yyyy hh:mm" updated_at}} von {{#filter @root.user (concat "uuid:" updated_by) output="first"}}<strong>{{first_name}} {{last_name}}</strong>{{/filter}}</div>
+            {{else}}
+                <div></div>
+                <div></div>
+            {{/if}}
+        </div>
+    </div>
+</section>
+
+{{#insert "script"}}
+    <script>
+        const toggleResourceDelete = document.querySelector('.icon-toggle[data-action="delete"]');
+        const overlayResourceDelete = document.querySelector("#overlay-{{instanceOf this}}-delete");
+        toggleResourceDelete.addEventListener("click", function() {
+            toggleOverlay(overlayResourceDelete, true);
+        });
+    </script>
+{{/insert}}
+
+{{#insert "style"}}
+<style>
+    .resource-header {
+        display: grid;
+        grid-auto-flow: column;
+        justify-content: start;
+        gap: 2rem;
+    }
+
+    .resource-header .name {
+        display: grid;
+        grid-auto-flow: column;
+        justify-content: start;
+        align-content: center;
+    }
+
+    .resource-header h2 {
+        font-weight: 600;
+        font-size: 1.5rem;
+        display: inline;
+        margin-bottom: unset;
+    }
+
+    .resource-header > .avatar {
+        height: 4rem;
+        margin: auto 0;
+    }
+
+    .avatar:has(img) {
+        border: unset;
+    }
+
+    .resource-header .history {
+        display: grid;
+        grid-auto-flow: column;
+        grid-template-columns: auto auto;
+        justify-content: start;
+        gap: 0 2rem;
+    }
+
+    .resource-header .history > div:not(:nth-child(1), :nth-child(2)) {
+        grid-column: 2;
+    }
+
+    .resource-header .history .avatar {
+        height: 2rem;
+        display: inline-grid;
+        margin-left: 1rem;
+    }
+</style>
+{{/insert}}
