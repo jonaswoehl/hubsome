@@ -16,97 +16,125 @@
 <body data-theme="light">
     <header>
         <nav>
-            {{#filter session.user.role.component "code:dashboard"}}
+            {{#filter @root.session.user.role.component "code:dashboard"}}
                 <a class="navigation-item" href="/backend">
                     <span>Dashboard</span>
                 </a>
             {{/filter}}
-            {{#filter session.user.role.component "code:site"}}
+            {{#filter @root.session.user.role.component "code:content"}}
                 <div class="navigation-group">
                     <div class="navigation-group-title">
                         <span>Inhalte</span>
                     </div>
                     <div class="navigation-group-items">
-                        <a class="navigation-item" href="/backend/post">
-                            <span>Beiträge</span>
-                        </a>
-                        <a class="navigation-item" href="/backend/page">
-                            <span>Seiten</span>
-                        </a>
-                        <a class="navigation-item" href="/backend/vacancy">
-                            <span>Stellenausschreibung</span>
-                        </a>
+                        {{#filter @root.session.user.role.component "code:post"}}
+                            <a class="navigation-item" href="/backend/post">
+                                <span>Beiträge</span>
+                            </a>
+                        {{/filter}}
+                        {{#filter @root.session.user.role.component "code:page"}}
+                            <a class="navigation-item" href="/backend/page">
+                                <span>Seiten</span>
+                            </a>
+                        {{/filter}}
+                        {{#filter @root.session.user.role.component "code:vacancy"}}
+                            <a class="navigation-item" href="/backend/vacancy">
+                                <span>Stellenausschreibung</span>
+                            </a>
+                        {{/filter}}
                     </div>
                 </div>
             {{/filter}}
-            {{#filter session.user.role.component "code:profile"}}
+            {{#filter @root.session.user.role.component "code:profile"}}
                 <div class="navigation-group">
                     <div class="navigation-group-title">
                         <span>Konten</span>
                     </div>
                     <div class="navigation-group-items">
+                        {{#filter @root.session.user.role.component "code:business"}}
                         <a class="navigation-item" href="/backend/business">
-                            <span>{{#if terminology.resource.business}}{{terminology.resource.business}}{{else}}Unternehmen{{/if}}</span>
+                            <span>{{terminology type="resource" term="business"}}</span>
                         </a>
+                        {{/filter}}
+                        {{#filter @root.session.user.role.component "code:member"}}
                         <a class="navigation-item" href="/backend/member">
-                            <span>{{#if terminology.resource.member}}{{terminology.resource.member}}{{else}}Kunden{{/if}}</span>
+                            <span>{{terminology type="resource" term="member"}}</span>
                         </a>
+                        {{/filter}}
+                        {{#filter @root.session.user.role.component "code:advisor"}}
                         <a class="navigation-item" href="/backend/advisor">
-                            <span>{{#if terminology.resource.advisor}}{{terminology.resource.advisor}}{{else}}Berater{{/if}}</span>
+                            <span>{{terminology type="resource" term="advisor"}}</span>
                         </a>
-                        {{#has session.user.role.code "===" "admin"}}
+                        {{/filter}}
+                        {{#filter @root.session.user.role.component "code:user"}}
                         <a class="navigation-item" href="/backend/user">
-                            <span>{{#if terminology.resource.user}}{{terminology.resource.user}}{{else}}Benutzer{{/if}}</span>
+                            <span>{{terminology type="resource" term="user"}}</span>
                         </a>
-                        {{/has}}
+                        {{/filter}}
                     </div>
                 </div>
             {{/filter}}
+            {{#filter @root.session.user.role.component "code:sales"}}
             <div class="navigation-group">
                 <div class="navigation-group-title">
                     <span>Verkauf</span>
                 </div>
                 <div class="navigation-group-items">
+                    {{#filter @root.session.user.role.component "code:article"}}
                     <a class="navigation-item" href="/backend/article">
                         <span>{{terminology type="resource" term="article"}}</span>
                     </a>
+                    {{/filter}}
+                    {{#filter @root.session.user.role.component "code:cart"}}
                     <a class="navigation-item" href="/backend/cart">
                         <span>Warenkorb</span>
                     </a>
+                    {{/filter}}
+                    {{#filter @root.session.user.role.component "code:order"}}
                     <a class="navigation-item" href="/backend/order">
                         <span>Bestellung</span>
                     </a>
+                    {{/filter}}
+                    {{#filter @root.session.user.role.component "code:promotion"}}
                     <a class="navigation-item" href="/backend/promotion">
                         <span>Verkaufsaktionen</span>
                     </a>
+                    {{/filter}}
                 </div>
             </div>
+            {{/filter}}
+            {{#filter @root.session.user.role.component "code:communication"}}
             <div class="navigation-group">
                 <div class="navigation-group-title">
                     <span>Kommunikation</span>
                 </div>
                     <div class="navigation-group-items">
-                        {{#filter session.user.role.component "code:email"}}
+                        {{#filter @root.session.user.role.component "code:email"}}
                         <a class="navigation-item" href="/backend/email">
                             <span>E-Mail</span>
                         </a>
                         {{/filter}}
+                        {{#filter @root.session.user.role.component "code:chat"}}
                         <a class="navigation-item" href="/backend/chat">
                             <span>Chats</span>
                         </a>
+                        {{/filter}}
+                        {{#filter @root.session.user.role.component "code:inquiry"}}
                         <a class="navigation-item" href="/backend/inquiry">
                             <span>Anfragen</span>
                         </a>
+                        {{/filter}}
                     </div>
                 </div>
             </div>
-            {{#filter session.user.role.component "code:file"}}
+            {{/filter}}
+            {{#filter @root.session.user.role.component "code:file"}}
             <a class="navigation-item" href="/backend/file?path=/">
                 <span>Dateien</span>
             </a>
             {{/filter}}
             {{!-- only visible for the role "admin" --}}
-            {{#filter session.user.role.component "code:setting"}}
+            {{#filter @root.session.user.role.component "code:setting"}}
             <a class="navigation-item" href="/backend/setting">
                 <span>Einstellungen</span>
             </a>
