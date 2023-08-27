@@ -14,7 +14,6 @@ import { getDataset as getDashboardChartMainDataset } from "../../routes/backend
 
 import path from "path";
 
-import { thumbnailSupportedExtensions } from "../file/system.js";
 import { markdownToHtml } from "../shared/convert.js";
 
 export default function (socket, sessionData) {
@@ -35,6 +34,29 @@ export default function (socket, sessionData) {
             }
         })
     }
+
+    socket.on("editor/raw", async function(data, callback) {
+        try {
+            const { 
+                resource,
+                uuid,
+                property
+            } = data;
+            const sessionCache = core.cache.session.get(socket.session.session_id, "backend", false);
+            const resourceData = sessionCache[resource].find(function(item) {
+                return item.uuid === uuid
+            })
+            callback({
+                status: "success",
+                data: resourceData[property] 
+            })
+        } catch(error) {
+            callback({
+                status: "error",
+                error
+            })
+        }
+    })
 
     socket.on("editor/preview", function (data, callback) {
         try {
@@ -218,67 +240,6 @@ export default function (socket, sessionData) {
             .replace(">", "&gt;")
     }
     // --------------------------------------------------
-    // system information
-    // --------------------------------------------------
-    socket.on("system/file/thumbnail", function (data, callback) {
-        switch (data.type) {
-            case "supported_extensions":
-                callback({
-                    status: "success",
-                    data: thumbnailSupportedExtensions
-                });
-                break;
-        }
-    })
-    // --------------------------------------------------
-    // search
-    // --------------------------------------------------
-    socket.on("search/index/article", async function () {
-        try {
-            const articleAll = core.cache.core.get("article");
-            const data = {
-                article: articleAll
-            }
-            socket.emit("search/index/article", {
-                status: "success",
-                data: data
-            })
-        } catch (error) {
-            socket.emit("search/index/article", {
-                status: "error",
-                error: error
-            })
-        }
-    })
-    socket.on("search/index", async function () {
-        try {
-            const data = {
-                article: await database.article.all.get(),
-                advisor: await database.advisor.all.get(),
-                // api: await database.api.all.get(),
-                // business: await database.business.all.get(),
-                // division: core.cache.core.get("division"),
-                // email: await database.email.all.get(),
-                // file: await database.file.all.get(),
-                // inquiry: await database.inquiry.all.get(),
-                // member: await database.member.all.get(),
-                page: await database.page.all.get(),
-                post: core.cache.core.get("post"),
-                // tag: core.cache.core.get("tag"),
-                // user: core.cache.core.get("user")
-            }
-            socket.emit("search/index", {
-                status: "success",
-                data: data
-            })
-        } catch (error) {
-            socket.emit("search/index", {
-                status: "errror",
-                error: error
-            })
-        }
-    })
-    // --------------------------------------------------
     // signin
     // --------------------------------------------------
     socket.on("backend/signin/create", async function (data) {
@@ -352,56 +313,11 @@ export default function (socket, sessionData) {
     // --------------------------------------------------
     // article
     // --------------------------------------------------
-    socket.on("backend/article/create", async function (data) {
-        try {
-            await database.article.data.create({
-                reference_number: data.reference_number,
-                name: data.name,
-                type: data.type,
-                config: null,
-                active: false,
-                description: null,
-                user_uuid: data.user_uuid
-            })
-            core.cache.session.clear();
-            socket.emit("backend/article/create", {
-                status: "success"
-            })
-        } catch (error) {
-            socket.emit("backend/article/create", {
-                status: "error",
-                error: error
-            })
-        }
-    })
-    socket.on("backend/article/update", async function (data, callback) {
-        try {
-            cleanupClientData(data);
-            await database.article.data.update(data.uuid, data.reference_number, data.name, data.description, data.price_cost, data.price_sales, data.version, data.active, data.vendor_uuid, data.field, data.user_uuid);
-            await database.articleHasResource.tag.update(data.uuid, data.tag_interal !== null || data.tag_external !== null ? [...data.tag_internal || [], ...data.tag_external || []] : null);
-            await database.articleHasResource.article.update(data.uuid, data.article);
-            await database.articleHasResource.membership.update(data.uuid, data.membership);
-            /*
-            (async function() {
-                await core.cache.core.initializeDatabaseArticle();
-                core.cache.session.clear();
-            })();
-            */
-            callback({
-                status: "success"
-            });
-        } catch (error) {
-            callback({
-                status: "error",
-                error: error
-            })
-        }
-    })
     const importQueue = new Map();
-    socket.receive("backend/article/import", async function(status, data) {
-        if (status.status === "done") {
+    socket.receive("backend/article/import", async function(meta, buffer) {
+        if (meta.status === "done") {
             const workbook = new ExcelJS.Workbook();
-            const loaded = await workbook.xlsx.load(data);
+            const loaded = await workbook.xlsx.load(buffer);
             const worksheet = loaded.worksheets[0];
             const uuid = shared.uuid.create();
             const importDataset = {
@@ -736,85 +652,6 @@ export default function (socket, sessionData) {
     })
 
     // --------------------------------------------------
-    // shared
-    // --------------------------------------------------
-    socket.on("backend/user/config/navigation/visibility", async function (requestData) {
-        try {
-            await database.user.config.updateNavigationVisibility(requestData.user_uuid, requestData.visible);
-        } catch (error) {
-            // to do
-        }
-    })
-    socket.on("backend/user/config/file/list", async function (data) {
-        try {
-            await database.user.config.updateFileListLayout(data.user_uuid, data.layout);
-            socket.emit("backend/user/config/file/list", {
-                status: "success"
-            })
-        } catch (error) {
-            socket.emit("backend/user/config/file/list", {
-                status: "error",
-                error: error
-            })
-        }
-    })
-    socket.on("backend/user/config/editor/sidebar/visible", async function (data) {
-        try {
-            await database.user.config.updateEditorSidebarVisible(data.user_uuid, data.visible);
-        } catch (error) {
-            // to do
-        }
-    })
-    socket.on("backend/user/config/dashboard/chart/main", async function (data) {
-        try {
-            await database.user.config.updateDashboardChartMainVisibility(data.user_uuid, data.resource);
-            socket.emit("backend/user/config/dashboard/chart/main", {
-                status: "success"
-            })
-        } catch (error) {
-            socket.emit("backend/user/config/dashboard/chart/main", {
-                status: "error",
-                error: error
-            })
-        }
-    })
-
-    // --------------------------------------------------
-    // dashboard
-    // --------------------------------------------------
-    socket.on("backend/dashboard/chart", async function (data) {
-        try {
-            switch (data.type) {
-                case "overview":
-                    const eventFileUpload = await database.event.all.getByResource("file", "upload", data.segment);
-                    const eventMemberCreate = await database.event.all.getByResource("member", "create", data.segment);
-                    const eventUserSignin = await database.event.all.getByResource("user", "signin", data.segment);
-                    const eventShareCreate = await database.event.all.getByResource("share", "create", data.segment);
-                    socket.emit("backend/dashboard/chart", {
-                        type: "overview",
-                        data: {
-                            file: {
-                                upload: eventFileUpload
-                            },
-                            member: {
-                                create: eventMemberCreate
-                            },
-                            share: {
-                                create: eventShareCreate
-                            },
-                            user: {
-                                signin: eventUserSignin
-                            }
-                        }
-                    })
-                    break;
-            }
-        } catch (error) {
-
-        }
-    })
-
-    // --------------------------------------------------
     // advisor
     // --------------------------------------------------
     // adding of an advisor
@@ -882,76 +719,6 @@ export default function (socket, sessionData) {
             })
         }
     })
-
-    // --------------------------------------------------
-    // business
-    // --------------------------------------------------
-    // editing of a business
-    socket.on("backend/business/edit", async function (formData) {
-        try {
-            await database.business.data.update(formData.businessUuid, formData.name, formData.alias, formData.street, formData.streetNumber, formData.postalCode, formData.city, formData.countryUuid, formData.referenceNumber, formData.website, formData.membershipUuid, formData.emailUpdate, formData.active, formData.userUuid);
-            await database.businessHasResource.advisor.update(formData.businessUuid, formData.advisor);
-            await database.businessHasResource.contact.update(formData.businessUuid, formData.contact);
-            await core.cache.core.initializeDatabaseBusiness();
-            core.cache.session.clear();
-            socket.emit("backend/business/edit", {
-                status: "success"
-            });
-        } catch (error) {
-            socket.emit("backend/business/edit", {
-                status: "error",
-                error: error
-            })
-        }
-    });
-    // adding of a business
-    socket.on("backend/business/add", async function (formData) {
-        try {
-            await database.business.data.create(formData.name, formData.alias, null, null, null, null, null, null, null, false, false, formData.userUuid);
-            core.cache.session.clear();
-            socket.emit("backend/business/edit", {
-                status: "success"
-            });
-        } catch (error) {
-            socket.emit("backend/business/edit", {
-                status: "error",
-                error: error
-            })
-        }
-    });
-    // import
-    socket.on("backend/business/import", async function (fileData) {
-        try {
-            await database.business.data.migrate(fileData.buffer, fileData.type);
-            socket.emit("backend/business/import", {
-                status: "success"
-            });
-        } catch (error) {
-            socket.emit("backend/business/import", {
-                status: "error",
-                error: error
-            })
-        }
-    });
-    // export
-    socket.on("backend/business/export", async function (fileType) {
-        try {
-            // get the file buffer of the table
-            let buffer = await database.business.all.toTable("businesses", fileType);
-            // construct the data to be emitted to the client
-            let fileData = {
-                buffer: buffer,
-                type: fileType,
-                name: helper.date(new Date().toISOString(), "yy-mm-dd_hh-mm-ss") + "_business-export"
-            }
-            socket.emit("backend/business/export", fileData);
-        } catch (error) {
-            socket.emit("backend/business/export", {
-                status: "error",
-                error: error
-            })
-        }
-    });
 
     // --------------------------------------------------
     // division
@@ -1588,157 +1355,6 @@ export default function (socket, sessionData) {
     })
 
     // --------------------------------------------------
-    // tag
-    // --------------------------------------------------
-    // editing of a tag
-    socket.on("backend/tag/edit", async function (formData) {
-        try {
-            await database.tag.data.update(formData.tag_uuid, formData.name, formData.slug, formData.description_external, formData.description_internal, formData.internal, formData.active, formData.user_uuid);
-            socket.emit("backend/tag/edit", {
-                status: "success"
-            });
-        } catch (error) {
-            socket.emit("backend/tag/edit", {
-                status: "error",
-                error: error
-            })
-        }
-    });
-    // adding of a tag
-    socket.on("backend/tag/add", async function (formData) {
-        try {
-            await database.tag.data.create(formData.name, formData.slug, null, null, formData.internal, false, formData.user_uuid);
-            socket.emit("backend/tag/add", {
-                status: "success"
-            })
-        } catch (error) {
-            socket.emit("backend/tag/add", {
-                status: "error",
-                error: error
-            })
-        }
-    });
-
-    // --------------------------------------------------
-    // user
-    // --------------------------------------------------
-    // adding of a user
-    socket.on("backend/user/add", async function (formData) {
-        try {
-            await database.user.data.create(formData.genderUuid, formData.firstName, formData.lastName, formData.email, null, formData.roleUuid, false, false, formData.userUuid);
-            socket.emit("backend/user/add", {
-                status: "success"
-            });
-        } catch (error) {
-            socket.emit("backend/user/add", {
-                status: "error",
-                error: error
-            });
-        }
-    });
-    // editing of a user
-    socket.on("backend/user/edit", async function (formData) {
-        try {
-            await database.user.data.update(formData.user_edit_uuid, formData.gender_uuid, formData.first_name, formData.last_name, formData.email, formData.business_uuid, formData.role_uuid, formData.email_update, formData.active, formData.user_uuid);
-            socket.emit("backend/user/edit", {
-                status: "success"
-            });
-        } catch (error) {
-            socket.emit("backend/user/edit", {
-                status: "error",
-                error: error
-            });
-        }
-    });
-
-    // --------------------------------------------------
-    // page
-    // --------------------------------------------------
-    // adding of a page
-    socket.on("backend/page/add", async function (data) {
-        try {
-            route.slug.validate(data.slug);
-            await database.page.data.create(data.slug, data.title, null, null, null, false, false, data.user_uuid);
-            await core.cache.core.initializeDatabasePage();
-            core.cache.session.clear();
-            socket.emit("backend/page/add", {
-                status: "success"
-            })
-        } catch (error) {
-            socket.emit("backend/page/add", {
-                status: "error",
-                error: error
-            })
-        }
-    })
-    // editing of a page
-    socket.on("backend/page/edit", async function (formData) {
-        try {
-            const pageDataCurrent = await database.page.data.get(formData.pageUuid);
-            if (pageDataCurrent.slug !== formData.slug) {
-                route.slug.validate(formData.slug);
-            }
-            await database.page.data.update(formData.pageUuid, formData.slug, formData.title, formData.description, formData.html, formData.css, formData.js, formData.audience, formData.restricted, formData.published, formData.userUuid);
-            await database.pageHasResource.division.update(formData.pageUuid, formData.division);
-            await database.pageHasResource.membership.update(formData.pageUuid, formData.membership);
-            await database.pageHasResource.role.update(formData.pageUuid, formData.role);
-            await database.pageHasResource.tag.update(formData.pageUuid, formData.tag);
-            await core.cache.core.initializeDatabasePage();
-            core.cache.session.clear();
-            socket.emit("backend/page/edit", {
-                status: "success"
-            })
-        } catch (error) {
-            socket.emit("backend/page/edit", {
-                status: "error",
-                error: error
-            })
-        }
-    })
-
-    // --------------------------------------------------
-    // post
-    // --------------------------------------------------
-    // adding of a post
-    socket.on("backend/post/add", async function (data) {
-        try {
-            route.slug.validate(data.slug);
-            await database.post.data.create(data.slug, data.title, null, null, null, null, false, false, data.user_uuid);
-            await core.cache.core.initializeDatabasePost();
-            core.cache.session.clear();
-            socket.emit("backend/post/add", {
-                status: "success"
-            })
-        } catch (error) {
-            socket.emit("backend/post/add", {
-                status: "error",
-                error: error
-            })
-        }
-    })
-    // editing of a post
-    socket.on("backend/post/edit", async function (formData) {
-        try {
-            route.slug.validate(formData.slug);
-            cleanupClientData(formData);
-            await database.post.data.update(formData.postUuid, formData.slug, formData.title, formData.html, formData.css, formData.js, formData.excerpt, formData.published, formData.restricted, formData.featured, formData.publishedAt, formData.userUuid);
-            await database.postHasResource.membership.update(formData.postUuid, formData.membership);
-            await database.postHasResource.tag.update(formData.postUuid, formData.tag);
-            await database.postHasResource.user.update(formData.postUuid, formData.author, "author");
-            await core.cache.core.initializeDatabasePost();
-            core.cache.session.clear();
-            socket.emit("backend/post/edit", {
-                status: "success"
-            })
-        } catch (error) {
-            socket.emit("backend/post/edit", {
-                status: "error",
-                error: error
-            })
-        }
-    })
-
-    // --------------------------------------------------
     // inquiries
     // --------------------------------------------------
     socket.on("backend/inquiry/reply", async function (data) {
@@ -1785,268 +1401,7 @@ export default function (socket, sessionData) {
                 error: error
             })
         }
-    })
-
-    // --------------------------------------------------
-    // vacancy
-    // --------------------------------------------------
-    socket.on("backend/vacancy/create", async function (data, callback) {
-        try {
-            const uuid = shared.uuid.create();
-            await database.vacancy.data.create(uuid, data.title, null, null, null, null, null, null, data.business_uuid, null, false, data.user_uuid);
-            await core.cache.core.initializeDatabaseVacancy();
-            core.cache.session.clear();
-            callback({
-                status: "success"
-            })
-        } catch (error) {
-            callback({
-                status: "error",
-                error
-            })
-        }
-    })
-
-    socket.on("backend/vacancy/update", async function (data, callback) {
-        try {
-            cleanupClientData(data);
-            await database.vacancy.data.update(data.uuid, data.title, data.description, data.assignment, data.qualification, data.benefit, data.start_at, data.end_at, data.business_uuid, data.division_uuid, data.active, data.user_uuid);
-            await core.cache.core.initializeDatabaseVacancy();
-            core.cache.session.clear();
-            callback({
-                status: "success"
-            })
-        } catch (error) {
-            callback({
-                status: "error",
-                error
-            })
-        }
-    })    
-
-    // --------------------------------------------------
-    // rendering of views and partials
-    // --------------------------------------------------
-    socket.on("backend/render/file/browser", async function (data, callback) {
-        try {
-            let viewPath;
-            let context;
-            let fileData = null;
-            let fileRequestPath = null;
-            if (data.file_uuid !== null) {
-                fileData = await database.file.data.get(data.file_uuid);
-                fileRequestPath = path.join(fileData.path, fileData.name);
-            } else {
-                switch (data.kind) {
-                    case "media":
-                        fileRequestPath = file.utility.createMediaPathRelative(data.resource, data.resource_uuid, "custom");
-                        break;
-                    case "file":
-                        fileRequestPath = "/";
-                        break;
-                }
-            }
-            const fileRequestData = await database.file.all.getByPath(fileRequestPath);
-            switch (data.kind) {
-                case "media":
-                    viewPath = path.join(config.app.root, "views/partials/file_browser-resource.hbs");
-                    context = {
-                        layout: false,
-                        session: {
-                            user: await database.user.data.get(sessionData.data.user.uuid)
-                        },
-                        resource_string: data.resource,
-                        resource: {
-                            uuid: data.resource_uuid
-                        },
-                        path: fileData !== null ? `${fileData.path.split("/custom")[1]}/${fileData.name}` : "/",
-                        file: {
-                            path: {
-                                data: fileRequestData,
-                                level: data.file_uuid !== null ? await database.file.data.getPathLevel(`/${fileRequestPath.replaceAll(/\/.*?\/.*?\/.*?\//gm, "")}`, `${fileRequestPath.replaceAll(/\/custom\/.*/g, "")}/custom`) : null
-                            },
-                            view: {
-                                hidden: {
-                                    size: true,
-                                    sidebar: true,
-                                    updated_at: true
-                                }
-                            }
-                        }
-                    };
-                    break;
-                case "file":
-                    viewPath = path.join(config.app.root, "views/partials/file_browser.hbs");
-                    const sessionUserData = await database.user.data.get(sessionData.data.user.uuid);
-                    await database.user.shared.extend(sessionUserData);
-                    context = {
-                        layout: false,
-                        session: {
-                            user: sessionUserData
-                        },
-                        path: fileData !== null ? `${fileData.path !== "/" ? fileData.path : ""}/${fileData.name}` : "/",
-                        file: {
-                            path: {
-                                data: fileRequestData,
-                                level: data.file_uuid !== null ? await database.file.data.getPathLevel(fileRequestPath) : null
-                            }
-                        }
-                    }
-                    break;
-            }
-            const html = await core.engine.backend.renderViewFromFile(viewPath, context);
-            callback({
-                status: "success",
-                data: {
-                    html: html,
-                    context: context
-                }
-            })
-
-        } catch (error) {
-            console.log(error)
-            callback({
-                status: "error",
-                error: error
-            })
-        }
-    })
-    socket.on("backend/render/file/overlay/upload", async function (data, callback) {
-        try {
-            const viewPath = path.join(config.app.root, "views/partials/overlay/file_upload.hbs");
-            const context = {
-                layout: false,
-                kind: data.kind,
-                path: data.path
-            }
-            const html = await core.engine.backend.renderViewFromFile(viewPath, context);
-            callback({
-                status: "success",
-                data: {
-                    html: html
-                }
-            })
-        } catch (error) {
-            callback({
-                status: "error",
-                error: error
-            })
-        }
-    })
-    socket.on("backend/render/file/overlay/create", async function (data, callback) {
-        try {
-            const viewPath = path.join(config.app.root, "views/partials/overlay/file_create.hbs");
-            const context = {
-                layout: false,
-                kind: data.kind,
-                path: data.path,
-                type: "directory"
-            }
-            const html = await core.engine.backend.renderViewFromFile(viewPath, context);
-            callback({
-                status: "success",
-                data: {
-                    html: html
-                }
-            })
-        } catch (error) {
-            callback({
-                status: "error",
-                error: error
-            })
-        }
-    })
-
-    socket.on("backend/render/dashboard/chart/main", async function (callback) {
-        try {
-            const viewPath = path.join(config.app.root, "views/partials/dashboard_chart-main.hbs");
-            const context = {
-                layout: false,
-                event: {
-                    api: {
-                      request: await getDashboardChartMainDataset("api", "request"),
-                    },
-                    business: {
-                      create: await getDashboardChartMainDataset("business", "create")
-                    },
-                    file: {
-                      upload: await getDashboardChartMainDataset("file", "upload")
-                    },
-                    member: {
-                      create: await getDashboardChartMainDataset("member", "create"),
-                      signin: await getDashboardChartMainDataset("member", "signin")
-                    },
-                    page: {
-                      view: await getDashboardChartMainDataset("page", "view")
-                    },
-                    share: {
-                      create: await getDashboardChartMainDataset("share", "create"),
-                      view: await getDashboardChartMainDataset("share", "view")
-                    },
-                    user: {
-                      create: await getDashboardChartMainDataset("user", "create"),
-                      signin: await getDashboardChartMainDataset("user", "signin")
-                    }
-                },
-                session: {
-                    user: await getSessionUser()
-                }
-            }
-            await database.user.shared.extend(context.session.user);
-            const html = await core.engine.backend.renderViewFromFile(viewPath, context);
-            callback({
-                status: "success",
-                html: html,
-                context: context
-            })
-        } catch (error) {
-            callback({
-                status: "error",
-                error: error
-            })
-        }
-    })
-    // ----------
-    // file list
-    // ----------
-    // returns the html of a file list containing the given uuids
-    // the list is shortened and read only
-    socket.on("backend/render/file/list", function (data) {
-        try {
-            let pathData = [];
-            data.forEach(async function (fileUuid, index) {
-                pathData.push(await database.file.data.get(fileUuid));
-                if (index == data.length - 1) {
-                    const html = await core.engine.backend.renderViewFromFile(path.join(config.app.root, "views/partials/file_list.hbs"), {
-                        layout: false,
-                        file: {
-                            path: {
-                                data: pathData
-                            },
-                            view: {
-                                hidden: {
-                                    select: true,
-                                    size: true,
-                                    created_at: true,
-                                    updated_at: true,
-                                    sidebar: true
-                                }
-                            }
-                        }
-                    });
-                    socket.emit("backend/render/file/list", {
-                        status: "success",
-                        html: html
-                    })
-                }
-            })
-        } catch (error) {
-            socket.emit("backend/render/file/list", {
-                status: "error",
-                error: error
-            })
-        }
-    });
+    }) 
     // ----------
     // file shares
     // ----------
@@ -2072,67 +1427,6 @@ export default function (socket, sessionData) {
             })
         } catch (error) {
             socket.emit("backend/render/file/share-list", {
-                status: "error",
-                error: error
-            })
-        }
-    })
-    // ----------
-    // file sidebar
-    // ----------
-    // returns the html for the sidebar of a given uuid inside the file browser
-    socket.on("backend/render/file/sidebar", async function (resourceData, callback) {
-        try {
-            let fileData = await database.file.data.get(resourceData.uuid);
-            let membershipData = await database.membership.all.get();
-            let advisorData = await database.advisor.all.get();
-            let tagData = await database.tag.all.get();
-            let fileAdvisor = await database.fileHasResource.advisor.getAdvisor(resourceData.uuid);
-            let fileMembership = await database.fileHasResource.membership.getMembership(resourceData.uuid);
-            let fileTag = await database.fileHasResource.tag.getTag(resourceData.uuid);
-            const html = await core.engine.backend.renderViewFromFile("views/partials/file_sidebar.hbs", {
-                layout: false,
-                advisor: advisorData,
-                file: {
-                    advisor: fileAdvisor,
-                    data: fileData,
-                    membership: fileMembership,
-                    tag: fileTag
-                },
-                membership: membershipData,
-                tag: tagData
-            });
-            callback({
-                status: "success",
-                html: html,
-                file_uuid: resourceData.uuid
-            })
-        } catch (error) {
-           callback({
-                status: "error",
-                error: error
-            })
-        }
-    })
-    // returns the html for a multi select container for a resource group as a recipient for an email
-    socket.on("backend/render/email/recipient-input", function (data) {
-        try {
-            if (data.resource.length > 0) {
-                data.resource.forEach(async function (resourceItem) {
-                    let resourceData = await database[resourceItem].all.get();
-                    const html = await core.engine.backend.renderViewFromFile(path.join(config.app.root, "partials/email_recipient-input.hbs"), {
-                        layout: false,
-                        resource_name: resourceItem,
-                        resource_data: resourceData
-                    });
-                    socket.emit("backend/render/email/recipient-input", {
-                        status: "success",
-                        html: html
-                    });
-                })
-            }
-        } catch (error) {
-            socket.emit("backend/render/email/recipient-input", {
                 status: "error",
                 error: error
             })
