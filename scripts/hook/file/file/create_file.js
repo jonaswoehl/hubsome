@@ -24,15 +24,9 @@ const database = {
 export default async function (buffer, fileData) {
     try {
         let {
-            uuid,
             name,
-            display_name,
-            description,
             path: filePath,
             extension,
-            config,
-            active,
-            created_by
         } = fileData;
 
         for (const property of ["name", "path", "created_by", "extension"]) {
@@ -40,15 +34,14 @@ export default async function (buffer, fileData) {
                 throw `missing directory property ${property}`
             }
         }
-
-        if (!uuid) {
-            uuid = createUuid()
-        }
-        
-        const pathTarget = file.utility.makePathAbsolute(path.join(filePath, name + extension), "file");
+        const uuid = createUuid();        
+        const pathTarget = file.utility.makePathAbsolute(path.join(filePath, name + "." + extension), "file");
         await file.system.writeFile(buffer, pathTarget);
         const stat = await fs.stat(pathTarget);
-        await database.file.data.create(name, display_name ?? null, description ?? null, "file", "file", filePath, extension, stat.size, config ?? null, active ?? true, new Date(), created_by, uuid);
+        fileData.kind = "file";
+        fileData.type = "file";
+        fileData.size = stat.size;
+        await database.file.data.create(fileData);
         const fileDataCreated = await database.file.data.get(uuid);
         try {
             await file.system.generateThumbnail(buffer, fileDataCreated)

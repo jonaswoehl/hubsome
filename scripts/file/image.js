@@ -8,11 +8,22 @@ async function createFavicon(buffer, targetDimension) {
     return await image.toFormat("png").toBuffer()
 }
 
+async function convert (buffer, sourceFileType, targetFileType) {
+    try {
+        switch (sourceFileType) {
+            default:
+                return await sharp(buffer, { failOnError: false }).toFormat(targetFileType).toBuffer()
+        }
+    } catch(error) {
+        throw error
+    }
+}
+
 async function resize(buffer, sourceFileType, targetFileType, targetWidth) {
     try {
         let image;
         switch (sourceFileType) {
-            case ".svg":
+            case "svg":
                 let padding = 40;
                 image = sharp(buffer, { failOnError: false }).resize(targetWidth - (padding * 2)).extend({
                     top: padding,
@@ -27,7 +38,7 @@ async function resize(buffer, sourceFileType, targetFileType, targetWidth) {
                     }
                 });
                 break;
-            case ".pdf":
+            case "pdf":
                 const pngBuffer = await pdfToPng(buffer, {
                     pagesToProcess: [1]
                 });
@@ -37,7 +48,7 @@ async function resize(buffer, sourceFileType, targetFileType, targetWidth) {
                 image = sharp(buffer, { failOnError: false }).resize(targetWidth);
                 break;
         }
-        return await image.toFormat(targetFileType.replace(".", "")).toBuffer()
+        return await image.toFormat(targetFileType).toBuffer()
     } catch (error) {
         throw error
     }
@@ -46,5 +57,6 @@ async function resize(buffer, sourceFileType, targetFileType, targetWidth) {
 
 export { 
     createFavicon, 
-    resize 
+    resize,
+    convert
 };

@@ -1,0 +1,23 @@
+import { getByPathRegex } from "../../../database/file/all.js";
+const database = {
+    file: {
+        all: {
+            getByPathRegex
+        }
+    }
+}
+
+import { createMediaPathRelative } from "../../../file/utility.js";
+
+export default async function (resource, resourceUuid) {
+    try {
+        const pathRelative = createMediaPathRelative(resource, resourceUuid, "");
+        console.log(pathRelative)
+        const mediaAll = await database.file.all.getByPathRegex(pathRelative);
+        return mediaAll?.map(function(item) {
+            return item.uuid
+        }) ?? null
+    } catch(error) {
+        throw error
+    }
+}

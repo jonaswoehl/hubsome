@@ -77,6 +77,12 @@ const email = {
     }
 }
 
+const file = {
+    media: {
+        convert: ["png", "webp"]
+    }
+}
+
 const resource = {
     file: {
         linkable: ["article", "business", "email", "inquiry", "page", "post"]
@@ -109,4 +115,14 @@ const ssh2 = {
     }
 }
 
-export { api, app, database, email, performance, resource, security, ssh2 }
+export { 
+    api, 
+    app, 
+    database, 
+    email, 
+    file,
+    performance, 
+    resource, 
+    security, 
+    ssh2 
+}

@@ -1,0 +1,167 @@
+import { create as createUuid } from "../../../shared/uuid.js";
+import * as file from "../../../file/index.js";
+import path from "path";
+import { initializeDatabaseFile, getResourceByKey } from "../../../core/cache/core.js";
+import { promises as fs } from "fs";
+import { data as databaseFileData } from "../../../database/file/index.js";
+import { getSize } from "../../../database/setting/core/image.js";
+import { initializeCache as initializeMediaCache } from "../../../helper/media.js";
+import * as config from "../../../../config.js";
+
+import { createMediaPathRelative, makePathAbsolute } from "../../../file/utility.js";
+
+import { rebuild } from "../../../core/cache/session.js";
+
+const mediaTypeValid = ["avatar", "cover", "custom"];
+
+const core = {
+    cache: {
+        core: {
+            getResourceByKey,
+            initializeDatabaseFile
+        },
+        session: {
+            rebuild
+        }
+    }
+}
+
+const database = {
+    file: {
+        data: databaseFileData
+    }
+}
+
+export default async function (buffer, mediaData) {
+    try {
+        const {
+            type,
+            uuid,
+            resource,
+            name,
+            extension,
+            created_by,
+            resize
+        } = mediaData;
+
+        if (!mediaTypeValid.some(function(item) {
+            return item === type
+        })) {
+            throw `media type ${type} is invalid`
+        }
+        
+        const resizeUuid = [];
+
+        const pathRelative = createMediaPathRelative(resource, uuid, type);
+        switch (type) {
+            case "custom": {
+                if (resize) {
+                    await resizeMedia();
+                    break;
+                }
+                const pathAbsolute = makePathAbsolute(path.join(pathRelative, `${name}.${extension}`), "media");
+                await file.system.writeFile(buffer, pathAbsolute);
+                const stat = await fs.stat(pathAbsolute);
+                await writeToDatabase({
+                    name,
+                    extension,
+                    path: pathRelative,
+                    stat
+                })
+                break;
+            }
+            default: {
+                await resizeMedia();
+                break;
+            }
+        }
+
+        async function resizeMedia() {
+            const imageConvertSize = await getSize();
+            for (const convertExtension of config.file.media.convert) {
+                for (const size of imageConvertSize) {
+                    const fileName = `${type}_${size.name}`;
+                    const pathAbsolute = makePathAbsolute(path.join(pathRelative, `${fileName}.${convertExtension}`), "media");
+                    const bufferResize = await file.image.resize(buffer, extension, convertExtension, size.width);
+                    await file.system.writeFile(bufferResize, pathAbsolute);
+                    const stat = await fs.stat(pathAbsolute);
+                    await writeToDatabase({
+                        name: fileName,
+                        extension: convertExtension,
+                        path: pathRelative,
+                        stat
+                    })
+                }
+                const pathAbsolute = makePathAbsolute(path.join(pathRelative, `${type}.${convertExtension}`), "media");
+                const bufferConvert = await file.image.convert(buffer, extension, convertExtension);
+                await file.system.writeFile(bufferConvert, pathAbsolute);
+                const stat = await fs.stat(pathAbsolute);
+                await writeToDatabase({
+                    name: type,
+                    extension: convertExtension,
+                    path: pathRelative,
+                    stat,
+                    resize: {
+                        original: true
+                    }
+                })
+            }
+        }
+
+        async function writeToDatabase(fileData) {
+            const {
+                name,
+                extension,
+                path,
+                stat,
+                resize
+            } = fileData;
+            const fileExisting = await database.file.data.getByNameExtensionAndPath(name, extension, path);
+            if (fileExisting) {
+                const fileDataReplacement = {
+                    uuid: fileExisting.uuid,
+                    name,
+                    display_name: fileExisting.display_name,
+                    description: fileExisting.description,
+                    size: stat.size,
+                    config: fileExisting.config,
+                    active: fileExisting.active,
+                    updated_by: created_by
+                }
+                await database.file.data.replace(fileDataReplacement)
+            } else {
+                const uuid = createUuid();
+                resizeUuid.push(uuid);
+                const config = {};
+                if (resize) {
+                    config.resize = {};
+                    if (resize.original) {
+                        config.resize.original = true;
+                        config.version = resizeUuid;
+                    } else {
+                        config.resize.version = true;
+                        config.hidden = true;
+                    }
+                }
+                await database.file.data.create({
+                    name,
+                    kind: "media",
+                    type: "file",
+                    path,
+                    size: stat.size,
+                    extension,
+                    config,
+                    created_at: stat.ctime,
+                    created_by
+                })
+            }
+        }
+
+        await core.cache.core.initializeDatabaseFile();
+        await core.cache.session.rebuild();
+        initializeMediaCache();
+        return true
+    } catch(error) {
+        throw error
+    }
+}

@@ -1,0 +1,24 @@
+import getForResource from "./get-for-resource.js";
+import fileSharedDelete from "../shared/delete.js";
+import { promises as fs } from "fs";
+import { createMediaPathRelative, makePathAbsolute } from "../../../file/utility.js";
+
+export default async function (resource, resourceUuid) {
+    try {
+        const filesResource = await getForResource(resource, resourceUuid);
+        if (!filesResource) {
+            return null
+        }
+        for (const fileUuid of filesResource) {
+            await fileSharedDelete(fileUuid)
+        }
+        const pathRelative = createMediaPathRelative(resource, resourceUuid, "");
+        const pathAbsolute = makePathAbsolute(pathRelative, "media");
+        await fs.rm(pathAbsolute, {
+            recursive: true
+        })
+        return true
+    } catch(error) {
+        throw error
+    }
+}

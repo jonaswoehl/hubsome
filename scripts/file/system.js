@@ -2,14 +2,6 @@ import fs from "fs";
 import path from "path";
 // custom modules
 import * as config from "../../config.js";
-// import * as fileDatabase from "../database/file/index.js";
-// import * as settingDatabase from "../database/setting/index.js";
-// import * as themeDatabase from "../database/theme/index.js";
-// const database = {
-//   file: fileDatabase,
-//   setting: settingDatabase,
-//   theme: themeDatabase
-// };
 import * as database from "../database/index.js";
 import * as shared from "../shared/index.js";
 import * as archive from "./archive.js";
@@ -28,8 +20,8 @@ const mediaPathName = path.join(config.app.root, config.app.media.path, config.a
 const themePathName = path.join(config.app.root, config.app.theme.path, config.app.theme.directory);
 
 // define the file types of the uploaded file that thumbnails can be generated for
-const thumbnailSupportedExtensions = [".jpg", ".jpeg", ".png", ".gif", ".tiff", ".pdf"];
-const thumbnailFormat = [".png", ".webp"];
+const thumbnailSupportedExtensions = ["jpg", "jpeg", "png", "gif", "tiff", "pdf"];
+const thumbnailFormat = ["png", "webp"];
 
 // index all user uploadable and managable files
 // content/files
@@ -150,44 +142,42 @@ function read(fileUuid) {
     })
 }
 
-function remove(fileUuid) {
-    return new Promise(async function (resolve, reject) {
-        try {
-            let fileData = await database.file.data.get(fileUuid);
-            // evaluate wether there are versions linked to the file that need to be removed, too
-            if (fileData.config !== null && "version" in fileData.config) {
-                if (fileData.config.version.length > 0) {
-                    // delete all versions
-                    for (const versionItemUuid of fileData.config.version) {
-                        const versionFileData = await database.file.data.get(versionItemUuid);
-                        await removeFileItem(versionFileData)
-                    }
+async function remove(fileUuid) {
+    try {
+        const fileData = await database.file.data.get(fileUuid);
+        // evaluate wether there are versions linked to the file that need to be removed, too
+        if (fileData.config?.version) {
+            if (fileData.config.version.length > 0) {
+                // delete all versions
+                for (const versionItemUuid of fileData.config.version) {
+                    const versionFileData = await database.file.data.get(versionItemUuid);
+                    await removeFileItem(versionFileData)
                 }
-            } else {
-                // file has no versions, so only the file itself needs to be removed
-                await removeFileItem(fileData);
             }
-            // shared function that removes a file from the disk and from the database
-            function removeFileItem(fileData) {
-                return new Promise(async function (resolve, reject) {
-                    let pathRelative = file.utility.createPathRelative(fileData);
-                    if (fileData.type == "file") {
-                        fs.rmSync(file.utility.makePathAbsolute(pathRelative, fileData.kind));
-                    } else {
-                        fs.rmSync(file.utility.makePathAbsolute(pathRelative, fileData.kind), {
-                            recursive: true
-                        });
-                    }
-                    await database.file.data.remove(fileData.uuid);
-                    resolve()
-                })
-            }
-            // resolve the remove() function
-            resolve();
-        } catch (error) {
-            reject(error)
+        } else {
+            // file has no versions, so only the file itself needs to be removed
+            await removeFileItem(fileData);
         }
-    })
+        // shared function that removes a file from the disk and from the database
+        async function removeFileItem(fileData) {
+            const pathRelative = file.utility.createPathRelative(fileData);
+            switch (fileData.type) {
+                case "file":
+                    fs.rmSync(file.utility.makePathAbsolute(pathRelative, fileData.kind));
+                    break;
+                case "directory":
+                    fs.rmSync(file.utility.makePathAbsolute(pathRelative, fileData.kind), {
+                        recursive: true
+                    });
+                    break;
+            }
+            await database.file.data.remove(fileData.uuid);
+            return true
+        }
+        return true
+    } catch (error) {
+        throw error
+    }
 }
 
 function rename(fileUuid, nameNew) {
