@@ -179,6 +179,15 @@
                                         </div>
                                         <div>{{slug}}</div>
                                     {{/has}}
+                                    {{#has (instanceOf this) "regex" "advisor|member|user"}}
+                                        <div>
+                                            {{#if title}}<span>{{title}}</span>{{/if}}
+                                            <span>{{first_name}} {{last_name}}</span>
+                                        </div>
+                                        <div class="description">
+                                            <span>{{email}}</span>
+                                        </div>
+                                    {{/has}}
                                 </a>
                             {{/foreach}}
                         </div>
@@ -253,7 +262,6 @@
         <div>
             {{#with setting.core.link.root}}
                 <span>{{name}}</span>
-                <span>{{url}}</span>
             {{/with}}
         </div>
     </footer>
@@ -284,10 +292,6 @@
         {{{insert.overlay}}}
     </aside>
     {{!-- scripts --}}
-    <script type="text/javascript" src="/core/socket.js"></script>
-    <script type="text/javascript">
-        const socket = new SocketClient("/backend");
-    </script>
     <script defer type="text/javascript" src="/core/main.js"></script>
     <script type="text/javascript" src="{{asset "scripts/main.js"}}"></script>
     {{{insert.script}}}
