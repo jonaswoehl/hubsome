@@ -11,6 +11,10 @@
     <meta name="theme-color" content="#17171A">
     {{{insert.head}}}
     <title>{{setting.core.link.root.name}} - Backend</title>
+    <script type="text/javascript" src="/core/socket.js"></script>
+    <script type="text/javascript">
+        const socket = new SocketClient("/backend");
+    </script>
 </head>
 
 <body data-theme="{{session.user.config.theme}}">
