@@ -205,3 +205,13 @@ function toggleLoadingOverlay(visible) {
     const loadingOverlay = document.querySelector("#overlay-loading");
     toggleOverlay(loadingOverlay, visible)
 }
+
+const progressOverlay = document.querySelector("#overlay-progress");
+function toggleProgressOverlay(visible) {
+    toggleOverlay(progressOverlay, visible);
+}
+
+function updateProgress(progress) {
+    const progressBar = progressOverlay.querySelector("progress");
+    progressBar.value = progress;
+}
