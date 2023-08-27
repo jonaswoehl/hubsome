@@ -207,9 +207,10 @@ class SocketClient {
         }
 
         this.TransferPacket = class TransferPacket {
-            constructor(route, bufferChunked, callback) {
+            constructor(route, bufferChunked, options, callback) {
                 this.route = route;
                 this.buffer_chunked = bufferChunked;
+                this.options = options;
                 this.callback = callback;
                 this.status = "pending";
                 this.progress = 0;
@@ -342,8 +343,14 @@ class SocketClient {
         this.onAnyQueue.set(crypto.randomUUID(), callback);
     }
 
-    transfer(route, buffer, callback) {
-        this.registerTransfer(null, route, buffer, callback);
+    transfer(route, buffer, options, callback) {
+        switch (arguments.length) {
+            case 3:
+                callback = arguments[2];
+                options = null;
+                break;
+        }
+        this.registerTransfer(null, route, buffer, options, callback);
     }
 
     executeTransfer(transferRoute, transferUuid, progressRequested) {
@@ -354,6 +361,7 @@ class SocketClient {
         const {
             buffer_chunked: transferBufferChunked,
             route,
+            options,
             progress
         } = transferRouteQueue.get(transferUuid);
         if (transferBufferChunked.length !== 100) {
@@ -363,11 +371,15 @@ class SocketClient {
         if (!progressRequested) {
             progressRequested = progress + 1;
         }
-        const packetEncoded = this.encodePacket(7, {
-            route: route,
-            data: transferBufferChunked[progressRequested - 1],
+        const dataForEncoding = {
+            route,
+            data: [transferBufferChunked[progressRequested - 1]],
             progress: progressRequested
-        });
+        };
+        if (progressRequested === 100 && options) {
+            dataForEncoding.data.push(options)
+        };
+        const packetEncoded = this.encodePacket(7, dataForEncoding);
         this.webSocket.send(packetEncoded);
         const transferDataset = transferRouteQueue.get(transferUuid);
         transferDataset.progress = progressRequested;
@@ -378,7 +390,7 @@ class SocketClient {
         })
     }
 
-    registerTransfer(uuid, route, buffer, callback) {
+    registerTransfer(uuid, route, buffer, options, callback) {
         if (!this.transferQueue.has(route)) {
             this.transferQueue.set(route, new Map())
         };
@@ -406,7 +418,7 @@ class SocketClient {
             index = chunkSize * (iteration + 1)
             iteration++;
         }
-        routeTransferQueue.set(uuid, new this.TransferPacket(route, tmpArray, callback));
+        routeTransferQueue.set(uuid, new this.TransferPacket(route, tmpArray, options, callback));
         this.transferQueue.set(route, routeTransferQueue)
         this.executeTransfer(route, uuid, 1);
         return uuid;
