@@ -95,6 +95,27 @@ async function initializeDatabaseArticle() {
     }
 }
 
+function clearCacheOriginal(resource) {
+    if (!cache.has("_original")) {
+        cache.set("_original", {})
+    }
+    const cacheOriginal = cache.get("_original");
+    cacheOriginal[resource] = []
+    return true
+}
+
+function cacheOriginalItem(resource, item) {
+    if (!cache.has("_original")) {
+        cache.set("_original", {})
+    }
+    const cacheOriginal = cache.get("_original");
+    if (!cacheOriginal[resource]) {
+        cacheOriginal[resource] = []
+    }
+    cacheOriginal[resource].push(structuredClone(item));
+    return true
+}
+
 async function addDatabaseArticle(articleUuid) {
     try {
         const articleCached = cache.get("article");
