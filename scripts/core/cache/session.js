@@ -6,6 +6,8 @@ const cache = {
 import * as database from "../../database/index.js";
 import { getSessionIdByResource } from "../../session/registry.js";
 
+import { getAdvisor, getFrontendPublic, getMember, getShared, getUser } from "../../route/context.js";
+
 function get(sessionId, target, clone) {
     try {
         if (!cache[target].has(sessionId)) {
@@ -34,8 +36,67 @@ function has(target, key) {
     }
 }
 
+async function rebuild() {
+    try {
+        for (const target in cache) {
+            if (!cache[target].size === 0) {
+                continue
+            }
+            for (const [ sessionId, sessionCache ] of cache[target].entries()) {
+                const context = {};
+                if (sessionCache.connection) {
+                    context.connection = sessionCache.connection;
+                }
+                if (sessionCache._view) {
+                    context._view = sessionCache._view;
+                }
+                if (sessionCache.session) {
+                    context.session = sessionCache.session;
+                }
+                console.log("session cache issuer", sessionCache.session.issuer)
+                switch (sessionCache.session.issuer[target].resource) {
+                    case "user":
+                        buildForUser(context);
+                        break;
+                    case "member":
+                        await buildForMember(sessionCache.session.member.uuid, context);
+                        break;
+                    case "advisor":
+                        await buildForAdvisor(sessionCache.session.advisor.uuid, context);
+                        break;
+                }
+                set(sessionId, context, target);
+            }
+        }
+        return true
+    } catch(error) {
+        throw error
+    }
+}
+
+function buildForUser(context) {
+    getUser(context, null);
+    return context
+}
+
+async function buildForMember(memberUuid, context) {
+    await getFrontendPublic(context);
+    await getShared(context);
+    await getMember(memberUuid, context);
+    return context
+}
+
+async function buildForAdvisor(advisorUuid, context) {
+    await getFrontendPublic(context);
+    await getShared(context);
+    await getAdvisor(advisorUuid, context);
+    return context
+}
+
 function clear() {
     try {
+        clearOnRefresh();
+        return
         for (const target in cache) {
             cache[target].clear()
         }
@@ -48,7 +109,12 @@ function clear() {
 function clearOnRefresh() {
     try {
         for (const target in cache) {
-            cache[target]._clear = true;
+            if (cache[target].size === 0) {
+                continue
+            }
+            for (const cacheDataset of cache[target].values()) {
+                cacheDataset._clear = true;
+            }
         }
         return true
     } catch(error) {
@@ -179,5 +245,9 @@ export {
     updateCart, 
     updateSessionResourceCart, 
     updateSessionResourceChat,
-    updateResourceByUuid
+    updateResourceByUuid,
+    rebuild,
+    buildForAdvisor,
+    buildForMember,
+    buildForUser
 }

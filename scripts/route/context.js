@@ -136,16 +136,16 @@ function getUser(context, req) {
     for (const resource of cacheCore.keys()) {
         try {
             context[resource] = structuredClone(cacheCore.get(resource))
-        } catch {
-            console.log("ERROR")
-        }
+        } catch {}
     }
     if (context.session.user) {
         context.session.user = cacheCore.get("user").find(function (item) {
             return item.uuid === context.session.user.uuid
         })
     }
-    updateSessionData(context, req);
+    if (req) {
+        updateSessionData(context, req);
+    }
     return context
 }
 
@@ -201,7 +201,7 @@ async function getApi(context, req, res) {
     }
 }
 
-async function getShared(context, req, res) {
+async function getShared(context) {
     try {
         context.page = null;
         const page = cacheCore.get("page");
@@ -223,13 +223,13 @@ async function getShared(context, req, res) {
         // articles
         // ----------
         // get all articles
-        context.article = null;
-        const articlePublic = cacheCore.get("article")?.filter(function (articleItem) {
+        context.article = cacheCore.get("article")?.filter(function (articleItem) {
             return articleItem.active == true && articleItem.membership == null
-        })
-        if (articlePublic) {
-            context.article = articlePublic;
-        }
+        }) ?? null;
+
+        context.promotion = cacheCore.get("promotion")?.filter(function (item) {
+            return item.active == true
+        }) ?? null;
 
         // ----------
         // member
@@ -299,7 +299,7 @@ async function getShared(context, req, res) {
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)
 // --------------------
-async function getFrontendPublic(context, req, res) {
+async function getFrontendPublic(context) {
     try {
         // get the business that runs the plattform and write it to the session for displaying purpose
         const coreBusinessUuid = await database.setting.core.brand.getBusiness();
@@ -332,9 +332,9 @@ async function getFrontendPublic(context, req, res) {
                         if (cacheCorePage) {
                             Object.assign(resourceItem, cacheCorePage)
                         }
-                        resourceItem.url = await route.site.getUrl(resourceItem, res.locals.connection.request.locale);
+                        resourceItem.url = await route.site.getUrl(resourceItem, context.connection?.request.locale);
                         try {
-                            await locale.localize.resource(cacheCorePage, "page", res.locals.connection.request.locale)
+                            await locale.localize.resource(cacheCorePage, "page", context.connection?.request.locale);
                         } catch (error) { }
                         sectionItem.item[iteration] = resourceItem;
                         iteration++;
