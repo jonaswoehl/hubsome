@@ -27,7 +27,7 @@
     {{#foreach file filter=(concat "path:" root @root.connection.request.query.path) sort="name:ascending"}}
         {{#unless config.hidden}}
             <div class="item" data-uuid="{{uuid}}" {{#has type "===" "directory"}}{{on "click" "file/navigate-browser" option-file=this option-browser_id=../id option-root=../root}}{{/has}}>
-                <div>{{name}}{{#has type "===" "file"}}{{this.extension}}{{/has}}</div>
+                <div>{{name}}{{#has type "===" "file"}}.{{this.extension}}{{/has}}</div>
                 <div>{{#has type "===" "file"}}{{format "date" "dd.mm.yyyy hh:mm" updated_at}}{{/has}}</div>
                 <div>{{#filter @root.user (concat "uuid:" created_by)}}{{first_name}} {{last_name}}{{/filter}}</div>
                 <div>{{format "file_size" "mb" size}}</div>
@@ -46,6 +46,7 @@
 </div>
 
 {{#insert "overlay"}}
+    {{#unless kind}}{{set "kind" "file"}}{{/unless}}
     <form id="overlay-directory-create" class="overlay-static hidden" {{on "submit" "file/create-directory" target="input"}}>
         <label for="name">Bezeichnung</label>
         <input type="text" name="name" placeholder="Bezeichnung">
@@ -53,10 +54,10 @@
         <input type="hidden" name="user_uuid" value="{{@root.session.user.uuid}}">
         <button type="submit">Erstellen</button>
     </form>
-
-    <form id="overlay-file-create" class="overlay-static hidden" {{on "submit" "file/create-file" target="input" name="upload-file"}}>
+    <form id="overlay-file-create" class="overlay-static hidden" {{on "submit" (concat "file/upload-" kind) target="input" name="upload-file" option-resource=(instanceOf this) option-uuid=uuid option-type="custom"}}>
+        {{kind}}
         <div class="file-dropzone">
-            <input type="file" class="hidden" {{on "submit" of="upload-file" type="transfer" name="file"}}>
+            <input type="file" class="hidden" {{on "submit" of="upload-file" type="transfer" name=kind}}>
         </div>
         <input type="text" name="name" placeholder="Dateiname">
         <input type="hidden" name="path" value="{{@root.connection.request.query.path}}">
