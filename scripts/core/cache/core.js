@@ -83,7 +83,9 @@ async function initializeDatabaseArticle() {
     try {
         const article = await database.article.all.get();
         if (article) {
+            clearCacheOriginal("article");
             for (const item of article) {
+                cacheOriginalItem("article", item)
                 await getExtendedArticleData(item)
             }
         }
@@ -164,7 +166,6 @@ async function updateDatabaseArticle(articleUuid, single) {
                 await updateDatabaseArticle(uuid, true);
             }
         }
-
         return articleData
     } catch(error) {
         throw error
@@ -246,6 +247,22 @@ async function initializeDatabaseCookie() {
         cache.delete("cookie");
         cache.set("cookie", cookie);
         return cookie
+    } catch (error) {
+        throw error
+    }
+}
+
+async function initializeDatabaseComponent() {
+    try {
+        const component = await database.component.all.get();
+        if (component) {
+            for (const item of component) {
+                database.component.shared.extend(item)
+            }
+        }
+        cache.delete("component");
+        cache.set("component", component);
+        return component
     } catch (error) {
         throw error
     }
@@ -333,6 +350,17 @@ async function initializeDatabaseFile() {
         cache.delete("file");
         cache.set("file", file);
         return file
+    } catch (error) {
+        throw error
+    }
+}
+
+async function initializeDatabaseGender() {
+    try {
+        const gender = await database.gender.all.get();
+        cache.delete("gender");
+        cache.set("gender", gender);
+        return gender
     } catch (error) {
         throw error
     }
@@ -454,6 +482,22 @@ async function initializeDatabasePost() {
         cache.set("post", post);
         return post
     } catch (error) {
+        throw error
+    }
+}
+
+async function initializeDatabasePromotion() {
+    try {
+        const promotion = await database.promotion.all.get();
+        if (promotion) {
+            for (const item of promotion) {
+                database.promotion.shared.extend(item)
+            }
+        }
+        cache.delete("promotion");
+        cache.set("promotion", promotion);
+        return promotion
+    } catch(error) {
         throw error
     }
 }
@@ -655,6 +699,8 @@ async function initialize() {
         await initializeDatabaseCart();
         // chat
         await initializeDatabaseChat();
+        // component
+        await initializeDatabaseComponent();
         // cookie
         await initializeDatabaseCookie();
         // country
@@ -669,6 +715,8 @@ async function initialize() {
         await initializeDatabaseFile();
         // inquiry
         await initializeDatabaseInquiry();
+        //gender
+        await initializeDatabaseGender();
         // locale
         await initializeDatabaseLocale();
         // mailbox
@@ -683,6 +731,8 @@ async function initialize() {
         await initializeDatabasePage();
         // post
         await initializeDatabasePost();
+        // promotion
+        await initializeDatabasePromotion();
         // role
         await initializeDatabaseRole();
         // script
@@ -720,6 +770,7 @@ export {
     initializeDatabaseBusiness,
     initializeDatabaseCart,
     initializeDatabaseChat,
+    initializeDatabaseComponent,
     initializeDatabaseCookie,
     initializeDatabaseCountry,
     initializeDatabaseCurrency,
@@ -727,6 +778,7 @@ export {
     initializeDatabaseExtension,
     initializeDatabaseField,
     initializeDatabaseFile,
+    initializeDatabaseGender,
     initializeDatabaseInquiry,
     initializeDatabaseLocale,
     initializeDatabaseMailbox,
@@ -735,6 +787,8 @@ export {
     initializeDatabaseNavigation,
     initializeDatabasePage,
     initializeDatabasePost,
+    initializeDatabasePromotion,
+    initializeDatabaseRole,
     initializeDatabaseScript,
     initializeDatabaseShare,
     initializeDatabaseSetting,

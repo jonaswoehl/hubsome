@@ -1,148 +1,38 @@
-{{!-- insert for the header of the content --}}
-{{#insert "backend_content-header"}}
-  <div class="content-header_item content-header_icons">
-    <div class="content-header_icon-section">
-      {{{svg "images/icons/impersonate.svg" class="content-header_icon" id="icon-member_impersonate"}}}
-    </div>
-    <div class="content-header_icon-section">
-      <a class="content-header_icon" href="/backend/member/delete?uuid={{member.uuid}}">{{{svg "images/icons/bin.svg"}}}</a>
-    </div>
-  </div>
-  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_member-edit">Speichern</button>
-{{/insert}}
+{{#filter @root.member (concat "uuid:" connection.request.query.uuid) output="first"}}
+    <form {{on "submit" "member/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
+        <aside>
 
-{{!-- main content --}}
-<div class="content-item content-profile-header">
-  {{{avatar first_initial=member.first_name last_initial=member.last_name update=true resource_group="member" resource_uuid=member.uuid size="s"}}}
-  <div class="">
-    <div class="content-profile-header-primary font_strong">{{member.first_name}} {{member.last_name}}</div>
-    <div class="content-profile-header-secondary">{{> profile-header_event resource=member}}</div>
-  </div>
-</div>
-
-<div class="content-item content-profile-body">
-  {{!-- main section --}}
-  {{!-- member edit form --}}
-  <form class="content-form content-profile-form" id="form_member-edit" method="post" data-uuid="{{member.uuid}}" data-shortcut="true">
-    <nav>
-      <div class="slide-toggle">Stammdaten</div>
-      <div class="slide-toggle">Zugriffsberechtigungen</div>
-      <div class="slide-toggle">Kommunikationseinstellungen</div>
-      <div class="indicator"></div>
-    </nav>
-    <main class="content">
-      <div class="content-form-slide">
-        {{!-- section --}}
-        {{!-- contact data --}}
-        <section class="form_section">
-          <h1 class="form_section-title">Kontaktdaten</h1>
-          {{!-- row --}}
-          <div class="form_section-element form_section-row">
-            {{!-- gender select --}}
-            <div class="form_section-row-item form_input-container">
-              <label class="form_input-label" for="gender">Geschlecht</label>
-              {{> input/select this targetGroup=member resourceGroup="gender" selectOption=gender}}
-            </div>
-          </div>
-          {{!-- row --}}
-          <div class="form_section-element form_section-row">
-            {{!-- first name --}}
-            <div class="form_section-row-item form_input-container">
-              <label class="form_input-label" for="firstName">Vorname</label>
-              <input type="text" name="firstName" value="{{member.first_name}}">
-            </div>
-            {{!-- last name --}}
-            <div class="form_section-row-item form_input-container">
-              <label class="form_input-label" for="lastName">Nachname</label>
-              <input type="text" name="lastName" value="{{member.last_name}}">
-            </div>
-          </div>
-          {{!-- email --}}
-          <div class="form_section-element form_input-container">
-            <label class="form_input-label" for="email">E-mail</label>
-            <input type="text" name="email" value="{{member.email}}">
-          </div>
-        </section>
-        <section>
-        {{!-- custom properties --}}
-        {{> property-custom resource=member resource_string="member"}}
-        </section>
-        {{!-- section --}}
-        {{!-- business --}}
-        <section class="form_section">
-          <h1 class="form_section-title">{{terminology type="resource" term="business"}}</h1>
-          {{!-- business select --}}
-          <div class="form_input-container">
-            <label class="form_input-label" for="business">{{terminology type="resource" term="business"}}</label>
-            {{> input/select this targetGroup=member resourceGroup="business" selectOption=business}}
-          </div>
-        </section>
-      </div>
-      <div class="content-form-slide">
-        {{!-- section --}}
-        {{!-- access rights --}}
-        <section class="form_section">
-          <h1 class="form_section-title">Zugriffsberechtigungen</h1>
-          {{!-- active --}}
-          <div class="form_section-element">
-            <div class="form_section-item-toggle-information">
-              <div class="form_section-item-toggle-header">Status</div>
-              <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der {{terminology type="resource" term="member"}} nicht einloggen.</div>
-            </div>
-            {{> input/toggle attribute="active" targetGroup=member resource="member"}}
-          </div>
-        </section>
-      </div>
-      <div class="content-form-slide">
-        {{!-- section --}}
-        {{!-- communication preferences --}}
-        <section class="form_section">
-          <h1 class="form_section-title">Kommunikationseinstellungen</h1>
-          <div class="form_section-element">
-            <div class="form_section-item-toggle-information">
-              <div class="form_section-item-toggle-header">E-Mail-Updates</div>
-              <div class="form_section-item-toggle-description">Ist die Option deaktiviert, erhält der {{terminology type="resource" term="member"}} keinerlei E-Mails, außer im Zuge des Login-Prozesses.</div>
-            </div>
-            {{> input/toggle attribute="all" targetGroup=member.config.email.update resource="member"}}
-          </div>
-        </section>
-      </div>
-    </main>
-  </form>
-  {{!-- main section --}}
-  {{!-- event of the member --}}
-  <div class="backend_content-account-event content-profile-item">
-    <h1 class="form_section-title">Historie</h1>
-    {{#if member.event}}
-    <ul class="backend_account-event-list">
-      <li class="backend_account-event-list-row backend_account-event-list-header">
-        <div class="backend_account-event-list-column-main">Ereignis</div>
-        <div class="backend_account-event-list-column">Zeitpunkt</div>
-      </li>
-      {{#each member.event}}
-      <li class="backend_account-event-list-row">
-        <div class="backend_account-event-list-column-main">
-          {{this.event}}
+        </aside>
+        <div>
+            {{> resource-edit-header}}
+            <section>
+                <label for="gender">Geschlecht</label>
+                <select name="gender">
+                    {{#foreach @root.gender}}
+                        <option value="{{uuid}}" {{#has uuid "===" ../gender_uuid}}selected{{/has}}>{{name}}</option>
+                    {{/foreach}}
+                </select>
+                <label for="first_name">Vorname</label>
+                <input type="text" name="first_name" value="{{first_name}}" placeholder="Vorname">
+                <label for="last_name">Nachname</label>
+                <input type="text" name="last_name" value="{{last_name}}" placeholder="Nachname">
+            </section>
+            <section>
+                <label for="email">E-Mail</label>
+                <input type="text" name="email" value="{{email}}" placeholder="E-Mail">
+                <label for="business">Unternehmen</label>
+                <select name="business">
+                    {{#foreach @root.business}}
+                        <option value="{{uuid}}" {{#has uuid "===" ../business_uuid}}selected{{/has}}>{{name}}</option>
+                    {{/foreach}}
+                </select>
+            </section>
         </div>
-        <div class="backend_account-event-list-column">
-          {{date this.created_at}}
-        </div>
-      </li>
-      {{/each}}
-    </ul>
-    {{else}}
-        Es sind noch keine Einträge vorhanden.
-    {{/if}}
-  </div>
-</div>
-
-{{!-- custom inserts into layout --}}
-{{!-- overlays --}}
-{{#insert "overlay"}}
-  {{> overlay/success}}
-  {{> overlay/error}}
-{{/insert}}
-{{!-- scripts --}}
-{{#insert "scripts"}}
-  <script type="text/javascript" src="{{asset "scripts/member.js"}}"></script>
-{{/insert}}
+        <aside>
+            <section>
+                <label for="active">Aktiv</label>
+                {{> input/toggle name="active" active=active}}
+            </section>
+        </aside>
+    </form>
+{{/filter}}

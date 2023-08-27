@@ -7,7 +7,7 @@ const database = {
 import * as shared from "../../shared/index.js";
 import { validate } from "../../route/slug.js";
 import { initializeDatabasePost } from "../../core/cache/core.js";
-import { clear } from "../../core/cache/session.js";
+import { clear, rebuild } from "../../core/cache/session.js";
 import { getResourceByKey } from "../../core/cache/core.js";
 const core = {
     cache: {
@@ -15,7 +15,8 @@ const core = {
             getResourceByKey
         },
         session: {
-            clear
+            clear,
+            rebuild
         }
     }
 }
@@ -38,11 +39,13 @@ export default async function(postData) {
         }
         validate(slug);
         const uuid = shared.uuid.create();
+        postData.uuid = uuid;
         await database.post.data.create(postData);
         await initializeDatabasePost();
-        core.cache.session.clear();
+        // core.cache.session.clear();
+        await core.cache.session.rebuild();
         await database.event.data.create("post", uuid, "create");
-        return getResourceByKey("page", "uuid", uuid)
+        return getResourceByKey("post", "uuid", uuid)
     } catch(error) {
         throw error
     }

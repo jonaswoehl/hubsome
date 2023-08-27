@@ -1,141 +1,30 @@
-{{!-- insert for the header of the content --}}
-{{#insert "backend_content-header"}}
-  <div class="content-header_item content-header_icons">
-    <div class="content-header_icon-section">
-      <a class="content-header_icon" href="/backend/tag/delete?uuid={{tag.data.uuid}}">{{{svg "images/icons/bin.svg"}}}</a>
-    </div>
-  </div>
-  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_tag-edit">Speichern</button>
-{{/insert}}
+{{#filter @root.tag (concat "uuid:" connection.request.query.uuid) output="first"}}
+    <form {{on "submit" "tag/update" option-uuid=uuid target=":is(input)[name]:not([name=query])"}}>
+        <aside>
 
-<div class="content-item content-profile-header">
-  {{{avatar tag.data.name}}}
-  <div class="">
-    <div class="content-profile-header-primary font_strong">{{tag.data.name}}</div>
-    <div class="content-profile-header-secondary font_light">
-      Erstellt: {{date tag.data.created_at "dd.mm.yyyy hh:mm"}}
-      {{#if tag.data.created_by}} von
-        {{#if tag.created_by.placeholder}}
-          {{tag.created_by.placeholder}}{{else}}{{tag.created_by.first_name}} {{tag.created_by.last_name}}
-        {{/if}}
-      {{/if}}<br>
-      Zuletzt geändert: {{date tag.data.updated_at "dd.mm.yyyy hh:mm"}}
-      {{#if tag.data.updated_by}} von
-        {{#if tag.updated_by.placeholder}}{{tag.updated_by.placeholder}}{{else}}{{tag.updated_by.first_name}} {{tag.updated_by.last_name}}
-        {{/if}}
-      {{/if}}
-    </div>
-  </div>
-</div>
-
-<div class="content-item content-profile-body">
-  {{!-- main section --}}
-  {{!-- tag edit form --}}
-  <form class="content-form content-profile-form content-profile-item" id="form_tag-edit" method="post" data-shortcut="true">
-    {{!-- form data --}}
-    <input type="hidden" name="tag-uuid" value="{{tag.data.uuid}}">
-    {{!-- section --}}
-    {{!-- basic data --}}
-    <section class="form_section">
-      {{!-- row --}}
-      <div class="form_section-element form_input-container">
-        <label class="form_input-label" for="name">Bezeichnung</label>
-        <input type="text" name="name" value="{{tag.data.name}}">
-      </div>
-      {{!-- row --}}
-      <div class="form_section-element">
-        <div class="form_section-item-toggle-information">
-          <div class="form_section-item-toggle-header">Interner Tag</div>
-          <div class="form_section-item-toggle-description">Ist die Option aktiviert, ist der Tag nicht öffentlich sichtbar. Er kann dann zur Kategorisierung von Inhalten und zur Steuerung des Themes verwendet werden.</div>
-        </div>
-        {{> input/toggle attribute="internal" resource="tag" targetGroup=tag.data}}
-      </div>
-      {{!-- row --}}
-      <div class="form_section-element form_input-container" id="section-element_slug">
-        <label class="form_input-label" for="slug">Slug</label>
-        <input type="text" name="slug" value="{{tag.data.slug}}">
-        <div class="content-editor-slug-preview">https://partner.elaskon.de/tag/<span class="font_strong" id="slug-preview-value">{{tag.data.slug}}</span></div>
-      </div>
-    </section>
-    {{!-- section --}}
-    {{!-- description --}}
-    <section class="form_section">
-      <h1 class="form_section-title">Individuelle Beschreibung</h1>
-      {{!-- external description --}}
-      <div class="form_section-element form_input-container">
-        <label class="form_input-label" for="description-external">Beschreibung Extern</label>
-        <textarea name="description-external" rows="3">{{tag.data.description_external}}</textarea>
-      </div>
-      {{!-- internal description --}}
-      <div class="form_section-element form_input-container">
-        <label class="form_input-label" for="description-internal">Beschreibung Intern</label>
-        <textarea name="description-internal" rows="3">{{tag.data.description_internal}}</textarea>
-      </div>
-    </section>
-    {{!-- section --}}
-    {{!-- visibility --}}
-    <section class="form_section">
-      <h1 class="form_section-title">Sichtbarkeit</h1>
-      {{!-- active --}}
-      <div class="form_section-element">
-        <div class="form_section-item-toggle-information">
-          <div class="form_section-item-toggle-header">Status</div>
-          <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der Partner nicht einloggen.</div>
-        </div>
-        {{> input/toggle attribute="active" targetGroup=tag.data resource="tag"}}
-      </div>
-    </section>
-  </form>
-  {{!-- main section --}}
-  {{!-- linked posts --}}
-  <div class="backend_content-account-event content-profile-item">
-    <h1 class="form_section-title">Verknüpfte Beiträge</h1>
-    {{#if tag.post}}
-    <ul class="backend_account-event-list">
-      <li class="backend_account-event-list-row backend_account-event-list-header">
-        <div class="backend_account-event-list-column-main">Titel</div>
-      </li>
-      {{#each tag.post}}
-      <li class="backend_account-event-list-row">
-        <div class="backend_account-event-list-column-main">
-          {{this.title}}
-        </div>
-      </li>
-      {{/each}}
-    </ul>
-    {{else}}
-        Es sind noch keine Einträge vorhanden.
-    {{/if}}
-  </div>
-  {{!-- linked files --}}
-  <div class="backend_content-account-event content-profile-item">
-    <h1 class="form_section-title">Verknüpfte Dateien</h1>
-    {{#if tag.file}}
-    <ul class="backend_account-event-list">
-      <li class="backend_account-event-list-row backend_account-event-list-header">
-        <div class="backend_account-event-list-column-main">Dateiname</div>
-      </li>
-      {{#each tag.file}}
-      <li class="backend_account-event-list-row">
-        <div class="backend_account-event-list-column-main">
-          {{this.title}}
-        </div>
-      </li>
-      {{/each}}
-    </ul>
-    {{else}}
-        Es sind noch keine Einträge vorhanden.
-    {{/if}}
-  </div>
-</div>
-
-{{!-- custom inserts into layout --}}
-{{!-- overlays --}}
-{{#insert "overlay"}}
-  {{> overlay/success}}
-  {{> overlay/error}}
-{{/insert}}
-{{!-- scripts --}}
-{{#insert "scripts"}}
-  <script type="text/javascript" src="{{asset "scripts/tag.js"}}"></script>
-{{/insert}}
+        </aside>
+        <article>
+            {{> resource-edit-header}}
+            <section>
+                <label for="name">Bezeichnung</label>
+                <input type="text" name="name" value="{{name}}">
+                <label for="slug">Slug</label>
+                <input type="text" name="slug" value="{{slug}}">
+            </section>
+            <section>
+                <label for="description">Beschreibung</label>
+                {{> input/editor-code name="description"}}
+            </section>
+        </article>
+        <aside>
+            <section>
+                <label for="active">Aktiv</label>
+                {{> input/toggle name="active" active=active}}
+            </section>
+            <section>
+                <label for="internal">Interner Tag</label>
+                {{> input/toggle name="internal" active=internal}}
+            </section>
+        </aside>
+    </form>
+{{/filter}}

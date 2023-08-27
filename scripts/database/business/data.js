@@ -17,17 +17,36 @@ creates a new business in the database
 usage:
   busines.data.get([businessUuid])
 */
-function create(name, alias, street, streetNumber, postalCode, city, countryUuid, referenceNumber, membershipUuid, active, emailUpdate, userUuid) {
+function create(businessData) {
 	return new Promise(function (resolve, reject) {
-		const uuid = shared.uuid.create();
+		const {
+			uuid = shared.uuid.create(),
+			name,
+			alias = null,
+			street = null,
+			street_number = null,
+			postal_code = null,
+			city = null,
+			country_uuid = null,
+			reference_number = null,
+			membership_uuid = null,
+			active = false,
+			email_update = false,
+			created_by
+		} = businessData;
+		if (!name) {
+			throw "missing name"
+		}
+		if (!created_by) {
+			throw "missing created_by"
+		}
 		connection.query({
 			sql: "INSERT INTO business (uuid, name, alias, street, street_number, postal_code, city, country_uuid, reference_number, membership_uuid, active, email_update, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-			values: [uuid, name, alias, street, streetNumber, postalCode, city, countryUuid, referenceNumber, membershipUuid, active, emailUpdate, userUuid]
+			values: [uuid, name, alias, street, street_number, postal_code, city, country_uuid, reference_number, membership_uuid, active, email_update, created_by]
 		}, async function (error, results, fields) {
 			if (error) {
 				reject(error)
 			} else {
-				await database.event.data.create("business", uuid, "create");
 				resolve()
 			}
 		})
@@ -145,11 +164,33 @@ function remove(businessUuid) {
 /*
 update the record of a business
 */
-function update(businessUuid, name, alias, street, streetNumber, postalCode, city, countryUuid, referenceNumber, website, membershipUuid, emailUpdate, active, userUuid) {
+function update(businessData) {
 	return new Promise(function (resolve, reject) {
+		const {
+			uuid,
+			name,
+			alias = null,
+			street = null,
+			street_number = null,
+			postal_code = null,
+			city = null,
+			country_uuid = null,
+			reference_number = null,
+			membership_uuid = null,
+			website = null,
+			active = false,
+			email_update = false,
+			updated_by
+		} = businessData;
+		if (!uuid) {
+			throw "missing uuid"
+		}
+		if (!updated_by) {
+			throw "missing updated_by"
+		}
 		connection.query({
 			sql: "UPDATE business SET name=?, alias=?, street=?, street_number=?, postal_code=?, city=?, country_uuid=?, reference_number=?, website=?, membership_uuid=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
-			values: [name, alias, street, streetNumber, postalCode, city, countryUuid, referenceNumber, website, membershipUuid, emailUpdate, active, userUuid, businessUuid]
+			values: [name, alias, street, street_number, postal_code, city, country_uuid, reference_number, website, membership_uuid, email_update, active, updated_by, uuid]
 		}, function (error, results, fields) {
 			if (error) {
 				reject(error)

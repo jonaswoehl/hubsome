@@ -27,14 +27,14 @@ function extendResource(businessItem, options) {
                     })
                 }
             }
-            // businessItem.advisor = await database.businessHasResource.advisor.getAdvisor(businessItem.uuid);
-            // if (businessItem.advisor !== null) {
-            //     for (const advisorItem of businessItem.advisor) {
-            //         await database.advisor.shared.extend(advisorItem, {
-            //             business: businessItem
-            //         })
-            //     }
-            // }
+            businessItem.advisor = await database.businessHasResource.advisor.getAdvisor(businessItem.uuid);
+            if (businessItem.advisor) {
+                for (const advisorItem of businessItem.advisor) {
+                    await database.advisor.shared.extend(advisorItem, {
+                        business: businessItem
+                    })
+                }
+            }
             businessItem._resource = "business";
             resolve(businessItem);
         } catch(error) {

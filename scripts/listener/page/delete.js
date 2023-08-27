@@ -3,6 +3,7 @@ import { getResourceByKey } from "../../core/cache/core.js";
 
 export default async function (target, options, utility) {
     const { client } = utility;
+    client.execute("toggleLoadingOverlay", true);
     try {
         const { value: slugValidation } = target.find(function(item) {
             return item.attributes.name === "slug"
@@ -13,8 +14,10 @@ export default async function (target, options, utility) {
             throw `slug validation input ${slugValidation} not matching slug ${slug}`
         }
         await hook["page/delete"](uuid);
+        client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-success", `Seite ${slug} erfolgreich gelöscht.`);
     } catch(error) {
+        client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Löschen der Seite: ${error}.`);
         throw error
     }

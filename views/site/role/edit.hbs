@@ -1,96 +1,23 @@
-{{!-- insert for the header of the content --}}
-{{#insert "backend_content-header"}}
-  <div class="content-header_item content-header_icons">
-    <div class="content-header_icon-section">
-      <a class="content-header_icon" href="/backend/role/delete?uuid={{role.data.uuid}}">{{{svg "images/icons/bin.svg"}}}</a>
-    </div>
-  </div>
-  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_role-edit">Speichern</button>
-{{/insert}}
+{{#filter @root.role (concat "uuid:" connection.request.query.uuid) output="first"}}
+    <form {{on "submit" "role/update" option-uuid=uuid target=":is(input)[name]:not([name=query])"}}>
+        <aside>
 
-<div class="content-item content-profile-header">
-  {{{avatar role.data.name}}}
-  <div class="">
-    <div class="content-profile-header-primary font_strong">{{role.data.name}}</div>
-    <div class="content-profile-header-secondary font_light">
-      Erstellt: {{date role.data.created_at "dd.mm.yyyy hh:mm"}}
-      {{#if role.data.created_by}} von
-        {{#if role.created_by.placeholder}}
-          {{role.created_by.placeholder}}{{else}}{{role.created_by.first_name}} {{role.created_by.last_name}}
-        {{/if}}
-      {{/if}}<br>
-      Zuletzt geändert: {{date role.data.updated_at "dd.mm.yyyy hh:mm"}}
-      {{#if role.data.updated_by}} von
-        {{#if role.updated_by.placeholder}}{{role.updated_by.placeholder}}{{else}}{{role.updated_by.first_name}} {{role.updated_by.last_name}}
-        {{/if}}
-      {{/if}}
-    </div>
-  </div>
-</div>
+        </aside>
+        <article>
+            {{> resource-edit-header}}
+            <section>
+                <label for="name">Bezeichnung</label>
+                <input type="text" name="name" value="{{name}}">
+                <label for="code">ID</label>
+                <input type="text" name="code" value="{{code}}">
+            </section>
+            <section>
+                <label for="component">Komponenten</label>
+                {{> input/multi-select name="component" option=@root.component result=component}}
+            </section>
+        </article>
+        <aside>
 
-<div class="content-item content-profile-body">
-  {{!-- main section --}}
-  {{!-- role edit form --}}
-  <form class="content-form content-profile-form content-profile-item" id="form_role-edit" method="post" data-shortcut="true">
-    {{!-- form data --}}
-    <input type="hidden" name="role-uuid" value="{{role.data.uuid}}">
-    {{!-- section --}}
-    {{!-- basic data --}}
-    <section class="form_section">
-      {{!-- row --}}
-      <div class="form_section-element form_input-container">
-        <label class="form_input-label" for="name">Bezeichnung</label>
-        <input type="text" name="name" value="{{role.data.name}}">
-      </div>
-      {{!-- row --}}
-      <div class="form_section-element form_input-container">
-        <label class="form_input-label" for="code">ID</label>
-        <input class="input-uuid" type="text" name="code" value="{{role.data.code}}">
-      </div>
-    </section>
-    <section class="form_section">
-      <h1 class="form_section-title">Module</h1>
-      <div class="form_section-element form_input-container">
-        {{> input/multi-select resourceGroup="component" selectOption=component selectResult=role.component}}
-      </div>
-    </section>
-  </form>
-  {{!-- main section --}}
-  {{!-- linked posts --}}
-  <div class="backend_content-account-event content-profile-item">
-    <h1 class="form_section-title">Verknüpfte {{terminology type="resource" term="user"}}</h1>
-    {{#if role.user}}
-    <ul class="backend_account-event-list">
-      <li class="backend_account-event-list-row backend_account-event-list-header">
-        <div class="backend_account-event-list-column-main">Name</div>
-        <div class="backend_account-event-list-column">E-Mail</div>
-      </li>
-      {{#each role.user}}
-      <li class="backend_account-event-list-row">
-        <a class="list-column_anchor" href="/backend/user/edit?uuid={{uuid}}">
-          <div class="backend_account-event-list-column-main">
-            {{this.first_name}} {{this.last_name}}
-          </div>
-          <div class="backend_account-event-list-column">
-            {{this.email}}
-          </div>
-        </a>
-      </li>
-      {{/each}}
-    </ul>
-    {{else}}
-        Es sind noch keine Einträge vorhanden.
-    {{/if}}
-  </div>
-</div>
-
-{{!-- custom inserts into layout --}}
-{{!-- overlays --}}
-{{#insert "overlay"}}
-  {{> overlay/success}}
-  {{> overlay/error}}
-{{/insert}}
-{{!-- scripts --}}
-{{#insert "scripts"}}
-  <script type="text/javascript" src="{{asset "scripts/role.js"}}"></script>
-{{/insert}}
+        </aside>
+    </form>
+{{/filter}}

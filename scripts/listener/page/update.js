@@ -1,16 +1,79 @@
 import hook from "../../hook/index.js";
 
 export default async function (target, options, utility) {
+    const { client, session } = utility;
+    client.execute("toggleLoadingOverlay", true);
     try {
-        if (!options.uuid) {
+        const { uuid } = options;
+        const { uuid: updated_by } = session.getIssuer();
+        if (!uuid) {
             throw "missing page uuid"
         }
         const pageData = {
-            uuid: options.uuid
+            uuid,
+            slug: undefined,
+            title: undefined,
+            description: undefined,
+            html: undefined,
+            js: undefined,
+            css: undefined,
+            published: undefined,
+            restricted: undefined,
+            division: [],
+            role: [],
+            tag: [],
+            membership: [],
+            field: [],
+            updated_by
         };
-
-        // await hook["page/update"](pageData)
+        for (const item of target) {
+            switch (item.attributes.name) {
+                case "tag_internal":
+                case "tag_external":
+                    if (item.value) {
+                        for (const uuid of item.value.split(",")) {
+                            pageData.tag.push(uuid)
+                        }
+                    }
+                    break;
+                case "division":
+                    if (item.value) {
+                        for (const uuid of item.value.split(",")) {
+                            pageData.division.push(uuid)
+                        }
+                    }
+                    break;
+                case "membership":
+                    if (item.value) {
+                        for (const uuid of item.value.split(",")) {
+                            pageData.membership.push(uuid)
+                        }
+                    }
+                    break;
+                case "role":
+                    if (item.value) {
+                        for (const uuid of item.value.split(",")) {
+                            pageData.role.push(uuid)
+                        }
+                    }
+                    break;
+                default:
+                    if (item.attributes.name in pageData) {
+                        pageData[item.attributes.name] = item.value;
+                        continue
+                    }
+                    pageData.field.push({
+                        code: item.attributes.name,
+                        value: item.value
+                    })
+                    break;
+            }
+        };
+        await hook["page/update"](pageData)
+        client.execute("toggleLoadingOverlay", false);
+        client.execute("displayStatusOverlay", "#overlay-status-success", `Seite ${pageData.name} erfolgreich aktualisiert.`);
     } catch(error) {
-        throw error
+        client.execute("toggleLoadingOverlay", false);
+        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Bearbeiten der Seite: ${error}.`);
     }
 }

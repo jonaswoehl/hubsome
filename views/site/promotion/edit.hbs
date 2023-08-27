@@ -1,0 +1,42 @@
+{{#filter @root.promotion (concat "uuid:" connection.request.query.uuid) output="first"}}
+    <form {{on "submit" "promotion/update" option-uuid=uuid target=":is(input)[name]:not([name=query])"}}>
+        <aside>
+
+        </aside>
+        <article>
+            {{> resource-edit-header}}
+            <section>
+                <label for="title">Bezeichnung</label>
+                <input type="text" name="title" value="{{title}}">
+                <label for="description">Beschreibung</label>
+                {{> input/editor-code name="description" language="html"}}
+            </section>
+            <section>
+                <label for="tag_external">Tag</label>
+                {{> input/multi-select option=(filter @root.tag "internal:true") name="tag_internal"}}
+            </section>
+            <section>
+                <h1>Dateien</h1>
+                {{> file-browser file=(filter @root.file "kind:media") root=(concat "/promotion/" uuid "/custom") kind="media"}}
+            </section>
+        </article>
+        <aside>
+            <section>
+                <div class="file-dropzone">
+                    <img src="{{media "cover" size="m"}}" alt="">
+                    <input type="file" {{on "input" "file/upload-media" type="transfer" name="media" option-resource=(instanceOf this) option-uuid=uuid option-type="cover"}}>
+                </div>
+            </section>
+            <section>
+                <label for="active">Aktiv</label>
+                {{> input/toggle name="active" active=active}}
+            </section>
+            <section>
+                <label for="start_at">Beginn</label>
+                <input type="datetime-local" name="start_at" value="{{format "date" "yyyy-mm-dd hh:mm" start_at}}">
+                <label for="end_at">Beginn</label>
+                <input type="datetime-local" name="end_at" value="{{format "date" "yyyy-mm-dd hh:mm" end_at}}">
+            </section>
+        </aside>
+    </form>
+{{/filter}}

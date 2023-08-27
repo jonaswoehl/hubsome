@@ -1,11 +1,12 @@
 import { get, remove } from "../../database/page/data.js";
 import { remove as pageHasResourceRemove } from "../../database/page_has_resource/all.js";
-import { initializeDatabasePage } from "../../core/cache/core.js";
-import { clear } from "../../core/cache/session.js";
+import { initializeDatabaseFile, initializeDatabasePage } from "../../core/cache/core.js";
+import { rebuild } from "../../core/cache/session.js";
+import deleteForResource from "../file/media/delete-for-resource.js";
 const core = {
     cache: {
         session: {
-            clear
+            rebuild
         }
     }
 }
@@ -34,8 +35,10 @@ export default async function(uuid) {
         }
         await database.page.data.remove(uuid);
         await database.pageHasResource.all.remove(uuid);
+        await deleteForResource("page", uuid);
         await initializeDatabasePage();
-        core.cache.session.clear();
+        await initializeDatabaseFile();
+        await core.cache.session.rebuild();
         return true
     } catch(error) {
         throw error

@@ -5,7 +5,14 @@ const database = {
     field
 }
 import { updateDatabaseArticle } from "../../core/cache/core.js";
-import { clearOnRefresh, updateResourceByUuid } from "../../core/cache/session.js";
+import { rebuild, updateResourceByUuid } from "../../core/cache/session.js";
+const core = {
+    cache: {
+        session: {
+            rebuild
+        }
+    }
+}
 import { getResourceByKey } from "../../core/cache/core.js";
 
 export default async function (articleData) {
@@ -45,6 +52,7 @@ export default async function (articleData) {
             }
         }
         await updateDatabaseArticle(uuid);
+        /*
         const uuidPool = [uuid];
         const childrenUuid = await database.articleHasResource.article.getArticleChildrenUuid(uuid);
         if (childrenUuid) {
@@ -56,10 +64,11 @@ export default async function (articleData) {
         if (parentUuid) {
             uuidPool.push(parentUuid)
         }
-        console.log("uuid pool", uuidPool)
         for (const item of uuidPool) {
             updateResourceByUuid("article", getResourceByKey("article", "uuid", item))
         }
+        */
+        await core.cache.session.rebuild();
         return getResourceByKey("article", "uuid", uuid);
     } catch(error) {
         throw error

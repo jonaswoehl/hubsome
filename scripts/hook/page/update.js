@@ -15,15 +15,15 @@ const database = {
         tag
     }
 }
-import { clear } from "../../core/cache/session.js";
-import { initializeDatabasePage } from "../../core/cache/core.js";
+import { rebuild } from "../../core/cache/session.js";
+import { getResourceByKey, initializeDatabasePage } from "../../core/cache/core.js";
 const core = {
     cache: {
         core: {
             initializeDatabasePage
         },
         session: {
-            clear
+            rebuild
         }
     }
 }
@@ -33,50 +33,23 @@ export default async function(pageData) {
         const {
             uuid,
             slug,
-            title,
-            description,
-            html,
-            js,
-            css,
-            audience,
-            restricted,
-            published,
-            user_uuid,
             division,
             membership,
             role,
             tag
         } = pageData;
-        if (!uuid) {
-            throw "missing uuid"
-        }
-        if (!user_uuid) {
-            throw "missing user_uuid"
-        }
         const pageCurrent = await database.page.data.get(uuid);
-        if (!pageCurrent.slug !== slug) {
+        if (pageCurrent.slug !== slug) {
             validate(slug)
         }
-        await database.page.data.update({
-            uuid,
-            slug,
-            title: title ?? null,
-            description: description ?? null,
-            html: html ?? null,
-            js: js ?? null,
-            css: css ?? null,
-            audience: (audience && Array.isArray(audience) && audience.length > 0) ?? null,
-            restricted: restricted ?? false,
-            published: published ?? false,
-            user_uuid
-        })
-        await database.pageHasResource.division.update(uuid, division ?? null);
-        await database.pageHasResource.membership.update(uuid, membership ?? null);
-        await database.pageHasResource.role.update(uuid, role ?? null);
-        await database.pageHasResource.tag.update(uuid, tag ?? null);
+        await database.page.data.update(pageData);
+        await database.pageHasResource.division.update(uuid, division);
+        await database.pageHasResource.membership.update(uuid, membership);
+        await database.pageHasResource.role.update(uuid, role);
+        await database.pageHasResource.tag.update(uuid, tag);
         await core.cache.core.initializeDatabasePage();
-        core.cache.session.clear();
-        return true
+        await core.cache.session.rebuild();
+        return getResourceByKey("page", "uuid", uuid)
     } catch(error) {
         throw error
     }

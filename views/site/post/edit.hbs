@@ -1,13 +1,51 @@
 {{#filter @root.post (concat "uuid:" connection.request.query.uuid) output="first"}}
-    <form {{on "submit" "article/update" option-uuid=uuid}}>
+    <form {{on "submit" "post/update" option-uuid=uuid target=":is(input, select, textarea)[name]"}}>
         <aside>
 
         </aside>
         <div>
-            <h1>{{title}}</h1>
+            {{> resource-edit-header}}
+            <section>
+                <div class="site-editor">
+                    {{> input/editor-code name="html" language="html"}}
+                    {{> input/editor-code name="js" value=js language="js"}}
+                    {{> input/editor-code name="css" value=css language="css"}}
+                </div>
+            </section>
         </div>
         <aside>
-
+            <section>
+                <div class="file-dropzone media-dropzone icon-toggle">
+                    <img src="{{media "cover" size="m"}}" alt="Cover image for post {{title}}">
+                    <input type="file" {{on "input" "file/upload-media" option-resource=(instanceOf this) option-uuid=uuid option-type="cover" type="transfer" name="media"}}>
+                </div>
+            </section>
+            <section>
+                <label for="slug">Slug</label>
+                <input type="text" name="slug" value="{{slug}}" placeholder="Slug eingeben" onkeydown="validateSlug(this)" oninput="updateSlugPreview(this)">
+                <p class="slug-preview">
+                    <span class="root">{{@root.setting.core.link.root.url}}/</span><span class="slug">{{slug}}</span>
+                </p>
+            </section>
+            <section>
+                <label for="title">Titel</label>
+                <input type="text" name="title" value="{{title}}" placeholder="Titel eingeben">
+                <label for="excerpt">Vorschau</label>
+                <textarea name="excerpt" rows="10">{{excerpt}}</textarea>
+                <label for="featured">Hervorgehoben</label>
+                {{> input/toggle name="featured" active=featured}}
+            </section>
+            <section>
+                <h1>Zugriffsberechtigungen</h1>
+                <label for="published">Veröffentlicht</label>
+                {{> input/toggle name="published" active=published}}
+                <label for="restricted">Eingeschränkter Zugriff</label>
+                {{> input/toggle name="restricted" active=restricted}}
+            </section>
+            <section>
+                <label for="published_at">Datum der Veröffentlichung</label>
+                <input type="datetime-local" name="published_at" value="{{format "date" "yyyy-mm-dd hh:mm:ss" published_at}}">
+            </section>
         </aside>
     </form>
 {{/filter}}

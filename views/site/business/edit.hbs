@@ -1,186 +1,62 @@
-{{!-- insert for the header of the content --}}
-{{#insert "backend_content-header"}}
-  <div class="content-header_item">
-    <div class="content-header_icons">
-      <div class="content-header_icon-section">
-        <a class="content-header_icon" href="/backend/business/delete?uuid={{business.data.uuid}}">
-          {{{svg "images/icons/bin.svg"}}}
-        </a>
-      </div>
-    </div>
-  </div>
-  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_business-edit">Speichern</button>
-{{/insert}}
+{{#filter @root.business (concat "uuid:" connection.request.query.uuid) output="first"}}
+    <form {{on "submit" "business/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query])"}}>
+        <aside>
 
-{{!-- main content --}}
-<div class="content-item content-profile-header">
-  {{{avatar first_initial=business.data.name update=true resource_group="business" resource_uuid=business.data.uuid size="s"}}}
-  <div class="">
-    <div class="content-profile-header-primary">{{business.data.name}}</div>
-    <div class="content-profile-header-secondary">{{> profile-header_event resource=business}}</div>
-  </div>
-</div>
-
-<div class="content-item content-profile-body">
-  {{!-- main section --}}
-  {{!-- business edit --}}
-  <form class="content-form content-profile-form" id="form_business-edit" method="post" data-uuid="{{business.data.uuid}}" data-shortcut="true">
-    <nav>
-      <div class="slide-toggle">Stammdaten</div>
-      <div class="slide-toggle">Zugriffsberechtigungen</div>
-      <div class="slide-toggle">Kommunikationseinstellungen</div>
-      <div class="indicator"></div>
-    </nav>
-    <main class="content">
-      <div class="content-form-slide">
-        {{!-- section --}}
-        {{!-- contact data --}}
-        <section class="form_section">
-          <h1 class="form_section-title">Anschrift</h1>
-          <div class="form_section-element form_input-container">
-            <label class="form_input-label" for="name">Firmierung</label>
-            <input type="text" name="name" value="{{business.data.name}}">
-          </div>
-          <div class="form_section-element form_input-container">
-            <label class="form_input-label" for="alias">Alias</label>
-            <input type="text" name="alias" value="{{business.data.alias}}">
-          </div>
-          <div class="form_section-element form_input-container">
-            <label class="form_input-label" for="website">Website</label>
-            <input type="text" name="website" value="{{business.data.website}}">
-          </div>
-          {{!-- row --}}
-          <div class="form_section-element form_section-row">
-            {{!-- street --}}
-            <div class="form_section-row-item form_input-container">
-              <label class="form_input-label" for="street">Straße</label>
-              <input type="text" name="street" value="{{business.data.street}}">
-            </div>
-            {{!-- street number --}}
-            <div class="form_section-row-item form_input-container">
-              <label class="form_input-label" for="streetNumber">Hausnummer</label>
-              <input type="text" name="streetNumber" value="{{business.data.street_number}}">
-            </div>
-          </div>
-          {{!-- row --}}
-          <div class="form_section-element form_section-row">
-            {{!-- postal code --}}
-            <div class="form_section-row-item form_input-container">
-              <label class="form_input-label" for="postalCode">Postleitzahl</label>
-              <input type="text" name="postalCode" value="{{business.data.postal_code}}">
-            </div>
-            {{!-- city --}}
-            <div class="form_section-row-item form_input-container">
-              <label class="form_input-label" for="city">Stadt</label>
-              <input type="text" name="city" value="{{business.data.city}}">
-            </div>
-          </div>
-          {{!-- row --}}
-          <div class="form_section-element form_section-row">
-            {{!-- country --}}
-            <div class="form_section-row-item form_input-container">
-              <label class="form_input-label" for="country">Land</label>
-              {{> input/select this targetGroup=business resourceGroup="country" selectOption=country}}
-            </div>
-          </div>
-        </section>
-        {{!-- section --}}
-        {{!-- factura --}}
-        <section class="form_section">
-          <h1 class="form_section-title">Kundendaten</h1>
-          {{!-- row --}}
-          <div class="form_section-element form_section-row">
-            {{!-- reference number --}}
-            <div class="form_section-row-item form_input-container">
-              <label class="form_input-label" for="referenceNumber">Kundennummer</label>
-              <input type="text" name="referenceNumber" value="{{business.data.reference_number}}">
-            </div>
-          </div>
-          {{!-- spokesman multi select --}}
-          <div class="form_section-element form_input-container">
-            <label class="form_input-label" for="referenceNumber">Primäre(r) Ansprechpartner</label>
-            {{> input/multi-select this resourceGroup="contact" selectOption=business.member selectResult=business.contact}}
-          </div>
-          {{!-- advisor multi select --}}
-          <div class="form_section-element form_input-container">
-            <label class="form_input-label" for="referenceNumber">Zuständiger {{terminology type="resource" term="advisor"}}</label>
-            {{> input/multi-select this resourceGroup="advisor" selectOption=advisor selectResult=business.advisor}}
-          </div>
-        </section>
-      </div>
-      <div class="content-form-slide">
-        {{!-- section --}}
-        {{!-- access rights --}}
-        <section class="form_section">
-          <h1 class="form_section-title">Zugriffsberechtigungen</h1>
-          <p class="form_section-description">Die Zugriffsberechtigungen gelten auf globaler Ebene. D.h., eine Änderung hier wird auf alle Partner übertragen, die mit diesem Unternehmen verknüpft sind. Abweichend davon können auf Ebene der einzelnen Partner abweichende Zugriffsberechtigungen definiert werden.</p>
-          {{!-- membership --}}
-          <div class="form_input-container">
-            <label class="form_input-label" for="membership">Gruppe</label>
-            {{> input/select this targetGroup=business resourceGroup="membership" selectOption=membership}}
-          </div>
-          {{!-- active --}}
-          <div class="form_section-element">
-            <div class="form_section-item-toggle-information">
-              <div class="form_section-item-toggle-header">Status</div>
-              <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der Partner nicht einloggen.</div>
-            </div>
-            {{> input/toggle attribute="active" targetGroup=business.data resource="business"}}
-          </div>
-        </section>
-      </div>
-      <div class="content-form-slide">
-        {{!-- section --}}
-        {{!-- communication preferences --}}
-        <section class="form_section">
-          <h1 class="form_section-title">Kommunikationseinstellungen</h1>
-          <div class="form_section-element">
-            <div class="form_section-item-toggle-information">
-              <div class="form_section-item-toggle-header">E-Mail-Updates</div>
-              <div class="form_section-item-toggle-description">Ist die Option deaktiviert, erhält der Partner keinerlei E-Mails, außer im Zuge des Login-Prozesses.</div>
-            </div>
-            {{> input/toggle attribute="email_update" targetGroup=business.data resource="business"}}
-          </div>
-        </section>
-      </div>
-    </main>
-  </form>
-  {{!-- main section --}}
-  {{!-- employees of the business --}}
-  <div class="backend_content-account-event content-profile-item">
-    <h1 class="form_section-title">Verknüpfte Partner</h1>
-    {{#if business.member}}
-    <ul class="backend_account-event-list">
-      <li class="backend_account-event-list-row backend_account-event-list-header">
-        <div class="backend_account-event-list-column-main">Name</div>
-        <div class="backend_account-event-list-column">E-Mail-Adresse</div>
-      </li>
-      {{#each business.member}}
-      <li class="backend_account-event-list-row">
-        <a href="/backend/member/{{uuid}}/edit">
-          <div class="backend_account-event-list-column-main">
-            {{this.first_name}} {{this.last_name}}
-          </div>
-          <div class="backend_account-event-list-column">
-            {{this.email}}
-          </div>
-        </a>
-      </li>
-      {{/each}}
-    </ul>
-    {{else}}
-        Es sind noch keine Einträge vorhanden.
-    {{/if}}
-  </div>
-</div>
-
-{{!-- custom inserts into layout --}}
-{{!-- overlays --}}
-{{#insert "overlay"}}
-  {{> overlay/success}}
-  {{> overlay/error}}
-{{/insert}}
-{{!-- scripts --}}
-{{#insert "scripts"}}
-  <script type="text/javascript" src="{{asset "scripts/business.js"}}"></script>
-{{/insert}}
+        </aside>
+        <div>
+            {{> resource-edit-header}}
+            <section>
+                <label for="name">Bezeichnung</label>
+                <input type="text" name="name" value="{{name}}" placeholder="Bezeichnung">
+                <label for="alias">Alias</label>
+                <input type="text" name="alias" value="{{alias}}" placeholder="Alias">
+                <label for="reference_number">Kundennummer</label>
+                <input type="text" name="reference_number" value="{{reference_number}}" placeholder="Kundennummer">
+            </section>
+            <section>
+                <label for="street">Straße</label>
+                <input type="text" name="street" value="{{street}}" placeholder="Straße">
+                <label for="street_number">Hausnummer</label>
+                <input type="text" name="street_number" value="{{street_number}}" placeholder="Hausnummer">
+                <label for="postal_code">Businessleitzahl</label>
+                <input type="text" name="postal_code" value="{{postal_code}}" placeholder="Businessleitzahl">
+                <label for="city">Stadt</label>
+                <input type="text" name="city" value="{{city}}" placeholder="Stadt">
+                <label for="country">Land</label>
+                <select name="country">
+                    {{#foreach @root.country}}
+                        <option value="{{uuid}}" {{#has uuid "===" ../country_uuid}}selected{{/has}}>{{name}}</option>
+                    {{/foreach}}
+                </select>
+            </section>
+            <section>
+                <label for="website">Website</label>
+                <input type="text" name="website" value="{{website}}" placeholder="Website">
+            </section>
+            <section>
+                <label for="advisor">Berater</label>
+                {{> input/multi-select name="advisor" option=(sort @root.advisor "first_name:ascending") result=advisor}}
+                <label for="membership">{{terminology type="resource" term="membership"}}</label>
+                <select name="membership">
+                    {{#foreach @root.membership}}
+                        <option value="{{uuid}}" {{#has uuid "===" ../membership_uuid}}selected{{/has}}>{{name}}</option>
+                    {{/foreach}}
+                </select>
+            </section>
+            <section>
+                <label for="tag_internal">Interne Tags</label>
+                {{> input/multi-select name="tag_internal" option=(filter @root.tag "internal:true") result=(filter tag "internal:true")}}
+            </section>
+        </div>
+        <aside>
+            <section>
+                <label for="active">Aktiv</label>
+                {{> input/toggle name="active" active=active}}
+            </section>
+            <section>
+                <label for="email_update">E-Mail-Updates erhalten</label>
+                {{> input/toggle name="email_update" active=email_update}}
+            </section>
+        </aside>
+    </form>
+{{/filter}}

@@ -1,6 +1,7 @@
 import * as business from "../business/index.js";
 import * as division from "../division/index.js";
 import * as gender from "../gender/index.js";
+import { markField } from "../field/shared.js";
 
 const database = {
 	business: business,
@@ -35,6 +36,7 @@ async function extend(advisorItem, options) {
 			}
 		}
 		advisorItem.gender = advisorItem.gender_uuid ? await database.gender.data.get(advisorItem.gender_uuid) : null;
+		markField("advisor", advisorItem);
 		advisorItem._resource = "advisor";
 		return advisorItem
 	} catch (error) {

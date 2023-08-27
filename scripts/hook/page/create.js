@@ -23,37 +23,14 @@ const core = {
 export default async function(pageData) {
     try {
         const {
-            slug,
-            title,
-            html,
-            css,
-            js,
-            restricted,
-            published,
-            user_uuid
+            slug
         } = pageData;
         if (!slug) {
             throw "missing slug"
         }
-        if (!title) {
-            throw "missing title"
-        }
-        if (!user_uuid) {
-            throw "missing user_uuid"
-        }
         validate(slug);
         const uuid = shared.uuid.create();
-        await database.page.data.create({
-            uuid,
-            slug, 
-            title,
-            html: html ?? null,
-            css: css ?? null,
-            js: js ?? null,
-            restricted: restricted ?? false,
-            published: published ?? false,
-            user_uuid
-        });
+        await database.page.data.create(pageData);
         await initializeDatabasePage();
         core.cache.session.clear();
         await database.event.data.create("page", uuid, "create");

@@ -14,11 +14,15 @@ import emailCreate from "./email/create.js";
 import emailDelete from "./email/delete.js";
 import emailUpdate from "./email/update.js";
 import fileCreateDirectory from "./file/create-directory.js";
-import fileCreateFile from "./file/create-file.js";
+import fileUploadFile from "./file/upload-file.js";
 import fileNavigateBrowser from "./file/navigate-browser.js";
+import fileUploadMedia from "./file/upload-media.js";
 import inquiryCreate from "./inquiry/create.js";
 import inquiryDelete from "./inquiry/delete.js";
 import inquiryUpdate from "./inquiry/update.js";
+import memberCreate from "./member/create.js";
+import memberDelete from "./member/delete.js";
+import memberUpdate from "./member/update.js";
 import membershipCreate from "./membership/create.js";
 import membershipDelete from "./membership/delete.js";
 import membershipUpdate from "./membership/update.js";
@@ -34,6 +38,10 @@ import postUpdate from "./post/update.js";
 import promotionCreate from "./promotion/create.js";
 import promotionDelete from "./promotion/delete.js";
 import promotionUpdate from "./promotion/update.js";
+import roleCreate from "./role/create.js";
+import roleDelete from "./role/delete.js";
+import roleUpdate from "./role/update.js";
+import settingBackendUpdateTheme from "./setting/backend/update_theme.js";
 import settingCoreUpdateAccess from "./setting/core/update_access.js";
 import settingCoreUpdateBrand from "./setting/core/update_brand.js";
 import settingCoreUpdateImage from "./setting/core/update_image.js";
@@ -43,6 +51,12 @@ import settingCoreUpdateLinkage from "./setting/core/update_linkage.js";
 import settingCoreUpdateSocial from "./setting/core/update_social.js";
 import settingCoreUpdateTerminology from "./setting/core/update_terminology.js";
 import sharedSearch from "./shared/search.js";
+import tagCreate from "./tag/create.js";
+import tagDelete from "./tag/delete.js";
+import tagUpdate from "./tag/update.js";
+import userCreate from "./user/create.js";
+import userDelete from "./user/delete.js";
+import userUpdate from "./user/update.js";
 import vacancyCreate from "./vacancy/create.js";
 import vacancyDelete from "./vacancy/delete.js";
 import vacancyUpdate from "./vacancy/update.js";
@@ -63,12 +77,16 @@ export default {
     "email/create": emailCreate,
     "email/delete": emailDelete,
     "email/update": emailUpdate,
-    "file/create-file": fileCreateFile,
+    "file/upload-file": fileUploadFile,
+    "file/upload-media": fileUploadMedia,
     "file/create-directory": fileCreateDirectory,
     "file/navigate-browser": fileNavigateBrowser,
     "inquiry/create": inquiryCreate,
     "inquiry/delete": inquiryDelete,
     "inquiry/update": inquiryUpdate,
+    "member/create": memberCreate,
+    "member/delete": memberDelete,
+    "member/update": memberUpdate,
     "membership/create": membershipCreate,
     "membership/delete": membershipDelete,
     "membership/update": membershipUpdate,
@@ -84,6 +102,10 @@ export default {
     "promotion/create": promotionCreate,
     "promotion/delete": promotionDelete,
     "promotion/update": promotionUpdate,
+    "role/create": roleCreate,
+    "role/delete": roleDelete,
+    "role/update": roleUpdate,
+    "setting/backend/update-theme": settingBackendUpdateTheme,
     "setting/core/update-access": settingCoreUpdateAccess,
     "setting/core/update-brand": settingCoreUpdateBrand,
     "setting/core/update-image": settingCoreUpdateImage,
@@ -93,6 +115,12 @@ export default {
     "setting/core/update-social": settingCoreUpdateSocial,
     "setting/core/update-terminology": settingCoreUpdateTerminology,
     "shared/search": sharedSearch,
+    "tag/create": tagCreate,
+    "tag/delete": tagDelete,
+    "tag/update": tagUpdate,
+    "user/create": userCreate,
+    "user/delete": userDelete,
+    "user/update": userUpdate,
     "vacancy/create": vacancyCreate,
     "vacancy/delete": vacancyDelete,
     "vacancy/update": vacancyUpdate

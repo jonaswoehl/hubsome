@@ -1,8 +1,5 @@
-// --------------------------------------------------
-// needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database
-// --------------------------------------------------
 import connection from "../setup/connection.js";
+import { create as createUuid } from "../../shared/uuid.js";
 
 function get(promotionUuid) {
     return new Promise(function(resolve, reject) {
@@ -22,13 +19,84 @@ function get(promotionUuid) {
     })
 }
 
-function create() {
+function update(promotionData) {
     return new Promise(function(resolve, reject) {
+        const {
+            uuid,
+            title,
+            description = null,
+            start_at = null,
+            end_at = null,
+            published_at = null,
+            active = false,
+            updated_by
+        } = promotionData;
+        for (const key of ["uuid", "title"]) {
+            if (promotionData[key] === undefined) {
+                throw `missing ${key}`
+            }
+        }
+        connection.query({
+            sql: "UPDATE promotion SET title=?, description=?, start_at=?, end_at=?, published_at=?, active=?, updated_by=? WHERE uuid=?",
+            values: [title, description, start_at, end_at, published_at, active, updated_by, uuid]
+        }, function (error) { 
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
 
+function create(promotionData) {
+    return new Promise(function(resolve, reject) {
+        const {
+            uuid = createUuid(),
+            title,
+            description = null,
+            start_at = null,
+            end_at = null,
+            published_at = null,
+            active = false,
+            created_by
+        } = promotionData;
+        for (const key of ["title", "created_by"]) {
+            if (promotionData[key] === undefined) {
+                throw `missing key ${key}`
+            }
+        }
+        connection.query({
+            sql: "INSERT INTO promotion (uuid, title, description, start_at, end_at, published_at, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [uuid, title, description, start_at, end_at, published_at, active, created_by]
+        }, function (error) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+function remove (promotionUuid) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "DELETE FROM promotion WHERE uuid=?",
+            values: [promotionUuid]
+        }, function(error) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
     })
 }
 
 export {
     create,
-    get
+    get,
+    update,
+    remove
 };

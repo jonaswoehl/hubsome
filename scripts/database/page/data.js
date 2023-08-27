@@ -7,6 +7,8 @@ import * as event from "../event/index.js";
 import * as pageShared from "./shared.js";
 import * as pageHasResource from "../page_has_resource/index.js";
 import * as setting from "../setting/index.js";
+import { shared } from "./index.js";
+import { create as createUuid } from "../../shared/uuid.js";
 const database = {
     event: event,
     page: {
@@ -19,19 +21,24 @@ const database = {
 function create(pageData) {
     return new Promise(function (resolve, reject) {
         const {
-            uuid,
+            uuid = createUuid(),
             slug,
-            title,
-            html,
-            css,
-            js,
-            restricted,
-            published,
-            user_uuid
+            title = null,
+            html = null,
+            css = null,
+            js = null,
+            restricted = false,
+            published = false,
+            created_by
         } = pageData;
+        for (const key of ["slug", "created_by"]) {
+            if (pageData[key] === undefined) {
+                throw `missing ${key}`
+            }
+        }
         connection.query({
             sql: "INSERT INTO page (uuid, slug, title, html, css, js, restricted, published, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, slug, title, html, css, js, restricted, published, user_uuid]
+            values: [uuid, slug, title, html, css, js, restricted, published, created_by]
         }, async function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -86,20 +93,20 @@ function update(pageData) {
     return new Promise(function (resolve, reject) {
         const {
             uuid,
-            slug,
-            title,
-            description,
-            html,
-            js,
-            css,
-            audience,
-            restricted,
-            published,
-            user_uuid
+            slug = null,
+            title = null,
+            description = null,
+            html = null,
+            js = null,
+            css = null,
+            audience = null,
+            restricted = false,
+            published = false,
+            updated_by
         } = pageData;
         connection.query({
             sql: "UPDATE page SET slug=?, title=?, description=?, html=?, css=?, js=?, audience=?, restricted=?, published=?, updated_by=? WHERE uuid=?",
-            values: [slug, title, description, html, css, js, JSON.stringify(audience), restricted, published, user_uuid, uuid]
+            values: [slug, title, description, html, css, js, JSON.stringify(audience), restricted, published, updated_by, uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)

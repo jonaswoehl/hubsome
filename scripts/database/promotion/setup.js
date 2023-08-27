@@ -12,11 +12,6 @@ export default {
             required: true,
             unqiue: true
         },
-        code: {
-            type: "VARCHAR(255)",
-            required: true,
-            unique: true
-        },
         title: {
             type: "VARCHAR(255)",
             required: true
@@ -40,6 +35,10 @@ export default {
         published_at: {
             type: "TIMESTAMP",
             default: null
+        },
+        active: {
+            type: "BOOLEAN",
+            default: false
         },
         created_by: {
             type: "VARCHAR(36)",

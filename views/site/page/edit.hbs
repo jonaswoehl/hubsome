@@ -1,5 +1,5 @@
 {{#filter @root.page (concat "uuid:" connection.request.query.uuid) output="first"}}
-    <form {{on "submit" "article/update" option-uuid=uuid target="input, textarea"}}>
+    <form {{on "submit" "page/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query])"}}>
         <aside>
             <nav>
                 {{#foreach @root.title}}
@@ -20,81 +20,25 @@
             </section>
         </aside>
         <div>
-            <div class="resource-toolbar">
-                <div class="icons">
-                    <div class="icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
-                    <div class="icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
-                    <div class="icon-toggle">{{{svg "images/icons/upload.svg"}}}</div>
-                    {{#unless default}}<div class="icon-toggle" data-action="delete">{{{svg "images/icons/bin.svg"}}}</div>{{/unless}}
-                </div>
-                <button type="submit">Änderungen speichern</button>
-                {{#insert "overlay"}}
-                    <form id="overlay-page-delete" class="overlay-static overlay-confirm hidden" {{on "submit" "page/delete" option-uuid=uuid target="input" name="page-delete"}}>
-                        <h2>Möchten Sie die {{terminology type="resource" term="page"}} {{slug}} wirklich löschen?</h2>
-                        <p>Das Löschen kann im Anschluss nicht mehr rückgänig gemacht werden.</p>
-                        <input type="text" name="slug" placeholder="Geben Sie zur Bestätigung '{{slug}}' ein.">
-                        <button class="delete" type="submit" {{on "click" for="page-delete"}}>{{terminology type="resource" term="page"}} löschen</button>
-                    </form>
-                {{/insert}}
-            </div>
+            {{> resource-edit-header}}
             <section>
                 <div class="site-editor">
-                    <div class="monaco-editor" data-language="html"></div>
-                    <div class="monaco-editor" data-language="js"></div>
-                    <div class="monaco-editor" data-language="css"></div>
-                    <!-- https://github.com/Microsoft/monaco-editor/blob/master/docs/integrate-amd-cross.md -->
-                    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.15.6/min/vs/loader.js"></script>
-                    <script>
-                        require.config({ paths: { 'vs': 'https://unpkg.com/monaco-editor@0.8.3/min/vs' } });
-                        window.MonacoEnvironment = { getWorkerUrl: () => proxy };
-
-                        const proxy = URL.createObjectURL(new Blob([`
-                self.MonacoEnvironment = {
-                baseUrl: 'https://unpkg.com/monaco-editor@0.41.0/min/'
-                };
-                importScripts('https://unpkg.com/monaco-editor@0.41.0/min/vs/base/worker/workerMain.js');
-            `], { type: 'text/javascript' }));
-                        require(["vs/editor/editor.main"], function () {
-                                monaco.editor.create(document.querySelector('.monaco-editor[data-language="html"]'), {
-                                    value: `{{string "replace" html selector="\n" replacement="\n" safe_string=true}}`,
-                                    language: 'handlebars',
-                                    theme: 'vs-dark'
-                                });
-                                monaco.editor.create(document.querySelector('.monaco-editor[data-language="js"]'), {
-                                    value: `{{string "replace" js selector="\n" replacement="\n" safe_string=true}}`,
-                                    language: 'js',
-                                    theme: 'vs-dark'
-                                });
-                                monaco.editor.create(document.querySelector('.monaco-editor[data-language="css"]'), {
-                                    value: `{{string "replace" css selector="\n" replacement="\n" safe_string=true}}`,
-                                    language: 'css',
-                                    theme: 'vs-dark'
-                                });
-                        });
-                    </script>
-                    <style>
-                        .site-editor {
-                            display: grid;
-                            grid-template-columns: repeat(3, 1fr);
-                            gap: 2rem;
-                        }
-                        .monaco-editor {
-                            height: 100vh;
-                        }
-                    </style>
+                    {{> input/editor-code name="html" language="html"}}
+                    {{> input/editor-code name="js" language="js"}}
+                    {{> input/editor-code name="css" language="css"}}
                 </div>
             </section>
             <section>
                 <label for="tag-internal">Interne Tags</label>
-                {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter tag "internal:true")}}
+                {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter tag "internal:true") name="tag_internal"}}
                 <label for="tag-external">Externe Tags</label>
-                {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter tag "internal:false")}}
+                {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter tag "internal:false") name="tag_external"}}
             </section>
         </div>
         <aside>
             <section>
                 <label for="slug">Slug</label>
-                <input type="text" name="slug" value="{{slug}}" placeholder="Slug eingeben" onkeydown="validateSlug(this)" oninput="updateSlugPreview(this)">
+                <input type="text" name="slug" value="{{slug}}" {{#if default}}disabled{{else}}placeholder="Slug eingeben" onkeydown="validateSlug(this)" oninput="updateSlugPreview(this)"{{/if}}>
                 <p class="slug-preview">
                     <span class="root">{{@root.setting.core.link.root.url}}/</span><span class="slug">{{slug}}</span>
                 </p>
@@ -115,13 +59,3 @@
         </aside>
     </form>
 {{/filter}}
-
-{{#insert "script"}}
-    <script>
-        const togglePageDelete = document.querySelector('.icon-toggle[data-action="delete"]');
-        const overlayPageDelete = document.querySelector("#overlay-page-delete");
-        togglePageDelete.addEventListener("click", function() {
-            toggleOverlay(overlayPageDelete, true);
-        });
-    </script>
-{{/insert}}

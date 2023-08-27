@@ -1,43 +1,82 @@
+import advisorCreate from "./advisor/create.js";
+import advisorDelete from "./advisor/delete.js";
+import advisorUpdate from "./advisor/update.js";
 import apiRouteAdvisorGet from "./api/route/advisor/get.js";
 import apiRouteAdvisorList from "./api/route/advisor/list.js";
 import apiRouteArticleGet from "./api/route/article/get.js";
 import apiRouteArticleList from "./api/route/article/list.js";
 import articleCreate from "./article/create.js";
 import articleUpdate from "./article/update.js";
+import businessCreate from "./business/create.js";
+import businessDelete from "./business/delete.js";
+import businessUpdate from "./business/update.js";
 import cartAddArticle from "./cart/add_article.js";
 import cartCreate from "./cart/create.js";
 import cartGetByOwner from "./cart/get_by_owner.js";
 import fileFileCreateDirectory from "./file/file/create_directory.js";
 import fileFileCreateFile from "./file/file/create_file.js";
+import fileMediaCreateFile from "./file/media/create_file.js";
+import fileMediaGetForResource from "./file/media/get-for-resource.js";
+import fileSharedDelete from "./file/shared/delete.js";
 import orderCancel from "./order/cancel.js";
 import orderCreate from "./order/create.js";
 import orderCreateFromCart from "./order/create_from_cart.js";
 import orderCreateFromSessionCart from "./order/create_from_session_cart.js";
+import memberCreate from "./member/create.js";
+import memberDelete from "./member/delete.js";
+import memberUpdate from "./member/update.js";
 import pageCreate from "./page/create.js";
 import pageDelete from "./page/delete.js";
 import pageUpdate from "./page/update.js";
 import postCreate from "./post/create.js";
 import postDelete from "./post/delete.js";
 import postUpdate from "./post/update.js";
+import promotionCreate from "./promotion/create.js";
+import promotionDelete from "./promotion/delete.js";
+import promotionUpdate from "./promotion/update.js";
 import renderSite from "./render/site.js";
+import roleCreate from "./role/create.js";
+import roleDelete from "./role/delete.js";
+import roleUpdate from "./role/update.js";
 import searchBackend from "./search/backend.js";
 import searchFrontend from "./search/frontend.js";
 import sessionSigninRequest from "./session/signin/request.js";
 import sessionSigninVerify from "./session/signin/verify.js";
+import tagCreate from "./tag/create.js";
+import tagDelete from "./tag/delete.js";
+import tagUpdate from "./tag/update.js";
+import userCreate from "./user/create.js";
+import userDelete from "./user/delete.js";
+import userUpdate from "./user/update.js";
+import vacancyCreate from "./vacancy/create.js";
+import vacancyDelete from "./vacancy/delete.js";
+import vacancyUpdate from "./vacancy/update.js";
 
 export default {
+    "advisor/create": advisorCreate,
+    "advisor/delete": advisorDelete,
+    "advisor/udpate": advisorUpdate,
     "api/route/advisor/get": apiRouteAdvisorGet,
     "api/route/advisor/list": apiRouteAdvisorList,
     "api/route/article/get": apiRouteArticleGet,
     "api/route/article/list": apiRouteArticleList,
     "article/create": articleCreate,
     "article/update": articleUpdate,
+    "business/create": businessCreate,
+    "business/delete": businessDelete,
+    "business/update": businessUpdate,
     "cart/add_article": cartAddArticle,
     "cart/checkout": orderCreateFromCart,
     "cart/create": cartCreate,
     "cart/get_by_owner": cartGetByOwner,
     "file/file/createDirectory": fileFileCreateDirectory,
     "file/file/createFile": fileFileCreateFile,
+    "file/media/createFile": fileMediaCreateFile,
+    "file/media/get-for-resource": fileMediaGetForResource,
+    "file/shared/delete": fileSharedDelete,
+    "member/create": memberCreate,
+    "member/delete": memberDelete,
+    "member/update": memberUpdate,
     "order/cancel": orderCancel,
     "order/create": orderCreate,
     "order/create_from_cart": orderCreateFromCart,
@@ -48,9 +87,24 @@ export default {
     "post/create": postCreate,
     "post/update": postUpdate,
     "post/delete": postDelete,
+    "promotion/create": promotionCreate,
+    "promotion/delete": promotionDelete,
+    "promotion/update": promotionUpdate,
     "render/site": renderSite,
+    "role/create": roleCreate,
+    "role/delete": roleDelete,
+    "role/update": roleUpdate,
     "search/backend": searchBackend,
     "search/frontend": searchFrontend,
     "session/signin/request": sessionSigninRequest,
-    "session/signin/verify": sessionSigninVerify
+    "session/signin/verify": sessionSigninVerify,
+    "tag/create": tagCreate,
+    "tag/delete": tagDelete,
+    "tag/update": tagUpdate,
+    "user/create": userCreate,
+    "user/delete": userDelete,
+    "user/update": userUpdate,
+    "vacancy/create": vacancyCreate,
+    "vacancy/delete": vacancyDelete,
+    "vacancy/update": vacancyUpdate
 }

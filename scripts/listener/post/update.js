@@ -1,8 +1,9 @@
 import hook from "../../hook/index.js";
 
-export default function (target, options, utility) {
+export default async function (target, options, utility) {
     try {
         const { client, session } = utility;
+        client.execute("toggleLoadingOverlay", true);
         const { uuid: updated_by } = session.getIssuer();
         const { uuid } = options;
         if (!uuid) {
@@ -10,23 +11,23 @@ export default function (target, options, utility) {
         }
         const postData = {
             uuid,
-            slug,
-            title,
-            html,
-            css,
-            js,
-            excerpt,
-            published,
-            restricted,
-            featured,
-            published_at,
+            slug: undefined,
+            title: undefined,
+            html: undefined,
+            css: undefined,
+            js: undefined,
+            excerpt: undefined,
+            published: undefined,
+            restricted: undefined,
+            featured: undefined,
+            published_at: undefined,
             updated_by,
             field: []
         };
         for (const item of target) {
             switch (item.attributes.name) {
                 default:
-                    if (item.attributes.name in articleData) {
+                    if (item.attributes.name in postData) {
                         postData[item.attributes.name] = item.value;
                         continue
                     }
@@ -38,8 +39,10 @@ export default function (target, options, utility) {
             }
         }
         console.log(postData)
+        await hook["post/update"](postData);
+        await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Artikel ${articleData.name} erfolgreich aktualisiert.`);
+        client.execute("displayStatusOverlay", "#overlay-status-success", `Artikel ${postData.slug} erfolgreich aktualisiert.`);
     } catch(error) {
         throw error
     }

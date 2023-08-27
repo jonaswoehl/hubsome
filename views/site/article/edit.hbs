@@ -4,39 +4,14 @@
 
         </aside>
         <div>
-            <div class="resource-toolbar">
-                <div>Artikel: {{name}}</div>
-                <div class="icons">
-                    <div class="icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
-                    <div class="icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
-                    <div class="icon-toggle">{{{svg "images/icons/upload.svg"}}}</div>
-                    {{#unless default}}<div class="icon-toggle" data-action="delete">{{{svg "images/icons/bin.svg"}}}</div>{{/unless}}
-                </div>
-                <button type="submit">Änderungen speichern</button>
-                {{#insert "overlay"}}
-                    <form id="overlay-page-delete" class="overlay-static overlay-confirm hidden" {{on "submit" "page/delete" option-uuid=uuid target="input" name="page-delete"}}>
-                        <h2>Möchten Sie die {{terminology type="resource" term="page"}} {{slug}} wirklich löschen?</h2>
-                        <p>Das Löschen kann im Anschluss nicht mehr rückgänig gemacht werden.</p>
-                        <input type="text" name="slug" placeholder="Geben Sie zur Bestätigung '{{slug}}' ein.">
-                        <button class="delete" type="submit" {{on "click" for="page-delete"}}>{{terminology type="resource" term="page"}} löschen</button>
-                    </form>
-                {{/insert}}
-            </div>
-            <section class="article-header">
-                {{{avatar first_initial=name size="m" update=true resource_group="article" resource_uuid=uuid}}}
-                <div>
-                    <div class="name">
-                        <h2>{{name}}</h2>
-                    </div>
-                    {{> resource-edit-header}}
-                </div>
-            </section>
+            {{> resource-edit-header}}
             <section>
                 <label for="reference_number">Artikelnummer</label>
                 <input type="text" name="reference_number" value="{{reference_number}}">
                 <label for="name">Bezeichnung</label>
                 <input type="text" name="name" value="{{name}}">
-                {{> input/editor-code name="description" value=description}}
+                <label for="description">Beschreibung</label>
+                {{> input/editor-code name="description" language="html" empty=(parentOverwrite "description")}}
                 <label for="vendor">Hersteller</label>
                 <select name="vendor">
                     {{#unless vendor_uuid}}<option disabled selected value="null">-</option>{{/unless}}
@@ -56,14 +31,42 @@
                 <input type="number" step="0.01" name="price_sales" {{#if price_cost}}value="{{price_sales}}"{{else}}{{#if parent}}placeholder="{{parent.price_sales}}"{{/if}}{{/if}}>
             </section>
             <section>
+                <h1>Verknüfungen</h1>
+                {{#if parent}}
+                    {{#with parent}}
+                        <p>Dieser {{terminology type="resource" term="article"}} ist eine Variante von {{terminology type="resource" term="article"}} <strong><a href="/backend/article/edit?uuid={{uuid}}">{{name}}</a></strong>.</p>
+                    {{/with}}
+                {{else}}
+                    <div>
+                        <label for="version">Artikel hat Varianten</label>
+                        {{> input/toggle active=version name="version"}}
+                        <div id="article-select-container" class="{{#unless version}}disabled{{/unless}}">
+                            <label for="article">Varianten</label>
+                            {{> input/multi-select name="article" option=(sort @root.article "name:ascending") result=children}}
+                        </div>
+                    </div>
+                {{/if}}
+                {{#insert "script"}}
+                    <script>
+                        const formArticleUpdate = document.querySelector("#article-update");
+                        const toggleArticleVersion = formArticleUpdate.querySelector(".toggle[data-name=version]");
+                        const articleSelectContainer = formArticleUpdate.querySelector("#article-select-container");
+                        toggleArticleVersion.addEventListener("click", function(item) {
+                            console.log("input")
+                            if (toggleArticleVersion.dataset.active === "true") {
+                                articleSelectContainer.classList.remove("disabled");
+                            } else {
+                                articleSelectContainer.classList.add("disabled");
+                            }
+                        })
+                    </script>
+                {{/insert}}
+            </section>
+            <section>
                 <h1>Kategorisierung</h1>
-                <label for="version">Artikel hat Varianten</label>
-                {{> input/toggle active=version name="version"}}
-                <label for="">Varianten</label>
-                {{> input/multi-select option=@root.article result=children name="article"}}
-                <label for="">Interne Tags</label>
+                <label for="tag_internal">Interne Tags</label>
                 {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter tag "internal:true") name="tag_internal"}}
-                <label for="">Externe Tags</label>
+                <label for="tag_external">Externe Tags</label>
                 {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter tag "internal:false") name="tag_external"}}
             </section>
             <section>
@@ -84,65 +87,8 @@
     #article-update > div {
         padding: 0 max(100px, 10%);
     }
-    .article-header {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        gap: 2rem;
-    }
 
-    .article-header .name {
-        display: grid;
-        grid-auto-flow: column;
-        justify-content: start;
-        align-content: center;
-        margin-bottom: 1rem;
-    }
-
-    .article-header h2 {
-        font-weight: 600;
-        font-size: 2rem;
-        display: inline;
-        margin-bottom: unset;
-    }
-
-    .article-header > .avatar {
-        height: 100px;
-        margin: auto 0;
-    }
-
-    .avatar:has(img) {
-        background: linear-gradient(90deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.05));
-        border: unset;
-    }
-
-    .article-header .history {
-        display: grid;
-        grid-auto-flow: column;
-        grid-template-columns: auto auto;
-        justify-content: start;
-        gap: 0 2rem;
-    }
-
-    .article-header .history > div:not(:nth-child(1), :nth-child(2)) {
-        grid-column: 2;
-    }
-    
-    .article-header .history::before {
-        content: "";
-        display: block;
-        height: 1px;
-        background-color: var(--color-primary-shade-1);
-        margin-bottom: 1rem;
-        grid-column: 1 / -1;
-    }
-
-    .article-header .history .avatar {
-        height: 2rem;
-        display: inline-grid;
-        margin-left: 1rem;
-    }
-
-    .monaco-editor {
+    .editor {
         height: 25vh;
     }
 </style>

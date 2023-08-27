@@ -4,10 +4,14 @@
 <div>
     {{> resource-list resource=vacancy resource_string="vacancy"}}
     {{#*inline "overlay/resource-add"}}
-        <label for="first_name">Vorname</label>
-        <input type="text" name="first_name" placeholder="Vorname">
-        <label for="last_name">Nachname</label>
-        <input type="text" name="last_name" placeholder="Nachname">
+        <label for="title">Bezeichnung</label>
+        <input type="text" name="title" placeholder="Bezeichnung">
+        <label for="division">Abteilung</label>
+        <select name="division">
+            {{#foreach @root.division}}
+                <option value="{{uuid}}">{{name}}</option>
+            {{/foreach}}
+        </select>
         <label for="business">Unternehmen</label>
         <select name="business">
             {{#foreach @root.business}}

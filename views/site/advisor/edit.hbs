@@ -1,168 +1,47 @@
-{{!-- insert for the header of the content --}}
-{{#insert "backend_content-header"}}
-  <div class="content-header_item content-header_icons">
-    <div class="content-header_icon-section">
-      <a class="content-header_icon" href="/backend/advisor/delete?uuid={{advisor.uuid}}">{{{svg "images/icons/bin.svg"}}}</a>
-    </div>
-  </div>
-  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_advisor-edit">Speichern</button>
-{{/insert}}
+{{#filter @root.advisor (concat "uuid:" connection.request.query.uuid) output="first"}}
+    <form {{on "submit" "advisor/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
+        <aside>
 
-{{!-- basic advisor information --}}
-<div class="content-item content-profile-header">
-  {{{avatar first_initial=advisor.first_name last_initial=advisor.last_name update=true resource_group="advisor" resource_uuid=advisor.uuid size="s"}}}
-  <div class="">
-    <div class="content-profile-header-primary font_strong">{{advisor.first_name}} {{advisor.last_name}}</div>
-    <div class="content-profile-header-secondary">{{> profile-header_event resource=advisor}}</div>
-  </div>
-</div>
-{{!-- main content --}}
-<div class="content-item content-profile-body">
-  {{!-- main section --}}
-  {{!-- advisor edit --}}
-  <form class="content-form content-profile-form" id="form_advisor-edit" method="post" data-uuid="{{advisor.uuid}}" data-shortcut="true">
-    <nav>
-      <div class="slide-toggle">Stammdaten</div>
-      <div class="slide-toggle">Kategorisierung</div>
-      <div class="slide-toggle">Sichtbarkeit</div>
-      <div class="indicator"></div>
-    </nav>
-    <main class="content">
-      <div class="content-form-slide">
-        {{!-- section --}}
-        {{!-- contact data --}}
-        <section class="form_section">
-          <h1 class="form_section-title">Kontaktdaten</h1>
-          {{!-- row --}}
-          <div class="form_section-element form_section-row">
-            {{!-- gender select --}}
-            <div class="form_section-row-item form_input-container">
-              <label class="form_input-label" for="gender">Geschlecht</label>
-              {{> input/select this targetGroup=advisor resourceGroup="gender" selectOption=gender}}
-            </div>
-            <div class="form_section-row-item form_input-container">
-              <label class="form_input-label" for="title">Titel</label>
-              <input type="text" name="title" value="{{advisor.title}}">
-            </div>
-          </div>
-          {{!-- row --}}
-          <div class="form_section-element form_section-row">
-            {{!-- first name --}}
-            <div class="form_section-row-item form_input-container">
-              <label class="form_input-label" for="firstName">Vorname</label>
-              <input type="text" name="firstName" value="{{advisor.first_name}}">
-            </div>
-            {{!-- last name --}}
-            <div class="form_section-row-item form_input-container">
-              <label class="form_input-label" for="lastName">Nachname</label>
-              <input type="text" name="lastName" value="{{advisor.last_name}}">
-            </div>
-          </div>
-          {{!-- row --}}
-          <div class="form_section-element form-section-row">
-            {{!-- email --}}
-            <div class="form_section-row-item form_input-container">
-              <label class="form_input-label" for="email">E-Mail</label>
-              <input type="text" name="email" value="{{advisor.email}}">
-            </div>
-          </div>
-        </section>
-        <section>
-          {{!-- custom properties --}}
-          {{> property-custom resource=advisor resource_string="advisor"}}
-          {{#foreach advisor.custom}}
-            {{#lookupArray ../core.property.advisor "code" this}}
-              <div class="form_section-element form_input-container" data-type="property">
-                <label class="form_input-label" for="{{code}}">{{name}}</label>
-                {{#has type "==" "html"}}{{> input/editor-code input=(lookup ../../advisor code) language="html" resourceGroup="property" name=code}}{{/has}}
-                {{#has type "==" "text"}}<input type="text" name="{{code}}" value="{{lookup ../../advisor code}}">{{/has}}
-                {{#has type "==" "variable"}}<input type="text" name="{{code}}" value="{{lookup ../../advisor code}}">{{/has}}
-                {{#has type "==" "number"}}<input type="number" step=".01" name="{{code}}" value="{{lookup ../../advisor code}}">{{/has}}
-              </div>
-            {{/lookupArray}}
-          {{/foreach}}
-        </section>
-        {{!-- section --}}
-        {{!-- business --}}
-        <section class="form_section">
-          <h1 class="form_section-title">Unternehmen</h1>
-          {{!-- business select --}}
-          <div class="form_input-container">
-            <label class="form_input-label" for="business">Unternehmen</label>
-            {{> input/select this targetGroup=advisor resourceGroup="business" selectOption=business}}
-          </div>
-          {{!-- row --}}
-          <div class="form_section-element form_section-row">
-            {{!-- division select --}}
-            <div class="form_section-row-item form_input-container">
-              <label class="form_input-label" for="business">Abteilung</label>
-              {{> input/select this targetGroup=advisor resourceGroup="division" selectOption=division}}
-            </div>
-          </div>
-        </section>
-      </div>
-      <div class="content-form-slide">
-        {{!-- section --}}
-        {{!-- access rights --}}
-        <section class="form_section">
-          <h1 class="form_section-title">Zugriffsberechtigungen</h1>
-          <p class="form_section-description">Die Zugriffsberechtigungen gelten auf globaler Ebene. D.h., eine Änderung hier wird auf alle Partner übertragen, die mit diesem Unternehmen verknüpft sind. Abweichend davon können auf Ebene der einzelnen Partner abweichende Zugriffsberechtigungen definiert werden.</p>
-          {{!-- active --}}
-          <div class="form_section-element">
-            <div class="form_section-item-toggle-information">
-              <div class="form_section-item-toggle-header">Status</div>
-              <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, wird der Kundenberater nicht angezeigt.<br>Kunden, welchen er/sie zugewiesen wurde, wird ein allgemeiner Ansprechpartner angezeigt.</div>
-            </div>
-            {{> input/toggle attribute="active" targetGroup=advisor resource="advisor"}}
-          </div>
-        </section>
-      </div>
-      <div class="content-form-slide">
-        {{!-- communication preferences --}}
-        <section class="form_section">
-          <h1 class="form_section-title">Kommunikationseinstellungen</h1>
-          <div class="form_section-element">
-            <div class="form_section-item-toggle-information">
-              <div class="form_section-item-toggle-header">E-Mail-Updates</div>
-              <div class="form_section-item-toggle-description">Ist die Option deaktiviert, erhält der Partner keinerlei E-Mails, außer im Zuge des Login-Prozesses.</div>
-            </div>
-            {{> input/toggle attribute="email_update" targetGroup=advisor resource="advisor"}}
-          </div>
-        </section>
-      </div>
-    </main>
-  </form>
-  {{!-- main section --}}
-  {{!-- businesses linked to the advisor --}}
-  <div class="backend_content-account-event content-profile-item">
-    <h1 class="form_section-title">Verknüpfte Unternehmen</h1>
-    {{#if advisor.has_business}}
-    <p>Insgesamt: {{advisor.has_business.length}}</p>
-    <ul class="backend_account-event-list">
-      <li class="backend_account-event-list-row backend_account-event-list-header">
-        <div class="backend_account-event-list-column-main">Name</div>
-      </li>
-      {{#each advisor.has_business}}
-      <li class="backend_account-event-list-row">
-        <div class="backend_account-event-list-column-main">
-          {{this.name}}
+        </aside>
+        <div>
+            {{> resource-edit-header}}
+            <section>
+                <label for="gender">Geschlecht</label>
+                <select name="gender">
+                    {{#foreach @root.gender}}
+                        <option value="{{uuid}}" {{#has uuid "===" ../gender_uuid}}selected{{/has}}>{{name}}</option>
+                    {{/foreach}}
+                </select>
+                <label for="first_name">Vorname</label>
+                <input type="text" name="first_name" value="{{first_name}}" placeholder="Vorname">
+                <label for="last_name">Nachname</label>
+                <input type="text" name="last_name" value="{{last_name}}" placeholder="Nachname">
+            </section>
+            <section>
+                <label for="email">E-Mail</label>
+                <input type="text" name="email" value="{{email}}" placeholder="E-Mail">
+                <label for="business">Unternehmen</label>
+                <select name="business">
+                    {{#foreach @root.business}}
+                        <option value="{{uuid}}" {{#has uuid "===" ../business_uuid}}selected{{/has}}>{{name}}</option>
+                    {{/foreach}}
+                </select>
+                <label for="division">Abteilung</label>
+                <select name="division">
+                    {{#foreach @root.division}}
+                        <option value="{{uuid}}" {{#has uuid "===" ../division_uuid}}selected{{/has}}>{{name}}</option>
+                    {{/foreach}}
+                </select>
+            </section>
+            <section>
+                {{> field}}
+            </section>
         </div>
-      </li>
-      {{/each}}
-    </ul>
-    {{else}}
-        Es sind noch keine Einträge vorhanden.
-    {{/if}}
-  </div>
-</div>
-
-{{!-- custom inserts into layout --}}
-{{!-- overlays --}}
-{{#insert "overlay"}}
-  {{> overlay/success}}
-  {{> overlay/error}}
-{{/insert}}
-{{!-- scripts --}}
-{{#insert "scripts"}}
-  <script type="text/javascript" src="{{asset "scripts/advisor.js"}}"></script>
-{{/insert}}
+        <aside>
+            <section>
+                <label for="active">Aktiv</label>
+                {{> input/toggle name="active" active=active}}
+            </section>
+        </aside>
+    </form>
+{{/filter}}

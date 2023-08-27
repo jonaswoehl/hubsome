@@ -1,16 +1,15 @@
 import * as articleHasResource from "../article_has_resource/index.js";
 import * as databaseFile from "../file/index.js";
 import * as databaseSetting from "../setting/index.js";
-import * as databaseField from "../field/index.js";
 import * as databaseBusiness from "../business/index.js";
 import * as file from "../../file/index.js";
 import * as core from "../../core/index.js"
 import * as config from "../../../config.js";
 import path from "path";
+import { markField } from "../field/shared.js";
 const database = {
     articleHasResource: articleHasResource,
     business: databaseBusiness,
-    field: databaseField,
     file: databaseFile,
     setting: databaseSetting
 }
@@ -65,6 +64,7 @@ async function extend(articleItem, options) {
             articleItem.vendor = await database.business.data.get(articleItem.vendor_uuid);
             await database.business.shared.extendResource(articleItem.vendor);
         }
+        markField("article", articleItem)
         articleItem._resource = "article";
         return articleItem
     } catch (error) {

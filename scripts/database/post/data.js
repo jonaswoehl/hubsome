@@ -26,8 +26,8 @@ function create(postData) {
             created_by
         } = postData;
         connection.query({
-            sql: "INSERT INTO post (uuid, slug, title, html, css, js, excerpt, published, featured, restricted, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, slug, title, html, css, js, excerpt, published, featured, restricted, created_by]
+            sql: "INSERT INTO post (uuid, slug, title, html, css, js, excerpt, published, featured, restricted, published_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [uuid, slug, title, html, css, js, excerpt, published, featured, restricted, published_at, created_by]
         }, async function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -166,4 +166,29 @@ function updateProperty(uuid, property, value) {
     })
 }
 
-export { create, get, getBySlug, update, updateHtml, updateCss, updateJs, updateProperty };
+function remove(postUuid) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "DELETE FROM post WHERE uuid=?",
+            values: [postUuid]
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+export { 
+    create, 
+    get, 
+    getBySlug, 
+    update, 
+    updateHtml, 
+    updateCss, 
+    updateJs, 
+    updateProperty,
+    remove
+};

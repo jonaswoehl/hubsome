@@ -1,0 +1,29 @@
+import hook from "../../hook/index.js";
+
+export default async function (target, options, utility) {
+    const { client, session } = utility;
+    try {
+        client.execute("toggleLoadingOverlay", true);
+        const { uuid: created_by } = session.getIssuer();
+        const tagData = {
+            name: undefined,
+            slug: undefined,
+            created_by
+        }
+        for (const item of target) {
+            if (item.attributes.name in tagData === false) {
+                continue
+            }
+            tagData[item.attributes.name] = item.value
+        }
+        await hook["tag/create"](tagData);
+        await client.refresh();
+        client.execute("toggleLoadingOverlay", false);
+        client.execute("displayStatusOverlay", "#overlay-status-success", `Tag ${tagData.name} erfolgreich erstellt.`);
+        client.execute("toggleOverlay", "#overlay-post-create", false);
+    } catch(error) {
+        client.execute("toggleLoadingOverlay", false);
+        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Erstellen des Tags: ${error}`);
+        throw error
+    }
+}

@@ -1,136 +1,60 @@
-{{!-- insert for the header of the content --}}
-{{#insert "backend_content-header"}}
-<div class="content-header_item content-header_icons">
-    <div class="content-header_icon-section">
-        <a class="content-header_icon" href="/backend/vacancy/delete?uuid={{vacancy.uuid}}">{{{svg
-            "images/icons/bin.svg"}}}</a>
-    </div>
-</div>
-<button class="content-header_item button button_main-action" type="submit" name="button" form="form-vacancy-update">Speichern</button>
-{{/insert}}
+{{#filter @root.vacancy (concat "uuid:" connection.request.query.uuid) output="first"}}
+    <form {{on "submit" "vacancy/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
+        <aside>
 
-<div class="content-item content-profile-header">
-    {{{avatar vacancy.title}}}
-    <div class="">
-        <div class="content-profile-header-primary font_strong">{{vacancy.name}}</div>
-        <div class="content-profile-header-secondary font_light">
-            Erstellt: {{date vacancy.created_at "dd.mm.yyyy hh:mm"}}
-            {{#if vacancy.created_by}} von
-            {{#if vacancy.created_by.placeholder}}
-            {{vacancy.created_by.placeholder}}{{else}}{{vacancy.created_by.first_name}} {{vacancy.created_by.last_name}}
-            {{/if}}
-            {{/if}}<br>
-            Zuletzt geändert: {{date vacancy.updated_at "dd.mm.yyyy hh:mm"}}
-            {{#if vacancy.updated_by}} von
-            {{#if
-            vacancy.updated_by.placeholder}}{{vacancy.updated_by.placeholder}}{{else}}{{vacancy.updated_by.first_name}}
-            {{vacancy.updated_by.last_name}}
-            {{/if}}
-            {{/if}}
+        </aside>
+        <div>
+            {{> resource-edit-header}}
+            <label for="title">Bezeichnung</label>
+            <input type="text" name="title" value="{{title}}" placeholder="Bezeichnung">
+            <label for="description">Beschreibung</label>
+            {{> input/editor-code name="description" language="html"}}
+            <label for="assignment">Aufgaben</label>
+            {{> input/editor-code name="assignment" language="html"}}
+            <label for="qualification">Profil</label>
+            {{> input/editor-code name="qualification" language="html"}}
+            <label for="benefit">Vorteile</label>
+            {{> input/editor-code name="benefit" language="html"}}
         </div>
-    </div>
-</div>
-
-<div class="content-item content-profile-body">
-    {{!-- main section --}}
-    {{!-- vacancy edit form --}}
-    <form class="content-form content-profile-form content-profile-item" id="form-vacancy-update" name="form-vacancy-update" method="post" data-shortcut="true" data-uuid="{{vacancy.uuid}}">
-        {{!-- section --}}
-        {{!-- basic data --}}
-        <section class="forn_section">
-            {{!-- cover image upload --}}
-            <div class="file-dropzone" data-file-resource-group="media" data-media-resource-group="cover" data-resource-group="vacancy" data-resource-uuid="{{vacancy.uuid}}" data-drop-resource="file" data-drop-resource-group="media" data-drop-media-resource-group="cover">
-            <div class="import_file-icon">
-                {{{svg "images/icons/upload.svg"}}}
-            </div>
-            <img class="import_file-preview" src="/media/vacancy/{{vacancy.uuid}}/cover/cover_l.png" alt="post cover image">{{!-- placeholder --}}
-            <input type="file" name="import_file" value="">
-            </div>
-        </section>
-        <section class="form_section">
-            {{!-- row --}}
-            <div class="form_section-element form_input-container">
-                <label class="form_input-label" for="title">Bezeichnung</label>
-                <input type="text" name="title" value="{{vacancy.title}}">
-            </div>
-        </section>
-        {{!-- section --}}
-        {{!-- description --}}
-        <section class="form_section">
-            <h1 class="form_section-title">Beschreibung</h1>
-            {{!-- external description --}}
-            <div class="form_section-element form_input-container">
-                <label class="form_input-label" for="description">Beschreibung</label>
-                <textarea name="description" rows="3">{{vacancy.description}}</textarea>
-            </div>
-            <div class="form_section-element form_input-container">
-                <label class="form_input-label" for="business">Unternehmen</label>
-                <select name="business">
-                    {{#foreach business}}
-                        <option value="{{uuid}}" {{#has uuid "==" @root.vacancy.business_uuid}}selected{{/has}}>{{name}}</option>
-                    {{/foreach}}
-                </select>
-            </div>
-            <div class="form_section-element form_input-container">
-                <label class="form_input-label" for="division">Abteilung</label>
-                <select name="division">
-                    {{#foreach division}}
-                        <option value="{{uuid}}" {{#has uuid "==" @root.vacancy.division_uuid}}selected{{/has}}>{{name}}</option>
-                    {{/foreach}}
-                </select>
-            </div>
-            <h1 class="form_section-title">Aufgaben</h1>
-            {{!-- external description --}}
-            <div class="form_section-element form_input-container">
-                <label class="form_input-label" for="assignment">Aufgaben</label>
-                {{~> input/editor-code input=vacancy.assignment language="html" resourceGroup="vacancy" property="assignment"}}
-            </div>
-            <h1 class="form_section-title">Vorteile</h1>
-            {{!-- external description --}}
-            <div class="form_section-element form_input-container">
-                <label class="form_input-label" for="qualification">Erwartete Qualifikation</label>
-                {{~> input/editor-code input=vacancy.qualification language="html" resourceGroup="vacancy" property="qualification"}}
-            </div>
-            <h1 class="form_section-title">Vorteile</h1>
-            {{!-- external description --}}
-            <div class="form_section-element form_input-container">
-                <label class="form_input-label" for="benefit">Beschreibung Extern</label>
-                {{~> input/editor-code input=vacancy.benefit language="html" resourceGroup="vacancy" property="benefit"}}
-            </div>
-        </section>
-        {{!-- section --}}
-          <div class="form_section-element form_input-container">
-            <label class="form_input-label" for="start-at">Einstellung ab </label>
-            <input type="date" name="start-at" value="{{format "date" "yyyy-mm-dd" vacancy.start_at}}">
-          </div>
-          <div class="form_section-element form_input-container">
-            <label class="form_input-label" for="end-at">Befristung</label>
-            <input type="date" name="end-at" value="{{format "date" "yyyy-mm-dd" vacancy.end_at}}">
-          </div>
-        {{!-- visibility --}}
-        <section class="form_section">
-            <h1 class="form_section-title">Sichtbarkeit</h1>
-            {{!-- active --}}
-            <div class="form_section-element">
-                <div class="form_section-item-toggle-information">
-                    <div class="form_section-item-toggle-header">Status</div>
-                    <div class="form_section-item-toggle-description">Wenn der Status "inaktiv" ist, kann sich der
-                        Partner nicht einloggen.</div>
+        <aside>
+            <section>
+                <div class="file-dropzone">
+                    <img src="{{media "cover" size="m"}}" alt="">
+                    <input type="file" {{on "input" "file/upload-media" type="transfer" name="media" option-resource=(instanceOf this) option-uuid=uuid option-type="cover"}}>
                 </div>
-                {{> input/toggle attribute="active" targetGroup=vacancy resource="vacancy"}}
-            </div>
-        </section>
+            </section>
+            <section>
+                <label for="active">Aktiv</label>
+                {{> input/toggle name="active" active=active}}
+            </section>
+            <section>
+                <label for="start_at">Beginn</label>
+                <input type="date" name="start_at" value="{{format "date" "yyyy-mm-dd" start_at}}">
+                <label for="end_at">Befristung</label>
+                <input type="date" name="end_at" value="{{format "date" "yyyy-mm-dd" end_at}}">
+            </section>
+            <section>
+                <label for="business">Unternehmen</label>
+                <select name="business">
+                    {{#foreach @root.business}}
+                        <option value="{{uuid}}" {{#has uuid "===" ../business_uuid}}selected{{/has}}>{{name}}</option>
+                    {{/foreach}}
+                </select>
+                <label for="business">Abteilung</label>
+                <select name="division">
+                    {{#foreach @root.division}}
+                        <option value="{{uuid}}" {{#has uuid "===" ../division_uuid}}selected{{/has}}>{{name}}</option>
+                    {{/foreach}}
+                </select>
+            </section>
+        </aside>
     </form>
-</div>
+{{/filter}}
 
-{{!-- custom inserts into layout --}}
-{{!-- overlays --}}
-{{#insert "overlay"}}
-    {{> overlay/success}}
-    {{> overlay/error}}
-    {{> overlay/progress}}
-{{/insert}}
-{{!-- scripts --}}
-{{#insert "scripts"}}
-    <script type="text/javascript" src="{{asset "scripts/vacancy.js"}}"></script>
+{{#insert "style"}}
+    <style>
+        .editor {
+            height: min(50vh, 500px);
+        }
+    </style>
 {{/insert}}
