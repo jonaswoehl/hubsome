@@ -28,7 +28,7 @@ router.get("/:uuid", async function (req, res) {
                 switch (fileData.type) {
                     // requested file is of type "file"
                     case "file":
-                        pathAbsolute = file.utility.makePathAbsolute(path.join(fileData.path, fileData.name + fileData.extension), "file");
+                        pathAbsolute = file.utility.makePathAbsolute(path.join(fileData.path, `${fileData.name}.${fileData.extension}`), "file");
                         break;
                     // requested file is of type "directory"
                     // creates an archive
@@ -44,17 +44,17 @@ router.get("/:uuid", async function (req, res) {
                 }
                 break;
             case "backup":
-                pathAbsolute = file.utility.makePathAbsolute(path.join(fileData.path, fileData.name + fileData.extension), "backup");
+                pathAbsolute = file.utility.makePathAbsolute(path.join(fileData.path, `${fileData.name}.${fileData.extension}`), "backup");
                 break;
             case "media":
-                pathAbsolute = file.utility.makePathAbsolute(path.join(fileData.path, fileData.name + fileData.extension), "media");
+                pathAbsolute = file.utility.makePathAbsolute(path.join(fileData.path, `${fileData.name}.${fileData.extension}`), "media");
                 break;
             default:
                 throw new shared.status.Status(404);
         }
         if ("name" in req.query) {
             // set the custom filename provided via the url query inside the headers
-            res.set("Content-Disposition", `attachment;filename=${req.query.name}${fileData.extension}`);
+            res.set("Content-Disposition", `attachment;filename=${req.query.name}.${fileData.extension}`);
             res.sendFile(pathAbsolute, function (error) {
                 if (error) {
                     throw error
