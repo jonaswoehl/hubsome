@@ -13,7 +13,7 @@
     <title>{{setting.core.link.root.name}} - Backend</title>
 </head>
 
-<body data-theme="light">
+<body data-theme="{{session.user.config.theme}}">
     <header>
         <nav>
             {{#filter @root.session.user.role.component "code:dashboard"}}
