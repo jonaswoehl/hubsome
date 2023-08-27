@@ -1,5 +1,11 @@
-<div class="monaco-editor" data-editor-id="{{name}}"></div>
-<input type="hidden" name="{{name}}" value="{{string "replace" value selector="\n" replacement="\n" safe_string=true}}">
+<div class="editor editor-code" data-editor-id="{{name}}">
+    <div class="loading-container"></div>
+    <div class="loading-container"></div>
+    <div class="loading-container"></div>
+    <div class="loading-container"></div>
+    <div class="loading-container"></div>
+</div>
+<input type="hidden" name="{{name}}">
 {{#insert "head" overwrite=true}}
     <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.15.6/min/vs/loader.js"></script>
 {{/insert}}
@@ -7,16 +13,68 @@
 <script>
     require.config({ paths: { 'vs': 'https://unpkg.com/monaco-editor@0.8.3/min/vs' } });
     window.MonacoEnvironment = { getWorkerUrl: () => URL.createObjectURL(new Blob([`self.MonacoEnvironment = { baseUrl: 'https://unpkg.com/monaco-editor@0.41.0/min/' }; importScripts('https://unpkg.com/monaco-editor@0.41.0/min/vs/base/worker/workerMain.js');`], { type: 'text/javascript' })) };
-
-    require(["vs/editor/editor.main"], function () {
-        const editor = monaco.editor.create(document.querySelector('.monaco-editor[data-editor-id="{{name}}"]'), {
-            value: `{{string "replace" value selector="\n" replacement="\n" safe_string=true}}`,
-            language: '{{#if language}}{{language}}{{else}}handlebars{{/if}}',
-            theme: 'vs-dark',
-            automaticLayout: true
-        });
-        editor.getModel().onDidChangeContent(function() {
-            document.querySelector('input[type="hidden"][name="{{name}}"]').value = editor.getValue()
+    socket.emit("editor/raw", {
+        resource: "{{#if resource}}{{instanceOf resource}}{{else}}{{instanceOf this}}{{/if}}",
+        uuid: "{{#if resource}}{{resource.uuid}}{{else}}{{uuid}}{{/if}}",
+        property: "{{name}}"
+    }, function(response) {
+        if (response.status !== "success") {
+            throw response.error
+        }
+        let language;
+        switch ("{{language}}") {
+            case "html":
+            case "":
+                language = "handlebars";
+                break;
+            case "js":
+                language = "javascript";
+                break;
+            default:
+                language = "{{language}}";
+                break;
+        };
+        const inputHidden = document.querySelector('input[type="hidden"][name="{{name}}"]');
+        {{#if (parentOverwrite name resource=resource)}}response.data = null;{{/if}}
+        inputHidden.value = response.data;
+        require(["vs/editor/editor.main"], function () {
+            const editorContainer = document.querySelector('.editor[data-editor-id="{{name}}"]');
+            editorContainer.innerHTML = "";
+            const editor = monaco.editor.create(editorContainer, {
+                value: response.data,
+                language: language,
+                theme: 'vs-dark',
+                automaticLayout: true,
+                scrollBeyondLastLine: false
+            });
+            editor.getModel().onDidChangeContent(function() {
+                inputHidden.value = editor.getValue()
+            });
         });
     });
 </script>
+
+<style>
+    .loading-container {
+        height: 1rem;
+        margin: 1rem 0;
+        border-radius: 8px;
+        width: 100%;
+        background: linear-gradient(45deg, var(--color-primary-shade-1), var(--color-primary-light));
+        background-position: 0vw;
+        animation-name: loading-table;
+        animation-duration: 4s;
+        animation-timing-function: ease-in-out;
+        animation-iteration-count: infinite;
+    }
+
+        @keyframes loading-table {
+        from {
+            background-position: 0vw;
+        }
+
+        to {
+            background-position: 100vw;
+        }
+    }
+</style>
