@@ -1,7 +1,6 @@
 import * as database from "../database/index.js";
 import socketFrontendRoute from "./frontend.js";
 import socketBackendRoute from "./backend.js";
-import { cache as cacheTheme } from "../core/cache/theme.js";
 import * as core from "../core/index.js";
 import * as config from "../../config.js";
 
@@ -13,7 +12,6 @@ const socketListener = new Map();
 export default function (server) {
     const socket = new core.server.websocket.Server(server);
     const namespaceFrontend = socket.of("/");
-    const namespaceCore = socket.of("/_core");
 
     socket.on("connection", async function(socket) {
         socket.session = await getSessionDataFromSocket(socket);
@@ -62,15 +60,8 @@ export default function (server) {
 
     socket.on("disconnection", function(socket) {
         const target = socket.namespace === "/backend" ? "backend" : "frontend";
-        unregisterSessionSocket(socket.session.session_id, target);
         clearSocketSessionListener(socket.session.session_id, target);
-    })
-
-    namespaceCore.on("connection", function(socket) {
-        socketSessionCore.set(socket.session.session_id, socket);
-        socket.on("disconnection", function() {
-            socketSessionCore.delete(socket.session.session_id);
-        })
+        unregisterSessionSocket(socket.session.session_id, target);
     })
 
     namespaceFrontend.on("connection", function (socket) {

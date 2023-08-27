@@ -96,10 +96,12 @@ class Server {
             console.log(`[webSocket] registered new client with uuid ${clientUuid}`)
             this.clientRegistry.set(clientUuid, new this.ClientRegistryDataset(clientSocket));
 
-            webSocket.on("close", function(code, reason) {
-                executeDisconnection();
+            /*
+            webSocket.on("close", async function(code, reason) {
+                await executeDisconnection();
             }.bind(this));
-
+            */
+           
             const executeDisconnection = async function() {
                 console.log(`[webSocket] unregistering socket client with uuid ${clientUuid}`);
                 const clientSocket = this.clientRegistry.get(clientUuid);
@@ -164,7 +166,7 @@ class Server {
                             // disconnection
                             case 1:
                                 console.log(`[webSocket] got disconnect event from client ${clientUuid}`);
-                                executeDisconnection();
+                                await executeDisconnection();
                                 break;
                             // heartbeat
                             case 2:
