@@ -254,6 +254,16 @@
         </div>
     </footer>
     <aside>
+        <div id="overlay-setting" class="overlay-static hidden">
+            <form id="setting-backend-update-theme" {{on "submit" "setting/backend/update-theme" target="select" name="update-theme"}}>
+                <label for="theme">Erscheinungsbild</label>
+                <select name="theme" {{on "input" for="update-theme"}}>
+                    {{#foreach (array "from" "light" "dark" "grey")}}
+                        <option value="{{this}}" {{#has this "===" @root.session.user.config.theme}}selected{{/has}}>{{this}}</option>
+                    {{/foreach}}
+                </select>
+            </form>
+        </div>
         <div id="overlay-status-success" class="overlay-status hidden">
             <p></p>
         </div>
