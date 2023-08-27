@@ -264,15 +264,35 @@ async function get(sessionId, target, options) {
                 }).bind(sessionId),
                 getIssuerConfig: (async function() {
                     const issuer = session.registry.getIssuer(this, target);
-                    const config = await database[issuer.resource].config.getCustom(issuer.uuid);
-                    return config
+                    switch (target) {
+                        case "frontend": {
+                            const config = await database[issuer.resource].config.getCustom(issuer.uuid);
+                            return config
+                        }
+                        case "backend": {
+                            const config = await database.user.config.get(issuer.uuid)
+                            return config
+                        }
+                    }
                 }).bind(sessionId),
                 setIssuerConfig: (async function(config) {
                     const issuer = session.registry.getIssuer(this, target);
-                    await database[issuer.resource].config.updateCustom(config, issuer.uuid);
-                    const cacheSession = core.cache.session.get(sessionId, target, false);
-                    cacheSession.session[issuer.resource].config.custom = config;
-                    cacheSession.session.issuer[target ?? "frontend"].config.custom = config;
+                    switch (target) {
+                        case "frontend": {
+                            await database[issuer.resource].config.updateCustom(config, issuer.uuid);
+                            const cacheSession = core.cache.session.get(sessionId, "frontend", false);
+                            cacheSession.session[issuer.resource].config.custom = config;
+                            cacheSession.session.issuer["frontend"].config.custom = config;
+                            break;
+                        }
+                        case "backend": {
+                            await database.user.config.update(issuer.uuid, config);
+                            const cacheSession = core.cache.session.get(sessionId, "backend", false);
+                            cacheSession.session.user.config = config;
+                            cacheSession.session.issuer["backend"].config = config;
+                            break;
+                        }
+                    }
                     return true
                 }).bind(sessionId),
                 resetIssuerConfig: (async function() {
