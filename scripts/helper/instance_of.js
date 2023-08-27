@@ -21,6 +21,6 @@ export default function (item, resource, options) {
                 }
         }
     } catch(error) {
-        throw error
+        return null
     }
 }
