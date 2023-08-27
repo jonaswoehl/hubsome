@@ -1,10 +1,9 @@
-// --------------------------------------------------
-// to do
-// --------------------------------------------------
 import * as file from "../file/index.js";
 import fs from "fs";
-const cacheMedia = new Map();
 import { cache as cacheCore } from "../core/cache/core.js"
+import { createMediaPathRelative } from "../file/utility.js";
+
+const cacheMedia = new Map();
 
 export default function (type, options) {
     try {
@@ -13,23 +12,34 @@ export default function (type, options) {
         let resource = null;
         let pathRelative = "";
         let mediaPathRelative = "";
-        if (arguments.length === 2 && typeof type !== "string" && Array.isArray(type)) {
-            const array = [...type];
-            type = "custom";
-            const result = [];
-            for (const item of array) {
-                if (item.type === "directory") {
-                    continue
-                }
-                if (item.config && !item.config.resize.original) {
-                    continue
-                }
-                options.hash.name = item.name;
-                options.hash.path = item.path_relative !== "" ? item.path_relative : null;
-                pathRequest = item.path;
-                result.push(getPath.bind(this)(options));
+        switch (arguments.length) {
+            case 1: {
+                options = arguments[0];
+                const regexMediaPath = new RegExp(createMediaPathRelative(this._resource, this.uuid, options.hash.type ?? ""), "gm");
+                return [...cacheMedia.values()].filter(function(item) {
+                    return regexMediaPath.test(item.path)
+                })
             }
-            return result
+            case 2: {
+                if (typeof type !== "string" && Array.isArray(type)) {
+                    const array = [...type];
+                    type = "custom";
+                    const result = [];
+                    for (const item of array) {
+                        if (item.type === "directory") {
+                            continue
+                        }
+                        if (item.config && !item.config.resize.original) {
+                            continue
+                        }
+                        options.hash.name = item.name;
+                        options.hash.path = item.path_relative !== "" ? item.path_relative : null;
+                        pathRequest = item.path;
+                        result.push(getPath.bind(this)(options));
+                    }
+                    return result
+                }
+            }
         }
         return getPath.bind(this)(...arguments);
 
@@ -193,14 +203,15 @@ export default function (type, options) {
 function initializeCache() {
     try {
         const cacheCoreFile = cacheCore.get("file");
-        if (cacheCoreFile !== null) {
-            for (const fileItem of cacheCoreFile) {
-                if (fileItem.kind === "media") {
-                    cacheMedia.set(`/media${fileItem.path}/${fileItem.name}${fileItem.extension}`, {
-                        ...fileItem,
-                        exists: true
-                    })
-                }
+        if (!cacheCoreFile) {
+            return
+        }
+        for (const fileItem of cacheCoreFile) {
+            if (fileItem.kind === "media") {
+                cacheMedia.set(`/media${fileItem.path}/${fileItem.name}.${fileItem.extension}`, {
+                    ...fileItem,
+                    exists: true
+                })
             }
         }
         return true
@@ -209,4 +220,6 @@ function initializeCache() {
     }
 }
 
-export { initializeCache }
+export { 
+    initializeCache
+}
