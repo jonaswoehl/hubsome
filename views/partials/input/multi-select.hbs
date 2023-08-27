@@ -13,7 +13,10 @@
     <div class="options hidden">
         {{#foreach option}}
             <div class="item{{#if (array "some" ../result key="uuid" match=uuid)}} hidden{{/if}}" data-uuid="{{uuid}}">
-                <span>{{name}}</span>
+                <span>
+                    {{#has (instanceOf this) "regex" "article|component|tag"}}{{name}}{{/has}}
+                    {{#has (instanceOf this) "regex" "advisor|member|user"}}{{first_name}} {{last_name}}{{/has}}
+                </span>
                 <span class="remove icon-toggle hidden">x</span>
             </div>
         {{/foreach}}
@@ -53,9 +56,8 @@
     }
 
     .multi-select .results .item {
-        padding: 0.5rem 1rem;
-        background-color: var(--color-primary-dark);
-        color: var(--color-primary-light);
+        padding: 0.25rem 1rem;
+        border: 1px solid var(--color-primary-dark);
         width: fit-content;
         border-radius: 8px;
         margin: auto 0;
@@ -70,7 +72,6 @@
         padding: 0.5rem;
         display: grid;
         grid-auto-flow: row;
-        gap: 0.5rem;
         z-index: 2;
         transition: all var(--transition-regular);
         max-height: 50vh;
@@ -81,6 +82,16 @@
     .multi-select .options.hidden {
         visibility: hidden;
         opacity: 0;
+    }
+
+    .multi-select .options .item {
+        cursor: pointer;
+        transition: all var(--transition-regular);
+        padding: 0.25rem 0;
+    }
+
+    .multi-select .options .item:hover {
+        opacity: 0.5;
     }
 
     .multi-select .options .item.disabled {
