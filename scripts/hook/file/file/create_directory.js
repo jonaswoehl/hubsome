@@ -1,13 +1,18 @@
-import { create as fileSystemCreate } from "../../../file/system.js";
+import { create as fileSystemCreate, createDirectory } from "../../../file/system.js";
 import { create as createUuid } from "../../../shared/uuid.js";
 import { create as databaseFileCreate } from "../../../database/file/data.js";
 import { initializeDatabaseFile, getResourceByKey } from "../../../core/cache/core.js";
+import { rebuild } from "../../../core/cache/session.js";
+import { makePathAbsolute } from "../../../file/utility.js";
 
 const core = {
     cache: {
         core: {
             getResourceByKey,
             initializeDatabaseFile
+        },
+        session: {
+            rebuild
         }
     }
 }
@@ -28,32 +33,24 @@ const database = {
 
 export default async function (fileData) {
     try {
-        let {
-            uuid,
+        const {
             name,
-            display_name,
-            description,
-            path,
-            config,
-            active,
-            created_by
+            path
         } = fileData;
-
         for (const property of ["name", "path", "created_by"]) {
             if (property in fileData === false) {
                 throw `missing directory property ${property}`
             }
         }
-
-        if (!uuid) {
-            uuid = createUuid()
-        }
-        
-        await file.system.create(name, "file", "directory", path, null, null, created_by);
-        await database.file.data.create(name, display_name ?? null, description ?? null, "file", "directory", path, null, null, config ?? null, active ?? true, new Date(), created_by, uuid);
+        fileData.kind = "file";
+        fileData.type = "directory";
+        const uuid = createUuid();
+        fileData.uuid = uuid;
+        createDirectory(makePathAbsolute(`${path}/${name}`, "file"));
+        await database.file.data.create(fileData);
         await core.cache.core.initializeDatabaseFile();
-        
-        return core.cache.core.getResourceByKey("file", "uuid", uuid, false)
+        await core.cache.session.rebuild();
+        return core.cache.core.getResourceByKey("file", "uuid", uuid)
     } catch(error) {
         throw error
     }

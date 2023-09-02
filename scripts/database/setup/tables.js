@@ -386,7 +386,7 @@ export default {
       type VARCHAR(50) NOT NULL,
       path VARCHAR(255) NOT NULL,
       extension VARCHAR(36),
-      size BIGINT UNSIGNED NOT NULL,
+      size BIGINT UNSIGNED DEFAULT NULL,
       version VARCHAR(50) DEFAULT NULL,
       config TEXT,
       active BOOLEAN NOT NULL DEFAULT false,

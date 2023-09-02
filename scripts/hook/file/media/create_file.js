@@ -78,9 +78,11 @@ export default async function (buffer, mediaData) {
 
         async function resizeMedia() {
             const imageConvertSize = await getSize();
+            let iteration = 0;
             for (const convertExtension of config.file.media.convert) {
+                const fileNameRoot = type === "custom" ? name : type;
                 for (const size of imageConvertSize) {
-                    const fileName = `${type}_${size.name}`;
+                    const fileName = `${fileNameRoot}_${size.name}`;
                     const pathAbsolute = makePathAbsolute(path.join(pathRelative, `${fileName}.${convertExtension}`), "media");
                     const bufferResize = await file.image.resize(buffer, extension, convertExtension, size.width);
                     await file.system.writeFile(bufferResize, pathAbsolute);
@@ -89,22 +91,26 @@ export default async function (buffer, mediaData) {
                         name: fileName,
                         extension: convertExtension,
                         path: pathRelative,
-                        stat
+                        stat,
+                        resize: {
+                            version: true
+                        }
                     })
                 }
-                const pathAbsolute = makePathAbsolute(path.join(pathRelative, `${type}.${convertExtension}`), "media");
+                const pathAbsolute = makePathAbsolute(path.join(pathRelative, `${fileNameRoot}.${convertExtension}`), "media");
                 const bufferConvert = await file.image.convert(buffer, extension, convertExtension);
                 await file.system.writeFile(bufferConvert, pathAbsolute);
                 const stat = await fs.stat(pathAbsolute);
                 await writeToDatabase({
-                    name: type,
+                    name: fileNameRoot,
                     extension: convertExtension,
                     path: pathRelative,
                     stat,
                     resize: {
-                        original: true
+                        original: iteration === 0
                     }
                 })
+                iteration++;
             }
         }
 

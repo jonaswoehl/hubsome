@@ -38,7 +38,7 @@
                     <div class="icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
                     <a href="/download/{{uuid}}">Herunterladen</a>
                     <div class="icon-toggle">{{{svg "images/icons/bin.svg"}}}</div>
-                    <span>Löschen</span>
+                    <span {{on "click" "file/delete" option-uuid=uuid}}>Löschen</span>
                 </div>
             </div>
         {{/unless}}
@@ -50,16 +50,16 @@
     <form id="overlay-directory-create" class="overlay-static hidden" {{on "submit" "file/create-directory" target="input"}}>
         <label for="name">Bezeichnung</label>
         <input type="text" name="name" placeholder="Bezeichnung">
-        <input type="hidden" name="path" value="{{@root.connection.request.query.path}}">
-        <input type="hidden" name="user_uuid" value="{{@root.session.user.uuid}}">
         <button type="submit">Erstellen</button>
     </form>
-    <form id="overlay-file-create" class="overlay-static hidden" {{on "submit" (concat "file/upload-" kind) target="input" name="upload-file" option-resource=(instanceOf this) option-uuid=uuid option-type="custom"}}>
-        {{kind}}
+    <form id="overlay-file-create" class="overlay-static hidden" {{on "submit" (concat "file/upload-" kind) target="input" name="upload-file" option-resource=(instanceOf this) option-uuid=uuid option-type="custom" option-path=@root.connection.request.query.path}}>
         <div class="file-dropzone">
             <input type="file" class="hidden" {{on "submit" of="upload-file" type="transfer" name=kind}}>
         </div>
+        <label for="name">Alternativer Dateiname</label>
         <input type="text" name="name" placeholder="Dateiname">
+        <label for="resize">Automatische Varianten anlegen</label>
+        {{> input/toggle name="resize" active=false}}
         <input type="hidden" name="path" value="{{@root.connection.request.query.path}}">
         <input type="hidden" name="created_by" value="{{@root.session.user.uuid}}">
         <button type="submit">Hochladen</button>

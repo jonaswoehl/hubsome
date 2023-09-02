@@ -230,17 +230,28 @@ async function generateThumbnail(buffer, fileData) {
         for (const imageSizeItem of imageSize) {
             let fileName = "thumbnail";
             let width = 250;
-            if (index !== imageSize.length - 1) {
+            if (index < imageSize.length) {
                 fileName += ("_" + imageSizeItem.name);
                 width = parseInt(imageSizeItem.width)
             }
             for (const thumbnailFormatItem of thumbnailFormat) {
                 const thumbnailBuffer = await file.image.resize(buffer, fileData.extension, thumbnailFormatItem, width);
-                const thumbnailPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + thumbnailFormatItem), "media")
+                const thumbnailPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + "." + thumbnailFormatItem), "media")
                 await writeFile(thumbnailBuffer, thumbnailPath);
                 const stat = fs.statSync(thumbnailPath);
                 const uuid = shared.uuid.create();
-                await database.file.data.create(fileName, null, null, "media", "file", mediaPathRelative, thumbnailFormatItem, stat.size, null, true, new Date(), "core", uuid)
+                await database.file.data.create({
+                    uuid,
+                    name: fileName,
+                    kind: "media",
+                    type: "file",
+                    path: mediaPathRelative,
+                    extension: thumbnailFormatItem,
+                    size: stat.size,
+                    active: true,
+                    created_at: new Date(),
+                    created_by: "core"
+                })
                 thumbnailUuid.push(uuid)
             }
             index++;
@@ -549,11 +560,19 @@ function upload(buffer, data) {
     })
 }
 
+function createDirectory(directoryPath) {
+    if (fs.existsSync(directoryPath)) {
+        throw `directory already exists`
+    }
+    fs.mkdirSync(directoryPath)
+    return true
+}
+
 function writeFile(buffer, targetPath) {
     return new Promise(function (resolve, reject) {
         try {
             // get the target directory
-            let targetDirectory = path.dirname(targetPath);
+            const targetDirectory = path.dirname(targetPath);
             // check if it already exists
             if (fs.existsSync(targetDirectory) == false) {
                 // if not, create it recursively
@@ -578,6 +597,7 @@ function writeFile(buffer, targetPath) {
 
 export { 
     create, 
+    createDirectory,
     generateThumbnail,
     indexFiles, 
     move, 

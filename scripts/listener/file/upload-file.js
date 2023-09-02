@@ -1,35 +1,40 @@
+import { refreshBrowser, tracePath } from "./navigate-browser.js";
 import hook from "../../hook/index.js";
 
 export default async function (target, options, utility) {
+    const { client, getValue, session, setTempValue } = utility;
     try {
-        const { client } = utility;
+        client.execute("toggleLoadingOverlay", true);
+        client.execute("toggleProgressOverlay", true);
         client.socket.receive("file", async function(meta, buffer, data) {
+            client.execute("updateProgress", meta.progress);
             if (meta.status !== "done") {
                 return
             }
-            const [ name, extension ] = data.name.split(".");
+            const { uuid: created_by } = session.getIssuer();
+            const connection = getValue("connection");
+            const { value: nameCustom } = target.find(function(item) {
+                return item.attributes.name === "name"
+            })
+            const nameComponent = data.name.split(".");
             const fileData = {
-                name,
-                extension
+                name: nameCustom ?? nameComponent.slice(0, -1).join("."),
+                extension: nameComponent.at(-1),
+                path: connection.request.query.path,
+                created_by
             };
-            for (const item of target) {
-                switch (item.attributes.name) {
-                    case "name":
-                        if (!item.value || item.value === "") {
-                            continue
-                        }
-                        fileData.name = item.value;
-                        break;
-                    default:
-                        fileData[item.attributes.name] = item.value;
-                        break;
-                }
-            }
             const fileCreated = await hook["file/file/createFile"](buffer, fileData);
-            console.log(fileCreated)
-            client.execute("toggleBlurElements", false)
+            await refreshBrowser(client, setTempValue, ".file-browser", tracePath(fileCreated), fileData.path);
+            client.execute("toggleOverlay", "#overlay-file-create", false);
+            client.execute("toggleLoadingOverlay", false);
+            client.execute("toggleProgressOverlay", false);
         })
     } catch(error) {
+        client.execute("toggleOverlay", "#overlay-file-create", false);
+        client.execute("toggleLoadingOverlay", false);
+        client.execute("toggleProgressOverlay", false);
+        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Upload der Date: ${error}`);
+        console.log(error)
         throw error
     }
 }
