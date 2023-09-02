@@ -24,19 +24,13 @@ import errorRoute from "./functional/error.js";
 export default function (app) {
 	// Set the file extension of views to look up to .hbs
 	app.set("view engine", ".hbs");
-	// media directory which is shared across frontend and backend
+	// static routes
 	app.use(`/${config.app.client.alias}`, express.static(path.join(config.app.client.path, config.app.client.directory)));
 	app.use(`/${config.app.media.directory}`, express.static(path.join(config.app.media.path, config.app.media.directory)));
-	// default settings
-	
-	// assets
-	// backend
 	app.use(`/backend/${config.app.asset.directory}`, express.static(path.join(config.app.asset.path, config.app.asset.directory)));
-	// frontend
 	const themeActive = core.cache.theme.get("data");
 	app.use("/assets", express.static(`content/themes/${themeActive.file.name}/assets`));
 
-	// views
 	app.set("views", path.join(config.app.root, "views"));
 	app.set("trust proxy", 1);
 	app.use(function (req, res, next) {
@@ -44,31 +38,16 @@ export default function (app) {
 		res.locals.session = structuredClone(req.session);
 		next();
 	})
-	// ----------
-	// functional routes
-	// ----------
+
 	app.use("/signin", signinRoute);
 	app.use("/signout", signoutRoute);
 	app.use("/download", downloadRoute);
-	// ----------
-	// error handling
-	// ----------
 	app.use("/error", errorRoute);
-	// ----------
-	// api
-	// ----------
 	app.use("/api", apiRoute);
-	// ----------
-	// backend
-	// ----------
-	// dedicated express handlebars engine for the backend
+
 	app.use("/backend", function (req, res, next) {
-		// const regexUserAgent = /(?<browser>.*?)\s\((?<systemInformation>.*?)\)\s(?<platform>.*?)\s\((?<platformDetails>.*?)\)\s(?<extensions>.*)/g;
-		// the views directory needs to be reset since it will be overwritten after a frontend route call
 		app.set("views", path.join(config.app.root, "views"));
-		// create an express handlebars instance dedicated to the backend
 		app.engine(".hbs", core.engine.backend.engine);
-		// proceed to the next middleware which does the actual routing
 		next();
 	});
 	app.use("/backend", backendRoute);

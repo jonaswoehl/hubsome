@@ -71,7 +71,7 @@ export default async function (target, options, utility) {
         };
         await hook["page/update"](pageData)
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Seite ${pageData.name} erfolgreich aktualisiert.`);
+        client.execute("displayStatusOverlay", "#overlay-status-success", `Seite ${pageData.title} erfolgreich aktualisiert.`);
     } catch(error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Bearbeiten der Seite: ${error}.`);
