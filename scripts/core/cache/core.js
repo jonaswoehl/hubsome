@@ -491,7 +491,7 @@ async function initializeDatabasePromotion() {
         const promotion = await database.promotion.all.get();
         if (promotion) {
             for (const item of promotion) {
-                database.promotion.shared.extend(item)
+                await database.promotion.shared.extend(item)
             }
         }
         cache.delete("promotion");
@@ -606,7 +606,7 @@ async function initializeDatabaseTheme() {
     }
 }
 
-async function initalizeDatabaseToken() {
+async function initializeDatabaseToken() {
     try {
         const token = await database.token.all.get();
         cache.delete("token");
@@ -744,7 +744,7 @@ async function initialize() {
         // theme
         await initializeDatabaseTheme();
         // token
-        await initalizeDatabaseToken();
+        await initializeDatabaseToken();
         // user
         await initializeDatabaseUser();
         // vacancy
@@ -794,7 +794,7 @@ export {
     initializeDatabaseSetting,
     initializeDatabaseTag,
     initializeDatabaseTheme,
-    initalizeDatabaseToken,
+    initializeDatabaseToken,
     initializeDatabaseUser,
     initializeDatabaseVacancy,
     initializeListener
