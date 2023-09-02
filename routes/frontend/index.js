@@ -122,7 +122,6 @@ router.use("/*", async function (req, res, next) {
 
 router.use("/:locale?/e/:extension_uuid", async function (req, res, next) {
     try {
-        console.log("request for " + req.params.extension_uuid)
         const cacheExtension = core.cache.core.get("extension");
         if (cacheExtension === null) {
             throw "no extensions found"
@@ -134,12 +133,13 @@ router.use("/:locale?/e/:extension_uuid", async function (req, res, next) {
             throw "extension not found"
         };
         const extensionImport = await extension.get(cacheExtension[extensionIndex].code);
-        console.log(extensionImport)
-        const extensionContext = await core.context.extension.get(cacheExtension[extensionIndex].code, res.locals.session.id)
-        if ("router" in extensionImport === false) {
+        const extensionContext = await core.context.extension.get(cacheExtension[extensionIndex].code, res.locals.session.id);
+        if (!extensionImport.router) {
             throw "no router method defined"
         }
-        res.locals = Object.assign(res.locals, extensionContext);
+        res.locals._extension = {
+            utility: extensionContext
+        }
         extensionImport.router(req, res, next);
     } catch (error) {
         console.log(error)
