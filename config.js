@@ -60,7 +60,7 @@ const database = {
     connection: {
         host: process.env.DATABASE_HOST || "127.0.0.1",
         port: process.env.DATABASE_PORT || "3306",
-        database: process.env.DATABASE_NAME || "cms",
+        database: process.env.DATABASE_NAME || "core",
         user: process.env.DATABASE_USER || "root",
         password: process.env.DATABASE_PASSWORD || ""
     }
@@ -79,7 +79,7 @@ const email = {
 
 const file = {
     media: {
-        convert: ["png", "webp"]
+        convert: ["webp", "png"]
     }
 }
 
