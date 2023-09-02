@@ -193,7 +193,7 @@ class PublicInjectInit {
     }
 }
 
-async function getApi(context, req, res) {
+async function getApi(context) {
     try {
         return context
     } catch (error) {

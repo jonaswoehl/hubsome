@@ -62,7 +62,7 @@ router.get("/:endpoint?*", async function(req, res, next) {
             // hand an error message to the global error
             throw "token suspended"
         }
-        if (!apiData.config.access.permission.read) {
+        if (!apiData.config.permission.read) {
             // write a record to the database for statistics
             await database.event.data.create("api", apiData.uuid, "request_error-permission");
             throw "permission for method 'read' denied";
@@ -133,8 +133,8 @@ router.use(async function(req, res, next) {
         console.log(`received data from cache after ${performance.now() - t0} ms`)
         // no context is cached yet, build the cache
         if (!cachedContext) {
-            await route.context.getShared(res.locals, req, res);
-            await route.context.getApi(res.locals, req, res);
+            await route.context.getShared(res.locals);
+            await route.context.getApi(res.locals);
             // write the compiled context to the cache identified by the session id
             core.cache.session.set(res.locals.api.uuid, structuredClone(res.locals), "api");
         } else {

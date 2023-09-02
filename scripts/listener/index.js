@@ -4,6 +4,7 @@ import advisorUpdate from "./advisor/update.js";
 import apiCreate from "./api/create.js";
 import apiDelete from "./api/delete.js";
 import apiUpdate from "./api/update.js";
+import apiRefreshToken from "./api/refresh-token.js";
 import articleCreate from "./article/create.js";
 import articleDelete from "./article/delete.js";
 import articleUpdate from "./article/update.js";
@@ -51,6 +52,7 @@ import settingCoreUpdateLinkage from "./setting/core/update_linkage.js";
 import settingCoreUpdateSocial from "./setting/core/update_social.js";
 import settingCoreUpdateTerminology from "./setting/core/update_terminology.js";
 import sharedSearch from "./shared/search.js";
+import signinRequest from "./signin/request.js";
 import tagCreate from "./tag/create.js";
 import tagDelete from "./tag/delete.js";
 import tagUpdate from "./tag/update.js";
@@ -68,6 +70,7 @@ export default {
     "api/create": apiCreate,
     "api/delete": apiDelete,
     "api/update": apiUpdate,
+    "api/refresh-token": apiRefreshToken,
     "article/create": articleCreate,
     "article/delete": articleDelete,
     "article/update": articleUpdate,
@@ -115,6 +118,7 @@ export default {
     "setting/core/update-social": settingCoreUpdateSocial,
     "setting/core/update-terminology": settingCoreUpdateTerminology,
     "shared/search": sharedSearch,
+    "signin/request": signinRequest,
     "tag/create": tagCreate,
     "tag/delete": tagDelete,
     "tag/update": tagUpdate,

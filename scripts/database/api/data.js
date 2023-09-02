@@ -3,151 +3,232 @@
 // e.g. database
 // --------------------------------------------------
 import connection from "../setup/connection.js";
-import * as token from "../token/index.js";
-import * as event from "../event/index.js";
-import * as shared from "../../shared/index.js";
-const database = {
-  token: token,
-  event: event,
-  shared: shared
-}
 class InitConfig {
-  constructor() {
-    this.access = {
-      permission: {
-        edit: false,
-        read: false,
-        write: false
-      }
-    };
-    this.property = {
-      exclude: []
-    };
-    this.resource = {
-      advisor: {
-        active: false,
-        permission: {
-          edit: true,
-          read: true,
-          write: true
+    constructor() {
+        this.access = {
+            permission: {
+                edit: false,
+                read: false,
+                write: false
+            }
+        };
+        this.property = {
+            exclude: null
+        };
+        this.resource = {
+            advisor: {
+                active: false,
+                filter: {
+                    query: null
+                },
+                permission: {
+                    edit: true,
+                    read: true,
+                    write: true
+                }
+            },
+            article: {
+                active: false,
+                filter: {
+                    query: null
+                },
+                permission: {
+                    edit: true,
+                    read: true,
+                    write: true
+                }
+            },
+            business: {
+                active: false,
+                filter: {
+                    query: null
+                },
+                permission: {
+                    edit: true,
+                    read: true,
+                    write: true
+                }
+            },
+            division: {
+                active: false,
+                filter: {
+                    query: null
+                },
+                permission: {
+                    edit: true,
+                    read: true,
+                    write: true
+                }
+            },
+            member: {
+                active: false,
+                filter: {
+                    query: null
+                },
+                permission: {
+                    edit: true,
+                    read: true,
+                    write: true
+                }
+            },
+            membership: {
+                active: false,
+                filter: {
+                    query: null
+                },
+                permission: {
+                    edit: true,
+                    read: true,
+                    write: true
+                }
+            },
+            page: {
+                active: false,
+                filter: {
+                    query: null
+                },
+                permission: {
+                    edit: true,
+                    read: true,
+                    write: true
+                }
+            },
+            post: {
+                active: false,
+                filter: {
+                    query: null
+                },
+                permission: {
+                    edit: true,
+                    read: true,
+                    write: true
+                }
+            },
+            tag: {
+                active: false,
+                filter: {
+                    query: null
+                },
+                permission: {
+                    edit: true,
+                    read: true,
+                    write: true
+                }
+            }
         }
-      },
-      article: {
-        active: false,
-        permission: {
-          edit: true,
-          read: true,
-          write: true
-        }
-      },
-      business: {
-        active: false,
-        permission: {
-          edit: true,
-          read: true,
-          write: true
-        }
-      },
-      division: {
-        active: false,
-        permission: {
-          edit: true,
-          read: true,
-          write: true
-        }
-      },
-      member: {
-        active: false,
-        permission: {
-          edit: true,
-          read: true,
-          write: true
-        }
-      },
-      membership: {
-        active: false,
-        permission: {
-          edit: true,
-          read: true,
-          write: true
-        }
-      },
-      page: {
-        active: false,
-        permission: {
-          edit: true,
-          read: true,
-          write: true
-        }
-      },
-      post: {
-        active: false,
-        permission: {
-          edit: true,
-          read: true,
-          write: true
-        }
-      },
-      tag: {
-        active: false,
-        permission: {
-          edit: true,
-          read: true,
-          write: true
-        }
-      }
     }
-  }
 }
 
 function get(apiUuid) {
-  return new Promise(function(resolve, reject) {
-    connection.query({
-      sql: "SELECT * FROM api WHERE uuid=?",
-      values: [apiUuid]
-    }, function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
-        resolve(results[0]);
-      }
+    return new Promise(function (resolve, reject) {
+        connection.query({
+            sql: "SELECT * FROM api WHERE uuid=?",
+            values: [apiUuid]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve(results[0]);
+            }
+        })
     })
-  })
 }
 
-function create(name, description, active, userUuid) {
-  return new Promise(async function(resolve, reject) {
-    let uuid = shared.uuid.create();
-    let token = shared.token.create(20);
-    await database.token.data.register("api", uuid, token, null, null);
-    let tokenData = await database.token.data.getByToken(token);
-    connection.query({
-      sql: "INSERT INTO api (uuid, token_uuid, name, description, config, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
-      values: [uuid, tokenData.uuid, name, description, JSON.stringify(new InitConfig()), active, userUuid]
-    }, async function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
-        await database.event.data.create("api", uuid, "create");
-        resolve();
-      }
+function create(apiData) {
+    return new Promise(async function (resolve, reject) {
+        const {
+            uuid,
+            token_uuid,
+            name = null,
+            description = null,
+            rate_limit = null,
+            active = false,
+            created_by
+        } = apiData;
+        for (const key in apiData) {
+            if (apiData[key] === undefined) {
+                throw `missing ${key}`
+            }
+        }
+        connection.query({
+            sql: "INSERT INTO api (uuid, token_uuid, name, description, rate_limit, config, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [uuid, token_uuid, name, description, rate_limit, JSON.stringify(new InitConfig()), active, created_by]
+        }, async function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve();
+            }
+        })
     })
-  })
 }
 
-function update(apiUuid, name, description, config, active, userUuid) {
-  return new Promise(function(resolve, reject) {
-    connection.query({
-      sql: "UPDATE api SET name=?, description=?, config=?, active=?, updated_by=? WHERE uuid=?",
-      values: [name, description, JSON.stringify(config), active, userUuid, apiUuid]
-    }, function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
-        resolve()
-      }
+function update(apiData) {
+    return new Promise(function (resolve, reject) {
+        const {
+            uuid,
+            name,
+            description = null,
+            rate_limit = null,
+            config,
+            active = false,
+            updated_by
+        } = apiData;
+        if (Array.isArray(config.property.exclude) && config.property.exclude.length === 0) {
+            config.property.exclude = null;
+        }
+        connection.query({
+            sql: "UPDATE api SET name=?, description=?, rate_limit=?, config=?, active=?, updated_by=? WHERE uuid=?",
+            values: [name, description, rate_limit, JSON.stringify(config), active, updated_by, uuid]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
     })
-  })
 }
 
-export {create, get, update};
+function updateToken(apiData) {
+    return new Promise(function (resolve, reject) {
+        const {
+            uuid,
+            token_uuid,
+            updated_by
+        } = apiData;
+        connection.query({
+            sql: "UPDATE api SET token_uuid=?, updated_by=? WHERE uuid=?",
+            values: [token_uuid, updated_by, uuid]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+function remove(apiUuid) {
+    return new Promise(function (resolve, reject) {
+        connection.query({
+            sql: "DELETE FROM api WHERE uuid=?",
+            values: [apiUuid]
+        }, function (error) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+export {
+    create,
+    get,
+    update,
+    updateToken,
+    remove
+};

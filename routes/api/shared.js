@@ -21,7 +21,7 @@ function filterInternalProperty(apiData, resourceData) {
         return
     }
     // properties that are not part of the database structure but are created from core scripts
-    const internalProperty = ["custom"];
+    const internalProperty = ["id", "_resource", "field", "updated_by", "created_by"];
     for (const property of internalProperty) {
         if (property in resourceData === false) {
             continue

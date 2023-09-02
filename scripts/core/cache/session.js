@@ -42,6 +42,10 @@ async function rebuild() {
             if (!cache[target].size === 0) {
                 continue
             }
+            if (target === "api") {
+                cache[target].clear();
+                continue
+            }
             for (const [ sessionId, sessionCache ] of cache[target].entries()) {
                 const context = {};
                 if (sessionCache.connection) {
@@ -53,8 +57,7 @@ async function rebuild() {
                 if (sessionCache.session) {
                     context.session = sessionCache.session;
                 }
-                console.log("session cache issuer", sessionCache.session.issuer)
-                switch (sessionCache.session.issuer[target].resource) {
+                switch (sessionCache.session.issuer?.[target].resource) {
                     case "user":
                         buildForUser(context);
                         break;
@@ -63,6 +66,9 @@ async function rebuild() {
                         break;
                     case "advisor":
                         await buildForAdvisor(sessionCache.session.advisor.uuid, context);
+                        break;
+                    case "guest":
+                        await buildForGuest(context);
                         break;
                 }
                 set(sessionId, context, target);
@@ -76,6 +82,12 @@ async function rebuild() {
 
 function buildForUser(context) {
     getUser(context, null);
+    return context
+}
+
+async function buildForGuest(context) {
+    await getFrontendPublic(context);
+    await getShared(context);
     return context
 }
 

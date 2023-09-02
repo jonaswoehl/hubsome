@@ -18,6 +18,16 @@ export default async function (apiData, sessionId, query) {
         if (!reference_number && !uuid) {
             throw "missing identifier of type 'reference_number' or 'uuid'"
         }
+        if (!query.uuid && query.reference_number) {
+            getProperty("uuid", "reference_number")
+        }
+        if (!query.reference_number && query.uuid) {
+            getProperty("reference_number", "uuid")
+        }
+        function getProperty(propertySearch, propertyAvailable) {
+            const articleData = core.cache.core.getResourceByKey("article", propertyAvailable, query[propertyAvailable]);
+            query[propertySearch] = articleData[propertySearch]
+        }
         const identifierType = uuid ? "uuid" : "reference_number";
         const identifier = query[identifierType];
         if (apiData?.article && !apiData.article.some(function(item) {
@@ -48,10 +58,7 @@ export default async function (apiData, sessionId, query) {
             await locale.localize.resource(articleData, "article", localeRequest)
         }
         const t2 = performance.now();
-        await extendExtensionData(articleData, "article", {
-            reference_number,
-            locale: localeRequest
-        }, sessionId);
+        await extendExtensionData(articleData, "article", query, sessionId);
         console.log(`[routes/api][extendExtensionData] extending all extensions took ${performance.now() - t2} ms`)
         const t1 = performance.now();
         if (apiData) {

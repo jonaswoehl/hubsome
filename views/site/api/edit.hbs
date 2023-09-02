@@ -1,57 +1,97 @@
 {{#filter @root.api (concat "uuid:" @root.connection.request.query.uuid) output="first"}}
-    <aside>
+    <form {{on "submit" "api/update" option-uuid=uuid target=":is(input, textarea)[name]:not([name=query])"}}>
+        <aside>
 
-    </aside>
-    <form>
-        <section>
-
-        </section>
-        <div id="api-resource-config">
-            <nav>
-                {{> nav-item resource="advisor"}}
-                {{> nav-item resource="article"}}
-                {{> nav-item resource="business"}}
-                {{> nav-item resource="division"}}
-                {{> nav-item resource="file"}}
-                {{> nav-item resource="member"}}
-                {{> nav-item resource="membership"}}
-                {{> nav-item resource="page"}}
-                {{> nav-item resource="post"}}
-                {{> nav-item resource="role"}}
-                {{> nav-item resource="user"}}
-                {{#*inline "nav-item"}}
-                    <div class="item icon-toggle">{{terminology type="resource" term=resource}}</div>
-                    {{> input/toggle active=(lookup (lookup config.resource resource) "active") name="active"}}
-                {{/inline}}
-            </nav>
-            <div>
-                {{> resource-item resource="advisor"}}
-                {{> resource-item resource="article"}}
-                {{> resource-item resource="business"}}
-                {{> resource-item resource="division"}}
-                {{> resource-item resource="file"}}
-                {{> resource-item resource="member"}}
-                {{> resource-item resource="membership"}}
-                {{> resource-item resource="page"}}
-                {{> resource-item resource="post"}}
-                {{> resource-item resource="role"}}
-                {{> resource-item resource="user"}}
-                {{#*inline "resource-item"}}
+        </aside>
+        <article>
+            {{> resource-edit-header}}
+            <section>
+                <div>
+                    <label for="token">Token</label>
+                    <input type="text" name="token" value="{{token.token}}" disabled class="token">
+                    <div data-clipboard-value="{{token.token}}" class="icon-toggle">{{{svg "images/icons/share.svg"}}}</div>
+                    <div class="icon-toggle" {{on "click" "api/refresh-token" option-uuid=uuid}}>{{{svg "images/icons/share.svg"}}}</div>
+                </div>
+            </section>
+            <section>
+                <h2>Globale Einstellungen</h2>
+                <label for="permission_write">Schreiben</label>
+                {{> input/toggle name="permission_write" active=config.permission.write}}
+                <label for="permission_read">Lesen</label>
+                {{> input/toggle name="permission_read" active=config.permission.read}}
+                <label for="permission_edit">Bearbeiten</label>
+                {{> input/toggle name="permission_edit" active=config.permission.edit}}
+            </section>
+            <section>
+                <h2>Ressourcen</h2>
+                <div id="api-resource-config">
+                    <nav>
+                        {{> nav-item resource="advisor"}}
+                        {{> nav-item resource="article"}}
+                        {{> nav-item resource="business"}}
+                        {{> nav-item resource="division"}}
+                        {{> nav-item resource="file"}}
+                        {{> nav-item resource="member"}}
+                        {{> nav-item resource="membership"}}
+                        {{> nav-item resource="page"}}
+                        {{> nav-item resource="post"}}
+                        {{> nav-item resource="role"}}
+                        {{> nav-item resource="user"}}
+                        {{#*inline "nav-item"}}
+                            <div class="item icon-toggle">{{terminology type="resource" term=resource}}</div>
+                            {{> input/toggle active=(lookup (lookup config.resource resource) "active") name=(concat "active_" resource)}}
+                        {{/inline}}
+                    </nav>
                     <div>
-                        <h3>{{terminology type="resource" term=resource}}</h3>
-                        <label for="resource">Ressourcen</label>
-                        {{> input/multi-select option=(lookup @root resource) result=(lookup this resource)}}
-                        <label for="filter_query">Filter Query</label>
-                        <input type="text" name="filter_query" value="{{#with (lookup config.resource resource)}}{{filter.query}}{{/with}}">
+                        {{> resource-item resource="advisor"}}
+                        {{> resource-item resource="article"}}
+                        {{> resource-item resource="business"}}
+                        {{> resource-item resource="division"}}
+                        {{> resource-item resource="file"}}
+                        {{> resource-item resource="member"}}
+                        {{> resource-item resource="membership"}}
+                        {{> resource-item resource="page"}}
+                        {{> resource-item resource="post"}}
+                        {{> resource-item resource="role"}}
+                        {{> resource-item resource="user"}}
+                        {{#*inline "resource-item"}}
+                            <div>
+                                <h3>{{terminology type="resource" term=resource}}</h3>
+                                <label for="{{concat "resource_" resource}}">Ressourcen</label>
+                                {{> input/multi-select name=(concat "resource_" resource) option=(lookup @root resource) result=(lookup this resource)}}
+                                <label for="{{concat "filter_query_" resource}}">Filter Query</label>
+                                <input type="text" name={{concat "filter_query_" resource}} value="{{#with (lookup config.resource resource)}}{{filter.query}}{{/with}}">
+                                {{#with (lookup config.resource resource)}}
+                                    <label for="{{concat "resource_permission_edit_" resource}}">Bearbeiten</label>
+                                    {{> input/toggle name=(concat "resource_permission_edit_" ../resource) active=permission.edit}}
+                                    <label for="{{concat "resource_permission_read_" resource}}">Lesen</label>
+                                    {{> input/toggle name=(concat "resource_permission_read_" ../resource) active=permission.read}}
+                                    <label for="{{concat "resource_permission_write_" resource}}">Schreiben</label>
+                                    {{> input/toggle name=(concat "resource_permission_write_" ../resource) active=permission.write}}
+                                {{/with}}
+                            </div>
+                        {{/inline}}
                     </div>
-                {{/inline}}
-            </div>
-        </div>
+                </div>
+            </section>
+        </article>
+        <aside>
+            <section>
+                <label for="active">Aktiv</label>
+                {{> input/toggle name="active" active=active}}
+            </section>
+            <section>
+                <label for="rate_limit">Rate-Limit</label>
+                <input type="number" name="rate_limit" value="{{rate_limit}}">
+            </section>
+            <section>
+                <label for="name">Bezeichnung</label>
+                <input type="text" name="name" value="{{name}}">
+                <label for="description">Beschreibung</label>
+                <textarea name="description" rows="3">{{description}}</textarea>
+            </section>
+        </aside>
     </form>
-    <aside>
-        <label for="active">Aktiv</label>
-        {{> input/toggle name="active"}}
-    </aside>
 {{/filter}}
 
 {{#insert "style"}}
@@ -73,10 +113,6 @@
             grid-template-columns: 1fr auto;
             gap: 0.5rem 2rem;
             align-content: start;
-        }
-
-        #api-resource-config > nav .toggle {
-            height: 1rem;
         }
 
         #api-resource-config > div {

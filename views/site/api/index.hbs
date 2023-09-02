@@ -4,16 +4,8 @@
 <div>
     {{> resource-list resource=api resource_string="api"}}
     {{#*inline "overlay/resource-add"}}
-        <label for="first_name">Vorname</label>
-        <input type="text" name="first_name" placeholder="Vorname">
-        <label for="last_name">Nachname</label>
-        <input type="text" name="last_name" placeholder="Nachname">
-        <label for="business">Unternehmen</label>
-        <select name="business">
-            {{#foreach @root.business}}
-                <option value="{{uuid}}">{{name}}</option>
-            {{/foreach}}
-        </select>
+        <label for="name">Bezeichnung</label>
+        <input type="text" name="name" placeholder="Bezeichnung">
     {{/inline}}
 </div>
 <aside>

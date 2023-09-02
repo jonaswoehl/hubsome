@@ -10,7 +10,7 @@ router.get("/", function(req, res, next) {
             data: {
                 authorized: true,
                 updated_at: res.locals.api.updated_at,
-                permission: res.locals.api.config.access.permission
+                permission: res.locals.api.config.permission
             }
         })
     } catch(error) {
