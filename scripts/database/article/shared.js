@@ -2,6 +2,8 @@ import * as articleHasResource from "../article_has_resource/index.js";
 import * as databaseFile from "../file/index.js";
 import * as databaseSetting from "../setting/index.js";
 import * as databaseBusiness from "../business/index.js";
+import { get as getPromotionData } from "../promotion/data.js"
+import { getByResource } from "../promotion_has_resource/data.js";
 import * as file from "../../file/index.js";
 import * as core from "../../core/index.js"
 import * as config from "../../../config.js";
@@ -10,6 +12,16 @@ import { markField } from "../field/shared.js";
 const database = {
     articleHasResource: articleHasResource,
     business: databaseBusiness,
+    promotion: {
+        data: {
+            get: getPromotionData
+        }
+    },
+    promotionHasResource: {
+        data: {
+            getByResource
+        }
+    },
     file: databaseFile,
     setting: databaseSetting
 }
@@ -63,6 +75,14 @@ async function extend(articleItem, options) {
         if (articleItem.vendor_uuid) {
             articleItem.vendor = await database.business.data.get(articleItem.vendor_uuid);
             await database.business.shared.extendResource(articleItem.vendor);
+        }
+        articleItem.promotion = await database.promotionHasResource.data.getByResource(articleItem.uuid, "article");
+        if (articleItem.promotion) {
+            const promotion = [];
+            for (const uuid of articleItem.promotion) {
+                promotion.push(await database.promotion.data.get(uuid))
+            }
+            articleItem.promotion = promotion;
         }
         markField("article", articleItem)
         articleItem._resource = "article";
