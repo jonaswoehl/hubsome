@@ -215,3 +215,21 @@ function updateProgress(progress) {
     const progressBar = progressOverlay.querySelector("progress");
     progressBar.value = progress;
 }
+
+const overlayClipboard = document.querySelector("#overlay-clipboard");
+const clipboardValue = document.querySelector("#clipboard-value");
+
+const clipBoardItem = document.querySelectorAll("[data-clipboard-value");
+if (clipBoardItem) {
+    for (const item of clipBoardItem) {
+        item.addEventListener("click", async function() {
+            try {
+                await navigator.clipboard.writeText(item.dataset.clipboardValue);
+                clipboardValue.textContent = item.dataset.clipboardValue;
+                toggleStatusOverlay(overlayClipboard)
+            } catch(error) {
+                console.log(`clipboard error: ${error}`)
+            }
+        })
+    }
+}
