@@ -4,6 +4,7 @@
     --color-primary-shade-1: #EDEDED;
     --color-hyperlink: #3B5998;
     --color-delete: #E61717;
+    --color-confirmation: #85997A;
     --font-primary: "Source Sans Pro";
     --font-secondary: "Source Code Pro";
     --transition-regular: 0.2s ease-in-out;
@@ -628,7 +629,7 @@ a {
   transition: all var(--transition-timing-fast);
 }
 
-input, button, select, .button {
+input, button, select, .button, textarea {
     background-color: transparent;
     color: inherit;
     border: 1px solid var(--color-primary-shade-1);
@@ -666,7 +667,7 @@ label {
 }
 
 .toggle:is([data-active="true"], :has(input[type="checkbox"]:checked)) {
-    background-color: green;
+    background-color: var(--color-confirmation);
 }
 
 .toggle input[type="checkbox"] {
@@ -792,10 +793,18 @@ main > form {
     display: grid;
     grid-template-columns: subgrid;
     grid-column: 1 / -1;
+    height: 100%;
+    overflow: hidden;
+}
+
+main > form > :not(aside), main > :not(form, aside) {
+    overflow-y: scroll;
+    scrollbar-width: none;
+    max-height: 100%;
 }
 
 main > aside, main > form > aside {
-    position: sticky;
+    /* position: sticky; */
     top: 0;
     padding: 1rem 2rem;
 }
@@ -812,12 +821,6 @@ main > aside, main > form > aside {
 
 :is(main > aside:last-child, main > form > aside:last-child) {
     border-left: 1px solid var(--color-primary-shade-1);
-}
-
-main > :not(aside), main > form > :not(aside) {
-    overflow-y: scroll;
-    scrollbar-width: none;
-    max-height: 100%;
 }
 
 :is(main > :not(aside), main > form > :not(aside)) > section {
@@ -903,7 +906,7 @@ body > footer > *:nth-child(3) {
 .navigation-group-title::after {
     content: url('data:image/svg+xml; utf8,<svg height="10" width="20" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg"><path d="M0 0 L100 100 L200 0" stroke-width="25" stroke="black" fill="none"></path></svg>');
     display: block;
-    stroke: green;
+    stroke: var(--color-confirmation);
     width: 1rem;
     scale: 0.5;
     transition: all var(--transition-regular);
@@ -1088,7 +1091,7 @@ body > header .avatar {
 }
 
 #overlay-status-success {
-    background-color: green;
+    background-color: var(--color-confirmation);
     color: var(--color-primary-light);
 }
 
@@ -1122,6 +1125,10 @@ body > header .avatar {
 
 .icon-toggle:hover {
     opacity: 0.5;
+}
+
+.icon-toggle svg {
+    height: 1rem;
 }
 
 .locale-available {
@@ -1267,4 +1274,8 @@ body > header .avatar {
     height: 100%;
     width: 100%;
     object-fit: cover;
+}
+
+.token {
+    background-color: var(--color-primary-shade-1);
 }
