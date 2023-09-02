@@ -124,14 +124,6 @@ router.get("/*", async function (req, res) {
             await locale.localize.resource(siteData, siteData._resource, localeAssigned);
         } catch (error) {};
         res.locals.site.current = { ...{ resource: "page" }, ...siteData };
-        // if siteData is valid, overwrite the content variable
-        const content = await core.engine.frontend.renderString(siteData.html ? siteData.html : "", {
-            ...res.locals,
-            ...{
-                themePath: themeActive.file.path_absolute,
-                context: "page"
-            }
-        })
         res.locals.site.request = siteData;
         res.locals.inject.header = route.inject.getSiteHeader(siteData);
         res.locals.inject.footer = route.inject.getSiteFooter(siteData);
@@ -142,8 +134,10 @@ router.get("/*", async function (req, res) {
         // database.event.data.create("page", siteData.uuid, "view");
         console.log(`it took ${performance.now() - t0} ms from start to before render`)
         return res.render(theme.active.getRenderingSiteView(siteData), {
-            slug: slug,
-            content: content,
+            slug,
+            compile: {
+                content: siteData.html ?? ""
+            },
             data: {
                 context: siteData._resource
             }

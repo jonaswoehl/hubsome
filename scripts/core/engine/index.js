@@ -161,6 +161,12 @@ class Engine {
             const regexRoot = new RegExp(`^${path.join(config.app.root, config.app.view.path ?? "", config.app.view.directory)}/`, "gm");
             renderOptions.data.engine.view = filePath.replace(regexRoot, "");
             console.log(`[engine] getRenderOptions took ${performance.now() - t1} ms`);
+            if (options.compile) {
+                for (const key in options.compile) {
+                    const template = this.compileTemplate(options.compile[key], options);
+                    options[key] = this.renderTemplate(template, options, renderOptions);
+                }
+            }
             let html = this.renderTemplate(template, options, renderOptions);
             html = await this.extendWithLayout(html, options, options, renderOptions);
             if (this.callbackQueue.has("renderViewFromFile")) {
