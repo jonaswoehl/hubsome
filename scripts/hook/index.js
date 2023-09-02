@@ -1,6 +1,10 @@
 import advisorCreate from "./advisor/create.js";
 import advisorDelete from "./advisor/delete.js";
 import advisorUpdate from "./advisor/update.js";
+import apiCreate from "./api/create.js";
+import apiDelete from "./api/delete.js";
+import apiUpdate from "./api/update.js";
+import apiRefreshToken from "./api/refresh-token.js";
 import apiRouteAdvisorGet from "./api/route/advisor/get.js";
 import apiRouteAdvisorList from "./api/route/advisor/list.js";
 import apiRouteArticleGet from "./api/route/article/get.js";
@@ -56,6 +60,10 @@ export default {
     "advisor/create": advisorCreate,
     "advisor/delete": advisorDelete,
     "advisor/udpate": advisorUpdate,
+    "api/create": apiCreate,
+    "api/delete": apiDelete,
+    "api/update": apiUpdate,
+    "api/refresh-token": apiRefreshToken,
     "api/route/advisor/get": apiRouteAdvisorGet,
     "api/route/advisor/list": apiRouteAdvisorList,
     "api/route/article/get": apiRouteArticleGet,
