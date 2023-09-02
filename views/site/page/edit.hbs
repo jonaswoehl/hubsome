@@ -7,7 +7,6 @@
                 {{/foreach}}
             </nav>
             <section>
-                {{@root.core.setting}}
                 <strong>Verfügbare Übersetzungen</strong>
                 <div class="locale-available">
                     {{#foreach @root.setting.core.language.available}}
@@ -33,6 +32,10 @@
                 {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter tag "internal:true") name="tag_internal"}}
                 <label for="tag-external">Externe Tags</label>
                 {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter tag "internal:false") name="tag_external"}}
+            </section>
+            <section>
+                <h1>Dateien</h1>
+                {{> file-browser file=(filter @root.file "kind:media") root=(concat "/page/" uuid "/custom") kind="media"}}
             </section>
         </div>
         <aside>
