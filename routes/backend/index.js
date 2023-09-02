@@ -36,12 +36,14 @@ import tagRoute from "./tag.js";
 import userRoute from "./user.js";
 import vacancyRoute from "./vacancy.js";
 
+/*
 router.use(function (req, res, next) {
     // clear all listener reference to prevent unnecessary memory usage, since the uuids are invalid after re-rendering
     unregisterSessionSocket(req.sessionID, "backend");
     clearSocketSessionListener(req.sessionID, "backend");
     next();
 });
+*/
 
 router.use("/*", function (req, res, next) {
     // initialize the connection object for further access

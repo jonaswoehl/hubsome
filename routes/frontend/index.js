@@ -28,12 +28,14 @@ router.use("/favicon.ico", function (req, res, next) {
     return res.status(404)
 });
 
+/*
 router.use(function (req, res, next) {
     // clear all listener reference to prevent unnecessary memory usage, since the uuids are invalid after re-rendering
     unregisterSessionSocket(req.sessionID, "frontend");
     clearSocketSessionListener(req.sessionID, "frontend");
     next();
 });
+*/
 
 // initialize the connection object that will hold request information
 router.use("/*", function (req, res, next) {
