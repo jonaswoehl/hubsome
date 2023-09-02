@@ -10,14 +10,23 @@ export default async function (target, options, utility) {
             uuid,
             title: undefined,
             description: undefined,
+            disclaimer: undefined,
             start_at: undefined,
             end_at: undefined,
             active: undefined,
+            article: [],
             updated_by,
             field: []
         }
         for (const item of target) {
             switch (item.attributes.name) {
+                case "article":
+                    if (item.value) {
+                        for (const uuid of item.value.split(",")) {
+                            promotionData.article.push(uuid)
+                        }
+                    }
+                    break;
                 default:
                     if (item.attributes.name in promotionData) {
                         promotionData[item.attributes.name] = item.value;
@@ -30,7 +39,6 @@ export default async function (target, options, utility) {
                     break;
             }
         }
-        console.log(promotionData);
         await hook["promotion/update"](promotionData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);

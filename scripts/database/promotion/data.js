@@ -25,6 +25,7 @@ function update(promotionData) {
             uuid,
             title,
             description = null,
+            disclaimer = null,
             start_at = null,
             end_at = null,
             published_at = null,
@@ -37,8 +38,8 @@ function update(promotionData) {
             }
         }
         connection.query({
-            sql: "UPDATE promotion SET title=?, description=?, start_at=?, end_at=?, published_at=?, active=?, updated_by=? WHERE uuid=?",
-            values: [title, description, start_at, end_at, published_at, active, updated_by, uuid]
+            sql: "UPDATE promotion SET title=?, description=?, disclaimer=?, start_at=?, end_at=?, published_at=?, active=?, updated_by=? WHERE uuid=?",
+            values: [title, description, disclaimer, start_at, end_at, published_at, active, updated_by, uuid]
         }, function (error) { 
             if (error) {
                 reject(error)
@@ -55,6 +56,7 @@ function create(promotionData) {
             uuid = createUuid(),
             title,
             description = null,
+            disclaimer = null,
             start_at = null,
             end_at = null,
             published_at = null,
@@ -67,8 +69,8 @@ function create(promotionData) {
             }
         }
         connection.query({
-            sql: "INSERT INTO promotion (uuid, title, description, start_at, end_at, published_at, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, title, description, start_at, end_at, published_at, active, created_by]
+            sql: "INSERT INTO promotion (uuid, title, description, disclaimer, start_at, end_at, published_at, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [uuid, title, description, disclaimer, start_at, end_at, published_at, active, created_by]
         }, function (error) {
             if (error) {
                 reject(error)

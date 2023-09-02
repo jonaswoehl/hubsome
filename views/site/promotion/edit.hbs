@@ -12,6 +12,14 @@
                 {{> input/editor-code name="description" language="html"}}
             </section>
             <section>
+                <label for="disclaimer">Aktionsbedingungen</label>
+                {{> input/editor-code name="disclaimer" language="html"}}
+            </section>
+            <section>
+                <label for="article">Artikel</label>
+                {{> input/multi-select option=@root.article result=article name="article"}}
+            </section>
+            <section>
                 <label for="tag_external">Tag</label>
                 {{> input/multi-select option=(filter @root.tag "internal:true") name="tag_internal"}}
             </section>
@@ -33,9 +41,9 @@
             </section>
             <section>
                 <label for="start_at">Beginn</label>
-                <input type="datetime-local" name="start_at" value="{{format "date" "yyyy-mm-dd hh:mm" start_at}}">
+                <input type="datetime-local" name="start_at" value="{{format "date" "yyyy-mm-dd hh:mm:ss" start_at}}">
                 <label for="end_at">Beginn</label>
-                <input type="datetime-local" name="end_at" value="{{format "date" "yyyy-mm-dd hh:mm" end_at}}">
+                <input type="datetime-local" name="end_at" value="{{format "date" "yyyy-mm-dd hh:mm:ss" end_at}}">
             </section>
         </aside>
     </form>
