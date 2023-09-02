@@ -5,7 +5,7 @@ export default async function (sessionId, resource, slug, context, options, targ
         if (!target) {
             target = "frontend"
         }
-        const sessionCache = core.cache.session.get(sessionId, target, true);
+        const sessionCache = core.cache.session.get(sessionId, target, false);
         if (!sessionCache[resource]) {
             throw "no pages available"
         }
@@ -16,7 +16,7 @@ export default async function (sessionId, resource, slug, context, options, targ
             throw "page not found in session cache"
         }
         const themeActive = core.cache.theme.get("data");
-        const resourceData = sessionCache[resource][indexResource];
+        const resourceData = structuredClone(sessionCache[resource][indexResource]);
         if (!options || typeof options !== "object") {
             options = {};
         }
@@ -33,7 +33,7 @@ export default async function (sessionId, resource, slug, context, options, targ
             options
         )
         return {
-            html: html,
+            html,
             css: resourceData.css,
             js: resourceData.js,
             url: resourceData.url
