@@ -778,8 +778,9 @@ body[data-theme="grey"] {
 }
 
 main {
+    --sidebar-width: max(10%, 10rem);
     display: grid;
-    grid-template-columns: max(10%, 10rem) 1fr max(10%, 10rem);
+    grid-template-columns: var(--sidebar-width) 1fr var(--sidebar-width);
     gap: 4rem;
     overflow: hidden;
     scrollbar-width: none;
