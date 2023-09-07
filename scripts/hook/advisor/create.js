@@ -14,11 +14,11 @@ const database = {
     }
 }
 import { getResourceByKey, initializeDatabaseAdvisor } from "../../core/cache/core.js";
-import { clear } from "../../core/cache/session.js";
+import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
         session: {
-            clear
+            rebuild
         }
     }
 }
@@ -30,7 +30,7 @@ export default async function (advisorData) {
         await database.advisor.data.create(advisorData);
         await database.event.data.create("advisor", uuid, "create");
         await initializeDatabaseAdvisor();
-        core.cache.session.clear();
+        await core.cache.session.rebuild();
         return getResourceByKey("advisor", "uuid", uuid)
     } catch (error) {
         throw error

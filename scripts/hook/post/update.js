@@ -25,7 +25,7 @@ const database = {
         }
     }
 }
-import { clear } from "../../core/cache/session.js";
+import { rebuild } from "../../core/cache/session.js";
 import { getResourceByKey, initializeDatabasePost } from "../../core/cache/core.js";
 const core = {
     cache: {
@@ -33,7 +33,7 @@ const core = {
             initializeDatabasePost
         },
         session: {
-            clear
+            rebuild
         }
     }
 }
@@ -59,7 +59,7 @@ export default async function(postData) {
             }
         }
         await core.cache.core.initializeDatabasePost();
-        core.cache.session.clear();
+        await core.cache.session.rebuild();
         return getResourceByKey("post", "uuid", uuid)
     } catch(error) {
         throw error

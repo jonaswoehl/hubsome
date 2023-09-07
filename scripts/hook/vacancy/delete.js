@@ -8,12 +8,12 @@ const database = {
     }
 }
 import { initializeDatabaseFile, initializeDatabaseVacancy } from "../../core/cache/core.js";
-import { clear } from "../../core/cache/session.js";
+import { rebuild } from "../../core/cache/session.js";
 import deleteForResource from "../file/media/delete-for-resource.js";
 const core = {
     cache: {
         session: {
-            clear
+            rebuild
         }
     }
 }
@@ -28,7 +28,7 @@ export default async function (vacancyUuid) {
         await deleteForResource("vacancy", vacancyUuid);
         await initializeDatabaseVacancy();
         await initializeDatabaseFile();
-        core.cache.session.clear();
+        await core.cache.session.rebuild();
         return true
     } catch(error) {
         throw error
