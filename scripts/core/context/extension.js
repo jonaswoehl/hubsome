@@ -1,6 +1,6 @@
 import * as database from "../../database/index.js";
 import { create as createUuid } from "../../shared/uuid.js";
-import { addSocketCallback } from "../../socket/connection.js";
+import { addSessionCallback } from "../../socket/connection.js";
 import * as coreContextShared from "./shared.js";
 const core = {
     context: {
@@ -17,7 +17,7 @@ async function get(extensionId, sessionId) {
             socket: {
                 emit: (function(route, data) {
                     const uuid = createUuid();
-                    addSocketCallback(this, "frontend", uuid, data, route)
+                    addSessionCallback(this, uuid, data, route)
                 }).bind(sessionId)
             },
             store: {

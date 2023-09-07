@@ -67,6 +67,7 @@ socket.on("_core/client/render-async", function (response) {
     }
     const htmlRange = document.createRange().createContextualFragment(response.data);
     initializeListener(htmlRange);
+    initializeAsync(htmlRange);
     target.replaceWith(htmlRange);
 });
 
@@ -88,6 +89,12 @@ socket.on("_core/client/download", function(response) {
     }
 })
 
+socket.on("connection", function() {
+    console.log(`socket handshake done with client uuid ${socket.config.client_uuid}`);
+    initializeListener();
+    initializeAsync();
+})
+
 /**
  * function to add a temporary anchor element for instantly downloading a buffer
  * @param {Buffer} buffer 
@@ -106,9 +113,30 @@ function downloadBuffer(buffer, fileName) {
     tempLink.remove();
 }
 
+function initializeAsync(parentElement) {
+    const target = parentElement ?? document;
+    const templateElements = target.querySelectorAll("[data-async-uuid]");
+    if (templateElements.length === 0) {
+        return
+    }
+    const asyncUuid = [...templateElements].map(function(item) {
+        return item.dataset.asyncUuid
+    })
+    socket.emit("register-async", asyncUuid.length > 0 ? asyncUuid : null);
+}
+
 function initializeListener(parentElement) {
     const target = parentElement ?? document;
-    const listeners = [...target.querySelectorAll("[data-listener-event]")];
+    const listenerElements = target.querySelectorAll("[data-listener-event]");
+    if (listenerElements.length === 0) {
+        return
+    }
+    const listeners = [...listenerElements];
+    // assign listener to client uuid
+    const listenerUuid = listeners.map(function(item) {
+        return item.dataset.listenerUuid
+    })
+    socket.emit("register-listener", listenerUuid.length > 0 ? listenerUuid : null);
     if (target.dataset?.listenerEvent) {
         listeners.push(target)
     }
@@ -282,7 +310,6 @@ function initializeListener(parentElement) {
     }
 }
 
-initializeListener();
 
 function updateSiteFragment(html, css, js, url, selector) {
     const htmlRange = document.createRange().createContextualFragment(html);
@@ -302,5 +329,6 @@ function updateSiteFragment(html, css, js, url, selector) {
         eval(js)
         // document.querySelector('style[data-core-type="inject"]').innerHTML = css;
         initializeListener(replacement);
+        initializeAsync(replacement);
     }
 }

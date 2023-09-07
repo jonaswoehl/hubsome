@@ -1,6 +1,7 @@
 
 import { WebSocketServer } from "ws";
 import * as shared from "../../shared/index.js";
+import { Readable } from "stream";
 
 class Server {
 
@@ -45,8 +46,7 @@ class Server {
         });
 
         this.webSocketServer.on("error", function(error) {
-            console.log("[webSocket] error")
-            console.log(error)
+            console.log("[webSocket] error", error)
         })
 
         this.webSocketServer.on("listening", function() {
@@ -72,14 +72,14 @@ class Server {
                     webSocket.send(data)
                 };
                 this.on = function(route, callback) {
-                    thisClass.registerOn(clientUuid, null, this.namespace, route, callback)
+                    thisClass.registerOn(this.handshake.client_uuid, null, this.namespace, route, callback)
                 }.bind(this);
                 this.join = thisClass.join.bind(thisClass);
                 this.emit = function(route, data) {
                     thisClass.registerEmit(clientUuid, new thisClass.EventPacketOutgoing(route, data))
                 }.bind(this);
-                this.receive = function(route, callback) {
-                    thisClass.registerReceive(clientUuid, null, this.namespace, route, callback)
+                this.receive = function(route, callback, options) {
+                    thisClass.registerReceive(clientUuid, null, this.namespace, route, callback, options)
                 }.bind(this);
                 this.off = function(route) {
                     thisClass.off(route, this.namespace)
@@ -110,14 +110,12 @@ class Server {
                 }
                 for (const [ emitUuid, emitDataset ] of this.emitQueue.entries()) {
                     if (emitDataset.client_uuid === clientUuid) {
-                        // console.log(`deleting emit ${emitUuid} from emitQueue due to unregistering of client ${clientUuid}`)
                         this.emitQueue.delete(emitUuid)
                     }
                 };
                 for (const [ onRoute, onRouteQueue ] of this.onQueue.entries()) {
                     for (const [ onUuid, onDataset ] of onRouteQueue.entries()) {
                         if (onDataset.client_uuid === clientUuid) {
-                            // console.log(`deleting on listener ${onUuid} for route ${onRoute} due to unregistering of client ${clientUuid}`)
                             onRouteQueue.delete(onUuid)
                             if (!clientSocket.namespace) {
                                 continue
@@ -146,7 +144,7 @@ class Server {
                 try {
                     await this.executeEvent("disconnection", null, [clientSocket.webSocket], clientUuid);
                 } catch(error) {
-                    console.log(error)
+                    console.log("[webSocket] error", error)
                 }
                 this.clientRegistry.delete(clientUuid);
             }.bind(this)
@@ -182,8 +180,8 @@ class Server {
                                 const { 
                                     webSocket: clientSocket 
                                 } = this.clientRegistry.get(clientUuid);
-                                await this.executeEvent("connection", null, [clientSocket], clientUuid);
-                                await this.executeEvent("connection", packetData[0].namespace, [clientSocket], clientUuid);
+                                await this.executeEvent("connection", null, [clientSocket], null);
+                                await this.executeEvent("connection", packetData[0].namespace, [clientSocket], null);
                                 this.registerEmit(clientUuid, new this.HandshakePacket(clientUuid), true);
                                 break;
                             // transfer
@@ -206,15 +204,34 @@ class Server {
                                     }
                                     receiveDataset.progress = packet.progress;
                                     const [ packetDataBuffer, packetDataOptions ] = packetData;
-                                    receiveDataset.buffer.push(packetDataBuffer);
+                                    receiveDataset.buffer.push(Buffer.from(packetDataBuffer.flat()))
+                                    if (receiveDataset.status === "done") {
+                                        receiveDataset.buffer.push(null)
+                                    }
                                     receiveRouteQueue.set(receiveUuid, receiveDataset);
                                     this.receiveQueue.set(packetRoute, receiveRouteQueue);
+                                    let result = null;
+                                    if (receiveDataset.status === "done") {
+                                        switch (receiveDataset.options?.ouput) {
+                                            case "stream":
+                                                result = receiveDataset.buffer;
+                                                break;
+                                            case "buffer":
+                                            default:
+                                                const bufferChunks = [];
+                                                for await (const chunk of receiveDataset.buffer) {
+                                                    bufferChunks.push(chunk)
+                                                }
+                                                result = Buffer.concat(bufferChunks)
+                                                break;
+                                        }
+                                    }
                                     receiveDataset.callback(
                                         {
                                             status: receiveDataset.status,
                                             progress: receiveDataset.progress
                                         }, 
-                                        receiveDataset.progress === 100 ? Buffer.from(receiveDataset.buffer.flat()) : null,
+                                        result,
                                         packetDataOptions ?? null
                                     )
                                 }
@@ -292,7 +309,7 @@ class Server {
                     }
 
                 } catch(error) {
-                    console.log(error)
+                    console.trace(error)
                     this.registerEmit(webSocket.handshake.client_uuid, new this.ErrorPacket(error.type, error.status), true);
                 }
             }.bind(this));
@@ -431,12 +448,15 @@ class Server {
         }
 
         this.ReceiveQueueDataset = class ReceiveQueueDataset {
-            constructor(clientUuid, callback) {
+            constructor(clientUuid, callback, options) {
                 this.client_uuid = clientUuid;
                 this.callback = callback;
-                this.buffer = [];
+                this.buffer = new Readable();
                 this.status = "pending";
                 this.progress = 0;
+                this.options = options;
+
+                this.buffer._read = function(size) {}
             }
         }
 
@@ -462,8 +482,7 @@ class Server {
 
     getWebSocketByClient(clientUuid) {
         try {
-            // console.log(`[webSocket][getWebSocketByClient] trying to get webSocket with for client ${clientUuid}`)
-            if (this.clientRegistry.has(clientUuid) === false) {
+            if (!this.clientRegistry.has(clientUuid)) {
                 throw "webSocket not found"
             }
             const { webSocket } = this.clientRegistry.get(clientUuid);
@@ -491,7 +510,6 @@ class Server {
                 packet,
                 once
             } = this.emitQueue.get(emitUuid);
-            // console.log(`trying to execute emit for client ${clientUuid}`)
             const webSocket = this.getWebSocketByClient(clientUuid);
             const packetEncoded = this.encodePacket(packet);
             webSocket.send(packetEncoded);
@@ -578,7 +596,6 @@ class Server {
                 return
             }
         }
-        // console.log(`registering on callback for route ${route} and namespace ${namespace}`)
         if (!uuid) {
             uuid = shared.uuid.create()
         }
@@ -659,17 +676,17 @@ class Server {
         }
     }
 
-    receive(route, callback) {
+    receive(route, callback, options) {
         let namespace = null;
         if (arguments.length > 2) {
             namespace = arguments[0];
             route = arguments[arguments.length - 2];
             callback = arguments[arguments.length -1];
         }
-        this.registerReceive(null, null, namespace, route, callback);
+        this.registerReceive(null, null, namespace, route, callback, options);
     }
 
-    registerReceive(clientUuid, uuid, namespace, route, callback) {
+    registerReceive(clientUuid, uuid, namespace, route, callback, options) {
         if (!this.receiveQueue.has(route)) {
             this.receiveQueue.set(route, new Map())
         };
@@ -679,11 +696,10 @@ class Server {
                 return
             }
         };
-        // console.log(`registering on callback for route ${route} and namespace ${namespace}`)
         if (!uuid) {
             uuid = shared.uuid.create()
         }
-        routeReceiveQueue.set(uuid, new this.ReceiveQueueDataset(clientUuid, callback));
+        routeReceiveQueue.set(uuid, new this.ReceiveQueueDataset(clientUuid, callback, options));
         this.receiveQueue.set(route, routeReceiveQueue);
         if (namespace) {
             const namespaceQueue = this.namespaceRegistry.get(namespace);
@@ -710,6 +726,9 @@ class Server {
         for (const [ onUuid, onDataset ] of routeOnQueue.entries()) {
             // if namespaces are used, check if the route listener uuid is part of the namespace, the request originates from
             if (packetNamespace && !namespaceQueue.has(onUuid)) {
+                continue
+            }
+            if (clientUuid && clientUuid !== onDataset.client_uuid) {
                 continue
             }
             if (this.onceRegistry.has(onUuid)) {

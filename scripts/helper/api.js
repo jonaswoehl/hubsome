@@ -1,4 +1,4 @@
-import { addSocketCallback } from "../socket/connection.js";
+import { addSessionCallback } from "../socket/connection.js";
 import { getDataFromHash, getAsyncTag } from "./shared.js";
 import * as shared from "../shared/index.js"
 import Handlebars from "handlebars";
@@ -14,7 +14,7 @@ export default function(route, options) {
             const t0 = performance.now();
             const result = await hook["api/route/article/get"](options.data.root.session.id, getDataFromHash(options.hash, "query"));
             console.log(`[helper/api] executed within ${performance.now() - t0} ms`)
-            addSocketCallback(options.data.root.session.id, options.data.engine.identifier, uuid, options.fn(result), "_core/client/render-async");
+            addSessionCallback(options.data.root.session.id, uuid, options.fn(result), "_core/client/render-async");
         })();
         if (options.data) {
             const data = Handlebars.createFrame(options.data);

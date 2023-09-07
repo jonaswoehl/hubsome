@@ -1,4 +1,4 @@
-0/*
+/*
 *
 *
 *
@@ -8,14 +8,16 @@
 class SocketClient {
     constructor(namespace, options) {
 
-        this.webSocket = new WebSocket(`wss://${window.location.hostname}`);
-
         this.config = {
+            url: `wss://${window.location.hostname}`,
             connected: false,
             handshake_complete: false,
             client_uuid: null,
             namespace: namespace ? namespace : null
         };
+
+        this.reconnectIntervalId = null;
+        this.heartbeatIntervalId = null;
 
         this.emitQueue = new Map();
         this.onQueue = new Map();
@@ -34,92 +36,22 @@ class SocketClient {
             7: "transfer"
         };
 
-        this.sendHeartbeat = function () {
-            this.registerEmit(2, null, null)
-        }.bind(this)
-
         window.addEventListener("beforeunload", function () {
+            console.log("UNLOAD")
             this.registerEmit(1, null, null, true, true)
         }.bind(this))
 
-        this.webSocket.addEventListener("open", function (event) {
-            this.config.connected = true;
-            this.registerEmit(3, null, {
-                namespace: namespace
-            }, true, true);
-            setInterval(this.sendHeartbeat, 50000)
-        }.bind(this));
-
-        this.webSocket.addEventListener("message", function (event) {
-            const {
-                type: packetType,
-                route: packetRoute,
-                data: packetData,
-                uuid: callbackUuid,
-                progress: packetProgress
-            } = new this.SocketPacketIncoming(event.data);
-
-            // trigger the onAny client listener
-            for (const callback of this.onAnyQueue.values()) {
-                if (packetData) {
-                    callback(...packetData)
-                } else {
-                    callback()
-                }
-
-            };
-            // catch all incoming packets that are not events
-            if (packetType !== 4) {
-                switch (packetType) {
-                    // handshake
-                    case 3:
-                        this.config.handshake_complete = true;
-                        this.config.client_uuid = packetData[0].client_uuid;
-                        for (const emitUuid of this.emitQueue.keys()) {
-                            this.executeEmit(emitUuid)
-                        }
-                        return
-                    // callback
-                    case 5:
-                        const callback = this.callbackQueue.get(callbackUuid);
-                        callback(...packetData);
-                        return
-                    // transfer
-                    case 7:
-                        if (packetProgress < 100) {
-                            for (const transferUuid of this.transferQueue.get(packetRoute).keys()) {
-                                this.executeTransfer(packetRoute, transferUuid);
-                            }
-                        }
-                        return
-                    default:
-                        return
-                }
-            };
-            if (this.onQueue.has(packetRoute) === false) {
-                console.log(`no listener registered for route ${packetRoute}`)
-                return
-            }
-            const onRouteQueue = this.onQueue.get(packetRoute);
-            for (const onCallback of onRouteQueue.values()) {
-                if (packetData) {
-                    onCallback(...packetData)
-                } else {
-                    onCallback()
-                }
-
+        document.addEventListener("visibilitychange", function () {
+            switch (document.visibilityState) {
+                case "visible":
+                    if (!this.config.connected) {
+                        // this.reconnect.bind(this)();
+                    }
+                    break;
+                case "hidden":
+                    break;
             }
         }.bind(this));
-
-        this.webSocket.addEventListener("close", function (event) {
-            this.config.connected = false;
-            this.config.handshake_complete = false;
-            this.config.client_uuid = null;
-            clearInterval(this.sendHeartbeat)
-        }.bind(this));
-
-
-        this.connected = this.config.connected;
 
         this.SocketPacketOutgoing = class SocketPacketOutgoing {
             constructor(route, data) {
@@ -175,7 +107,6 @@ class SocketClient {
                 if (/{"type":"Buffer","data":\[.*?\]/gm.test(packetString)) {
                     for (const item of packetData) {
                         checkItemForBuffer(item, function (object, key, value) {
-                            console.log("DETECTED BUFFER")
                             object[key] = new Uint8Array(value.data)
                         })
                     }
@@ -215,6 +146,122 @@ class SocketClient {
                 this.status = "pending";
                 this.progress = 0;
             }
+        }
+
+        this.connect();
+    }
+
+    reconnect() {
+        console.log("reconnect")
+        this.reconnectIntervalId = setInterval(this.connect.bind(this), 2000);
+    }
+
+    connect() {
+        try {
+            this.webSocket = new WebSocket(this.config.url);
+            this.webSocket.addEventListener("open", function (event) {
+                if (this.reconnectIntervalId) {
+                    clearInterval(this.reconnectIntervalId)
+                }
+                this.config.connected = true;
+                this.registerEmit(3, null, {
+                    namespace: this.config.namespace
+                }, true, true);
+                this.heartbeatIntervalId = setInterval(this.sendHeartbeat.bind(this), 50000)
+            }.bind(this));
+
+            this.webSocket.addEventListener("message", function (event) {
+                const {
+                    type: packetType,
+                    route: packetRoute,
+                    data: packetData,
+                    uuid: callbackUuid,
+                    progress: packetProgress
+                } = new this.SocketPacketIncoming(event.data);
+
+                // trigger the onAny client listener
+                for (const callback of this.onAnyQueue.values()) {
+                    if (packetData) {
+                        callback(...packetData)
+                    } else {
+                        callback()
+                    }
+
+                };
+                // catch all incoming packets that are not events
+                if (packetType !== 4) {
+                    switch (packetType) {
+                        // handshake
+                        case 3:
+                            this.config.handshake_complete = true;
+                            this.config.client_uuid = packetData[0].client_uuid;
+                            for (const emitUuid of this.emitQueue.keys()) {
+                                this.executeEmit(emitUuid)
+                            }
+                            try {
+                                this.executeOn("connection", null)
+                            } catch (error) {
+                                console.log("ERROR")
+                                console.log(error)
+                            }
+                            return
+                        // callback
+                        case 5:
+                            const callback = this.callbackQueue.get(callbackUuid);
+                            callback(...packetData);
+                            return
+                        // transfer
+                        case 7:
+                            if (packetProgress < 100) {
+                                for (const transferUuid of this.transferQueue.get(packetRoute).keys()) {
+                                    this.executeTransfer(packetRoute, transferUuid);
+                                }
+                            }
+                            return
+                        default:
+                            return
+                    }
+                };
+                try {
+                    this.executeOn(packetRoute, packetData)
+                } catch (error) {
+                    console.log(error)
+                }
+            }.bind(this));
+
+            this.webSocket.addEventListener("close", function (event) {
+                this.disconnect.bind(this)()
+            }.bind(this));
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
+    disconnect() {
+        console.log("CLOSE")
+        this.config.connected = false;
+        this.config.handshake_complete = false;
+        this.config.client_uuid = null;
+        clearInterval(this.reconnectIntervalId);
+        this.webSocket.close();
+    }
+
+    sendHeartbeat() {
+        this.registerEmit(2, null, null)
+    }
+
+    executeOn(route, data) {
+        if (!this.onQueue.has(route)) {
+            throw `no listeners for route ${route} registered`
+        }
+        const onRouteQueue = this.onQueue.get(route);
+        for (const onCallback of onRouteQueue.values()) {
+            if (data) {
+                onCallback(...data)
+            } else {
+                onCallback()
+            }
+
         }
     }
 
@@ -365,7 +412,6 @@ class SocketClient {
             progress
         } = transferRouteQueue.get(transferUuid);
         if (transferBufferChunked.length !== 100) {
-            console.log(transferBufferChunked)
             throw "invalid buffer chunked package"
         };
         if (!progressRequested) {
@@ -423,5 +469,4 @@ class SocketClient {
         this.executeTransfer(route, uuid, 1);
         return uuid;
     }
-
 };

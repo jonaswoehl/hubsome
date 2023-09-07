@@ -1,6 +1,6 @@
 import { create } from "../shared/uuid.js";
 import * as core from "../core/index.js";
-import { addSocketSessionListener } from "../socket/connection.js";
+import { addSessionListener } from "../socket/connection.js";
 import { getDataFromHash } from "./shared.js";
 import Handlebars from "handlebars";
 
@@ -27,7 +27,7 @@ export default function (event, listener, options) {
             timeout: options.hash.timeout && typeof options.hash.timeout === "number" ? options.hash.timeout : false,
             once: options.hash.once && options.hash.once === true ? true : false
         };
-        addSocketSessionListener(options.data.root.session.id, options.data.engine.identifier, uuid, listener, event, getDataFromHash(options.hash, "option"), listenerOptions);
+        addSessionListener(options.data.root.session.id, options.data.engine.identifier, uuid, listener, event, getDataFromHash(options.hash, "option"), listenerOptions);
         const listenerDataset = [];
         listenerDataset.push(`data-listener-uuid="${uuid}"`);
         listenerDataset.push(`data-listener-event="${event}"`);

@@ -3,7 +3,7 @@ import path from "path";
 import * as core from "../core/index.js";
 import Handlebars from "handlebars";
 
-import { addSocketCallback } from "../socket/connection.js";
+import { addSessionCallback } from "../socket/connection.js";
 import { getAsyncTag } from "./shared.js";
 
 export default function(identifier, method, options) {
@@ -44,7 +44,7 @@ export default function(identifier, method, options) {
                         ...data
                     }
                 );
-                addSocketCallback(options.data.root.session.id, options.data.engine.identifier, uuid, result, "_core/client/render-async")
+                addSessionCallback(options.data.root.session.id, uuid, result, "_core/client/render-async")
                 return
             }
             // method was called asynchronously
@@ -63,7 +63,7 @@ export default function(identifier, method, options) {
                         ...data
                     }
                 );
-                addSocketCallback(options.data.root.session.id, options.data.engine.identifier, uuid, result, "_core/client/render-async");
+                addSessionCallback(options.data.root.session.id, uuid, result, "_core/client/render-async");
             }
         })();
         if (options.data) {
