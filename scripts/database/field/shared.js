@@ -9,7 +9,7 @@ const database = {
 
 const resource = ["advisor", "article", "business", "division", "member", "membership"];
 
-const type = [
+const typeDefault = [
     {
         uuid: "text",
         name: "Text",
@@ -42,21 +42,29 @@ const type = [
     }
 ];
 
-function createResourceField(resource, fieldCode, fieldType) {
-    return new Promise(async function(resolve, reject) {
-        try {
-            const fieldTypeIndex = type.findIndex(function(item) {
-                return item.uuid === fieldType
-            })
-            if (fieldType === -1) {
-                throw "field type not found"
+async function createResourceField(fieldData) {
+    try {
+        const {
+            resource,
+            code,
+            type
+        } = fieldData;
+        for (const key in fieldData) {
+            if (fieldData[key] === undefined) {
+                throw `missing ${key}`
             }
-            await insertColumn(resource, fieldCode, type[fieldTypeIndex].sql_type);
-            resolve();
-        } catch(error) {
-            reject(error)
         }
-    })
+        const fieldType = typeDefault.find(function(item) {
+            return item.uuid === type
+        })
+        if (!fieldType) {
+            throw "field type not found"
+        }
+        await insertColumn(resource, code, fieldType.sql_type);
+        return true
+    } catch(error) {
+        throw error
+    }
 }
 
 function insertColumn(resource, columnName, dataType) {
@@ -214,4 +222,24 @@ function segmentField(resource, resourceItem, field) {
     }
 }
 
-export {resource, type, createResourceField, updateResourceField, updateResourceFieldByCode, removeResourceField, composeField, markField, segmentField}
+function extend(fieldItem) {
+    try {
+        fieldItem._resource = "field";
+        return fieldItem
+    } catch(error) {
+        throw error
+    }
+}
+
+export {
+    resource, 
+    typeDefault, 
+    createResourceField, 
+    updateResourceField, 
+    updateResourceFieldByCode, 
+    removeResourceField, 
+    composeField, 
+    markField, 
+    segmentField,
+    extend
+}

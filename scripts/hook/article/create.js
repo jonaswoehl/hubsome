@@ -4,7 +4,7 @@ const database = {
 }
 import * as shared from "../../shared/index.js";
 import { initializeDatabaseArticle, addDatabaseArticle } from "../../core/cache/core.js";
-import { clear, clearOnRefresh } from "../../core/cache/session.js";
+import { rebuild, clear, clearOnRefresh } from "../../core/cache/session.js";
 import { getResourceByKey } from "../../core/cache/core.js";
 const core = {
     cache: {
@@ -12,8 +12,7 @@ const core = {
             getResourceByKey
         },
         session: {
-            clear,
-            clearOnRefresh
+            rebuild
         }
     }
 }
@@ -27,7 +26,7 @@ export default async function(articleData) {
         articleData.uuid = uuid;
         await database.article.data.create(articleData);
         await addDatabaseArticle(uuid);
-        core.cache.session.clearOnRefresh();
+        await core.cache.session.rebuild();
         return getResourceByKey("article", "uuid", uuid)
     } catch(error) {
         throw error

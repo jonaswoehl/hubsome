@@ -1,9 +1,6 @@
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
-import * as fieldShared from "./shared.js";
-const field = {
-    shared: fieldShared
-}
+import { resource as resourceValid } from "./shared.js";
 
 function get(fieldUuid) {
     return new Promise(function(resolve, reject) {
@@ -43,14 +40,26 @@ function getByCode(fieldCode) {
     })
 }
 
-function create(fieldUuid, resource, type, code, name, description, prefix, suffix, localize, userUuid) {
+function create(fieldData) {
     return new Promise(function(resolve, reject) {
-        if (fieldUuid === null) {
-            fieldUuid = shared.uuid.create();
+        const {
+            uuid = shared.uuid.create(),
+            resource,
+            type,
+            code,
+            name,
+            description = null,
+            prefix = null,
+            suffix = null,
+            localize = false,
+            created_by
+        } = fieldData;
+        if (!resourceValid.includes(resource)) {
+            throw `invalid resource ${resource}`
         }
         connection.query({
             sql: "INSERT INTO field (uuid, resource, type, code, name, description, prefix, suffix, localize, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [fieldUuid, resource, type, code, name, description, prefix, suffix, localize, userUuid]
+            values: [uuid, resource, type, code, name, description, prefix, suffix, localize, created_by]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)
@@ -61,11 +70,31 @@ function create(fieldUuid, resource, type, code, name, description, prefix, suff
     })
 }
 
-function update(fieldUuid, resource, type, code, name, description, prefix, suffix, localize, userUuid) {
+function update(fieldData) {
     return new Promise(function(resolve, reject) {
+        const {
+            uuid,
+            resource,
+            type,
+            code,
+            name,
+            description = null,
+            prefix = null,
+            suffix = null,
+            localize = false,
+            updated_by
+        } = fieldData;
+        if (!resourceValid.includes(resource)) {
+            throw `invalid resource ${resource}`
+        }
+        for (const key in fieldData) {
+            if (fieldData[key] === undefined) {
+                throw `missing ${key}`
+            }
+        }
         connection.query({
             sql: "UPDATE field SET resource=?, type=?, code=?, name=?, description=?, prefix=?, suffix=?, localize=?, updated_by=? WHERE uuid=?",
-            values: [resource, type, code, name, description, prefix, suffix, localize, userUuid, fieldUuid]
+            values: [resource, type, code, name, description, prefix, suffix, localize, updated_by, uuid]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)

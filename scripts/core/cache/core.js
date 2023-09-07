@@ -331,6 +331,11 @@ async function initializeDatabaseExtension() {
 async function initializeDatabaseField() {
     try {
         const field = await database.field.all.get();
+        if (field) {
+            for (const item of field) {
+                database.field.shared.extend(item)
+            }
+        }
         cache.delete("field");
         cache.set("field", field);
         return field

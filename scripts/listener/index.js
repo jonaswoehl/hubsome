@@ -14,7 +14,11 @@ import businessUpdate from "./business/update.js";
 import emailCreate from "./email/create.js";
 import emailDelete from "./email/delete.js";
 import emailUpdate from "./email/update.js";
-import fileCreateDirectory from "./file/create-directory.js";
+import fieldCreate from "./field/create.js";
+import fieldDelete from "./field/delete.js";
+import fieldUpdate from "./field/update.js";
+import fileCreateFileDirectory from "./file/create-file-directory.js";
+import fileCreateMediaDirectory from "./file/create-media-directory.js";
 import fileUploadFile from "./file/upload-file.js";
 import fileNavigateBrowser from "./file/navigate-browser.js";
 import fileUploadMedia from "./file/upload-media.js";
@@ -80,9 +84,13 @@ export default {
     "email/create": emailCreate,
     "email/delete": emailDelete,
     "email/update": emailUpdate,
+    "field/create": fieldCreate,
+    "field/delete": fieldDelete,
+    "field/update": fieldUpdate,
     "file/upload-file": fileUploadFile,
     "file/upload-media": fileUploadMedia,
-    "file/create-directory": fileCreateDirectory,
+    "file/create-file-directory": fileCreateFileDirectory,
+    "file/create-media-directory": fileCreateMediaDirectory,
     "file/navigate-browser": fileNavigateBrowser,
     "inquiry/create": inquiryCreate,
     "inquiry/delete": inquiryDelete,

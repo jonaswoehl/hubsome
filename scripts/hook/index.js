@@ -17,8 +17,12 @@ import businessUpdate from "./business/update.js";
 import cartAddArticle from "./cart/add_article.js";
 import cartCreate from "./cart/create.js";
 import cartGetByOwner from "./cart/get_by_owner.js";
+import fieldCreate from "./field/create.js";
+import fieldDelete from "./field/delete.js";
+import fieldUpdate from "./field/update.js";
 import fileFileCreateDirectory from "./file/file/create_directory.js";
 import fileFileCreateFile from "./file/file/create_file.js";
+import fileMediaCreateDirectory from "./file/media/create-directory.js";
 import fileMediaCreateFile from "./file/media/create_file.js";
 import fileMediaGetForResource from "./file/media/get-for-resource.js";
 import fileSharedDelete from "./file/shared/delete.js";
@@ -77,8 +81,12 @@ export default {
     "cart/checkout": orderCreateFromCart,
     "cart/create": cartCreate,
     "cart/get_by_owner": cartGetByOwner,
-    "file/file/createDirectory": fileFileCreateDirectory,
+    "field/create": fieldCreate,
+    "field/delete": fieldDelete,
+    "field/update": fieldUpdate,
+    "file/file/create-directory": fileFileCreateDirectory,
     "file/file/createFile": fileFileCreateFile,
+    "file/media/create-directory": fileMediaCreateDirectory,
     "file/media/createFile": fileMediaCreateFile,
     "file/media/get-for-resource": fileMediaGetForResource,
     "file/shared/delete": fileSharedDelete,
