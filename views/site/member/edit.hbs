@@ -1,4 +1,4 @@
-{{#filter @root.member (concat "uuid:" connection.request.query.uuid) output="first"}}
+{{#get @root.member (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "member/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
         <aside>
 
@@ -35,4 +35,4 @@
             </section>
         </aside>
     </form>
-{{/filter}}
+{{/get}}

@@ -1,4 +1,4 @@
-{{#filter @root.post (concat "uuid:" connection.request.query.uuid) output="first"}}
+{{#get @root.post (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "post/update" option-uuid=uuid target=":is(input, select, textarea)[name]"}}>
         <aside>
 
@@ -12,11 +12,15 @@
                     {{> input/editor-code name="css" value=css language="css"}}
                 </div>
             </section>
+            <section>
+                <h1>Dateien</h1>
+                {{> file-browser file=(filter @root.file "kind:media") root=(concat "/post/" uuid "/custom") kind="media"}}
+            </section>
         </div>
         <aside>
             <section>
                 <div class="file-dropzone media-dropzone icon-toggle">
-                    <img src="{{media "cover" size="m"}}" alt="Cover image for post {{title}}">
+                    <img src="{{media type="cover" size="m"}}" alt="Cover image for post {{title}}">
                     <input type="file" {{on "input" "file/upload-media" option-resource=(instanceOf this) option-uuid=uuid option-type="cover" type="transfer" name="media"}}>
                 </div>
             </section>
@@ -48,4 +52,4 @@
             </section>
         </aside>
     </form>
-{{/filter}}
+{{/get}}

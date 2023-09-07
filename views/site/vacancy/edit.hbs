@@ -1,4 +1,4 @@
-{{#filter @root.vacancy (concat "uuid:" connection.request.query.uuid) output="first"}}
+{{#get @root.vacancy (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "vacancy/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
         <aside>
 
@@ -19,7 +19,7 @@
         <aside>
             <section>
                 <div class="file-dropzone">
-                    <img src="{{media "cover" size="m"}}" alt="">
+                    <img src="{{media type="cover" size="m"}}" alt="">
                     <input type="file" {{on "input" "file/upload-media" type="transfer" name="media" option-resource=(instanceOf this) option-uuid=uuid option-type="cover"}}>
                 </div>
             </section>
@@ -49,7 +49,7 @@
             </section>
         </aside>
     </form>
-{{/filter}}
+{{/get}}
 
 {{#insert "style"}}
     <style>

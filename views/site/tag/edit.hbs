@@ -1,4 +1,4 @@
-{{#filter @root.tag (concat "uuid:" connection.request.query.uuid) output="first"}}
+{{#get @root.tag (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "tag/update" option-uuid=uuid target=":is(input)[name]:not([name=query])"}}>
         <aside>
 
@@ -27,4 +27,4 @@
             </section>
         </aside>
     </form>
-{{/filter}}
+{{/get}}

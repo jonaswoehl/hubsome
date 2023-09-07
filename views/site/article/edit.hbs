@@ -1,4 +1,4 @@
-{{#filter @root.article (concat "uuid:" connection.request.query.uuid) output="first"}}
+{{#get @root.article (concat "uuid:" connection.request.query.uuid)}}
     <form id="article-update" {{on "submit" "article/update" option-uuid=uuid target=":is(input, select)[name]:not([name=query])"}}>
         <aside>
 
@@ -52,7 +52,6 @@
                         const toggleArticleVersion = formArticleUpdate.querySelector(".toggle[data-name=version]");
                         const articleSelectContainer = formArticleUpdate.querySelector("#article-select-container");
                         toggleArticleVersion.addEventListener("click", function(item) {
-                            console.log("input")
                             if (toggleArticleVersion.dataset.active === "true") {
                                 articleSelectContainer.classList.remove("disabled");
                             } else {
@@ -81,7 +80,7 @@
             </section>
         </aside>
     </form>
-{{/filter}}
+{{/get}}
 
 <style>
     #article-update > div {

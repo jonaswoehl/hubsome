@@ -1,4 +1,4 @@
-{{#filter @root.api (concat "uuid:" @root.connection.request.query.uuid) output="first"}}
+{{#get @root.api (concat "uuid:" @root.connection.request.query.uuid)}}
     <form {{on "submit" "api/update" option-uuid=uuid target=":is(input, textarea)[name]:not([name=query])"}}>
         <aside>
 
@@ -92,7 +92,7 @@
             </section>
         </aside>
     </form>
-{{/filter}}
+{{/get}}
 
 {{#insert "style"}}
     <style>
@@ -133,7 +133,6 @@
         const apiResurceConfig = document.querySelector("#api-resource-config");
         const navItem = apiResurceConfig.querySelectorAll("nav > .item");
         const content = apiResurceConfig.querySelector(":scope > div");
-        console.log(content)
         let index = 0;
         for (const item of navItem) {
             if (index === 0) {

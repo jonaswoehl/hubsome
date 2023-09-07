@@ -20,14 +20,14 @@
                         </tr>
                         {{#foreach this}}
                             <tr>
-                                {{#filter (lookup @root ../../resource) (concat "uuid:" (lookup (lookup data ../../resource) "uuid")) output="first"}}
+                                {{#get (lookup @root ../../resource) (concat "uuid:" (lookup (lookup data ../../resource) "uuid"))}}
                                     <td>
                                         <a href="/backend/{{../../../resource}}/edit?uuid={{uuid}}">
                                             <span>{{first_name}} {{last_name}}</span>
                                             {{#has ../session_id "===" @root.session.id}}<span>{{{svg "images/icons/profile.svg"}}}</span>{{/has}}
                                         </a>
                                     </td>
-                                {{/filter}}
+                                {{/get}}
                                 <td>{{format "date" created_at}}</td>
                                 <td>{{format "date" updated_at}}</td>
                             </tr>
