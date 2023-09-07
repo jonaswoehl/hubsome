@@ -11,26 +11,28 @@ export default function(method, string, options) {
         }
         switch (method) {
             case "substring":
-                if ("start" in options.hash && "end" in options.hash) {
-                    result = string.substring(options.hash.start, options.hash.end)
-                } else {
-                    throw "no start and end provided"
+                if ("start" in options.hash === false) {
+                    throw 'missing "start" hash'
                 }
+                if ("end" in options.hash === false) {
+                    throw 'missing "end" hash'
+                }
+                result = string.substring(options.hash.start, options.hash.end)
                 break;
             case "replace":
-                if (!options.hash.replacement) {
+                if ("replacement" in options.hash === false) {
                     throw 'missing "replacement" hash'
                 }
                 result = string.replace(new RegExp(options.hash.selector, "gm"), options.hash.replacement)
                 break;
             case "split":
-                if (!options.hash.substring) {
+                if ("substring" in options.hash === false) {
                     throw 'missing "substring" hash'
                 }
                 result = string.split(options.hash.substring)
                 break;
             case "encode":
-                if (!options.hash.format) {
+                if ("format" in options.hash === false) {
                     throw 'missing "format" hash'
                 }
                 switch (options.hash.format) {
@@ -39,10 +41,10 @@ export default function(method, string, options) {
                         break;
                 }
             case "slice":
-                if (!options.hash.from) {
+                if ("from" in options.hash === false) {
                     throw 'missing "from" hash'
                 }
-                if (!options.hash.to) {
+                if ("to" in options.hash === false) {
                     throw 'missing "to" hash'
                 }
                 result = string.slice(options.hash.from, options.hash.to)
