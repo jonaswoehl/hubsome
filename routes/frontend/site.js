@@ -139,7 +139,7 @@ router.get("/*", async function (req, res) {
                 content: siteData.html ?? ""
             },
             data: {
-                context: siteData._resource
+                context: siteData
             }
         });
     }
