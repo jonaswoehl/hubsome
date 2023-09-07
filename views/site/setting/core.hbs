@@ -617,7 +617,6 @@
             function resetButtonListener() {
                 const newForm = document.createRange().createContextualFragment(html);
                 for (const expand of newForm.querySelectorAll(".expand")) {
-                    console.log(expand)
                     addExpandEventListener(expand)
                 }
                 item.replaceWith(newForm)

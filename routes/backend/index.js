@@ -6,7 +6,6 @@ import { ContextRequestInformationConnectionInit } from "../../scripts/route/con
 import * as database from "../../scripts/database/index.js";
 import * as route from "../../scripts/route/index.js";
 import * as session from "../../scripts/session/index.js";
-import { unregisterSessionSocket, clearSocketSessionListener } from "../../scripts/socket/connection.js";
 
 import advisorRoute from "./advisor.js";
 import apiRoute from "./api.js";
@@ -35,15 +34,6 @@ import signinRoute from "./signin.js";
 import tagRoute from "./tag.js";
 import userRoute from "./user.js";
 import vacancyRoute from "./vacancy.js";
-
-/*
-router.use(function (req, res, next) {
-    // clear all listener reference to prevent unnecessary memory usage, since the uuids are invalid after re-rendering
-    unregisterSessionSocket(req.sessionID, "backend");
-    clearSocketSessionListener(req.sessionID, "backend");
-    next();
-});
-*/
 
 router.use("/*", function (req, res, next) {
     // initialize the connection object for further access

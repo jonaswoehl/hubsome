@@ -5,8 +5,6 @@ export default async function (target, options, utility) {
     const { client } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
-        console.log(target)
-        console.log(options)
         const { value: titleValidation } = target.find(function(item) {
             return item.attributes.name === "title"
         });

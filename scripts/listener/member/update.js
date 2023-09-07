@@ -32,7 +32,6 @@ export default async function (target, options, utility) {
                     break;
             }
         }
-        console.log(memberData);
         await hook["member/update"](memberData);
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-success", `Mitglied ${memberData.first_name} ${memberData.last_name} erfolgreich aktualisiert.`);

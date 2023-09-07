@@ -11,7 +11,6 @@ export default async function (target, options, utility) {
         for (const item of target) {
             pageData[item.attributes.name] = item.value
         }
-        console.log(pageData)
         await hook["page/create"](pageData);
         await client.refresh(".resource-list");
         client.execute("toggleLoadingOverlay", false);

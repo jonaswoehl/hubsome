@@ -38,7 +38,6 @@ export default async function (target, options, utility) {
                     break;
             }
         }
-        console.log(postData)
         await hook["post/update"](postData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);

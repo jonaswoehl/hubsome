@@ -21,7 +21,6 @@ export default async function (target, options, utility) {
                     break;
             }
         }
-        console.log(vacancyData)
         await hook["vacancy/create"](vacancyData);
         await client.refresh(".resource-list");
         client.execute("toggleLoadingOverlay", false);

@@ -130,7 +130,6 @@ router.use(async function(req, res, next) {
         const t0 = performance.now();
         // get the cached context for the session id of the request
         let cachedContext = core.cache.session.get(res.locals.api.uuid, "api", true);
-        console.log(`received data from cache after ${performance.now() - t0} ms`)
         // no context is cached yet, build the cache
         if (!cachedContext) {
             await route.context.getShared(res.locals);
@@ -138,14 +137,11 @@ router.use(async function(req, res, next) {
             // write the compiled context to the cache identified by the session id
             core.cache.session.set(res.locals.api.uuid, structuredClone(res.locals), "api");
         } else {
-            const t0 = performance.now();
             // res.locals needs to have priority in order to reflect request level information, e.g. locale
             res.locals = cachedContext;
-            console.log(`res locals compiled from cache after ${performance.now() - t0} ms`)
         };
         next();
     } catch (error) {
-        console.log(`error when creating cache for request: ${error}`)
         console.trace(error)
         res.render("status", {
             error: new shared.status.Status(503)
@@ -156,7 +152,6 @@ router.use(async function(req, res, next) {
 router.use(limit);
 
 router.get("/:resource/*", async function(req, res, next) {
-    console.log(req.rateLimit)
     try {
         if (req.query.locale && await locale.request.isLocaleSupported(req.query.locale) === false) {
             throw "locale is not supported"

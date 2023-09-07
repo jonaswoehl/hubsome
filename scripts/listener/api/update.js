@@ -69,7 +69,6 @@ export default async function (target, options, utility) {
                 if (!item.value) {
                     continue
                 }
-                console.log(item.value)
                 for (const uuid of item.value.split(",")) {
                     apiData[resource].push(uuid)
                 }
@@ -80,8 +79,6 @@ export default async function (target, options, utility) {
             }
             apiData[item.attributes.name] = item.value;
         }
-        console.log(apiData)
-        console.log(apiData.config)
         await hook["api/update"](apiData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);

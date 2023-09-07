@@ -39,7 +39,7 @@ export default async function (fileData) {
         } = fileData;
         for (const property of ["name", "path", "created_by"]) {
             if (property in fileData === false) {
-                throw `missing directory property ${property}`
+                throw `missing file directory property ${property}`
             }
         }
         fileData.kind = "file";

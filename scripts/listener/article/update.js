@@ -61,7 +61,6 @@ export default async function (target, options, utility) {
                     break;
             }
         }
-        console.log(articleData)
         await hook["article/update"](articleData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);

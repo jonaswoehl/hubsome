@@ -15,7 +15,6 @@ export default async function (target, options, utility) {
             }
             apiData[item.attributes.name] = item.value
         }
-        console.log(apiData);
         await hook["api/create"](apiData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);

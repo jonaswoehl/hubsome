@@ -13,29 +13,18 @@ import * as shared from "../../scripts/shared/index.js";
 import * as database from "../../scripts/database/index.js";
 import * as extension from "../../scripts/extension/index.js";
 import * as session from "../../scripts/session/index.js";
-import { clearSocketSessionListener, unregisterSessionSocket } from "../../scripts/socket/connection.js";
 const sessionContext = {};
 const sessionExpress = {};
 // --------------------------------------------------
 // routes
 // --------------------------------------------------
 import siteRoute from "./site.js";
-import postRoute from "./post.js";
 import shareRoute from "./share.js";
 import tagRoute from "./tag.js";
 
 router.use("/favicon.ico", function (req, res, next) {
     return res.status(404)
 });
-
-/*
-router.use(function (req, res, next) {
-    // clear all listener reference to prevent unnecessary memory usage, since the uuids are invalid after re-rendering
-    unregisterSessionSocket(req.sessionID, "frontend");
-    clearSocketSessionListener(req.sessionID, "frontend");
-    next();
-});
-*/
 
 // initialize the connection object that will hold request information
 router.use("/*", function (req, res, next) {
@@ -67,10 +56,8 @@ router.use(function (req, res, next) {
 // --------------------------------------------------
 router.use(async function (req, res, next) {
     try {
-        const t0 = performance.now();
         // get the cached context for the session id of the request
         const contextCached = core.cache.session.get(req.sessionID, "frontend", false);
-        console.log(`received data from cache after ${performance.now() - t0} ms`)
         // no context is cached yet, build the cache
         if (!contextCached || contextCached._clear) {
             await route.context.getFrontendPublic(res.locals, res);
@@ -91,7 +78,6 @@ router.use(async function (req, res, next) {
             // res.locals needs to have priority in order to reflect request level information, e.g. locale
             contextCached.connection = res.locals.connection;
             res.locals = contextCached;
-            console.log(`res locals compiled from cache after ${performance.now() - t0} ms`)
         };
         // remove temporary listener data
         if (res.locals._tmp) {
@@ -107,7 +93,6 @@ router.use(async function (req, res, next) {
         }
         next();
     } catch (error) {
-        console.log(`error when creating cache for request: ${error}`)
         console.trace(error)
         res.render("status", {
             error: new shared.status.Status(503)
@@ -144,7 +129,6 @@ router.use("/:locale?/e/:extension_uuid", async function (req, res, next) {
         }
         extensionImport.router(req, res, next);
     } catch (error) {
-        console.log(error)
         res.status(500).send(error)
     }
 })
@@ -156,7 +140,6 @@ router.use("/:locale?/e/:extension_uuid", async function (req, res, next) {
 // handling of functional routes
 // --------------------------------------------------
 router.use("/*/share", shareRoute);
-router.use("/post", postRoute);
 router.use("/tag", tagRoute);
 router.use("/", siteRoute);
 

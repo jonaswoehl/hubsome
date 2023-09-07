@@ -59,7 +59,6 @@ export default async function (target, options, utility) {
                     break;
             }
         }
-        console.log(businessData)
         await hook["business/update"](businessData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);

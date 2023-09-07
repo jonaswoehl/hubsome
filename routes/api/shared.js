@@ -95,12 +95,10 @@ async function extendExtensionData(resourceData, resource, options, sessionId) {
                 }
             } catch (error) {
                 console.log(error)
-                // console.log(`[api/extension] error at extendExtensionData for extension ${extensionItem.code}: ${error}`)
             }
         }
         return true
     } catch (error) {
-        console.log(error)
         throw error
     }
 }

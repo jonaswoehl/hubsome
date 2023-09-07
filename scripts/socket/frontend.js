@@ -592,7 +592,6 @@ export default async function (socket, sessionData) {
                     url: url
                 }
             })
-            console.log(`[scripts/socket/frontend/render] rendered page '${data.slug}' within ${executionTime} ms`)
         } catch (error) {
             callback({
                 status: "error",

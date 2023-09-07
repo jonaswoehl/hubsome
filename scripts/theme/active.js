@@ -183,7 +183,6 @@ async function initializeConfig(themeData) {
             encoding: "utf8"
         }));
         if (configUpdated === themeActive.config) {
-            console.log("NOT UPDATING CONFIG")
             return
         }
         await database.theme.data.updateConfig(themeActive.uuid, configUpdated, "setup");
@@ -218,7 +217,6 @@ async function initializeExtensionConfig(themeData) {
             await fs.access(configPath);
             const configContent = await fs.readFile(configPath);
             if (configContent === JSON.stringify(extensionExisting.config)) {
-                console.log("config unchanged")
             }
             await database.extension.data.updateConfig(extensionExisting.uuid, JSON.parse(configContent));
         } catch(error) {

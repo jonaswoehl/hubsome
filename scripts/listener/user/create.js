@@ -29,7 +29,6 @@ export default async function (target, options, utility) {
                     break;
             }
         }
-        console.log(userData)
         await hook["user/create"](userData);
         await client.refresh(".resource-list");
         client.execute("toggleLoadingOverlay", false);

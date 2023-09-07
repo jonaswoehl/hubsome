@@ -262,55 +262,6 @@ export default function (socket, sessionData) {
         }
     })
     // --------------------------------------------------
-    // field
-    // --------------------------------------------------
-    socket.on("backend/field/create", async function(data, callback) {
-        try {
-            const fieldUuid = shared.uuid.create();
-            const { resource, type, code, name, description, prefix, suffix, localize, user_uuid } = data;
-            await database.field.data.create(fieldUuid, resource, type, code, name, description, prefix, suffix, localize, user_uuid);
-            await database.field.shared.createResourceField(resource, code, type);
-            callback({
-                status: "success",
-                uuid: fieldUuid
-            })
-        } catch(error) {
-            callback({
-                status: "error",
-                error: error
-            })
-        }
-    });
-    socket.on("backend/field/update", async function(data, callback) {
-        try {
-            const { uuid, resource, type, code, name, description, prefix, suffix, localize, user_uuid } = data;
-            await database.field.data.update(uuid, resource, type, code, name, description, prefix, suffix, localize, user_uuid);
-            callback({
-                status: "success"
-            })
-        } catch(error) {
-            callback({
-                status: "error",
-                error: error
-            })
-        }
-    });
-    socket.on("backend/field/remove", async function(data, callback) {
-        try {
-            const { uuid } = data;
-            await database.field.shared.removeResourceField(uuid);
-            await database.field.data.remove(uuid);
-            callback({
-                status: "success"
-            })
-        } catch(error) {
-            callback({
-                status: "error",
-                error: error
-            })
-        }
-    })
-    // --------------------------------------------------
     // article
     // --------------------------------------------------
     const importQueue = new Map();
@@ -338,7 +289,6 @@ export default function (socket, sessionData) {
                         const [ columnName, inputConfig ] = columnText.replace(/\]$/gm, "").split("[");
                         columnData.name = columnName;
                         const config = inputConfig.split(",");
-                        console.log(config)
                         for (const item of config) {
                             try {
                                 if (!/:/gm.test(item)) {
@@ -445,7 +395,6 @@ export default function (socket, sessionData) {
             }
             const importData = importQueue.get(importUuid);
             const sessionUser = await getSessionUser();
-            console.log(sessionUser)
             for (const dataset of importData.data) {
                 try {
                     const { uuid, reference_number, name, config, active, description, user_uuid, vendor_uuid, price_cost, price_sales } = dataset;
@@ -613,7 +562,6 @@ export default function (socket, sessionData) {
                 buffer: buffer
             })
         } catch (error) {
-            console.log(`error creating backup: ${error}`)
             socket.emit("backend/backup/create", {
                 status: "error",
                 error: error

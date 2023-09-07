@@ -66,7 +66,6 @@ function localize(propertyToLocalize, resourceData, resource, targetLocale, loca
     const propertyToProcess = [...propertyToLocalize, ...localizeField];
     for (const property of propertyToProcess) {
         if (resourceData[property] === null || resourceData[property] === "") {
-            console.log(`nothing to localize for property ${property}`)
             continue
         }
         for (const localeItem of localeResource) {

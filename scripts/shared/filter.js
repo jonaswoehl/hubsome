@@ -158,8 +158,8 @@ function filterByQuery(data, query) {
         }
         return data.length > 0 ? data : null
     } catch (error) {
-        console.log(error)
-        throw error
+        // console.log(error)
+        // throw error
     }
 }
 
