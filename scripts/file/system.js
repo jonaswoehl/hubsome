@@ -8,6 +8,7 @@ import * as archive from "./archive.js";
 import * as image from "./image.js";
 import * as theme from "./theme.js";
 import * as utility from "./utility.js";
+import { Stream } from "stream";
 const file = {
     archive: archive,
     image: image,
@@ -581,8 +582,13 @@ function writeFile(buffer, targetPath) {
                 })
             }
             const writestream = fs.createWriteStream(targetPath);
-            writestream.write(buffer);
-            writestream.end();
+            console.log(buffer)
+            if (buffer instanceof Stream.Readable) {
+                buffer.pipe(writestream)
+            } else {
+                writestream.write(buffer);
+                writestream.end();
+            }
             writestream.on("finish", function () {
                 resolve();
             })
