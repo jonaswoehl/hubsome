@@ -39,6 +39,7 @@ export default async function (buffer, mediaData) {
             uuid,
             resource,
             name,
+            path: filePath,
             extension,
             created_by,
             resize
@@ -51,8 +52,8 @@ export default async function (buffer, mediaData) {
         }
         
         const resizeUuid = [];
-
-        const pathRelative = createMediaPathRelative(resource, uuid, type);
+        const mediaRootPath = createMediaPathRelative(resource, uuid, type);
+        const pathRelative = new RegExp("^" + mediaRootPath, "i").test(filePath) ? filePath : path.join(mediaRootPath, filePath && filePath !== "/" ? filePath : "");
         switch (type) {
             case "custom": {
                 if (resize) {

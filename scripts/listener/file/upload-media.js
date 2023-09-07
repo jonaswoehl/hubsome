@@ -10,7 +10,7 @@ export default async function (target, options, utility) {
             if (meta.status !== "done") {
                 return
             }
-            const { type, resource, uuid } = options;
+            const { type, resource, uuid, path } = options;
             const { uuid: created_by } = session.getIssuer();
             const { value: nameCustom } = target.find(function(item) {
                 return item.attributes.name === "name"
@@ -23,6 +23,7 @@ export default async function (target, options, utility) {
                 type,
                 uuid,
                 resource,
+                path,
                 name: nameCustom ?? nameComponent.slice(0, -1).join("."),
                 extension: nameComponent.at(-1),
                 created_by,
