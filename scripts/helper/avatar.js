@@ -1,13 +1,14 @@
-// --------------------------------------------------
-// creates an html element with an avatar of a given user name
-// usage:
-//  {{{avatar [first string] [second string]}}}
-// --------------------------------------------------
 import media from "./media.js";
 
 export default function(options) {
     try {
-        let { size, first_initial, last_initial, overlay, update } = options.hash;
+        let { 
+            size, 
+            first_initial, 
+            last_initial, 
+            overlay, 
+            update 
+        } = options.hash;
         const initial = [];
         if (first_initial) {
             initial.push(first_initial.charAt(0))
@@ -15,8 +16,8 @@ export default function(options) {
         if (last_initial) {
             initial.push(last_initial.charAt(0))
         }
-        const imgUrl = media.bind(this)("avatar", options);
-        console.log(imgUrl);
+        options.type = "avatar";
+        const imgUrl = media.bind(this)(options);
         return `
             <div class="avatar" ${size ? 'data-size="' + size + '"' : ""} ${update ? 'data-update="true"' : ""}>
                 <div class="overlay">${overlay ?? ""}</div>
