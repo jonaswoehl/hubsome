@@ -20,7 +20,7 @@
         <form id="overlay-{{instanceOf this}}-delete" class="overlay-static overlay-confirm hidden" {{on "submit" (concat (instanceOf this) "/delete") option-uuid=uuid target="input" name=(concat (instanceOf this) "-delete")}}>
             <h2>Möchten Sie {{terminology type="resource" term=(instanceOf this)}} wirklich löschen?</h2>
             <p>Das Löschen kann im Anschluss nicht mehr rückgänig gemacht werden.</p>
-            {{#has (instanceOf this) "regex" "api|article|business|role|tag"}}
+            {{#has (instanceOf this) "regex" "api|article|business|field|role|tag"}}
                 <input type="text" name="name" placeholder="Geben Sie zur Bestätigung '{{name}}' ein.">
             {{/has}}
             {{#has (instanceOf this) "regex" "page|post"}}
@@ -37,7 +37,7 @@
     {{/insert}}
 </div>
 <section class="resource-header">
-    {{#has (instanceOf this) "regex" "article|business|role"}}
+    {{#has (instanceOf this) "regex" "article|business|field|role"}}
         {{{avatar first_initial=name size="m" update=true resource_group=_resource resource_uuid=uuid}}}
     {{/has}}
     {{#has (instanceOf this) "regex" "page|post|vacancy"}}
@@ -48,7 +48,7 @@
     {{/has}}
     <div>
         <div class="name">
-            {{#has (instanceOf this) "regex" "article|business"}}
+            {{#has (instanceOf this) "regex" "article|business|field"}}
                 <h2>{{name}}</h2>
             {{/has}}
             {{#has (instanceOf this) "regex" "page|post|vacancy"}}
@@ -60,10 +60,10 @@
         </div>
         <div class="history">
             <div>Erstellt:</div>
-            <div>{{format "date" "dd.mm.yyyy hh:mm" created_at}} von {{#filter @root.user (concat "uuid:" created_by) output="first"}}<strong>{{first_name}} {{last_name}}</strong>{{/filter}}</div>
+            <div>{{format "date" "dd.mm.yyyy hh:mm" created_at}} von {{#get @root.user (concat "uuid:" created_by)}}<strong>{{first_name}} {{last_name}}</strong>{{/get}}</div>
             {{#if updated_by}}
                 <div>Zuletzt bearbeitet:</div>
-                <div>{{format "date" "dd.mm.yyyy hh:mm" updated_at}} von {{#filter @root.user (concat "uuid:" updated_by) output="first"}}<strong>{{first_name}} {{last_name}}</strong>{{/filter}}</div>
+                <div>{{format "date" "dd.mm.yyyy hh:mm" updated_at}} von {{#get @root.user (concat "uuid:" updated_by)}}<strong>{{first_name}} {{last_name}}</strong>{{/get}}</div>
             {{else}}
                 <div></div>
                 <div></div>

@@ -45,7 +45,7 @@
                     <div>URL</div>
                     <div>Aktiv</div>
                 {{/has}}
-                {{#has ../resource_string "regex" "business|membership|tag|api|division|role|promotion"}}
+                {{#has ../resource_string "regex" "business|field|membership|tag|api|division|role|promotion"}}
                     <div></div>
                     <div>Bezeichnung</div>
                     <div>Slug</div>
@@ -88,7 +88,7 @@
                         <div>{{url}}</div>
                         <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
                     {{/has}}
-                    {{#has (instanceOf this) "regex" "business|membership|tag|api|division|role"}}
+                    {{#has (instanceOf this) "regex" "business|field|membership|tag|api|division|role"}}
                         <div>{{{avatar first_initial=name}}}</div>
                         <div>
                             <div>
@@ -146,7 +146,6 @@
     <script>
         const buttonResourceCreate = document.querySelector("#toggle-{{resource_string}}-create");
         const overlayResourceCreate = document.querySelector("#overlay-{{resource_string}}-create");
-        console.log(overlayResourceCreate)
         buttonResourceCreate.addEventListener("click", function() {
             toggleOverlay(overlayResourceCreate)
         })
