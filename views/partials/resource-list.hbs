@@ -41,9 +41,9 @@
                 {{#has ../resource_string "regex" "page|post"}}
                     <div></div>
                     <div>Titel</div>
-                    <div>Slug</div>
                     <div>URL</div>
-                    <div>Aktiv</div>
+                    <div>Veröffentlicht</div>
+                    <div>Eingeschränkt</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "business|field|membership|tag|api|division|role|promotion"}}
                     <div></div>
@@ -77,7 +77,7 @@
                         <div>{{reference_number}}</div>
                         <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
                     {{/has}}
-                    {{#has (instanceOf this) "regex" "page|post|promotion"}}
+                    {{#has (instanceOf this) "regex" "promotion"}}
                         <div>{{{avatar first_initial=title}}}</div>
                         <div>
                             <div>
@@ -87,6 +87,17 @@
                         <div>{{slug}}</div>
                         <div>{{url}}</div>
                         <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                    {{/has}}
+                    {{#has (instanceOf this) "regex" "page|post"}}
+                        <div>{{{avatar first_initial=title}}}</div>
+                        <div>
+                            <div>
+                                <span>{{title}}</span>
+                            </div>
+                        </div>
+                        <div>{{url}}</div>
+                        <div class="icon">{{#if published}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                        <div class="icon">{{#if restricted}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "business|field|membership|tag|api|division|role"}}
                         <div>{{{avatar first_initial=name}}}</div>
