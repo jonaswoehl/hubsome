@@ -13,11 +13,13 @@ const database = {
 }
 import * as shared from "../../shared/index.js";
 import * as theme from "../../theme/index.js";
+import { Init } from "./config.js";
 
 function create(advisorData) {
     return new Promise(async function (resolve, reject) {
         const themeActive = await theme.active.get();
-        const themeConfigInit = themeActive.config.setting?.advisor?.config?.init ?? null;
+        const config = new Init();
+        config.custom = themeActive.config.setting?.advisor?.config?.init ?? null;
         const {
             uuid = shared.uuid.create(),
             gender_uuid = null,
@@ -31,15 +33,14 @@ function create(advisorData) {
             email_update = false,
             created_by
         } = advisorData;
-        if (!email) {
-            throw "missing email"
-        }
-        if (!created_by) {
-            throw "missing created_by"
+        for (const key in advisorData) {
+            if (advisorData[key] === undefined) {
+                throw `missing ${key}`
+            }
         }
         connection.query({
             sql: "INSERT INTO advisor (uuid, gender_uuid, title, first_name, last_name, email, business_uuid, division_uuid, email_update, active, config, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, gender_uuid, title, first_name, last_name, email, business_uuid, division_uuid, email_update, active, JSON.stringify(themeConfigInit), created_by]
+            values: [uuid, gender_uuid, title, first_name, last_name, email, business_uuid, division_uuid, email_update, active, JSON.stringify(config), created_by]
         }, async function (error) {
             if (error) {
                 reject(error)

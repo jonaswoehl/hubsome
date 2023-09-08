@@ -19,9 +19,14 @@ function get(advisorUuid) {
 		}, function (error, results, fields) {
 			if (error) {
 				reject(error)
-			} else {
-				resolve(JSON.parse(results[0].config))
+				return
 			}
+			console.log(results)
+			if (!results[0]?.config) {
+				resolve(null)
+				return
+			}
+			resolve(JSON.parse(results[0].config))
 		})
 	})
 }
@@ -58,7 +63,7 @@ function getCustom(advisorUuid) {
 function updateCustom(configCustom, advisorUuid) {
 	return new Promise(async function (resolve, reject) {
 		let config = await get(advisorUuid);
-		if (config == null) {
+		if (!config) {
 			config = new Init();
 		}
 		config.custom = configCustom;
@@ -82,4 +87,10 @@ async function resetCustom(advisorUuid) {
 	return
 }
 
-export { Init, get, getCustom, updateCustom, resetCustom };
+export { 
+	Init, 
+	get, 
+	getCustom, 
+	updateCustom, 
+	resetCustom 
+};
