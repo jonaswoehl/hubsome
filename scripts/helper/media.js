@@ -13,6 +13,8 @@ import * as config from "../../config.js";
 
 const cacheMedia = new Map();
 
+const regexPatternMediaPath = "^/.*?/.*?/custom";
+
 export default function (options) {
     try {
         let result;
@@ -119,7 +121,7 @@ export default function (options) {
                         case undefined:
                             break;
                         default:
-                            const regexPath = new RegExp("^/.*?/.*?/custom/" + options.hash.path + (options.hash.recursive ? "" : "$"), "i");
+                            const regexPath = new RegExp(regexPatternMediaPath + "/" + options.hash.path + (options.hash.recursive ? "" : "$"), "i");
                             result = result.filter(function(item) {
                                 return regexPath.test(item.path)
                             })
@@ -195,7 +197,8 @@ export default function (options) {
         }
 
         function processResultItem(item) {
-            const mediaPathRelative = `${item.internal ? `/media${item.path}` : createMediaPathRelative(parent._resource, parent.uuid, options.hash.type)}/${item.name}.${item.extension}`;
+            const resourceMediaPathRelative = options.hash.type === "custom" ? item.path.replace(new RegExp(regexPatternMediaPath), "") : null;
+            const mediaPathRelative = `${item.internal ? item.path : createMediaPathRelative(parent._resource, parent.uuid, options.hash.type)}${resourceMediaPathRelative && /^\//.test(resourceMediaPathRelative) ? "" : "/"}${resourceMediaPathRelative ? resourceMediaPathRelative + "/" : ""}${item.name}.${item.extension}`;
             const mediaPathPublic = options.data?.root?.setting?.core.link.root.url ? `${options.data.root.setting.core.link.root.url}/media${mediaPathRelative}` : `/media${mediaPathRelative}`;
             console.log(mediaPathRelative, mediaPathPublic)
             switch (options.hash.as) {
