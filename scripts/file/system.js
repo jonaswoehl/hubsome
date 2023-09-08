@@ -565,7 +565,9 @@ function createDirectory(directoryPath) {
     if (fs.existsSync(directoryPath)) {
         throw `directory already exists`
     }
-    fs.mkdirSync(directoryPath)
+    fs.mkdirSync(directoryPath, {
+        recursive: true
+    })
     return true
 }
 
