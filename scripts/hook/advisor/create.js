@@ -13,7 +13,7 @@ const database = {
         }
     }
 }
-import { getResourceByKey, initializeDatabaseAdvisor } from "../../core/cache/core.js";
+import { getResourceByKey, initializeDatabaseAdvisor, initializeDatabaseBusiness, initializeDatabaseDivision } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -30,6 +30,8 @@ export default async function (advisorData) {
         await database.advisor.data.create(advisorData);
         await database.event.data.create("advisor", uuid, "create");
         await initializeDatabaseAdvisor();
+        await initializeDatabaseDivision();
+        await initializeDatabaseBusiness();
         await core.cache.session.rebuild();
         return getResourceByKey("advisor", "uuid", uuid)
     } catch (error) {

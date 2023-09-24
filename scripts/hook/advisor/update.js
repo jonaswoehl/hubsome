@@ -4,7 +4,7 @@ const database = {
     field
 }
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeDatabaseAdvisor } from "../../core/cache/core.js";
+import { getResourceByKey, initializeDatabaseAdvisor, initializeDatabaseBusiness, initializeDatabaseDivision } from "../../core/cache/core.js";
 const core = {
     cache: {
         core: {
@@ -35,6 +35,8 @@ export default async function (advisorData) {
             }
         }
         await initializeDatabaseAdvisor();
+        await initializeDatabaseDivision();
+        await initializeDatabaseBusiness();
         await core.cache.session.rebuild();
         return getResourceByKey("advisor", "uuid", uuid)
     } catch (error) {
