@@ -33,7 +33,7 @@ async function resource(resourceData, resource, targetLocale) {
                     break;
             }
             const localeResource = await database.locale.all.getByResource(searchUuid, resource);
-            if (localeResource === null) {
+            if (!localeResource) {
                 throw `no locale data for ${resource} ${resourceData.uuid}`
             }
             // sort by ascending character length to ensure the replacing is done by correct priority
@@ -62,13 +62,18 @@ async function resource(resourceData, resource, targetLocale) {
 }
 
 function localize(propertyToLocalize, resourceData, resource, targetLocale, localeResource) {
-    const localizeField = locale.shared.getLocalizeFields(null, resource) ?? [];
+    const localizeField = locale.shared.getLocalizeFields(null, resource)?.map(function(item) {
+        return item.code
+    }) ?? [];
     const propertyToProcess = [...propertyToLocalize, ...localizeField];
     for (const property of propertyToProcess) {
-        if (resourceData[property] === null || resourceData[property] === "") {
+        if (!resourceData[property] || resourceData[property] === "") {
             continue
         }
         for (const localeItem of localeResource) {
+            if (!resourceData[property]) {
+                continue
+            }
             resourceData[property] = resourceData[property].replaceAll(localeItem.de, localeItem[targetLocale] ?? localeItem.de)
         }
     }

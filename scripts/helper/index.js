@@ -4,10 +4,10 @@ import asset from "./asset.js";
 import avatar from "./avatar.js";
 import calculate from "./calculate.js";
 import concat from "./concat.js";
-import data from "./data.js";
 import date from "./date.js";
 import expand from "./expand.js";
 import extension from "./extension.js";
+import fetch from "./fetch.js";
 import foreach from "./foreach.js";
 import format from "./format.js";
 import filter from "./filter.js";
@@ -17,6 +17,7 @@ import has from "./has.js";
 import insert from "./insert.js";
 import instanceOf from "./instance_of.js";
 import link from "./link.js";
+import localize from "./localize.js";
 import lookupArray from "./lookup_array.js";
 import math from "./math.js";
 import media from "./media.js";
@@ -42,10 +43,10 @@ export {
     avatar, 
     calculate, 
     concat, 
-    data, 
     date, 
     expand, 
     extension, 
+    fetch,
     foreach, 
     format, 
     filter,
@@ -54,6 +55,7 @@ export {
     has, 
     insert, 
     instanceOf,
+    localize,
     link, 
     lookupArray, 
     math, 

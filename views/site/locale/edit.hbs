@@ -1,30 +1,22 @@
-<aside>
 
-</aside>
-<form class="locale-list" {{on "submit" "locale/update" option-page_uuid="uuid"}}>
-    <div class="resource-toolbar">
-        <div class="icons">
-            <div class="icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
-            <div class="icon-toggle">{{{svg "images/icons/upload.svg"}}}</div>
+<form {{on "submit" "locale/update" target=":is(input)[name]" option-locale=@root.connection.request.query.locale}}>
+    <aside>
+
+    </aside>
+    <div>
+        {{> resource-edit-header}}
+        <div class="locale-list">
+            {{#foreach locale filter=(concat "resource:" @root.connection.request.query.resource ",resource_uuid:" @root.connection.request.query.resource-uuid)}}  
+                <div>{{de}}</div>
+                <div>
+                    <input type="text" name="{{uuid}}" value="{{#lookup this @root.connection.request.query.locale}}{{this}}{{/lookup}}" placeholder="{{string "uppercase"  @root.connection.request.query.locale}} Version hinterlegen">
+                </div>
+            {{/foreach}}
         </div>
-        <button type="submit">Änderungen speichern</button>
-        {{#insert "overlay"}}
-            <form id="overlay-page-delete" class="overlay-static overlay-confirm hidden" {{on "submit" "page/delete" option-uuid=uuid target="input" name="page-delete"}}>
-                <h2>Möchten Sie die {{terminology type="resource" term="page"}} {{slug}} wirklich löschen?</h2>
-                <p>Das Löschen kann im Anschluss nicht mehr rückgänig gemacht werden.</p>
-                <input type="text" name="slug" placeholder="Geben Sie zur Bestätigung '{{slug}}' ein.">
-                <button class="delete" type="submit" {{on "click" for="page-delete"}}>{{terminology type="resource" term="page"}} löschen</button>
-            </form>
-        {{/insert}}
     </div>
-    {{#foreach locale}}
-        <div>
-            <p>{{de}}</p>
-        </div>
-        <div>
-            <input type="text" value="{{#lookup this ../language}}{{this}}{{/lookup}}" placeholder="{{string "uppercase" ../language}} Version hinterlegen">
-        </div>
-    {{/foreach}}
+    <aside>
+
+    </aside>
 </form>
 <aside>
 
@@ -37,6 +29,12 @@
             grid-template-columns: repeat(2, 1fr);
             gap: 1rem 10vw;
             align-content: start;
+        }
+
+        .locale {
+            display: grid;
+            grid-template-columns: subgrid;
+            grid-column: 1 / -1;
         }
 
         .locale-list .resource-toolbar {

@@ -9,8 +9,8 @@ function getLocalizeFields(fieldAll, resource) {
     }
     const fieldLocalize = [];
     for (const field of fieldAll) {
-        if (field.localize == true && field.resource === resource) {
-            fieldLocalize.push(field.code)
+        if (field.localize && field.resource === resource) {
+            fieldLocalize.push(field)
         }
     }
     return fieldLocalize

@@ -14,6 +14,7 @@ import { minify } from "terser";
 import { promises as fs } from "fs";
 import path from "path";
 import * as config from "../../config.js";
+import { initialize as initializeLocaleCache } from "../helper/localize.js";
 
 async function execute() {
     try {
@@ -27,6 +28,8 @@ async function execute() {
         core.cache.core.clear();
         await core.cache.core.initialize();
         logPerformance("core cache");
+        await locale.dictionary.index();
+        logPerformance("locale");
         // theme
         await core.cache.theme.initialize();
         logPerformance("theme cache");
@@ -37,12 +40,8 @@ async function execute() {
         core.engine.initializeFrontend();
         logPerformance("engine");
         initializeMediaCache();
+        await initializeLocaleCache();
         logPerformance("helper");
-        // ----------
-        // locales
-        // ----------
-        await locale.dictionary.index();
-        logPerformance("locale");
         await core.server.ssh.create();
         // client scripts
         const clientScripts = await fs.readdir(path.join(config.app.root, config.app.client.path, config.app.client.directory));

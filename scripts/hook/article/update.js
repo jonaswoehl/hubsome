@@ -4,8 +4,8 @@ const database = {
     articleHasResource,
     field
 }
-import { initializeDatabasePromotion, updateDatabaseArticle } from "../../core/cache/core.js";
-import { rebuild, updateResourceByUuid } from "../../core/cache/session.js";
+import { initializeDatabaseLocale, initializeDatabasePromotion, updateDatabaseArticle } from "../../core/cache/core.js";
+import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
         session: {
@@ -14,6 +14,12 @@ const core = {
     }
 }
 import { getResourceByKey } from "../../core/cache/core.js";
+import { indexArticle } from "../../locale/dictionary.js";
+const locale = {
+    dictionary: {
+        indexArticle
+    }
+}
 
 export default async function (articleData) {
     try {
@@ -52,9 +58,12 @@ export default async function (articleData) {
             }
         }
         await updateDatabaseArticle(uuid);
+        const articleDataUpdated = getResourceByKey("article", "uuid", uuid);
+        await indexArticle(articleDataUpdated);
+        await initializeDatabaseLocale();
         await initializeDatabasePromotion();
         await core.cache.session.rebuild();
-        return getResourceByKey("article", "uuid", uuid);
+        return articleDataUpdated;
     } catch(error) {
         throw error
     }

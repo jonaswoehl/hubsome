@@ -7,15 +7,7 @@
                 {{/foreach}}
             </nav>
             <section>
-                <strong>Verfügbare Übersetzungen</strong>
-                <div class="locale-available">
-                    {{#foreach @root.setting.core.language.available}}
-                        <a href="/backend/locale/{{language}}/page/{{../uuid}}/edit" class="locale-available">
-                            <span class="locale">{{string "uppercase" language}}</span>
-                            <span>({{name}})</span>
-                        </a>
-                    {{/foreach}}
-                </div>
+                {{> locale-list}}
             </section>
         </aside>
         <div>

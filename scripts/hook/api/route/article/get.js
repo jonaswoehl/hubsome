@@ -55,7 +55,11 @@ export default async function (apiData, sessionId, query) {
             throw `access to article with ${identifierType} ${identifier} denied`
         }
         if (localeRequest) {
-            await locale.localize.resource(articleData, "article", localeRequest)
+            try {
+                await locale.localize.resource(articleData, "article", localeRequest)
+            } catch(error) {
+                console.log(error)
+            }
         }
         const t2 = performance.now();
         await extendExtensionData(articleData, "article", query, sessionId);

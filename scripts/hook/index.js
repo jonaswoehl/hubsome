@@ -26,6 +26,7 @@ import fileMediaCreateDirectory from "./file/media/create-directory.js";
 import fileMediaCreateFile from "./file/media/create_file.js";
 import fileMediaGetForResource from "./file/media/get-for-resource.js";
 import fileSharedDelete from "./file/shared/delete.js";
+import localeUpdate from "./locale/update.js";
 import orderCancel from "./order/cancel.js";
 import orderCreate from "./order/create.js";
 import orderCreateFromCart from "./order/create_from_cart.js";
@@ -50,6 +51,7 @@ import searchBackend from "./search/backend.js";
 import searchFrontend from "./search/frontend.js";
 import sessionSigninRequest from "./session/signin/request.js";
 import sessionSigninVerify from "./session/signin/verify.js";
+import settingThemeUpdateViewMapping from "./setting/theme/update-view-mapping.js";
 import tagCreate from "./tag/create.js";
 import tagDelete from "./tag/delete.js";
 import tagUpdate from "./tag/update.js";
@@ -90,6 +92,7 @@ export default {
     "file/media/createFile": fileMediaCreateFile,
     "file/media/get-for-resource": fileMediaGetForResource,
     "file/shared/delete": fileSharedDelete,
+    "locale/update": localeUpdate,
     "member/create": memberCreate,
     "member/delete": memberDelete,
     "member/update": memberUpdate,
@@ -114,6 +117,7 @@ export default {
     "search/frontend": searchFrontend,
     "session/signin/request": sessionSigninRequest,
     "session/signin/verify": sessionSigninVerify,
+    "setting/theme/update-view-mapping": settingThemeUpdateViewMapping,
     "tag/create": tagCreate,
     "tag/delete": tagDelete,
     "tag/update": tagUpdate,

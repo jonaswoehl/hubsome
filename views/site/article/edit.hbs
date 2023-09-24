@@ -1,7 +1,9 @@
 {{#get @root.article (concat "uuid:" connection.request.query.uuid)}}
     <form id="article-update" {{on "submit" "article/update" option-uuid=uuid target=":is(input, select)[name]:not([name=query])"}}>
         <aside>
-
+            <section>
+                {{> locale-list}}
+            </section>
         </aside>
         <div>
             {{> resource-edit-header}}
@@ -70,7 +72,7 @@
             </section>
             <section>
                 <h1>Dateien</h1>
-                {{> file-browser file=(filter @root.file "kind:media") root=(concat "/article/" uuid "/custom")}}
+                {{> file-browser file=(filter @root.file "kind:media") root=(concat "/article/" uuid "/custom") kind="media"}}
             </section>
         </div>
         <aside>
