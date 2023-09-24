@@ -3,7 +3,10 @@
         <div class="results">
             {{#foreach result}}
                 <div class="item" data-uuid="{{uuid}}">
-                    <span>{{name}}</span>
+                    <span>
+                        {{#has (instanceOf this) "regex" "article|component|tag"}}{{name}}{{/has}}
+                        {{#has (instanceOf this) "regex" "advisor|member|user"}}{{first_name}} {{last_name}}{{/has}}
+                    </span>
                     <span class="remove icon-toggle">x</span>
                 </div>
             {{/foreach}}
