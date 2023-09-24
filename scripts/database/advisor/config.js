@@ -21,7 +21,6 @@ function get(advisorUuid) {
 				reject(error)
 				return
 			}
-			console.log(results)
 			if (!results[0]?.config) {
 				resolve(null)
 				return

@@ -34,7 +34,6 @@ export default function (options) {
         switch (arguments.length) {
             case 1: {
                 if (("_resource" in parent === false || "uuid" in parent === false) && options.data?.context) {
-                    console.log("NO PARENT DETECTED, using context")
                     parent = options.data.context
                 }
                 if (options.hash?.context) {
@@ -42,11 +41,9 @@ export default function (options) {
                 }
                 options = arguments[0];
                 const pathRoot = createMediaPathRelative(parent._resource, parent.uuid, options.hash.type);
-                console.log(pathRoot)
                 result = [...cacheMedia.values()].filter(function(item) {
                     return item.path === pathRoot || item.path?.includes(pathRoot)
                 });
-                console.log(options.hash)
                 result = filterResults(result);
             }
             break;
@@ -56,13 +53,10 @@ export default function (options) {
                 if (!Array.isArray(context)) {
                     throw `expecting array as input`
                 }
-                console.log(context)
                 result = filterResults(context);
-                console.log(result)
             }
             break;
         }
-        console.log("result length", result.length)
         if (options.fn) {
             options.hash.as = "object"
         }
@@ -197,10 +191,13 @@ export default function (options) {
         }
 
         function processResultItem(item) {
+            // console.log(item)
             const resourceMediaPathRelative = options.hash.type === "custom" ? item.path.replace(new RegExp(regexPatternMediaPath), "") : null;
+            // console.log(resourceMediaPathRelative)
             const mediaPathRelative = `${item.internal ? item.path : createMediaPathRelative(parent._resource, parent.uuid, options.hash.type)}${resourceMediaPathRelative && /^\//.test(resourceMediaPathRelative) ? "" : "/"}${resourceMediaPathRelative ? resourceMediaPathRelative + "/" : ""}${item.name}.${item.extension}`;
+            // console.log(mediaPathRelative)
             const mediaPathPublic = options.data?.root?.setting?.core.link.root.url ? `${options.data.root.setting.core.link.root.url}/media${mediaPathRelative}` : `/media${mediaPathRelative}`;
-            console.log(mediaPathRelative, mediaPathPublic)
+            // console.log(mediaPathPublic)
             switch (options.hash.as) {
                 case "uuid":
                     return item.uuid
@@ -227,7 +224,7 @@ export default function (options) {
         }
 
     } catch(error) {
-        console.log(error)
+        // console.log(error)
         return ""
     }
 }
@@ -247,7 +244,7 @@ function initializeCache() {
         }
         return true
     } catch (error) {
-        console.log(error)
+        // console.log(error)
         throw error
     }
 }

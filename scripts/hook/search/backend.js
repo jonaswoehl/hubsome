@@ -6,20 +6,13 @@ export default async function(query, options) {
         if (!query) {
             throw "no query parameter defined"
         }
-        const cache = {
-            advisor: core.cache.core.get("advisor"),
-            article: core.cache.core.get("article"),
-            business: core.cache.core.get("business"),
-            member: core.cache.core.get("member"),
-            membership: core.cache.core.get("membership"),
-            page: core.cache.core.get("page"),
-            post: core.cache.core.get("post"),
-            user: core.cache.core.get("user"),
-            vacancy: core.cache.core.get("vacancy")
+        const cache = {};
+        for (const resource of ["advisor", "article", "business", "member", "membership", "page", "post", "user", "vacancy"]) {
+            cache[resource] = core.cache.core.get(resource)
         }
         const result = {};
         if (!shared.regex.validSearchCharacter.test(query)) {
-            throw "invalid import search query"
+            throw "invalid search query"
         }
         for (const parentKey in cache) {
             if (Array.isArray(cache[parentKey]) === false) {

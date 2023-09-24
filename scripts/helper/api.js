@@ -6,7 +6,7 @@ import hook from "../hook/index.js";
 
 export default function(route, options) {
     try {
-        const uuid = shared.uuid.create()
+        const uuid = shared.uuid.create();
         if (/^\//gm.test(route)) {
             route = route.replace(/^\//gm, "")
         }
@@ -22,7 +22,7 @@ export default function(route, options) {
             options.data = data;
         }
         const tag = getAsyncTag(options.hash);
-        const body = options.fn(this, options)
+        const body = options.fn(this, options);
         return `<${tag} data-async-uuid="${uuid}">${body}</${tag}>`
     } catch(error) {
         console.log("ERROR AT API HELPER", error)
