@@ -12,22 +12,26 @@ export default async function (target, options, utility) {
             }
             const { type, resource, uuid, path } = options;
             const { uuid: created_by } = session.getIssuer();
-            const { value: nameCustom } = target.find(function(item) {
-                return item.attributes.name === "name"
-            })
-            const { value: resize } = target.find(function (item) {
-                return item.attributes.name === "resize"
-            })
             const nameComponent = data.name.split(".");
             const fileData = {
                 type,
                 uuid,
                 resource,
                 path,
-                name: nameCustom ?? nameComponent.slice(0, -1).join("."),
                 extension: nameComponent.at(-1),
-                created_by,
-                resize
+                created_by
+            }
+            switch (type) {
+                case "custom":
+                    const { value: nameCustom } = target.find(function(item) {
+                        return item.attributes.name === "name"
+                    })
+                    fileData.name = nameCustom ?? nameComponent.slice(0, -1).join(".");
+                    const { value: resize } = target.find(function (item) {
+                        return item.attributes.name === "resize"
+                    })
+                    fileData.resize = resize;
+                    break;
             }
             await hook["file/media/createFile"](buffer, fileData);
             await client.refresh();

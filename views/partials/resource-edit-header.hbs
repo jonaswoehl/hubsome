@@ -38,14 +38,26 @@
 </div>
 <section class="resource-header">
     {{#has (instanceOf this) "regex" "article|business|field|role"}}
-        {{{avatar first_initial=name size="m" update=true resource_group=_resource resource_uuid=uuid}}}
+        {{{avatar first_initial=name size="m" resource_group=_resource resource_uuid=uuid update=true}}}
     {{/has}}
     {{#has (instanceOf this) "regex" "page|post|vacancy"}}
-        {{{avatar first_initial=title size="m" update=true resource_group=_resource resource_uuid=uuid}}}
+        {{{avatar first_initial=title size="m" resource_group=_resource resource_uuid=uuid}}}
     {{/has}}
     {{#has (instanceOf this) "regex" "member|user|advisor"}}
-        {{{avatar first_initial=firs_name last_initial=last_name size="m" update=true resource_group=_resource resource_uuid=uuid}}}
+        {{{avatar first_initial=firs_name last_initial=last_name size="m" resource_group=_resource resource_uuid=uuid update=true}}}
     {{/has}}
+    {{#insert "overlay"}}
+        <form id="overlay-avatar-upload" class="overlay overlay-static hidden" {{on "submit" "file/upload-media" target="input" name="upload-file" option-resource=(instanceOf this) option-uuid=uuid option-type="avatar"}}>
+            <div class="file-dropzone">
+                <input type="file" class="hidden" {{on "submit" of="upload-file" type="transfer" name="media"}}>
+                {{#media type="avatar" size="m"}}
+                    <img src="{{url}}">
+                {{else}}
+                {{/media}}
+            </div>
+            <button type="submit">Hochladen</button>
+        </form>
+    {{/insert}}
     <div>
         <div class="name">
             {{#has (instanceOf this) "regex" "article|business|field"}}
@@ -79,6 +91,16 @@
         toggleResourceDelete.addEventListener("click", function() {
             toggleOverlay(overlayResourceDelete, true);
         });
+
+        const toggleAvatarUpload = document.querySelectorAll(".resource-header .avatar[data-update=true]");
+                    const overlayAvatarUpload = document.querySelector("#overlay-avatar-upload");
+        if (toggleAvatarUpload) {
+            for (const item of toggleAvatarUpload) {
+                item.addEventListener("click", function() {
+                    toggleOverlay(overlayAvatarUpload, true)
+                })
+            }
+        }
     </script>
 {{/insert}}
 
