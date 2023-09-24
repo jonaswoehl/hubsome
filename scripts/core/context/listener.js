@@ -5,9 +5,6 @@ import * as coreCacheTheme from "../cache/theme.js";
 import * as coreCacheCore from "../cache/core.js";
 import * as coreCacheSession from "../cache/session.js";
 import * as coreContextShared from "./shared.js";
-import * as session from "../../session/index.js";
-import * as database from "../../database/index.js";
-import * as locale from "../../locale/index.js";
 import * as theme from "../../theme/index.js";
 import { backend } from "../engine/index.js";
 import htmlParser from "node-html-parser";
@@ -25,7 +22,7 @@ const core = {
 
 async function get(sessionId, clientUuid, target, options) {
     try {
-        const contextShared = await core.context.shared.get();
+        const contextShared = await core.context.shared.get(sessionId, target);
         const context = {
             client: {
                 // method for rerendering the dom
@@ -245,68 +242,7 @@ async function get(sessionId, clientUuid, target, options) {
                 session_id: sessionId,
                 socket: clientSocket.get(clientUuid)
             },
-            session: {
-                id: sessionId,
-                getIssuer: function() {
-                    return session.registry.getIssuer(sessionId, target)
-                },
-                getIssuerConfig: async function() {
-                    const issuer = session.registry.getIssuer(sessionId, target);
-                    switch (target) {
-                        case "frontend": {
-                            const config = await database[issuer.resource].config.getCustom(issuer.uuid);
-                            return config
-                        }
-                        case "backend": {
-                            const config = await database.user.config.get(issuer.uuid)
-                            return config
-                        }
-                    }
-                },
-                setIssuerConfig: async function(config) {
-                    const issuer = session.registry.getIssuer(sessionId, target);
-                    switch (target) {
-                        case "frontend": {
-                            const cacheSession = core.cache.session.get(sessionId, "frontend", false);
-                            if (!cacheSession.session[issuer.resource].config) {
-                                await this.resetIssuerConfig();
-                            }
-                            await database[issuer.resource].config.updateCustom(config, issuer.uuid);
-                            cacheSession.session[issuer.resource].config.custom = config;
-                            cacheSession.session.issuer["frontend"].config.custom = config;
-                            break;
-                        }
-                        case "backend": {
-                            await database.user.config.update(issuer.uuid, config);
-                            const cacheSession = core.cache.session.get(sessionId, "backend", false);
-                            cacheSession.session.user.config = config;
-                            cacheSession.session.issuer["backend"].config = config;
-                            break;
-                        }
-                    }
-                    return true
-                },
-                resetIssuerConfig: async function() {
-                    const issuer = session.registry.getIssuer(sessionId, target);
-                    await database[issuer.resource].config.resetCustom(issuer.uuid);
-                    const cacheSession = core.cache.session.get(sessionId, "frontend", false);
-                    const configUpdated = await database[issuer.resource].config.get(issuer.uuid);
-                    cacheSession.session[issuer.resource].config = configUpdated;
-                    cacheSession.session.issuer[target].config = configUpdated;
-                    return true
-                },
-                setLocale: async function(localeRequested) {
-                    if (await locale.request.isLocaleSupported(localeRequested) === false) {
-                        throw `locale ${localeRequested} is not supported`
-                    }
-                    const sessionData = await database.session.data.getBySessionId(sessionId);
-                    sessionData.data.locale = localeRequested;
-                    await database.session.data.updateData(sessionId, sessionData.data);
-                    return true
-                }
-            },
             extension: await theme.active.getExtension(),
-            hook: hook,
             // method for getting a namespace and its values from the session cache
             getValue: function(namespace) {
                 const cacheSession = core.cache.session.get(sessionId, target, false);
@@ -343,4 +279,6 @@ async function get(sessionId, clientUuid, target, options) {
     }
 }
 
-export { get }
+export { 
+    get 
+}

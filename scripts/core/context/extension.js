@@ -11,7 +11,7 @@ const core = {
 async function get(extensionId, sessionId) {
     try {
         const extension = await database.extension.data.getByCode(extensionId);
-        const contextShared = await core.context.shared.get();
+        const contextShared = await core.context.shared.get(sessionId, "frontend");
         const context = {
             extension: extension,
             socket: {
