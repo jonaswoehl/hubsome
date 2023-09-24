@@ -21,6 +21,7 @@ class SocketClient {
 
         this.emitQueue = new Map();
         this.onQueue = new Map();
+        this.listenQueue = new Map();
         this.callbackQueue = new Map();
         this.onAnyQueue = new Map();
         this.transferQueue = new Map();
@@ -200,10 +201,7 @@ class SocketClient {
                             }
                             try {
                                 this.executeOn("connection", null)
-                            } catch (error) {
-                                console.log("ERROR")
-                                console.log(error)
-                            }
+                            } catch (error) {}
                             return
                         // callback
                         case 5:
@@ -261,7 +259,6 @@ class SocketClient {
             } else {
                 onCallback()
             }
-
         }
     }
 
@@ -280,6 +277,16 @@ class SocketClient {
         );
         // if the socket is currently connected, execute the emit immediately
         this.executeEmit(emitUuid);
+        if (this.listenQueue.has(route)) {
+            const listenRouteQueue = this.listenQueue.get(route);
+            for (const onCallback of listenRouteQueue.values()) {
+                if (data) {
+                    onCallback(...data)
+                } else {
+                    onCallback()
+                }
+            }
+        }
         return emitUuid
     }
 
@@ -365,7 +372,14 @@ class SocketClient {
         this.registerOn(null, route, callback);
     };
 
+    listen(route, callback) {
+        this.registerListen(null, route, callback);
+    }
+
     registerOn(uuid, route, callback) {
+        if (route === "connection" && this.config.handshake_complete) {
+            return callback()
+        }
         if (this.onQueue.has(route) === false) {
             this.onQueue.set(route, new Map())
         }
@@ -380,6 +394,23 @@ class SocketClient {
         }
         routeOnQueue.set(uuid, callback);
         this.onQueue.set(route, routeOnQueue);
+    }
+
+    registerListen(uuid, route, callback) {
+        if (this.listenQueue.has(route) === false) {
+            this.listenQueue.set(route, new Map())
+        }
+        const routeListenQueue = this.listenQueue.get(route);
+        for (const callbackOriginal of routeListenQueue.values()) {
+            if (callbackOriginal.toString() === callback.toString()) {
+                return
+            }
+        }
+        if (!uuid) {
+            uuid = crypto.randomUUID();
+        }
+        routeListenQueue.set(uuid, callback);
+        this.listenQueue.set(route, routeListenQueue);
     }
 
     /**
