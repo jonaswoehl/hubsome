@@ -1,0 +1,37 @@
+import { addSessionCallback } from "../socket/connection.js";
+import { getDataFromHash, getAsyncTag } from "./shared.js";
+import * as shared from "../shared/index.js"
+import Handlebars from "handlebars";
+
+export default function (url, options) {
+    try {
+        const uuid = shared.uuid.create();
+        const data = options.data ? Handlebars.createFrame(options.data) : {};
+        (async function() {
+            try {
+                const response = await fetch(url, {
+                    method: options.method ?? "get",
+                    headers: getDataFromHash(options.hash, "header")
+                })
+                const result = await response.json();
+                data.loading = false;
+                data.raw = JSON.stringify(result, null, 2);
+                options.data = data;
+                addSessionCallback(options.data.root.session.id, uuid, options.fn(result, options), "_core/client/render-async")
+            } catch(error) {
+                data.loading = false;
+                data.error = error;
+                options.data = data;
+                addSessionCallback(options.data.root.session.id, uuid, options.fn(this, options), "_core/client/render-async")
+            }
+        }).bind(this)();
+        data.loading = true;
+        options.data = data;
+        const tag = getAsyncTag(options.hash);
+        const body = options.fn(this, options);
+        return `<${tag} data-async-uuid="${uuid}">${body}</${tag}>`
+    } catch(error) {
+        console.log(error)
+        return ""
+    }
+}
