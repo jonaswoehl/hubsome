@@ -21,6 +21,8 @@ import routeOrder from "./order.js";
 import routeAdvisor from "./advisor.js";
 import routeBusiness from "./business.js";
 
+import { registerIssuer } from "../../scripts/session/registry.js";
+
 const api = {
     shared: apiShared
 }
@@ -79,7 +81,31 @@ router.get("/:endpoint?*", async function(req, res, next) {
     }
 });
 
+router.use(function(req, res, next) {
+    if (!req.session.issuer) {
+        registerIssuer(req, "api", res.locals.api.uuid, "api")
+    }
+    next();
+})
+
 router.use("/status", routeStatus);
+
+router.get("/:resource/status", function (req, res, next) {
+    const { resource } = req.params;
+    const {
+        permission,
+        active
+    } = res.locals.api.config.resource[resource];
+    res.json({
+        status: "success",
+        time: api.shared.getExecutionTime(res.locals.execution_start),
+        data: {
+            authorized: active,
+            updated_at: res.locals.api.updated_at,
+            permission: permission
+        }
+    })
+})
 
 router.get("/:resource/*", async function(req, res, next) {
     try {

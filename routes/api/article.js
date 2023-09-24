@@ -53,20 +53,4 @@ router.get("/list", async function (req, res, next) {
     }
 })
 
-router.get("/status", function (req, res, next) {
-    const {
-        permission,
-        active
-    } = res.locals.api.config.resource.article;
-    res.json({
-        status: "success",
-        time: getExecutionTime(res.locals.execution_start),
-        data: {
-            authorized: active,
-            updated_at: res.locals.api.updated_at,
-            permission: permission
-        }
-    })
-})
-
 export default router;
