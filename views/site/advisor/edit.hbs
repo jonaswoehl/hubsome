@@ -12,6 +12,8 @@
                         <option value="{{uuid}}" {{#has uuid "===" ../gender_uuid}}selected{{/has}}>{{name}}</option>
                     {{/foreach}}
                 </select>
+                <label for="title">Titel</label>
+                <input type="text" name="title" value="{{title}}" placeholder="Titel">
                 <label for="first_name">Vorname</label>
                 <input type="text" name="first_name" value="{{first_name}}" placeholder="Vorname">
                 <label for="last_name">Nachname</label>
