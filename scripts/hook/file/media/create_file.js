@@ -1,7 +1,7 @@
 import { create as createUuid } from "../../../shared/uuid.js";
 import * as file from "../../../file/index.js";
 import path from "path";
-import { initializeDatabaseFile, getResourceByKey } from "../../../core/cache/core.js";
+import { initializeDatabaseFile, getResourceByKey, initializeDatabaseArticle } from "../../../core/cache/core.js";
 import { promises as fs } from "fs";
 import { data as databaseFileData } from "../../../database/file/index.js";
 import { getSize } from "../../../database/setting/core/image.js";
@@ -165,6 +165,12 @@ export default async function (buffer, mediaData) {
         }
 
         await core.cache.core.initializeDatabaseFile();
+
+        switch (resource) {
+            case "article":
+                await initializeDatabaseArticle();
+                break;
+        }
         await core.cache.session.rebuild();
         initializeMediaCache();
         return true
