@@ -2,6 +2,12 @@ import { filterByQuery } from "../shared/filter.js";
 
 export default function (context, query, options) {
     try {
+        if (typeof context === "string") {
+            context = options.data.root[context]
+        }
+        if (!context) {
+            throw `no context found`
+        }
         context = filterByQuery(context, query);
         const result = context?.length > 0 ? context.at(0) : null;
         if (!options.fn) {
