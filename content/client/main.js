@@ -127,11 +127,14 @@ function initializeAsync(parentElement) {
 
 function initializeListener(parentElement) {
     const target = parentElement ?? document;
-    const listenerElements = target.querySelectorAll("[data-listener-event]");
+    const listenerElements = target.querySelectorAll(":scope[data-listener-event], [data-listener-event]");
+    const listeners = [...listenerElements];
+    if (target.dataset?.listenerEvent) {
+        listeners.push(target)
+    }
     if (listenerElements.length === 0) {
         return
     }
-    const listeners = [...listenerElements];
     // assign listener to client uuid
     const listenerUuid = listeners.map(function(item) {
         return item.dataset.listenerUuid
