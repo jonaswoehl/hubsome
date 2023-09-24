@@ -1269,14 +1269,50 @@ body > header .avatar {
     border: 1px dashed var(--color-primary-dark);
     width: 100%;
     aspect-ratio: 2 / 1;
+    max-height: 25vh;
+    position: relative;
+    display: grid;
+    place-content: center;
 }
 
 .file-dropzone img {
     height: 100%;
     width: 100%;
     object-fit: cover;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+}
+
+.file-dropzone:not(:has(> img)) img {
+    display: none;
 }
 
 .token {
     background-color: var(--color-primary-shade-1);
+}
+
+.placeholder {
+    opacity: 0.5;
+    transition: opacity var(--transition-regular);
+}
+
+.placeholder:hover {
+    opacity: 1;
+}
+
+form > .header {
+    display: grid;
+    grid-template-columns: 1fr repeat(2, auto);
+    align-items: center;
+    gap: 1rem;
+    height: 0px;
+    overflow: hidden;
+    transition: all var(--transition-regular);
+}
+
+form[data-update="true"] > .header {
+    height: 100%;
+    padding: 2rem;
 }

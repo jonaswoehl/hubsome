@@ -34,6 +34,9 @@ async function get() {
 
 async function getDirectory(themeData) {
     try {
+        if (!themeData) {
+            themeData = await get();
+        }
         const themeDirectory = path.join(config.app.root, config.app.theme.path, config.app.theme.directory, themeData.file.name);
         try {
             await fs.access(themeDirectory)
@@ -93,10 +96,12 @@ function getRenderingSiteView(siteData) {
     }
     if (coreSetting.theme.view.mapping && siteData.tag) {
         for (const mapping of coreSetting.theme.view.mapping) {
-            const index = siteData.tag.findIndex(function(item) {
+            if (mapping.type !== "view") {
+                continue
+            }
+            if (siteData.tag?.some(function(item) {
                 return item.uuid === mapping.tag_uuid
-            })
-            if (index !== -1) {
+            })) {
                 return mapping.view
             }
         }
@@ -104,6 +109,23 @@ function getRenderingSiteView(siteData) {
     const { _resource: type } = siteData;
     if (type && themeView.includes(type)) {
         return type
+    }
+    return "default"
+}
+
+function getRenderingSiteLayout(siteData) {
+    const coreSetting = core.cache.core.get("setting");
+    if (coreSetting.theme.view.mapping) {
+        for (const mapping of coreSetting.theme.view.mapping) {
+            if (mapping.type !== "layout") {
+                continue
+            }
+            if (siteData.tag?.some(function(item) {
+                return item.uuid === mapping.tag_uuid
+            })) {
+                return mapping.view
+            }
+        }
     }
     return "default"
 }
@@ -285,5 +307,6 @@ export {
     initializeExtensionConfig, 
     initializeExtensionToDatabase, 
     getRenderingSiteView, 
+    getRenderingSiteLayout,
     getStatusRenderingView 
 }

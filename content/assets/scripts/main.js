@@ -233,3 +233,61 @@ if (clipBoardItem) {
         })
     }
 }
+
+
+const placeholder = document.querySelectorAll(".placeholder");
+for (const item of placeholder) {
+    const buttonAdd = item.querySelector('[data-action="add"]');
+    if (!buttonAdd) {
+        continue
+    }
+    buttonAdd.addEventListener("click", function() {
+        const clone = item.cloneNode(true);
+        clone.classList.remove("placeholder");
+        const buttonCloned = clone.querySelector(".button");
+        buttonCloned.dataset.action = "delete";
+        buttonCloned.addEventListener("click", function() {
+            this.parentNode.remove()
+        })
+        buttonCloned.textContent = "Löschen";
+        for (const input of item.querySelectorAll("input")) {
+            input.value = "";
+        }
+        item.parentNode.insertBefore(clone, item);
+    })
+}
+
+const buttonDelete = document.querySelectorAll('[data-action="delete"]');
+for (const item of buttonDelete) {
+    item.addEventListener("click", function() {
+        this.parentNode.remove()
+    })
+}
+
+const forms = document.querySelectorAll("form");
+if (forms) {
+    for (const form of forms) {
+        const inputItem = form.querySelectorAll("input, select");
+        for (const item of inputItem) {
+            item.addEventListener("input", function() {
+                this.closest("form").dataset.update = "true"
+            })
+        }
+        for (const item of form) {
+            const html = item.outerHTML;
+            const resetButton = item.querySelector('.header [data-action="reset"]');
+            if (!resetButton) {
+                continue
+            }
+            resetButton.addEventListener("click", resetButtonListener);
+        
+            function resetButtonListener() {
+                const newForm = document.createRange().createContextualFragment(html);
+                for (const expand of newForm.querySelectorAll(".expand")) {
+                    addExpandEventListener(expand)
+                }
+                item.replaceWith(newForm)
+            }
+        }
+    }
+}

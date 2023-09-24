@@ -25,6 +25,7 @@ import fileUploadMedia from "./file/upload-media.js";
 import inquiryCreate from "./inquiry/create.js";
 import inquiryDelete from "./inquiry/delete.js";
 import inquiryUpdate from "./inquiry/update.js";
+import localeUpdate from "./locale/update.js";
 import memberCreate from "./member/create.js";
 import memberDelete from "./member/delete.js";
 import memberUpdate from "./member/update.js";
@@ -55,6 +56,7 @@ import settingCoreUpdateLink from "./setting/core/update_link.js";
 import settingCoreUpdateLinkage from "./setting/core/update_linkage.js";
 import settingCoreUpdateSocial from "./setting/core/update_social.js";
 import settingCoreUpdateTerminology from "./setting/core/update_terminology.js";
+import settingThemeUpdateViewMapping from "./setting/theme/update-view-mapping.js";
 import sharedSearch from "./shared/search.js";
 import signinRequest from "./signin/request.js";
 import tagCreate from "./tag/create.js";
@@ -95,6 +97,7 @@ export default {
     "inquiry/create": inquiryCreate,
     "inquiry/delete": inquiryDelete,
     "inquiry/update": inquiryUpdate,
+    "locale/update": localeUpdate,
     "member/create": memberCreate,
     "member/delete": memberDelete,
     "member/update": memberUpdate,
@@ -125,6 +128,7 @@ export default {
     "setting/core/update-linkage": settingCoreUpdateLinkage,
     "setting/core/update-social": settingCoreUpdateSocial,
     "setting/core/update-terminology": settingCoreUpdateTerminology,
+    "setting/theme/update-view-mapping": settingThemeUpdateViewMapping,
     "shared/search": sharedSearch,
     "signin/request": signinRequest,
     "tag/create": tagCreate,

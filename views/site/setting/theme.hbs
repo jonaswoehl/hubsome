@@ -1,129 +1,153 @@
-{{!-- insert for the header of the content --}}
-{{#insert "backend_content-header"}}
-<button class="content-header_item button button_main-action" type="submit" name="button"
-    form="form_setting-theme-edit">Speichern</button>
-{{/insert}}
+<aside></aside>
+<div>
+    <section id="theme-information">
+        <h1>Theme-Informationen</h1>
+    </section>
+    <section id="theme-config">
+        <h1>Individuelle Theme-Einstellungen</h1>
+        <p>
+            Lorem ipsum dolor sit amet consectetur adipisicing elit. Ipsum voluptate id repellat! Animi quisquam voluptatum molestiae modi quae non id maiores velit? Molestiae numquam corporis, ea odio eos animi quae.
+        </p>
+        {{#if theme.active.config.custom}}
 
-<div class="form_setting-theme-edit" id="form_setting-theme-edit" method="post" data-uuid="{{theme.active.uuid}}"
-    data-shortcut="true">
-    {{!-- theme upload --}}
-    <div class="file-dropzone" data-drop-resource="file" data-file-resource-group="theme">
-        <div class="import_file-icon">
-            {{{svg "images/icons/upload.svg"}}}
-        </div>
-        <input type="file" name="import_file" value="">
-    </div>
-    {{!-- current theme --}}
-    <div class="theme-information">
-        <h1 class="form_section-title">Installierte Themes</h1>
-        {{#with theme.active}}
-        <div class="theme-information-item theme-information-name">
-            {{name}}
-        </div>
-        <div class="theme-information-item theme-information-version">
-            Version: {{version}}
-        </div>
-        <div class="theme-information-item theme-information-description">
-            {{description}}
-        </div>
-        <div class="theme-information-item">
-            Lizenz: <span class="font_secondary">{{license}}</span>
-        </div>
-        {{/with}}
-    </div>
-    <h1 class="form_section-title">Grundlegende Theme-Einstellungen</h1>
-    <section class="form_section">
-        <h2>View Mapping</h2>
-        <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Necessitatibus tenetur blanditiis eius itaque dolore doloremque soluta consequatur ad, corrupti repellat odio exercitationem laborum, voluptatibus id labore libero, esse quia sed.</p>
-        <form id="setting-theme-view-update" class="form_section">
-            {{#if view.mapping}}
-                {{#foreach view.mapping}}
-                    <div class="view-mapping form-setting-core_item-row">
-                        <div class="form_section-element form_input-container">
-                            <label for="">Interner Tag</label>
-                            <select name="tag-internal" id="">
-                                {{#foreach @root.tag.internal}}
-                                    <option value="{{uuid}}" {{#has uuid "==" ../tag_uuid}}selected{{/has}}>{{name}}</option>
+        {{else}}
+            <p>Das Theme bietet keinen individuellen Konfigurationsmöglichkeiten.</p>
+        {{/if}}
+    </section>
+    <section>
+        <h1>View Mapping</h1>
+        <p>
+            Lorem ipsum dolor, sit amet consectetur adipisicing elit. Atque distinctio, necessitatibus eum itaque suscipit laudantium vero pariatur aperiam! Illum neque vero ea ut mollitia maxime similique necessitatibus pariatur eum consectetur.
+        </p>
+        <form class="view-mapping-container" {{on "submit" "setting/theme/update-view-mapping" option-type="view" target=".view-mapping:not(.placeholder) select[name]"}}>
+            {{> setting-form-header}}
+            {{#if setting.theme.view.mapping}}
+                {{#foreach setting.theme.view.mapping filter="type:view"}}
+                    <div class="view-mapping">
+                        <div>
+                            <label for="tag_internal">Interner Tag</label>
+                            <select name="tag_internal">
+                                {{#foreach (filter @root.tag "internal:true")}}
+                                    <option value="{{uuid}}" {{#has uuid "===" ../tag_uuid}}selected{{/has}}>{{name}}</option>
                                 {{/foreach}}
                             </select>
                         </div>
-                        <div class="form_section-element form_input-container">
-                            <label for="">View</label>
-                            <select name="view" id="">
+                        <div>
+                            <label for="view">View</label>
+                            <select name="view">
                                 {{#foreach @root.theme.active.view}}
-                                    <option value="{{this}}" {{#has this "==" ../view}}selected{{/has}}>{{this}}</option>
+                                    <option value="{{this}}" {{#has this "===" ../view}}selected{{/has}}>{{this}}</option>
                                 {{/foreach}}
                             </select>
+                        </div>
+                        <div class="button" data-action="delete">
+                            Löschen
                         </div>
                     </div>
                 {{/foreach}}
             {{else}}
-                <p>bisher wurden keine view mappings definiert</p>
+                <p>Bisher wurden keine View-Mappings angelegt.</p>
             {{/if}}
-            <div class="view-mapping form-setting-core_item-row" data-template="true">
-                <div class="form_section-element form_input-container">
-                    <label for="">Interner Tag</label>
-                    <select name="tag-internal" id="">
-                        {{#foreach tag.internal}}
+            <div class="view-mapping placeholder">
+                <div>
+                    <label for="tag_internal">Interner Tag</label>
+                    <select name="tag_internal">
+                        {{#foreach (filter @root.tag "internal:true")}}
                             <option value="{{uuid}}">{{name}}</option>
                         {{/foreach}}
                     </select>
                 </div>
-                <div class="form_section-element form_input-container">
-                    <label for="">View</label>
-                    <select name="view" id="">
-                        {{#foreach theme.active.view}}
+                <div>
+                    <label for="view">View</label>
+                    <select name="view">
+                        {{#foreach @root.theme.active.view}}
                             <option value="{{this}}">{{this}}</option>
                         {{/foreach}}
                     </select>
                 </div>
-                <div class="image-size_item-action" data-action="add">
-                    {{{svg "images/icons/add.svg"}}}
+                <div class="button" data-action="add">
+                    Hinzufügen
                 </div>
             </div>
-            <button type="submit">speichern</button>
         </form>
-
+        <h1>Layout-Mapping</h1>
+        <p>
+            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Esse, ratione. Iure fuga quos odio labore aperiam perferendis esse architecto? Ut quas possimus nihil ab dolore enim vero ipsam corporis ex.
+        </p>
+        <form class="view-mapping-container" {{on "submit" "setting/theme/update-view-mapping" option-type="layout" target=".view-mapping:not(.placeholder) select[name]"}}>
+            {{> setting-form-header}}
+            {{#if setting.theme.view.mapping}}
+                {{#foreach setting.theme.view.mapping filter="type:layout"}}
+                    <div class="view-mapping">
+                        <div>
+                            <label for="tag_internal">Interner Tag</label>
+                            <select name="tag_internal">
+                                {{#foreach (filter @root.tag "internal:true")}}
+                                    <option value="{{uuid}}" {{#has uuid "===" ../tag_uuid}}selected{{/has}}>{{name}}</option>
+                                {{/foreach}}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="view">View</label>
+                            <select name="view">
+                                {{#foreach @root.theme.active.layout}}
+                                    <option value="{{this}}" {{#has this "===" ../view}}selected{{/has}}>{{this}}</option>
+                                {{/foreach}}
+                            </select>
+                        </div>
+                        <div class="button" data-action="delete">
+                            Löschen
+                        </div>
+                    </div>
+                {{/foreach}}
+            {{else}}
+                <p>Bisher wurden keine View-Mappings angelegt.</p>
+            {{/if}}
+            <div class="view-mapping placeholder">
+                <div>
+                    <label for="tag_internal">Interner Tag</label>
+                    <select name="tag_internal">
+                        {{#foreach (filter @root.tag "internal:true")}}
+                            <option value="{{uuid}}">{{name}}</option>
+                        {{/foreach}}
+                    </select>
+                </div>
+                <div>
+                    <label for="view">View</label>
+                    <select name="view">
+                        {{#foreach @root.theme.active.layout}}
+                            <option value="{{this}}">{{this}}</option>
+                        {{/foreach}}
+                    </select>
+                </div>
+                <div class="button" data-action="add">
+                    Hinzufügen
+                </div>
+            </div>
+        </form>
     </section>
-    <h1 class="form_section-title">Individuelle Theme-Einstellungen</h1>
-    {{!-- iterate over the setting categories --}}
-    {{#each theme.active.config.custom}}
-    {{#expand title=name description=description button="Erweitern" type=id}}
-    {{!-- iterate over the items of the category --}}
-    {{#each content}}
-        <div class="form-setting_row" data-setting-id="{{id}}">
-            <div class="form-setting-item_information">
-                <div class="form_section-item-header">{{name}}</div>
-                <div class="">{{description}}</div>
-            </div>
-            <div class="form_section-element form_input-container">
-                {{#has type "==" "select"}}
-                {{> input/select}}
-                {{/has}}
-                {{#has type "==" "text"}}
-                <input type="text" name="{{id}}" value="{{#if value}}{{value}}{{else}}{{default}}{{/if}}">
-                {{/has}}
-                {{#has type "==" "number"}}
-                <input type="number" name="{{id}}" value="{{default}}">
-                {{/has}}
-                {{#has type "==" "toggle"}}
-                {{> input/toggle active=value}}
-                {{/has}}
-            </div>
-        </div>
-    {{/each}}
-    {{/expand}}
-    {{/each}}
 </div>
+<aside>
 
-{{!-- custom inserts into layout --}}
-{{!-- overlays --}}
-{{#insert "overlay"}}
-{{> overlay/success}}
-{{> overlay/error}}
-{{> overlay/progress}}
-{{/insert}}
-{{!-- scripts --}}
-{{#insert "scripts"}}
-<script type="text/javascript" src="{{asset "scripts/setting.js"}}"></script>
+</aside>
+
+{{#insert "style"}}
+    <style>
+        .view-mapping-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr) auto;
+            gap: 1rem;
+        }
+
+        .view-mapping {
+            display: grid;
+            grid-template-columns: subgrid;
+            grid-column: 1 / -1;
+        }
+
+        .view-mapping .button {
+            margin: auto;
+            width: 100%;
+        }
+    </style>
 {{/insert}}

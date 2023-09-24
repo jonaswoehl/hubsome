@@ -17,6 +17,7 @@ router.get("/core", function (req, res) {
 router.get("/theme", async function (req, res) {
     const themeActiveData = await database.theme.data.getActive();
     themeActiveData.view = await theme.active.getView();
+    themeActiveData.layout = await theme.active.getLayout();
     res.render("site/setting/theme", {
         title: [{
             name: "Einstellung",
@@ -25,7 +26,6 @@ router.get("/theme", async function (req, res) {
             name: "Theme",
             link: "/backend/setting/theme"
         }],
-        view: await database.setting.theme.view.get(),
         theme: {
             active: themeActiveData
         }

@@ -8,9 +8,10 @@ class Init {
 }
 
 class MappingInit {
-    constructor(tagUuid, view) {
+    constructor(tagUuid, view, type) {
         this.tag_uuid = tagUuid;
         this.view = view;
+        this.type = type;
     }
 }
 

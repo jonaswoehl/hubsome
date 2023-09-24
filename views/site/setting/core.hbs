@@ -19,7 +19,7 @@
         {{/expand}}
         </form>
         <form {{on "submit" "setting/core/update-link" target="input, select"}}>
-            {{> form-header}}
+            {{> setting-form-header}}
             {{#expand title="Linkstruktur" description="Zusammensetzung der URLs für Backend und Frontend und Strukturierung von Inhalten."}}
                 <section>
                     <h2>Domain</h2>
@@ -96,7 +96,7 @@
             {{/expand}}
         </form>
         <form {{on "submit" "setting/core/update-social" target="input, select"}}>
-            {{> form-header}}
+            {{> setting-form-header}}
             {{#expand title="Verlinkungen" description="Weiterführende Links, soziale Netzwerke."}}
                 <section>
                     <h2>Kanäle</h2>
@@ -116,7 +116,7 @@
             {{/expand}}
         </form>
         <form {{on "submit" "setting/core/update-linkage" target="input, select"}}>
-            {{> form-header}}
+            {{> setting-form-header}}
             {{#expand title="Anbindungen" description="Bereitstellung und Konfiguration von Verlinkungen zur programmgesteuerten Freigabe und Abfrage von Ressourcen via API-Schnittstelle."}}
                 <section>
                     <h2>Server</h2>
@@ -209,7 +209,7 @@
     <section>
         <h1>Sprache</h1>
         <form {{on "submit" "setting/core/update-language" target="input, select"}}>
-            {{> form-header}}
+            {{> setting-form-header}}
             {{#expand title="Verfügbare Sprachen" description="Auswahl der verfügbaren Sprachversionen für die Inhalte des Frontends."}}
                 <section>
                     <label for="country">Sprachen</label>
@@ -218,7 +218,7 @@
             {{/expand}}
         </form>
         <form {{on "submit" "setting/core/update-terminology" target="input, select"}}>
-            {{> form-header}}
+            {{> setting-form-header}}
             {{#expand title="Terminologie" description="Individualisierung der Bezeichnungen von Core-Resourcen."}}
                 <div class="resource">
                     <h3>Berater <span>advisor</span></h3>
@@ -283,7 +283,7 @@
     <section>
         <h1>Dateisystem</h1>
         <form {{on "submit" "setting/core/update-image" target="input, select"}}>
-            {{> form-header}}
+            {{> setting-form-header}}
             {{#expand title="Bildgrößen" description="Definition von Versionen und Auflösungen für die automatische Medienkonvertierung."}}
                 <div class="image-size-list">
                     {{#foreach setting.core.image.size}}
@@ -427,14 +427,6 @@
 </div>
 <aside></aside>
 
-{{#*inline "form-header"}}
-    <div class="header">
-        <div>Es gibt ungespeicherte Änderungen</div>
-        <button data-action="reset">Änderungen zurücksetzen</button>
-        <button type="submit">Änderungen speichern</button>    
-    </div>
-{{/inline}}
-
 {{#insert "style"}}
     <style>
         #setting-core-update .expand section:not(:last-of-type) {
@@ -452,21 +444,6 @@
          #setting-core-update form[data-update="true"] .expand .header {
             background-color: green;
          }
-
-        form > .header {
-            display: grid;
-            grid-template-columns: 1fr repeat(2, auto);
-            align-items: center;
-            gap: 1rem;
-            height: 0px;
-            overflow: hidden;
-            transition: all var(--transition-regular);
-        }
-
-        form[data-update="true"] > .header {
-            height: 100%;
-            padding: 2rem;
-        }
 
         .collection-list {
             display: grid;
@@ -516,16 +493,6 @@
             grid-column: 1 / -1;
         }
 
-        .placeholder {
-            opacity: 0.5;
-            transition: opacity var(--transition-regular);
-        }
-
-        .placeholder:hover {
-            opacity: 1;
-        }
-
-
         .resource h3 span {
             display: inline-block;
             padding: 0.2rem 0.8rem;
@@ -567,60 +534,6 @@
             expandButton.addEventListener("click", function() {
                 expandItem.dataset.expand = expandItem.dataset.expand === "true" ? "false" : "true";
             })
-        }
-
-        const placeholder = document.querySelectorAll(".placeholder");
-        for (const item of placeholder) {
-            const buttonAdd = item.querySelector('[data-action="add"]');
-            if (!buttonAdd) {
-                continue
-            }
-            buttonAdd.addEventListener("click", function() {
-                const clone = item.cloneNode(true);
-                clone.classList.remove("placeholder");
-                const buttonCloned = clone.querySelector(".button");
-                buttonCloned.dataset.action = "delete";
-                buttonCloned.addEventListener("click", function() {
-                    this.parentNode.remove()
-                })
-                buttonCloned.textContent = "Löschen";
-                for (const input of item.querySelectorAll("input")) {
-                    input.value = "";
-                }
-                item.parentNode.insertBefore(clone, item);
-            })
-        }
-
-        const buttonDelete = document.querySelectorAll('[data-action="delete"]');
-        for (const item of buttonDelete) {
-            item.addEventListener("click", function() {
-                this.parentNode.remove()
-            })
-        }
-
-        const inputItem = settingCoreEdit.querySelectorAll(":scope form > .expand :is(input, select)");
-        for (const item of inputItem) {
-            item.addEventListener("input", function() {
-                this.closest("form").dataset.update = "true"
-            })
-        }
-
-        const form = settingCoreEdit.querySelectorAll("form");
-        for (const item of form) {
-            const html = item.outerHTML;
-            const resetButton = item.querySelector('.header [data-action="reset"]');
-            if (!resetButton) {
-                continue
-            }
-            resetButton.addEventListener("click", resetButtonListener);
-
-            function resetButtonListener() {
-                const newForm = document.createRange().createContextualFragment(html);
-                for (const expand of newForm.querySelectorAll(".expand")) {
-                    addExpandEventListener(expand)
-                }
-                item.replaceWith(newForm)
-            }
         }
     </script>
 {{/insert}}
