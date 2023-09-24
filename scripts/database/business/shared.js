@@ -1,6 +1,7 @@
 import * as advisor from "../advisor/index.js";
 import * as businessHasResource from "../business_has_resource/index.js";
 import * as country from "../country/index.js";
+import { markField } from "../field/shared.js";
 import * as member from "../member/index.js";
 import * as membership from "../membership/index.js";
 
@@ -35,6 +36,7 @@ function extendResource(businessItem, options) {
                     })
                 }
             }
+            markField("business", businessItem);
             businessItem._resource = "business";
             resolve(businessItem);
         } catch(error) {
