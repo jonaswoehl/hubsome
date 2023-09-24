@@ -1,14 +1,35 @@
 import * as route from "../../route/index.js";
 import * as postHasResource from "../post_has_resource/index.js";
-import * as user from "../user/index.js";
+import * as advisor from "../advisor/index.js";
+import * as tag from "../tag/index.js";
 const database = {
+    advisor,
     postHasResource,
-    user
+    tag
 }
 
 async function extend(postItem) {
     try {
-        postItem.tag = await database.postHasResource.tag.getTag(postItem.uuid);
+        postItem.tag = await database.postHasResource.data.get(postItem.uuid, "tag");
+        if (postItem.tag) {
+            const tagArray = [];
+            for (const uuid of postItem.tag) {
+                const data = await database.tag.data.get(uuid);
+                await database.tag.shared.extend(data)
+                tagArray.push(data)
+            }
+            postItem.tag = tagArray;
+        }
+        postItem.author = await database.postHasResource.data.get(postItem.uuid, "advisor");
+        if (postItem.author) {
+            const authorArray = [];
+            for (const uuid of postItem.author) {
+                const data = await database.advisor.data.get(uuid);
+                await database.advisor.shared.extend(data);
+                authorArray.push(data)
+            }
+            postItem.author = authorArray;
+        }
         postItem.url = await route.site.getUrl(postItem, null, "post");
         postItem._resource = "post";
         return postItem
@@ -17,18 +38,6 @@ async function extend(postItem) {
     }
 }
 
-async function extendWithResource(postItem) {
-    try {
-        postItem.author = await database.postHasResource.user.getAuthor(postItem.uuid);
-        if (postItem.author) {
-            for (const author of postItem.author) {
-                await database.user.shared.extend(author)
-            }
-        }
-        return postItem
-    } catch(error) {
-        throw error
-    }
+export { 
+    extend 
 }
-
-export { extend, extendWithResource }

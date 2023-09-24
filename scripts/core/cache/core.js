@@ -480,7 +480,6 @@ async function initializeDatabasePost() {
         if (post) {
             for (const postItem of post) {
                 await database.post.shared.extend(postItem);
-                await database.post.shared.extendWithResource(postItem);
             }
         }
         cache.delete("post");

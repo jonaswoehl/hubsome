@@ -1,5 +1,5 @@
 {{#get @root.post (concat "uuid:" connection.request.query.uuid)}}
-    <form {{on "submit" "post/update" option-uuid=uuid target=":is(input, select, textarea)[name]"}}>
+    <form {{on "submit" "post/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
         <aside>
 
         </aside>
@@ -15,6 +15,14 @@
             <section>
                 <h1>Dateien</h1>
                 {{> file-browser file=(filter @root.file "kind:media") root=(concat "/post/" uuid "/custom") kind="media"}}
+            </section>
+            <section>
+                <h1>Autoren</h1>
+                {{> input/multi-select name="author" option=@root.advisor result=author}}
+            </section>
+            <section>
+                <h1>Tags</h1>
+                {{> input/multi-select name="tag_external" option=(filter @root.tag "internal:false") result=(filter tag "internal:false")}}
             </section>
         </div>
         <aside>

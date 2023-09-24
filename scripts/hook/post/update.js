@@ -1,7 +1,7 @@
 import { get, update } from "../../database/post/data.js";
 import { getByCode } from "../../database/field/data.js";
 import { updateResourceField } from "../../database/field/shared.js";
-import { file, membership, tag, user } from "../../database/post_has_resource/index.js";
+import { data } from "../../database/post_has_resource/index.js";
 import { validate } from "../../route/slug.js";
 const database = {
     post: {
@@ -11,10 +11,7 @@ const database = {
         }
     },
     postHasResource: {
-        file,
-        membership,
-        tag,
-        user
+        data
     },
     field: {
         data: {
@@ -49,6 +46,8 @@ export default async function(postData) {
             validate(slug)
         }
         await database.post.data.update(postData);
+        await database.postHasResource.data.update(uuid, "tag", postData.tag);
+        await database.postHasResource.data.update(uuid, "advisor", postData.author);
         if (postData?.field.length > 0) {
             for (const { code, value } of postData.field) {
                 const fieldData = await database.field.data.getByCode(code);

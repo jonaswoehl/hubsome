@@ -22,10 +22,27 @@ export default async function (target, options, utility) {
             featured: undefined,
             published_at: undefined,
             updated_by,
+            author: [],
+            tag: [],
             field: []
         };
         for (const item of target) {
             switch (item.attributes.name) {
+                case "author":
+                    if (item.value) {
+                        for (const uuid of item.value.split(",")) {
+                            postData.author.push(uuid)
+                        }
+                    }
+                    break;
+                case "tag_external":
+                case "tag_internal":
+                    if (item.value) {
+                        for (const uuid of item.value.split(",")) {
+                            postData.tag.push(uuid)
+                        }
+                    }
+                    break;
                 default:
                     if (item.attributes.name in postData) {
                         postData[item.attributes.name] = item.value;
@@ -41,8 +58,10 @@ export default async function (target, options, utility) {
         await hook["post/update"](postData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Artikel ${postData.slug} erfolgreich aktualisiert.`);
+        client.execute("displayStatusOverlay", "#overlay-status-success", `Beitrag ${postData.slug} erfolgreich aktualisiert.`);
     } catch(error) {
+        client.execute("toggleLoadingOverlay", false);
+        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler bei der Aktualisierung des Beitrags: ${error}`);
         throw error
     }
 }
