@@ -6,7 +6,7 @@ const cache = {
 import * as database from "../../database/index.js";
 import { getSessionIdByResource } from "../../session/registry.js";
 
-import { getAdvisor, getFrontendPublic, getMember, getShared, getUser } from "../../route/context.js";
+import { getAdvisor, getApi, getFrontendPublic, getMember, getShared, getUser } from "../../route/context.js";
 
 function get(sessionId, target, clone) {
     try {
@@ -39,11 +39,7 @@ function has(target, key) {
 async function rebuild() {
     try {
         for (const target in cache) {
-            if (!cache[target].size === 0) {
-                continue
-            }
-            if (target === "api") {
-                cache[target].clear();
+            if (cache[target].size === 0) {
                 continue
             }
             for (const [ sessionId, sessionCache ] of cache[target].entries()) {
@@ -69,6 +65,9 @@ async function rebuild() {
                         break;
                     case "guest":
                         await buildForGuest(context);
+                        break;
+                    case "api":
+                        await buildForApi(context);
                         break;
                 }
                 set(sessionId, context, target);
@@ -102,6 +101,12 @@ async function buildForAdvisor(advisorUuid, context) {
     await getFrontendPublic(context);
     await getShared(context);
     await getAdvisor(advisorUuid, context);
+    return context
+}
+
+async function buildForApi(context) {
+    await getShared(context);
+    await getApi(context);
     return context
 }
 
