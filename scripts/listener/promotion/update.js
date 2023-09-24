@@ -15,6 +15,7 @@ export default async function (target, options, utility) {
             end_at: undefined,
             active: undefined,
             article: [],
+            tag: [],
             updated_by,
             field: []
         }
@@ -24,6 +25,14 @@ export default async function (target, options, utility) {
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
                             promotionData.article.push(uuid)
+                        }
+                    }
+                    break;
+                case "tag_external":
+                case "tag_internal":
+                    if (item.value) {
+                        for (const uuid of item.value.split(",")) {
+                            promotionData.tag.push(uuid)
                         }
                     }
                     break;

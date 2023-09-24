@@ -1,5 +1,6 @@
 import { get } from "../promotion_has_resource/data.js";
 import { get as getArticleData } from "../article/data.js";
+import { markField } from "../field/shared.js";
 const database = {
     article: {
         data: {
@@ -23,6 +24,7 @@ async function extend (promotionItem) {
             }
             promotionItem.article = articleData;
         }
+        markField("promotion", promotionItem)
         promotionItem._resource = "promotion";
         return promotionItem
     } catch(error) {

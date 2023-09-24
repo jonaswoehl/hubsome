@@ -1,6 +1,16 @@
 import { update } from "../../database/promotion/data.js";
 import { update as promotionHasResourceUpdate } from "../../database/promotion_has_resource/data.js";
+import { getByCode } from "../../database/field/data.js";
+import { updateResourceField } from "../../database/field/shared.js";
 const database = {
+    field: {
+        data: {
+            getByCode
+        },
+        shared: {
+            updateResourceField
+        }
+    },
     promotion: {
         data: {
             update
@@ -29,6 +39,15 @@ export default async function (promotionData) {
         } = promotionData;
         await database.promotion.data.update(promotionData);
         await database.promotionHasResource.data.update(uuid, "article", promotionData.article);
+        if (promotionData?.field.length > 0) {
+            for (const { code, value } of promotionData.field) {
+                const fieldData = await database.field.data.getByCode(code);
+                if (!fieldData) {
+                    throw `field with code ${code} not found`
+                }
+                await database.field.shared.updateResourceField("promotion", uuid, value, fieldData);
+            }
+        }
         await initializeDatabasePromotion();
         await core.cache.session.rebuild();
         return getResourceByKey("promotion", "uuid", uuid)

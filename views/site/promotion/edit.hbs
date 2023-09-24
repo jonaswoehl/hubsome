@@ -20,6 +20,9 @@
                 {{> input/multi-select option=@root.article result=article name="article"}}
             </section>
             <section>
+                {{> field}}
+            </section>
+            <section>
                 <label for="tag_external">Tag</label>
                 {{> input/multi-select option=(filter @root.tag "internal:true") name="tag_internal"}}
             </section>

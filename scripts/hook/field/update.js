@@ -1,4 +1,4 @@
-import { getResourceByKey, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseField, initializeDatabaseMember, initializeDatabaseMembership } from "../../core/cache/core.js";
+import { getResourceByKey, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseField, initializeDatabaseMember, initializeDatabaseMembership, initializeDatabasePage, initializeDatabasePost, initializeDatabasePromotion, initializeDatabaseUser } from "../../core/cache/core.js";
 import { update } from "../../database/field/data.js";
 const database = {
     field: {
@@ -48,6 +48,18 @@ async function initializeResource(resource) {
             break;
         case "membership":
             await initializeDatabaseMembership();
+            break;
+        case "page":
+            await initializeDatabasePage();
+            break;
+        case "post":
+            await initializeDatabasePost();
+            break;
+        case "promotion":
+            await initializeDatabasePromotion();
+            break;
+        case "user":
+            await initializeDatabaseUser();
             break;
     }
     return true

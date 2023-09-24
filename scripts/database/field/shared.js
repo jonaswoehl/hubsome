@@ -7,24 +7,24 @@ const database = {
     }
 }
 
-const resource = ["advisor", "article", "business", "division", "member", "membership"];
+const resource = ["advisor", "article", "business", "division", "member", "membership", "page", "post", "promotion", "user"];
 
 const typeDefault = [
     {
         uuid: "text",
         name: "Text",
         sql_type: "TEXT"
-    }, 
+    },
     {
         uuid: "html",
         name: "HTML",
         sql_type: "TEXT"
-    }, 
+    },
     {
         uuid: "variable",
         name: "Allgemein",
         sql_type: "VARCHAR(255)"
-    }, 
+    },
     {
         uuid: "decimal",
         name: "Gleitkomma-Zahl",
@@ -54,7 +54,7 @@ async function createResourceField(fieldData) {
                 throw `missing ${key}`
             }
         }
-        const fieldType = typeDefault.find(function(item) {
+        const fieldType = typeDefault.find(function (item) {
             return item.uuid === type
         })
         if (!fieldType) {
@@ -62,25 +62,25 @@ async function createResourceField(fieldData) {
         }
         await insertColumn(resource, code, fieldType.sql_type);
         return true
-    } catch(error) {
+    } catch (error) {
         throw error
     }
 }
 
 function insertColumn(resource, columnName, dataType) {
-    return new Promise(function(resolve, reject) {
-      connection.query({
-        sql: "ALTER TABLE ?? ADD ?? " + dataType,
-        values: [resource, columnName]
-      }, function(error, results, fields) {
-        if (error) {
-          reject(error)
-        } else {
-          resolve()
-        }
-      })
+    return new Promise(function (resolve, reject) {
+        connection.query({
+            sql: "ALTER TABLE ?? ADD ?? " + dataType,
+            values: [resource, columnName]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
     })
-  }
+}
 
 
 function updateResourceField(resource, resourceUuid, fieldValue, fieldData) {
@@ -89,7 +89,7 @@ function updateResourceField(resource, resourceUuid, fieldValue, fieldData) {
             connection.query({
                 sql: `UPDATE ${resource} SET ${fieldData.code}=? WHERE uuid=?`,
                 values: [fieldValue, resourceUuid]
-            }, function(error, results, fields) {
+            }, function (error, results, fields) {
                 if (error) {
                     reject(error)
                 } else {
@@ -109,7 +109,7 @@ function updateResourceFieldByCode(resource, resourceUuid, fieldCode, fieldValue
             connection.query({
                 sql: `UPDATE ${resource} SET ${field.code}=? WHERE uuid=?`,
                 values: [fieldValue, resourceUuid]
-            }, function(error, results, fields) {
+            }, function (error, results, fields) {
                 if (error) {
                     reject(error)
                 } else {
@@ -123,20 +123,20 @@ function updateResourceFieldByCode(resource, resourceUuid, fieldCode, fieldValue
 }
 
 function removeResourceField(fieldUuid) {
-    return new Promise(async function(resolve, reject) {
+    return new Promise(async function (resolve, reject) {
         try {
             const field = await database.field.data.get(fieldUuid);
             connection.query({
                 sql: "ALTER TABLE ?? DROP COLUMN ??",
                 values: [field.resource, field.code]
-            }, function(error, results, fields) {
+            }, function (error, results, fields) {
                 if (error) {
                     reject(error)
                 } else {
                     resolve()
                 }
             })
-        } catch(error) {
+        } catch (error) {
             reject(error)
         }
     })
@@ -145,7 +145,7 @@ function removeResourceField(fieldUuid) {
 function composeField(fieldValue, fieldCode, field) {
     const coreCacheField = field !== undefined ? field : core.cache.core.get("field");
     if (coreCacheField !== null) {
-        const fieldIndex = coreCacheField.findIndex(function(item) {
+        const fieldIndex = coreCacheField.findIndex(function (item) {
             return item.code === fieldCode
         })
         if (fieldIndex === -1) {
@@ -188,7 +188,7 @@ function markField(resource, resourceItem, field) {
     if (coreCacheField === null) {
         return
     }
-    resourceItem.field = coreCacheField.filter(function(item) {
+    resourceItem.field = coreCacheField.filter(function (item) {
         return item.resource === resource
     })
 }
@@ -197,7 +197,7 @@ function segmentField(resource, resourceItem, field) {
     let fieldResource = null;
     if (typeof field === undefined) {
         const coreCacheField = core.cache.core.get("field");
-        fieldResource = coreCacheField.filter(function(item) {
+        fieldResource = coreCacheField.filter(function (item) {
             return item.resource === resource
         });
     } else {
@@ -226,20 +226,20 @@ function extend(fieldItem) {
     try {
         fieldItem._resource = "field";
         return fieldItem
-    } catch(error) {
+    } catch (error) {
         throw error
     }
 }
 
 export {
-    resource, 
-    typeDefault, 
-    createResourceField, 
-    updateResourceField, 
-    updateResourceFieldByCode, 
-    removeResourceField, 
-    composeField, 
-    markField, 
+    resource,
+    typeDefault,
+    createResourceField,
+    updateResourceField,
+    updateResourceFieldByCode,
+    removeResourceField,
+    composeField,
+    markField,
     segmentField,
     extend
 }
