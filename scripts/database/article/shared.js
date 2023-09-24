@@ -4,12 +4,19 @@ import * as databaseSetting from "../setting/index.js";
 import * as databaseBusiness from "../business/index.js";
 import { get as getPromotionData } from "../promotion/data.js"
 import { getByResource } from "../promotion_has_resource/data.js";
+import { extend as extendTag } from "../tag/shared.js";
+import { get } from "./data.js";
 import * as file from "../../file/index.js";
 import * as core from "../../core/index.js"
 import * as config from "../../../config.js";
 import path from "path";
 import { markField } from "../field/shared.js";
 const database = {
+    article: {
+        data: {
+            get
+        }
+    },
     articleHasResource: articleHasResource,
     business: databaseBusiness,
     promotion: {
@@ -22,6 +29,11 @@ const database = {
             getByResource
         }
     },
+    tag: {
+        shared: {
+            extend: extendTag
+        }
+    },
     file: databaseFile,
     setting: databaseSetting
 }
@@ -32,7 +44,7 @@ async function extend(articleItem, options) {
         articleItem.config = JSON.parse(articleItem.config);
         const settingCoreArticle = await database.setting.core.article.get();
         const parentData = await database.articleHasResource.article.getArticleParent(articleItem.uuid);
-        if (parentData && settingCoreArticle.relationship.parent.inherit) {
+        if (options?.recursive !== false && parentData && settingCoreArticle.relationship.parent.inherit) {
             await extend(parentData)
             if (!options || "parent_overwrite" in options === false || options.parent_overwrite === true) {
                 if (settingCoreArticle.relationship.parent.overwrite == true) {
@@ -54,7 +66,18 @@ async function extend(articleItem, options) {
             }
         }
         articleItem.parent = parentData;
-        articleItem.children = await database.articleHasResource.article.getArticleChildren(articleItem.uuid);
+        articleItem.children = await database.articleHasResource.article.getArticleChildrenUuid(articleItem.uuid);
+        if (articleItem.children) {
+            const resultArray = [];
+            for (const uuid of articleItem.children) {
+                const articleData = await database.article.data.get(uuid);
+                await extend(articleData, {
+                    recursive: false
+                })
+                resultArray.push(articleData)
+            }
+            articleItem.children = resultArray;
+        }
         articleItem.file = {
             media: {
                 avatar: await database.file.all.getByPathRegex(file.utility.createMediaPathRelative("article", articleItem.uuid, "avatar")),
@@ -72,6 +95,11 @@ async function extend(articleItem, options) {
         }
         articleItem.membership = await database.articleHasResource.membership.getMembership(articleItem.uuid);
         articleItem.tag = await database.articleHasResource.tag.getTag(articleItem.uuid);
+        if (articleItem.tag) {
+            for (const item of articleItem.tag) {
+                await database.tag.shared.extend(item)
+            }
+        }
         if (articleItem.vendor_uuid) {
             articleItem.vendor = await database.business.data.get(articleItem.vendor_uuid);
             await database.business.shared.extendResource(articleItem.vendor);
