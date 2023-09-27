@@ -4,11 +4,12 @@ import * as config from "../../config.js";
 const connectionOptions = {
     host: config.email.connection.server,
     secure: !config.email.connection.port ?? false,
-    port: config.email.connection.port ?? (this.secure ? 465 : 587),
     tls: {
         rejectUnauthorized: false
     }
 };
+
+connectionOptions.port = config.email.connection.port ?? (connectionOptions.secure ? 465 : 587)
 
 if (config.email.connection.user && config.email.connection.password) {
     connectionOptions.auth = {
