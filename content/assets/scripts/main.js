@@ -132,6 +132,16 @@ if (multiSelect) {
 }
 
 function initializeMultiSelect(item) {
+    if (typeof item === "string") {
+        item = document.querySelectorAll(item)
+        if (!item) {
+            return
+        }
+        for (const element of item) {
+            initializeMultiSelect(element)
+        }
+        return
+    }
     const inputQuery = item.querySelector('input[name="query"]');
     const multiSelectOptions = item.querySelector(".options");
     const multiSelectOptionsItem = multiSelectOptions.querySelectorAll(".item");
