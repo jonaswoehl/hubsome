@@ -291,3 +291,14 @@ if (forms) {
         }
     }
 }
+
+const navigationGroup = document.querySelectorAll(".navigation-group, .navigation-item");
+for (const item of navigationGroup) {
+    item.addEventListener("mouseenter", toggleNavigationGroup)
+    item.addEventListener("mouseleave", toggleNavigationGroup)
+    
+    function toggleNavigationGroup() {
+        console.log("toggle")
+        this.classList.toggle("visible")
+    }
+}

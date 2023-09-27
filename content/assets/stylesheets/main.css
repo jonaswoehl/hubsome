@@ -795,7 +795,7 @@ main > form {
     grid-template-columns: subgrid;
     grid-column: 1 / -1;
     height: 100%;
-    overflow: hidden;
+    overflow: clip;
 }
 
 main > form > :not(aside), main > :not(form, aside) {
@@ -880,7 +880,7 @@ body > footer > *:nth-child(3) {
     cursor: pointer;
 }
 
-:is(.navigation-item, .navigation-group):hover {
+:is(.navigation-item.visible, .navigation-group.visible) {
     background-color: var(--color-primary-shade-1);
 }
 
@@ -889,7 +889,7 @@ body > footer > *:nth-child(3) {
     position: relative;
 }
 
-.navigation-group:hover {
+.navigation-group.visible {
     overflow: unset;
 }
 
@@ -901,26 +901,20 @@ body > footer > *:nth-child(3) {
 .navigation-group-title {
     display: grid;
     grid-auto-flow: column;
-    gap: 0.5rem;
-}
-
-.navigation-group-title::after {
-    content: url('data:image/svg+xml; utf8,<svg height="10" width="20" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg"><path d="M0 0 L100 100 L200 0" stroke-width="25" stroke="black" fill="none"></path></svg>');
-    display: block;
-    stroke: var(--color-confirmation);
-    width: 1rem;
-    scale: 0.5;
-    transition: all var(--transition-regular);
-}
-
-.navigation-group-title:hover::after {
-    transform: scaleY(-1);
+    gap: 0.25rem;
 }
 
 .navigation-group-title svg {
+    display: block;
+    width: 1rem;
+    scale: 0.5;
     height: 0.8rem;
-    transform: rotate(90deg);
-    margin-left: 0.5rem;
+    margin: auto;
+    transition: all var(--transition-regular);
+}
+
+.navigation-group.visible svg {
+    transform: scaleY(-1);
 }
 
 .navigation-group-title svg path {
@@ -935,13 +929,14 @@ body > footer > *:nth-child(3) {
     grid-auto-flow: row;
     gap: 0.5rem;
     padding: 1rem;
+    min-width: 100%;
     background-color: var(--color-primary-light);
     opacity: 0;
     transition: all var(--transition-regular);
     z-index: 10;
 }
 
-.navigation-group:hover .navigation-group-items {
+.navigation-group.visible .navigation-group-items {
     opacity: 1;
 }
 
