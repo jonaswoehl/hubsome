@@ -30,6 +30,7 @@
                     <div class="navigation-group">
                         <div class="navigation-group-title">
                             <span>Inhalte</span>
+                            {{> arrow}}
                         </div>
                         <div class="navigation-group-items">
                             {{#get @root.session.user.role.component "code:post"}}
@@ -54,6 +55,7 @@
                     <div class="navigation-group">
                         <div class="navigation-group-title">
                             <span>Konten</span>
+                            {{> arrow}}
                         </div>
                         <div class="navigation-group-items">
                             {{#get @root.session.user.role.component "code:business"}}
@@ -83,6 +85,7 @@
                 <div class="navigation-group">
                     <div class="navigation-group-title">
                         <span>Verkauf</span>
+                        {{> arrow}}
                     </div>
                     <div class="navigation-group-items">
                         {{#get @root.session.user.role.component "code:article"}}
@@ -112,6 +115,7 @@
                 <div class="navigation-group">
                     <div class="navigation-group-title">
                         <span>Kommunikation</span>
+                        {{> arrow}}
                     </div>
                         <div class="navigation-group-items">
                             {{#get @root.session.user.role.component "code:email"}}
@@ -145,6 +149,11 @@
                 </a>
                 {{/get}}
             </nav>
+            {{#*inline "arrow"}}
+                <svg height="10" width="20" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M0 0 L100 100 L200 0" stroke-width="25" fill="none"></path>
+                </svg>
+            {{/inline}}
             <form id="search-main" {{on "submit" "shared/search" target="input" name="search-main"}}>
                 <input type="text" placeholder="Suchbegriff eingeben" {{on "input" for="search-main" timeout=500}}>
                 <div class="shortcut">CMD + F</div>
