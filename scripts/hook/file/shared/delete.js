@@ -10,6 +10,19 @@ const database = {
 import { promises as fs } from "fs";
 
 import { createPathRelative, makePathAbsolute } from "../../../file/utility.js";
+import deleteForResource from "../media/delete-for-resource.js";
+import { initializeDatabaseFile } from "../../../core/cache/core.js";
+import { rebuild } from "../../../core/cache/session.js";
+const core = {
+    cache: {
+        core: {
+            initializeDatabaseFile
+        },
+        session: {
+            rebuild
+        }
+    }
+}
 
 export default async function (fileUuid) {
     try {
@@ -27,6 +40,9 @@ export default async function (fileUuid) {
                 break;
         }
         await database.file.data.remove(fileData.uuid);
+        await deleteForResource("file", fileUuid);
+        await core.cache.core.initializeDatabaseFile();
+        await core.cache.session.rebuild();
         return true
     } catch (error) {
         throw error

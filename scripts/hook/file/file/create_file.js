@@ -48,7 +48,7 @@ export default async function (buffer, fileData) {
         fileData.type = "file";
         fileData.size = stat.size;
         await database.file.data.create(fileData);
-        const fileDataCreated = await database.file.data.get(uuid);
+        const fileDataCreated = await database.file.data.get(fileData.uuid);
         try {
             await file.system.generateThumbnail(buffer, fileDataCreated)
         } catch(error) {

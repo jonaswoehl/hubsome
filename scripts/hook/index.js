@@ -26,6 +26,8 @@ import fileMediaCreateDirectory from "./file/media/create-directory.js";
 import fileMediaCreateFile from "./file/media/create_file.js";
 import fileMediaGetForResource from "./file/media/get-for-resource.js";
 import fileSharedDelete from "./file/shared/delete.js";
+import fileSharedReplace from "./file/shared/replace.js";
+import fileSharedUpdate from "./file/shared/update.js";
 import localeUpdate from "./locale/update.js";
 import orderCancel from "./order/cancel.js";
 import orderCreate from "./order/create.js";
@@ -92,6 +94,8 @@ export default {
     "file/media/createFile": fileMediaCreateFile,
     "file/media/get-for-resource": fileMediaGetForResource,
     "file/shared/delete": fileSharedDelete,
+    "file/shared/replace": fileSharedReplace,
+    "file/shared/update": fileSharedUpdate,
     "locale/update": localeUpdate,
     "member/create": memberCreate,
     "member/delete": memberDelete,

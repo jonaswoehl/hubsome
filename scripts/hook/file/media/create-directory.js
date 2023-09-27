@@ -51,7 +51,7 @@ export default async function (fileData) {
         }
         delete fileData.resource;
         delete fileData.resource_uuid;
-        createDirectory(makePathAbsolute(path.join(fileData.path, name), "media"));
+        await createDirectory(makePathAbsolute(path.join(fileData.path, name), "media"));
         await database.file.data.create(fileData);
         await core.cache.core.initializeDatabaseFile();
         await core.cache.session.rebuild();

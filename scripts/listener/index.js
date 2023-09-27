@@ -19,8 +19,11 @@ import fieldDelete from "./field/delete.js";
 import fieldUpdate from "./field/update.js";
 import fileCreateFileDirectory from "./file/create-file-directory.js";
 import fileCreateMediaDirectory from "./file/create-media-directory.js";
+import fileDelete from "./file/delete.js";
 import fileUploadFile from "./file/upload-file.js";
 import fileNavigateBrowser from "./file/navigate-browser.js";
+import fileRenderInformation from "./file/render-information.js";
+import fileUpdate from "./file/update.js";
 import fileUploadMedia from "./file/upload-media.js";
 import inquiryCreate from "./inquiry/create.js";
 import inquiryDelete from "./inquiry/delete.js";
@@ -93,7 +96,10 @@ export default {
     "file/upload-media": fileUploadMedia,
     "file/create-file-directory": fileCreateFileDirectory,
     "file/create-media-directory": fileCreateMediaDirectory,
+    "file/delete": fileDelete,
     "file/navigate-browser": fileNavigateBrowser,
+    "file/render-information": fileRenderInformation,
+    "file/update": fileUpdate,
     "inquiry/create": inquiryCreate,
     "inquiry/delete": inquiryDelete,
     "inquiry/update": inquiryUpdate,

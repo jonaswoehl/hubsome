@@ -46,7 +46,7 @@ export default async function (fileData) {
         fileData.type = "directory";
         const uuid = createUuid();
         fileData.uuid = uuid;
-        createDirectory(makePathAbsolute(`${path}/${name}`, "file"));
+        await createDirectory(makePathAbsolute(`${path}/${name}`, "file"));
         await database.file.data.create(fileData);
         await core.cache.core.initializeDatabaseFile();
         await core.cache.session.rebuild();

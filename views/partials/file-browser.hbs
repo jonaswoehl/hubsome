@@ -32,15 +32,8 @@
                 <div>{{#filter @root.user (concat "uuid:" created_by)}}{{first_name}} {{last_name}}{{/filter}}</div>
                 <div>{{format "file_size" "mb" size}}</div>
                 <div>{{version}}</div>
-                <div class="context-menu hidden">
-                    <div class="icon-toggle">{{{svg "images/icons/share.svg"}}}</div>
-                    <span>Umbenennen</span>
-                    <div class="icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
-                    <a href="/download/{{uuid}}">Herunterladen</a>
-                    <div class="icon-toggle">{{{svg "images/icons/bin.svg"}}}</div>
-                    <span {{on "click" "file/delete" option-uuid=uuid}}>Löschen</span>
-                </div>
             </div>
+            <div class="icon-toggle" {{on "click" "file/render-information" option-file=this option-browser-id=../id option-root=../root}}>{{{svg "images/icons/sidebar.svg"}}}</div>
         {{/unless}}
     {{/foreach}}
 </div>
@@ -64,6 +57,25 @@
         <input type="hidden" name="created_by" value="{{@root.session.user.uuid}}">
         <button type="submit">Hochladen</button>
     </form>
+    <form id="overlay-file-update" class="overlay-static hidden" {{#if file_update}}{{on "submit" "file/update" name="update-file" target="input" option-file=file_update}}{{/if}}>
+        {{#with file_update}}
+            <div {{on "click" "file/delete" option-uuid=uuid}}>
+                Löschen
+            </div>
+            {{#has type "===" "file"}}
+                <div class="file-dropzone">
+                    <input type="file" class="hidden" {{on "submit" of="update-file" type="transfer" name=kind}}>
+                </div>
+            {{/has}}
+            <label for="name">Name</label>
+            <input type="text" name="name" value="{{name}}">
+            <label for="display_name">Alias</label>
+            <input type="text" name="display_name" value="{{display_name}}">
+            <label for="tag">Tags</label>
+            {{> input/multi-select name="tag" option=@root.tag result=tag}}
+            <button type="submit">Änderungen speichern</button>
+        {{/with}}
+    </form>
 {{/insert}}
 
 {{#insert "script"}}
@@ -75,14 +87,6 @@
         function initializeFileBrowser(item) {
             if (typeof item === "string") {
                 item = document.querySelector(item)
-            }
-            const fileItem = item.querySelectorAll(".item");
-            for (const file of fileItem) {
-                file.addEventListener("contextmenu", function() {
-                    event.preventDefault();
-                    const contextMenu = item.querySelector(".context-menu");
-                    contextMenu.classList.toggle("hidden");
-                })
             }
 
             const iconDirectoryCreate = item.querySelector(".icon-directory-create");
@@ -96,8 +100,6 @@
             iconFileCreate.addEventListener("click", function() {
                 toggleOverlay(overlayFileCreate)
             })
-            overlayFileCreate.addEventListener("submit", function() {
-            })
         }
     </script>
 {{/insert}}
@@ -107,7 +109,7 @@
         .file-browser {
             display: grid;
             grid-auto-flow: row;
-            grid-template-columns: 1fr repeat(4, auto);
+            grid-template-columns: 1fr repeat(5, auto);
             gap: 0 2rem;
             border: 1px solid var(--color-primary-shade-1);
         }
@@ -140,6 +142,7 @@
 
         .file-browser > *:is(.header, .item) {
             grid-template-columns: subgrid;
+            grid-column: 1 / -2;
         }
 
         .file-browser .item {
@@ -150,6 +153,14 @@
 
         .file-browser .item:hover {
             background-color: var(--color-primary-shade-1);
+        }
+
+        .file-browser > .icon-toggle {
+            grid-column: 6;
+        }
+
+        .file-browser > .icon-toggle svg * {
+            stroke: var(--color-primary-dark);
         }
 
         .file-browser .item .context-menu {

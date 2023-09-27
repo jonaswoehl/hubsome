@@ -1,4 +1,4 @@
-import fs from "fs";
+import { promises as fs, createWriteStream } from "fs";
 import path from "path";
 // custom modules
 import * as config from "../../config.js";
@@ -9,6 +9,7 @@ import * as image from "./image.js";
 import * as theme from "./theme.js";
 import * as utility from "./utility.js";
 import { Stream } from "stream";
+import { Worker, isMainThread, parentPort, workerData } from "worker_threads";
 const file = {
     archive: archive,
     image: image,
@@ -50,6 +51,17 @@ function indexFiles() {
     })
 }
 
+/**
+ * 
+ * @param {*} name 
+ * @param {*} kind 
+ * @param {*} type 
+ * @param {*} relativePath 
+ * @param {*} resource 
+ * @param {*} resourceUuid 
+ * @param {*} userUuid 
+ * @returns 
+ */
 function create(name, kind, type, relativePath, resource, resourceUuid, userUuid) {
     return new Promise(async function (resolve, reject) {
         try {
@@ -70,15 +82,13 @@ function create(name, kind, type, relativePath, resource, resourceUuid, userUuid
                     }
                     break;
             }
-            if (fs.existsSync(targetPath) == false) {
-                // if not, create it recursively
-                fs.mkdirSync(targetPath, {
-                    recursive: true
-                })
-            } else {
+            try {
+                await fs.access(targetPath);
                 throw "already exists"
+            } catch(error) {
+                await fs.mkdir(targetPath, { recursive: true })
             }
-            stat = fs.statSync(targetPath);
+            stat = await fs.stat(targetPath);
             await database.file.data.create(name, null, null, kind, type, mediaPathRelative, null, stat.size, null, true, null, userUuid);
             resolve()
         } catch (error) {
@@ -87,6 +97,13 @@ function create(name, kind, type, relativePath, resource, resourceUuid, userUuid
     })
 }
 
+/**
+ * 
+ * @param {*} itemUuid 
+ * @param {*} targetUuid 
+ * @param {*} resourceGroup 
+ * @returns 
+ */
 function move(itemUuid, targetUuid, resourceGroup) {
     return new Promise(async function (resolve, reject) {
         try {
@@ -117,7 +134,7 @@ function move(itemUuid, targetUuid, resourceGroup) {
                 fileNameNew += itemData.extension;
             }
             // absolute path
-            fs.renameSync(file.utility.makePathAbsolute(fileNameOld, "file"), file.utility.makePathAbsolute(fileNameNew, "file"));
+            await fs.rename(file.utility.makePathAbsolute(fileNameOld, "file"), file.utility.makePathAbsolute(fileNameNew, "file"));
             await database.file.data.updatePath(itemUuid, pathNew);
             resolve();
         } catch (error) {
@@ -126,12 +143,17 @@ function move(itemUuid, targetUuid, resourceGroup) {
     })
 }
 
+/**
+ * 
+ * @param {*} fileUuid 
+ * @returns 
+ */
 function read(fileUuid) {
     return new Promise(async function (resolve, reject) {
         try {
-            let fileData = await database.file.data.get(fileUuid);
-            let pathRelative = file.utility.createPathRelative(fileData);
-            let buffer = fs.readFileSync(file.utility.makePathAbsolute(pathRelative, fileData.kind));
+            const fileData = await database.file.data.get(fileUuid);
+            const pathRelative = file.utility.createPathRelative(fileData);
+            const buffer = await fs.readFile(file.utility.makePathAbsolute(pathRelative, fileData.kind));
             resolve({
                 buffer: buffer,
                 name: fileData.name,
@@ -143,6 +165,11 @@ function read(fileUuid) {
     })
 }
 
+/**
+ * 
+ * @param {*} fileUuid 
+ * @returns 
+ */
 async function remove(fileUuid) {
     try {
         const fileData = await database.file.data.get(fileUuid);
@@ -164,10 +191,10 @@ async function remove(fileUuid) {
             const pathRelative = file.utility.createPathRelative(fileData);
             switch (fileData.type) {
                 case "file":
-                    fs.rmSync(file.utility.makePathAbsolute(pathRelative, fileData.kind));
+                    await fs.rm(file.utility.makePathAbsolute(pathRelative, fileData.kind));
                     break;
                 case "directory":
-                    fs.rmSync(file.utility.makePathAbsolute(pathRelative, fileData.kind), {
+                    await fs.rm(file.utility.makePathAbsolute(pathRelative, fileData.kind), {
                         recursive: true
                     });
                     break;
@@ -181,35 +208,48 @@ async function remove(fileUuid) {
     }
 }
 
-function rename(fileUuid, nameNew) {
-    return new Promise(async function (resolve, reject) {
+/**
+ * 
+ * @param {*} fileData 
+ * @param {*} nameNew 
+ * @returns 
+ */
+async function rename(fileData, nameNew) {
         try {
-            let fileData = await database.file.data.get(fileUuid);
             if (fileData.name !== nameNew) {
                 let fileNameOld;
                 let fileNameNew;
-                if (fileData.path == "/") {
-                    fileNameOld = fileData.path + fileData.name;
-                    fileNameNew = fileData.path + nameNew;
-                } else {
-                    fileNameOld = fileData.path + "/" + fileData.name;
-                    fileNameNew = fileData.path + "/" + nameNew;
+                switch (fileData.path) {
+                    case "/":
+                        fileNameOld = fileData.path + fileData.name;
+                        fileNameNew = fileData.path + nameNew;
+                        break;
+                    default:
+                        fileNameOld = `${fileData.path}/${fileData.name}`;
+                        fileNameNew = `${fileData.path}/${nameNew}`;
+                        break;
                 }
-                if (fileData.type == "file") {
-                    fileNameOld += fileData.extension;
-                    fileNameNew += fileData.extension;
+                switch (fileData.type) {
+                    case "file":
+                        fileNameOld = `${fileNameOld}.${fileData.extension}`;
+                        fileNameNew = `${fileNameNew}.${fileData.extension}`
+                        break;
                 }
-                fs.renameSync(file.utility.makePathAbsolute(fileNameOld, "file"), file.utility.makePathAbsolute(fileNameNew, "file"));
-                resolve();
-            } else {
-                resolve()
+                console.log(fileNameOld, fileNameNew)
+                await fs.rename(file.utility.makePathAbsolute(fileNameOld, "file"), file.utility.makePathAbsolute(fileNameNew, "file"));
             }
+            return
         } catch (error) {
-            reject()
+            throw error
         }
-    })
 }
 
+/**
+ * 
+ * @param {*} buffer 
+ * @param {*} fileData 
+ * @returns 
+ */
 async function generateThumbnail(buffer, fileData) {
     try {
         function thumbnailSupported(thumbnailExtension) {
@@ -239,7 +279,7 @@ async function generateThumbnail(buffer, fileData) {
                 const thumbnailBuffer = await file.image.resize(buffer, fileData.extension, thumbnailFormatItem, width);
                 const thumbnailPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, fileName + "." + thumbnailFormatItem), "media")
                 await writeFile(thumbnailBuffer, thumbnailPath);
-                const stat = fs.statSync(thumbnailPath);
+                const stat = await fs.stat(thumbnailPath);
                 const uuid = shared.uuid.create();
                 await database.file.data.create({
                     uuid,
@@ -283,7 +323,7 @@ function upload(buffer, data) {
                     // write the file to disk
                     await writeFile(buffer, targetPath);
                     // get the stats of the newly created file
-                    stat = fs.statSync(targetPath);
+                    stat = await fs.stat(targetPath);
                     // create a record for the file in the database
                     await database.file.data.create(data.name, null, null, data.kind, data.type, data.path, data.extension, stat.size, null, true, null, data.user_uuid);
                     // -----
@@ -308,7 +348,7 @@ function upload(buffer, data) {
                             let faviconBuffer = await file.image.createFavicon(buffer, 32);
                             await writeFile(faviconBuffer, targetPath);
                             // get the stats of the newly created file
-                            stat = fs.statSync(targetPath);
+                            stat = await fs.stat(targetPath);
                             break;
                         case "custom":
                             // get the relative path in the media directory for the file to be uploaded
@@ -334,7 +374,7 @@ function upload(buffer, data) {
                                         // write the file to disk
                                         await writeFile(resizeBuffer, targetPath);
                                         // get the stats of the newly created file
-                                        stat = fs.statSync(targetPath);
+                                        stat = await fs.stat(targetPath);
                                         // write the record to the database; if the file already exists, update the record, else create a new one
                                         await overwriteIfExists({
                                             file_name: fileName,
@@ -356,7 +396,7 @@ function upload(buffer, data) {
                                     // write the file to disk
                                     await writeFile(buffer, targetPath);
                                     // get the stats of the newly created file
-                                    stat = fs.statSync(targetPath);
+                                    stat = await fs.stat(targetPath);
                                     // write the record to the database; if the file already exists, update the record, else create a new one
                                     await overwriteIfExists({
                                         file_name: fileName,
@@ -373,7 +413,7 @@ function upload(buffer, data) {
                                 targetPath = file.utility.makePathAbsolute(path.join(mediaPathRelative, data.name + data.extension), data.kind);
                                 await writeFile(buffer, targetPath);
                                 // get the stats of the newly created file
-                                stat = fs.statSync(targetPath);
+                                stat = await fs.stat(targetPath);
                                 const fileUuid = shared.uuid.create();
                                 // create a record for the file in the database
                                 await database.file.data.create(data.name, null, null, data.kind, data.type, mediaPathRelative, data.extension, stat.size, null, true, stat.ctime, data.user_uuid, fileUuid);
@@ -398,7 +438,7 @@ function upload(buffer, data) {
                                     // write the file to disk
                                     await writeFile(resizeBuffer, targetPath);
                                     // get the stats of the newly created file
-                                    stat = fs.statSync(targetPath);
+                                    stat = await fs.stat(targetPath);
                                     // write the record to the database; if the file already exists, update the record, else create a new one
                                     await overwriteIfExists({
                                         file_name: fileName,
@@ -419,7 +459,7 @@ function upload(buffer, data) {
                                 // write the file to disk
                                 await writeFile(buffer, targetPath);
                                 // get the stats of the newly created file
-                                stat = fs.statSync(targetPath);
+                                stat = await fs.stat(targetPath);
                                 // write the record to the database; if the file already exists, update the record, else create a new one
                                 await overwriteIfExists({
                                     file_name: fileName,
@@ -450,7 +490,7 @@ function upload(buffer, data) {
                                     // write the file to disk
                                     await writeFile(resizeBuffer, targetPath);
                                     // get the stats of the newly created file
-                                    stat = fs.statSync(targetPath);
+                                    stat = await fs.stat(targetPath);
                                     // write the record to the database; if the file already exists, update the record, else create a new one
                                     await overwriteIfExists({
                                         file_name: fileName,
@@ -471,7 +511,7 @@ function upload(buffer, data) {
                                 // write the file to disk
                                 await writeFile(buffer, targetPath);
                                 // get the stats of the newly created file
-                                stat = fs.statSync(targetPath);
+                                stat = await fs.stat(targetPath);
                                 // write the record to the database; if the file already exists, update the record, else create a new one
                                 await overwriteIfExists({
                                     file_name: fileName,
@@ -494,7 +534,7 @@ function upload(buffer, data) {
                     let themeConfig = await file.theme.getConfig(buffer);
                     targetPathExtract = file.utility.makePathAbsolute(data.name, data.kind)
                     await file.archive.extract(buffer, targetPathExtract)
-                    stat = fs.statSync(targetPathExtract);
+                    stat = await fs.stat(targetPathExtract);
                     let fileUuid = shared.uuid.create();
                     await database.file.data.create(data.name, themeConfig.information.name, null, data.kind, "directory", "/", null, stat.size, null, false, null, data.user_uuid, fileUuid);
                     await database.theme.data.create({
@@ -517,7 +557,7 @@ function upload(buffer, data) {
                     // write the file to disk
                     await writeFile(buffer, targetPath);
                     // get the stats of the newly created file
-                    stat = fs.statSync(targetPath);
+                    stat = await fs.stat(targetPath);
                     // create a record for the file in the database
                     await database.file.data.create(data.name, data.display_name, null, data.kind, data.type, data.path, data.extension, stat.size, null, true, null, data.user_uuid);
                     break;
@@ -561,30 +601,38 @@ function upload(buffer, data) {
     })
 }
 
-function createDirectory(directoryPath) {
-    if (fs.existsSync(directoryPath)) {
-        throw `directory already exists`
-    }
-    fs.mkdirSync(directoryPath, {
-        recursive: true
-    })
+/**
+ * 
+ * @param {*} directoryPath 
+ * @returns 
+ */
+async function createDirectory(directoryPath) {
+    try {
+        await fs.access(directoryPath);
+        throw "directory already exists"
+    } catch(error) {}
+    await fs.mkdir(directoryPath, { recursive: true })
     return true
 }
 
+/**
+ * 
+ * @param {*} buffer 
+ * @param {*} targetPath 
+ * @returns 
+ */
 function writeFile(buffer, targetPath) {
-    return new Promise(function (resolve, reject) {
+    return new Promise(async function (resolve, reject) {
         try {
             // get the target directory
             const targetDirectory = path.dirname(targetPath);
             // check if it already exists
-            if (fs.existsSync(targetDirectory) == false) {
-                // if not, create it recursively
-                fs.mkdirSync(targetDirectory, {
-                    recursive: true
-                })
+            try {
+                await fs.access(targetDirectory)
+            } catch(error) {
+                await fs.mkdir(targetDirectory, { recursive: true })
             }
-            const writestream = fs.createWriteStream(targetPath);
-            console.log(buffer)
+            const writestream = createWriteStream(targetPath);
             if (buffer instanceof Stream.Readable) {
                 buffer.pipe(writestream)
             } else {

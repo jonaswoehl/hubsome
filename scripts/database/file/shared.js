@@ -1,17 +1,44 @@
-function extend(fileItem) {
-    return new Promise(function(resolve, reject) {
+import { get } from "../file_has_resource/data.js";
+import { get as getTag } from "../tag/data.js";
+import { extend as extendTag } from "../tag/shared.js";
+const database = {
+    fileHasResource: {
+        data: {
+            get
+        }
+    },
+    tag: {
+        data: {
+            get: getTag
+        },
+        shared: {
+            extend: extendTag
+        }
+    }
+}
+
+async function extend(fileItem) {
+    try {
         try {
-            try {
-                if (fileItem.config !== null) {
-                    fileItem.config = JSON.parse(fileItem.config)
+            if (fileItem.config) {
+                fileItem.config = JSON.parse(fileItem.config)
+            }
+            fileItem.tag = await database.fileHasResource.data.get(fileItem.uuid, "tag");
+            if (fileItem.tag) {
+                const resultArray = [];
+                for (const item of fileItem.tag) {
+                    const tagData = await database.tag.data.get(item);
+                    await database.tag.shared.extend(tagData)
+                    resultArray.push(tagData)
                 }
-                fileItem._type = "file";
-            } catch(error) {}
-            resolve(fileItem)
-        } catch(error) {
-            reject(error)
-        }        
-    })
+                fileItem.tag = resultArray;
+            }
+            fileItem._resource = "file";
+        } catch(error) {}
+        return fileItem
+    } catch(error) {
+        throw error
+    }
 }
 
 export {extend}

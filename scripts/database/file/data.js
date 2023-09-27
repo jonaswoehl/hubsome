@@ -256,26 +256,34 @@ function replace(fileData) {
     })
 }
 
-function update(fileUuid, name, displayName, description, version, active, userUuid) {
+function update(fileData) {
     return new Promise(async function (resolve, reject) {
-        const fileDataBefore = await get(fileUuid);
+        const {
+            uuid,
+            name,
+            display_name = null,
+            description = null,
+            size = null,
+            config = {},
+            active = true,
+            udpated_by
+        } = fileData;
+        const fileDataBefore = await get(uuid);
         connection.query({
-            sql: "UPDATE file SET name=?, display_name=?, description=?, version=?, active=?, updated_by=? WHERE uuid=?",
-            values: [name, displayName, description, version, active, userUuid, fileUuid]
+            sql: "UPDATE file SET name=?, display_name=?, description=?, size=?, config=?, active=?, updated_by=? WHERE uuid=?",
+            values: [name, display_name, description, size, JSON.stringify(config), active, udpated_by, uuid]
         }, async function (error, results, fields) {
             if (error) {
                 reject(error)
             } else {
-                if (fileDataBefore.kind == "file" && fileDataBefore.name !== name && fileDataBefore.type == "directory") {
-                    if (fileDataBefore.path == "/") {
+                if (fileDataBefore.kind === "file" && fileDataBefore.type == "directory" && fileDataBefore.name !== name) {
+                    if (fileDataBefore.path === "/") {
                         await updateNestedFilePath("rename", fileDataBefore.path + fileDataBefore.name, fileDataBefore.path + name)
                     } else {
                         await updateNestedFilePath("rename", fileDataBefore.path + "/" + fileDataBefore.name, fileDataBefore.path + "/" + name)
                     }
-                    resolve()
-                } else {
-                    resolve()
                 }
+                resolve()
             }
         })
     })

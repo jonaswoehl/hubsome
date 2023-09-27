@@ -128,7 +128,7 @@ function initializeAsync(parentElement) {
 function initializeListener(parentElement) {
     const target = parentElement ?? document;
     const listenerElements = target.querySelectorAll(":scope[data-listener-event], [data-listener-event]");
-    const listeners = [...listenerElements];
+    const listeners = Array.from(listenerElements)
     if (target.dataset?.listenerEvent) {
         listeners.push(target)
     }
