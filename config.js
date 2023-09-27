@@ -68,9 +68,10 @@ const database = {
 
 const email = {
     connection: {
-        server: process.env.SMTP_SERVER,
-        user: process.env.SMTP_USER,
-        password: process.env.SMTP_PASSWORD
+        server: process.env.SMTP_SERVER || null,
+        user: process.env.SMTP_USER || null,
+        password: process.env.SMTP_PASSWORD || null,
+        port: process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT) : null
     },
     sender: {
         signin: `${process.env.SMTP_SENDER_NAME} <${process.env.SMTP_SENDER_ADDRESS}>`
