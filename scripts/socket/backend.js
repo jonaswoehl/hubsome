@@ -886,52 +886,6 @@ export default function (socket, sessionData) {
             })
         }
     })
-    var bufferArray = [];
-    // upload of a file
-    socket.on("backend/file/upload", async function (data) {
-        try {
-            if (data.chunk == true) {
-                // data is sent in chunks to allow tracking of the upload progress
-                if (bufferArray.length < 100) {
-                    bufferArray.push(data.buffer);
-                    socket.emit("backend/file/upload/progress", {
-                        progress: bufferArray.length,
-                        resource_group: data.resource_group
-                    })
-                } else {
-                    socket.emit("backend/file/process/progress", {
-                        status: "pending"
-                    })
-                    // convert the received buffer chunks to an actual buffer
-                    // the array must be flattened since it is nested
-                    let buffer = Buffer.from(bufferArray.flat());
-                    // write the buffer to the server and the database
-                    await file.system.upload(buffer, data);
-                    // reset the buffer array for the next upload
-                    bufferArray = [];
-                    socket.emit("backend/file/process/progress", {
-                        status: "success"
-                    })
-                    socket.emit("backend/file/upload", {
-                        status: "success"
-                    })
-                }
-            } else {
-                // data is sent as a whole which does not allow upload progress tracking
-                await file.system.upload(data.buffer, data);
-                await core.cache.core.initializeDatabaseFile();
-                core.cache.session.clear();
-                socket.emit("backend/file/upload", {
-                    status: "success"
-                })
-            }
-        } catch (error) {
-            socket.emit("backend/file/upload", {
-                status: "error",
-                error: error
-            })
-        }
-    })
     // download of file(s) as archive
     socket.on("backend/file/download", async function (data) {
         try {

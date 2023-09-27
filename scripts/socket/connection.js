@@ -34,7 +34,6 @@ export default function (server) {
                     target: clientTarget, 
                     trigger 
                 } = listenerData;
-                console.log(listenerClient)
                 if (!listenerClient.has(uuid)) {
                     throw `${target} listener with uuid ${uuid} not found in client listener map for session id ${socket.session.session_id} and client uuid ${socket.handshake.client_uuid}`
                 }
