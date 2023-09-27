@@ -3,6 +3,7 @@ import connection from "./connection.js";
 import * as session from "../session/index.js";
 import * as core from "../core/index.js";
 import inlineCss from "inline-css";
+import path from "path";
 
 async function send(recipientData, tokenData, resource, sessionId) {
     try {
@@ -27,7 +28,7 @@ async function send(recipientData, tokenData, resource, sessionId) {
             renderEngine = core.engine.frontend;
             viewPath = `content/themes/${themeActive.file.name}/views/email_signin.hbs`
         }
-        if (cacheThemeLayout.includes("email") === false) {
+        if (!cacheThemeLayout.includes("email")) {
             layout = false
         }
         // ----------
@@ -36,7 +37,8 @@ async function send(recipientData, tokenData, resource, sessionId) {
         recipientData.resource = resource;
         const context = {
             ...core.cache.session.get(sessionId, target, true), ...{
-                layout: layout,
+                layout,
+                prevent_callback: true,
                 signin: {
                     url: session.signinUrl.create(tokenData.token),
                     token: tokenData,
@@ -44,7 +46,7 @@ async function send(recipientData, tokenData, resource, sessionId) {
                 }
             }
         };
-        const html = await renderEngine.renderViewFromFile(viewPath, context);
+        const html = await renderEngine.renderViewFromFile(path.join(config.app.root, viewPath), context);
         const inlined = await inlineCss(html, {
             url: "filePath"
         });
@@ -61,4 +63,6 @@ async function send(recipientData, tokenData, resource, sessionId) {
     }
 }
 
-export { send };
+export { 
+    send 
+};

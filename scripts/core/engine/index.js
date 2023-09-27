@@ -169,7 +169,7 @@ class Engine {
             }
             let html = this.renderTemplate(template, options, renderOptions);
             html = await this.extendWithLayout(html, options, options, renderOptions);
-            if (this.callbackQueue.has("renderViewFromFile")) {
+            if (!options.prevent_callback && this.callbackQueue.has("renderViewFromFile")) {
                 for (const callback of this.callbackQueue.get("renderViewFromFile").values()) {
                     if (callback.constructor.name === "AsyncFunction") {
                         await callback(filePath, options, html)
