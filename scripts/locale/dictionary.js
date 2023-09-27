@@ -44,31 +44,16 @@ async function localizeFields(fieldAll, resource, resourceData, localeExistingMa
     const localizeFields = locale.shared.getLocalizeFields(fieldAll, resource);
     for (const field of localizeFields) {
         if (resourceData[field.code] && resourceData[field.code] !== "") {
-            const existingLocale = await database.locale.data.getByResourceAndLocale(resource, resourceData.uuid, field.code, "de", resourceData[field.code]);
-            if (existingLocale) {
-                continue
+            for (const term of extractTermsFromString(resourceData[field.code])) {
+                const exists = localeExistingMap ? [...localeExistingMap.values()].find(function(item) {
+                    return item["de"] === term
+                }) : false;
+                if (exists) {
+                    localeExistingMap.delete(exists)
+                    continue
+                }
+                await database.locale.data.create(null, resource, resourceData.uuid, field.code, "de", term)
             }
-            switch (field.type) {
-                case "html":
-                    for (const term of extractTermFromHtml(resourceData[field.code])) {
-                        const exists = localeExistingMap ? [...localeExistingMap.values()].find(function(item) {
-                            return item["de"] === term
-                        }) : false;
-                        if (exists) {
-                            localeExistingMap.delete(exists)
-                        }
-                        const existingLocale = await database.locale.data.getByResourceAndLocale(resource, resourceData.uuid, field.code, "de", term);
-                        if (existingLocale) {
-                            continue
-                        }
-                        await database.locale.data.create(null, resource, resourceData.uuid, field.code, "de", term)
-                    }
-                    break;
-                default:
-                    await database.locale.data.create(null, resource, resourceData.uuid, field.code, "de", resourceData[field.code])
-                    break;
-            }
-
         }
     }
 }
@@ -78,8 +63,13 @@ async function localizeFields(fieldAll, resource, resourceData, localeExistingMa
  * @param {string} html 
  * @returns an array containing all localizable segments of the html string
  */
-function extractTermFromHtml(html) {
-    const elements = html.split(/<.*?>|{{.*?}}/gm);
+function extractTermsFromString(string) {
+    const regexHtml = /<.*?>|{{.*?}}/gm;
+    if (!regexHtml.test(string)) {
+        console.log("no html detected")
+        return [string]
+    }
+    const elements = string.split(regexHtml);
     const filtered = elements.filter(function (item) {
         const regex = /[A-Z|a-z]/gm
         return regex.test(item)
@@ -102,7 +92,7 @@ async function indexPage(pageData) {
     const fieldAll = core.cache.core.get("field");
     const localeExistingMap = await getLocaleExistingMap("page", pageData.uuid);
     if (pageData.html !== null && pageData.html !== "") {
-        const terms = extractTermFromHtml(pageData.html);
+        const terms = extractTermsFromString(pageData.html);
         for (const term of terms) {
             const existingLocale = await database.locale.data.getByResourceAndLocale("page", pageData.uuid, "html", "de", term);
             if (existingLocale) {
@@ -120,7 +110,7 @@ async function indexPage(pageData) {
     if (!fieldAll) {
         return
     }
-    await localizeFields(fieldAll, "page", pageData);
+    await localizeFields(fieldAll, "page", pageData, localeExistingMap);
     await cleanUp(localeExistingMap);
 }
 
@@ -138,7 +128,7 @@ async function indexArticle(articleData) {
     const localeExistingMap = await getLocaleExistingMap("article", articleData.uuid);
     for (const property of propertyToLocalize) {
         if (articleData[property] && articleData[property] !== "") {
-            const terms = extractTermFromHtml(articleData[property]);
+            const terms = extractTermsFromString(articleData[property]);
             for (const term of terms) {
                 const existingLocale = await database.locale.data.getByResourceAndLocale("article", articleData.uuid, property, "de", term);
                 if (existingLocale) {
