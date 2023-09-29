@@ -132,17 +132,15 @@ function initializeListener(parentElement) {
     if (target.dataset?.listenerEvent) {
         listeners.push(target)
     }
-    if (listenerElements.length === 0) {
+    if (listeners.length === 0) {
         return
     }
     // assign listener to client uuid
     const listenerUuid = listeners.map(function(item) {
         return item.dataset.listenerUuid
     })
+    console.log(listenerUuid)
     socket.emit("register-listener", listenerUuid.length > 0 ? listenerUuid : null);
-    if (target.dataset?.listenerEvent) {
-        listeners.push(target)
-    }
     for (const listener of listeners) {
         const { listenerUuid, listenerEvent, listenerTimeout, listenerTarget, listenerName, listenerFor, listenerOf, listenerType } = listener.dataset;
         if (listenerOf) {
@@ -304,9 +302,7 @@ function initializeListener(parentElement) {
                         })
                     }
                     const buffer = await readFile();
-                    socket.transfer(receiveName, buffer, transferOptions, function() {
-                        console.log(arguments)
-                    })
+                    socket.transfer(receiveName, buffer, transferOptions)
                 }
             }
         }
