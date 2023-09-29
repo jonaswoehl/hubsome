@@ -34,7 +34,7 @@ const shared = {
     }
 }
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeDatabaseApi } from "../../core/cache/core.js";
+import { getResourceByKey, initializeDatabaseApi, initializeDatabaseToken } from "../../core/cache/core.js";
 const core = {
     cache: {
         session: {
@@ -54,6 +54,7 @@ export default async function (apiData) {
         await database.api.data.create(apiData);
         await database.event.data.create("api", uuid, "create");
         await initializeDatabaseApi();
+        await initializeDatabaseToken();
         await core.cache.session.rebuild();
         return getResourceByKey("api", "uuid", uuid)
     } catch (error) {
