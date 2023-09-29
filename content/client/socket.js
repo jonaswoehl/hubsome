@@ -424,8 +424,8 @@ class SocketClient {
     transfer(route, buffer, options, callback) {
         switch (arguments.length) {
             case 3:
-                callback = arguments[2];
-                options = null;
+                callback = typeof arguments[2] === "function" ? arguments[2] : null;
+                options = callback ? null : arguments[2];
                 break;
         }
         this.registerTransfer(null, route, buffer, options, callback);
@@ -442,6 +442,7 @@ class SocketClient {
             options,
             progress
         } = transferRouteQueue.get(transferUuid);
+        console.log(transferRouteQueue)
         if (transferBufferChunked.length !== 100) {
             throw "invalid buffer chunked package"
         };
@@ -461,6 +462,9 @@ class SocketClient {
         const transferDataset = transferRouteQueue.get(transferUuid);
         transferDataset.progress = progressRequested;
         this.transferQueue.set(transferDataset);
+        if (!transferDataset.callback) {
+            return
+        }
         transferDataset.callback({
             status: progressRequested < 100 ? "pending" : "done",
             progress: progressRequested
@@ -472,9 +476,11 @@ class SocketClient {
             this.transferQueue.set(route, new Map())
         };
         const routeTransferQueue = this.transferQueue.get(route);
-        for (const callbackOriginal of routeTransferQueue.values()) {
-            if (callbackOriginal.toString() === callback.toString()) {
-                return
+        if (callback) {
+            for (const callbackOriginal of routeTransferQueue.values()) {
+                if (callbackOriginal.toString() === callback.toString()) {
+                    return
+                }
             }
         }
         if (!uuid) {
