@@ -70,8 +70,10 @@ function displayStatusOverlay(overlay, message, visible) {
     if (!overlay) {
         throw `invalid overlay element`
     }
-    const overlayMessage = overlay.querySelector("p");
-    overlayMessage.textContent = message ?? "";
+    if (message) {
+        const overlayMessage = overlay.querySelector("p");
+        overlayMessage.textContent = message ?? "";
+    }
     switch (visible) {
         case false:
             overlay.classList.add("hidden")
@@ -236,7 +238,7 @@ if (clipBoardItem) {
             try {
                 await navigator.clipboard.writeText(item.dataset.clipboardValue);
                 clipboardValue.textContent = item.dataset.clipboardValue;
-                toggleStatusOverlay(overlayClipboard)
+                displayStatusOverlay(overlayClipboard)
             } catch(error) {
                 console.log(`clipboard error: ${error}`)
             }
@@ -304,11 +306,10 @@ if (forms) {
 
 const navigationGroup = document.querySelectorAll(".navigation-group, .navigation-item");
 for (const item of navigationGroup) {
-    item.addEventListener("mouseenter", toggleNavigationGroup)
-    item.addEventListener("mouseleave", toggleNavigationGroup)
+    item.addEventListener("pointerenter", toggleNavigationGroup)
+    item.addEventListener("pointerleave", toggleNavigationGroup)
     
     function toggleNavigationGroup() {
-        console.log("toggle")
         this.classList.toggle("visible")
     }
 }
