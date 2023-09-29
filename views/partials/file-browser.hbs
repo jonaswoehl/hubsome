@@ -71,6 +71,8 @@
             <input type="text" name="name" value="{{name}}">
             <label for="display_name">Alias</label>
             <input type="text" name="display_name" value="{{display_name}}">
+            <label for="version">Versionsnummer</label>
+            <input type="text" name="version" value="{{version}}">
             <label for="tag">Tags</label>
             {{> input/multi-select name="tag" option=@root.tag result=tag}}
             <button type="submit">Änderungen speichern</button>
