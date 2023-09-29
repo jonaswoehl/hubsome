@@ -1,4 +1,4 @@
-function filterByQuery(data, query) {
+function filterByQuery(data, query, options) {
     try {
         if (!data) {
             throw "invalid data"
@@ -7,7 +7,7 @@ function filterByQuery(data, query) {
             throw "missing query"
         }
         // strip away the whitespaces and get multiple filter options if present
-        const filterItems = query.split(",");
+        const filterItems = query.split(options?.query_separator ?? /,(?=\s[a-z]|[a-z]*:)/gm);
         // check if multiple filter options where found
         if (filterItems.length > 0) {
             // filter for each filter option one by one
@@ -44,7 +44,6 @@ function filterByQuery(data, query) {
             if (regexType.test(key)) {
                 itemType.push(key.match(regexType)[0].toLowerCase().replace(/^\(|\)$/gm, ""));
                 key = key.match(/(?<=\().*?(?=\))/gm)[0]
-
             } else {
                 itemType.push(null)
             }
@@ -158,8 +157,7 @@ function filterByQuery(data, query) {
         }
         return data.length > 0 ? data : null
     } catch (error) {
-        // console.log(error)
-        // throw error
+        throw error
     }
 }
 

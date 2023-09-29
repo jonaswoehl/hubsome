@@ -36,7 +36,7 @@ export default function (context, options) {
 				// ----------
 				// make sure that the filter hash was provided and that it looks valid (format [key]:[value] or [key]: [value])
 				if (options.hash.filter) {
-					context = filterByQuery(context, options.hash.filter);
+					context = filterByQuery(context, options.hash.filter, { query_separator: options.hash.query_separator });
 				}
 				// after all filtering is done
 				if (context && options.hash.sort) {
@@ -68,7 +68,6 @@ export default function (context, options) {
 		}
 		return result
 	} catch (error) {
-		console.log("ERROR AT FOREACH")
 		return options.fn(error)
 	}
 }
