@@ -35,7 +35,6 @@ router.get("/list", async function(req, res, next) {
             data: result
         })
     } catch(error) {
-        console.log(error)
         res.json({
             status: "error",
             time: getExecutionTime(res.locals.execution_start),

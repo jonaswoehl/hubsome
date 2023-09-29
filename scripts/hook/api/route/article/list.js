@@ -39,7 +39,7 @@ export default async function (apiData, sessionId, query) {
             const result = [];
             for (const item of articleArray) {
                 result.push(item)
-                if (item.version) {
+                if (item.version && item.children) {
                     for (const child of item.children) {
                         result.push(child);
                     }
@@ -52,6 +52,7 @@ export default async function (apiData, sessionId, query) {
             return item.uuid
         }) : null
     } catch(error) {
+        console.log(error)
         throw error
     }
 }

@@ -132,7 +132,6 @@ async function registerExtensionData(req, res, next) {
             data: result
         })
     } catch(error) {
-        console.log(error)
         res.json({
             status: "error",
             time: api.shared.getExecutionTime(res.locals.execution_start),

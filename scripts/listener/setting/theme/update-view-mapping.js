@@ -5,7 +5,6 @@ export default async function (target, options, utility) {
     try {
         client.execute("toggleLoadingOverlay", true);
         const { type } = options;
-        console.log(target)
         const viewMapping = [];
         let viewMappingData = {
             type
@@ -28,7 +27,6 @@ export default async function (target, options, utility) {
                 };
             }
         }
-        console.log(viewMapping)
         await hook["setting/theme/update-view-mapping"](viewMapping, type)
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
@@ -36,7 +34,6 @@ export default async function (target, options, utility) {
     } catch(error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Aktualisierung der Theme-Einstellungen: ${error}`);
-        console.log(error)
         throw error
     }
 }

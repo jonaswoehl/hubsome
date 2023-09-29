@@ -112,7 +112,6 @@ async function create() {
                             }
                             // will have the entries of the currently requested directory inside
                             const directoryEntry = [];
-                            console.log(handle.toString())
                             switch (handle.toString()) {
                                 case "/.":
                                 case "/":
@@ -409,7 +408,6 @@ function getRequestResourceData(path, fileListRequest) {
         console.log(path)
         const [ resource, identifier, file ] = path.split("/").slice(1);
         const [ property, format ] = file ? file.split(".") : [null, null];
-        console.log(resource, identifier, file, property, format)
         let resourceData = null;
         let fileContent = "";
         if (["masterkey"].includes(property)) {
@@ -480,7 +478,6 @@ function getRequestResourceData(path, fileListRequest) {
             format
         }
     } catch(error) {
-        console.log(`error at getRequestResourceData: ${error}`)
         throw error
     }
 }

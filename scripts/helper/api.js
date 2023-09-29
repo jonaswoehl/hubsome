@@ -25,7 +25,6 @@ export default function(route, options) {
         const body = options.fn(this, options);
         return `<${tag} data-async-uuid="${uuid}">${body}</${tag}>`
     } catch(error) {
-        console.log("ERROR AT API HELPER", error)
         return options.fn(error)
     }
 }

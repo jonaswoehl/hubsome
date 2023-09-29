@@ -100,7 +100,6 @@ function getByPathRegex(pathRegex) {
             values: [pathRegex]
         }, async function (error, results, fields) {
             if (error) {
-                console.log(error)
                 reject(error)
             } else {
                 if (results.length > 0) {

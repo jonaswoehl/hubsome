@@ -622,7 +622,6 @@ export default async function (socket, sessionData) {
                 data: extensionResponse
             })
         } catch (error) {
-            console.log(error)
             callback({
                 status: "error",
                 error: error

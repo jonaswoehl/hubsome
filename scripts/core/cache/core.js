@@ -13,7 +13,6 @@ function get(key, clone) {
             return null
         }
         const result = clone ? structuredClone(cacheCore) : cacheCore;
-        // console.log(`got ${key} from cache core within ${performance.now() - t0} ms`)
         return result
     } catch (error) {
         throw error
@@ -34,7 +33,6 @@ function getResourceByKey(resource, key, value, clone) {
         };
         return clone ? structuredClone(data) : data
     } catch (error) {
-        console.log(error)
         throw error
     }
 }
@@ -43,7 +41,6 @@ function addToResource(resource, data) {
     try {
         let cacheCore = get(resource, false);
         if (!cacheCore) {
-            console.log(`initializing cache for resource ${resource}`)
             cacheCore = [];
         }
         cacheCore.push(data);

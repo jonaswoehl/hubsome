@@ -24,7 +24,6 @@ export default async function(target, options, utitlity) {
             fileData[item.attributes.name] = item.value;
         }
         const directoryData = await hook["file/media/create-directory"](fileData);
-        console.log(directoryData)
         await refreshBrowser(client, setTempValue, ".file-browser", tracePath(directoryData), path.join(directoryData.path, directoryData.name).replace(createMediaPathRelative(options.resource, options.uuid, "custom")));
         client.execute("toggleOverlay", "#overlay-directory-create", false);
         client.execute("toggleLoadingOverlay", false);

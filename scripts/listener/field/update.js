@@ -25,11 +25,9 @@ export default async function (target, options, utility) {
             }
             fieldData[item.attributes.name] = item.value
         }
-        console.log(fieldData)
         const fieldDataUpdated = await hook["field/update"](fieldData);
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-success", `Feld ${fieldData.name} erfolgreich aktualisiert.`);
-        console.log(fieldDataUpdated)
     } catch(error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler bei der Aktualisierung des Felds: ${error}`);

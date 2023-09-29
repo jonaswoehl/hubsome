@@ -191,13 +191,9 @@ export default function (options) {
         }
 
         function processResultItem(item) {
-            // console.log(item)
             const resourceMediaPathRelative = options.hash.type === "custom" ? item.path.replace(new RegExp(regexPatternMediaPath), "") : null;
-            // console.log(resourceMediaPathRelative)
             const mediaPathRelative = `${item.internal ? item.path : createMediaPathRelative(parent._resource, parent.uuid, options.hash.type)}${resourceMediaPathRelative && /^\//.test(resourceMediaPathRelative) ? "" : "/"}${resourceMediaPathRelative ? resourceMediaPathRelative + "/" : ""}${item.name}.${item.extension}`;
-            // console.log(mediaPathRelative)
             const mediaPathPublic = options.data?.root?.setting?.core.link.root.url ? `${options.data.root.setting.core.link.root.url}/media${mediaPathRelative}` : `/media${mediaPathRelative}`;
-            // console.log(mediaPathPublic)
             switch (options.hash.as) {
                 case "uuid":
                     return item.uuid
@@ -224,7 +220,6 @@ export default function (options) {
         }
 
     } catch(error) {
-        // console.log(error)
         return ""
     }
 }
@@ -244,7 +239,6 @@ function initializeCache() {
         }
         return true
     } catch (error) {
-        // console.log(error)
         throw error
     }
 }

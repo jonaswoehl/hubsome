@@ -35,7 +35,6 @@ export default async function (fileData) {
             resource,
             resource_uuid
         } = fileData;
-        console.log(fileData)
         for (const property of ["name", "path", "resource", "resource_uuid", "created_by"]) {
             if (property in fileData === false) {
                 throw `missing media directory property ${property}`

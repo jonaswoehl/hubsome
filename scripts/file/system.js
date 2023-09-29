@@ -235,7 +235,6 @@ async function rename(fileData, nameNew) {
                         fileNameNew = `${fileNameNew}.${fileData.extension}`
                         break;
                 }
-                console.log(fileNameOld, fileNameNew)
                 await fs.rename(file.utility.makePathAbsolute(fileNameOld, "file"), file.utility.makePathAbsolute(fileNameNew, "file"));
             }
             return

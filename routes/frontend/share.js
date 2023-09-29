@@ -39,10 +39,8 @@ router.get("/:token", async function(req, res) {
       makePathRelative(item);
       function makePathRelative(fileItem) {
         const pathRelative = path.join(resourceData.path, resourceData.name);
-        console.log("path relative", pathRelative)
         const regexPathRelative = new RegExp(`^${pathRelative}`, "gm")
         fileItem.path = fileItem.path.replace(regexPathRelative, "");
-        console.log("replaced", fileItem.path)
         if ("content" in fileItem && Array.isArray(fileItem.content)) {
           fileItem.content.forEach(function(contentItem) {
             makePathRelative(contentItem)

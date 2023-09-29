@@ -30,7 +30,6 @@ export default function (term, locale, options) {
 }
 
 async function initialize() {
-    console.log("RUN LOCALE INITIALIZE")
     const localeDatabase = core.cache.core.get("locale", false);
     if (!localeDatabase) {
         return

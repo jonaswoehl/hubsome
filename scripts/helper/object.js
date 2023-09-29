@@ -20,7 +20,6 @@ export default function(method, object, options) {
         }
 
     } catch(error) {
-        console.log(error)
         return ""
     }
 }

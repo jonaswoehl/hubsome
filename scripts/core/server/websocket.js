@@ -168,7 +168,6 @@ class Server {
                                 break;
                             // heartbeat
                             case 2:
-                                console.log(`[webSocket] received heartbeat from client ${clientUuid}`);
                                 this.registerEmit(clientUuid, new this.HeartbeatPacket(), true);
                                 break;
                             // handshake
@@ -180,8 +179,10 @@ class Server {
                                 const { 
                                     webSocket: clientSocket 
                                 } = this.clientRegistry.get(clientUuid);
-                                await this.executeEvent("connection", null, [clientSocket], null);
-                                await this.executeEvent("connection", packetData[0].namespace, [clientSocket], null);
+                                try {
+                                    await this.executeEvent("connection", null, [clientSocket], null);
+                                    await this.executeEvent("connection", packetData[0].namespace, [clientSocket], null);
+                                } catch(error) {}
                                 this.registerEmit(clientUuid, new this.HandshakePacket(clientUuid), true);
                                 break;
                             // transfer
@@ -262,7 +263,9 @@ class Server {
 
                     async function processUse() {
                         if (this.useQueue.size === 0) {
-                            await this.executeEvent(packetRoute, clientSocket.namespace, packetData, clientUuid);
+                            try {
+                                await this.executeEvent(packetRoute, clientSocket.namespace, packetData, clientUuid);
+                            } catch(error) {}
                             return;
                         };
                         const useQueueRequest = new Set();
@@ -303,7 +306,9 @@ class Server {
                                 break;
                             }
                             if (index === iteration) {
-                                await this.executeEvent(packetRoute, clientSocket.namespace, packetData, clientUuid)
+                                try {
+                                    await this.executeEvent(packetRoute, clientSocket.namespace, packetData, clientUuid)
+                                } catch(error) {}
                             }
                         }
                     }
@@ -711,7 +716,7 @@ class Server {
         // check, if there is a server-side listener for this route
         // if not, inform the client
         if (!this.onQueue.has(route)) {
-            throw new this.SocketStatus(6, "nolistener_for_route");
+            throw new this.SocketStatus(6, "no_listener_for_route");
         };
         // check if namespaces where registerted and get them, if so
         const namespaceQueue = packetNamespace ? this.namespaceRegistry.get(packetNamespace) : null;
@@ -720,7 +725,7 @@ class Server {
         // get all listeners for this route
         const routeOnQueue = this.onQueue.get(route);
         if (routeOnQueue.size === 0) {
-            throw new this.SocketStatus(6, "nolistener")
+            throw new this.SocketStatus(6, "no_listener")
         }
         // iterate over all listeners for this route
         for (const [ onUuid, onDataset ] of routeOnQueue.entries()) {

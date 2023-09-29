@@ -56,7 +56,6 @@ async function resource(resourceData, resource, targetLocale) {
             console.log(`[scripts/locale/localize] localized ${resource} within ${performance.now() - t0} ms`)
             return resourceLocalized
         } catch(error) {
-            console.log(error)
             throw error
         }
 }

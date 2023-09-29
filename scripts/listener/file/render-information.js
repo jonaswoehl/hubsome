@@ -8,6 +8,6 @@ export default async function (target, options, utility) {
         client.execute("initializeMultiSelect", "#overlay-file-update .multi-select")
         client.execute("toggleOverlay", "#overlay-file-update");
     } catch(error) {
-        console.log(error)
+        
     }
 }

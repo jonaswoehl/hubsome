@@ -18,7 +18,7 @@ export default async function (target, options, utility) {
         const pathTrace = tracePath(file);
         refreshBrowser(client, setTempValue, browserQuerySelector, pathTrace, pathNew);
     } catch(error) {
-        console.log(error)
+        
     }
 }
 
@@ -43,11 +43,14 @@ function tracePath(file) {
 }
 
 async function refreshBrowser(client, setTempValue, browserQuerySelector, pathTrace, pathNew) {
+    console.log(pathTrace)
+    console.log(pathNew)
     setTempValue("file_browser_path_trace", pathTrace);
     client.setParam("path", pathNew);
     const refreshSelector = [
         browserQuerySelector,
-        "#overlay-directory-create"
+        "#overlay-directory-create",
+        "#overlay-file-create"
     ];
     await client.refresh(refreshSelector.join(", "));
     client.execute("initializeFileBrowser", browserQuerySelector);

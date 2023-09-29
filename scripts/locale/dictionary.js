@@ -28,7 +28,6 @@ async function index() {
         await initializeDatabaseLocale();
         return
     } catch (error) {
-        console.log(error)
         throw error
     }
 }
@@ -66,7 +65,6 @@ async function localizeFields(fieldAll, resource, resourceData, localeExistingMa
 function extractTermsFromString(string) {
     const regexHtml = /<.*?>|{{.*?}}/gm;
     if (!regexHtml.test(string)) {
-        console.log("no html detected")
         return [string]
     }
     const elements = string.split(regexHtml);
@@ -172,7 +170,6 @@ async function cleanUp(localeExistingMap) {
     if (!localeExistingMap || localeExistingMap.size === 0) {
         return
     }
-    console.log(localeExistingMap)
     for (const localeData of localeExistingMap.values()) {
         await database.locale.data.remove(localeData)
     }

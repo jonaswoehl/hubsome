@@ -64,7 +64,6 @@ async function execute() {
         logPerformance("linkage", "initialized");
         return
     } catch(error) {
-        console.log(`error booting: ${error}`)
         throw error
     }
 }

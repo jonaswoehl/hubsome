@@ -34,7 +34,5 @@ export default async function (target, options, utility) {
         client.execute("toggleLoadingOverlay", false);
         client.execute("toggleProgressOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Upload der Date: ${error}`);
-        console.log(error)
-        throw error
     }
 }

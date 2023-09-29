@@ -45,7 +45,6 @@ router.post("/:target?", bodyParser.urlencoded({ extended: true }), async functi
         const html = await core.engine[target].renderViewFromFile(path.join(viewDirectory, viewName), {...cache, ...context});
         return res.send(html)
     } catch(error) {
-        console.log(error)
         const html = await core.engine[target].renderViewFromFile(path.join(viewDirectory, viewName), {
             status: error,
             error: error

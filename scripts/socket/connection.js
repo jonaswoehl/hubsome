@@ -24,7 +24,6 @@ export default function (server) {
         registerClient(socket);
         socket.on("listener", async function(listenerData) {
             try {
-                console.log(`socket listener call for client ${socket.handshake.client_uuid}`)
                 if (!clientListener.has(socket.handshake.client_uuid)) {
                     throw `client uuid not found in client listener map`
                 }
