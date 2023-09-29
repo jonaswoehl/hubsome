@@ -8,9 +8,13 @@
             <section>
                 <div>
                     <label for="token">Token</label>
-                    <input type="text" name="token" value="{{token.token}}" disabled class="token">
-                    <div data-clipboard-value="{{token.token}}" class="icon-toggle">{{{svg "images/icons/share.svg"}}}</div>
-                    <div class="icon-toggle" {{on "click" "api/refresh-token" option-uuid=uuid}}>{{{svg "images/icons/share.svg"}}}</div>
+                    <div class="input-action-container">
+                        <input type="text" name="token" value="{{token.token}}" disabled class="token">
+                        <div class="action">
+                            <div data-clipboard-value="{{token.token}}" class="icon-toggle">{{{svg "images/icons/copy.svg"}}}</div>
+                            <div class="icon-toggle" {{on "click" "api/refresh-token" option-uuid=uuid}}>{{{svg "images/icons/bin.svg"}}}</div>
+                        </div>
+                    </div>
                 </div>
             </section>
             <section>
@@ -124,6 +128,24 @@
 
         #api-resource-config > nav .item.active {
             font-weight: 600;
+        }
+
+        .input-action-container {
+            position: relative;
+        }
+
+        .input-action-container .action {
+            display: grid;
+            grid-auto-flow: column;
+            gap: 0.5rem;
+            position: absolute;
+            top: 50%;
+            right: 0;
+            transform: translate(-50%, -50%);
+        }
+
+        .input-action-container .action .icon-toggle * {
+            stroke: var(--color-primary-dark);
         }
     </style>
 {{/insert}}
