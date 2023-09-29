@@ -44,9 +44,6 @@ export default function(method, string, options) {
                 if ("from" in options.hash === false) {
                     throw 'missing "from" hash'
                 }
-                if ("to" in options.hash === false) {
-                    throw 'missing "to" hash'
-                }
                 result = string.slice(options.hash.from, options.hash.to)
                 break;
             case "uppercase":
