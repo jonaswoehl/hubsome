@@ -1,7 +1,8 @@
-import { replace } from "../../../database/file/data.js";
+import { get, replace } from "../../../database/file/data.js";
 const database = {
     file: {
         data: {
+            get,
             replace
         }
     }
@@ -41,7 +42,6 @@ export default async function (buffer, fileData) {
     try {
         await file.system.remove(fileData.uuid);
         const pathAbsolute = file.utility.makePathAbsolute(path.join(fileData.path, fileData.name + "." + fileData.extension), "file");
-        console.log(pathAbsolute)
         await file.system.writeFile(buffer, pathAbsolute);
         const stat = await fs.stat(pathAbsolute);
         fileData.size = stat.size;
