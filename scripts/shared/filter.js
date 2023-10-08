@@ -7,7 +7,7 @@ function filterByQuery(data, query, options) {
             throw "missing query"
         }
         // strip away the whitespaces and get multiple filter options if present
-        const filterItems = query.split(options?.query_separator ?? /,(?=\s[a-z]|[a-z]*:)/gm);
+        const filterItems = query.split(options?.query_separator ?? /,(?=[a-z]*:)/gm);
         // check if multiple filter options where found
         if (filterItems.length > 0) {
             // filter for each filter option one by one
