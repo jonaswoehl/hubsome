@@ -29,10 +29,12 @@ export default async function (apiData) {
         await database.apiHasResource.data.update(uuid, "advisor", apiData.advisor);
         await database.apiHasResource.data.update(uuid, "article", apiData.article);
         await database.apiHasResource.data.update(uuid, "business", apiData.business);
+        await database.apiHasResource.data.update(uuid, "cart", apiData.cart);
         await database.apiHasResource.data.update(uuid, "division", apiData.division);
         await database.apiHasResource.data.update(uuid, "file", apiData.file);
         await database.apiHasResource.data.update(uuid, "member", apiData.member);
         await database.apiHasResource.data.update(uuid, "membership", apiData.membership);
+        await database.apiHasResource.data.update(uuid, "order", apiData.order);
         await database.apiHasResource.data.update(uuid, "page", apiData.page);
         await database.apiHasResource.data.update(uuid, "post", apiData.post);
         await database.apiHasResource.data.update(uuid, "role", apiData.role);

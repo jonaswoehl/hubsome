@@ -1,11 +1,6 @@
-// --------------------------------------------------
-// built in modules
-// --------------------------------------------------
 import express from "express";
 const router = express.Router();
-// --------------------------------------------------
-// custom modules
-// --------------------------------------------------
+
 import * as config from "../../config.js";
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
@@ -35,7 +30,7 @@ router.use(cors());
 // permissions
 // ----------
 // verify that the request is authorized
-router.get("/:endpoint?*", async function(req, res, next) {
+router.use("/:endpoint?*", async function(req, res, next) {
     // get the current timestamp for calculating the execution time
     res.locals.execution_start = performance.now();
     try {
@@ -107,7 +102,7 @@ router.get("/:resource/status", function (req, res, next) {
     })
 })
 
-router.get("/:resource/*", async function(req, res, next) {
+router.use("/:resource/*", async function(req, res, next) {
     try {
         // evaluate wether the token was given the necessary permissions in the backend
         if (!res.locals.api.config.resource[req.params.resource]?.active) {
@@ -177,7 +172,7 @@ router.use(async function(req, res, next) {
 
 router.use(limit);
 
-router.get("/:resource/*", async function(req, res, next) {
+router.use("/:resource/*", async function(req, res, next) {
     try {
         if (req.query.locale && await locale.request.isLocaleSupported(req.query.locale) === false) {
             throw "locale is not supported"
@@ -198,7 +193,7 @@ router.use("/article", routeArticle);
 router.use("/business", routeBusiness);
 router.use("/order", routeOrder);
 
-router.get("/:endpoint/:method", async function(req, res, next) {
+router.use("/:endpoint/:method", async function(req, res, next) {
     try {
         try {
             await api.shared.registerExtensionData(req, res, next);
@@ -212,7 +207,7 @@ router.get("/:endpoint/:method", async function(req, res, next) {
     }
 })
 
-router.get("/:endpoint/:method", function(req, res, next) {
+router.use("/:endpoint/:method", function(req, res, next) {
     res.json({
         status: "error",
         time: api.shared.getExecutionTime(res.locals.execution_start),

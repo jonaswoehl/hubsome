@@ -25,7 +25,7 @@ export default async function (target, options, utility) {
             active: undefined,
             updated_by
         }
-        for (const resource of ["advisor", "article", "business", "division", "file", "member", "membership", "page", "post", "role", "user"]) {
+        for (const resource of ["advisor", "article", "business", "cart", "division", "file", "member", "membership", "order", "page", "post", "role", "user"]) {
             apiData[resource] = [];
             apiData.config.resource[resource] = {
                 active: undefined,
