@@ -107,14 +107,10 @@ function getMember(memberUuid, context) {
             // ----------
             // cart
             // ----------
-            context.session.member.cart = null;
             const cacheCoreCart = cacheCore.get("cart");
-            const cacheCoreCartIndex = cacheCoreCart.findIndex(function (cartItem) {
-                return cartItem.resource == "member" && cartItem.resource_uuid == context.session.member.uuid
-            })
-            if (cacheCoreCartIndex !== -1) {
-                context.session.member.cart = cacheCoreCart[cacheCoreCartIndex]
-            }
+            context.session.member.cart = cacheCoreCart.find(function (cartItem) {
+                return cartItem.resource === "member" && cartItem.resource_uuid === context.session.member.uuid
+            }) ?? null;
             // ----------
             // chat
             // ----------
@@ -174,6 +170,11 @@ function getAdvisor(advisorUuid, context) {
             const pageAll = cacheCore.get("page").filter(function (item) {
                 return item.published
             });
+
+            const cacheCoreCart = cacheCore.get("cart");
+            context.session.advisor.cart = cacheCoreCart.find(function (cartItem) {
+                return cartItem.resource === "advisor" && cartItem.resource_uuid === context.session.advisor.uuid
+            }) ?? null;
             context.session.advisor.page = pageAll;
             context.page = pageAll;
             const postAll = cacheCore.get("post");

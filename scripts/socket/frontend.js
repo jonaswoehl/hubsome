@@ -45,21 +45,6 @@ export default async function (socket, sessionData) {
             }
         })
     }
-
-    function getSessionUser() {
-        return new Promise(async function (resolve, reject) {
-            try {
-                if ("user" in sessionData.data) {
-                    const user = await database.user.data.get(sessionData.data.user.uuid);
-                    resolve(user)
-                } else {
-                    resolve(null)
-                }
-            } catch (error) {
-                reject(error)
-            }
-        })
-    }
     /**
      * 
      * @returns an object containing the detected resource and its uuid
@@ -97,20 +82,6 @@ export default async function (socket, sessionData) {
             } else {
                 resolve(null)
             }
-        })
-    }
-
-    function getReq() {
-        return new Promise(async function (resolve, reject) {
-            const member = await getSessionMember();
-            const advisor = await getSessionAdvisor();
-            const req = {
-                session: {
-                    advisor: advisor,
-                    member: member
-                }
-            }
-            resolve(req)
         })
     }
     // --------------------------------------------------
@@ -240,71 +211,6 @@ export default async function (socket, sessionData) {
             })
         } catch (error) {
             socket.emit("member/config/email/update/share/update", {
-                status: "error",
-                error: error
-            })
-        }
-    })
-    // --------------------------------------------------
-    // cart
-    // --------------------------------------------------  
-    socket.on("cart/article/add", async function (data, callback) {
-        try {
-            const sessionResource = await getSessionResource();
-            if (sessionResource == null) {
-                throw "no session resource found"
-            }
-            const sessionCart = await hook["cart/get_by_owner"](sessionResource.resource, sessionResource.uuid);
-            const cartUuid = sessionCart !== null ? sessionCart.uuid : await hook["cart/create"](cartUuid, sessionResource.resource, sessionResource.uuid);
-            await hook["cart/add_article"](cartUuid, data.article_uuid);
-            callback({
-                status: "success"
-            })
-        } catch (error) {
-            callback({
-                status: "error",
-                error: error
-            })
-        }
-    })
-
-    socket.on("cart/article/remove", async function (data) {
-        try {
-            const sessionResource = await getSessionResource();
-            if (sessionResource == null) {
-                throw "no session resource found"
-            }
-            const sessionCart = await database.cart.data.getByResource(sessionResource.resource, sessionResource.uuid);
-            if (sessionCart === null) {
-                throw "no session cart found"
-            }
-            await database.cartHasResource.article.removeArticle(sessionCart.uuid, data.article_uuid);
-            socket.emit("cart/article/remove", {
-                status: "success"
-            })
-        } catch (error) {
-            socket.emit("cart/article/remove", {
-                status: "error",
-                error: error
-            })
-        }
-    })
-
-    // --------------------------------------------------
-    // order
-    // --------------------------------------------------
-    socket.on("order/create", async function (callback) {
-        try {
-            const sessionResource = await getSessionResource();
-            const orderUuid = shared.uuid.create();
-            await hook["order/create_from_session_cart"](sessionData.session_id, orderUuid, sessionResource.uuid, sessionResource.resource);
-            const orderData = await database.order.data.get(orderUuid);
-            callback({
-                status: "success",
-                order: orderData
-            })
-        } catch (error) {
-            callback({
                 status: "error",
                 error: error
             })
@@ -465,140 +371,7 @@ export default async function (socket, sessionData) {
             })
         }
     })
-
-    // --------------------------------------------------
-    // search
-    // --------------------------------------------------
-    socket.on("search", async function (data, callback) {
-        try {
-            const {
-                query
-            } = data;
-            const result = await hook["search/frontend"](sessionData.session_id, query, data);
-            callback({
-                status: "success",
-                query: query,
-                data: result
-            })
-        } catch (error) {
-            callback({
-                status: "error",
-                error: error
-            })
-        }
-    })
-
-    socket.on("search/index", function (data, callback) {
-        try {
-            const cache = core.cache.session.get(sessionData.session_id, "frontend", true);
-            callback({
-                status: "success",
-                data: cache
-            })
-        } catch (error) {
-            callback({
-                status: "error",
-                error: error
-            })
-        }
-    })
-
-
-    // --------------------------------------------------
-    // rendering
-    // --------------------------------------------------
-    socket.on("render/partial", async function (data, callback) {
-        try {
-            const context = await getContext();
-            if ("options" in data === false || typeof data.options !== "object") {
-                data.options = {};
-            }
-            const themeActive = core.cache.theme.get("data");
-            if (themeActive === null) {
-                throw "no active theme found"
-            }
-            const html = await core.engine.frontend.renderViewFromFile(`content/themes/${themeActive.file.name}/views/partials/${data.path}.hbs`, {
-                ...context, ...data.options, ...{
-                    layout: "layout" in data ? data.layout : false
-                }
-            });
-            callback({
-                status: "success",
-                data: html
-            })
-        } catch (error) {
-            callback({
-                status: "error",
-                error: error
-            })
-        }
-    })
-
-    socket.on("render/view", async function (data, callback) {
-        try {
-            const context = await getContext();
-            if ("options" in data === false || typeof data.options !== "object") {
-                data.options = {};
-            }
-            const themeActive = core.cache.theme.get("data");
-            if (themeActive === null) {
-                throw "no active theme found"
-            }
-            const html = await core.engine.frontend.renderViewFromFile(`content/themes/${themeActive.file.name}/views/${data.path}.hbs`, {
-                ...context, ...data.options, ...{
-                    layout: "layout" in data ? data.layout : false
-                }
-            });
-            callback({
-                status: "success",
-                data: html
-            })
-        } catch (error) {
-            callback({
-                status: "error",
-                error: error
-            })
-        }
-    })
-
-
-    function getContext() {
-        return new Promise(async function (resolve, reject) {
-            try {
-                const { sessionContext, sessionExpress } = await import("../../routes/frontend/index.js");
-                const expressData = sessionExpress[sessionData.session_id];
-                let context = { ...sessionContext[sessionData.session_id] };
-                await route.context.getRequestInformation(context, expressData.req)
-                resolve(context)
-            } catch (error) {
-                reject(`error getting socket context: ${error}`)
-            }
-        })
-    }
-    socket.on("render", async function (data, callback) {
-        try {
-            const t0 = performance.now();
-            const { html, css, js, url } = await hook["render/site"](sessionData.session_id, "page", data.slug, data.options, null);
-            const executionTime = performance.now() - t0;
-            callback({
-                status: "success",
-                deubg: {
-                    time: `${executionTime} ms`
-                },
-                data: {
-                    html: html,
-                    js: js,
-                    css: css,
-                    url: url
-                }
-            })
-        } catch (error) {
-            callback({
-                status: "error",
-                error: error
-            })
-        }
-    })
+    
     // --------------------------------------------------
     // extensions
     // --------------------------------------------------

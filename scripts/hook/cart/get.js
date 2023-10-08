@@ -1,4 +1,11 @@
-import * as database from "../../database/index.js";
+import { get } from "../../database/cart/data.js";
+const database = {
+    cart: {
+        data: {
+            get
+        }
+    }
+}
 
 export default async function(cartUuid) {
     try {
