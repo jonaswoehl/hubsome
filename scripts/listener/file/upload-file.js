@@ -33,6 +33,6 @@ export default async function (target, options, utility) {
         client.execute("toggleOverlay", "#overlay-file-create", false);
         client.execute("toggleLoadingOverlay", false);
         client.execute("toggleProgressOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Upload der Date: ${error}`);
+        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Upload der Datei: ${error}`);
     }
 }
