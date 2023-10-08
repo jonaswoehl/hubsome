@@ -1,0 +1,45 @@
+{{#get @root.order (concat "uuid:" connection.request.query.uuid)}}
+    <form>
+        <aside>
+
+        </aside>
+        <div>
+            {{> resource-edit-header}}
+            <section>
+                <h1>Besteller</h1>
+                {{#with issuer}}
+                    {{{avatar first_initial=first_name last_initial=last_name size="m"}}}
+                    <div>{{first_name}}</div>
+                    <div>{{last_name}}</div>
+                    <div>{{terminology type="resource" term=_resource}}</div>
+                {{/with}}
+            </section>
+            <section>
+                <h1>Positionen</h1>
+                {{#with article}}
+                    <table class="cart">
+                        <tr>
+                            <th>Artikelnummer</th>
+                            <th>Bezeichnung</th>
+                            <th>Menge</th>
+                            <th>Einzelpreis</th>
+                            <th>Gesamtpreis</th>
+                        </tr>
+                        {{#foreach this}}
+                            <tr>
+                                <td>{{reference_number}}</td>
+                                <td><a href="/backend/article/edit?uuid={{uuid}}">{{name}}</a></td>
+                                <td>{{amount}}</td>
+                                <td></td>
+                                <td>{{format "currency" "eur" price_total}}</td>
+                            </tr>
+                        {{/foreach}}
+                    </table>
+                {{/with}}
+            </section>
+        </div>
+        <aside>
+
+        </aside>
+    </form>
+{{/get}}

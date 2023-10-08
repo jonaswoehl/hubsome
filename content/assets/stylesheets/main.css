@@ -1311,3 +1311,14 @@ form[data-update="true"] > .header {
     height: 100%;
     padding: 2rem;
 }
+
+table.cart {
+    width: 100%;
+    table-layout: fixed;
+    text-align: left;
+}
+
+table.cart :is(th, td) {
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--color-primary-shade-1);
+}

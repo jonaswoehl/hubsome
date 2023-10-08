@@ -12,7 +12,8 @@ function register(sessionId, resource, resourceUuid) {
         if (!resourceRegistry.has(sessionId)) {
             resourceRegistry.set(sessionId, {
                 frontend: null,
-                backend: null
+                backend: null,
+                api: null
             })
         }
         const dataset = resourceRegistry.get(sessionId);
@@ -30,6 +31,12 @@ function register(sessionId, resource, resourceUuid) {
                     resource: resource,
                     uuid: resourceUuid
                 };
+                break;
+            case "api":
+                dataset.api = {
+                    resource: resource,
+                    uuid: resourceUuid
+                }
                 break;
         }
         resourceRegistry.set(sessionId, dataset);
@@ -87,7 +94,19 @@ async function registerIssuer(req, resource, resourceUuid, target) {
  */
 async function registerSignin(req, resource) {
     try {
-        const target = resource === "user" ? "backend" : "frontend";
+        let target;
+        switch (resource) {
+            case "member":
+            case "advisor":
+                target = "frontend";
+                break;
+            case "user":
+                target = "backend";
+                break;
+            case "api":
+                target = "api";
+                break;
+        }
         if ("signin" in req.session === false) {
             req.session.signin = {};
         };

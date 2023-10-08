@@ -1,0 +1,35 @@
+import { initializeDatabaseCart } from "../../core/cache/core.js";
+import { updateSessionResourceCart } from "../../core/cache/session.js";
+import { add } from "../../database/cart_has_resource/data.js";
+const database = {
+    cartHasResource: {
+        data: {
+            add
+        }
+    }
+}
+import get from "./get.js";
+const hook = {
+    "cart/get": get
+}
+import { rebuild } from "../../core/cache/session.js";
+const core = {
+    cache: {
+        session: {
+            rebuild
+        }
+    }
+}
+
+export default async function(cartUuid, articleUuid) {
+    try {
+        const cartData = await hook["cart/get"](cartUuid);
+        await database.cartHasResource.data.add(cartUuid, "article", articleUuid);
+        await initializeDatabaseCart();
+        await updateSessionResourceCart(cartData.resource_uuid, cartData.resource);
+        await core.cache.session.rebuild("backend");
+        return true
+    } catch(error) {
+        throw error
+    }
+}

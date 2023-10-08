@@ -9,14 +9,19 @@ import apiRouteAdvisorGet from "./api/route/advisor/get.js";
 import apiRouteAdvisorList from "./api/route/advisor/list.js";
 import apiRouteArticleGet from "./api/route/article/get.js";
 import apiRouteArticleList from "./api/route/article/list.js";
+import apiRouteOrderCreate from "./api/route/order/create.js";
 import articleCreate from "./article/create.js";
 import articleUpdate from "./article/update.js";
 import businessCreate from "./business/create.js";
 import businessDelete from "./business/delete.js";
 import businessUpdate from "./business/update.js";
-import cartAddArticle from "./cart/add_article.js";
+import cartAddArticle from "./cart/add-article.js";
+import cartClear from "./cart/clear.js";
 import cartCreate from "./cart/create.js";
-import cartGetByOwner from "./cart/get_by_owner.js";
+import cartGetByOwner from "./cart/get-by-owner.js";
+import cartGet from "./cart/get.js";
+import cartInitialize from "./cart/initialize.js";
+import cartSetArticle from "./cart/set-article.js";
 import fieldCreate from "./field/create.js";
 import fieldDelete from "./field/delete.js";
 import fieldUpdate from "./field/update.js";
@@ -28,11 +33,12 @@ import fileMediaGetForResource from "./file/media/get-for-resource.js";
 import fileSharedDelete from "./file/shared/delete.js";
 import fileSharedReplace from "./file/shared/replace.js";
 import fileSharedUpdate from "./file/shared/update.js";
+import importResourceCreate from "./import/resource/create.js";
+import importResourceValidate from "./import/resource/validate.js";
 import localeUpdate from "./locale/update.js";
 import orderCancel from "./order/cancel.js";
 import orderCreate from "./order/create.js";
-import orderCreateFromCart from "./order/create_from_cart.js";
-import orderCreateFromSessionCart from "./order/create_from_session_cart.js";
+import orderCreateFromCart from "./order/create-form-cart.js";
 import memberCreate from "./member/create.js";
 import memberDelete from "./member/delete.js";
 import memberUpdate from "./member/update.js";
@@ -76,15 +82,20 @@ export default {
     "api/route/advisor/list": apiRouteAdvisorList,
     "api/route/article/get": apiRouteArticleGet,
     "api/route/article/list": apiRouteArticleList,
+    "api/route/order/create": apiRouteOrderCreate,
     "article/create": articleCreate,
     "article/update": articleUpdate,
     "business/create": businessCreate,
     "business/delete": businessDelete,
     "business/update": businessUpdate,
-    "cart/add_article": cartAddArticle,
+    "cart/add-article": cartAddArticle,
     "cart/checkout": orderCreateFromCart,
     "cart/create": cartCreate,
-    "cart/get_by_owner": cartGetByOwner,
+    "cart/clear": cartClear,
+    "cart/get": cartGet,
+    "cart/get-by-owner": cartGetByOwner,
+    "cart/initialize": cartInitialize,
+    "cart/set-article": cartSetArticle,
     "field/create": fieldCreate,
     "field/delete": fieldDelete,
     "field/update": fieldUpdate,
@@ -96,14 +107,15 @@ export default {
     "file/shared/delete": fileSharedDelete,
     "file/shared/replace": fileSharedReplace,
     "file/shared/update": fileSharedUpdate,
+    "import/resource/create": importResourceCreate,
+    "import/resource/validate": importResourceValidate,
     "locale/update": localeUpdate,
     "member/create": memberCreate,
     "member/delete": memberDelete,
     "member/update": memberUpdate,
     "order/cancel": orderCancel,
     "order/create": orderCreate,
-    "order/create_from_cart": orderCreateFromCart,
-    "order/create_from_session_cart": orderCreateFromSessionCart,
+    "order/create-from-cart": orderCreateFromCart,
     "page/create": pageCreate,
     "page/delete": pageDelete,
     "page/update": pageUpdate,

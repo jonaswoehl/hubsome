@@ -1,5 +1,4 @@
 import express from "express";
-import * as shared from "../../scripts/shared/index.js";
 import { getExecutionTime } from "./shared.js";
 import bodyParser from "body-parser";
 const router = express.Router();
@@ -13,19 +12,17 @@ router.get("/", function(req, res, next) {
     }
 })
 
-router.post("/create", bodyParser.urlencoded({ extended: true }), async function(req, res, next) {
+router.post("/create", bodyParser.json(), async function(req, res, next) {
     try {
-        const uuid = shared.uuid.create();
-        await hook["order/create"](uuid, req.body.reference_number, null, null, "pending", "api", req.body.article);
+        const orderData = await hook["api/route/order/create"](res.locals.api, res.locals.api.uuid, req.body, req.query);
         res.json({
             status: "success",
             time: getExecutionTime(res.locals.execution_start),
-            data: {
-                uuid: uuid
-            }
+            data: orderData
         })
     } catch(error) {
-        res.error(error)
+        console.log(error)
+        res.status(500)
     }
 })
 

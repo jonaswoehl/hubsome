@@ -1,1 +1,33 @@
-edit view
+{{#get @root.cart (concat "uuid:" connection.request.query.uuid)}}
+    <form>
+        <aside>
+
+        </aside>
+        <div>
+            {{> resource-edit-header}}
+            <section>
+                {{#with article}}
+                    <table class="cart">
+                        <tr>
+                            <th>Position</th>
+                            <th>Bezeichnung</th>
+                            <th>Menge</th>
+                            <th>Wert</th>
+                        </tr>
+                        {{#foreach this}}
+                            <tr>
+                                <td>{{@index}}</td>
+                                <td><a href="/backend/article/edit?uuid={{uuid}}">{{name}}</a></td>
+                                <td>{{amount}}</td>
+                                <td>{{total}}</td>
+                            </tr>
+                        {{/foreach}}
+                    </table>
+                {{/with}}
+            </section>
+        </div>
+        <aside>
+
+        </aside>
+    </form>
+{{/get}}

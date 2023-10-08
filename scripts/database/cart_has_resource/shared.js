@@ -1,6 +1,7 @@
-import * as shared from "../../shared/index.js";
-
 function sortByAmount(cartArticle) {
+    if (!cartArticle) {
+        return null
+    }
     const articleSorted = [];
     for (const cartArticleItem of cartArticle) {
         const index = articleSorted.findIndex(function(articleSortedItem) {
@@ -18,4 +19,6 @@ function sortByAmount(cartArticle) {
     return articleSorted
 }
 
-export {sortByAmount}
+export {
+    sortByAmount
+}

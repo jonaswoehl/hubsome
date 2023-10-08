@@ -454,6 +454,22 @@ async function initializeDatabaseNavigation() {
     }
 }
 
+async function initializeDatabaseOrder() {
+    try {
+        const order = await database.order.all.get();
+        if (order) {
+            for (const orderItem of order) {
+                await database.order.shared.extend(orderItem)
+            }
+        }
+        cache.delete("order");
+        cache.set("order", order);
+        return order
+    } catch (error) {
+        throw error
+    }
+}
+
 async function initializeDatabasePage() {
     try {
         const page = await database.page.all.get();
@@ -728,6 +744,8 @@ async function initialize() {
         await initializeDatabaseMembership();
         // navigation
         await initializeDatabaseNavigation();
+        // order
+        await initializeDatabaseOrder();
         // page
         await initializeDatabasePage();
         // post
@@ -786,6 +804,7 @@ export {
     initializeDatabaseMember,
     initializeDatabaseMembership,
     initializeDatabaseNavigation,
+    initializeDatabaseOrder,
     initializeDatabasePage,
     initializeDatabasePost,
     initializeDatabasePromotion,

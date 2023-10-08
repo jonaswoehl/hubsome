@@ -1,4 +1,7 @@
 import * as all from "./all.js";
-import * as article from "./article.js";
+import * as data from "./data.js";
 
-export {all, article}
+export {
+    all, 
+    data
+}
