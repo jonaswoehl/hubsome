@@ -44,7 +44,7 @@
         {{{avatar first_initial=title size="m" resource_group=_resource resource_uuid=uuid}}}
     {{/has}}
     {{#has (instanceOf this) "regex" "member|user|advisor"}}
-        {{{avatar first_initial=firs_name last_initial=last_name size="m" resource_group=_resource resource_uuid=uuid update=true}}}
+        {{{avatar first_initial=first_name last_initial=last_name size="m" resource_group=_resource resource_uuid=uuid update=true}}}
     {{/has}}
     {{#insert "overlay"}}
         <form id="overlay-avatar-upload" class="overlay overlay-static hidden" {{on "submit" "file/upload-media" target="input" name="upload-file" option-resource=(instanceOf this) option-uuid=uuid option-type="avatar"}}>
