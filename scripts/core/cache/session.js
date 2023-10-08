@@ -36,9 +36,12 @@ function has(target, key) {
     }
 }
 
-async function rebuild() {
+async function rebuild(targetToRebuild) {
     try {
         for (const target in cache) {
+            if (targetToRebuild && targetToRebuild !== target) {
+                continue
+            }
             if (cache[target].size === 0) {
                 continue
             }
