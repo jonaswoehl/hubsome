@@ -1,23 +1,21 @@
 <div id="signin">
     <form {{on "submit" "signin/request" target=":is(input)[name]"}}>
-        <div id="brand">
-            {{#with setting.core.brand.business}}
-                <picture>
-                    <img src="{{media type="avatar" size="s"}}" alt="Logo von {{name}}">
-                </picture>
-            {{/with}}
-        </div>
-        <div>
-            {{#unless signin_success}}
+        {{#with setting.core.brand.business}}
+            <picture>
+                <img src="{{media type="avatar" size="s"}}" alt="Logo von {{name}}">
+            </picture>
+        {{/with}}
+        {{#unless signin_success}}
+            {{#if signin_loading}}
+                <div>Anfrage wird bearbeitet</div>
+            {{else}}
                 <div>Backend-Zugang für {{setting.core.link.root.url}}</div>
-                <h1>Anmelden</h1>
-                <label for="email">E-Mail-Adresse</label>
                 <input type="email" name="email" placeholder="user@example.com">
                 <button type="submit">Login-Link anfordern</button>
-            {{else}}
-                <p>Der Login-Link wurde versandt.</p>
-            {{/unless}}
-        </div>
+            {{/if}}
+        {{else}}
+            <p>Der Login-Link wurde versandt.</p>
+        {{/unless}}
     </form>
 </div>
 
@@ -31,36 +29,56 @@
 
         #signin {
             display: grid;
+            place-content: center;
             height: 100%;
             width: 100%;
-            background-color: var(--color-primary-dark);
+            background: linear-gradient(-45deg, #17171a, #241481, #111253, #235bd5);
+            background-size: 200%;
+            animation: gradient 25s ease infinite;
+        }
+
+        @keyframes gradient {
+            0% {
+                background-position: 0% 50%;
+            }
+        
+            50% {
+                background-position: 100% 50%;
+            }
+        
+            100% {
+                background-position: 0% 50%;
+            }
         }
 
         #signin form {
             display: grid;
             grid-auto-flow: row;
+            text-align: center;
             gap: 1rem;
-            width: min(80%, 400px);
             height: fit-content;
-            margin: auto 10% auto auto;
-            padding: 2rem;
-            box-shadow: 0px 0px 5px hsl(0, 0%, 5%);
-            border-radius: 6px;
-            background-color: var(--color-primary-light);
+            width: min(400px, 80vw);
+            padding: 10%;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.5);
+            color: var(--color-primary-light);
+            --filter: blur(10px);
+            backdrop-filter: var(--filter);
+            -webkit-backdrop-filter: var(--filter);
         }
 
         #signin form button {
-            margin-top: 1rem;
-            width: 100%;
+            background-color: var(--color-primary-light);
+            color: var(--color-primary-dark);
         }
 
-        #brand picture {
+        #signin picture {
             display: block;
             height: 4rem;
             width: fit-content;
         }
 
-        #brand picture img {
+        #signin picture img {
             height: 100%;
             width: 100%;
             object-fit: contain;
