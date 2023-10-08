@@ -3,6 +3,7 @@ import hook from "../../hook/index.js";
 export default async function (target, options, utility) {
     const { client, session } = utility;
     try {
+        client.execute("toggleLoadingOverlay", true);
         const articleData = {};
         for (const item of target) {
             articleData[item.attributes.name] = item.value
