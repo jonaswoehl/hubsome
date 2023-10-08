@@ -32,7 +32,7 @@ const database = {
     }
 }
 
-export default async function (buffer, mediaData) {
+export default async function (buffer, mediaData, options) {
     try {
         const {
             type,
@@ -164,15 +164,17 @@ export default async function (buffer, mediaData) {
             }
         }
 
-        await core.cache.core.initializeDatabaseFile();
-
-        switch (resource) {
-            case "article":
-                await initializeDatabaseArticle();
-                break;
+        // allow control over caching
+        if (!options || options.rebuild_cache) {        
+            await core.cache.core.initializeDatabaseFile();
+            switch (resource) {
+                case "article":
+                    await initializeDatabaseArticle();
+                    break;
+            }
+            await core.cache.session.rebuild();
+            initializeMediaCache();
         }
-        await core.cache.session.rebuild();
-        initializeMediaCache();
         return true
     } catch(error) {
         throw error

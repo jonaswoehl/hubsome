@@ -25,7 +25,7 @@
             <div class="icons">
                 <div class="icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
                 <div class="icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
-                <div class="icon-toggle">{{{svg "images/icons/upload.svg"}}}</div>
+                <div class="icon-toggle" id="toggle-{{../resource_string}}-import">{{{svg "images/icons/upload.svg"}}}</div>
                 <div class="icon-toggle">{{{svg "images/icons/bin.svg"}}}</div>
             </div>
             <button id="toggle-{{../resource_string}}-create">{{terminology type="resource" term=../resource_string}} erstellen</button>
@@ -37,6 +37,20 @@
                     <div>Bezeichnung</div>
                     <div>Artikelnummer</div>
                     <div>Aktiv</div>
+                {{/has}}
+                {{#has ../resource_string "regex" "cart"}}
+                    <div></div>
+                    <div>Besteller</div>
+                    <div>Anzahl Artikel</div>
+                    <div>Warenwert</div>
+                    <div>Zuletzt aktualisiert</div>
+                {{/has}}
+                {{#has ../resource_string "regex" "order"}}
+                    <div></div>
+                    <div>Bestellnummer</div>
+                    <div>Besteller</div>
+                    <div>Datum</div>
+                    <div>Status</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "page|post"}}
                     <div></div>
@@ -76,6 +90,34 @@
                         </div>
                         <div>{{reference_number}}</div>
                         <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                    {{/has}}
+                    {{#has (instanceOf this) "regex" "cart"}}
+                        <div>{{{avatar first_initial=uuid}}}</div>
+                        <div>
+                            {{#with issuer}}
+                                <span>{{first_name}}</span>
+                                <span>{{last_name}}</span>
+                            {{/with}}
+                        </div>
+                        <div>{{article.length}}</div>
+                        <div>{{format "currency" "eur" total}}</div>
+                        <div>{{format "date" "dd.mm.yyyy hh:mm" updated_at}}</div>
+                    {{/has}}
+                    {{#has (instanceOf this) "regex" "order"}}
+                        <div>{{{avatar first_initial=reference_number}}}</div>
+                        <div>
+                            <div>
+                                <span>{{reference_number}}</span>
+                            </div>
+                        </div>
+                        <div>
+                            {{#with issuer}}
+                                <span>{{first_name}}</span>
+                                <span>{{last_name}}</span>
+                            {{/with}}
+                        </div>
+                        <div>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</div>
+                        <div>{{status}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "promotion"}}
                         <div>{{{avatar first_initial=title}}}</div>
@@ -151,6 +193,28 @@
         {{> overlay/resource-add}}
         <button type="submit" {{on "click" for=(concat resource_string "-create")}}>{{terminology type="resource" term=resource_string}} erstellen</button>
     </form>
+    <form id="overlay-{{resource_string}}-import" class="overlay-static {{#unless resource_import_validate}}hidden{{/unless}}" {{on "submit" (concat resource_string "/import") name=(concat resource_string "-import") option-action="create" option-import_uuid=resource_import_validate.uuid}}>
+        <div class="file-dropzone" {{on "init" (concat resource_string "/import")}}>
+            <input type="file" class="hidden" {{on "input" type="transfer" name=(concat "import/" resource_string)}}>
+        </div>
+        {{#with resource_import_validate}}
+            <table>
+                <tr>
+                    {{#foreach column}}
+                        <th>{{this}}</th>
+                    {{/foreach}}
+                </tr>
+                {{#foreach data}}
+                    <tr>
+                        {{#foreach (object "keys" this)}}
+                            <td>{{lookup ../this this}}</td>
+                        {{/foreach}}
+                    </tr>
+                {{/foreach}}
+            </table>
+            <button type="submit">{{terminology type="resource" term=resource_string}} importieren</button>
+        {{/with}}
+    </form>
 {{/insert}}
 
 {{#insert "script"}}
@@ -159,6 +223,11 @@
         const overlayResourceCreate = document.querySelector("#overlay-{{resource_string}}-create");
         buttonResourceCreate.addEventListener("click", function() {
             toggleOverlay(overlayResourceCreate)
+        });
+        const buttonResourceImport = document.querySelector("#toggle-{{resource_string}}-import");
+        const overlayResourceImport = document.querySelector("#overlay-{{resource_string}}-import");
+        buttonResourceImport.addEventListener("click", function() {
+            toggleOverlay(overlayResourceImport)
         })
     </script>
 {{/insert}}

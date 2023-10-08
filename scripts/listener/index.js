@@ -7,6 +7,7 @@ import apiUpdate from "./api/update.js";
 import apiRefreshToken from "./api/refresh-token.js";
 import articleCreate from "./article/create.js";
 import articleDelete from "./article/delete.js";
+import articleImport from "./article/import.js";
 import articleUpdate from "./article/update.js";
 import businessCreate from "./business/create.js";
 import businessDelete from "./business/delete.js";
@@ -82,6 +83,7 @@ export default {
     "api/refresh-token": apiRefreshToken,
     "article/create": articleCreate,
     "article/delete": articleDelete,
+    "article/import": articleImport,
     "article/update": articleUpdate,
     "business/create": businessCreate,
     "business/delete": businessDelete,
