@@ -140,8 +140,10 @@ function deregister(req) {
 function getSessionIdByResource(resourceUuid) {
     try {
         for (const [ sessionId, resourceData ] of resourceRegistry.entries()) {
-            if (resourceData.uuid === resourceUuid) {
-                return sessionId
+            for (const target in resourceData) {
+                if (resourceData[target].uuid === resourceUuid) {
+                    return sessionId
+                }
             }
         }
         throw `no session id for resource uuid ${resourceUuid} found`
