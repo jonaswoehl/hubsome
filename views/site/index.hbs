@@ -2,6 +2,15 @@
 
 </aside>
 <div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.3/dist/chart.umd.min.js"></script>
+    <section id="events">
+        <div id="chart-api" class="chart">
+            <canvas></canvas>
+        </div>
+        <div id="chart-signin" class="chart">
+            <canvas></canvas>
+        </div>
+    </section>
     <section>
         <h1>Aktive Sitzungen</h1>
         <div id="session-active">
@@ -38,15 +47,6 @@
                 {{/filter}}
             </div>
         {{/inline}}
-        </div>
-    </section>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.3/dist/chart.umd.min.js"></script>
-    <section id="events">
-        <div id="chart-api" class="chart">
-            <canvas></canvas>
-        </div>
-        <div id="chart-signin" class="chart">
-            <canvas></canvas>
         </div>
     </section>
 </div>
