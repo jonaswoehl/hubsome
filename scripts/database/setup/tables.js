@@ -660,7 +660,7 @@ export default {
   },
   order_has_resource: {
     createQuery: `CREATE TABLE IF NOT EXISTS order_has_resource (
-      id BIGINT(4) NOT NULL UNIQUE,
+      id BIGINT(4) UNSIGNED AUTO_INCREMENT,
       order_uuid VARCHAR(36) NOT NULL,
       resource_uuid VARcHAR(36) NOT NULL,
       resource VARCHAR(50) NOT NULL,
