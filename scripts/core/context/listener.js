@@ -265,6 +265,14 @@ async function get(sessionId, clientUuid, target, options) {
                 cacheSession._tmp[namespace] = data;
                 return true
             },
+            clearTempValue: function(namespace) {
+                const cacheSession = core.cache.session.get(sessionId, target, false);
+                if (!cacheSession._tmp) {
+                    return
+                }
+                delete cacheSession._tmp[namespace];
+                return true
+            },
             getTempValue: (function(namespace) {
                 const cacheSession = core.cache.session.get(sessionId, target, false);
                 if (!cacheSession._tmp) {
