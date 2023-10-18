@@ -5,6 +5,7 @@ import apiCreate from "./api/create.js";
 import apiDelete from "./api/delete.js";
 import apiUpdate from "./api/update.js";
 import apiRefreshToken from "./api/refresh-token.js";
+import apiSetSelectResource from "./api/set-select-resource.js"
 import articleCreate from "./article/create.js";
 import articleDelete from "./article/delete.js";
 import articleImport from "./article/import.js";
@@ -12,6 +13,9 @@ import articleUpdate from "./article/update.js";
 import businessCreate from "./business/create.js";
 import businessDelete from "./business/delete.js";
 import businessUpdate from "./business/update.js";
+import cookieCreate from "./cookie/create.js";
+import cookieDelete from "./cookie/delete.js";
+import cookieUpdate from "./cookie/update.js";
 import emailCreate from "./email/create.js";
 import emailDelete from "./email/delete.js";
 import emailUpdate from "./email/update.js";
@@ -51,6 +55,9 @@ import promotionUpdate from "./promotion/update.js";
 import roleCreate from "./role/create.js";
 import roleDelete from "./role/delete.js";
 import roleUpdate from "./role/update.js";
+import scriptCreate from "./script/create.js";
+import scriptDelete from "./script/delete.js";
+import scriptUpdate from "./script/update.js";
 import settingBackendUpdateTheme from "./setting/backend/update_theme.js";
 import settingCoreUpdateAccess from "./setting/core/update_access.js";
 import settingCoreUpdateBrand from "./setting/core/update_brand.js";
@@ -81,6 +88,7 @@ export default {
     "api/delete": apiDelete,
     "api/update": apiUpdate,
     "api/refresh-token": apiRefreshToken,
+    "api/set-select-resource": apiSetSelectResource,
     "article/create": articleCreate,
     "article/delete": articleDelete,
     "article/import": articleImport,
@@ -88,6 +96,9 @@ export default {
     "business/create": businessCreate,
     "business/delete": businessDelete,
     "business/update": businessUpdate,
+    "cookie/create": cookieCreate,
+    "cookie/delete": cookieDelete,
+    "cookie/update": cookieUpdate,
     "email/create": emailCreate,
     "email/delete": emailDelete,
     "email/update": emailUpdate,
@@ -127,6 +138,9 @@ export default {
     "role/create": roleCreate,
     "role/delete": roleDelete,
     "role/update": roleUpdate,
+    "script/create": scriptCreate,
+    "script/delete": scriptDelete,
+    "script/update": scriptUpdate,
     "setting/backend/update-theme": settingBackendUpdateTheme,
     "setting/core/update-access": settingCoreUpdateAccess,
     "setting/core/update-brand": settingCoreUpdateBrand,

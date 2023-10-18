@@ -1,5 +1,13 @@
 import * as database from "../database/index.js";
 import * as config from "../../config.js";
+import { get } from "../core/cache/session.js";
+const core = {
+    cache: {
+        session: {
+            get
+        }
+    }
+}
 
 async function getHeader(options) {
     try {
@@ -93,20 +101,37 @@ function getFooter(options) {
     }
 }
 
-function getSiteFooter(siteData, type) {
+function getSiteFooter(siteData, sessionId) {
     let injectScript = null;
     if (siteData.js_minified) {
         injectScript = siteData.js_minified
     } else if (siteData.js) {
         injectScript = siteData.js
     }
-    return `
-        <script type="text/javascript" src="/${config.app.client.alias}/socket${config.performance.minify ? ".min" : ""}.js"></script>
-        <script type="text/javascript">const socket = new SocketClient("/");</script>
-        <script defer type="text/javascript" src="/${config.app.client.alias}/main${config.performance.minify ? ".min" : ""}.js"></script>
-        ${injectScript ? `<script type="text/javascript" data-core-type="inject">${injectScript}</script>` : ""}
-        
-    `
+    const script = [];
+    script.push(`<script type="text/javascript" src="/${config.app.client.alias}/socket${config.performance.minify ? ".min" : ""}.js"></script>`);
+    script.push(`<script type="text/javascript">const socket = new SocketClient("/");</script>`);
+    script.push(`<script defer type="text/javascript" src="/${config.app.client.alias}/main${config.performance.minify ? ".min" : ""}.js"></script>`);
+    if (sessionId) {
+        const sessionCache = core.cache.session.get(sessionId, "frontend");
+        if (sessionCache.session?.script) {
+            for (const item of sessionCache.session.script) {
+                if (!item.js) {
+                    continue
+                }
+                script.push(`<script type="text/javascript">${item.js}</script>`)
+            }
+        }
+    }
+    if (injectScript) {
+        script.push(`<script type="text/javascript" data-core-type="inject">${injectScript}</script>`)
+    }
+    return script.join("\r\n")
 }
 
-export {getHeader, getSiteHeader, getFooter, getSiteFooter}
+export {
+    getHeader, 
+    getSiteHeader, 
+    getFooter, 
+    getSiteFooter
+}

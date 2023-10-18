@@ -1,4 +1,7 @@
 import * as all from "./all.js";
-import * as cookie from "./cookie.js";
+import * as data from "./data.js";
 
-export {all, cookie}
+export {
+    all, 
+    data
+}

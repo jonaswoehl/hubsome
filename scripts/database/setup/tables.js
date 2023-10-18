@@ -259,6 +259,8 @@ export default {
       name VARCHAR(255) NOT NULL,
       description TEXT,
       business_uuid VARCHAR(36),
+      necessary BOOLEAN DEFAULT FALSE,
+      active BOOLEAN DEFAULT FALSE,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       created_by VARCHAR(36) NOT NULL,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -850,7 +852,6 @@ export default {
     createQuery: `CREATE TABLE IF NOT EXISTS script (
       id INT(4) UNSIGNED AUTO_INCREMENT,
       uuid VARCHAR(36) NOT NULL UNIQUE,
-      code VARCHAR(50) NOT NULL UNIQUE,
       name VARCHAR(255) NOT NULL,
       description TEXT,
       js TEXT,
@@ -860,7 +861,7 @@ export default {
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       updated_by VARCHAR(36),
       PRIMARY KEY (id),
-      UNIQUE KEY (uuid, code)
+      UNIQUE KEY (uuid)
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS script"

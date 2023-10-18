@@ -20,7 +20,7 @@
         <form id="overlay-{{instanceOf this}}-delete" class="overlay-static overlay-confirm hidden" {{on "submit" (concat (instanceOf this) "/delete") option-uuid=uuid target="input" name=(concat (instanceOf this) "-delete")}}>
             <h2>Möchten Sie {{terminology type="resource" term=(instanceOf this)}} wirklich löschen?</h2>
             <p>Das Löschen kann im Anschluss nicht mehr rückgänig gemacht werden.</p>
-            {{#has (instanceOf this) "regex" "api|article|business|field|role|tag"}}
+            {{#has (instanceOf this) "regex" "api|article|business|cookie|field|role|script|tag"}}
                 <input type="text" name="name" placeholder="Geben Sie zur Bestätigung '{{name}}' ein.">
             {{/has}}
             {{#has (instanceOf this) "regex" "page|post"}}

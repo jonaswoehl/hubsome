@@ -564,7 +564,7 @@ async function initializeDatabaseScript() {
         const script = await database.script.all.get();
         if (script) {
             for (const scriptItem of script) {
-                scriptItem.cookie = await database.scriptHasResource.cookie.getCookie(scriptItem.uuid);
+                await database.script.shared.extend(scriptItem)
             }
         }
         cache.delete("script");

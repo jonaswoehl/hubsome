@@ -1,58 +1,41 @@
-{{!-- insert for the header of the content --}}
-{{#insert "backend_content-header"}}
-  <div class="content-header_item">
-    <div class="content-header_icons">
-      <div class="content-header_icon-section">
-        <a class="content-header_icon" href="/backend/cookie/delete?uuid={{cookie.uuid}}">
-          {{{svg "images/icons/bin.svg"}}}
-        </a>
-      </div>
-    </div>
-  </div>
-  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_cookie-update">Speichern</button>
-{{/insert}}
+{{#get @root.cookie (concat "uuid:" connection.request.query.uuid)}}
+    <form {{on "submit" "cookie/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
+        <aside>
 
-{{!-- main content --}}
-<div class="content-item content-profile-header">
-  {{{avatar first_initial=cookie.name update=false resource_group="cookie" resource_uuid=cookie.uuid size="s"}}}
-  <div class="">
-    <div class="content-profile-header-primary">{{cookie.name}}</div>
-    <div class="content-profile-header-secondary">{{> profile-header_event resource=cookie}}</div>
-  </div>
-</div>
-
-<div class="content-item content-profile-body">
-    <form id="form_cookie-update" method="post" data-uuid="{{cookie.uuid}}">
-        <div class="form_section-element form_input-container">
-            <label for="type">Typ</label>
-            {{> input/select resourceGroup="type" selectOption=type targetGroup=cookie type="status"}}
+        </aside>
+        <div>
+            {{> resource-edit-header}}
+            <section>
+                <label for="name">Bezeichnung</label>
+                <input type="text" name="name" value="{{name}}" placeholder="Bezeichnung">
+                <label for="type">Typ</label>
+                <select name="type">
+                    {{#foreach @root.type}}
+                        <option value="{{id}}" {{#has id "===" ../type}}selected{{/has}}>{{name}}</option>
+                    {{/foreach}}
+                </select>
+            </section>
+            <section>
+                <label for="business">Herausgeber</label>
+                <select name="business">
+                    {{#foreach @root.business}}
+                        <option value="{{uuid}}" {{#has uuid "===" ../business_uuid}}selected{{/has}}>{{name}}</option>
+                    {{/foreach}}
+                </select>
+                <label for="description">Beschreibung</label>
+                <textarea name="description" rows="3">{{description}}</textarea>
+            </section>
+            <section>
+                {{> field}}
+            </section>
         </div>
-        <div class="form_section-element form_input-container">
-            <label for="code">ID</label>
-            <input type="text" name="code" value="{{cookie.code}}">
-        </div>
-        <div class="form_section-element form_input-container">
-            <label for="name">Bezeichnung</label>
-            <input type="text" name="name" value="{{cookie.name}}">
-        </div>
-        <div class="form_section-element form_input-container">
-            <label for="description">Beschreibung</label>
-            <textarea name="description" rows="4">{{cookie.description}}</textarea>
-        </div>
-        <div class="form_section-element form_input-container">
-            <label for="type">Anbieter</label>
-            {{> input/select resourceGroup="business" selectOption=business targetGroup=cookie type="business"}}
-        </div>
+        <aside>
+            <section>
+                <label for="active">Aktiv</label>
+                {{> input/toggle name="active" active=active}}
+                <label for="necessary">Erforderlich</label>
+                {{> input/toggle name="necessary" active=necessary}}
+            </section>
+        </aside>
     </form>
-</div>
-
-
-{{#insert "scripts"}}
-  <script type="text/javascript" src="{{asset "scripts/cookie.js"}}"></script>
-{{/insert}}
-
-{{#insert "overlay"}}
-  {{> overlay/cookie_create}}
-  {{> overlay/success}}
-  {{> overlay/error}}
-{{/insert}}
+{{/get}}

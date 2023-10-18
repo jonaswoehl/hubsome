@@ -4,14 +4,11 @@
 <div>
     {{> resource-list resource=cookie resource_string="cookie"}}
     {{#*inline "overlay/resource-add"}}
-        <label for="first_name">Vorname</label>
-        <input type="text" name="first_name" placeholder="Vorname">
-        <label for="last_name">Nachname</label>
-        <input type="text" name="last_name" placeholder="Nachname">
-        <label for="business">Unternehmen</label>
-        <select name="business">
-            {{#foreach @root.business}}
-                <option value="{{uuid}}">{{name}}</option>
+        <label for="name">Bezeichnung</label>
+        <input type="text" name="name" placeholder="Bezeichnung">
+        <select name="type">
+            {{#foreach @root.type}}
+                <option value="{{id}}">{{name}}</option>
             {{/foreach}}
         </select>
     {{/inline}}

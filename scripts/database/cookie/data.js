@@ -1,6 +1,8 @@
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
+import { typeValid } from "./shared.js";
+
 function get(cookieUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -20,14 +22,26 @@ function get(cookieUuid) {
     })
 }
 
-function create(uuid, type, code, name, description, businessUuid, userUuid) {
+function create(cookieData) {
     return new Promise(function(resolve, reject) {
-        if (uuid === null) {
-            uuid = shared.uuid.create()
+        const {
+            uuid = shared.uuid.create(),
+            type,
+            name,
+            description = null,
+            business_uuid = null,
+            necessary = false,
+            active = false,
+            created_by
+        } = cookieData;
+        if (!typeValid.some(function(item) {
+            return item.id === type
+        })) {
+            throw `invalid type ${type}`
         }
         connection.query({
-            sql: "INSERT INTO cookie (uuid, type, code, name, description, business_uuid, created_by) VALUES(?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, type, code, name, description, businessUuid, userUuid]
+            sql: "INSERT INTO cookie (uuid, type, name, description, business_uuid, necessary, active, created_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [uuid, type, name, description, business_uuid, necessary, active, created_by]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)
@@ -38,12 +52,42 @@ function create(uuid, type, code, name, description, businessUuid, userUuid) {
     })
 }
 
-function update(uuid, type, code, name, description, businessUuid, userUuid) {
+function update(cookieData) {
+    return new Promise(function(resolve, reject) {
+        const {
+            uuid,
+            type,
+            name,
+            description = null,
+            business_uuid = null,
+            necessary = false,
+            active = false,
+            updated_by
+        } = cookieData;
+        if (!typeValid.some(function(item) {
+            return item.id === type
+        })) {
+            throw `invalid type ${type}`
+        }
+        connection.query({
+            sql: "UPDATE cookie SET type=?, name=?, description=?, business_uuid=?, necessary=?, active=?, updated_by=? WHERE uuid=?",
+            values: [type, name, description, business_uuid, necessary, active, updated_by, uuid]
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+function remove (cookieUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({
-            sql: "UPDATE cookie SET type=?, code=?, name=?, description=?, business_uuid=?, updated_by=? WHERE uuid=?",
-            values: [type, code, name, description, businessUuid, userUuid, uuid]
-        }, function(error, results, fields) {
+            sql: "DELETE FROM cookie WHERE uuid=?",
+            values: [cookieUuid]
+        }, function (error, results, fields) {
             if (error) {
                 reject(error)
             } else {
@@ -53,4 +97,9 @@ function update(uuid, type, code, name, description, businessUuid, userUuid) {
     })
 }
 
-export {get, create, update}
+export {
+    get, 
+    create, 
+    update,
+    remove
+}

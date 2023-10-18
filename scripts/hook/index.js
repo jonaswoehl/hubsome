@@ -22,6 +22,10 @@ import cartGetByOwner from "./cart/get-by-owner.js";
 import cartGet from "./cart/get.js";
 import cartInitialize from "./cart/initialize.js";
 import cartSetArticle from "./cart/set-article.js";
+import cookieConsent from "./cookie/consent.js";
+import cookieCreate from "./cookie/create.js";
+import cookieDelete from "./cookie/delete.js";
+import cookieUpdate from "./cookie/update.js";
 import fieldCreate from "./field/create.js";
 import fieldDelete from "./field/delete.js";
 import fieldUpdate from "./field/update.js";
@@ -55,6 +59,9 @@ import renderSite from "./render/site.js";
 import roleCreate from "./role/create.js";
 import roleDelete from "./role/delete.js";
 import roleUpdate from "./role/update.js";
+import scriptCreate from "./script/create.js";
+import scriptDelete from "./script/delete.js";
+import scriptUpdate from "./script/update.js";
 import searchBackend from "./search/backend.js";
 import searchFrontend from "./search/frontend.js";
 import sessionSigninRequest from "./session/signin/request.js";
@@ -73,7 +80,7 @@ import vacancyUpdate from "./vacancy/update.js";
 export default {
     "advisor/create": advisorCreate,
     "advisor/delete": advisorDelete,
-    "advisor/udpate": advisorUpdate,
+    "advisor/update": advisorUpdate,
     "api/create": apiCreate,
     "api/delete": apiDelete,
     "api/update": apiUpdate,
@@ -96,6 +103,10 @@ export default {
     "cart/get-by-owner": cartGetByOwner,
     "cart/initialize": cartInitialize,
     "cart/set-article": cartSetArticle,
+    "cookie/consent": cookieConsent,
+    "cookie/create": cookieCreate,
+    "cookie/delete": cookieDelete,
+    "cookie/update": cookieUpdate,
     "field/create": fieldCreate,
     "field/delete": fieldDelete,
     "field/update": fieldUpdate,
@@ -129,6 +140,9 @@ export default {
     "role/create": roleCreate,
     "role/delete": roleDelete,
     "role/update": roleUpdate,
+    "script/create": scriptCreate,
+    "script/delete": scriptDelete,
+    "script/update": scriptUpdate,
     "search/backend": searchBackend,
     "search/frontend": searchFrontend,
     "session/signin/request": sessionSigninRequest,

@@ -196,6 +196,10 @@ class PublicInjectInit {
 
 async function getApi(context) {
     try {
+        const cacheCoreCart = cacheCore.get("cart");
+        context.session.api.cart = cacheCoreCart.find(function (cartItem) {
+            return cartItem.resource === "api" && cartItem.resource_uuid === context.session.api.uuid
+        }) ?? null;
         return context
     } catch (error) {
         throw error
@@ -356,11 +360,7 @@ async function getFrontendPublic(context) {
         // ----------
         // cookie
         // ----------
-        const cookie = cacheCore.get("cookie");
-        context.cookie = cookie !== undefined && cookie !== null ? database.cookie.shared.groupByType(cookie) : null;
-        if (context.cookie !== null) {
-            context.cookie.all = cookie;
-        }
+        context.cookie = cacheCore.get("cookie");
         context.setting = cacheCore.get("setting");
         return context
     } catch (error) {
@@ -432,11 +432,11 @@ async function getRequestInformation(context, req, res) {
                 consent: null
             }
             const cookie = cacheCore.get("cookie");
-            const cookieEssential = cookie !== null ? cookie.filter(function (cookieItem) {
+            const cookieEssential = cookie?.filter(function (cookieItem) {
                 return cookieItem.type === "essential"
-            }) : null;
+            }) ?? null;
             // write the essential cookies as consented into the session
-            if (cookieEssential !== null) {
+            if (cookieEssential) {
                 req.session.cookie_consent.consent = cookieEssential.map(function (cookieItem) {
                     return cookieItem.uuid
                 })
@@ -449,12 +449,12 @@ async function getRequestInformation(context, req, res) {
         // ----------
         const scriptCache = cacheCore.get("script");
         context.session.script = null;
-        if (scriptCache !== null) {
+        if (scriptCache) {
             context.session.script = [...scriptCache].filter(function (scriptItem) {
                 try {
-                    if (scriptItem.cookie !== null) {
+                    if (scriptItem.cookie) {
                         for (const cookieItem of scriptItem.cookie) {
-                            if (context.session.cookie_consent.consent.includes(cookieItem.uuid) === false) {
+                            if (!context.session.cookie_consent.consent.includes(cookieItem.uuid)) {
                                 throw "cookie permission missing"
                             }
                         };

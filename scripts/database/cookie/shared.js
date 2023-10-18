@@ -1,38 +1,37 @@
 import * as business from "../business/index.js";
 const database = {
-    business: business
+    business
 }
 
 const typeValid = [
     {
-        uuid: "essential",
+        id: "essential",
         name: "Essentiell"
     },
     {
-        uuid: "functional",
+        id: "functional",
         name: "Funktionell"
     },
     {
-        uuid: "performance",
+        id: "performance",
         name: "Leistung"
     },
     {
-        uuid: "marketing",
+        id: "marketing",
         name: "Marketing"
     }
 ];
 
-function extend(cookieItem) {
-    return new Promise(async function(resolve, reject) {
-        try {
-            if (cookieItem.business_uuid !== null) {
-                cookieItem.business = await database.business.data.get(cookieItem.business_uuid);                
-            }
-            resolve(cookieItem)
-        } catch(error) {
-            reject(error)
+async function extend(cookieItem) {
+    try {
+        if (cookieItem.business_uuid) {
+            cookieItem.business = await database.business.data.get(cookieItem.business_uuid);                
         }
-    })
+        cookieItem._resource = "cookie";
+        return cookieItem
+    } catch(error) {
+        throw error
+    }
 }
 
 function groupByType(cookieAll) {
