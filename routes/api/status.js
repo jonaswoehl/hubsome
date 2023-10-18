@@ -11,11 +11,11 @@ router.get("/", function(req, res, next) {
             time: getExecutionTime(res.locals.execution_start),
             data: {
                 authorized: true,
-                updated_at: res.locals.api.updated_at,
-                permission: res.locals.api.config.permission,
-                rate_limit: res.locals.api.rate_limit ?? config.api.rate_limit.default_requests_per_window,
-                resource: Object.keys(res.locals.api.config.resource).filter(function(item) {
-                    return res.locals.api.config.resource[item].active
+                updated_at: res.locals.session.api.updated_at,
+                permission: res.locals.session.api.config.permission,
+                rate_limit: res.locals.session.api.rate_limit ?? config.api.rate_limit.default_requests_per_window,
+                resource: Object.keys(res.locals.session.api.config.resource).filter(function(item) {
+                    return res.locals.session.api.config.resource[item].active
                 })
             }
         })

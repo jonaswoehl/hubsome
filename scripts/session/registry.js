@@ -1,5 +1,13 @@
 import { clearBySession as clearCacheSession } from "../core/cache/session.js";
 const resourceRegistry = new Map();
+import { clearBySessionId } from "../database/guest/data.js";
+const database = {
+    guest: {
+        data: {
+            clearBySessionId
+        }
+    }
+}
 
 /**
  * 
@@ -78,7 +86,7 @@ async function registerIssuer(req, resource, resourceUuid, target) {
         req.session[resource] = {
             uuid: resourceUuid
         };
-        if (resource !== "guest") {
+        if (!["api", "guest"].includes(resource)) {
             await registerSignin(req, resource)
         }
         return true
@@ -160,7 +168,7 @@ function getSessionIdByResource(resourceUuid) {
     try {
         for (const [ sessionId, resourceData ] of resourceRegistry.entries()) {
             for (const target in resourceData) {
-                if (resourceData[target].uuid === resourceUuid) {
+                if (resourceData[target]?.uuid === resourceUuid) {
                     return sessionId
                 }
             }

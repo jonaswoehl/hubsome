@@ -14,7 +14,7 @@ router.get("/", function(req, res, next) {
 
 router.post("/create", bodyParser.json(), async function(req, res, next) {
     try {
-        const orderData = await hook["api/route/order/create"](res.locals.api, res.locals.api.uuid, req.body, req.query);
+        const orderData = await hook["api/route/order/create"](res.locals.session.api, res.locals.session.api.uuid, req.body, req.query);
         res.json({
             status: "success",
             time: getExecutionTime(res.locals.execution_start),

@@ -14,9 +14,9 @@ router.get("/get", async function (req, res, next) {
     try {
         // get the current timestamp for calculating the execution time
         const executionStart = performance.now();
-        const result = await hook["api/route/article/get"](res.locals.api, res.locals.api.uuid, req.query);
+        const result = await hook["api/route/article/get"](res.locals.session.api, res.locals.session.api.uuid, req.query);
         // write a record to the database for statistics
-        database.event.data.create("api", res.locals.api.uuid, "request_success");
+        database.event.data.create("api", res.locals.session.api.uuid, "request_success");
         // send the request result
         const safe = removeCircularReferences(result);
         return res.json({
@@ -37,7 +37,7 @@ router.get("/list", async function (req, res, next) {
     try {
         // get the current timestamp for calculating the execution time
         const executionStart = performance.now();
-        const result = await hook["api/route/article/list"](res.locals.api, res.locals.api.uuid, req.query);
+        const result = await hook["api/route/article/list"](res.locals.session.api, res.locals.session.api.uuid, req.query);
         // send the request result
         res.json({
             status: "success",

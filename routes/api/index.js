@@ -16,7 +16,13 @@ import routeOrder from "./order.js";
 import routeAdvisor from "./advisor.js";
 import routeBusiness from "./business.js";
 
-import { registerIssuer } from "../../scripts/session/registry.js";
+import { registerIssuer, register } from "../../scripts/session/registry.js";
+const session = {
+    registry: {
+        register,
+        registerIssuer
+    }
+}
 
 const api = {
     shared: apiShared
@@ -64,7 +70,7 @@ router.use("/:endpoint?*", async function(req, res, next) {
             await database.event.data.create("api", apiData.uuid, "request_error-permission");
             throw "permission for method 'read' denied";
         }
-        res.locals.api = apiData;
+        res.locals.session.api = apiData;
         next();
     } catch(error) {
         // handling of global error
@@ -77,9 +83,10 @@ router.use("/:endpoint?*", async function(req, res, next) {
 });
 
 router.use(function(req, res, next) {
-    if (!req.session.issuer) {
-        registerIssuer(req, "api", res.locals.api.uuid, "api")
+    if (!req.session.issuer?.api) {
+        session.registry.registerIssuer(req, "api", res.locals.session.api.uuid, "api")
     }
+    session.registry.register(req.sessionID, "api", res.locals.session.api.uuid);
     next();
 })
 
@@ -90,13 +97,13 @@ router.get("/:resource/status", function (req, res, next) {
     const {
         permission,
         active
-    } = res.locals.api.config.resource[resource];
+    } = res.locals.session.api.config.resource[resource];
     res.json({
         status: "success",
         time: api.shared.getExecutionTime(res.locals.execution_start),
         data: {
             authorized: active,
-            updated_at: res.locals.api.updated_at,
+            updated_at: res.locals.session.api.updated_at,
             permission: permission
         }
     })
@@ -105,13 +112,13 @@ router.get("/:resource/status", function (req, res, next) {
 router.use("/:resource/*", async function(req, res, next) {
     try {
         // evaluate wether the token was given the necessary permissions in the backend
-        if (!res.locals.api.config.resource[req.params.resource]?.active) {
+        if (!res.locals.session.api.config.resource[req.params.resource]?.active) {
             // write a record to the database for statistics
-            await database.event.data.create("api", res.locals.api.uuid, "request_error-permission");
+            await database.event.data.create("api", res.locals.session.api.uuid, "request_error-permission");
             throw `permission to resource ${req.params.resource} denied`;
         }
         // write a record to the database for statistics
-        // database.event.data.create("api", res.locals.api.uuid, "request");
+        // database.event.data.create("api", res.locals.session.api.uuid, "request");
         next();
     } catch(error) {
         // handling of global error
@@ -126,10 +133,10 @@ router.use("/:resource/*", async function(req, res, next) {
 const limit = rateLimit({
     windowMs: config.api.rate_limit.default_window,
     max: function(req, res) {
-        return res.locals.api.rate_limit ?? config.api.rate_limit.default_requests_per_window
+        return res.locals.session.api.rate_limit ?? config.api.rate_limit.default_requests_per_window
     },
     message: function(req, res) {
-        return `you have reached your quota limit of ${res.locals.api.rate_limit ?? config.api.rate_limit.default_requests_per_window} request per 60 seconds`
+        return `you have reached your quota limit of ${res.locals.session.api.rate_limit ?? config.api.rate_limit.default_requests_per_window} request per 60 seconds`
     },
     handler: function(req, res, next, options) {
         res.status(options.statusCode).send(options.message);
@@ -148,15 +155,14 @@ router.use("/*", function (req, res, next) {
 
 router.use(async function(req, res, next) {
     try {
-        const t0 = performance.now();
         // get the cached context for the session id of the request
-        let cachedContext = core.cache.session.get(res.locals.api.uuid, "api", true);
+        let cachedContext = core.cache.session.get(res.locals.session.api.uuid, "api", true);
         // no context is cached yet, build the cache
         if (!cachedContext) {
             await route.context.getShared(res.locals);
             await route.context.getApi(res.locals);
             // write the compiled context to the cache identified by the session id
-            core.cache.session.set(res.locals.api.uuid, structuredClone(res.locals), "api");
+            core.cache.session.set(res.locals.session.api.uuid, structuredClone(res.locals), "api");
         } else {
             // res.locals needs to have priority in order to reflect request level information, e.g. locale
             res.locals = cachedContext;

@@ -36,7 +36,7 @@ function has(target, key) {
     }
 }
 
-async function rebuild(targetToRebuild) {
+async function rebuild(targetToRebuild, sessionIdToRebuild) {
     try {
         for (const target in cache) {
             if (targetToRebuild && targetToRebuild !== target) {
@@ -46,6 +46,9 @@ async function rebuild(targetToRebuild) {
                 continue
             }
             for (const [ sessionId, sessionCache ] of cache[target].entries()) {
+                if (sessionIdToRebuild && sessionIdToRebuild !== sessionId) {
+                    continue
+                }
                 const context = {};
                 if (sessionCache.connection) {
                     context.connection = sessionCache.connection;
@@ -205,7 +208,7 @@ async function updateSessionResourceCart(resourceUuid, resource) {
         const sessionId = getSessionIdByResource(resourceUuid);
         const cartData = await database.cart.data.getByResource(resource, resourceUuid);
         await database.cart.shared.extendResource(cartData);
-        const cacheSession = get(sessionId, "frontend");
+        const cacheSession = get(resource === "api" ? resourceUuid : sessionId, resource === "api" ? "api" : "frontend");
         cacheSession.session[resource].cart = cartData;
         set(sessionId, cacheSession, "frontend");
         return true
