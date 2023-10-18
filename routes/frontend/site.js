@@ -14,7 +14,6 @@ import * as theme from "../../scripts/theme/index.js";
 import { getRenderingSiteLayout } from "../../scripts/theme/active.js";
 
 router.get("/*", async function (req, res) {
-    const themeActive = core.cache.theme.get("data");
     const localeAssigned = res.locals.connection.request.locale;
     const routeItem = route.slug.getRouteItem(req.params["0"], localeAssigned);
     const siteMap = new Map();

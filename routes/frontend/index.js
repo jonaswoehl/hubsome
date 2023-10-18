@@ -72,9 +72,8 @@ router.use(async function (req, res, next) {
                 }
             }
             // write the compiled context to the cache identified by the session id
-            core.cache.session.set(req.sessionID, structuredClone(res.locals), "frontend");
+            core.cache.session.set(req.sessionID, res.locals, "frontend");
         } else {
-            const t0 = performance.now();
             // res.locals needs to have priority in order to reflect request level information, e.g. locale
             contextCached.connection = res.locals.connection;
             res.locals = contextCached;

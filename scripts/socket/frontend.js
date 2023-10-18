@@ -354,23 +354,6 @@ export default async function (socket, sessionData) {
             })
         }
     })
-
-    // --------------------------------------------------
-    // cookie
-    // --------------------------------------------------
-    socket.on("cookie/consent", async function (data, callback) {
-        try {
-            await database.session.data.updateCookieConsent(sessionData.session_id, data.consent);
-            callback({
-                status: "success"
-            })
-        } catch (error) {
-            callback({
-                status: "error",
-                error: error
-            })
-        }
-    })
     
     // --------------------------------------------------
     // extensions

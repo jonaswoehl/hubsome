@@ -201,7 +201,7 @@ class SocketClient {
                             }
                             try {
                                 this.executeOn("connection", null)
-                            } catch (error) {}
+                            } catch (error) { }
                             return
                         // callback
                         case 5:
@@ -268,10 +268,10 @@ class SocketClient {
             emitUuid,
             {
                 type: type,
-                data: data ? data : null,
+                data: data ?? null,
                 packet: new this.SocketPacketOutgoing(route, this.encodeData(data)),
-                once: once ? once : false,
-                force: force ? force : false,
+                once: once ?? false,
+                force: force ?? false,
                 progress: progress
             }
         );

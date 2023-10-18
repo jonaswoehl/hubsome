@@ -12,7 +12,7 @@ export default function(variable, value, options) {
         const keyFirst = variable.split(".").shift();
         this[keyFirst] = {...updated[keyFirst]}
     } else {
-        this[variable] = value
+        this[variable] = value;
     }
     return ""
 }

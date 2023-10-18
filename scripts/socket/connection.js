@@ -252,7 +252,6 @@ function addSessionCallback(sessionId, callbackUuid, callbackData, callbackRoute
  * @param { object } listenerData 
  */
 function addSessionListener(sessionId, target, listenerUuid, listenerName, listenerEvent, listenerData, listenerOptions) {
-    console.log(`add listener ${listenerUuid} for session ${sessionId}`)
     if (!socketListener.has(sessionId)) {
         socketListener.set(sessionId, {
             frontend: new Map(),

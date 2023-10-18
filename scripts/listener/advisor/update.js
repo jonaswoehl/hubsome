@@ -43,7 +43,7 @@ export default async function (target, options, utility) {
                     break;
             }
         }
-        await hook["advisor/udpate"](advisorData);
+        await hook["advisor/update"](advisorData);
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-success", `Berater ${advisorData.first_name} ${advisorData.last_name} erfolgreich aktualisiert.`);
     } catch(error) {
