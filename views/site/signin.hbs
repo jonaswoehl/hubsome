@@ -1,17 +1,19 @@
 <div id="signin">
     <form {{on "submit" "signin/request" target=":is(input)[name]"}}>
-        {{#with setting.core.brand.business}}
-            <picture>
-                <img src="{{media type="avatar" size="s"}}" alt="Logo von {{name}}">
-            </picture>
-        {{/with}}
         {{#unless signin_success}}
             {{#if signin_loading}}
-                <div>Anfrage wird bearbeitet</div>
+                <span class="loader"></span>
             {{else}}
+                {{#with setting.core.brand.business}}
+                    <picture>
+                        <img src="{{media type="avatar" size="s"}}" alt="Logo von {{name}}">
+                    </picture>
+                {{/with}}
                 <div>Backend-Zugang für {{setting.core.link.root.url}}</div>
-                <input type="email" name="email" placeholder="user@example.com">
-                <button type="submit">Login-Link anfordern</button>
+                <div class="input-container">
+                    <input type="email" name="email" placeholder="user@example.com">
+                    <button type="submit">Login-Link anfordern</button>
+                </div>
             {{/if}}
         {{else}}
             <p>Der Login-Link wurde versandt.</p>
@@ -32,7 +34,7 @@
             place-content: center;
             height: 100%;
             width: 100%;
-            background: linear-gradient(-45deg, #17171a, #241481, #111253, #235bd5);
+            background: linear-gradient(-45deg, hsl(230, 10%, 10%), hsl(230, 10%, 20%), hsl(230, 10%, 0%));
             background-size: 200%;
             animation: gradient 25s ease infinite;
         }
@@ -55,27 +57,35 @@
             display: grid;
             grid-auto-flow: row;
             text-align: center;
-            gap: 1rem;
+            gap: 2rem;
             height: fit-content;
-            width: min(400px, 80vw);
-            padding: 10%;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.5);
+            width: min(300px, 80vw);
             color: var(--color-primary-light);
-            --filter: blur(10px);
-            backdrop-filter: var(--filter);
-            -webkit-backdrop-filter: var(--filter);
         }
 
-        #signin form button {
-            background-color: var(--color-primary-light);
-            color: var(--color-primary-dark);
+        #signin :is(input, input::placeholder) {
+            text-align: center;
+        }
+
+        #signin input {
+            padding: 0.4rem 1rem;
+            margin-bottom: 1rem;
+        }
+
+        #signin button {
+            background: transparent;
+            color: var(--color-primary-light);
+            width: 100%;
+        }
+
+        #signin :is(input, button) {
+            border-radius: 1rem;
         }
 
         #signin picture {
             display: block;
-            height: 4rem;
-            width: fit-content;
+            height: 10vh;
+            filter: grayscale() brightness(10);
         }
 
         #signin picture img {
