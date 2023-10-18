@@ -624,12 +624,16 @@ p {
 }
 
 a {
-  text-decoration: none;
-  color: var(--color-elaskon-generic-hyperlink);
-  transition: all var(--transition-timing-fast);
+    text-decoration: none;
+    color: var(--color-elaskon-generic-hyperlink);
+    transition: all var(--transition-timing-fast);
 }
 
-input, button, select, .button, textarea {
+input,
+button,
+select,
+.button,
+textarea {
     background-color: transparent;
     color: inherit;
     border: 1px solid var(--color-primary-shade-1);
@@ -719,7 +723,8 @@ label {
     transition: all var(--transition-regular);
 }
 
-progress::-moz-progress-bar, progress::-webkit-progress-bar {
+progress::-moz-progress-bar,
+progress::-webkit-progress-bar {
     background-color: var(--color-primary-dark);
     transition: all var(--transition-regular);
 }
@@ -732,7 +737,9 @@ input:hover {
     opacity: 0.8;
 }
 
-input, textarea, select {
+input,
+textarea,
+select {
     padding: 0.5rem 1rem;
     width: 100%;
     border: 1px solid var(--color-primary-shade-1);
@@ -750,7 +757,7 @@ textarea {
 }
 
 .font-secondary {
-    font-family: "Source Code Pro"!important;
+    font-family: "Source Code Pro" !important;
 }
 
 :has(> :is(label, input)) {
@@ -790,7 +797,7 @@ main::-webkit-scrollbar {
     display: none;
 }
 
-main > form {
+main>form {
     display: grid;
     grid-template-columns: subgrid;
     grid-column: 1 / -1;
@@ -798,16 +805,25 @@ main > form {
     overflow: clip;
 }
 
-main > form > :not(aside), main > :not(form, aside) {
+main>form> :not(aside),
+main> :not(form, aside) {
     overflow-y: scroll;
     scrollbar-width: none;
     max-height: 100%;
 }
 
-main > aside, main > form > aside {
+main > aside,
+main > form > aside {
     /* position: sticky; */
     top: 0;
     padding: 1rem 2rem;
+    opacity: 0.2;
+    transition: var(--transition-regular);
+}
+
+main > aside:hover,
+main > form > aside:hover  {
+    opacity: 1;
 }
 
 :is(main > aside:first-child, main > form > aside:first-child) nav a:not(:last-child)::after {
@@ -824,7 +840,7 @@ main > aside, main > form > aside {
     border-left: 1px solid var(--color-primary-shade-1);
 }
 
-:is(main > :not(aside), main > form > :not(aside)) > section {
+:is(main > :not(aside), main > form > :not(aside))>section {
     margin-bottom: 4rem;
 }
 
@@ -834,7 +850,7 @@ main > aside, main > form > aside {
 
 /* --- navigation */
 
-body > header {
+body>header {
     display: grid;
     grid-template-columns: 1fr 1fr auto;
     gap: 2rem;
@@ -846,18 +862,18 @@ body > header {
     width: 100%;
 }
 
-body > header > nav {
+body>header>nav {
     display: grid;
     grid-auto-flow: column;
     justify-content: start;
     align-content: center;
 }
 
-body > :is(header, footer) {
+body> :is(header, footer) {
     padding: var(--site-padding);
 }
 
-body > footer {
+body>footer {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 2rem;
@@ -865,11 +881,11 @@ body > footer {
     border-top: 1px solid var(--color-primary-shade-1);
 }
 
-body > footer > *:nth-child(2) {
+body>footer>*:nth-child(2) {
     text-align: center;
 }
 
-body > footer > *:nth-child(3) {
+body>footer>*:nth-child(3) {
     text-align: right;
 }
 
@@ -941,7 +957,7 @@ body > footer > *:nth-child(3) {
 }
 
 /* --- main search */
-#search-main  {
+#search-main {
     max-width: 25vw;
     position: relative;
     margin: auto 0;
@@ -1020,7 +1036,7 @@ body > footer > *:nth-child(3) {
     width: 100%;
     z-index: 2;
     display: none;
-    z-index: 3; 
+    z-index: 3;
 }
 
 .avatar img {
@@ -1041,14 +1057,14 @@ body > footer > *:nth-child(3) {
     display: none;
 }
 
-body > header .avatar {
+body>header .avatar {
     height: 2.5rem;
     aspect-ratio: 1;
 }
 
 #search-main-result.hidden {
-    display: none!important;
-    pointer-events: none!important;
+    display: none !important;
+    pointer-events: none !important;
 }
 
 .blur {
@@ -1098,6 +1114,7 @@ body > header .avatar {
 
 #overlay-loading {
     z-index: 20;
+    background-color: unset;
 }
 
 /* --- patch */
@@ -1147,7 +1164,7 @@ body > header .avatar {
     grid-template-rows: auto 1fr;
 }
 
-.expand > .header {
+.expand>.header {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 0 2rem;
@@ -1155,7 +1172,7 @@ body > header .avatar {
     position: relative;
 }
 
-.expand > .header::after {
+.expand>.header::after {
     content: "";
     height: 1px;
     width: 100%;
@@ -1164,35 +1181,35 @@ body > header .avatar {
     top: calc(100% + 1px);
 }
 
-.expand > .header *:not(.button) {
+.expand>.header *:not(.button) {
     grid-column: 1;
 }
 
-.expand > .header .button {
+.expand>.header .button {
     grid-column: 2;
     grid-row: 1 / -1;
-    
+
 }
 
-.expand > .header .title {
+.expand>.header .title {
     font-size: 1.2rem;
     font-weight: 600;
     margin-bottom: 1rem;
 }
 
-.expand > .header .description {
+.expand>.header .description {
     font-weight: 200;
     opacity: 0.8;
 }
 
-.expand > .body {
+.expand>.body {
     overflow: hidden;
     padding: 0rem;
     opacity: 0;
     transition: opacity var(--transition-regular) 0.2s;
 }
 
-.expand[data-expand="true"] > .body {
+.expand[data-expand="true"]>.body {
     padding: 2rem;
     opacity: 1;
 }
@@ -1297,7 +1314,7 @@ body > header .avatar {
     opacity: 1;
 }
 
-form > .header {
+form>.header {
     display: grid;
     grid-template-columns: 1fr repeat(2, auto);
     align-items: center;
@@ -1307,7 +1324,7 @@ form > .header {
     transition: all var(--transition-regular);
 }
 
-form[data-update="true"] > .header {
+form[data-update="true"]>.header {
     height: 100%;
     padding: 2rem;
 }
@@ -1321,4 +1338,46 @@ table.cart {
 table.cart :is(th, td) {
     padding: 0.5rem;
     border-bottom: 1px solid var(--color-primary-shade-1);
+}
+
+:root {
+    --loader-height: 4rem;
+}
+
+.loader {
+    width: var(--loader-height);
+    height: var(--loader-height);
+    display: inline-block;
+    position: relative;
+    margin: auto;
+}
+
+.loader::after,
+.loader::before {
+    content: '';
+    width: var(--loader-height);
+    height: var(--loader-height);
+    border-radius: 50%;
+    background: #FFF;
+    position: absolute;
+    left: 0;
+    top: 0;
+    box-sizing: border-box;
+    animation: animloader 2s ease-in-out infinite;
+}
+
+.loader::after {
+    animation-delay: 1s;
+}
+
+@keyframes animloader {
+    0%,
+    100% {
+        transform: scale(0);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1);
+        opacity: 0;
+    }
 }
