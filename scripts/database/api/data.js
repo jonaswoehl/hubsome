@@ -142,6 +142,8 @@ function create(apiData) {
             name = null,
             description = null,
             rate_limit = null,
+            resource = null,
+            resource_uuid = null,
             active = false,
             created_by
         } = apiData;
@@ -151,8 +153,8 @@ function create(apiData) {
             }
         }
         connection.query({
-            sql: "INSERT INTO api (uuid, token_uuid, name, description, rate_limit, config, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, token_uuid, name, description, rate_limit, JSON.stringify(new InitConfig()), active, created_by]
+            sql: "INSERT INTO api (uuid, token_uuid, name, description, rate_limit, resource, resource_uuid, config, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [uuid, token_uuid, name, description, rate_limit, resource, resource_uuid, JSON.stringify(new InitConfig()), active, created_by]
         }, async function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -170,6 +172,8 @@ function update(apiData) {
             name,
             description = null,
             rate_limit = null,
+            resource = null,
+            resource_uuid = null,
             config,
             active = false,
             updated_by
@@ -178,8 +182,8 @@ function update(apiData) {
             config.property.exclude = null;
         }
         connection.query({
-            sql: "UPDATE api SET name=?, description=?, rate_limit=?, config=?, active=?, updated_by=? WHERE uuid=?",
-            values: [name, description, rate_limit, JSON.stringify(config), active, updated_by, uuid]
+            sql: "UPDATE api SET name=?, description=?, rate_limit=?, resource=?, resource_uuid=?, config=?, active=?, updated_by=? WHERE uuid=?",
+            values: [name, description, rate_limit, resource, resource_uuid, JSON.stringify(config), active, updated_by, uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -231,4 +235,4 @@ export {
     update,
     updateToken,
     remove
-};
+}

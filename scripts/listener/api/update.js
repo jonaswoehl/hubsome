@@ -11,6 +11,8 @@ export default async function (target, options, utility) {
             name: undefined,
             description: undefined,
             rate_limit: undefined,
+            resource: undefined,
+            resource_uuid: undefined,
             config: {
                 permission: {
                     edit: undefined,
@@ -64,7 +66,7 @@ export default async function (target, options, utility) {
                 const permission = item.attributes.name.replace(regexPermission, "");
                 apiData.config.permission[permission] = item.value;
             }
-            if (resourceRegex.test(item.attributes.name)) {
+            if (resourceRegex.test(item.attributes.name) && !["resource_uuid"].includes(item.attributes.name)) {
                 const resource = item.attributes.name.replace(resourceRegex, "");
                 if (!item.value) {
                     continue

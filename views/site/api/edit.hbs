@@ -1,5 +1,5 @@
 {{#get @root.api (concat "uuid:" @root.connection.request.query.uuid)}}
-    <form {{on "submit" "api/update" option-uuid=uuid target=":is(input, textarea)[name]:not([name=query])"}}>
+    <form {{on "submit" "api/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query])"}}>
         <aside>
 
         </aside>
@@ -17,8 +17,35 @@
                     </div>
                 </div>
             </section>
+            <h1>Personalisierung</h1>
+            <section id="api-personalization">
+                {{#if resource}}{{set "api_select_resource" resource}}{{/if}}
+                {{#if @root.api_select_resource}}{{set "api_select_resource" @root.api_select_resource}}{{/if}}
+                <label for="resource">Resource</label>
+                <select name="resource" {{on "input" "api/set-select-resource"}}>
+                    <option disabled {{#unless resource}}selected{{/unless}} value>-</option>
+                    {{#foreach (array "from" "business" "member" "advisor")}}
+                        <option value="{{this}}" {{#has ../resource "===" this}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
+                    {{/foreach}}
+                </select>
+                <label for="resource_uuid">Entität</label>
+                <select name="resource_uuid">
+                    <option disabled {{#unless resource_uuid}}selected{{/unless}} value>-</option>
+                    {{#foreach (lookup @root @root.api_select_resource)}}
+                        <option value="{{uuid}}">
+                            {{#has (instanceOf this) "regex" "advisor|member"}}
+                                {{first_name}} {{last_name}}
+                            {{/has}}
+                            {{#has (instanceOf this) "regex" "business"}}
+                                {{name}}
+                            {{/has}}
+                        </option>
+                    {{/foreach}}
+                </select>
+            </section>
+            <h1>Berechtigungen</h1>
             <section>
-                <h2>Globale Einstellungen</h2>
+                <h2>Global</h2>
                 <label for="permission_write">Schreiben</label>
                 {{> input/toggle name="permission_write" active=config.permission.write}}
                 <label for="permission_read">Lesen</label>
