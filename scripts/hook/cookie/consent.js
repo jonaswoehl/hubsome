@@ -19,15 +19,12 @@ const core = {
 
 export default async function (sessionId, cookieArray) {
     try {
-        console.log(arguments)
         await database.session.data.updateCookieConsent(sessionId, cookieArray);
         await core.cache.session.rebuild("frontend", sessionId);
         const { data: sessionDatabase } = await database.session.data.getBySessionId(sessionId);
         const cacheSession = core.cache.session.get(sessionId, "frontend");
         cacheSession.session.cookie = sessionDatabase.cookie;
         cacheSession.session.cookie_consent = sessionDatabase.cookie_consent;
-        const { session } = core.cache.session.get(sessionId, "frontend");
-        console.log(session)
         return true
     } catch(error) {
         throw error

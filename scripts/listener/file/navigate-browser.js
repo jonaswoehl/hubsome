@@ -43,8 +43,6 @@ function tracePath(file) {
 }
 
 async function refreshBrowser(client, setTempValue, browserQuerySelector, pathTrace, pathNew) {
-    console.log(pathTrace)
-    console.log(pathNew)
     setTempValue("file_browser_path_trace", pathTrace);
     client.setParam("path", pathNew);
     const refreshSelector = [

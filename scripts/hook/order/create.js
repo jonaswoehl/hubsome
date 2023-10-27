@@ -9,12 +9,10 @@ const hook = {
 
 export default async function(resource, resourceUuid, articleUuidArray) {
     try {
-        console.log(arguments)
         if (!articleUuidArray || !Array.isArray(articleUuidArray) || articleUuidArray.length === 0) {
             throw "invalid article array input"
         }
         const { uuid: cartUuid } = await hook["cart/create"](resource, resourceUuid);
-        console.log("cart uuid", cartUuid)
         await hook["cart/set-article"](cartUuid, articleUuidArray);
         const orderData = await hook["order/create-from-cart"](cartUuid);
         return orderData

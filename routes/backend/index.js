@@ -85,31 +85,29 @@ router.get("/", async function (req, res) {
     });
 })
 
-function getDataset(resource, event) {
-    return new Promise(async function (resolve, reject) {
-        try {
-            const data = await database.event.all.getByResourceAndDate(resource, event, "current_month", "day");
-            const previous = await database.event.all.getByResourceAndDate(resource, event, "previous_month", "day");
-            const length = sumEventActions(data);
-            const trend = ((length / sumEventActions(previous) * 100) - 100).toFixed(2);
+async function getDataset(resource, event) {
+    try {
+        const data = await database.event.all.getByResourceAndDate(resource, event, "current_month", "day");
+        const previous = await database.event.all.getByResourceAndDate(resource, event, "previous_month", "day");
+        const length = sumEventActions(data);
+        const trend = ((length / sumEventActions(previous) * 100) - 100).toFixed(2);
 
-            function sumEventActions(data) {
-                let length = 0;
-                Object.entries(data).forEach(function (item) {
-                    length += item[1].length
-                })
-                return length
-            }
-            resolve({
-                data: data,
-                previous: previous,
-                length: length,
-                trend: trend
+        function sumEventActions(data) {
+            let length = 0;
+            Object.entries(data).forEach(function (item) {
+                length += item[1].length
             })
-        } catch (error) {
-            reject(error)
+            return length
         }
-    })
+        return {
+            data: data,
+            previous: previous,
+            length: length,
+            trend: trend
+        }
+    } catch (error) {
+        throw error
+    }
 }
 
 
