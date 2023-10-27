@@ -52,4 +52,24 @@ function updateData(sessionId, data) {
     })
 }
 
-export { getBySessionId, updateCookieConsent, updateData }
+function remove(sessionId) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "DELETE FROM session WHERE session_id=?",
+            values: [sessionId]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve(results)
+            }
+        })
+    })
+}
+
+export { 
+    getBySessionId, 
+    updateCookieConsent, 
+    updateData,
+    remove
+}
