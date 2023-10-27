@@ -239,6 +239,7 @@ async function initializeExtensionConfig(themeData) {
             await fs.access(configPath);
             const configContent = await fs.readFile(configPath);
             if (configContent === JSON.stringify(extensionExisting.config)) {
+                continue
             }
             await database.extension.data.updateConfig(extensionExisting.uuid, JSON.parse(configContent));
         } catch(error) {
@@ -296,6 +297,26 @@ function initializeExtensionToDatabase(themeData) {
     })
 }
 
+function getApiCustomEndpoint() {
+    const extension = core.cache.core.get("extension");
+    const endpoint = {};
+    for (const item of extension) {
+        if (!item.config.setting?.core?.api?.register) {
+            continue
+        }
+        for (const key in item.config.setting.core.api.register) {
+            if (!item.config.setting.core.api.register[key]) {
+                continue
+            }
+            endpoint[key] = [];
+            for (const endpointMethod in item.config.setting.core.api.register[key]) {
+                endpoint[key].push(item.config.setting.core.api.register[key][endpointMethod].method)
+            }
+        }
+    }
+    return Object.keys(endpoint).length > 0 ? endpoint : null
+}
+
 export { 
     get, 
     getView, 
@@ -308,5 +329,6 @@ export {
     initializeExtensionToDatabase, 
     getRenderingSiteView, 
     getRenderingSiteLayout,
-    getStatusRenderingView 
+    getStatusRenderingView,
+    getApiCustomEndpoint
 }
