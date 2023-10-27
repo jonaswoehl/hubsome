@@ -26,6 +26,7 @@ function create(cookieData) {
     return new Promise(function(resolve, reject) {
         const {
             uuid = shared.uuid.create(),
+            code,
             type,
             name,
             description = null,
@@ -40,8 +41,8 @@ function create(cookieData) {
             throw `invalid type ${type}`
         }
         connection.query({
-            sql: "INSERT INTO cookie (uuid, type, name, description, business_uuid, necessary, active, created_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, type, name, description, business_uuid, necessary, active, created_by]
+            sql: "INSERT INTO cookie (uuid, code, type, name, description, business_uuid, necessary, active, created_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [uuid, code, type, name, description, business_uuid, necessary, active, created_by]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)
@@ -56,6 +57,7 @@ function update(cookieData) {
     return new Promise(function(resolve, reject) {
         const {
             uuid,
+            code,
             type,
             name,
             description = null,
@@ -70,8 +72,8 @@ function update(cookieData) {
             throw `invalid type ${type}`
         }
         connection.query({
-            sql: "UPDATE cookie SET type=?, name=?, description=?, business_uuid=?, necessary=?, active=?, updated_by=? WHERE uuid=?",
-            values: [type, name, description, business_uuid, necessary, active, updated_by, uuid]
+            sql: "UPDATE cookie SET code=?, type=?, name=?, description=?, business_uuid=?, necessary=?, active=?, updated_by=? WHERE uuid=?",
+            values: [code, type, name, description, business_uuid, necessary, active, updated_by, uuid]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)

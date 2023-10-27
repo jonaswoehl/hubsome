@@ -255,6 +255,7 @@ export default {
     createQuery: `CREATE TABLE IF NOT EXISTS cookie (
       id INT(4) UNSIGNED AUTO_INCREMENT,
       uuid VARCHAR(36) NOT NULL UNIQUE,
+      code VARCHAR(255) NOT NULL UNIQUE,
       type VARCHAR(50) NOT NULL,
       name VARCHAR(255) NOT NULL,
       description TEXT,

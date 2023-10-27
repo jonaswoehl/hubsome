@@ -6,6 +6,7 @@ export default async function (target, options, utility) {
         const { uuid } = options;
         const cookieData = {
             uuid,
+            code: undefined,
             type: undefined,
             name: undefined,
             description: undefined,

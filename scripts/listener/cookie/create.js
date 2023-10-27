@@ -4,6 +4,7 @@ export default async function (target, options, utility) {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: created_by } = session.getIssuer();
         const cookieData = {
+            code: undefined,
             name: undefined,
             type: undefined,
             created_by
