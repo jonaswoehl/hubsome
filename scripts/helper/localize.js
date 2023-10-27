@@ -103,7 +103,7 @@ async function register(key, localeSet, internalCall) {
     const localeSetSanitized = {};
     const localeSupported = await getSupported();
     for (const locale of localeSupported) {
-        localeSetSanitized[locale] = null
+        localeSetSanitized[locale] = key
     }
     for (const locale in localeSet) {
         if (!localeSetSanitized[locale]) {
