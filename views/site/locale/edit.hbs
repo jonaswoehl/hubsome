@@ -7,7 +7,10 @@
         {{> resource-edit-header}}
         <div class="locale-list">
             {{#foreach @root.locale filter=(concat "resource:" @root.connection.request.query.resource ",resource_uuid:" @root.connection.request.query.resource-uuid)}}  
-                <div>{{de}}</div>
+                <div>
+                    <span>{{de}}</span>
+                    <span data-clipboard-value="{{de}}" class="icon-toggle">{{{svg "images/icons/copy.svg" class="icon-clipboard"}}}</span>
+                </div>
                 <div>
                     <input type="text" name="{{uuid}}" value="{{#lookup this @root.connection.request.query.locale}}{{this}}{{/lookup}}" placeholder="{{string "uppercase"  @root.connection.request.query.locale}} Version hinterlegen">
                 </div>
@@ -39,6 +42,10 @@
 
         .locale-list .resource-toolbar {
             grid-column: 1 / -1;
+        }
+
+        .locale-list > div .icon-toggle {
+            margin-left: 1rem;
         }
     </style>
 {{/insert}}
