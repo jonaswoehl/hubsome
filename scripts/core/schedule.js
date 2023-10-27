@@ -2,6 +2,14 @@ import { CronJob } from "cron";
 import * as database from "../database/index.js";
 import { cache } from "./index.js";
 import { socketSession } from "../socket/connection.js";
+import { clearBySession } from "./cache/session.js";
+const core = {
+    cache: {
+        session: {
+            clearBySession
+        }
+    }
+}
 
 // --------------------
 // checks every minute for expired tokens and deletes them from the database
@@ -20,10 +28,17 @@ const sessionExpiryCheck = new CronJob("* * * * *", async function() {
         cache.session.clear();
         if (guestAll) {
             for (const guest of guestAll) {
-                await database.guest.data.clear(guest.uuid)
+                await database.guest.data.clear(guest.uuid);
             }
         }
         return
+    }
+    // clean unused sessions
+    for (const session of sessionAll) {
+        if (!session.updated_at) {
+            await database.session.data.remove(session.session_id);
+            core.cache.session.clearBySession(session.session_id);
+        }
     }
     // delete inactive socket session
     for (const socketSessionId of socketSession.keys()) {
