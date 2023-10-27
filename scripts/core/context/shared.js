@@ -6,16 +6,17 @@ import hook from "../../hook/index.js";
 import * as session from "../../session/index.js";
 import * as core from "../../core/index.js";
 
-const apiContext = {};
-const regex = /api\/route\//gm;
-for (const key in hook) {
-    if (regex.test(key)) {
-        apiContext[key.replace(regex, "")] = hook[key]
-    }
-}
+
 
 async function get(sessionId, target) {
     try {
+        const apiContext = {};
+        const regex = /api\/route\//gm;
+        for (const key in hook) {
+            if (regex.test(key) && key !== "api/route/registered") {
+                apiContext[key.replace(regex, "")] = hook[key]
+            }
+        }
         const engine = await import("../engine/index.js");
         return {
             api: apiContext,

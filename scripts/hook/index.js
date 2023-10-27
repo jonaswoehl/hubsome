@@ -9,7 +9,10 @@ import apiRouteAdvisorGet from "./api/route/advisor/get.js";
 import apiRouteAdvisorList from "./api/route/advisor/list.js";
 import apiRouteArticleGet from "./api/route/article/get.js";
 import apiRouteArticleList from "./api/route/article/list.js";
+import apiRouteBusinessGet from "./api/route/business/get.js";
+import apiRouteBusinessList from "./api/route/business/list.js";
 import apiRouteOrderCreate from "./api/route/order/create.js";
+import apiRouteRegistered from "./api/route/registered.js";
 import articleCreate from "./article/create.js";
 import articleUpdate from "./article/update.js";
 import businessCreate from "./business/create.js";
@@ -89,7 +92,10 @@ export default {
     "api/route/advisor/list": apiRouteAdvisorList,
     "api/route/article/get": apiRouteArticleGet,
     "api/route/article/list": apiRouteArticleList,
+    "api/route/business/get": apiRouteBusinessGet,
+    "api/route/business/list": apiRouteBusinessList,
     "api/route/order/create": apiRouteOrderCreate,
+    "api/route/registered": apiRouteRegistered,
     "article/create": articleCreate,
     "article/update": articleUpdate,
     "business/create": businessCreate,

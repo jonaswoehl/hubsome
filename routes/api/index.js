@@ -16,6 +16,8 @@ import routeOrder from "./order.js";
 import routeAdvisor from "./advisor.js";
 import routeBusiness from "./business.js";
 
+import { getApiCustomEndpoint } from "../../scripts/theme/active.js";
+
 import { registerIssuer, register } from "../../scripts/session/registry.js";
 const session = {
     registry: {
@@ -113,6 +115,11 @@ router.use("/:resource/*", async function(req, res, next) {
     try {
         // evaluate wether the token was given the necessary permissions in the backend
         if (!res.locals.session.api.config.resource[req.params.resource]?.active) {
+            const customEndpoint = getApiCustomEndpoint();
+            if (req.params.resource in customEndpoint) {
+                next()
+                return
+            }
             // write a record to the database for statistics
             await database.event.data.create("api", res.locals.session.api.uuid, "request_error-permission");
             throw `permission to resource ${req.params.resource} denied`;

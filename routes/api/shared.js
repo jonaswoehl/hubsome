@@ -1,6 +1,6 @@
 import * as core from "../../scripts/core/index.js";
 import * as extension from "../../scripts/extension/index.js";
-
+import hook from "../../scripts/hook/index.js";
 
 /**
  * 
@@ -109,24 +109,7 @@ async function registerExtensionData(req, res, next) {
             endpoint, 
             method: identifier 
         } = req.params;
-        const cacheExtension = core.cache.core.get("extension");
-        const result = {};
-        for (const extensionItem of cacheExtension) {
-            if (extensionItem.config.setting?.core?.api?.register?.[endpoint]) {
-                if (!extensionItem.config.setting.core.api.register[endpoint][identifier]) {
-                    throw `method ${identifier} not defined for api endpoint ${endpoint}`
-                }
-                const { method, id, async } = extensionItem.config.setting.core.api.register[endpoint][identifier];
-                const extensionObject = await extension.get(extensionItem.code);
-                const contextExtension = await core.context.extension.get(extensionItem.code, req.sessionID);
-                const responseData = async ? await extensionObject[method](req.query, null, contextExtension) : extensionObject[method](req.query, null, contextExtension);
-                const obj = {};
-                if (id) {
-                    obj[id] = responseData
-                }
-                Object.assign(result, id ? obj : responseData)
-            }
-        }
+        const result = await hook["api/route/registered"](req.sessionID, endpoint, identifier, req.query);
         return res.json({
             status: "success",
             data: result
@@ -134,10 +117,15 @@ async function registerExtensionData(req, res, next) {
     } catch(error) {
         res.json({
             status: "error",
-            time: api.shared.getExecutionTime(res.locals.execution_start),
+            time: res.locals.session.api.shared.getExecutionTime(res.locals.execution_start),
             error: error
         })
     }
 }
 
-export { getExecutionTime, extendExtensionData, filterInternalProperty, registerExtensionData }
+export { 
+    getExecutionTime, 
+    extendExtensionData, 
+    filterInternalProperty, 
+    registerExtensionData 
+}

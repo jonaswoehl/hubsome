@@ -12,7 +12,15 @@ export default function(route, options) {
         }
         (async function() {
             const t0 = performance.now();
-            const result = await hook["api/route/article/get"](options.data.root.session.id, getDataFromHash(options.hash, "query"));
+            const hookRoute = `api/route/${route}`;
+            let result;
+            if (hookRoute in hook) {
+                result = await hook[hookRoute](options.data.root.session.id, getDataFromHash(options.hash, "query"));
+            } else {
+                const [ endpoint, method ] = route.split("/");
+                result = await hook["api/route/registered"](options.data.root.session.id, endpoint, method, getDataFromHash(options.hash, "query"))
+            }
+            
             console.log(`[helper/api] executed within ${performance.now() - t0} ms`)
             addSessionCallback(options.data.root.session.id, uuid, options.fn(result), "_core/client/render-async");
         })();
