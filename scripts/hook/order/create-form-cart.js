@@ -66,7 +66,17 @@ export default async function(cartUuid, orderUuid) {
         }
         await database.order.data.create(orderData);
         for (const article of cartData.article) {
-            await database.orderHasResource.data.add(orderData.uuid, "article", article.uuid, article)
+            const insertArticle = {
+                uuid: article.uuid,
+                reference_number: article.reference_number,
+                name: article.name,
+                description: article.description,
+                vendor_uuid: article.vendor_uuid,
+                _resource: "article",
+                amount: article.amount,
+                price_total: article.price_total
+            };
+            await database.orderHasResource.data.add(orderData.uuid, "article", article.uuid, insertArticle);
         }
         await database.cart.data.remove(cartUuid);
         await database.cartHasResource.data.clear(cartUuid, "article");

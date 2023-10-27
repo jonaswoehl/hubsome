@@ -27,6 +27,11 @@ async function extend (orderItem) {
         }
         if (orderItem.article.length === 0) {
             orderItem.article = null
+        } else {
+            orderItem.total = 0;
+            for (const item of orderItem.article) {
+                orderItem.total += item.price_total
+            }
         }
         orderItem.issuer = core.cache.core.getResourceByKey(orderItem.resource, "uuid", orderItem.resource_uuid);
         orderItem._resource = "order";

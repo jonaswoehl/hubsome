@@ -1,7 +1,3 @@
-// --------------------------------------------------
-// needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database
-// --------------------------------------------------
 import connection from "../setup/connection.js";
 
 function get() {
@@ -22,4 +18,26 @@ function get() {
     })
 }
 
-export {get}
+function getByResource(resource, resourceUuid) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "SELECT * FROM `order` WHERE resource=? AND resource_uuid=?",
+            values: [resource, resourceUuid]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                if (results.length > 0) {
+                    resolve(results)
+                } else {
+                    resolve(null)
+                }
+            }
+        })
+    })
+}
+
+export {
+    get,
+    getByResource
+}
