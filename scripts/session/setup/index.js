@@ -34,9 +34,13 @@ export default function (app) {
         secure: true,
         saveUninitialized: true,
         cookie: {
-            maxAge: config.security.session.default_window
+            maxAge: config.security.session.default_window,
+            sameSite: "none",
+            secure: true
         }
     }));
 }
 
-export { sessionStore }
+export { 
+    sessionStore 
+}
