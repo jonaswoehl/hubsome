@@ -1,6 +1,6 @@
 <div class="resource-toolbar">
     <div>
-        <span>{{terminology type="resource" term=(instanceOf this)}}:</span>
+        <span><a href="/backend/{{instanceOf this}}">{{terminology type="resource" term=(instanceOf this)}}</a>:</span>
         <span>
             <strong>
                 {{#has (instanceOf this) "regex" "api|article|business|role|tag"}}{{name}}{{/has}}
