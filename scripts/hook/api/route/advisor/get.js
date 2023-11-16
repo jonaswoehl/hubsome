@@ -1,6 +1,6 @@
 import * as core from "../../../../core/index.js";
 import * as locale from "../../../../locale/index.js";
-import { filterInternalProperty } from "../../../../../routes/api/shared.js";
+import { filterInternalProperty, extendExtensionData } from "../../../../../routes/api/shared.js";
 
 export default async function (apiData, sessionId, query) {
     try {
@@ -17,6 +17,7 @@ export default async function (apiData, sessionId, query) {
             throw "missing identifier of type 'uuid'"
         }
         const advisorData = core.cache.core.getResourceByKey("advisor", "uuid", uuid, true);
+        await extendExtensionData(advisorData, "advisor", query, apiData ? apiData.uuid : sessionId, apiData ? "api" : "frontend");
         const t1 = performance.now();
         if (apiData) {
             filterInternalProperty(apiData, advisorData);
