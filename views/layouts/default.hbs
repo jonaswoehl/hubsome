@@ -20,104 +20,116 @@
 <body data-theme="{{session.user.config.theme}}">
     {{#if session.signin.backend}}
         <header>
-            <nav>
-                {{#get @root.session.user.role.component "code:dashboard"}}
-                    <a class="navigation-item" href="/backend">
-                        <span>Dashboard</span>
-                    </a>
-                {{/get}}
-                {{#get @root.session.user.role.component "code:content"}}
-                    <div class="navigation-group">
-                        <div class="navigation-group-title">
-                            <span>Inhalte</span>
-                            {{> arrow}}
-                        </div>
-                        <div class="navigation-group-items">
-                            {{#get @root.session.user.role.component "code:post"}}
-                                <a class="navigation-item" href="/backend/post">
-                                    <span>Beiträge</span>
-                                </a>
-                            {{/get}}
-                            {{#get @root.session.user.role.component "code:page"}}
-                                <a class="navigation-item" href="/backend/page">
-                                    <span>Seiten</span>
-                                </a>
-                            {{/get}}
-                            {{#get @root.session.user.role.component "code:vacancy"}}
-                                <a class="navigation-item" href="/backend/vacancy">
-                                    <span>Stellenausschreibung</span>
-                                </a>
-                            {{/get}}
-                        </div>
-                    </div>
-                {{/get}}
-                {{#get @root.session.user.role.component "code:profile"}}
-                    <div class="navigation-group">
-                        <div class="navigation-group-title">
-                            <span>Konten</span>
-                            {{> arrow}}
-                        </div>
-                        <div class="navigation-group-items">
-                            {{#get @root.session.user.role.component "code:business"}}
-                            <a class="navigation-item" href="/backend/business">
-                                <span>{{terminology type="resource" term="business"}}</span>
-                            </a>
-                            {{/get}}
-                            {{#get @root.session.user.role.component "code:member"}}
-                            <a class="navigation-item" href="/backend/member">
-                                <span>{{terminology type="resource" term="member"}}</span>
-                            </a>
-                            {{/get}}
-                            {{#get @root.session.user.role.component "code:advisor"}}
-                            <a class="navigation-item" href="/backend/advisor">
-                                <span>{{terminology type="resource" term="advisor"}}</span>
-                            </a>
-                            {{/get}}
-                            {{#get @root.session.user.role.component "code:user"}}
-                            <a class="navigation-item" href="/backend/user">
-                                <span>{{terminology type="resource" term="user"}}</span>
-                            </a>
-                            {{/get}}
-                        </div>
-                    </div>
-                {{/get}}
-                {{#get @root.session.user.role.component "code:sales"}}
-                <div class="navigation-group">
-                    <div class="navigation-group-title">
-                        <span>Verkauf</span>
-                        {{> arrow}}
-                    </div>
-                    <div class="navigation-group-items">
-                        {{#get @root.session.user.role.component "code:article"}}
-                        <a class="navigation-item" href="/backend/article">
-                            <span>{{terminology type="resource" term="article"}}</span>
-                        </a>
-                        {{/get}}
-                        {{#get @root.session.user.role.component "code:cart"}}
-                        <a class="navigation-item" href="/backend/cart">
-                            <span>Warenkorb</span>
-                        </a>
-                        {{/get}}
-                        {{#get @root.session.user.role.component "code:order"}}
-                        <a class="navigation-item" href="/backend/order">
-                            <span>Bestellung</span>
-                        </a>
-                        {{/get}}
-                        {{#get @root.session.user.role.component "code:promotion"}}
-                        <a class="navigation-item" href="/backend/promotion">
-                            <span>Verkaufsaktionen</span>
-                        </a>
-                        {{/get}}
-                    </div>
+            <div id="header-icons">
+                <div id="toggle-navigation-main" class="toggle-nav icon-toggle">
+                    {{{svg "images/icons/menu.svg" class="icon-menu"}}}
                 </div>
-                {{/get}}
-                {{#get @root.session.user.role.component "code:communication"}}
-                <div class="navigation-group">
-                    <div class="navigation-group-title">
-                        <span>Kommunikation</span>
-                        {{> arrow}}
+                <div id="toggle-search-main" class="toggle-search icon-toggle">
+                    {{{svg "images/icons/search.svg" class="icon-search"}}}
+                </div>
+                <div id="toggle-fullscreen">
+                    {{{svg "images/icons/resize.svg" class="icon-fullscreen icon-toggle"}}}
+                </div>
+                <div class="icon-toggle">
+                    {{{avatar first_initial=session.user.first_name last_initial=session.user.last_name size="m"}}}
+                </div>
+            </div>
+            <div id="header-content">
+                <nav id="navigation-main">
+
+                    {{#get @root.session.user.role.component "code:dashboard"}}
+                        <a class="navigation-item" href="/backend">
+                            <span>Dashboard</span>
+                        </a>
+                    {{/get}}
+                    {{#get @root.session.user.role.component "code:content"}}
+                        <div class="navigation-group">
+                            <div class="navigation-group-title">
+                                <span>Inhalte</span>
+                            </div>
+                            <div class="navigation-items">
+                                {{#get @root.session.user.role.component "code:post"}}
+                                    <a class="navigation-item" href="/backend/post">
+                                        <span>Beiträge</span>
+                                    </a>
+                                {{/get}}
+                                {{#get @root.session.user.role.component "code:page"}}
+                                    <a class="navigation-item" href="/backend/page">
+                                        <span>Seiten</span>
+                                    </a>
+                                {{/get}}
+                                {{#get @root.session.user.role.component "code:vacancy"}}
+                                    <a class="navigation-item" href="/backend/vacancy">
+                                        <span>Stellenausschreibung</span>
+                                    </a>
+                                {{/get}}
+                            </div>
+                        </div>
+                    {{/get}}
+                    {{#get @root.session.user.role.component "code:profile"}}
+                        <div class="navigation-group">
+                            <div class="navigation-group-title">
+                                <span>Konten</span>
+                            </div>
+                            <div class="navigation-items">
+                                {{#get @root.session.user.role.component "code:business"}}
+                                <a class="navigation-item" href="/backend/business">
+                                    <span>{{terminology type="resource" term="business"}}</span>
+                                </a>
+                                {{/get}}
+                                {{#get @root.session.user.role.component "code:member"}}
+                                <a class="navigation-item" href="/backend/member">
+                                    <span>{{terminology type="resource" term="member"}}</span>
+                                </a>
+                                {{/get}}
+                                {{#get @root.session.user.role.component "code:advisor"}}
+                                <a class="navigation-item" href="/backend/advisor">
+                                    <span>{{terminology type="resource" term="advisor"}}</span>
+                                </a>
+                                {{/get}}
+                                {{#get @root.session.user.role.component "code:user"}}
+                                <a class="navigation-item" href="/backend/user">
+                                    <span>{{terminology type="resource" term="user"}}</span>
+                                </a>
+                                {{/get}}
+                            </div>
+                        </div>
+                    {{/get}}
+                    {{#get @root.session.user.role.component "code:sales"}}
+                    <div class="navigation-group">
+                        <div class="navigation-group-title">
+                            <span>Verkauf</span>
+                        </div>
+                        <div class="navigation-items">
+                            {{#get @root.session.user.role.component "code:article"}}
+                            <a class="navigation-item" href="/backend/article">
+                                <span>{{terminology type="resource" term="article"}}</span>
+                            </a>
+                            {{/get}}
+                            {{#get @root.session.user.role.component "code:cart"}}
+                            <a class="navigation-item" href="/backend/cart">
+                                <span>Warenkorb</span>
+                            </a>
+                            {{/get}}
+                            {{#get @root.session.user.role.component "code:order"}}
+                            <a class="navigation-item" href="/backend/order">
+                                <span>Bestellung</span>
+                            </a>
+                            {{/get}}
+                            {{#get @root.session.user.role.component "code:promotion"}}
+                            <a class="navigation-item" href="/backend/promotion">
+                                <span>Verkaufsaktionen</span>
+                            </a>
+                            {{/get}}
+                        </div>
                     </div>
-                        <div class="navigation-group-items">
+                    {{/get}}
+                    {{#get @root.session.user.role.component "code:communication"}}
+                    <div class="navigation-group">
+                        <div class="navigation-group-title">
+                            <span>Kommunikation</span>
+                        </div>
+                        <div class="navigation-items">
                             {{#get @root.session.user.role.component "code:email"}}
                             <a class="navigation-item" href="/backend/email">
                                 <span>E-Mail</span>
@@ -135,129 +147,101 @@
                             {{/get}}
                         </div>
                     </div>
-                </div>
+                    {{#get @root.session.user.role.component "code:file"}}
+                        <a class="navigation-item" href="/backend/file?path=/">
+                            <span>Dateien</span>
+                        </a>
+                    {{/get}}
+                    {{!-- only visible for the role "admin" --}}
+                    {{#get @root.session.user.role.component "code:setting"}}
+                        <a class="navigation-item" href="/backend/setting">
+                            <span>Einstellungen</span>
+                        </a>
+                    {{/get}}
                 {{/get}}
-                {{#get @root.session.user.role.component "code:file"}}
-                <a class="navigation-item" href="/backend/file?path=/">
-                    <span>Dateien</span>
-                </a>
-                {{/get}}
-                {{!-- only visible for the role "admin" --}}
-                {{#get @root.session.user.role.component "code:setting"}}
-                <a class="navigation-item" href="/backend/setting">
-                    <span>Einstellungen</span>
-                </a>
-                {{/get}}
-            </nav>
-            {{#*inline "arrow"}}
-                <svg height="10" width="20" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M0 0 L100 100 L200 0" stroke-width="25" fill="none"></path>
-                </svg>
-            {{/inline}}
-            <form id="search-main" {{on "submit" "shared/search" target="input" name="search-main"}}>
-                <input type="text" placeholder="Suchbegriff eingeben" {{on "input" for="search-main" timeout=500}}>
-                <div class="shortcut">CMD + F</div>
-            </form>
-            <div id="search-main-result" {{#unless search_main_result}}class="hidden"{{/unless}}>
-                {{#if search_main_result}}
-                    {{#foreach search_main_result}}
-                        {{#if this}}
-                            <div class="search-result-resource">
-                                <h2>{{terminology type="resource" term=@key}} <span>{{this.length}} Ergebnisse</span></h2>
-                                {{#foreach this sort="name:ascending"}}
-                                    <a class="search-result-item" href="/backend/{{_resource}}/edit?uuid={{uuid}}">
-                                        {{#has (instanceOf this) "regex" "article"}}
-                                            <div>
-                                                <span>{{name}}</span>
-                                                {{#if version}}<span class="patch">Version</span>{{/if}}
-                                            </div>
-                                            <div class="description">
-                                                {{reference_number}}
-                                            </div>
-                                        {{/has}}
-                                        {{#has (instanceOf this) "regex" "page|post"}}
-                                            <div>
-                                                <span>{{title}}</span>
-                                            </div>
-                                            <div class="description">
-                                                <span>{{url}}</span>
-                                            </div>
-                                        {{/has}}
-                                        {{#has (instanceOf this) "regex" "business|membership|tag|api|division|role"}}
-                                            <div>
-                                                <span>{{name}}</span>
-                                            </div>
-                                            <div>{{slug}}</div>
-                                        {{/has}}
-                                        {{#has (instanceOf this) "regex" "advisor|member|user"}}
-                                            <div>
-                                                {{#if title}}<span>{{title}}</span>{{/if}}
-                                                <span>{{first_name}} {{last_name}}</span>
-                                            </div>
-                                            <div class="description">
-                                                <span>{{email}}</span>
-                                            </div>
-                                        {{/has}}
-                                    </a>
-                                {{/foreach}}
-                            </div>
+                </nav>
+                <div id="search-main">
+                    <form {{on "submit" "shared/search" target="input" name="search-main"}}>
+                        <input type="text" placeholder="Suchbegriff eingeben" {{on "input" for="search-main" timeout=500}}>
+                    </form>
+                    <div id="search-main-result" {{#unless search_main_result}}class="hidden"{{/unless}}>
+                        {{#if search_main_result}}
+                            {{#foreach search_main_result}}
+                                {{#if this}}
+                                    <div class="search-result-resource">
+                                        <h2>{{terminology type="resource" term=@key}} <span>{{this.length}} Ergebnisse</span></h2>
+                                        {{#foreach this sort="name:ascending"}}
+                                            <a class="search-result-item" href="/backend/{{_resource}}/edit?uuid={{uuid}}">
+                                                {{#has (instanceOf this) "regex" "article"}}
+                                                    <div>
+                                                        <span>{{name}}</span>
+                                                        {{#if version}}<span class="patch">Version</span>{{/if}}
+                                                    </div>
+                                                    <div class="description">
+                                                        {{reference_number}}
+                                                    </div>
+                                                {{/has}}
+                                                {{#has (instanceOf this) "regex" "page|post"}}
+                                                    <div>
+                                                        <span>{{title}}</span>
+                                                    </div>
+                                                    <div class="description">
+                                                        <span>{{url}}</span>
+                                                    </div>
+                                                {{/has}}
+                                                {{#has (instanceOf this) "regex" "business|membership|tag|api|division|role"}}
+                                                    <div>
+                                                        <span>{{name}}</span>
+                                                    </div>
+                                                    <div>{{slug}}</div>
+                                                {{/has}}
+                                                {{#has (instanceOf this) "regex" "advisor|member|user"}}
+                                                    <div>
+                                                        {{#if title}}<span>{{title}}</span>{{/if}}
+                                                        <span>{{first_name}} {{last_name}}</span>
+                                                    </div>
+                                                    <div class="description">
+                                                        <span>{{email}}</span>
+                                                    </div>
+                                                {{/has}}
+                                            </a>
+                                        {{/foreach}}
+                                    </div>
+                                {{/if}}
+                            {{/foreach}}
                         {{/if}}
-                    {{/foreach}}
-                {{/if}}
+                    </div>
+                </div>
             </div>
-            <div id="header-icons">
-                <section>
-                    <div id="toggle-fullscreen">{{{svg "images/icons/resize.svg"}}}</div>
-                </section>
-                {{#with session.user}}
-                    {{{avatar first_initial=first_name last_initial=last_name}}}
-                {{/with}}
-                {{#insert "script"}}
-                    <script>
-                        const headerIcons = document.querySelector("#header-icons");
-                        const headerAvatar = headerIcons.querySelector(".avatar");
-                        const overlaySetting = document.querySelector("#overlay-setting");
-                        const settingBackendUpdateTheme = overlaySetting.querySelector("#setting-backend-update-theme");
-                        headerAvatar.addEventListener("click", function() {
-                            toggleOverlay(overlaySetting)
-                        });
-                        settingBackendUpdateTheme.addEventListener("submit", function() {
-                            const select = settingBackendUpdateTheme.querySelector("select[name=theme]");
-                            document.querySelector("body").dataset.theme = select.value;
-                        });
 
-                        const toggleFullscreen = document.querySelector("#toggle-fullscreen");
-                        toggleFullscreen.addEventListener("click", function() {
-                            if (!document.fullscreenElement) {
-                                document.documentElement.requestFullscreen();
-                            } else if (document.exitFullscreen) {
-                                document.exitFullscreen();
-                            }
-                        })
-                    </script>
-                {{/insert}}
-                <style>
-                    #header-icons {
-                        display: grid;
-                        grid-auto-flow: column;
-                        gap: 1rem;
-                        align-items: center;
-                    }
+            {{#insert "script"}}
+                <script>
+                    const headerIcons = document.querySelector("#header-icons");
+                    const headerAvatar = headerIcons.querySelector(".avatar");
+                    const overlaySetting = document.querySelector("#overlay-setting");
+                    const settingBackendUpdateTheme = overlaySetting.querySelector("#setting-backend-update-theme");
+                    headerAvatar.addEventListener("click", function() {
+                        toggleOverlay(overlaySetting)
+                    });
+                    settingBackendUpdateTheme.addEventListener("submit", function() {
+                        const select = settingBackendUpdateTheme.querySelector("select[name=theme]");
+                        document.querySelector("body").dataset.theme = select.value;
+                    });
 
-                    #header-icons section {
-                        display: inline-block;
-                        margin: 0 1rem;
-                    }
-
-                    #header-icons svg {
-                        height: 1rem;
-                    }
-
-                    #header-icons svg path {
-                        stroke: var(--color-primary-dark);
-                    }
-                </style>
-            </div>
+                    const toggleFullscreen = document.querySelector("#toggle-fullscreen");
+                    toggleFullscreen.addEventListener("click", function() {
+                        if (!document.fullscreenElement) {
+                            document.documentElement.requestFullscreen();
+                        } else if (document.exitFullscreen) {
+                            document.exitFullscreen();
+                        }
+                    })
+                </script>
+            {{/insert}}
+            
+            {{#*inline "navigation-back-toggle"}}
+                <div class="navigation-back-toggle">zurück</div>
+            {{/inline}}
         </header>
     {{/if}}
     <main>
@@ -284,7 +268,7 @@
                 <form id="setting-backend-update-theme" {{on "submit" "setting/backend/update-theme" target="select" name="update-theme"}}>
                     <label for="theme">Erscheinungsbild</label>
                     <select name="theme" {{on "input" for="update-theme"}}>
-                        {{#foreach (array "from" "light" "dark" "grey")}}
+                        {{#foreach (array "from" "auto" "light" "dark" "grey")}}
                             <option value="{{this}}" {{#has this "===" @root.session.user.config.theme}}selected{{/has}}>{{this}}</option>
                         {{/foreach}}
                     </select>

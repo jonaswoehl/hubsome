@@ -1,12 +1,23 @@
 // site main search
 const searchMain = document.querySelector("#search-main");
+const toggleSearchMain = document.querySelector("#toggle-search-main");
 document.addEventListener("keydown", function (event) {
-    if ((event.metaKey || event.ctrlKey) && event.keyCode == 70) {
+    if ((event.metaKey || event.ctrlKey) && event.key === "f") {
         // prevent the default behaviour which would be the file save dialog
         event.preventDefault();
+        toggleSearchMain.click();
         const input = searchMain.querySelector('input[type="text"]');
         input.focus();
         input.select();
+    }
+})
+
+const toggleNavigationMain = document.querySelector("#toggle-navigation-main");
+document.addEventListener("keydown", function (event) {
+    if ((event.metaKey || event.ctrlKey) && event.key === "m") {
+        // prevent the default behaviour which would be the file save dialog
+        event.preventDefault();
+        toggleNavigationMain.click();
     }
 })
 
@@ -304,12 +315,42 @@ if (forms) {
     }
 }
 
-const navigationGroup = document.querySelectorAll(".navigation-group, .navigation-item");
+const navigationGroup = document.querySelectorAll(".navigation-group");
 for (const item of navigationGroup) {
-    item.addEventListener("pointerenter", toggleNavigationGroup)
-    item.addEventListener("pointerleave", toggleNavigationGroup)
+    item.addEventListener("click", toggleNavigationGroup)
     
     function toggleNavigationGroup() {
-        this.classList.toggle("visible")
+        if (event.target.classList.contains("navigation-back-toggle")) {
+            return
+        }
+        for (const item of navigationGroup) {
+            if (item !== this) {
+                item.classList.remove("visible")
+            } else {
+                item.classList.toggle("visible")
+            }
+        }
+        this.parentNode.classList.add("visible")
+    }
+}
+
+const navigationMain = document.querySelector("#navigation-main");
+
+toggleNavigationMain.addEventListener("click", function() {
+    displayNavigationItem(navigationMain)
+})
+
+toggleSearchMain.addEventListener("click", function() {
+    displayNavigationItem(searchMain)
+})
+
+function displayNavigationItem(item) {
+    const headerContentItem = document.querySelectorAll("#header-content > *");
+    for (const element of headerContentItem) {
+        if (element !== item) {
+            element.classList.remove("visible")
+        } else {
+            element.classList.toggle("visible")
+        }
     }
 }
