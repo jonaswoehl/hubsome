@@ -45,6 +45,9 @@ export default function (context, options) {
 				if (!context || context.length === 0) {
 					return ""
 				}
+				if (options.hash.limit) {
+					context.length = options.hash.limit
+				}
 				let iteration = 0;
 				while (iteration < context.length) {
 					data.index = iteration;
