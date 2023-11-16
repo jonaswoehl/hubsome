@@ -2,12 +2,14 @@
 import * as pageHasResource from "../page_has_resource/index.js";
 import * as setting from "../setting/index.js";
 import * as route from "../../route/index.js";
+import * as policy from "../../database/policy/index.js";
 import { extend as extendTag } from "../tag/shared.js";
 import { minify as minifyJS } from "terser";
 import CleanCss from "clean-css";
 
 const database = {
     pageHasResource,
+    policy,
     setting,
     tag: {
         shared: {
@@ -30,6 +32,16 @@ function extend(pageItem) {
 
 async function extendWithResource(pageItem) {
     try {
+        pageItem.policy = await database.pageHasResource.data.get(pageItem.uuid, "policy");
+        if (pageItem.policy) {
+            const policyArray = [];
+            for (const policyUuid of pageItem.policy) {
+                const data = await database.policy.data.get(policyUuid);
+                await database.policy.shared.extend(data)
+                policyArray.push(data)
+            }
+            pageItem.policy = policyArray;
+        }
         pageItem.division = await database.pageHasResource.division.getDivision(pageItem.uuid);
         pageItem.file = await database.pageHasResource.file.getFile(pageItem.uuid);
         pageItem.membership = await database.pageHasResource.membership.getMembership(pageItem.uuid);

@@ -23,6 +23,7 @@ export default async function (target, options, utility) {
             role: [],
             tag: [],
             membership: [],
+            policy: [],
             field: [],
             updated_by
         };
@@ -47,6 +48,13 @@ export default async function (target, options, utility) {
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
                             pageData.membership.push(uuid)
+                        }
+                    }
+                    break;
+                case "policy":
+                    if (item.value) {
+                        for (const uuid of item.value.split(",")) {
+                            pageData.policy.push(uuid)
                         }
                     }
                     break;

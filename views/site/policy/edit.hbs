@@ -1,0 +1,78 @@
+{{#get @root.policy (concat "uuid:" connection.request.query.uuid)}}
+    <form {{on "submit" "policy/update" option-uuid=uuid target="input[name=name], input[name=active], .policy-item:not(.placeholder) :is(input, select)[name]:not([name=query])"}}>
+        <aside>
+
+        </aside>
+        <div>
+            {{> resource-edit-header}}
+            <section>
+                <label for="name">Bezeichnung</label>
+                <input type="text" name="name" value="{{name}}" placeholder="Bezeichnung">
+                <label for="code">ID</label>
+                <input type="text" name="code" value="{{code}}" placeholder="ID">
+            </section>
+            <section>
+                {{#if item}}
+                    {{#foreach item}}
+                        <div class="policy-item" data-uuid="{{@key}}">
+                            <div>
+                                <label for="filter_{{@key}}"></label>
+                                <select name="filter_{{@key}}">
+                                    {{#foreach (array "from" "advisor" "business" "division" "member" "membership")}}
+                                        <option value="{{this}}" {{#has ../this.[0]._resource "===" this}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
+                                    {{/foreach}}
+                                </select>
+                            </div>
+                            <div>
+                                {{> input/multi-select option=(lookup @root @key) result=this}}
+                            </div>
+                            <div>
+                                <label for="inverse_{{@key}}">Umkehren</label>
+                                {{> input/toggle name=(concat "inverse_" @key) active=inverse}}
+                            </div>
+                            <div class="button" data-action="delete">
+                                Löschen
+                            </div>
+                        </div>
+                    {{/foreach}}
+                {{/if}}
+                <div class="policy-item placeholder" data-uuid="placeholder" {{on "load" "policy/update-filter-resource" target="select[name]" name="update-filter-resource" option-prefix="placeholder"}}>
+                    <div>
+                        <label for="filter_placeholder">Filter</label>
+                        <select name="filter_placeholder" {{on "input" for="update-filter-resource"}}>
+                            {{#foreach (array "from" "advisor" "business" "division" "member" "membership")}}
+                                <option value="{{this}}">{{terminology type="resource" term=this}}</option>
+                            {{/foreach}}
+                        </select>
+                    </div>
+                    <div>
+                        {{> input/multi-select option=@root.policy_resource_placeholder name="resource_placeholder"}}
+                    </div>
+                    <div>
+                        <label for="inverse_placeholder">Umkehren</label>
+                        {{> input/toggle name="inverse_placeholder" active=false}}
+                    </div>
+                    <div class="button" data-action="add">
+                        Hinzufügen
+                    </div>
+                </div>
+            </section>
+        </div>
+        <aside>
+            <section>
+                <label for="active">Aktiv</label>
+                {{> input/toggle name="active" active=active}}
+            </section>
+        </aside>
+    </form>
+{{/get}}
+
+{{#insert "style"}}
+    <style>
+        .policy-item {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr) auto;
+            gap: 1rem;
+        }
+    </style>
+{{/insert}}

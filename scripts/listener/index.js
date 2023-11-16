@@ -46,6 +46,10 @@ import orderUpdate from "./order/update.js";
 import pageCreate from "./page/create.js";
 import pageDelete from "./page/delete.js";
 import pageUpdate from "./page/update.js";
+import policyCreate from "./policy/create.js";
+import policyDelete from "./policy/delete.js";
+import policyUpdate from "./policy/update.js";
+import policyUpdateFilterResource from "./policy/update-filter-resource.js";
 import postCreate from "./post/create.js";
 import postDelete from "./post/delete.js";
 import postUpdate from "./post/update.js";
@@ -68,6 +72,7 @@ import settingCoreUpdateLinkage from "./setting/core/update_linkage.js";
 import settingCoreUpdateSocial from "./setting/core/update_social.js";
 import settingCoreUpdateTerminology from "./setting/core/update_terminology.js";
 import settingThemeUpdateViewMapping from "./setting/theme/update-view-mapping.js";
+import sharedImport from "./shared/import.js";
 import sharedSearch from "./shared/search.js";
 import signinRequest from "./signin/request.js";
 import tagCreate from "./tag/create.js";
@@ -129,6 +134,10 @@ export default {
     "page/create": pageCreate,
     "page/delete": pageDelete,
     "page/update": pageUpdate,
+    "policy/create": policyCreate,
+    "policy/delete": policyDelete,
+    "policy/update": policyUpdate,
+    "policy/update-filter-resource": policyUpdateFilterResource,
     "post/create": postCreate,
     "post/delete": postDelete,
     "post/update": postUpdate,
@@ -151,6 +160,7 @@ export default {
     "setting/core/update-social": settingCoreUpdateSocial,
     "setting/core/update-terminology": settingCoreUpdateTerminology,
     "setting/theme/update-view-mapping": settingThemeUpdateViewMapping,
+    "shared/import": sharedImport,
     "shared/search": sharedSearch,
     "signin/request": signinRequest,
     "tag/create": tagCreate,

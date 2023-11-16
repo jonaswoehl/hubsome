@@ -52,6 +52,10 @@ import memberUpdate from "./member/update.js";
 import pageCreate from "./page/create.js";
 import pageDelete from "./page/delete.js";
 import pageUpdate from "./page/update.js";
+import policyCreate from "./policy/create.js";
+import policyDelete from "./policy/delete.js";
+import policyUpdate from "./policy/update.js";
+import policyVerify from "./policy/verify.js";
 import postCreate from "./post/create.js";
 import postDelete from "./post/delete.js";
 import postUpdate from "./post/update.js";
@@ -69,6 +73,10 @@ import searchBackend from "./search/backend.js";
 import searchFrontend from "./search/frontend.js";
 import sessionSigninRequest from "./session/signin/request.js";
 import sessionSigninVerify from "./session/signin/verify.js";
+import settingCoreUpdateBrand from "./setting/core/update-brand.js";
+import settingCoreUpdateLanguage from "./setting/core/update-language.js";
+import settingCoreUpdateLink from "./setting/core/update-link.js";
+import settingCoreUpdateSocial from "./setting/core/update-social.js";
 import settingThemeUpdateViewMapping from "./setting/theme/update-view-mapping.js";
 import tagCreate from "./tag/create.js";
 import tagDelete from "./tag/delete.js";
@@ -136,6 +144,10 @@ export default {
     "page/create": pageCreate,
     "page/delete": pageDelete,
     "page/update": pageUpdate,
+    "policy/create": policyCreate,
+    "policy/delete": policyDelete,
+    "policy/update": policyUpdate,
+    "policy/verify": policyVerify,
     "post/create": postCreate,
     "post/update": postUpdate,
     "post/delete": postDelete,
@@ -153,6 +165,10 @@ export default {
     "search/frontend": searchFrontend,
     "session/signin/request": sessionSigninRequest,
     "session/signin/verify": sessionSigninVerify,
+    "setting/core/update-brand": settingCoreUpdateBrand,
+    "setting/core/update-language": settingCoreUpdateLanguage,
+    "setting/core/update-link": settingCoreUpdateLink,
+    "setting/core/update-social": settingCoreUpdateSocial,
     "setting/theme/update-view-mapping": settingThemeUpdateViewMapping,
     "tag/create": tagCreate,
     "tag/delete": tagDelete,

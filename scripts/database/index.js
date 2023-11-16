@@ -35,6 +35,8 @@ import * as order from "./order/index.js";
 import * as orderHasResource from "./order_has_resource/index.js";
 import * as page from "./page/index.js";
 import * as pageHasResource from "./page_has_resource/index.js";
+import * as policy from "./policy/index.js";
+import * as policyHasResource from "./policy_has_resource/index.js";
 import * as post from "./post/index.js";
 import * as postHasResource from "./post_has_resource/index.js";
 import * as project from "./project/index.js";
@@ -50,6 +52,7 @@ import * as scriptHasResource from "./script_has_resource/index.js";
 import * as setting from "./setting/index.js";
 import * as setup from "./setup/index.js";
 import * as share from "./share/index.js";
+import * as shared from "./shared/index.js";
 import * as section from "./section/index.js";
 import * as sectionHasResource from "./section_has_resource/index.js";
 import * as session from "./session/index.js";
@@ -102,6 +105,8 @@ export {
     orderHasResource, 
     page, 
     pageHasResource, 
+    policy,
+    policyHasResource,
     post, 
     postHasResource, 
     project,
@@ -118,6 +123,7 @@ export {
     setting, 
     setup, 
     share, 
+    shared,
     survey, 
     tag, 
     theme, 

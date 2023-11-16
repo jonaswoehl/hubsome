@@ -4,7 +4,7 @@
             {{#foreach result}}
                 <div class="item" data-uuid="{{uuid}}">
                     <span>
-                        {{#has (instanceOf this) "regex" "article|component|cookie|tag"}}{{name}}{{/has}}
+                        {{#has (instanceOf this) "regex" "article|business|component|cookie|country|division|policy|tag"}}{{name}}{{/has}}
                         {{#has (instanceOf this) "regex" "advisor|member|user"}}{{first_name}} {{last_name}}{{/has}}
                     </span>
                     <span class="remove icon-toggle">x</span>
@@ -17,7 +17,7 @@
         {{#foreach option}}
             <div class="item{{#if (array "some" ../result key="uuid" match=uuid)}} hidden{{/if}}" data-uuid="{{uuid}}">
                 <span>
-                    {{#has (instanceOf this) "regex" "article|component|cookie|tag"}}{{name}}{{/has}}
+                    {{#has (instanceOf this) "regex" "article|business|component|cookie|country|division|policy|tag"}}{{name}}{{/has}}
                     {{#has (instanceOf this) "regex" "advisor|member|user"}}{{first_name}} {{last_name}}{{/has}}
                 </span>
                 <span class="remove icon-toggle hidden">x</span>

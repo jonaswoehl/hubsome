@@ -26,6 +26,10 @@
                 {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter tag "internal:false") name="tag_external"}}
             </section>
             <section>
+                <label for="policy">Zugriff</label>
+                {{> input/multi-select option=@root.policy result=policy name="policy"}}
+            </section>
+            <section>
                 <h1>Dateien</h1>
                 {{> file-browser file=(filter @root.file "kind:media") root=(concat "/page/" uuid "/custom") kind="media"}}
             </section>
