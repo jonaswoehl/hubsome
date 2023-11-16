@@ -4,128 +4,127 @@ import * as file from "../file/index.js";
 import * as locale from "../locale/index.js";
 import * as route from "../route/index.js";
 import { cache as cacheCore } from "../core/cache/core.js";
+import hook from "../hook/index.js";
 
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)
 // --------------------
-function getMember(memberUuid, context) {
-    return new Promise(async function (resolve, reject) {
-        try {
-            // ----------
-            // member
-            // ----------
-            context.session.member = cacheCore.get("member")?.find(function (item) {
-                return item.uuid === memberUuid
-            })
-            if (!context.session.member) {
-                throw "member not found"
-            }
-            // ----------
-            // membership
-            // ----------
-            context.session.member.membership = context.session.member.business !== null ? await database.membership.data.get(context.session.member.business.membership_uuid) : null;
-            // ----------
-            // posts
-            // ----------
-            // get only the posts available for the membership
-            context.session.member.post = null;
-            if (context.session.member.membership !== null) {
-                context.session.member.post = await database.postHasResource.membership.getPost(context.session.member.business.membership_uuid);
-            }
-            // extend the post data
-            if (context.session.member.post !== null && context.session.member.post.length > 0) {
-                for (const item of context.session.member.post) {
-                    item.tag = await database.postHasResource.tag.getTag(item.uuid);
-                    item.user = await database.postHasResource.user.getUser(item.uuid);
-                }
-            }
-            // ----------
-            // inquiries
-            // ----------
-            // get all inquiries linked to the member
-            let memberInquiry = null;
-            const memberInquiryUuid = await database.inquiryHasResource.member.getInquiryUuid(context.session.member.uuid);
-            // make sure there is at least on inquiry to prevent crashes
-            if (memberInquiryUuid !== null) {
-                memberInquiry = [];
-                const inquiry = cacheCore.get("inquiry");
-                for (const cacheInquiryItem of inquiry) {
-                    if (memberInquiryUuid.includes(cacheInquiryItem.uuid)) {
-                        memberInquiry.push(cacheInquiryItem)
-                    }
-                }
-            };
-            context.session.member.inquiry = memberInquiry;
-            // ----------
-            // pages
-            // ----------
-            context.session.member.page = cacheCore.get("page");
-            // ----------
-            // posts
-            // ----------
-            context.session.member.post = cacheCore.get("post");
-            // ----------
-            // articles
-            // ----------
-            // get all articles
-            const coreCacheArticle = cacheCore.get("article");
-            if (coreCacheArticle) {
-                const articleAll = coreCacheArticle.filter(function (item) {
-                    return item.active === true
-                })
-                // initialize the array that will hold all articles visible for the member
-                const memberArticle = [];
-                // iterate over all article to see if they have membership restrictions and if they are met by the member
-                for (const articleItem of articleAll) {
-                    if (!articleItem.active) {
-                        continue
-                    }
-                    // get all memberships linked to the article
-                    const articleMembership = await database.articleHasResource.membership.getMembership(articleItem.uuid);
-                    // if the article is not restricted to certain memberships, it can be visible for the member
-                    if (!articleMembership) {
-                        memberArticle.push(articleItem)
-                    } else {
-                        // if the article has membership restrictions, check if the member meets them
-                        if (context.session.member.membership !== null && articleMembership.some(function (membershipItem) {
-                            return membershipItem.uuid == context.session.member.business.membership_uuid
-                        })) {
-                            memberArticle.push(articleItem)
-                        }
-                    }
-                }
-                for (const item of memberArticle) {
-                    item.file = {
-                        media: {
-                            custom: await database.file.all.getByPathRegex(file.utility.createMediaPathRelative("article", item.uuid, "custom"))
-                        }
-                    }
-                }
-                // make the filtered articles available for the member
-                context.session.member.article = memberArticle;
-            }
-            // ----------
-            // cart
-            // ----------
-            const cacheCoreCart = cacheCore.get("cart");
-            context.session.member.cart = cacheCoreCart.find(function (cartItem) {
-                return cartItem.resource === "member" && cartItem.resource_uuid === context.session.member.uuid
-            }) ?? null;
-            // ----------
-            // chat
-            // ----------
-            context.session.member.chat = null;
-            const cacheCoreChat = cacheCore.get("chat");
-            if (cacheCoreChat !== null) {
-                context.session.member.chat = cacheCoreChat.filter(function (item) {
-                    return item.resource === "member" && item.resource_uuid === context.session.member.uuid
-                })
-            }
-            resolve(context)
-        } catch (error) {
-            reject(error)
+async function getMember(memberUuid, context) {
+    try {
+        // ----------
+        // member
+        // ----------
+        context.session.member = cacheCore.get("member")?.find(function (item) {
+            return item.uuid === memberUuid
+        })
+        if (!context.session.member) {
+            throw "member not found"
         }
-    })
+        // ----------
+        // membership
+        // ----------
+        context.session.member.membership = context.session.member.business !== null ? await database.membership.data.get(context.session.member.business.membership_uuid) : null;
+        // ----------
+        // posts
+        // ----------
+        // get only the posts available for the membership
+        context.session.member.post = null;
+        if (context.session.member.membership !== null) {
+            context.session.member.post = await database.postHasResource.membership.getPost(context.session.member.business.membership_uuid);
+        }
+        // extend the post data
+        if (context.session.member.post !== null && context.session.member.post.length > 0) {
+            for (const item of context.session.member.post) {
+                item.tag = await database.postHasResource.tag.getTag(item.uuid);
+                item.user = await database.postHasResource.user.getUser(item.uuid);
+            }
+        }
+        // ----------
+        // inquiries
+        // ----------
+        // get all inquiries linked to the member
+        let memberInquiry = null;
+        const memberInquiryUuid = await database.inquiryHasResource.member.getInquiryUuid(context.session.member.uuid);
+        // make sure there is at least on inquiry to prevent crashes
+        if (memberInquiryUuid !== null) {
+            memberInquiry = [];
+            const inquiry = cacheCore.get("inquiry");
+            for (const cacheInquiryItem of inquiry) {
+                if (memberInquiryUuid.includes(cacheInquiryItem.uuid)) {
+                    memberInquiry.push(cacheInquiryItem)
+                }
+            }
+        };
+        context.session.member.inquiry = memberInquiry;
+        // ----------
+        // pages
+        // ----------
+        context.session.member.page = cacheCore.get("page");
+        // ----------
+        // posts
+        // ----------
+        context.session.member.post = cacheCore.get("post");
+        // ----------
+        // articles
+        // ----------
+        // get all articles
+        const coreCacheArticle = cacheCore.get("article");
+        if (coreCacheArticle) {
+            const articleAll = coreCacheArticle.filter(function (item) {
+                return item.active === true
+            })
+            // initialize the array that will hold all articles visible for the member
+            const memberArticle = [];
+            // iterate over all article to see if they have membership restrictions and if they are met by the member
+            for (const articleItem of articleAll) {
+                if (!articleItem.active) {
+                    continue
+                }
+                // get all memberships linked to the article
+                const articleMembership = await database.articleHasResource.membership.getMembership(articleItem.uuid);
+                // if the article is not restricted to certain memberships, it can be visible for the member
+                if (!articleMembership) {
+                    memberArticle.push(articleItem)
+                } else {
+                    // if the article has membership restrictions, check if the member meets them
+                    if (context.session.member.membership !== null && articleMembership.some(function (membershipItem) {
+                        return membershipItem.uuid == context.session.member.business.membership_uuid
+                    })) {
+                        memberArticle.push(articleItem)
+                    }
+                }
+            }
+            for (const item of memberArticle) {
+                item.file = {
+                    media: {
+                        custom: await database.file.all.getByPathRegex(file.utility.createMediaPathRelative("article", item.uuid, "custom"))
+                    }
+                }
+            }
+            // make the filtered articles available for the member
+            context.session.member.article = memberArticle;
+        }
+        // ----------
+        // cart
+        // ----------
+        const cacheCoreCart = cacheCore.get("cart");
+        context.session.member.cart = cacheCoreCart.find(function (cartItem) {
+            return cartItem.resource === "member" && cartItem.resource_uuid === context.session.member.uuid
+        }) ?? null;
+        // ----------
+        // chat
+        // ----------
+        context.session.member.chat = null;
+        const cacheCoreChat = cacheCore.get("chat");
+        if (cacheCoreChat !== null) {
+            context.session.member.chat = cacheCoreChat.filter(function (item) {
+                return item.resource === "member" && item.resource_uuid === context.session.member.uuid
+            })
+        }
+        return context
+    } catch (error) {
+        throw error
+    }
 }
 
 function getUser(context, req) {
@@ -148,43 +147,45 @@ function getUser(context, req) {
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)
 // --------------------
-function getAdvisor(advisorUuid, context) {
-    return new Promise(async function (resolve, reject) {
-        try {
-            context.session.advisor = cacheCore.get("advisor")?.find(function (item) {
-                return item.uuid === advisorUuid
-            });
-            if (!context.session.advisor) {
-                throw "advisor not found"
-            }
-            // ----------
-            // inquiries
-            // ----------
-            context.session.advisor.inquiry = await database.inquiryHasResource.advisor.getInquiry(context.session.advisor.uuid);
-            // ----------
-            // articles
-            // ----------
-            context.session.advisor.article = cacheCore.get("article")?.filter(function (item) {
-                return item.active
-            });
-            const pageAll = cacheCore.get("page").filter(function (item) {
-                return item.published
-            });
-
-            const cacheCoreCart = cacheCore.get("cart");
-            context.session.advisor.cart = cacheCoreCart.find(function (cartItem) {
-                return cartItem.resource === "advisor" && cartItem.resource_uuid === context.session.advisor.uuid
-            }) ?? null;
-            context.session.advisor.page = pageAll;
-            context.page = pageAll;
-            const postAll = cacheCore.get("post");
-            context.session.advisor.post = postAll;
-            context.post = postAll;
-            resolve(context)
-        } catch (error) {
-            reject(error)
+async function getAdvisor(advisorUuid, context) {
+    try {
+        context.session.advisor = cacheCore.get("advisor")?.find(function (item) {
+            return item.uuid === advisorUuid
+        });
+        if (!context.session.advisor) {
+            throw "advisor not found"
         }
-    })
+        // ----------
+        // inquiries
+        // ----------
+        context.session.advisor.inquiry = await database.inquiryHasResource.advisor.getInquiry(context.session.advisor.uuid);
+        // ----------
+        // articles
+        // ----------
+        context.session.advisor.article = cacheCore.get("article")?.filter(function (item) {
+            return item.active
+        });
+
+        const cacheCoreCart = cacheCore.get("cart");
+        context.session.advisor.cart = cacheCoreCart.find(function (cartItem) {
+            return cartItem.resource === "advisor" && cartItem.resource_uuid === context.session.advisor.uuid
+        }) ?? null;
+        const pageAll = cacheCore.get("page").filter(function (item) {
+            return item.published
+        });
+        context.page = pageAll
+        context.session.advisor.page = pageAll.filter(function(item) {
+            return hook["policy/verify"](item, context.session.advisor, "page")
+        });
+        const postAll = cacheCore.get("post");
+        context.post = postAll;
+        context.session.advisor.post = postAll.filter(function(item) {
+            return hook["policy/verify"](item, context.session.advisor, "post")
+        });;
+        return context
+    } catch (error) {
+        throw error
+    }
 }
 
 class PublicInjectInit {
@@ -212,16 +213,18 @@ async function getShared(context) {
         const page = cacheCore.get("page");
         if (page) {
             const pagePublic = page.filter(function (pageItem) {
-                return pageItem.published && !pageItem.restricted
+                return pageItem.published && !pageItem.restricted && hook["policy/verify"](pageItem, null, "page")
             });
+            console.log(pagePublic)
             context.page = pagePublic;
         }
         context.post = null;
         const post = cacheCore.get("post");
-        if (post !== null) {
+        if (post) {
             const postPublic = post.filter(function (postItem) {
-                return postItem.published == true && postItem.restricted == false
+                return postItem.published && !postItem.restricted && hook["policy/verify"](pageItem, null, "post")
             });
+            console.log(postPublic)
             context.post = postPublic;
         }
         // ----------
@@ -229,7 +232,7 @@ async function getShared(context) {
         // ----------
         // get all articles
         context.article = cacheCore.get("article")?.filter(function (articleItem) {
-            return articleItem.active == true && articleItem.membership == null
+            return articleItem.active && !articleItem.membership && hook["policy/verify"](articleItem, null, "article")
         }) ?? null;
 
         context.promotion = cacheCore.get("promotion")?.filter(function (item) {

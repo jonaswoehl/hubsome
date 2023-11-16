@@ -61,7 +61,7 @@ function filterInternalProperty(apiData, resourceData) {
  * @param {*} sessionId 
  * @returns 
  */
-async function extendExtensionData(resourceData, resource, options, sessionId) {
+async function extendExtensionData(resourceData, resource, options, sessionId, target) {
     try {
         const cacheExtension = core.cache.core.get("extension");
         for (const extensionItem of cacheExtension) {
@@ -72,12 +72,12 @@ async function extendExtensionData(resourceData, resource, options, sessionId) {
                     for (const extendItem of extensionItem.config.setting.core.api.extend[resource]) {
                         const t0 = performance.now()
                         try {
-                            if (extendItem.async == true) {
-                                resourceData[extendItem.id] = await extensionObject[extendItem.method](options, null, contextExtension);
+                            if (extendItem.async) {
+                                resourceData[extendItem.id] = await extensionObject[extendItem.method](options, core.cache.session.get(sessionId, target ?? "frontend"), contextExtension);
                             } else {
-                                resourceData[extendItem.id] = extensionObject[extendItem.method](options, null, contextExtension);
+                                resourceData[extendItem.id] = extensionObject[extendItem.method](options, core.cache.session.get(sessionId, target ?? "frontend"), contextExtension);
                             }
-                            if ("property" in extendItem && extendItem.property.exclude !== null && Array.isArray(extendItem.property.exclude)) {
+                            if (extendItem.property?.exclude && Array.isArray(extendItem.property.exclude)) {
                                 for (const excludeItem of extendItem.property.exclude) {
                                     if (excludeItem in resourceData[extendItem.id]) {
                                         delete resourceData[extendItem.id][excludeItem]
@@ -85,8 +85,8 @@ async function extendExtensionData(resourceData, resource, options, sessionId) {
                                 }
                             }
                         } catch (error) {
+                            console.log(error)
                             resourceData[extendItem.id] = null;
-                            // throw error
                         }
                         console.log(`[routes/api][extendExtensionData] executed extension ${extendItem.id} in ${performance.now() - t0} ms`)
                     }

@@ -243,6 +243,9 @@ class Server {
                         };
                         return
                     };
+                    if (!this.clientRegistry.has(clientUuid)) {
+                        throw new this.SocketStatus(6, "client_not_found")
+                    }
                     const { 
                         webSocket: clientSocket 
                     } = this.clientRegistry.get(clientUuid);

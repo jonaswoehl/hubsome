@@ -14,7 +14,7 @@ export default {
         },
         reference_number: {
             type: "VARCHAR(255)",
-            required: true
+            default: null
         },
         name: {
             type: "VARCHAR(255)",

@@ -18,8 +18,8 @@
                 <input type="text" name="street" value="{{street}}" placeholder="Straße">
                 <label for="street_number">Hausnummer</label>
                 <input type="text" name="street_number" value="{{street_number}}" placeholder="Hausnummer">
-                <label for="postal_code">Businessleitzahl</label>
-                <input type="text" name="postal_code" value="{{postal_code}}" placeholder="Businessleitzahl">
+                <label for="postal_code">Postleitzahl</label>
+                <input type="text" name="postal_code" value="{{postal_code}}" placeholder="Postleitzahl">
                 <label for="city">Stadt</label>
                 <input type="text" name="city" value="{{city}}" placeholder="Stadt">
                 <label for="country">Land</label>
@@ -42,6 +42,9 @@
                         <option value="{{uuid}}" {{#has uuid "===" ../membership_uuid}}selected{{/has}}>{{name}}</option>
                     {{/foreach}}
                 </select>
+            </section>
+            <section>
+                {{> field}}
             </section>
             <section>
                 <label for="tag_internal">Interne Tags</label>

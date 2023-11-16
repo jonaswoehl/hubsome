@@ -34,7 +34,6 @@ async function send(recipientData, tokenData, resource, sessionId) {
         // ----------
         // final rendering
         // ----------
-        recipientData.resource = resource;
         const context = {
             ...core.cache.session.get(sessionId, target, true), ...{
                 layout,
@@ -42,7 +41,10 @@ async function send(recipientData, tokenData, resource, sessionId) {
                 signin: {
                     url: session.signinUrl.create(tokenData.token),
                     token: tokenData,
-                    issuer: recipientData
+                    issuer: {
+                        resource,
+                        ...recipientData
+                    }
                 }
             }
         };
