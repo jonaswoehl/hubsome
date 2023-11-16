@@ -5,5 +5,6 @@
         {{#has type "==" "variable"}}<input type="text" name="{{code}}" value="{{lookup ../../this code}}">{{/has}}
         {{#has type "==" "html"}}{{> input/editor-code name=code language="html" resource=../../this}}{{/has}}
         {{#has type "==" "number"}}<input type="number" name="code" value="{{lookup ../../this code}}">{{/has}}
+        {{#has type "==" "boolean"}}{{> input/toggle active=(lookup ../../this code) name=code}}{{/has}}
     {{/get}}
 {{/foreach}}
