@@ -63,10 +63,10 @@ function getSearchProperty(resource) {
             property.push("uuid", "first_name", "last_name", "title")
             break;
         case "article":
-            property.push("uuid", "name", "reference_number", "description")
+            property.push("uuid", "reference_number", "name", "description")
             break;
         case "business":
-            property.push("uuid", "alias", "name", "city")
+            property.push("uuid", "reference_number", "alias", "name", "city")
             break;
         case "file":
             property.push("uuid", "name", "display_name", "description")
