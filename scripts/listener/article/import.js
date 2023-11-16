@@ -22,7 +22,7 @@ export default async function (target, options, utility) {
                     if (meta.status !== "done") {
                         return
                     }
-                    const importDataset = await hook["import/resource/validate"](buffer);
+                    const importDataset = await hook["import/resource/validate"](buffer, "article");
                     setTempValue(tempValueNamespace, importDataset);
                     await client.refresh("#overlay-article-import");
                     console.log(importDataset)

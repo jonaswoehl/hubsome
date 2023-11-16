@@ -78,6 +78,25 @@ function get(businessUuid) {
 }
 
 
+function getByReferenceNumber(referenceNumber) {
+    return new Promise(function (resolve, reject) {
+        connection.query({
+            sql: "SELECT * FROM business WHERE reference_number=?",
+            values: [referenceNumber]
+        }, async function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                if (results.length > 0) {
+                    resolve(results[0]);
+                } else {
+                    resolve(null)
+                }
+            }
+        })
+    })
+}
+
 /*
 returns an array of all members associated to the given business
 usage:
@@ -201,4 +220,13 @@ function update(businessData) {
 	})
 }
 
-export { create, get, getMemberCount, getMember, migrate, remove, update };
+export { 
+	create, 
+	get, 
+	getByReferenceNumber,
+	getMemberCount, 
+	getMember, 
+	migrate, 
+	remove, 
+	update 
+};

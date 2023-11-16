@@ -1,15 +1,22 @@
 import { importQueue } from "./validate.js";
-import { create, get, getByReferenceNumber, updateProperty } from "../../../database/article/data.js";
-import setup from "../../../database/article/setup.js";
+import * as articleData from "../../../database/article/data.js";
+import * as businessData from "../../../database/business/data.js";
+import { updateProperty } from "../../../database/shared/data.js";
+import setupArticle from "../../../database/article/setup.js";
+import setupBusiness from "../../../database/business/setup.js";
 const database = {
     article: {
+        data: articleData,
+        setup: setupArticle
+    },
+    business: {
+        data: businessData,
+        setup: setupBusiness
+    },
+    shared: {
         data: {
-            create,
-            get,
-            getByReferenceNumber,
             updateProperty
-        },
-        setup
+        }
     }
 }
 import create_file from "../../file/media/create_file.js";
@@ -20,6 +27,19 @@ import { create as createUuid } from "../../../shared/uuid.js";
 const shared = {
     uuid: {
         create: createUuid
+    }
+}
+import { rebuild } from "../../../core/cache/session.js";
+import { initializeDatabaseArticle, initializeDatabaseBusiness } from "../../../core/cache/core.js";
+const core = {
+    cache: {
+        core: {
+            initializeDatabaseArticle,
+            initializeDatabaseBusiness
+        },
+        session: {
+            rebuild
+        }
     }
 }
 
@@ -35,19 +55,11 @@ export default async function (importUuid, userUuid) {
                 iteration++;
                 const { 
                     uuid,
-                    reference_number,
-                    name, 
-                    config, 
-                    active, 
-                    description, 
-                    user_uuid, 
-                    vendor_uuid, 
-                    price_cost, 
-                    price_sales 
+                    reference_number
                 } = dataset;
-                const dataExisting = uuid ? await database.article.data.get(uuid) : await database.article.data.getByReferenceNumber(reference_number);
+                const dataExisting = uuid ? await database[importData.resource].data.get(uuid) : await database[importData.resource].data.getByReferenceNumber(reference_number);
                 if (dataExisting) {
-                    console.log(`import of article ${dataExisting.name} already exists`)
+                    console.log(`import of ${importData.resource} with uuid ${dataExisting.uuid} already exists`)
                     for (const insertKey in dataset) {
                         switch (insertKey) {
                             case "media":
@@ -57,7 +69,7 @@ export default async function (importUuid, userUuid) {
                                     await hook["file/media/create-file"](Buffer.from(buffer), {
                                         type: "avatar",
                                         uuid: dataExisting.uuid,
-                                        resource: "article",
+                                        resource: importData.resource,
                                         extension: item.url.split("/").at(-1).replace(/.*\./gm, ""),
                                         resize: true,
                                         created_by: userUuid
@@ -65,33 +77,37 @@ export default async function (importUuid, userUuid) {
                                 }
                                 continue;
                         }
-                        await database.article.data.updateProperty(dataExisting.uuid, insertKey, dataset[insertKey])
+                        await database.shared.data.updateProperty(importData.resource, dataExisting.uuid, insertKey, dataset[insertKey])
                     }
                     continue
                 }
                 
-                for (const [ columnName, columnData ] of Object.entries(database.article.setup.column)) {
+                for (const [ columnName, columnData ] of Object.entries(database[importData.resource].setup.column)) {
                     if (columnData.required && !["uuid", "id"].includes(columnName) && columnName in dataset === false) {
                         throw `missing required column '${columnName}' in import data`
                     }
                 }
                 const insertUuid = shared.uuid.create();
-                await database.article.data.create({
+                await database[importData.resource].data.create({
+                    ...dataset,
                     uuid: insertUuid,
-                    reference_number,
-                    name,
-                    config,
-                    active,
-                    description,
-                    user_uuid: user_uuid ?? "import",
-                    vendor_uuid
+                    created_by: dataset.user_uuid ?? "import"
                 })
                 for (const insertKey in dataset) {
-                    if (!database.article.setup.column[insertKey]) {
-                        await database.article.data.updateProperty(insertUuid, insertKey, dataset[insertKey])
+                    if (!database[importData.resource].setup.column[insertKey]) {
+                        await database.shared.data.updateProperty(importData.resource, insertUuid, insertKey, dataset[insertKey])
                     }
                 }
-                console.log(`successfully imported article ${name} with reference_number ${reference_number}`)
+                switch (importData.resource) {
+                    case "article":
+                        await initializeDatabaseArticle();
+                        break;
+                    case "business":
+                        await initializeDatabaseBusiness();
+                        break;
+                }
+                await core.cache.session.rebuild();
+                console.log(`successfully imported ${importData.resource} with reference_number ${reference_number}`)
             } catch(error) {
                 console.log(error)
             }

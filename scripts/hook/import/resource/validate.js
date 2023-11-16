@@ -1,9 +1,13 @@
 import ExcelJS from "exceljs";
 import { create as createUuid } from "../../../shared/uuid.js";
-import setup from "../../../database/article/setup.js";
+import setupArticle from "../../../database/article/setup.js";
+import setupBusiness from "../../../database/business/setup.js";
 const database = {
     article: {
-        setup
+        setup: setupArticle
+    },
+    business: {
+        setup: setupBusiness
     }
 }
 import { core as cacheCore } from "../../../core/cache/index.js";
@@ -21,7 +25,7 @@ const shared = {
 }
 
 const importQueue = new Map();
-export default async function (buffer) {
+export default async function (buffer, resource) {
     try {
         const workbook = new ExcelJS.Workbook();
         const loaded = await workbook.xlsx.load(buffer);
@@ -29,6 +33,7 @@ export default async function (buffer) {
         const uuid = shared.uuid.create();
         const importDataset = {
             uuid,
+            resource,
             column: [],
             data: []
         };
@@ -89,7 +94,7 @@ export default async function (buffer) {
             })
             column.key = columnName;
             const columnFunctional = ["media"];
-            if (columnFunctional.includes(columnName) || database.article.setup.column[columnName] || core.cache.core.get("field")?.some(function(item) {
+            if (columnFunctional.includes(columnName) || database[resource].setup.column[columnName] || core.cache.core.get("field")?.some(function(item) {
                 return item.code === columnName
             })) {
                 importDataset.column.push(columnName)

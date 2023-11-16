@@ -6,7 +6,6 @@ import * as member from "../member/index.js";
 import * as membership from "../membership/index.js";
 import * as order from "../order/index.js";
 import * as api from "../api/index.js";
-import { business } from "../index.js";
 
 const database = {
     advisor,
@@ -17,8 +16,6 @@ const database = {
     membership,
     order
 }
-
-const defaultColumn = ["id", "uuid", "name", "alias", "street", "street_number", "postal_code", "city", "country_uuid", "reference_number", "membership_uuid", "email_update", "active", "created_at", "updated_at", "updated_by"];
 
 async function extendResource(businessItem, options) {
     try {
