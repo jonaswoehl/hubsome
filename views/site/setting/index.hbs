@@ -8,11 +8,6 @@
             <div>Navigation</div>
             <div>Verwaltung von Navigationen und Navigationselementen</div>
         </a>
-        <a href="/backend/tag">
-            {{{svg "images/icons/tag.svg"}}}
-            <div>Tags</div>
-            <div>Verwaltung von Tags</div>
-        </a>
         <a href="/backend/locale">
             {{{svg "images/icons/translate.svg"}}}
             <div>Übersetzungen</div>
@@ -35,6 +30,11 @@
         </a>
     </section>
     <section class="setting-category">
+        <a href="/backend/tag">
+            {{{svg "images/icons/tag.svg"}}}
+            <div>Tags</div>
+            <div>Verwaltung von Tags</div>
+        </a>
         <a href="/backend/membership">
             {{{svg "images/icons/user-group.svg"}}}
             <div>{{terminology type="resource" term="membership"}}</div>
@@ -49,6 +49,11 @@
             {{{svg "images/icons/lock.svg"}}}
             <div>{{terminology type="resource" term="role"}}</div>
             <div>Definition von Rollen und Zugriffsberechtigungen für das Backend</div>
+        </a>
+        <a href="/backend/policy">
+            {{{svg "images/icons//user-group.svg"}}}
+            <div>{{terminology type="resource" term="policy"}}</div>
+            <div>Definition von Zugriffsregeln</div>
         </a>
     </section>
     <section class="setting-category">
@@ -114,7 +119,6 @@
         place-content: center;
         gap: 0 2rem;
         padding: 2rem;
-        border: 1px solid var(--color-primary-shade-1);
     }
 
     .setting-category a svg {

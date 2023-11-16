@@ -79,4 +79,4 @@ function updateAvailable(availableData) {
   })
 }
 
-export {Init, get, getAvailable, updateAvailable};
+export {Init, get, getAvailable, updateAvailable, update};

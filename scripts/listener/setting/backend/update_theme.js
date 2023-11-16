@@ -6,7 +6,7 @@ export default async function (target, options, utility) {
         const { value } = target.find(function(item) {
             return item.attributes.name === "theme"
         })
-        if (!["light", "dark", "grey"].includes(value)) {
+        if (!["auto", "light", "dark", "grey"].includes(value)) {
             throw `invalid theme option ${value}`
         }
         const config = await session.getIssuerConfig();

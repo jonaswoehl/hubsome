@@ -2,7 +2,7 @@
 <div id="setting-core-update">
     <section>
         <h1>Seite</h1>
-        <form {{on "submit" "setting/core/update-brand" target="input, select"}}>
+        <form {{on "submit" "setting/core/update-brand" target=":is(input, select)[name]"}}>
         {{#expand title="Branding" description="Grundlegende Einstellungen zur Marke der Plattform."}}
             <section>
                 <h2>Unternehmensdaten</h2>
@@ -18,12 +18,12 @@
             </section>
         {{/expand}}
         </form>
-        <form {{on "submit" "setting/core/update-link" target="input, select"}}>
+        <form {{on "submit" "setting/core/update-link" target=":not(.placeholder) :is(input, select)[name]"}}>
             {{> setting-form-header}}
             {{#expand title="Linkstruktur" description="Zusammensetzung der URLs für Backend und Frontend und Strukturierung von Inhalten."}}
                 <section>
                     <h2>Domain</h2>
-                    <label for="root_url">Seiten-Name</label>
+                    <label for="root_name">Seiten-Name</label>
                     <input type="text" name="root_name" value="{{setting.core.link.root.name}}" placeholder="Root Name">
                     <label for="root_url">Stamm-URL</label>
                     <input type="text" name="root_url" value="{{setting.core.link.root.url}}" placeholder="Root URL">
@@ -40,8 +40,8 @@
                         {{#foreach setting.core.link.collection filter="default:true"}}
                             <div class="collection">
                                 <div>
-                                    <label for="slug">Slug</label>
-                                    <input class="font-secondary" type="text" name="slug" value="{{slug}}" placeholder="Slug">
+                                    <label for="collection_default_{{type}}_slug">Slug</label>
+                                    <input class="font-secondary" type="text" name="collection_default_{{type}}_slug" value="{{slug}}" placeholder="Slug">
                                 </div>
                                 <p>
                                     {{#has type "===" "post"}}
@@ -57,12 +57,12 @@
                             <div class="collection">
                                 <div>
                                     <label for="slug">Slug</label>
-                                    <input class="font-secondary" type="text" name="slug" value="{{slug}}" placeholder="Slug">
+                                    <input class="font-secondary" type="text" name="collection_slug" value="{{slug}}" placeholder="Slug">
                                     <div class="preview">{{@root.setting.core.link.root.url}}/<strong class="slug-preview">{{slug}}</strong>/[resource-slug]</div>
                                 </div>
                                 <div>
                                     <label for="tag_internal">Interner Tag</label>
-                                    <select name="tag" data-collection="{{slug}}">
+                                    <select name="collection_tag" data-collection="{{slug}}">
                                         {{#foreach @root.tag filter="internal:true"}}
                                             <option value="{{uuid}}" {{#has uuid "===" ../tag_uuid}}selected{{/has}}>{{name}}</option>
                                         {{/foreach}}
@@ -76,12 +76,12 @@
                         <div class="collection placeholder">
                                 <div>
                                     <label for="slug">Slug</label>
-                                    <input class="font-secondary" type="text" name="slug" value="{{slug}}" placeholder="Slug">
+                                    <input class="font-secondary" type="text" name="collection_slug" placeholder="Slug">
                                     <div class="preview">{{@root.setting.core.link.root.url}}/<strong class="slug-preview">{{slug}}</strong>/[resource-slug]</div>
                                 </div>
                                 <div>
-                                    <label for="tag_internal">Interner Tag</label>
-                                    <select>
+                                    <label for="collection_tag">Interner Tag</label>
+                                    <select name="collection_tag">
                                         {{#foreach @root.tag filter="internal:true"}}
                                             <option value="{{uuid}}" {{#has uuid "===" ../tag_uuid}}selected{{/has}}>{{name}}</option>
                                         {{/foreach}}
@@ -101,16 +101,16 @@
                 <section>
                     <h2>Kanäle</h2>
                     <div>
-                        <label for="facebook_url">Facebook</label>
-                        <input type="text" value="{{setting.core.social.facebook.url}}">
+                        <label for="facebook">Facebook</label>
+                        <input type="text" name="facebook" value="{{setting.core.social.facebook.url}}">
                     </div>
                     <div>
-                        <label for="facebook_url">LinkedIn</label>
-                        <input type="text" value="{{setting.core.social.linkedin.url}}">
+                        <label for="linkedin">LinkedIn</label>
+                        <input type="text" name="linkedin" value="{{setting.core.social.linkedin.url}}">
                     </div>
                     <div>
-                        <label for="facebook_url">Website</label>
-                        <input type="text" value="{{setting.core.social.website.url}}">
+                        <label for="website">Website</label>
+                        <input type="text" name="website" value="{{setting.core.social.website.url}}">
                     </div>
                 </section>
             {{/expand}}
@@ -442,7 +442,7 @@
          }
 
          #setting-core-update form[data-update="true"] .expand .header {
-            background-color: green;
+            background-color: var(--color-confirmation);
          }
 
         .collection-list {

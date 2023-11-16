@@ -268,6 +268,11 @@ async function initializeDatabaseComponent() {
 async function initializeDatabaseCountry() {
     try {
         const country = await database.country.all.get();
+        if (country) {
+            for (const item of country) {
+                country._resource = "country";
+            }
+        }
         cache.delete("country");
         cache.set("country", country);
         const setting = cache.get("setting");
@@ -483,6 +488,21 @@ async function initializeDatabasePage() {
         cache.set("page", page);
         return page
     } catch (error) {
+        throw error
+    }
+}
+
+async function initializeDatabasePolicy() {
+    try {
+        const policy = await database.policy.all.get();
+        if (policy) {
+            for (const policyItem of policy) {
+                await database.policy.shared.extend(policyItem)
+            }
+        }
+        cache.delete("policy");
+        cache.set("policy", policy);
+    } catch(error) {
         throw error
     }
 }
@@ -748,6 +768,8 @@ async function initialize() {
         await initializeDatabaseOrder();
         // page
         await initializeDatabasePage();
+        // policy
+        await initializeDatabasePolicy();
         // post
         await initializeDatabasePost();
         // promotion
@@ -806,6 +828,7 @@ export {
     initializeDatabaseNavigation,
     initializeDatabaseOrder,
     initializeDatabasePage,
+    initializeDatabasePolicy,
     initializeDatabasePost,
     initializeDatabasePromotion,
     initializeDatabaseRole,
