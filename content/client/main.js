@@ -139,7 +139,6 @@ function initializeListener(parentElement) {
     const listenerUuid = listeners.map(function(item) {
         return item.dataset.listenerUuid
     })
-    console.log(listenerUuid)
     socket.emit("register-listener", listenerUuid.length > 0 ? listenerUuid : null);
     for (const listener of listeners) {
         const { listenerUuid, listenerEvent, listenerTimeout, listenerTarget, listenerName, listenerFor, listenerOf, listenerType } = listener.dataset;
@@ -157,6 +156,8 @@ function initializeListener(parentElement) {
                     listenerTarget.addEventListener("dragover", function(event) {
                         event.preventDefault()
                     })
+                    break;
+                case "mutation":
                     break;
             }
             listener.removeEventListener(listenerEvent, executeForListener);
@@ -203,6 +204,17 @@ function initializeListener(parentElement) {
             case "drop":
                 listener.addEventListener("dragover", function(event) {
                     event.preventDefault()
+                })
+                break;
+            case "mutation":
+                const observer = new MutationObserver(function(mutationList, observer) {
+                    console.log(mutationList)
+                    executeListener(getListenerForOptions(listener))
+                });
+                observer.observe(listener, {
+                    attributes: true,
+                    childList: true,
+                    subtree: true
                 })
                 break;
         }
