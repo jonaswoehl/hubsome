@@ -2,7 +2,9 @@
 
 </aside>
 <div>
-    {{> resource-list resource=(filter @root.file "kind:backup") resource_string="backup"}}
+    {{> resource-list resource=backup resource_string="backup"}}
+    {{#*inline "overlay/resource-add"}}
+    {{/inline}}
 </div>
 <aside>
 
