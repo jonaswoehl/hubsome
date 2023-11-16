@@ -1,9 +1,13 @@
 import { get } from "../../../core/cache/core.js";
 import { get as contextExtensionGet } from "../../../core/context/extension.js";
+import { get as contextSessionGet } from "../../../core/cache/session.js";
 const core = {
     cache: {
         core: {
             get
+        },
+        session: {
+            get: contextSessionGet
         }
     },
     context: {
@@ -20,7 +24,7 @@ const extension = {
 export default async function (sessionId, endpoint, method, options) {
     try {
         const cacheExtension = core.cache.core.get("extension");
-        const result = {};
+        let result = null;
         for (const extensionItem of cacheExtension) {
             if (extensionItem.config.setting?.core?.api?.register?.[endpoint]) {
                 if (!extensionItem.config.setting.core.api.register[endpoint][method]) {
@@ -33,12 +37,14 @@ export default async function (sessionId, endpoint, method, options) {
                 } = extensionItem.config.setting.core.api.register[endpoint][method];
                 const extensionObject = await extension.get(extensionItem.code);
                 const contextExtension = await core.context.extension.get(extensionItem.code, sessionId);
-                const responseData = async ? await extensionObject[methodExtension](options, null, contextExtension) : extensionObject[methodExtension](options, null, contextExtension);
-                const obj = {};
+                const contextSession = sessionId ? core.cache.session.get(sessionId, "frontend") : null;
+                const responseData = async ? await extensionObject[methodExtension](options, contextSession, contextExtension) : extensionObject[methodExtension](options, contextSession, contextExtension);
                 if (id) {
-                    obj[id] = responseData
+                    result = {};
+                    result[id] = responseData;
+                } else {
+                    result = responseData;
                 }
-                Object.assign(result, id ? obj : responseData)
             }
         }
         return result
