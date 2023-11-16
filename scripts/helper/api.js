@@ -33,6 +33,12 @@ export default function(route, options) {
         const body = options.fn(this, options);
         return `<${tag} data-async-uuid="${uuid}">${body}</${tag}>`
     } catch(error) {
-        return options.fn(error)
+        if (options.data) {
+            const data = Handlebars.createFrame(options.data);
+            data.loading = false;
+            data.error = error;
+            options.data = data;
+        }
+        return options.fn(this)
     }
 }
