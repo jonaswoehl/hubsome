@@ -215,7 +215,6 @@ async function getShared(context) {
             const pagePublic = page.filter(function (pageItem) {
                 return pageItem.published && !pageItem.restricted && hook["policy/verify"](pageItem, null, "page")
             });
-            console.log(pagePublic)
             context.page = pagePublic;
         }
         context.post = null;
@@ -224,7 +223,6 @@ async function getShared(context) {
             const postPublic = post.filter(function (postItem) {
                 return postItem.published && !postItem.restricted && hook["policy/verify"](pageItem, null, "post")
             });
-            console.log(postPublic)
             context.post = postPublic;
         }
         // ----------
