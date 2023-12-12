@@ -271,7 +271,7 @@ function initializeExtensionToDatabase(themeData) {
                     const extensionId = indexContent.match(regexImportName)[0].match(/(?<=as\s).*?(?=\sfrom)/g)[0];
                     const extensionExisting = await database.extension.data.getByCode(extensionId);
                     // if extension already exists in the database, continue with the next one
-                    if (extensionExisting !== null) {
+                    if (extensionExisting) {
                         continue
                     }
                     // construct the path of the expected config.json

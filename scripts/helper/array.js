@@ -47,7 +47,6 @@ export default function (method, array, options) {
                 break;
         }
     } catch (error) {
-        console.log(error)
         return ""
     }
 }

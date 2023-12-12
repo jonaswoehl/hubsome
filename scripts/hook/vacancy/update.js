@@ -32,7 +32,7 @@ export default async function (vacancyData) {
             throw "missing updated_by"
         }
         await database.vacancy.data.update(vacancyData);
-        await core.cache.core.initializeDatabaseVacancy();
+        await initializeDatabaseVacancy();
         await core.cache.session.rebuild();
         return getResourceByKey("vacancy", "uuid", uuid);
     } catch(error) {
