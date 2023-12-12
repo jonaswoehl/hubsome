@@ -62,6 +62,16 @@ async function execute() {
         logPerformance("client scripts", "minified");
         await linkage.initialize();
         logPerformance("linkage", "initialized");
+        const extension = core.cache.core.get("extension");
+        const extensionAll = await theme.active.getExtension();
+        if (extension) {
+            for (const item of extension) {
+                if (!item.config.setting?.core?.callback?.boot) {
+                    continue
+                }
+                extensionAll[item.code][item.config.setting.core.callback.boot]()
+            }
+        }
         return
     } catch(error) {
         throw error
