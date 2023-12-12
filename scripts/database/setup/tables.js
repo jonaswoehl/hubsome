@@ -912,6 +912,7 @@ export default {
       data TEXT NOT NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       expires_at INT(11) UNSIGNED,
+      updated_at TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       PRIMARY KEY (id),
       UNIQUE KEY (session_id)
     )

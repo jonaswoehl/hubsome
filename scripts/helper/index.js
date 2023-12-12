@@ -5,6 +5,7 @@ import avatar from "./avatar.js";
 import calculate from "./calculate.js";
 import concat from "./concat.js";
 import date from "./date.js";
+import debug from "./debug.js";
 import expand from "./expand.js";
 import extension from "./extension.js";
 import fetch from "./fetch.js";
@@ -44,6 +45,7 @@ export {
     calculate, 
     concat, 
     date, 
+    debug,
     expand, 
     extension, 
     fetch,

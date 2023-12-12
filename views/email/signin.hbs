@@ -1,4 +1,6 @@
 <h1 class="test">NEW: {{title}}</h1>
 <div class="">
-  Ihr Token lautet: <a href="{{signin_url}}">{{signin.url}}</a>
+  {{#with signin.url}}
+    Ihr Token lautet: <a href="{{this}}">{{this}}</a>
+  {{/with}}
 </div>

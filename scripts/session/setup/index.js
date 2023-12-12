@@ -42,5 +42,5 @@ export default function (app) {
 }
 
 export { 
-    sessionStore 
+    sessionStore
 }

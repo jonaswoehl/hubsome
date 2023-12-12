@@ -20,7 +20,7 @@ export default async function(sessionId, targetNamespace, emailAddress, redirect
         }
         // evaluate the result of the check
         if (!emailAdressIsVerified) {
-            throw new shared.status.Status(403)
+            throw new shared.status.Status(403, "invalid email address")
         }
         if (target === "frontend" && !core.cache.core.get("setting").core.access.frontend[resource]) {
             throw new shared.status.Status(403)
@@ -33,8 +33,11 @@ export default async function(sessionId, targetNamespace, emailAddress, redirect
         });
         // check if either the user or the business is not marked as active
         // if so, deny the signin
-        if (!recipientData.active || (recipientData.business && !recipientData.business.active)) {
-            throw new shared.status.Status(403)
+        if (!recipientData.active) {
+            throw new shared.status.Status(403, "resource is inactive")
+        }
+        if (recipientData.business && !recipientData.business.active) {
+            throw new shared.status.Status(403, "resource business is inactive")
         }
         // generate a token for the sign in event
         const token = shared.token.create(config.security.token_length);

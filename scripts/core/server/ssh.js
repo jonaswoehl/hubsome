@@ -6,6 +6,7 @@ import { htmlToMarkdown, markdownToHtml, prettify } from "../../shared/convert.j
 import * as database from "../../database/index.js";
 import * as coreCache from "../cache/index.js";
 import * as config from "../../../config.js";
+import hook from "../../hook/index.js";
 const core = {
     cache: coreCache
 }
@@ -301,45 +302,30 @@ async function create() {
                             if ((offset === 0 && data.length < (256 * 1024 / 8)) || data.length < (256 * 1024 / 8)) {
                                 (async function() {
                                     const requestResourceData = getRequestResourceData(handle.toString());
-                                    if (requestResourceData.resource_data !== null) {
+                                    if (requestResourceData.resource_data) {
+                                        const resourceData = await database[requestResourceData.resource].data.get(requestResourceData.resource_data.uuid);
                                         switch (requestResourceData.format) {
                                             case "hbs":
-                                                await database[requestResourceData.resource].data.updateHtml(requestResourceData.resource_data.uuid, contentCached);
+                                                resourceData.html = contentCached;
                                                 break;
                                             case "md":
                                                 const html = markdownToHtml(contentCached);
                                                 const formatted = prettify(html, "html");
                                                 switch (requestResourceData.property) {
                                                     case "index":
-                                                        await database[requestResourceData.resource].data.updateHtml(requestResourceData.resource_data.uuid, formatted);
+                                                        resourceData.html = contentCached;
                                                         break;
                                                     default:
-                                                        await database[requestResourceData.resource].data.updateProperty(requestResourceData.resource_data.uuid, requestResourceData.property, formatted);
+                                                        resourceData[requestResourceData.property] = formatted;
                                                         break;
                                                 }
                                                 break;
                                             case "css":
+                                            case "js":
                                                 await database[requestResourceData.resource].data.updateCss(requestResourceData.resource_data.uuid, contentCached);
                                                 break;
-                                            case "js":
-                                                await database[requestResourceData.resource].data.updateJs(requestResourceData.resource_data.uuid, contentCached);
-                                                break;
                                         }
-                                        switch (requestResourceData.resource) {
-                                            case "article":
-                                                await core.cache.core.initializeDatabaseArticle();
-                                                break;
-                                            case "page":
-                                                await core.cache.core.initializeDatabasePage();
-                                                break;
-                                            case "post":
-                                                await core.cache.core.initializeDatabasePost();
-                                                break;
-                                            case "vacancy":
-                                                await core.cache.core.initializeDatabaseVacancy();
-                                                break;
-                                        }
-                                        core.cache.session.clear();
+                                        await hook[`${requestResourceData.resource}/update`](resourceData);
                                     }
                                     offsetCache.delete(handle.toString());
                                 })();

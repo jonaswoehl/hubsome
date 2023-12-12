@@ -146,7 +146,9 @@ function initializeListener(parentElement) {
             continue
         }
         if (listenerFor) {
+            console.log(listenerFor)
             const listenerTarget = document.querySelector(`[data-listener-name="${listenerFor}"]`);
+            console.log(listenerTarget)
             const { listenerEvent: listenerTargetEvent } = listenerTarget.dataset;
             switch (listenerEvent) {
                 case "init":
@@ -212,7 +214,7 @@ function initializeListener(parentElement) {
                     executeListener(getListenerForOptions(listener))
                 });
                 observer.observe(listener, {
-                    attributes: true,
+                    attributes: false,
                     childList: true,
                     subtree: true
                 })

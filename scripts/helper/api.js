@@ -20,7 +20,6 @@ export default function(route, options) {
                 const [ endpoint, method ] = route.split("/");
                 result = await hook["api/route/registered"](options.data.root.session.id, endpoint, method, getDataFromHash(options.hash, "query"))
             }
-            
             console.log(`[helper/api] executed within ${performance.now() - t0} ms`)
             addSessionCallback(options.data.root.session.id, uuid, options.fn(result), "_core/client/render-async");
         })();
@@ -30,7 +29,7 @@ export default function(route, options) {
             options.data = data;
         }
         const tag = getAsyncTag(options.hash);
-        const body = options.fn(this, options);
+        const body = options.fn(this);
         return `<${tag} data-async-uuid="${uuid}">${body}</${tag}>`
     } catch(error) {
         if (options.data) {

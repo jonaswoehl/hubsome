@@ -1,4 +1,9 @@
-import * as send from "./send.js";
+import send from "./send.js";
 import * as signin from "./signin.js";
-import connection from "./connection.js"
-export {connection, send, signin};
+import connection from "./connection.js";
+
+export {
+    connection, 
+    send, 
+    signin
+}

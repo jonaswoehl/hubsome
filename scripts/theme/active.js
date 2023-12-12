@@ -185,7 +185,21 @@ async function getListener(themeData) {
         if (!listener.default) {
             throw "listener index.js is missing default export"
         }
-        return listener.default
+        const listenerObject = {
+            ...listener.default
+        };
+        const extension = await getExtension(themeActive);
+        if (extension) {
+            for (const extensionName in extension) {
+                if (!extension[extensionName].listeners) {
+                    continue
+                }
+                for (const key in extension[extensionName].listeners) {
+                    listenerObject[key] = extension[extensionName].listeners[key];
+                }
+            }
+        }
+        return listenerObject
     } catch(error) {
         throw error
     }
@@ -288,7 +302,7 @@ function initializeExtensionToDatabase(themeData) {
                     await database.extension.data.create(extensionId, config.information.name, config.information.version, config, null, true);
                 } catch(error) {
                     console.log(error)
-                }                
+                }
             }
             resolve()
         } catch(error) {

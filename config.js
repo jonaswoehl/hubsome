@@ -97,13 +97,13 @@ const performance = {
 const security = {
     token_length: 32,
     session: {
-        default_window: parseInt(process.env.SECURITY_SESSION_DEFAULT_WINDOW) || 60 * 60 * 1000,
+        default_window: process.env.SECURITY_SESSION_DEFAULT_WINDOW ? parseInt(process.env.SECURITY_SESSION_DEFAULT_WINDOW) : 60 * 60 * 1000,
         secret: process.env.SECURITY_SESSION_SECRET || "session_cookie_secret",
         key: process.env.SECURITY_SESSION_KEY || "session"
     },
     signin: {
-        token_window: parseInt(process.env.SECURITY_TOKEN_WINDOW) || 60 * 60 * 1000,
-        token_window_offset: parseInt(process.env.SECURITY_SIGNIN_TOKEN_WINDOW_OFFSET) || null
+        token_window: process.env.SECURITY_TOKEN_WINDOW ? parseInt(process.env.SECURITY_TOKEN_WINDOW) : 60 * 60 * 1000,
+        token_window_offset: process.env.SECURITY_SIGNIN_TOKEN_WINDOW_OFFSET ? parseInt(process.env.SECURITY_SIGNIN_TOKEN_WINDOW_OFFSET) : null
     }
 }
 
