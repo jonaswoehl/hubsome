@@ -1,22 +1,25 @@
 import * as core from "../../core/index.js";
+import { getIssuer } from "../../session/registry.js";
 
 export default async function (sessionId, resource, slug, context, options, target) {
     try {
         if (!target) {
             target = "frontend"
         }
+        const issuer = getIssuer(sessionId, target);
         const sessionCache = core.cache.session.get(sessionId, target, false);
-        if (!sessionCache[resource]) {
+        const sessionCacheSource = issuer ? sessionCache.session[issuer.resource][resource] : sessionCache[resource]
+        if (!sessionCacheSource) {
             throw "no pages available"
         }
-        const indexResource = sessionCache[resource].findIndex(function (item) {
+        const indexResource = sessionCacheSource.findIndex(function (item) {
             return item.slug === slug
         })
         if (indexResource === -1) {
             throw "page not found in session cache"
         }
         const themeActive = core.cache.theme.get("data");
-        const resourceData = structuredClone(sessionCache[resource][indexResource]);
+        const resourceData = structuredClone(sessionCacheSource[indexResource]);
         if (!options || typeof options !== "object") {
             options = {};
         }
