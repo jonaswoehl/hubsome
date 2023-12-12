@@ -270,7 +270,7 @@ async function initializeDatabaseCountry() {
         const country = await database.country.all.get();
         if (country) {
             for (const item of country) {
-                country._resource = "country";
+                database.country.shared.extend(item);
             }
         }
         cache.delete("country");
@@ -691,7 +691,7 @@ async function initializeDatabaseVacancy() {
         const vacancy = await database.vacancy.all.get();
         if (vacancy) {
             for (const item of vacancy) {
-                database.vacancy.shared.extend(item)
+                await database.vacancy.shared.extend(item)
             }
         }
         cache.delete("vacancy");
