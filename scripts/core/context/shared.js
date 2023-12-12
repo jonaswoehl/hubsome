@@ -22,8 +22,8 @@ async function get(sessionId, target) {
             api: apiContext,
             core: config,
             email: {
-                send: function(options) {
-                    return email.connection.sendMail(options)
+                send: function(emailData, recipientData, mailboxData) {
+                    return email.send(emailData, recipientData, mailboxData ?? null)
                 },
                 mailbox: async function() {
                     return await database.mailbox.all.get()
