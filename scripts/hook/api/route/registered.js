@@ -1,6 +1,9 @@
 import { get } from "../../../core/cache/core.js";
 import { get as contextExtensionGet } from "../../../core/context/extension.js";
 import { get as contextSessionGet } from "../../../core/cache/session.js";
+
+import { Status } from "../../../shared/status.js";
+
 const core = {
     cache: {
         core: {
@@ -21,7 +24,7 @@ const extension = {
     get: getExtension
 }
 
-export default async function (sessionId, endpoint, method, options) {
+export default async function (sessionId, endpoint, method, options, externalCall) {
     try {
         const cacheExtension = core.cache.core.get("extension");
         let result = null;
@@ -33,8 +36,12 @@ export default async function (sessionId, endpoint, method, options) {
                 const { 
                     method: methodExtension, 
                     id, 
-                    async 
+                    async,
+                    internal
                 } = extensionItem.config.setting.core.api.register[endpoint][method];
+                if (internal && externalCall) {
+                    throw new Status(403)
+                }
                 const extensionObject = await extension.get(extensionItem.code);
                 const contextExtension = await core.context.extension.get(extensionItem.code, sessionId);
                 const contextSession = sessionId ? core.cache.session.get(sessionId, "frontend") : null;

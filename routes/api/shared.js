@@ -109,7 +109,7 @@ async function registerExtensionData(req, res, next) {
             endpoint, 
             method: identifier 
         } = req.params;
-        const result = await hook["api/route/registered"](req.sessionID, endpoint, identifier, req.query);
+        const result = await hook["api/route/registered"](req.sessionID, endpoint, identifier, req.query, true);
         return res.json({
             status: "success",
             data: result
