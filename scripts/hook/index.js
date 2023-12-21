@@ -49,6 +49,11 @@ import orderCreateFromCart from "./order/create-form-cart.js";
 import memberCreate from "./member/create.js";
 import memberDelete from "./member/delete.js";
 import memberUpdate from "./member/update.js";
+import navigationCreate from "./navigation/create.js";
+import navigationDelete from "./navigation/delete.js";
+import navigationUpdate from "./navigation/update.js";
+import navigationAddSection from "./navigation/add-section.js";
+import navigationSetSection from "./navigation/set-section.js";
 import pageCreate from "./page/create.js";
 import pageDelete from "./page/delete.js";
 import pageUpdate from "./page/update.js";
@@ -71,6 +76,7 @@ import scriptDelete from "./script/delete.js";
 import scriptUpdate from "./script/update.js";
 import searchBackend from "./search/backend.js";
 import searchFrontend from "./search/frontend.js";
+import sectionCreate from "./section/create.js";
 import sessionSigninRequest from "./session/signin/request.js";
 import sessionSigninVerify from "./session/signin/verify.js";
 import settingCoreUpdateBrand from "./setting/core/update-brand.js";
@@ -138,6 +144,11 @@ export default {
     "member/create": memberCreate,
     "member/delete": memberDelete,
     "member/update": memberUpdate,
+    "navigation/create": navigationCreate,
+    "navigation/delete": navigationDelete,
+    "navigation/update": navigationUpdate,
+    "navigation/add-section": navigationAddSection,
+    "navigation/set-section": navigationSetSection,
     "order/cancel": orderCancel,
     "order/create": orderCreate,
     "order/create-from-cart": orderCreateFromCart,
@@ -163,6 +174,7 @@ export default {
     "script/update": scriptUpdate,
     "search/backend": searchBackend,
     "search/frontend": searchFrontend,
+    "section/create": sectionCreate,
     "session/signin/request": sessionSigninRequest,
     "session/signin/verify": sessionSigninVerify,
     "setting/core/update-brand": settingCoreUpdateBrand,

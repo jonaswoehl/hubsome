@@ -643,6 +643,10 @@ textarea {
     height: fit-content;
 }
 
+input[disabled] {
+    opacity: 0.2;
+}
+
 label {
     display: block;
     margin-bottom: 0.2rem;

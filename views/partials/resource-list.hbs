@@ -89,6 +89,12 @@
                     <div>Unternehmen</div>
                     <div>Aktiv</div>
                 {{/has}}
+                {{#has ../resource_string "regex" "navigation"}}
+                    <div></div>
+                    <div>Name</div>
+                    <div>ID</div>
+                    <div>Anzahl Abschnitte</div>
+                {{/has}}
             </div>
             {{#foreach current}}
                <a href="/backend/{{../../resource_string}}/edit?uuid={{uuid}}" class="item">
@@ -210,6 +216,16 @@
                             {{#with business}}
                                 <div class="description">{{#if alias}}{{alias}}{{else}}{{name}}{{/if}}</div>
                             {{/with}}
+                        </div>
+                        <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                    {{/has}}
+                    {{#has (instanceOf this) "regex" "navigation"}}
+                        <div>{{{avatar first_initial=name}}}</div>
+                        <div>
+                            {{name}}
+                        </div>
+                        <div>
+                            {{code}}
                         </div>
                         <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
                     {{/has}}

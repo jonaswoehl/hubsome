@@ -40,6 +40,9 @@ import memberUpdate from "./member/update.js";
 import membershipCreate from "./membership/create.js";
 import membershipDelete from "./membership/delete.js";
 import membershipUpdate from "./membership/update.js";
+import navigationCreate from "./navigation/create.js";
+import navigationDelete from "./navigation/delete.js";
+import navigationUpdate from "./navigation/update.js";
 import orderCreate from "./order/create.js";
 import orderDelete from "./order/delete.js";
 import orderUpdate from "./order/update.js";
@@ -128,6 +131,9 @@ export default {
     "membership/create": membershipCreate,
     "membership/delete": membershipDelete,
     "membership/update": membershipUpdate,
+    "navigation/create": navigationCreate,
+    "navigation/delete": navigationDelete,
+    "navigation/update": navigationUpdate,
     "order/create": orderCreate,
     "order/delete": orderDelete,
     "order/update": orderUpdate,

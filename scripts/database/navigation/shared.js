@@ -1,23 +1,29 @@
-// --------------------------------------------------
-// needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database
-// --------------------------------------------------
 import * as navigationHasResource from "../navigation_has_resource/index.js";
-import * as locale from "../../locale/index.js";
-import * as shared from "../../shared/index.js";
+import * as section from "../section/index.js";
 const database = {
-    navigationHasResource: navigationHasResource
+    section,
+    navigationHasResource
 }
 
-function extend(navigationItem) {
-    return new Promise(async function(resolve, reject) {
-        try {
-            navigationItem.section = await database.navigationHasResource.section.getSection(navigationItem.uuid);
-            resolve(navigationItem)
-        } catch(error) {
-            reject(error)
+async function extend(navigationItem) {
+    try {
+        navigationItem.section = await database.navigationHasResource.section.getSectionUuid(navigationItem.uuid);
+        if (navigationItem.section) {
+            const sections = [];
+            for (const uuid of navigationItem.section) {
+                const sectionData = await database.section.data.get(uuid);
+                await database.section.shared.extend(sectionData);
+                sections.push(sectionData)
+            }
+            navigationItem.section = sections;
         }
-    })
+        navigationItem._resource = "navigation";
+        return navigationItem
+    } catch(error) {
+        throw error
+    }
 }
 
-  export {extend}
+export {
+    extend
+}

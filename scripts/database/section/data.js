@@ -1,10 +1,23 @@
 import connection from "../setup/connection.js";
+import { create as createUuid } from "../../shared/uuid.js";
+const shared = {
+    uuid: {
+        create: createUuid
+    }
+}
 
-function create(sectionUuid, title, subdivided, userUuid) {
+function create(sectionData) {
     return new Promise(function(resolve, reject) {
+        console.log(sectionData)
+        const {
+            uuid,
+            title = null,
+            subdivided,
+            created_by
+        } = sectionData;
         connection.query({
             sql: "INSERT INTO section (uuid, title, subdivided, created_by) VALUES (?, ?, ?, ?)",
-            values: [sectionUuid, title, subdivided, userUuid]
+            values: [uuid, title, subdivided, created_by]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)
@@ -34,11 +47,17 @@ function get(sectionUuid) {
     })
 }
 
-function update(sectionUuid, title, subdivided, userUuid) {
+function update(sectionData) {
     return new Promise(function(resolve, reject) {
+        const {
+            uuid,
+            title,
+            subdivided,
+            updated_by
+        } = sectionData;
         connection.query({
             sql: "UPDATE section SET title=?, subdivided=?, updated_by=? WHERE uuid=?",
-            values: [title, subdivided, userUuid, sectionUuid]
+            values: [title, subdivided, updated_by, uuid]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)
@@ -64,4 +83,9 @@ function remove(sectionUuid) {
     })
 }
 
-export {get, update, create, remove}
+export {
+    get, 
+    update, 
+    create, 
+    remove
+}

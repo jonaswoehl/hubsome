@@ -21,23 +21,6 @@ function clear(navigationUuid) {
     })
 }
 
-function getSection(navigationUuid, extend) {
-    return new Promise(async function(resolve, reject) {
-        const sectionUuid = await getSectionUuid(navigationUuid);
-        if (sectionUuid !== null) {
-            const tmpArray = [];
-            for (const sectionItem of sectionUuid) {
-                const sectionData = await database.section.data.get(sectionItem.resource_uuid);
-                await database.section.shared.extend(sectionData);
-                tmpArray.push(sectionData)
-            }
-            resolve(tmpArray)
-        } else {
-            resolve(null)
-        }
-    })
-}
-
 function getSectionUuid(navigationUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -47,10 +30,15 @@ function getSectionUuid(navigationUuid) {
             if (error) {
                 reject(error)
             } else {
-                if (results.length > 0) {
-                    resolve(results)
-                } else {
-                    resolve(null)
+                switch (results.lenght) {
+                    case 0:
+                        resolve(null);
+                        break;
+                    default:
+                        resolve(results.map(function(item) {
+                            return item.resource_uuid
+                        }));
+                        break;
                 }
             }
         })
@@ -114,4 +102,9 @@ function removeSection(navigationUuid, sectionUuid) {
     })
 }
 
-export {getSection, getSectionUuid, update, create, removeSection}
+export {
+    getSectionUuid, 
+    update, 
+    create, 
+    removeSection
+}
