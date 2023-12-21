@@ -1,60 +1,63 @@
-{{!-- insert for the header of the content --}}
-{{#insert "backend_content-header"}}
-  <div class="content-header_item content-header_icons">
-    <div class="content-header_icon-section">
-      <a class="content-header_icon" href="/backend/business/delete?uuid={{navigation.uuid}}">{{{svg "images/icons/bin.svg"}}}</a>
-    </div>
-  </div>
-  <button class="content-header_item button button_main-action" type="submit" name="button" form="form_navigation-edit">Speichern</button>
-{{/insert}}
+{{#get @root.navigation (concat "uuid:" connection.request.query.uuid)}}
+    <form {{on "submit" "navigation/update" option-uuid=uuid target=".target:not(.placeholder) :is(input)[name]:not([name=query])"}}>
+        <aside>
 
-{{!-- main content --}}
-<div class="content-item content-profile-header">
-  {{{avatar first_initial=navigation.name update=false resource_group="navigation" resource_uuid=navigation.uuid size="s"}}}
-  <div class="">
-    <div class="content-profile-header-primary">{{navigation.name}}</div>
-    <div class="content-profile-header-secondary">{{> profile-header_event resource=navigation}}</div>
-  </div>
-</div>
+        </aside>
+        <article>
+            {{> resource-edit-header}}
+            <section class="target">
+                <label for="name">Bezeichnung</label>
+                <input type="text" name="name" value="{{name}}">
+                <label for="code">ID</label>
+                <input type="text" name="code" value="{{code}}">
+            </section>
+            <section>
+                {{#foreach section}}
+                    {{> section section=this}}
+                {{/foreach}}
+                {{> section placeholder=true}}
+            </section>
+        </article>
+        <aside>
+        </aside>
+    </form>
+{{/get}}
 
-<form id="form_navigation-edit" data-uuid="{{navigation.uuid}}" data-resource-group="{{navigation.resource_group}}" data-shortcut="true">
-    <div class="navigation-information">
-      <div class="form_input-container">
-        <label class="form_input-label" for="name">Name der Navigation</label>
-        <input type="text" name="name" value="{{navigation.name}}" placeholder="Titel der Navigation">
-      </div>
-      <div class="form_input-container">
-        <label class="form_input-label" for="code">ID der Navigation</label>
-        <input class="input-uuid" type="text" name="code" value="{{navigation.code}}" placeholder="ID der Navigation">
-      </div>
+{{#*inline "section"}}
+    <div class="target section {{#if placeholder}}placeholder{{/if}}">
+        {{#if placeholder}}
+            <label for="section_placeholder_title">Titel</label>
+            <input type="text" name="section_placeholder_title" {{#unless subdivided}}disabled{{/unless}} placeholder="Abschnittstitel">
+            <label for="section_placeholder_subdivided">Hat Unterabschnitte</label>
+            {{> input/toggle active=section.subdivided name="section_placeholder_subdivided"}}
+            <label for="section_placeholder_page">Seiten</label>
+            {{> input/multi-select option=@root.page name="section_placeholder_page"}}
+            <div class="button" data-action="add">Hinzufügen</div>
+        {{else}}
+            <label for="section_{{uuid}}_title">Titel</label>
+            <input type="text" name="section_{{uuid}}_title" {{#unless subdivided}}disabled{{/unless}} placeholder="Abschnittstitel" value="{{title}}">
+            <label for="section_{{uuid}}_subdivided">Hat Unterabschnitte</label>
+            {{> input/toggle active=section.subdivided name=(concat "section_" uuid "_subdivided")}}
+            <label for="section_{{uuid}}_page">Seiten</label>
+            {{> input/multi-select option=@root.page result=section.item name=(concat "section_" uuid "_page")}}
+            <div class="button" data-action="delete">Löschen</div>
+        {{/if}}
     </div>
-    {{#if navigation.section}}
-      {{!-- if sections were already defined insert them --}}
-      {{#foreach navigation.section}}
-        {{> setting_navigation-section section=this page=../page}}
-      {{/foreach}}
-    {{else}}
-      <div class="setting-navigation-status">
-        Bisher wurden für die Navigation "{{navigation.name}}" keine Elemente definiert.<br>
-        Beginnen Sie mit dem ersten Abschnitt.
-      </div>
-      {{!-- insert empty template if no sections were defined yet --}}
-      {{> setting_navigation-section template=true subdivided=false}}
-    {{/if}}
-    <div id="section-add-toggle" class="icon-toggle">
-      <div>Navigationsabschnitt hinzufügen</div>
-      {{{svg "/images/icons/add.svg"}}}
-    </div>
-</form>
+{{/inline}}
 
-{{!-- custom inserts into layout --}}
-{{!-- overlays --}}
-{{#insert "overlay"}}
-  {{> overlay/success}}
-  {{> overlay/error}}
-  {{> overlay/progress}}
-{{/insert}}
-{{!-- scripts --}}
-{{#insert "scripts"}}
-  <script type="text/javascript" src="{{asset "scripts/navigation.js"}}"></script>
-{{/insert}}
+<script>
+    const toggleSubdivided = document.querySelectorAll(".section .toggle");
+    for (const item of toggleSubdivided) {
+        item.addEventListener("click", function() {
+            const target = item.parentNode.querySelector("input[name=title]");
+            switch (item.dataset.active) {
+                case "true":
+                    item.closest(".section").querySelector("input[name$=title]").removeAttribute("disabled")
+                    break;
+                case "false":
+                    item.closest(".section").querySelector("input[name$=title]").setAttribute("disabled", "")
+                    break;
+            }
+        })
+    }
+</script>

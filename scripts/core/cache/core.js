@@ -115,6 +115,56 @@ function cacheOriginalItem(resource, item) {
     return true
 }
 
+async function cacheAllResources() {
+    const resources = [
+        "advisor",
+        "api",
+        "article",
+        "business",
+        "cart",
+        "chat",
+        "component",
+        "cookie",
+        "country",
+        "currency",
+        "division",
+        "email",
+        "event",
+        "extension",
+        "field",
+        "file",
+        "gender",
+        "inquiry",
+        "locale",
+        "mailbox",
+        "member",
+        "membership",
+        "message",
+        "navigation",
+        "order",
+        "page",
+        "policy",
+        "post",
+        "promotion",
+        "role",
+        "script",
+        "section",
+        "tag",
+        "user",
+        "vacancy"
+    ];
+    for (const resource of resources) {
+        const resourceItems = await database[resource].all.get();
+        if (!resourceItems) {
+            continue
+        }
+        for (const resourceItem of resourceItems) {
+            cacheOriginalItem(resource, resourceItem)
+        }
+    }
+    return true
+}
+
 async function addDatabaseArticle(articleUuid) {
     try {
         const articleCached = cache.get("article");
@@ -722,6 +772,9 @@ async function initialize() {
         await initializeListener();
         // setting
         await initializeDatabaseSetting();
+
+        await cacheAllResources();
+
         // field
         await initializeDatabaseField();
         // advisor

@@ -3,7 +3,7 @@
         <span><a href="/backend/{{instanceOf this}}">{{terminology type="resource" term=(instanceOf this)}}</a>:</span>
         <span>
             <strong>
-                {{#has (instanceOf this) "regex" "api|article|business|role|tag"}}{{name}}{{/has}}
+                {{#has (instanceOf this) "regex" "api|article|business|navigation|role|tag"}}{{name}}{{/has}}
                 {{#has (instanceOf this) "regex" "page|post|vacancy"}}{{title}}{{/has}}
                 {{#has (instanceOf this) "regex" "member|user|advisor"}}{{first_name}} {{last_name}}{{/has}}
             </strong>
@@ -20,7 +20,7 @@
         <form id="overlay-{{instanceOf this}}-delete" class="overlay-static overlay-confirm hidden" {{on "submit" (concat (instanceOf this) "/delete") option-uuid=uuid target="input" name=(concat (instanceOf this) "-delete")}}>
             <h2>Möchten Sie {{terminology type="resource" term=(instanceOf this)}} wirklich löschen?</h2>
             <p>Das Löschen kann im Anschluss nicht mehr rückgänig gemacht werden.</p>
-            {{#has (instanceOf this) "regex" "api|article|business|cookie|field|role|script|tag"}}
+            {{#has (instanceOf this) "regex" "api|article|business|cookie|field|navigation|role|script|tag"}}
                 <input type="text" name="name" placeholder="Geben Sie zur Bestätigung '{{name}}' ein.">
             {{/has}}
             {{#has (instanceOf this) "regex" "page|post"}}
