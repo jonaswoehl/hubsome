@@ -141,31 +141,88 @@ function initializeListener(parentElement) {
     })
     socket.emit("register-listener", listenerUuid.length > 0 ? listenerUuid : null);
     for (const listener of listeners) {
-        const { listenerUuid, listenerEvent, listenerTimeout, listenerTarget, listenerName, listenerFor, listenerOf, listenerType } = listener.dataset;
-        if (listenerOf) {
-            continue
-        }
-        if (listenerFor) {
-            console.log(listenerFor)
-            const listenerTarget = document.querySelector(`[data-listener-name="${listenerFor}"]`);
-            console.log(listenerTarget)
-            const { listenerEvent: listenerTargetEvent } = listenerTarget.dataset;
+        try {
+            const { listenerUuid, listenerEvent, listenerTimeout, listenerTarget, listenerName, listenerFor, listenerOf, listenerType } = listener.dataset;
+            if (listenerOf) {
+                continue
+            }
+            if (listenerFor) {
+                const listenerTarget = document.querySelector(`[data-listener-name="${listenerFor}"]`);
+                const { listenerEvent: listenerTargetEvent } = listenerTarget.dataset;
+                switch (listenerEvent) {
+                    case "init":
+                        executeForListener(getListenerForOptions(listener));
+                        break;
+                    case "drop":
+                        listenerTarget.addEventListener("dragover", function(event) {
+                            event.preventDefault()
+                        })
+                        break;
+                    case "mutation":
+                        break;
+                }
+                listener.removeEventListener(listenerEvent, executeForListener);
+                listener.addEventListener(listenerEvent, executeForListener);
+                const timeout = [];
+                function executeForListener(event) {
+                    event.preventDefault();
+                    if (listenerTimeout) {
+                        // clear all current timeouts
+                        for (const item of timeout) {
+                            window.clearTimeout(item)
+                        }
+                        // create a timeout and store the id for reference in the timout array
+                        // avoids one socket request per key stroke
+                        const timeoutID = window.setTimeout(executeDispatch, parseInt(listenerTimeout));
+                        timeout.push(timeoutID);
+                    } else {
+                        executeDispatch();
+                    }
+                    function executeDispatch() {
+                        const eventObject = new Event(listenerTargetEvent, {
+                            cancelable: true
+                        });
+                        eventObject.listener = {
+                            trigger: listenerUuid
+                        }
+                        listenerTarget.dispatchEvent(eventObject);
+                    }
+                }
+                continue
+            }
+            function getListenerForOptions(target) {
+                return {
+                    preventDefault: function() {
+                        return true
+                    },
+                    target
+                }
+            }
             switch (listenerEvent) {
                 case "init":
-                    executeForListener(getListenerForOptions(listener));
-                    break;
+                    executeListener(getListenerForOptions(listener));
+                    continue;
                 case "drop":
-                    listenerTarget.addEventListener("dragover", function(event) {
+                    listener.addEventListener("dragover", function(event) {
                         event.preventDefault()
                     })
                     break;
                 case "mutation":
+                    const observer = new MutationObserver(function(mutationList, observer) {
+                        console.log(mutationList)
+                        executeListener(getListenerForOptions(listener))
+                    });
+                    observer.observe(listener, {
+                        attributes: false,
+                        childList: true,
+                        subtree: true
+                    })
                     break;
             }
-            listener.removeEventListener(listenerEvent, executeForListener);
-            listener.addEventListener(listenerEvent, executeForListener);
+            listener.removeEventListener(listenerEvent, executeListener);
+            listener.addEventListener(listenerEvent, executeListener);
             const timeout = [];
-            function executeForListener(event) {
+            function executeListener(event) {
                 event.preventDefault();
                 if (listenerTimeout) {
                     // clear all current timeouts
@@ -174,151 +231,96 @@ function initializeListener(parentElement) {
                     }
                     // create a timeout and store the id for reference in the timout array
                     // avoids one socket request per key stroke
-                    const timeoutID = window.setTimeout(executeDispatch, parseInt(listenerTimeout));
+                    const timeoutID = window.setTimeout(executeSocket, parseInt(listenerTimeout));
                     timeout.push(timeoutID);
                 } else {
-                    executeDispatch();
+                    executeSocket();
                 }
-                function executeDispatch() {
-                    const eventObject = new Event(listenerTargetEvent, {
-                        cancelable: true
-                    });
-                    eventObject.listener = {
-                        trigger: listenerUuid
-                    }
-                    listenerTarget.dispatchEvent(eventObject);
-                }
-            }
-            continue
-        }
-        function getListenerForOptions(target) {
-            return {
-                preventDefault: function() {
-                    return true
-                },
-                target
-            }
-        }
-        switch (listenerEvent) {
-            case "init":
-                executeListener(getListenerForOptions(listener));
-                continue;
-            case "drop":
-                listener.addEventListener("dragover", function(event) {
-                    event.preventDefault()
-                })
-                break;
-            case "mutation":
-                const observer = new MutationObserver(function(mutationList, observer) {
-                    console.log(mutationList)
-                    executeListener(getListenerForOptions(listener))
-                });
-                observer.observe(listener, {
-                    attributes: false,
-                    childList: true,
-                    subtree: true
-                })
-                break;
-        }
-        listener.removeEventListener(listenerEvent, executeListener);
-        listener.addEventListener(listenerEvent, executeListener);
-        const timeout = [];
-        function executeListener(event) {
-            event.preventDefault();
-            if (listenerTimeout) {
-                // clear all current timeouts
-                for (const item of timeout) {
-                    window.clearTimeout(item)
-                }
-                // create a timeout and store the id for reference in the timout array
-                // avoids one socket request per key stroke
-                const timeoutID = window.setTimeout(executeSocket, parseInt(listenerTimeout));
-                timeout.push(timeoutID);
-            } else {
-                executeSocket();
-            }
-            async function executeSocket() {
-                class TargetData {
-                    constructor(element) {
-                        this.attributes = {};
-                        for (const attribute of element.attributes) {
-                            this.attributes[attribute.name] = attribute.value
-                        }
-                        this.tag = element.tagName.toLowerCase();
-                        this.type = element.type ?? null;
-                        switch (element.type) {
-                            case "checkbox":
-                                this.value = element.checked;
-                                break;
-                            default:
-                                this.value = element.value !== "" ? element.value : null;
-                                break;
-                        }
-                        
-                    }
-                }
-                // necessary in case a child element of the listener target triggers the event
-                const target = event.target.dataset.listenerUuid ? event.target : event.target.closest("[data-listener-uuid]")
-                const targetDefault = new TargetData(target);
-                const targetCustom = listenerTarget ? [...target.querySelectorAll(listenerTarget)].map(function(item) {
-                    return new TargetData(item)
-                }) : null;
-                const { listenerType } = target.dataset;
-                emitSocket();
-                switch (listenerType) {
-                    case "transfer":
-                        transferTarget(target, listenerName);
-                        return;
-                }
-                function emitSocket(trigger) {
-                    socket.emit("listener", {
-                        uuid: listenerUuid,
-                        target: targetCustom ?? targetDefault,
-                        trigger: trigger ?? (event.listener?.trigger ?? null)
-                    });
-                }
-
-                const targetListenerName = target.dataset.listenerName;
-                if (targetListenerName) {
-                    const listenerOf = document.querySelectorAll(`[data-listener-of="${targetListenerName}"][data-listener-event="${target.dataset.listenerEvent}"]`);
-                    for (const item of listenerOf) {
-                        const { listenerUuid, listenerType, listenerName } = item.dataset;
-                        switch (listenerType) {
-                            case "transfer":
-                                transferTarget(item, listenerName);
-                                break;
-                            default:
-                                emitSocket(listenerUuid);
-                                break;
+                async function executeSocket() {
+                    class TargetData {
+                        constructor(element) {
+                            this.attributes = {};
+                            for (const attribute of element.attributes) {
+                                this.attributes[attribute.name] = attribute.value
+                            }
+                            this.tag = element.tagName.toLowerCase();
+                            this.type = element.type ?? null;
+                            switch (element.type) {
+                                case "checkbox":
+                                    this.value = element.checked;
+                                    break;
+                                default:
+                                    this.value = element.value !== "" ? element.value : null;
+                                    break;
+                            }
+                            
                         }
                     }
-                }
-
-                async function transferTarget(item, receiveName) {
-                    if (!(item.tagName === "INPUT" && item.type === "file")) {
-                        return
+                    // necessary in case a child element of the listener target triggers the event
+                    const target = event.target.dataset.listenerUuid ? event.target : event.target.closest("[data-listener-uuid]")
+                    const targetDefault = new TargetData(target);
+                    const targetCustom = listenerTarget ? [...target.querySelectorAll(listenerTarget)].map(function(item) {
+                        return new TargetData(item)
+                    }) : null;
+                    const { listenerType } = target.dataset;
+                    emitSocket();
+                    switch (listenerType) {
+                        case "transfer":
+                            transferTarget(target, listenerName);
+                            return;
                     }
-                    const { name, type, size } = item.files[0];
-                    const transferOptions = {
-                        name,
-                        size,
-                        type
-                    };
-                    function readFile() {
-                        return new Promise(function(resolve, reject) {
-                            const reader = new FileReader();
-                            reader.addEventListener("loadend", function(event) {
-                                if (event.target.readyState === FileReader.DONE) {
-                                    resolve(reader.result)
-                                }
-                            }, false);
-                            reader.readAsArrayBuffer(item.files[0]);
-                        })
+                    function emitSocket(trigger) {
+                        socket.emit("listener", {
+                            uuid: listenerUuid,
+                            target: targetCustom ?? targetDefault,
+                            trigger: trigger ?? (event.listener?.trigger ?? null)
+                        });
                     }
-                    const buffer = await readFile();
-                    socket.transfer(receiveName, buffer, transferOptions)
+    
+                    const targetListenerName = target.dataset.listenerName;
+                    if (targetListenerName) {
+                        const listenerOf = document.querySelectorAll(`[data-listener-of="${targetListenerName}"][data-listener-event="${target.dataset.listenerEvent}"]`);
+                        for (const item of listenerOf) {
+                            const { listenerUuid, listenerType, listenerName } = item.dataset;
+                            switch (listenerType) {
+                                case "transfer":
+                                    transferTarget(item, listenerName);
+                                    break;
+                                default:
+                                    emitSocket(listenerUuid);
+                                    break;
+                            }
+                        }
+                    }
+    
+                    async function transferTarget(item, receiveName) {
+                        if (!(item.tagName === "INPUT" && item.type === "file")) {
+                            return
+                        }
+                        const { name, type, size } = item.files[0];
+                        const transferOptions = {
+                            name,
+                            size,
+                            type
+                        };
+                        function readFile() {
+                            return new Promise(function(resolve, reject) {
+                                const reader = new FileReader();
+                                reader.addEventListener("loadend", function(event) {
+                                    if (event.target.readyState === FileReader.DONE) {
+                                        resolve(reader.result)
+                                    }
+                                }, false);
+                                reader.readAsArrayBuffer(item.files[0]);
+                            })
+                        }
+                        const buffer = await readFile();
+                        socket.transfer(receiveName, buffer, transferOptions)
+                    }
                 }
             }
+        } catch(error) {
+            console.log(error)
         }
     }
 }
