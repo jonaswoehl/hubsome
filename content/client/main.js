@@ -210,7 +210,6 @@ function initializeListener(parentElement) {
                 break;
             case "mutation":
                 const observer = new MutationObserver(function(mutationList, observer) {
-                    console.log(mutationList)
                     executeListener(getListenerForOptions(listener))
                 });
                 observer.observe(listener, {
