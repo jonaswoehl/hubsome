@@ -1,3 +1,4 @@
+import access from "./access.js";
 import api from "./api.js";
 import array from "./array.js";
 import asset from "./asset.js";
@@ -38,6 +39,7 @@ import thumbnail from "./thumbnail.js";
 import typeOf from "./type_of.js";
 
 export {
+    access,
     api, 
     array, 
     asset, 
