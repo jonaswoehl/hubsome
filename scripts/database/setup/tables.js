@@ -513,7 +513,7 @@ export default {
       title VARCHAR(50) NOT NULL,
       description VARCHAR(100),
       name VARCHAR(50) NOT NULL,
-      address VARCHAR(50) NOT NULL,
+      email VARCHAR(50) NOT NULL,
       server VARCHAR(50) NOT NULL,
       user VARCHAR(50) NOT NULL,
       password VARCHAR(200) NOT NULL,

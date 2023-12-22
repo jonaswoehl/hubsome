@@ -29,7 +29,7 @@ export default function(route, options) {
             options.data = data;
         }
         const tag = getAsyncTag(options.hash);
-        const body = options.fn(this);
+        const body = options.fn(this, options);
         return `<${tag} data-async-uuid="${uuid}">${body}</${tag}>`
     } catch(error) {
         if (options.data) {
@@ -38,6 +38,6 @@ export default function(route, options) {
             data.error = error;
             options.data = data;
         }
-        return options.fn(this)
+        return options.fn(this, options)
     }
 }

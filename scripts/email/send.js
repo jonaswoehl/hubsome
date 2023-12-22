@@ -1,17 +1,26 @@
 import connection from "./connection.js";
-import * as core from "../core/index.js";
+import { get } from "../database/mailbox/all.js";
+const database = {
+    mailbox: {
+        all: {
+            get
+        }
+    }
+}
 
 export default async function (emailData, recipientData, mailboxData) {
     try {
-        const context = {
-            recipient: recipientData
-        };
+        if (!mailboxData) {
+            const mailboxes = await database.mailbox.all.get();
+            if (!mailboxes) {
+                throw `no mailboxes defined and no custom mailbox data provided`
+            }
+            mailboxData = mailboxes.at(0)
+        }
         await connection.sendMail({
-            from: `${mailboxData.name}<${mailboxData.address}>`,
+            from: `${mailboxData.name}<${mailboxData.email}>`,
             to: recipientData.email,
-            subject: emailData.subject,
-            text: emailData.text,
-            html: emailData.html
+            ...emailData
         });
     } catch (error) {
         throw error
