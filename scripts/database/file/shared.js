@@ -1,12 +1,14 @@
 import { get } from "../file_has_resource/data.js";
 import { get as getTag } from "../tag/data.js";
 import { extend as extendTag } from "../tag/shared.js";
+import * as policy from "../policy/index.js";
 const database = {
     fileHasResource: {
         data: {
             get
         }
     },
+    policy,
     tag: {
         data: {
             get: getTag
@@ -32,6 +34,16 @@ async function extend(fileItem) {
                     resultArray.push(tagData)
                 }
                 fileItem.tag = resultArray;
+            }
+            fileItem.policy = await database.fileHasResource.data.get(fileItem.uuid, "policy");
+            if (fileItem.policy) {
+                const policyArray = [];
+                for (const policyUuid of fileItem.policy) {
+                    const data = await database.policy.data.get(policyUuid);
+                    await database.policy.shared.extend(data)
+                    policyArray.push(data)
+                }
+                fileItem.policy = policyArray;
             }
             fileItem._resource = "file";
         } catch(error) {}

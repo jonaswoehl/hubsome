@@ -207,7 +207,13 @@ async function getApi(context) {
     }
 }
 
-async function getShared(context) {
+/**
+ * get the shared context for non-backend routes (api, frontend)
+ * @param {*} context the context object that will be extended
+ * @param {string} requestTarget "frontend" is implicit, "api" needs to be provided
+ * @returns 
+ */
+async function getShared(context, requestTarget) {
     try {
         context.page = null;
         const page = cacheCore.get("page");
@@ -278,10 +284,20 @@ async function getShared(context) {
         // ----------
         const file = cacheCore.get("file");
         context.file = null;
-        if (file !== null) {
+        if (file) {
             context.file = [];
             for (const fileItem of file) {
                 if (fileItem.kind === "file") {
+                    if (requestTarget !== "api") {
+                        try {
+                            const passes = hook["policy/verify"](fileItem, context.session.issuer.frontend, context.session.issuer.frontend.resource);
+                            if (!passes) {
+                                throw `not passing policy`
+                            }
+                        } catch(error) {
+                            continue
+                        }
+                    }
                     context.file.push(fileItem)
                 }
             }

@@ -1,5 +1,5 @@
 {{#get @root.policy (concat "uuid:" connection.request.query.uuid)}}
-    <form {{on "submit" "policy/update" option-uuid=uuid target="input[name=name], input[name=active], .policy-item:not(.placeholder) :is(input, select)[name]:not([name=query])"}}>
+    <form {{on "submit" "policy/update" option-uuid=uuid target="input[name=name], input[name=active], input[name=code], .policy-item:not(.placeholder) :is(input, select)[name]:not([name=query])"}}>
         <aside>
 
         </aside>

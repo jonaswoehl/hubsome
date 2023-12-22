@@ -12,6 +12,7 @@ export default async function (target, options, utility) {
         fileData.updated_by = updated_by;
         fileData.field = [];
         fileData.tag = [];
+        fileData.policy = [];
         for (const item of target) {
             switch (item.attributes.name) {
                 case "tag_internal":
@@ -20,6 +21,13 @@ export default async function (target, options, utility) {
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
                             fileData.tag.push(uuid)
+                        }
+                    }
+                    break;
+                case "policy":
+                    if (item.value) {
+                        for (const uuid of item.value.split(",")) {
+                            fileData.policy.push(uuid)
                         }
                     }
                     break;

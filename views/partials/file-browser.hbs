@@ -75,6 +75,8 @@
             <input type="text" name="version" value="{{version}}">
             <label for="tag">Tags</label>
             {{> input/multi-select name="tag" option=@root.tag result=tag}}
+            <label for="policy">Berechtigungen</label>
+            {{> input/multi-select name="policy" option=@root.policy result=policy}}
             <button type="submit">Änderungen speichern</button>
         {{/with}}
     </form>

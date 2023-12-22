@@ -78,7 +78,7 @@ function update(policyData) {
         }
         connection.query({
             sql: "UPDATE policy SET code=?, name=?, active=?, updated_by=? WHERE uuid=?",
-            values: [name, active, updated_by, uuid]
+            values: [code, name, active, updated_by, uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)

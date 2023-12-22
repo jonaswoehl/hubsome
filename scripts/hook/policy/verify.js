@@ -26,6 +26,10 @@ export default function (resourceData, requestResourceData, resource) {
             throw "can not detect resource"
         }
         const requestResource = requestResourceData._resource || resource;
+        switch (requestResource) {
+            case "guest":
+                return false;
+        }
         let verified = false;
         for (const policy of resourceData.policy) {
             if (!policy.item) {

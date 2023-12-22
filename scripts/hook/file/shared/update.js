@@ -13,7 +13,7 @@ const database = {
 }
 
 import { rebuild } from "../../../core/cache/session.js";
-import { initializeDatabaseFile, getResourceByKey } from "../../../core/cache/core.js";
+import { initializeDatabaseFile, getResourceByKey, initializeDatabasePolicy } from "../../../core/cache/core.js";
 const core = {
     cache: {
         core: {
@@ -40,8 +40,11 @@ export default async function (fileData) {
             await file.system.rename(fileDataCurrent, fileData.name)
         }
         await database.file.data.update(fileData);
-        await database.fileHasResource.data.update(fileData.uuid, "tag", fileData.tag);
+        for (const resource of ["tag", "policy"]) {
+            await database.fileHasResource.data.update(fileData.uuid, resource, fileData[resource]);
+        }
         await core.cache.core.initializeDatabaseFile();
+        await initializeDatabasePolicy();
         await core.cache.session.rebuild();
         return core.cache.core.getResourceByKey("file", "uuid", fileData.uuid, false)
     } catch(error) {
