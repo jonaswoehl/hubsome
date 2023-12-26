@@ -8,6 +8,7 @@ import path from "path";
 // --------------------------------------------------
 import * as config from "../config.js";
 import * as core from "../scripts/core/index.js";
+import hook from "../scripts/hook/index.js";
 // --------------------------------------------------
 // routes
 // --------------------------------------------------
@@ -18,16 +19,13 @@ import signinRoute from "./functional/signin.js";
 import signoutRoute from "./functional/signout.js";
 import downloadRoute from "./functional/download.js";
 import errorRoute from "./functional/error.js";
+import { getResourceByKey } from "../scripts/core/cache/core.js";
 // --------------------------------------------------
 // setup of routes
 // --------------------------------------------------
 export default function (app) {
 	// Set the file extension of views to look up to .hbs
 	app.set("view engine", ".hbs");
-	// static routes
-	app.use(`/${config.app.client.alias}`, express.static(path.join(config.app.client.path, config.app.client.directory)));
-	app.use(`/${config.app.media.directory}`, express.static(path.join(config.app.media.path, config.app.media.directory)));
-	app.use(`/backend/${config.app.asset.directory}`, express.static(path.join(config.app.asset.path, config.app.asset.directory)));
 	const themeActive = core.cache.theme.get("data");
 	app.use("/assets", express.static(`content/themes/${themeActive.file.name}/assets`));
 
@@ -38,6 +36,35 @@ export default function (app) {
 		res.locals.session = structuredClone(req.session);
 		next();
 	})
+
+	// static routes
+	app.use(`/${config.app.client.alias}`, express.static(path.join(config.app.client.path, config.app.client.directory)));
+	const mediaDirectory = `/${config.app.media.directory}`;
+	app.use(`${mediaDirectory}/:resource/:uuid/:type`, function (req, res, next) {
+		try {
+			const resourceData = getResourceByKey(req.params.resource, "uuid", req.params.uuid);
+			switch (resourceData._resource) {
+				case "page":
+				case "post":
+					if (resourceData.restricted && !res.locals.session.signin?.frontend) {
+						throw `page is restricted and issuer not signed in`
+					}
+					break;
+				default:
+					break;
+			}
+			const passes = hook["policy/verify"](resourceData, res.locals.session.issuer.frontend, res.locals.session.issuer.frontend.resource);
+			if (!passes) {
+				throw `media not allowed for resource`
+			}
+			next();
+		} catch(error) {
+			console.log(error)
+			return res.sendStatus(404)
+		}
+	})
+	app.use(mediaDirectory, express.static(path.join(config.app.media.path, config.app.media.directory)));
+	app.use(`/backend/${config.app.asset.directory}`, express.static(path.join(config.app.asset.path, config.app.asset.directory)));
 
 	app.use("/signin", signinRoute);
 	app.use("/signout", signoutRoute);
