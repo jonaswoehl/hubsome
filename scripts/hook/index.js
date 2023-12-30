@@ -77,6 +77,7 @@ import scriptUpdate from "./script/update.js";
 import searchBackend from "./search/backend.js";
 import searchFrontend from "./search/frontend.js";
 import sectionCreate from "./section/create.js";
+import sessionPrivateRequest from "./session/private/request.js";
 import sessionSigninRequest from "./session/signin/request.js";
 import sessionSigninVerify from "./session/signin/verify.js";
 import settingCoreUpdateBrand from "./setting/core/update-brand.js";
@@ -175,6 +176,7 @@ export default {
     "search/backend": searchBackend,
     "search/frontend": searchFrontend,
     "section/create": sectionCreate,
+    "session/private/request": sessionPrivateRequest,
     "session/signin/request": sessionSigninRequest,
     "session/signin/verify": sessionSigninVerify,
     "setting/core/update-brand": settingCoreUpdateBrand,
