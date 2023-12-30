@@ -326,9 +326,9 @@ async function getFrontendPublic(context) {
         // get the business that runs the plattform and write it to the session for displaying purpose
         const coreBusinessUuid = await database.setting.core.brand.getBusiness();
         context.brand = {
-            business: cacheCore.get("business").find(function (item) {
+            business: cacheCore.get("business")?.find(function (item) {
                 return item.uuid === coreBusinessUuid
-            }),
+            }) ?? null,
             social: await database.setting.core.social.get()
         }
         context.core = {
