@@ -12,10 +12,10 @@ import { encrypt, decrypt } from "../../../shared/password.js";
 export default async function (sessionId, password) {
     const setting = core.cache.core.get("setting");
     const { data: sessionData } = await getBySessionId(sessionId);
-    if (!setting.core.access.frontend.private.password || !Array.isArray(setting.core.access.frontend.private.password)) {
+    if (!setting.core.access.private.password || !Array.isArray(setting.core.access.private.password)) {
         return true
     }
-    if (!setting.core.access.frontend.private.password.some(function(item) {
+    if (!setting.core.access.private.password.some(function(item) {
         return decrypt(item) === password
     })) {
         throw `no matching password found`
