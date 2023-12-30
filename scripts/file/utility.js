@@ -77,4 +77,19 @@ function makePathAbsolute(pathRelative, resourceGroup) {
     }
 }
 
-export { createMediaPathRelative, createPathRelative, createPathTree, makePathAbsolute };
+function getResourceDataFromPath(path) {
+    const pathComponents = path.split("/");
+    return {
+        resource: pathComponents.at(1),
+        uuid: pathComponents.at(2),
+        media_type: pathComponents.at(3)
+    }
+}
+
+export { 
+    createMediaPathRelative, 
+    createPathRelative, 
+    createPathTree, 
+    makePathAbsolute,
+    getResourceDataFromPath
+}

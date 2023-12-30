@@ -53,7 +53,7 @@ export default function (app) {
 				default:
 					break;
 			}
-			const passes = hook["policy/verify"](resourceData, res.locals.session.issuer.frontend, res.locals.session.issuer.frontend.resource);
+			const passes = hook["policy/verify"](resourceData, res.locals.session.issuer?.frontend, res.locals.session.issuer?.frontend?.resource);
 			if (!passes) {
 				throw `media not allowed for resource`
 			}

@@ -14,6 +14,7 @@ export default async function (target, options, utility) {
             business_uuid: undefined,
             gender_uuid: undefined,
             active: undefined,
+            field: [],
             updated_by
         }
         for (const item of target) {
@@ -25,10 +26,14 @@ export default async function (target, options, utility) {
                     memberData.gender_uuid = item.value;
                     break;
                 default:
-                    if (item.attributes.name in memberData === false) {
+                    if (item.attributes.name in memberData) {
+                        memberData[item.attributes.name] = item.value;
                         continue
                     }
-                    memberData[item.attributes.name] = item.value;
+                    memberData.field.push({
+                        code: item.attributes.name,
+                        value: item.value
+                    })
                     break;
             }
         }

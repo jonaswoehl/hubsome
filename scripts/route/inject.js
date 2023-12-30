@@ -74,17 +74,21 @@ async function getMetaDescription() {
 
 function getSiteHeader(siteData, type) {
     let injectStyle = null;
-    if (siteData.css_minified) {
-        injectStyle = siteData.css_minified
-    } else if (siteData.css) {
-        injectStyle = siteData.css
+    const head = [];
+    if (siteData) {
+        if (siteData.css_minified) {
+            injectStyle = siteData.css_minified
+        } else if (siteData.css) {
+            injectStyle = siteData.css
+        }
+        head.push(`<meta property="og:title" content="${siteData.title}"/>`);
+        head.push(`<meta property="og:description" content="${"excerpt" in siteData ? siteData.excerpt : ""}">`)
     }
-    return `
-        <meta property="og:title" content="${siteData.title}"/>
-        <meta property="og:description" content="${"excerpt" in siteData ? siteData.excerpt : ""}">
-        <meta property="og:type" content="${typeof type !== "undefined" && type == "post" ? "article": "website"}">
-        ${injectStyle ? `<style data-core-type="inject">${injectStyle}</style>`: ""}
-    `
+    head.push(`<meta property="og:type" content="${typeof type !== "undefined" && type == "post" ? "article": "website"}">`)
+    if (injectStyle) {
+        head.push(`<style data-core-type="inject">${injectStyle}</style>`)
+    }
+    return head.join("\r\n")
 }
 
 function getFooter(options) {
@@ -103,10 +107,12 @@ function getFooter(options) {
 
 function getSiteFooter(siteData, sessionId) {
     let injectScript = null;
-    if (siteData.js_minified) {
-        injectScript = siteData.js_minified
-    } else if (siteData.js) {
-        injectScript = siteData.js
+    if (siteData) {
+        if (siteData.js_minified) {
+            injectScript = siteData.js_minified
+        } else if (siteData.js) {
+            injectScript = siteData.js
+        }
     }
     const script = [];
     script.push(`<script type="text/javascript" src="/${config.app.client.alias}/socket${config.performance.minify ? ".min" : ""}.js"></script>`);
