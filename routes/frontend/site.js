@@ -14,6 +14,21 @@ import * as theme from "../../scripts/theme/index.js";
 import { getRenderingSiteLayout } from "../../scripts/theme/active.js";
 import hook from "../../scripts/hook/index.js";
 
+router.get("/*", function(req, res, next) {
+    const setting = core.cache.core.get("setting");
+    if (!setting.core.access.private.active || res.locals.session.signin?.frontend) {
+        return next()
+    }
+    if (!core.cache.theme.get("view").includes("private")) {
+        throw `mising 'private' view`
+    }
+    res.locals.inject.header = route.inject.getSiteHeader();
+    res.locals.inject.footer = route.inject.getSiteFooter(null, req.sessionID);
+    return res.render("private", {
+        title: "Privat"
+    })
+})
+
 router.get("/*", async function (req, res) {
     const localeAssigned = res.locals.connection.request.locale;
     const routeItem = route.slug.getRouteItem(req.params["0"], localeAssigned);

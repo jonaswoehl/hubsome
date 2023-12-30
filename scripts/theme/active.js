@@ -120,7 +120,7 @@ function getRenderingSiteLayout(siteData) {
             if (mapping.type !== "layout") {
                 continue
             }
-            if (siteData.tag?.some(function(item) {
+            if (siteData?.tag?.some(function(item) {
                 return item.uuid === mapping.tag_uuid
             })) {
                 return mapping.view

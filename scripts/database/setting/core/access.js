@@ -9,7 +9,11 @@ class Init {
         this.frontend = {
             advisor: true,
             member: true
-        }
+        },
+        this.backend = {
+            user: true
+        },
+        this.private = false;
     }
 }
 
