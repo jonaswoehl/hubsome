@@ -10,7 +10,7 @@ async function extend(vacancyItem) {
     try {
         if (vacancyItem.business_uuid) {
             vacancyItem.business = await database.business.data.get(vacancyItem.business_uuid);
-            await database.business.shared.extendResource(vacancyItem.business);
+            await database.business.shared.extend(vacancyItem.business);
         }
         if (vacancyItem.division_uuid) {
             vacancyItem.division = await database.division.data.get(vacancyItem.division_uuid);

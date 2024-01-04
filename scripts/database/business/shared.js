@@ -17,7 +17,7 @@ const database = {
     order
 }
 
-async function extendResource(businessItem, options) {
+async function extend(businessItem, options) {
     try {
         businessItem.country = businessItem.country_uuid ? await database.country.data.get(businessItem.country_uuid) : null;
         businessItem.membership = businessItem.membership ? await database.membership.data.get(businessItem.membership_uuid) : null;
@@ -70,5 +70,5 @@ async function extendResource(businessItem, options) {
 }
 
 export {
-    extendResource
+    extend
 }

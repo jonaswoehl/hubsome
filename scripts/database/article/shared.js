@@ -102,7 +102,7 @@ async function extend(articleItem, options) {
         }
         if (articleItem.vendor_uuid) {
             articleItem.vendor = await database.business.data.get(articleItem.vendor_uuid);
-            await database.business.shared.extendResource(articleItem.vendor);
+            await database.business.shared.extend(articleItem.vendor);
         }
         articleItem.promotion = await database.promotionHasResource.data.getByResource(articleItem.uuid, "article");
         if (articleItem.promotion) {

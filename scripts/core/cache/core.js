@@ -240,7 +240,7 @@ async function initializeDatabaseBusiness() {
         const business = await database.business.all.get();
         if (business) {
             for (const item of business) {
-                await database.business.shared.extendResource(item)
+                await database.business.shared.extend(item)
             }
         }
         cache.delete("business");
@@ -595,7 +595,7 @@ async function initializeDatabaseSetting() {
         const settingCoreBrand = await database.setting.core.brand.get();
         if (settingCoreBrand.business.uuid) {
             settingCoreBrand.business = await database.business.data.get(settingCoreBrand.business.uuid);
-            await database.business.shared.extendResource(settingCoreBrand.business);
+            await database.business.shared.extend(settingCoreBrand.business);
         }
         const settingCoreLink = await database.setting.core.link.get();
         const settingCoreLanguage = await database.setting.core.language.get();

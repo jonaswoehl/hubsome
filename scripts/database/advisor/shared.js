@@ -22,7 +22,7 @@ async function extend(advisorItem, options) {
 		} else {
 			advisorItem.business = advisorItem.business_uuid ? await database.business.data.get(advisorItem.business_uuid) : null;
 			if (advisorItem.business) {
-				await database.business.shared.extendResource(advisorItem.business)
+				await database.business.shared.extend(advisorItem.business)
 			}
 		}
 		if (options?.division) {
