@@ -16,7 +16,7 @@ import hook from "../../scripts/hook/index.js";
 
 router.get("/*", function(req, res, next) {
     const setting = core.cache.core.get("setting");
-    if (!setting.core.access.private.active || res.locals.session.signin?.frontend) {
+    if (!setting.core.access.private.active || res.locals.session.signin?.private) {
         return next()
     }
     if (!core.cache.theme.get("view").includes("private")) {
