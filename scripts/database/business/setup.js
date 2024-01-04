@@ -41,7 +41,7 @@ export default {
             default: null
         },
         country_uuid: {
-            type: "VARCHAR(255)",
+            type: "VARCHAR(36)",
             default: null
         },
         website: {
@@ -49,7 +49,7 @@ export default {
             default: null
         },
         membership_uuid: {
-            type: "VARCHAR(255)",
+            type: "VARCHAR(36)",
             default: null
         },
         email_update: {
@@ -62,21 +62,20 @@ export default {
         },
         created_at: {
             type: "TIMESTAMP",
-            default: new Date()
+            default: "CURRENT_TIMESTAMP"
         },
         created_by: {
             type: "VARCHAR(36)",
-            default: "setup"
+            required: true
         },
         updated_at: {
             type: "DATETIME",
-            default: null
+            default: null,
+            on_update: "CURRENT_TIMESTAMP"
         },
         updated_by: {
             type: "VARCHAR(36)",
             default: null
         }
-    },
-    primary_key: ["id"],
-    unique_key: ["uuid", "reference_number"]
+    }
 }

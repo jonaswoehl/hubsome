@@ -23,6 +23,5 @@ export default {
             type: "VARCHAR(50)",
             required: false
         }
-    },
-    primary_key: ["id"]
+    }
 }
