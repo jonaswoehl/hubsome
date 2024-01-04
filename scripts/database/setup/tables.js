@@ -755,35 +755,6 @@ export default {
     `,
     dropQuery: "DROP TABLE IF EXISTS post_has_resource"
   },
-  project: {
-    createQuery: `CREATE TABLE IF NOT EXISTS project (
-      id INT(4) UNSIGNED AUTO_INCREMENT,
-      uuid VARCHAR(36) NOT NULL UNIQUE,
-      title VARCHAR(255) NOT NULL,
-      description LONGTEXT,
-      start_at TIMESTAMP,
-      end_at TIMESTAMP,
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-      created_by VARCHAR(36) NOT NULL,
-      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-      updated_by VARCHAR(36),
-      PRIMARY KEY (id),
-      UNIQUE KEY(uuid)
-    )
-    `,
-    dropQuery: `DROP TABLE IF EXISTS project`
-  },
-  project_has_resource: {
-    createQuery: `CREATE TABLE IF NOT EXISTS project_has_resource (
-      id INT(4) UNSIGNED AUTO_INCREMENT,
-      post_uuid VARCHAR(36) NOT NULL,
-      resource_uuid VARCHAR(36) NOT NULL,
-      resource VARCHAR(50) NOT NULL,
-      relation VARCHAR(50) DEFAULT NULL,
-      PRIMARY KEY (id)
-    )`,
-    dropQuery: `DROP TABLE IF EXISTS project_has_resource`
-  },
   promotion: {
     createQuery: `CREATE TABLE IF NOT EXISTS promotion (
       id INT(4) UNSIGNED AUTO_INCREMENT,
@@ -963,25 +934,6 @@ export default {
     )
     `,
     dropQuery: "DROP TABLE IF EXISTS share"
-  },
-  survey: {
-    createQuery: `CREATE TABLE IF NOT EXISTS survey (
-      id INT(4) UNSIGNED AUTO_INCREMENT,
-      uuid VARCHAR(36) NOT NULL UNIQUE,
-      member_uuid VARCHAR(36) NOT NULL,
-      text TEXT NOT NULL,
-      history TEXT,
-      email_update BOOLEAN NOT NULL DEFAULT true,
-      status VARCHAR(50) NOT NULL,
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-      created_by VARCHAR(36) NOT NULL,
-      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-      updated_by VARCHAR(36),
-      PRIMARY KEY (id),
-      UNIQUE KEY (uuid)
-    )
-    `,
-    dropQuery: "DROP TABLE IF EXISTS survey"
   },
   tag: {
     createQuery: `CREATE TABLE IF NOT EXISTS tag (
