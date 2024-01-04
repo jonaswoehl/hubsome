@@ -39,8 +39,6 @@ import * as policy from "./policy/index.js";
 import * as policyHasResource from "./policy_has_resource/index.js";
 import * as post from "./post/index.js";
 import * as postHasResource from "./post_has_resource/index.js";
-import * as project from "./project/index.js";
-import * as projectHasResource from "./project_has_resource/index.js";
 import * as promotion from "./promotion/index.js";
 import * as promotionHasResource from "./promotion_has_resource/index.js";
 import * as inquiry from "./inquiry/index.js";
@@ -56,7 +54,6 @@ import * as shared from "./shared/index.js";
 import * as section from "./section/index.js";
 import * as sectionHasResource from "./section_has_resource/index.js";
 import * as session from "./session/index.js";
-import * as survey from "./survey/index.js";
 import * as tag from "./tag/index.js";
 import * as theme from "./theme/index.js";
 import * as token from "./token/index.js";
@@ -109,8 +106,6 @@ export {
     policyHasResource,
     post, 
     postHasResource, 
-    project,
-    projectHasResource,
     promotion, 
     promotionHasResource, 
     role, 
@@ -124,7 +119,6 @@ export {
     setup, 
     share, 
     shared,
-    survey, 
     tag, 
     theme, 
     token, 
