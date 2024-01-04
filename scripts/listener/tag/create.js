@@ -8,6 +8,7 @@ export default async function (target, options, utility) {
         const tagData = {
             name: undefined,
             slug: undefined,
+            internal: undefined,
             created_by
         }
         for (const item of target) {
