@@ -1,0 +1,70 @@
+<aside>
+
+</aside>
+<div>
+    <div>
+        Einrichtung Abgeschlossen: {{setting.core.status.setup.complete}}
+    </div>
+    <h1>Einrichtung abschließen</h1>
+    <section>
+        <h2>{{terminology type="resource" term="user"}}</h2>
+        {{#if user}}
+            <p>Abgeschlossen</p>        
+        {{else}}
+            <form {{on "submit" "setup/create-user" target=":is(input, select)[name]"}}>
+                <label for="first_name">Vorname</label>
+                <input type="text" name="first_name" placeholder="Vorname" required>
+                <label for="last_name">Nachname</label>
+                <input type="text" name="last_name" placeholder="Nachname" required>
+                <label for="email">E-Mail</label>
+                <input type="text" name="email" placeholder="E-Mail" required>
+                <label for="gender_uuid">Geschlecht</label>
+                <select name="gender_uuid">
+                    {{#foreach gender}}
+                        <option value="{{uuid}}">{{name}}</option>
+                    {{/foreach}}
+                </select>
+                <button type="submit">Speichern</button>
+            </form>
+        {{/if}}
+    </section>
+    <section>
+        <h2>Standardsprache</h2>
+        {{#if setting.core.language.available}}
+            <p>Abgeschlossen</p>
+        {{else}}
+            <form {{on "submit" "setup/set-language" target=":is(input, select)[name]"}}>
+                <label for="country_uuid">Sprachumgebung</label>
+                <select name="country_uuid" required>
+                    {{#foreach country}}
+                        <option value="{{uuid}}">{{name}}</option>
+                    {{/foreach}}
+                </select>
+                <button type="submit">Speichern</button>
+            </form>
+        {{/if}}
+    </section>
+    <section>
+        <h2>Postfach</h2>
+        {{#if mailbox}}
+            <p>Abgeschlossen</p>
+        {{else}}
+            <form {{on "submit" "setup/create-mailbox" target=":is(input)[name]"}}>
+                <label for="name">Name Absender</label>
+                <input type="text" name="name" placeholder="Name Absender" required>
+                <label for="email">E-Mail-Adresse</label>
+                <input type="text" name="email" placeholder="E-Mail-Adresse" required>
+                <label for="server">Server</label>
+                <input type="text" name="server" placeholder="smtp.example.com" required>
+                <label for="user">Benutzer</label>
+                <input type="text" name="user" placeholder="example@domain.com" required>
+                <label for="password">Passwort</label>
+                <input type="password" name="password" required>
+                <button type="submit">Speichern</button>
+            </form>
+        {{/if}}
+    </section>
+</div>
+<aside>
+
+</aside>

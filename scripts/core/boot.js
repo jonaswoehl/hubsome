@@ -15,6 +15,7 @@ import { promises as fs } from "fs";
 import path from "path";
 import * as config from "../../config.js";
 import { initialize as initializeLocaleCache } from "../helper/localize.js";
+import hook from "../hook/index.js";
 
 async function execute() {
     try {
@@ -71,6 +72,11 @@ async function execute() {
                 }
                 extensionAll[item.code][item.config.setting.core.callback.boot]()
             }
+        }
+        try {
+            await hook["setup/complete"]();
+        } catch(error) {
+            console.log(`switching into setup mode due to error: ${error}`)
         }
         return
     } catch(error) {

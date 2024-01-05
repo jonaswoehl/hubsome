@@ -75,6 +75,9 @@ import settingCoreUpdateLinkage from "./setting/core/update_linkage.js";
 import settingCoreUpdateSocial from "./setting/core/update_social.js";
 import settingCoreUpdateTerminology from "./setting/core/update_terminology.js";
 import settingThemeUpdateViewMapping from "./setting/theme/update-view-mapping.js";
+import setupCreateMailbox from "./setup/create-mailbox.js";
+import setupCreateUser from "./setup/create-user.js";
+import setupSetLanguage from "./setup/set-language.js";
 import sharedImport from "./shared/import.js";
 import sharedSearch from "./shared/search.js";
 import signinRequest from "./signin/request.js";
@@ -166,6 +169,9 @@ export default {
     "setting/core/update-social": settingCoreUpdateSocial,
     "setting/core/update-terminology": settingCoreUpdateTerminology,
     "setting/theme/update-view-mapping": settingThemeUpdateViewMapping,
+    "setup/create-mailbox": setupCreateMailbox,
+    "setup/create-user": setupCreateUser,
+    "setup/set-language": setupSetLanguage,
     "shared/import": sharedImport,
     "shared/search": sharedSearch,
     "signin/request": signinRequest,
