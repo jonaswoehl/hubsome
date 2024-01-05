@@ -1,8 +1,8 @@
-import connection from "./connection.js";
-import { get } from "../database/mailbox/all.js";
-const database = {
-    mailbox: {
-        all: {
+import { fromMailbox } from "./connection.js";
+import { get } from "../core/cache/core.js";
+const core = {
+    cache: {
+        core: {
             get
         }
     }
@@ -11,14 +11,12 @@ const database = {
 export default async function (emailData, recipientData, mailboxData) {
     try {
         if (!mailboxData) {
-            const mailboxes = await database.mailbox.all.get();
-            if (!mailboxes) {
-                throw `no mailboxes defined and no custom mailbox data provided`
-            }
-            mailboxData = mailboxes.at(0)
+            mailboxData = core.cache.core.get("mailbox").find(function(item) {
+                return item.default == true
+            })
         }
-        await connection.sendMail({
-            from: `${mailboxData.name}<${mailboxData.email}>`,
+        await fromMailbox(mailboxData).sendMail({
+            from: `${mailboxData.name} <${mailboxData.email}>`,
             to: recipientData.email,
             ...emailData
         });
