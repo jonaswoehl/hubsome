@@ -25,6 +25,7 @@ router.get("/*", function(req, res, next) {
     res.locals.inject.header = route.inject.getSiteHeader();
     res.locals.inject.footer = route.inject.getSiteFooter(null, req.sessionID);
     return res.render("private", {
+        layout: core.cache.theme.get("layout")?.includes("private") ? "private" : "default",
         title: "Privat"
     })
 })
