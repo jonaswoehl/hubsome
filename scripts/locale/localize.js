@@ -21,7 +21,7 @@ async function resource(resourceData, resource, targetLocale) {
                 throw "invalid input for localizing"
             }
             if (!targetLocale) {
-                const localeDefault = await locale.request.getDefault();
+                const localeDefault = locale.request.getDefault();
                 targetLocale = localeDefault.language;
             }
             let searchUuid = resourceData.uuid;

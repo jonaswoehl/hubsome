@@ -35,8 +35,8 @@ async function get(sessionId, target) {
                 localize: async function(resourceData, resource, targetLocale) {
                     return await locale.localize.resource(resourceData, resource, targetLocale);
                 },
-                isSupported: async function(targetLocale) {
-                    return await locale.request.isLocaleSupported(targetLocale)
+                isSupported: function(targetLocale) {
+                    return locale.request.isLocaleSupported(targetLocale)
                 }
             },
             hook,
@@ -91,7 +91,7 @@ async function get(sessionId, target) {
                     return true
                 },
                 setLocale: async function(localeRequested) {
-                    if (await locale.request.isLocaleSupported(localeRequested) === false) {
+                    if (locale.request.isLocaleSupported(localeRequested) === false) {
                         throw `locale ${localeRequested} is not supported`
                     }
                     const sessionData = await database.session.data.getBySessionId(sessionId);
