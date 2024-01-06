@@ -335,14 +335,17 @@ for (const item of navigationGroup) {
 }
 
 const navigationMain = document.querySelector("#navigation-main");
+if (toggleNavigationMain) {
+    toggleNavigationMain.addEventListener("click", function() {
+        displayNavigationItem(navigationMain)
+    })
+}
 
-toggleNavigationMain.addEventListener("click", function() {
-    displayNavigationItem(navigationMain)
-})
-
-toggleSearchMain.addEventListener("click", function() {
-    displayNavigationItem(searchMain)
-})
+if (toggleSearchMain) {
+    toggleSearchMain.addEventListener("click", function() {
+        displayNavigationItem(searchMain)
+    })
+}
 
 function displayNavigationItem(item) {
     const headerContentItem = document.querySelectorAll("#header-content > *");

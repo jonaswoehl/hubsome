@@ -213,12 +213,12 @@ async function updateDatabaseArticle(articleUuid, single) {
         if (single) {
             return
         }
-        const parentUuid = await database.articleHasResource.article.getArticleParentUuid(articleUuid)
+        const parentUuid = await database.article_has_resource.article.getArticleParentUuid(articleUuid)
         if (parentUuid) {
             await updateDatabaseArticle(parentUuid, true);
         }
 
-        const children = await database.articleHasResource.article.getArticleChildrenUuid(articleUuid);
+        const children = await database.article_has_resource.article.getArticleChildrenUuid(articleUuid);
         if (children) {
             for (const uuid of children) {
                 await updateDatabaseArticle(uuid, true);
@@ -251,7 +251,7 @@ async function initializeDatabaseBusiness() {
         const business = await database.business.all.get();
         if (business) {
             for (const item of business) {
-                await database.business.shared.extendResource(item)
+                await database.business.shared.extend(item)
             }
         }
         cache.delete("business");
@@ -336,12 +336,6 @@ async function initializeDatabaseCountry() {
         }
         cache.delete("country");
         cache.set("country", country);
-        const setting = cache.get("setting");
-        const languageAvailable = [];
-        for (const uuid of setting.core.language.available) {
-            languageAvailable.push(getResourceByKey("country", "uuid", uuid, false))
-        }
-        setting.core.language.available = languageAvailable;
         return country
     } catch (error) {
         throw error
@@ -464,6 +458,11 @@ async function initializeDatabaseLocale() {
 async function initializeDatabaseMailbox() {
     try {
         const mailbox = await database.mailbox.all.get();
+        if (mailbox) {
+            for (const item of mailbox) {
+                database.mailbox.shared.extend(item)
+            }
+        }
         cache.delete("mailbox");
         cache.set("mailbox", mailbox);
         return mailbox
@@ -606,14 +605,25 @@ async function initializeDatabaseSetting() {
         const settingCoreBrand = await database.setting.core.brand.get();
         if (settingCoreBrand.business.uuid) {
             settingCoreBrand.business = await database.business.data.get(settingCoreBrand.business.uuid);
-            await database.business.shared.extendResource(settingCoreBrand.business);
+            await database.business.shared.extend(settingCoreBrand.business);
         }
         const settingCoreLink = await database.setting.core.link.get();
         const settingCoreLanguage = await database.setting.core.language.get();
+        if (settingCoreLanguage.available) {
+            const languageAvailable = [];
+            for (const uuid of settingCoreLanguage.available) {
+                const countryData = await database.country.data.get(uuid);
+                await database.country.shared.extend(countryData);
+                languageAvailable.push(countryData)
+            }
+            settingCoreLanguage.available = languageAvailable;
+        }
         const settingCoreArticle = await database.setting.core.article.get();
         const settingCoreImage = await database.setting.core.image.get()
         const settingCoreLinkage = await database.setting.core.linkage.get();
+        const settingCoreRouter = await database.setting.core.router.get();
         const settingCoreSocial = await database.setting.core.social.get();
+        const settingCoreStatus = await database.setting.core.status.get();
         const settingThemeView = await database.setting.theme.view.get();
         const settingCoreTerminology = await database.setting.core.terminology.get();
         const setting = {
@@ -625,7 +635,9 @@ async function initializeDatabaseSetting() {
                 language: settingCoreLanguage,
                 link: settingCoreLink,
                 linkage: settingCoreLinkage,
+                router: settingCoreRouter,
                 social: settingCoreSocial,
+                status: settingCoreStatus,
                 terminology: settingCoreTerminology
             },
             theme: {

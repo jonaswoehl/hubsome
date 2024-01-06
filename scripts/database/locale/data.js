@@ -62,22 +62,23 @@ function getByResourceAndLocale(resource, resourceUuid, resourceProperty, locale
     })
 }
 
-function updateLanguageAvailable(columnName) {
-    return new Promise(async function (resolve, reject) {
-        // get all languages that should be localized
-        const languageAvailable = await database.setting.core.language.getAvailable();
-        // get the currently localized languages
-        const collumCurrent = await getColumn();
-        const missingLocaleLanguage = languageAvailable.filter(function (languageAvailableItem) {
-            return collumCurrent.findIndex(function (collumCurrentItem) {
-                return collumCurrentItem.Field === languageAvailableItem.language
-            }) === -1
-        })
-        for (const locale of missingLocaleLanguage) {
-            await addLocaleColumn(locale.language)
-        }
-        resolve()
+async function updateLanguageAvailable(columnName) {
+    // get all languages that should be localized
+    const languageAvailable = await database.setting.core.language.getAvailable();
+    if (!languageAvailable) {
+        return
+    }
+    // get the currently localized languages
+    const collumCurrent = await getColumn();
+    const missingLocaleLanguage = languageAvailable.filter(function (languageAvailableItem) {
+        return collumCurrent.findIndex(function (collumCurrentItem) {
+            return collumCurrentItem.Field === languageAvailableItem.language
+        }) === -1
     })
+    for (const locale of missingLocaleLanguage) {
+        await addLocaleColumn(locale.language)
+    }
+    return
 }
 
 function addLocaleColumn(locale) {

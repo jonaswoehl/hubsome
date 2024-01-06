@@ -10,7 +10,7 @@ const database = {
             update
         }
     },
-    postHasResource: {
+    post_has_resource: {
         data
     },
     field: {
@@ -46,8 +46,8 @@ export default async function(postData) {
             validate(slug)
         }
         await database.post.data.update(postData);
-        await database.postHasResource.data.update(uuid, "tag", postData.tag);
-        await database.postHasResource.data.update(uuid, "advisor", postData.author);
+        await database.post_has_resource.data.update(uuid, "tag", postData.tag);
+        await database.post_has_resource.data.update(uuid, "advisor", postData.author);
         if (postData?.field.length > 0) {
             for (const { code, value } of postData.field) {
                 const fieldData = await database.field.data.getByCode(code);

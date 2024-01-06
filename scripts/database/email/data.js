@@ -4,12 +4,12 @@
 // --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as business from "../business/index.js";
-import * as emailHasResource from "../email_has_resource/index.js";
+import * as email_has_resource from "../email_has_resource/index.js";
 import * as event from "../event/index.js";
 import * as member from "../member/index.js";
 const database = {
-  business: business,
-  emailHasResource: emailHasResource,
+  business,
+  email_has_resource,
   event: event,
   member: member
 }
@@ -54,7 +54,7 @@ function get(emailUuid) {
 
 function getRecipient(emailUuid) {
   return new Promise(async function(resolve, reject) {
-    let resourceUuid = await database.emailHasResource.all.getByEmail(emailUuid, "list");
+    let resourceUuid = await database.email_has_resource.all.getByEmail(emailUuid, "list");
     let recipient = [];
     for (const item of resourceUuid) {
       switch(item.resource) {

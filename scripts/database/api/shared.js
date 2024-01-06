@@ -23,7 +23,7 @@ const database = {
     post,
     role,
     user,
-    apiHasResource: {
+    api_has_resource: {
         data: {
             get: getApiResource
         }
@@ -39,7 +39,7 @@ async function extend(apiItem) {
     try {
         apiItem.config = apiItem.config && apiItem.config !== "" ? JSON.parse(apiItem.config) : null;
         for (const resource of ["advisor", "article", "business", "division", "file", "member", "membership", "page", "post", "role", "user"]) {
-            apiItem[resource] = await database.apiHasResource.data.get(apiItem.uuid, resource)
+            apiItem[resource] = await database.api_has_resource.data.get(apiItem.uuid, resource)
             if (!apiItem[resource]) {
                 continue
             }

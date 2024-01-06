@@ -13,8 +13,17 @@ function create(tagData) {
             created_by
         } = tagData;
         for (const key in tagData) {
-            if (tagData[key] === undefined) {
-                throw `missing ${key}`
+            switch (key) {
+                case "slug":
+                    if (tagData.internal === true) {
+                        continue
+                    }
+                    break;
+                default:
+                    if (tagData[key] === undefined) {
+                        throw `missing ${key}`
+                    }
+                    break;
             }
         }
         connection.query({

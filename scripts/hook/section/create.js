@@ -1,6 +1,6 @@
 import { create } from "../../database/section/data.js";
 import { update } from "../../database/section_has_resource/page.js";
-import { create as navigationHasResourceSectionCreate } from "../../database/navigation_has_resource/section.js";
+import { create as navigation_has_resourceSectionCreate } from "../../database/navigation_has_resource/section.js";
 import { create as createUuid } from "../../shared/uuid.js";
 const shared = {
     uuid: {
@@ -10,7 +10,7 @@ const shared = {
 const database = {
     navigation_has_resource: {
         section: {
-            create: navigationHasResourceSectionCreate
+            create: navigation_has_resourceSectionCreate
         }
     },
     section: {

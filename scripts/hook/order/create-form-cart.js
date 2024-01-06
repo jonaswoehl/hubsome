@@ -13,7 +13,7 @@ const database = {
             extendResource
         }
     },
-    cartHasResource: {
+    cart_has_resource: {
         data: {
             clear
         }
@@ -23,7 +23,7 @@ const database = {
             create: createOrder
         }
     },
-    orderHasResource: {
+    order_has_resource: {
         data: {
             add
         }
@@ -76,10 +76,10 @@ export default async function(cartUuid, orderUuid) {
                 amount: article.amount,
                 price_total: article.price_total
             };
-            await database.orderHasResource.data.add(orderData.uuid, "article", article.uuid, insertArticle);
+            await database.order_has_resource.data.add(orderData.uuid, "article", article.uuid, insertArticle);
         }
         await database.cart.data.remove(cartUuid);
-        await database.cartHasResource.data.clear(cartUuid, "article");
+        await database.cart_has_resource.data.clear(cartUuid, "article");
         await initializeDatabaseCart();
         await initializeDatabaseOrder();
         await core.cache.session.rebuild();

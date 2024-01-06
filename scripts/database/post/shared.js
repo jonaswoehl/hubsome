@@ -1,16 +1,16 @@
 import * as route from "../../route/index.js";
-import * as postHasResource from "../post_has_resource/index.js";
+import * as post_has_resource from "../post_has_resource/index.js";
 import * as advisor from "../advisor/index.js";
 import * as tag from "../tag/index.js";
 const database = {
     advisor,
-    postHasResource,
+    post_has_resource,
     tag
 }
 
 async function extend(postItem) {
     try {
-        postItem.tag = await database.postHasResource.data.get(postItem.uuid, "tag");
+        postItem.tag = await database.post_has_resource.data.get(postItem.uuid, "tag");
         if (postItem.tag) {
             const tagArray = [];
             for (const uuid of postItem.tag) {
@@ -20,7 +20,7 @@ async function extend(postItem) {
             }
             postItem.tag = tagArray;
         }
-        postItem.author = await database.postHasResource.data.get(postItem.uuid, "advisor");
+        postItem.author = await database.post_has_resource.data.get(postItem.uuid, "advisor");
         if (postItem.author) {
             const authorArray = [];
             for (const uuid of postItem.author) {

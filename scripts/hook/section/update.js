@@ -1,5 +1,5 @@
 import { update } from "../../database/section/data.js";
-import { update as sectionHasResourcePageUpdate } from "../../database/section_has_resource/page.js";
+import { update as section_has_resourcePageUpdate } from "../../database/section_has_resource/page.js";
 const database = {
     section: {
         data: {
@@ -8,7 +8,7 @@ const database = {
     },
     section_has_resource: {
         page: {
-            update: sectionHasResourcePageUpdate
+            update: section_has_resourcePageUpdate
         }
     }
 }

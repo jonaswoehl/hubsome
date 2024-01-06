@@ -8,7 +8,7 @@ const database = {
             update
         }
     },
-    roleHasResource: {
+    role_has_resource: {
         component
     }
 }
@@ -28,7 +28,7 @@ export default async function (roleData) {
             uuid
         } = roleData;
         await database.role.data.update(roleData);
-        await database.roleHasResource.component.update(uuid, roleData.component);
+        await database.role_has_resource.component.update(uuid, roleData.component);
         await initializeDatabaseRole();
         await initializeDatabaseComponent();
         await initializeDatabaseUser();

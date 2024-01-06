@@ -6,7 +6,7 @@ const database = {
             update
         }
     },
-    apiHasResource: {
+    api_has_resource: {
         data
     }
 }
@@ -26,19 +26,19 @@ export default async function (apiData) {
             uuid
         } = apiData;
         await database.api.data.update(apiData);
-        await database.apiHasResource.data.update(uuid, "advisor", apiData.advisor);
-        await database.apiHasResource.data.update(uuid, "article", apiData.article);
-        await database.apiHasResource.data.update(uuid, "business", apiData.business);
-        await database.apiHasResource.data.update(uuid, "cart", apiData.cart);
-        await database.apiHasResource.data.update(uuid, "division", apiData.division);
-        await database.apiHasResource.data.update(uuid, "file", apiData.file);
-        await database.apiHasResource.data.update(uuid, "member", apiData.member);
-        await database.apiHasResource.data.update(uuid, "membership", apiData.membership);
-        await database.apiHasResource.data.update(uuid, "order", apiData.order);
-        await database.apiHasResource.data.update(uuid, "page", apiData.page);
-        await database.apiHasResource.data.update(uuid, "post", apiData.post);
-        await database.apiHasResource.data.update(uuid, "role", apiData.role);
-        await database.apiHasResource.data.update(uuid, "user", apiData.user);
+        await database.api_has_resource.data.update(uuid, "advisor", apiData.advisor);
+        await database.api_has_resource.data.update(uuid, "article", apiData.article);
+        await database.api_has_resource.data.update(uuid, "business", apiData.business);
+        await database.api_has_resource.data.update(uuid, "cart", apiData.cart);
+        await database.api_has_resource.data.update(uuid, "division", apiData.division);
+        await database.api_has_resource.data.update(uuid, "file", apiData.file);
+        await database.api_has_resource.data.update(uuid, "member", apiData.member);
+        await database.api_has_resource.data.update(uuid, "membership", apiData.membership);
+        await database.api_has_resource.data.update(uuid, "order", apiData.order);
+        await database.api_has_resource.data.update(uuid, "page", apiData.page);
+        await database.api_has_resource.data.update(uuid, "post", apiData.post);
+        await database.api_has_resource.data.update(uuid, "role", apiData.role);
+        await database.api_has_resource.data.update(uuid, "user", apiData.user);
         await initializeDatabaseApi();
         await core.cache.session.rebuild();
         return getResourceByKey("api", "uuid", uuid)

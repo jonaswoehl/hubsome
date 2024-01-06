@@ -1,5 +1,5 @@
 
-import * as pageHasResource from "../page_has_resource/index.js";
+import * as page_has_resource from "../page_has_resource/index.js";
 import * as setting from "../setting/index.js";
 import * as route from "../../route/index.js";
 import * as policy from "../../database/policy/index.js";
@@ -8,7 +8,7 @@ import { minify as minifyJS } from "terser";
 import CleanCss from "clean-css";
 
 const database = {
-    pageHasResource,
+    page_has_resource,
     policy,
     setting,
     tag: {
@@ -32,7 +32,7 @@ function extend(pageItem) {
 
 async function extendWithResource(pageItem) {
     try {
-        pageItem.policy = await database.pageHasResource.data.get(pageItem.uuid, "policy");
+        pageItem.policy = await database.page_has_resource.data.get(pageItem.uuid, "policy");
         if (pageItem.policy) {
             const policyArray = [];
             for (const policyUuid of pageItem.policy) {
@@ -42,11 +42,11 @@ async function extendWithResource(pageItem) {
             }
             pageItem.policy = policyArray;
         }
-        pageItem.division = await database.pageHasResource.division.getDivision(pageItem.uuid);
-        pageItem.file = await database.pageHasResource.file.getFile(pageItem.uuid);
-        pageItem.membership = await database.pageHasResource.membership.getMembership(pageItem.uuid);
-        pageItem.role = await database.pageHasResource.role.getRole(pageItem.uuid);
-        pageItem.tag = await database.pageHasResource.tag.getTag(pageItem.uuid);
+        pageItem.division = await database.page_has_resource.division.getDivision(pageItem.uuid);
+        pageItem.file = await database.page_has_resource.file.getFile(pageItem.uuid);
+        pageItem.membership = await database.page_has_resource.membership.getMembership(pageItem.uuid);
+        pageItem.role = await database.page_has_resource.role.getRole(pageItem.uuid);
+        pageItem.tag = await database.page_has_resource.tag.getTag(pageItem.uuid);
         if (pageItem.tag) {
             for (const item of pageItem.tag) {
                 await database.tag.shared.extend(item)

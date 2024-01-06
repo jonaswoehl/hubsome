@@ -1,6 +1,6 @@
 import { remove } from "../../database/section/data.js";
 import { removeSection } from "../../database/section_has_resource/data.js";
-import { removeSection as navigationHasResourceRemoveSection } from "../../database/navigation_has_resource/section.js";
+import { removeSection as navigation_has_resourceRemoveSection } from "../../database/navigation_has_resource/section.js";
 const database = {
     section: {
         data: {
@@ -14,7 +14,7 @@ const database = {
     },
     navigation_has_resource: {
         data: {
-            removeSection: navigationHasResourceRemoveSection
+            removeSection: navigation_has_resourceRemoveSection
         }
     }
 }

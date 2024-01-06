@@ -102,7 +102,7 @@ router.use(async function (req, res, next) {
 // detect the appropriate locale and redirect, if necessary
 router.use("/*", async function (req, res, next) {
     // initialize the connection object for further access
-    res.locals.connection.request.locale = await locale.request.getCurrent(req, res);
+    res.locals.connection.request.locale = locale.request.getCurrent(req, res);
     next();
 });
 

@@ -187,7 +187,7 @@ router.use(limit);
 
 router.use("/:resource/*", async function(req, res, next) {
     try {
-        if (req.query.locale && await locale.request.isLocaleSupported(req.query.locale) === false) {
+        if (req.query.locale && locale.request.isLocaleSupported(req.query.locale) === false) {
             throw "locale is not supported"
         }
         next();

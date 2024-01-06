@@ -8,9 +8,9 @@ export default {
             auto_increment: true
         },
         uuid: {
-            type: "VARHCAR(36)",
+            type: "VARCHAR(36)",
             required: true,
-            unqiue: true
+            unique: true
         },
         title: {
             type: "VARCHAR(255)",
@@ -28,31 +28,30 @@ export default {
             type: "TIMESTAMP",
             default: null
         },
-        created_at: {
-            type: "TIMESTAMP",
-            default: new Date()
-        },
         published_at: {
             type: "TIMESTAMP",
             default: null
         },
         active: {
             type: "BOOLEAN",
-            default: false
+            default: 0
+        },
+        created_at: {
+            type: "TIMESTAMP",
+            default: "CURRENT_TIMESTAMP"
         },
         created_by: {
             type: "VARCHAR(36)",
-            default: "setup"
+            required: true
         },
         updated_at: {
             type: "DATETIME",
-            default: null
+            default: null,
+            on_update: "CURRENT_TIMESTAMP"
         },
         updated_by: {
             type: "VARCHAR(36)",
             default: null
         }
-    },
-    primary_key: ["id"],
-    unique_key: ["uuid", "code"]
+    }
 }

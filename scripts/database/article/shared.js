@@ -1,4 +1,4 @@
-import * as articleHasResource from "../article_has_resource/index.js";
+import * as article_has_resource from "../article_has_resource/index.js";
 import * as databaseFile from "../file/index.js";
 import * as databaseSetting from "../setting/index.js";
 import * as databaseBusiness from "../business/index.js";
@@ -17,14 +17,14 @@ const database = {
             get
         }
     },
-    articleHasResource: articleHasResource,
+    article_has_resource,
     business: databaseBusiness,
     promotion: {
         data: {
             get: getPromotionData
         }
     },
-    promotionHasResource: {
+    promotion_has_resource: {
         data: {
             getByResource
         }
@@ -43,7 +43,7 @@ async function extend(articleItem, options) {
     try {
         articleItem.config = JSON.parse(articleItem.config);
         const settingCoreArticle = await database.setting.core.article.get();
-        const parentData = await database.articleHasResource.article.getArticleParent(articleItem.uuid);
+        const parentData = await database.article_has_resource.article.getArticleParent(articleItem.uuid);
         if (options?.recursive !== false && parentData && settingCoreArticle.relationship.parent.inherit) {
             await extend(parentData)
             if (!options || "parent_overwrite" in options === false || options.parent_overwrite === true) {
@@ -66,7 +66,7 @@ async function extend(articleItem, options) {
             }
         }
         articleItem.parent = parentData;
-        articleItem.children = await database.articleHasResource.article.getArticleChildrenUuid(articleItem.uuid);
+        articleItem.children = await database.article_has_resource.article.getArticleChildrenUuid(articleItem.uuid);
         if (articleItem.children) {
             const resultArray = [];
             for (const uuid of articleItem.children) {
@@ -83,7 +83,7 @@ async function extend(articleItem, options) {
                 avatar: await database.file.all.getByPathRegex(file.utility.createMediaPathRelative("article", articleItem.uuid, "avatar")),
                 custom: await database.file.all.getByPathRegex(file.utility.createMediaPathRelative("article", articleItem.uuid, "custom"))
             },
-            file: await database.articleHasResource.file.getFile(articleItem.uuid)
+            file: await database.article_has_resource.file.getFile(articleItem.uuid)
         };
         const cacheCoreSetting = core.cache.core.get("setting", false);
         const urlRoot = cacheCoreSetting.core.link.root.url ?? config.app.url;
@@ -93,8 +93,8 @@ async function extend(articleItem, options) {
                 // avatar.url = path.join(urlRoot, "download", avatar.uuid)
             }
         }
-        articleItem.membership = await database.articleHasResource.membership.getMembership(articleItem.uuid);
-        articleItem.tag = await database.articleHasResource.tag.getTag(articleItem.uuid);
+        articleItem.membership = await database.article_has_resource.membership.getMembership(articleItem.uuid);
+        articleItem.tag = await database.article_has_resource.tag.getTag(articleItem.uuid);
         if (articleItem.tag) {
             for (const item of articleItem.tag) {
                 await database.tag.shared.extend(item)
@@ -102,9 +102,9 @@ async function extend(articleItem, options) {
         }
         if (articleItem.vendor_uuid) {
             articleItem.vendor = await database.business.data.get(articleItem.vendor_uuid);
-            await database.business.shared.extendResource(articleItem.vendor);
+            await database.business.shared.extend(articleItem.vendor);
         }
-        articleItem.promotion = await database.promotionHasResource.data.getByResource(articleItem.uuid, "article");
+        articleItem.promotion = await database.promotion_has_resource.data.getByResource(articleItem.uuid, "article");
         if (articleItem.promotion) {
             const promotion = [];
             for (const uuid of articleItem.promotion) {

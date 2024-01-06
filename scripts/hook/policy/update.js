@@ -1,5 +1,5 @@
 import { update } from "../../database/policy/data.js";
-import { update as policyHasResourceUpdate } from "../../database/policy_has_resource/data.js";
+import { update as policy_has_resourceUpdate } from "../../database/policy_has_resource/data.js";
 import { clear } from "../../database/policy_has_resource/all.js";
 const database = {
     policy: {
@@ -7,12 +7,12 @@ const database = {
             update
         }
     },
-    policyHasResource: {
+    policy_has_resource: {
         all: {
             clear
         },
         data: {
-            update: policyHasResourceUpdate
+            update: policy_has_resourceUpdate
         }
     }
 }
@@ -36,10 +36,10 @@ export default async function (policyData) {
         await database.policy.data.update(policyData);
         if (policyData.item) {
             for (const item of policyData.item) {
-                await database.policyHasResource.data.update(uuid, item.resource, item.resource_uuid)
+                await database.policy_has_resource.data.update(uuid, item.resource, item.resource_uuid)
             }
         } else {
-            await database.policyHasResource.all.clear(uuid)
+            await database.policy_has_resource.all.clear(uuid)
         }
         await initializeDatabasePolicy();
         await initializeDatabasePage();

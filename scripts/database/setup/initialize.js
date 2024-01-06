@@ -1,0 +1,218 @@
+import connection from "./connection.js";
+import * as tables from "../index.js";
+
+export default async function () {
+    for (const table in tables) {
+        switch (table) {
+            case "setup":
+            case "shared":
+                continue;
+        }
+        const columns = structuredClone(tables[table].setup.column);
+        const inserts = tables[table].setup.insert;
+        const exists = await tableExists(table);
+        if (!exists) {
+            await createTable(table, columns);
+            if (inserts) {
+                for (const insert of inserts) {
+                    await createDefaultInsert(table, insert);
+                }
+            }
+            continue
+        }
+        for (const name in columns) {
+            columns[name].name = name;
+            const exists = await columnExists(table, columns[name]);
+            if (exists) {
+                continue
+            }
+            await createColumn(table, columns[name])
+        }
+        const columnsExisting = await getColumns(table);
+        for (const item of columnsExisting) {
+            const {
+                Field: name
+            } = item;
+            if (name in columns) {
+                continue
+            }
+            await deleteColumn(table, item["Field"])
+        }
+    }
+}
+
+function tableExists(tableName) {
+    return new Promise(function (resolve, reject) {
+        connection.query({
+            sql: "SHOW TABLES LIKE ?",
+            values: [tableName]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                switch (results.length) {
+                    case 0:
+                        resolve(false);
+                        break;
+                    case 1:
+                        resolve(true);
+                        break;
+                    default:
+                        throw `invalid result`;
+                }
+            }
+        })
+    })
+}
+
+function createTable(tableName, columns) {
+    return new Promise(function (resolve, reject) {
+        const primaryKey = [];
+        const uniqueKey = [];
+        const lines = [];
+        for (const item of Object.keys(columns)) {
+            let string = `${item} ${columns[item].type}`;
+            if (columns[item].unsigned) {
+                string += " UNSIGNED"
+            }
+            if (columns[item].auto_increment) {
+                string += " AUTO_INCREMENT"
+                primaryKey.push(item)
+            }
+            if (columns[item].unique && !columns[item].auto_increment) {
+                uniqueKey.push(item)
+            }
+            if (columns[item].default) {
+                string += ` DEFAULT ${columns[item].default}`
+            }
+            if (columns[item].on_update) {
+                string += ` ON UPDATE ${columns[item].on_update}`
+            }
+            lines.push(string)
+        }
+        if (primaryKey.length > 0) {
+            lines.push(`PRIMARY KEY (${primaryKey.join(", ")})`)
+        }
+        if (uniqueKey.length > 0) {
+            lines.push(`UNIQUE KEY (${uniqueKey.join(", ")})`)
+        }
+        const queryCompiled = "CREATE TABLE ?? (" + lines.join(`,\n`) + "\n)";
+        const querySanitized = queryCompiled.replaceAll(/^(default|code)(?=\s)/gm, function(match) {
+            return `\`${match}\``
+        });
+        connection.query({
+            sql: querySanitized,
+            values: [tableName]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+function createDefaultInsert(table, insertObject) {
+    return new Promise(function (resolve, reject) {
+        connection.query({
+            sql: "INSERT INTO ?? SET ?",
+            values: [table, insertObject]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+function createColumn(tableName, columnData) {
+    return new Promise(function (resolve, reject) {
+        let queryString = `ALTER TABLE ?? ADD COLUMN ${columnData.name} ${columnData.type}`;
+        if (columnData.unsigned) {
+            queryString += " UNSIGNED"
+        }
+        if (columnData.auto_increment) {
+            queryString += " AUTO INCREMENT"
+        }
+        if (columnData.default) {
+            queryString += ` DEFAULT ${columnData.default}`
+        }
+        if (columnData.on_update) {
+            queryString += ` ON UPDATE ${columnData.on_update}`
+        }
+        connection.query({
+            sql: queryString,
+            values: [tableName]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+function getColumns(tableName) {
+    return new Promise(function (resolve, reject) {
+        connection.query({
+            sql: "SHOW COLUMNS FROM ??",
+            values: [tableName]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                switch (results.length) {
+                    case 0:
+                        reject("no columns found");
+                        break;
+                    default:
+                        resolve(results);
+                        break;
+                }
+            }
+        })
+    })
+}
+
+function deleteColumn(tableName, columnName) {
+    return new Promise(function (resolve, reject) {
+        connection.query({
+            sql: "ALTER TABLE ?? DROP COLUMN ??",
+            values: [tableName, columnName]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+function columnExists(tableName, columnData) {
+    return new Promise(function (resolve, reject) {
+        connection.query({
+            sql: "SHOW COLUMNS FROM ?? LIKE ?",
+            values: [tableName, columnData.name]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                switch (results.length) {
+                    case 0:
+                        resolve(false);
+                        break;
+                    case 1:
+                        resolve(true);
+                        break;
+                    default:
+                        reject(`invalid result`);
+                }
+            }
+        })
+    })
+}

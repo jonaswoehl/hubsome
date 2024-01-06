@@ -56,7 +56,7 @@ function getTableSize(tableName) {
   return new Promise(function(resolve, reject) {
     connection.query({
       sql: "SELECT TABLE_NAME AS ?, ROUND(DATA_LENGTH + INDEX_LENGTH) AS ? FROM information_schema.TABLES WHERE TABLE_SCHEMA=? AND TABLE_NAME=?",
-      values: ["name", "size", config.database.connection.database, tableName]
+      values: ["name", "size", config.database.connection.name, tableName]
     }, function(error, results, fields) {
       if (error) {
         reject(error)
@@ -71,7 +71,7 @@ function getTableAllSize() {
   return new Promise(function(resolve, reject) {
     connection.query({
       sql: "SELECT TABLE_NAME AS ?, ROUND(DATA_LENGTH + INDEX_LENGTH) AS ?, TABLE_ROWS AS ? FROM information_schema.TABLES WHERE TABLE_SCHEMA=?",
-      values: ["name", "size", "amount", config.database.connection.database]
+      values: ["name", "size", "amount", config.database.connection.name]
     }, function(error, results, fields) {
       if (error) {
         reject(error)

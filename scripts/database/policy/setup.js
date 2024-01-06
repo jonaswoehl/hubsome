@@ -8,14 +8,14 @@ export default {
             auto_increment: true
         },
         uuid: {
-            type: "VARHCAR(36)",
+            type: "VARCHAR(36)",
             required: true,
-            unqiue: true
+            unique: true
         },
         code: {
-            type: "VARHCAR(50)",
+            type: "VARCHAR(50)",
             required: true,
-            unqiue: true
+            unique: true
         },
         name: {
             type: "VARCHAR(255)",
@@ -23,15 +23,15 @@ export default {
         },
         active: {
             type: "BOOLEAN",
-            default: false
+            default: 0
         },
         created_at: {
             type: "TIMESTAMP",
-            default: new Date()
+            default:"CURRENT_TIMESTAMP"
         },
         created_by: {
             type: "VARCHAR(36)",
-            default: "setup"
+            required: true
         },
         updated_at: {
             type: "DATETIME",
@@ -42,7 +42,5 @@ export default {
             default: null
         }
     },
-    primary_key: ["id"],
-    unique_key: ["uuid", "code"],
     check: null
 }

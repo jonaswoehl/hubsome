@@ -5,7 +5,7 @@
 import connection from "../setup/connection.js";
 import * as event from "../event/index.js";
 import * as pageShared from "./shared.js";
-import * as pageHasResource from "../page_has_resource/index.js";
+import * as page_has_resource from "../page_has_resource/index.js";
 import * as setting from "../setting/index.js";
 import { shared } from "./index.js";
 import { create as createUuid } from "../../shared/uuid.js";
@@ -14,7 +14,7 @@ const database = {
     page: {
         shared: pageShared
     },
-    pageHasResource: pageHasResource,
+    page_has_resource,
     setting: setting
 }
 
@@ -99,14 +99,13 @@ function update(pageData) {
             html = null,
             js = null,
             css = null,
-            audience = null,
             restricted = false,
             published = false,
             updated_by
         } = pageData;
         connection.query({
-            sql: "UPDATE page SET slug=?, title=?, description=?, html=?, css=?, js=?, audience=?, restricted=?, published=?, updated_by=? WHERE uuid=?",
-            values: [slug, title, description, html, css, js, JSON.stringify(audience), restricted, published, updated_by, uuid]
+            sql: "UPDATE page SET slug=?, title=?, description=?, html=?, css=?, js=?, restricted=?, published=?, updated_by=? WHERE uuid=?",
+            values: [slug, title, description, html, css, js, restricted, published, updated_by, uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)

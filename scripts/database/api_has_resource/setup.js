@@ -8,7 +8,7 @@ export default {
             auto_increment: true
         },
         api_uuid: {
-            type: "VARHCAR(36)",
+            type: "VARCHAR(36)",
             required: true
         },
         resource_uuid: {
@@ -23,6 +23,5 @@ export default {
             type: "VARCHAR(50)",
             required: false
         }
-    },
-    primary_key: ["id"]
+    }
 }

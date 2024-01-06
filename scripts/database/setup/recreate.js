@@ -1,20 +1,42 @@
-import * as setup from "./index.js";
+import connection from "./connection.js";
+import { reconnect } from "./connection.js";
+import initialize from "./initialize.js";
 import * as config from "../../../config.js";
-import tables from "./tables.js";
 
-// create the database if it does not exist yet
-await setup.create.schema(config.database.connection.database);
-for (const tableName in tables) {
-    try {        
-        // drop the current table
-        await setup.drop.table(tableName);
-    } catch(error) {
-        console.log(`[scripts/database/setup/recreate] error dropping table ${tableName}: ${error}`)
-    }
-    // recreate the current table (empty)
-    await setup.create.table(tableName);
-    // if the table has default entries for development they are inserted
-    if ("defaultInsertQuery" in tables[tableName]) {
-        await setup.create.defaultInsert(tableName);
-    };
+function createDatabase(name) {
+    return new Promise(function (resolve, reject) {
+        connection.query({
+            sql: "CREATE DATABASE IF NOT EXISTS ??",
+            values: [name]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
 }
+
+function removeDatabase(name) {
+    return new Promise(function (resolve, reject) {
+        connection.query({
+            sql: "DROP DATABASE IF EXISTS ??",
+            values: [name]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+console.log(`deleting database '${config.database.connection.name}'`);
+await removeDatabase(config.database.connection.name);
+console.log(`creating database '${config.database.connection.name}'`);
+await createDatabase(config.database.connection.name);
+console.log(`initializing database '${config.database.connection.name}'`);
+reconnect();
+await initialize();
+console.log(`database '${config.database.connection.name}' recreated successfully`)

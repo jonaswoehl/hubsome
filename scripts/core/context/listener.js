@@ -53,7 +53,7 @@ async function get(sessionId, clientUuid, target, options) {
                     switch (target) {
                         case "frontend":
                             const { html, css, js, url } = await hook["render/site"](sessionId, resource, resource_slug, cacheSessionTmp, { 
-                                layout: true,
+                                layout: cacheSessionTmp._layout,
                                 data: {
                                     origin: "listener"
                                 } 
@@ -66,7 +66,7 @@ async function get(sessionId, clientUuid, target, options) {
                         case "backend":
                             data.html = await backend.renderViewFromFile(shared.path.makeAbsolute(cacheSessionTmp._view, "view"), {
                                 ...cacheSessionTmp,
-                                layout: true,
+                                layout: cacheSessionTmp._layout,
                                 data: {
                                     origin: "listener"
                                 }

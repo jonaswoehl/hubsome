@@ -30,6 +30,7 @@ export default async function(pageData) {
         }
         validate(slug);
         const uuid = shared.uuid.create();
+        pageData.uuid = uuid;
         await database.page.data.create(pageData);
         await initializeDatabasePage();
         await core.cache.session.rebuild();

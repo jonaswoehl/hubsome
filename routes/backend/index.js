@@ -32,6 +32,7 @@ import inquiryRoute from "./inquiry.js";
 import roleRoute from "./role.js";
 import scriptRoute from "./script.js";
 import settingRoute from "./setting.js";
+import setupRoute from "./setup.js";
 import signinRoute from "./signin.js";
 import tagRoute from "./tag.js";
 import userRoute from "./user.js";
@@ -45,6 +46,15 @@ router.use("/*", function (req, res, next) {
 
 // check if the user has an active and signed in session
 router.use(function (req, res, next) {
+    const setting = core.cache.core.get("setting");
+    if (!setting.core.status.setup.complete) {
+        res.locals.session.issuer = {
+            backend: {
+                resource: "setup"
+            }
+        }
+        return next();
+    }
     // if the user is already signed
     if (!req.session.user && (req.path === "/" || req.path !== "/signin")) {
         // ignore special cases to prevent infinite loops
@@ -67,7 +77,7 @@ router.use(function (req, res, next) {
     const contextCached = core.cache.session.get(req.sessionID, "backend", false);
     if (!contextCached || contextCached._clear) {
         route.context.getUser(res.locals, req);
-        core.cache.session.set(req.sessionID, structuredClone(res.locals), "backend");
+        core.cache.session.set(req.sessionID, res.locals, "backend");
     } else {
         contextCached.connection = res.locals.connection;
         res.locals = contextCached;
@@ -77,6 +87,16 @@ router.use(function (req, res, next) {
     }
     next();
 })
+
+router.use("/*", function (req, res, next) {
+    const setting = core.cache.core.get("setting");
+    if (setting.core.status.setup.complete || req.params[0] === "setup") {
+        return next();
+    }
+    return res.redirect("/backend/setup")
+});
+
+router.use("/setup", setupRoute);
 
 // dashboard
 router.get("/", async function (req, res) {

@@ -20,7 +20,7 @@ async function extend(memberItem, options) {
         } else {
             memberItem.business = memberItem.business_uuid ? await database.business.data.get(memberItem.business_uuid) : null;
             if (memberItem.business) {
-                await database.business.shared.extendResource(memberItem.business)
+                await database.business.shared.extend(memberItem.business)
             }
         }
         // memberItem.membership = memberItem.membership_uuid !== null ? await database.membership.data.get(memberItem.membership_uuid) : null;

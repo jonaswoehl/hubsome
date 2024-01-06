@@ -1,12 +1,13 @@
 {
-  "name": "partner.elaskon.de",
+  "name": "core",
   "version": "0.0.1",
   "type": "module",
-  "description": "A business orientated cms for managing websites and stakeholder relations",
+  "description": "A content management system for implementing modern websites.",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "database_recreate": "node ./scripts/database/setup/recreate.js"
+    "database_recreate": "node ./scripts/database/setup/recreate.js",
+    "database_sanitize": "node ./scripts/database/setup/sanitize.js"
   },
   "author": "Jonas Woehl",
   "license": "MIT",
@@ -26,7 +27,7 @@
     "express-rate-limit": "^6.7.0",
     "express-session": "^1.17.2",
     "handlebars": "^4.7.7",
-    "inline-css": "^4.0.2",
+    "inline-css": "^3.0.0",
     "js-beautify": "^1.14.8",
     "jsdom": "^22.1.0",
     "marked": "^5.1.0",
@@ -34,7 +35,7 @@
     "mysql": "^2.18.1",
     "node-html-parser": "^6.1.5",
     "nodemailer": "^6.7.2",
-    "openai": "^3.2.1",
+    "openai": "^4.24.1",
     "pdf-to-png-converter": "^2.3.0",
     "pdfjs-dist": "^2.14.305",
     "pptxgenjs": "^3.10.0",
@@ -42,7 +43,7 @@
     "progress-stream": "^2.0.0",
     "puppeteer": "^15.1.1",
     "qrcode": "^1.5.1",
-    "sharp": "^0.30.7",
+    "sharp": "^0.32.6",
     "sqlite3": "^5.1.6",
     "ssh2": "^1.11.0",
     "terser": "^5.17.6",

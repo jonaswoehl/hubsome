@@ -7,7 +7,7 @@ const database = {
             get: getArticleData
         }
     },
-    promotionHasResource: {
+    promotion_has_resource: {
         data: {
             get
         }
@@ -16,7 +16,7 @@ const database = {
 
 async function extend (promotionItem) {
     try {
-        promotionItem.article = await database.promotionHasResource.data.get(promotionItem.uuid, "article");
+        promotionItem.article = await database.promotion_has_resource.data.get(promotionItem.uuid, "article");
         if (promotionItem.article) {
             const articleData = [];
             for (const item of promotionItem.article) {

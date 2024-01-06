@@ -1,5 +1,5 @@
 import { update } from "../../database/business/data.js";
-import { advisor as businessHasResourceAdvisor, tag as businessHasResourceTag } from "../../database/business_has_resource/index.js";
+import { advisor as business_has_resourceAdvisor, tag as business_has_resourceTag } from "../../database/business_has_resource/index.js";
 import { getByCode } from "../../database/field/data.js";
 import { updateResourceField } from "../../database/field/shared.js";
 const database = {
@@ -8,9 +8,9 @@ const database = {
             update
         }
     },
-    businessHasResource: {
-        advisor: businessHasResourceAdvisor,
-        tag: businessHasResourceTag
+    business_has_resource: {
+        advisor: business_has_resourceAdvisor,
+        tag: business_has_resourceTag
     },
     field: {
         data: {
@@ -43,8 +43,8 @@ export default async function (businessData) {
             tag
         } = businessData;
         await database.business.data.update(businessData);
-        await database.businessHasResource.advisor.update(uuid, advisor);
-        await database.businessHasResource.tag.update(uuid, tag);
+        await database.business_has_resource.advisor.update(uuid, advisor);
+        await database.business_has_resource.tag.update(uuid, tag);
         if (businessData?.field.length > 0) {
             for (const { code, value } of businessData.field) {
                 const fieldData = await database.field.data.getByCode(code);

@@ -12,7 +12,7 @@ router.get("/:slug", async function(req, res) {
   const cacheThemeView = core.cache.theme.get("view");
   const slug = req.params.slug;
   const tagData = await database.tag.data.getBySlug(slug);
-  const postAll = await database.postHasResource.tag.getPost(tagData.uuid);
+  const postAll = await database.post_has_resource.tag.getPost(tagData.uuid);
   tagData.post = [];
   if (postAll.length > 0) {
     res.locals.member.post.map(function(postItem) {

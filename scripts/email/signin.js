@@ -1,5 +1,5 @@
 import * as config from "../../config.js";
-import connection from "./connection.js";
+import { fromMailbox } from "./connection.js";
 import * as session from "../session/index.js";
 import * as core from "../core/index.js";
 import inlineCss from "inline-css";
@@ -10,6 +10,9 @@ async function send(recipientData, tokenData, resource, sessionId) {
         const cacheThemeView = core.cache.theme.get("view");
         const cacheThemeLayout = core.cache.theme.get("layout");
         const target = resource === "user" ? "backend" : "frontend";
+        const mailboxDefault = core.cache.core.get("mailbox").find(function(item) {
+            return item.default == true
+        })
         // ----------
         // default behaviour
         // ----------
@@ -52,13 +55,13 @@ async function send(recipientData, tokenData, resource, sessionId) {
         const inlined = await inlineCss(html, {
             url: "filePath"
         });
-        await connection.sendMail({
-            from: config.email.sender.signin,
+        await fromMailbox(mailboxDefault).sendMail({
+            from: `${mailboxDefault.name} <${mailboxDefault.email}>`,
             to: recipientData.email,
             subject: "Ihr Login-Link",
             text: "Textversion",
             html: inlined
-        });
+        })
         return true
     } catch (error) {
         throw error
@@ -67,4 +70,4 @@ async function send(recipientData, tokenData, resource, sessionId) {
 
 export { 
     send 
-};
+}

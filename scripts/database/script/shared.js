@@ -10,7 +10,7 @@ const database = {
             extend: cookieExtend
         }
     },
-    scriptHasResource: {
+    script_has_resource: {
         data: {
             get
         }
@@ -19,7 +19,7 @@ const database = {
 
 async function extend (scriptItem) {
     try {
-        scriptItem.cookie = await database.scriptHasResource.data.get(scriptItem.uuid, "cookie");
+        scriptItem.cookie = await database.script_has_resource.data.get(scriptItem.uuid, "cookie");
         if (scriptItem.cookie) {
             const cookieData = [];
             for (const uuid of scriptItem.cookie) {

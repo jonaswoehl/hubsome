@@ -1,76 +1,135 @@
-// --------------------------------------------------
-// needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database
-// --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
 function get(uuid) {
-  return new Promise(function(resolve, reject) {
-    connection.query({
-      sql: "SELECT * FROM mailbox WHERE uuid=?",
-      values: [uuid]
-    }, function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
-        if (results.length > 0) {
-          results[0].password = shared.password.decrypt(results[0].password)
-          resolve(results[0])
-        } else {
-          resolve(null)
-        }
-      }
+    return new Promise(function (resolve, reject) {
+        connection.query({
+            sql: "SELECT * FROM mailbox WHERE uuid=?",
+            values: [uuid]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                switch (results.length) {
+                    case 0:
+                        resolve(null);
+                        break;
+                    case 1:
+                        resolve(results.at(0));
+                        break;
+                    default:
+                        reject("multiple results found");
+                        break;
+                }
+            }
+        })
     })
-  })
 }
 
-function create(data) {
-  return new Promise(async function(resolve, reject) {
-    let uuid;
-    if (data.uuid) {
-      uuid = data.uuid
-    } else {
-      uuid = shared.uuid.create()
-    }
-    let password = data.password;
-    try {
-      password = shared.password.encrypt(data.password)
-    } catch(error) {
-      reject(error)
-    }
-    connection.query({
-      sql: "INSERT INTO mailbox (uuid, title, description, name, address, server, user, password, `default`, active, config, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      values: [uuid, data.title, data.description, data.name, data.address, data.server, data.user, password, data.default, data.active, JSON.stringify(data.config), data.user_uuid]
-    }, function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
-        resolve()
-      }
+function create(mailboxData) {
+    return new Promise(async function (resolve, reject) {
+        const {
+            uuid = shared.uuid.create(),
+            title,
+            description = null,
+            name,
+            email,
+            server,
+            user,
+            password,
+            secure = true,
+            port = 465,
+            default: isDefault = false,
+            active = false,
+            created_by
+        } = mailboxData;
+        connection.query({
+            sql: "INSERT INTO mailbox (uuid, title, description, name, email, server, user, password, secure, port, `default`, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [uuid, title, description, name, email, server, user, shared.password.encrypt(password), secure, port, isDefault, active, created_by]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
     })
-  })
 }
 
-function update(data) {
-  return new Promise(async function(resolve, reject) {
-    let password = data.password;
-    try {
-      password = shared.password.encrypt(data.password)
-    } catch(error) {
-      reject(error)
-    }
-    connection.query({
-      sql: "UPDATE mailbox SET title=?, description=?, name=?, address=?, server=?, user=?, password=?, `default`=?, active=?, config=?, updated_by=? WHERE uuid=?",
-      values: [data.title, data.description, data.name, data.address, data.server, data.user, password, data.default, data.active, JSON.stringify(data.config), data.user_uuid, data.uuid]
-    }, function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
-        resolve()
-      }
+function update(mailboxData) {
+    return new Promise(async function (resolve, reject) {
+        const {
+            uuid = shared.uuid.create(),
+            title,
+            description = null,
+            name,
+            email,
+            server,
+            user,
+            password,
+            secure = true,
+            port = 465,
+            default: isDefault,
+            active = false,
+            updated_by
+        } = mailboxData;
+        connection.query({
+            sql: "UPDATE mailbox SET title=?, description=?, name=?, email=?, server=?, user=?, password=?, secure=?, port=?, `default`=?, active=?, updated_by=? WHERE uuid=?",
+            values: [title, description, name, email, server, user, password, secure, port, isDefault, active, updated_by, uuid]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
     })
-  })
 }
 
-export {create, get, update};
+function remove(mailboxUuid) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "DELETE FROM mailbox WHERE uuid=?",
+            values: [mailboxUuid]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+function getDefault() {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "SELECT * FROM mailbox WHERE `default`=?",
+            values: [true]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                switch (results.length) {
+                    case 0:
+                        resolve(null);
+                        break;
+                    case 1:
+                        resolve(results.at(0));
+                        break;
+                    default:
+                        reject("multiple resutls found");
+                        break;
+                }
+            }
+        })
+    })
+}
+
+export { 
+    create, 
+    get, 
+    getDefault,
+    update,
+    remove
+}

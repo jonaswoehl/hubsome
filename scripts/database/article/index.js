@@ -4,8 +4,8 @@ import * as shared from "./shared.js";
 import setup from "./setup.js";
 
 export {
-    all, 
-    data, 
+    all,
+    data,
     shared,
     setup
-};
+}

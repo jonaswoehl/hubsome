@@ -55,11 +55,13 @@ async function rebuild(targetToRebuild, sessionIdToRebuild) {
                 }
                 if (sessionCache._view) {
                     context._view = sessionCache._view;
+                    context._layout = sessionCache._layout;
                 }
                 if (sessionCache.session) {
                     context.session = sessionCache.session;
                 }
                 switch (sessionCache.session.issuer?.[target].resource) {
+                    case "setup":
                     case "user":
                         buildForUser(context);
                         break;

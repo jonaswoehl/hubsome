@@ -1,15 +1,15 @@
 import * as advisor from "../advisor/index.js";
-import * as chatHasResource from "../chat_has_resource/index.js";
+import * as chat_has_resource from "../chat_has_resource/index.js";
 import * as member from "../member/index.js";
 import * as message from "../message/index.js";
 import * as user from "../user/index.js";
 
 const database = {
-    advisor: advisor,
-    chatHasResource: chatHasResource,
-    member: member,
-    message: message,
-    user: user
+    advisor,
+    chat_has_resource,
+    member,
+    message,
+    user
 }
 
 function extend(chatItem, options) {
@@ -22,7 +22,7 @@ function extend(chatItem, options) {
                 request: 0,
                 response: 0
             }
-            chatItem.message = await database.chatHasResource.message.getMessage(chatItem.uuid);
+            chatItem.message = await database.chat_has_resource.message.getMessage(chatItem.uuid);
             if (chatItem.message !== null) {
                 for (const messageItem of chatItem.message) {
                     await database.message.shared.extend(messageItem)

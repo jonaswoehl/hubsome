@@ -30,13 +30,13 @@ async function getMember(memberUuid, context) {
         // get only the posts available for the membership
         context.session.member.post = null;
         if (context.session.member.membership !== null) {
-            context.session.member.post = await database.postHasResource.membership.getPost(context.session.member.business.membership_uuid);
+            context.session.member.post = await database.post_has_resource.membership.getPost(context.session.member.business.membership_uuid);
         }
         // extend the post data
         if (context.session.member.post !== null && context.session.member.post.length > 0) {
             for (const item of context.session.member.post) {
-                item.tag = await database.postHasResource.tag.getTag(item.uuid);
-                item.user = await database.postHasResource.user.getUser(item.uuid);
+                item.tag = await database.post_has_resource.tag.getTag(item.uuid);
+                item.user = await database.post_has_resource.user.getUser(item.uuid);
             }
         }
         // ----------
@@ -44,7 +44,7 @@ async function getMember(memberUuid, context) {
         // ----------
         // get all inquiries linked to the member
         let memberInquiry = null;
-        const memberInquiryUuid = await database.inquiryHasResource.member.getInquiryUuid(context.session.member.uuid);
+        const memberInquiryUuid = await database.inquiry_has_resource.member.getInquiryUuid(context.session.member.uuid);
         // make sure there is at least on inquiry to prevent crashes
         if (memberInquiryUuid !== null) {
             memberInquiry = [];
@@ -81,7 +81,7 @@ async function getMember(memberUuid, context) {
                     continue
                 }
                 // get all memberships linked to the article
-                const articleMembership = await database.articleHasResource.membership.getMembership(articleItem.uuid);
+                const articleMembership = await database.article_has_resource.membership.getMembership(articleItem.uuid);
                 // if the article is not restricted to certain memberships, it can be visible for the member
                 if (!articleMembership) {
                     memberArticle.push(articleItem)
@@ -131,7 +131,7 @@ function getUser(context, req) {
     for (const resource of cacheCore.keys()) {
         try {
             context[resource] = structuredClone(cacheCore.get(resource))
-        } catch {}
+        } catch(error) {}
     }
     if (context.session.user) {
         context.session.user = cacheCore.get("user").find(function (item) {
@@ -158,7 +158,7 @@ async function getAdvisor(advisorUuid, context) {
         // ----------
         // inquiries
         // ----------
-        context.session.advisor.inquiry = await database.inquiryHasResource.advisor.getInquiry(context.session.advisor.uuid);
+        context.session.advisor.inquiry = await database.inquiry_has_resource.advisor.getInquiry(context.session.advisor.uuid);
         // ----------
         // articles
         // ----------

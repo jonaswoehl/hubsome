@@ -1,13 +1,13 @@
-import * as navigationHasResource from "../navigation_has_resource/index.js";
+import * as navigation_has_resource from "../navigation_has_resource/index.js";
 import * as section from "../section/index.js";
 const database = {
     section,
-    navigationHasResource
+    navigation_has_resource
 }
 
 async function extend(navigationItem) {
     try {
-        navigationItem.section = await database.navigationHasResource.section.getSectionUuid(navigationItem.uuid);
+        navigationItem.section = await database.navigation_has_resource.section.getSectionUuid(navigationItem.uuid);
         if (navigationItem.section) {
             const sections = [];
             for (const uuid of navigationItem.section) {

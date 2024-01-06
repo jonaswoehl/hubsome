@@ -7,7 +7,7 @@ const database = {
             update
         }
     },
-    fileHasResource: {
+    file_has_resource: {
         data
     }
 }
@@ -41,7 +41,7 @@ export default async function (fileData) {
         }
         await database.file.data.update(fileData);
         for (const resource of ["tag", "policy"]) {
-            await database.fileHasResource.data.update(fileData.uuid, resource, fileData[resource]);
+            await database.file_has_resource.data.update(fileData.uuid, resource, fileData[resource]);
         }
         await core.cache.core.initializeDatabaseFile();
         await initializeDatabasePolicy();

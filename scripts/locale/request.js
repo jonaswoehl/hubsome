@@ -1,28 +1,29 @@
-import * as database from "../database/index.js";
 import * as core from "../core/index.js";
 
 /**
  * 
  * @returns an array containing all languages set by the user as available for the app in the backend
  */
-async function getSupported() {
+function getSupported() {
     try {
         const cacheCoreSetting = core.cache.core.get("setting");
-        const languageAvailable = cacheCoreSetting ? cacheCoreSetting.core.language.available : await database.setting.core.language.getAvailable() ;
-        const localeSupported = [...new Set(languageAvailable.map(function(item) {
-            return item.language
-        }))];
-        return localeSupported
-    } catch(error) {
+        if (cacheCoreSetting?.core.language.available) {
+            const localeSupported = [...new Set(cacheCoreSetting.core.language.available.map(function (item) {
+                return item.language
+            }))];
+            return localeSupported
+        }
+        return ["de"]
+    } catch (error) {
         throw error
     }
 }
 
-async function getDefault() {
+function getDefault() {
     try {
-        const localeSupported = await getSupported();
+        const localeSupported = getSupported();
         return localeSupported[0]
-    } catch(error) {
+    } catch (error) {
         throw error
     }
 }
@@ -31,14 +32,13 @@ async function getDefault() {
  * 
  * @returns all languages generally supported by the cms
  */
-async function getValid() {
+function getValid() {
     try {
-        const countryAll = core.cache.core.get("country") ?? await database.country.all.get();
-        const localeValid = [...new Set(countryAll.map(function(item) {
+        const localeValid = [...new Set(core.cache.core.get("country").map(function (item) {
             return item.language
         }))]
         return localeValid
-    } catch(error) {
+    } catch (error) {
         throw error
     }
 }
@@ -48,9 +48,9 @@ async function getValid() {
  * @param {String} locale string representation of the locale to be checked for validity (e.g. "de")
  * @returns a boolean
  */
-async function isLocaleValid(locale) {
-    const localeValid = await getValid();
-    return localeValid.some(function(localeValidItem) {
+function isLocaleValid(locale) {
+    const localeValid = getValid();
+    return localeValid.some(function (localeValidItem) {
         return localeValidItem == locale
     });
 }
@@ -60,9 +60,9 @@ async function isLocaleValid(locale) {
  * @param {String} locale string representation of the locale to be checked for the support by the app (set by the user via the backend)
  * @returns a boolean
  */
-async function isLocaleSupported(locale) {
-    const localeSupported = await getSupported();
-    const valid = localeSupported.some(function(localeSupportedItem) {
+function isLocaleSupported(locale) {
+    const localeSupported = getSupported();
+    const valid = localeSupported.some(function (localeSupportedItem) {
         return localeSupportedItem == locale
     })
     return valid
@@ -74,26 +74,26 @@ async function isLocaleSupported(locale) {
  * @param {Object} res the res object of the express route request
  * @returns 
  */
-async function getCurrent(req, res) {
+function getCurrent(req, res) {
     try {
-        if (req.session.locale && await isLocaleSupported(req.session.locale)) {
+        if (req.session.locale && isLocaleSupported(req.session.locale)) {
             return req.session.locale
         }
         // get the requested path with possibly containing locale, collection and slug
         const params = req.params?.["0"] ?? "";
         // define the supported locales
-        const localeSupported = await getSupported();
+        const localeSupported = getSupported();
         const localeSessionMember = res.locals.session.signin?.frontend ? res.locals.session.issuer.frontend.business.country.locale : null;
-        const localeFallback = localeSessionMember && await isLocaleSupported(localeSessionMember) ? localeSessionMember : localeSupported[0];
+        const localeFallback = localeSessionMember && isLocaleSupported(localeSessionMember) ? localeSessionMember : localeSupported[0];
         const requestLocale = params !== "" ? params.split("/")[0] : null;
         // check if a locale is in the requested url and if it matches one of the supported ones
         if (typeof res !== "undefined" && requestLocale == null) {
             return res.redirect(`/${localeFallback}`)
         }
         // check if the provided locale is valid (country in the database)
-        const requestLocaleIsValid = await isLocaleValid(requestLocale);
+        const requestLocaleIsValid = isLocaleValid(requestLocale);
         // check if the provided locale is valid and if so if it is supported for localization (setting - core - language)
-        const requestLocaleIsSupported = requestLocaleIsValid ? localeSupported.some(function(localeSupportedItem) {
+        const requestLocaleIsSupported = requestLocaleIsValid ? localeSupported.some(function (localeSupportedItem) {
             return localeSupportedItem == requestLocale
         }) : false;
         // evaluate which locale to use from here on
@@ -109,9 +109,15 @@ async function getCurrent(req, res) {
             }
         }
         return localeAssigned
-    } catch(error) {
+    } catch (error) {
         throw error
     }
 }
 
-export {getSupported, getValid, getCurrent, getDefault, isLocaleSupported}
+export { 
+    getSupported, 
+    getValid, 
+    getCurrent, 
+    getDefault, 
+    isLocaleSupported 
+}

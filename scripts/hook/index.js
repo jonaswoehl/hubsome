@@ -46,6 +46,7 @@ import localeUpdate from "./locale/update.js";
 import orderCancel from "./order/cancel.js";
 import orderCreate from "./order/create.js";
 import orderCreateFromCart from "./order/create-form-cart.js";
+import mailboxCreate from "./mailbox/create.js";
 import memberCreate from "./member/create.js";
 import memberDelete from "./member/delete.js";
 import memberUpdate from "./member/update.js";
@@ -85,6 +86,7 @@ import settingCoreUpdateLanguage from "./setting/core/update-language.js";
 import settingCoreUpdateLink from "./setting/core/update-link.js";
 import settingCoreUpdateSocial from "./setting/core/update-social.js";
 import settingThemeUpdateViewMapping from "./setting/theme/update-view-mapping.js";
+import setupComplete from "./setup/complete.js";
 import tagCreate from "./tag/create.js";
 import tagDelete from "./tag/delete.js";
 import tagUpdate from "./tag/update.js";
@@ -142,6 +144,7 @@ export default {
     "import/resource/create": importResourceCreate,
     "import/resource/validate": importResourceValidate,
     "locale/update": localeUpdate,
+    "mailbox/create": mailboxCreate,
     "member/create": memberCreate,
     "member/delete": memberDelete,
     "member/update": memberUpdate,
@@ -184,6 +187,7 @@ export default {
     "setting/core/update-link": settingCoreUpdateLink,
     "setting/core/update-social": settingCoreUpdateSocial,
     "setting/theme/update-view-mapping": settingThemeUpdateViewMapping,
+    "setup/complete": setupComplete,
     "tag/create": tagCreate,
     "tag/delete": tagDelete,
     "tag/update": tagUpdate,

@@ -1,7 +1,7 @@
-import { article, articleHasResource, field } from "../../database/index.js";
+import { article, article_has_resource, field } from "../../database/index.js";
 const database = {
     article,
-    articleHasResource,
+    article_has_resource,
     field
 }
 import { initializeDatabaseLocale, initializeDatabasePromotion, updateDatabaseArticle } from "../../core/cache/core.js";
@@ -45,9 +45,9 @@ export default async function (articleData) {
             throw "missing uuid"
         }
         await database.article.data.update(articleData);
-        await database.articleHasResource.tag.update(uuid, articleData.tag);
-        await database.articleHasResource.article.update(uuid, articleData.article);
-        await database.articleHasResource.membership.update(uuid, articleData.membership);
+        await database.article_has_resource.tag.update(uuid, articleData.tag);
+        await database.article_has_resource.article.update(uuid, articleData.article);
+        await database.article_has_resource.membership.update(uuid, articleData.membership);
         if (articleData?.field.length > 0) {
             for (const { code, value } of articleData.field) {
                 const fieldData = await database.field.data.getByCode(code);

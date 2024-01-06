@@ -14,9 +14,6 @@ function get() {
                         resolve(null);
                         break;
                     default:
-                        for (const item of results) {
-                            item.password = shared.password.decrypt(item.password);
-                        }
                         resolve(results);
                         break;
                 }

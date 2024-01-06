@@ -8,22 +8,16 @@ export default {
             auto_increment: true
         },
         policy_uuid: {
-            type: "VARHCAR(36)",
-            required: true,
-            unqiue: true
+            type: "VARCHAR(36)",
+            required: true
         },
         resource_uuid: {
-            type: "VARHCAR(36)",
-            required: true,
-            unqiue: true
+            type: "VARCHAR(36)",
+            required: true
         },
         resource: {
-            type: "VARHCAR(50)",
-            required: true,
-            unqiue: true
-        },
-    },
-    primary_key: ["id"],
-    unique_key: null,
-    check: null
+            type: "VARCHAR(50)",
+            required: true
+        }
+    }
 }

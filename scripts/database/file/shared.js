@@ -3,7 +3,7 @@ import { get as getTag } from "../tag/data.js";
 import { extend as extendTag } from "../tag/shared.js";
 import * as policy from "../policy/index.js";
 const database = {
-    fileHasResource: {
+    file_has_resource: {
         data: {
             get
         }
@@ -25,7 +25,7 @@ async function extend(fileItem) {
             if (fileItem.config) {
                 fileItem.config = JSON.parse(fileItem.config)
             }
-            fileItem.tag = await database.fileHasResource.data.get(fileItem.uuid, "tag");
+            fileItem.tag = await database.file_has_resource.data.get(fileItem.uuid, "tag");
             if (fileItem.tag) {
                 const resultArray = [];
                 for (const item of fileItem.tag) {
@@ -35,7 +35,7 @@ async function extend(fileItem) {
                 }
                 fileItem.tag = resultArray;
             }
-            fileItem.policy = await database.fileHasResource.data.get(fileItem.uuid, "policy");
+            fileItem.policy = await database.file_has_resource.data.get(fileItem.uuid, "policy");
             if (fileItem.policy) {
                 const policyArray = [];
                 for (const policyUuid of fileItem.policy) {

@@ -1,0 +1,62 @@
+import { getAvailable } from "../../database/setting/core/language.js";
+import { get } from "../../database/user/all.js";
+import { getDefault } from "../../database/mailbox/data.js";
+import { updateSetupComplete } from "../../database/setting/core/status.js";
+const database = {
+    mailbox: {
+        data: {
+            getDefault
+        }
+    },
+    user: {
+        all: {
+            get
+        }
+    },
+    setting: {
+        core: {
+            language: {
+                getAvailable
+            },
+            status: {
+                updateSetupComplete
+            }
+        }
+    }
+}
+
+import { initializeDatabaseSetting } from "../../core/cache/core.js";
+import { rebuild } from "../../core/cache/session.js";
+const core = {
+    cache: {
+        session: {
+            rebuild
+        }
+    }
+}
+
+export default async function() {
+    try {
+        const userExists = await database.user.all.get();
+        if (!userExists) {
+            throw "no user defined"
+        }
+        const mailboxDefaultExists = await database.mailbox.data.getDefault();
+        if (!mailboxDefaultExists) {
+            throw "no default mailbox defined"
+        }
+        const languageDefaultExists = await database.setting.core.language.getAvailable();
+        if (!languageDefaultExists) {
+            throw "no default language defined"
+        }
+        await database.setting.core.status.updateSetupComplete(true);
+        await initializeDatabaseSetting();
+        await core.cache.session.rebuild();
+        return true
+    } catch(error) {
+        await database.setting.core.status.updateSetupComplete(false);
+        await initializeDatabaseSetting();
+        await core.cache.session.rebuild();
+        throw error
+    }
+}
