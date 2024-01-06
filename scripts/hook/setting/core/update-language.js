@@ -1,10 +1,10 @@
-import { update, get } from "../../../database/setting/core/language.js";
+import { get, updateAvailable } from "../../../database/setting/core/language.js";
 const database = {
     setting: {
         core: {
             language: {
                 get,
-                update
+                updateAvailable
             }
         }
     }
