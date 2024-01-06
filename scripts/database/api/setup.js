@@ -8,12 +8,12 @@ export default {
             auto_increment: true
         },
         uuid: {
-            type: "VARHCAR(36)",
+            type: "VARCHAR(36)",
             required: true,
-            unqiue: true
+            unique: true
         },
         token_uuid: {
-            type: "VARHCAR(36)",
+            type: "VARCHAR(36)",
             required: true,
             unique: true
         },
@@ -37,7 +37,7 @@ export default {
         active: {
             type: "BOOLEAN",
             required: true,
-            default: false
+            default: 0
         },
         created_at: {
             type: "TIMESTAMP",

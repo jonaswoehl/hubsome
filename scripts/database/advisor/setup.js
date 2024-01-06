@@ -8,12 +8,12 @@ export default {
             auto_increment: true
         },
         uuid: {
-            type: "VARHCAR(36)",
+            type: "VARCHAR(36)",
             required: true,
-            unqiue: true
+            unique: true
         },
         gender_uuid: {
-            type: "VARHCAR(36)",
+            type: "VARCHAR(36)",
             required: true
         },
         title: {
@@ -31,24 +31,24 @@ export default {
         email: {
             type: "VARCHAR(255)",
             required: true,
-            unqiue: true
+            unique: true
         },
         business_uuid: {
-            type: "VARHCAR(36)",
+            type: "VARCHAR(36)",
             default: null
         },
         division_uuid: {
-            type: "VARHCAR(36)"
+            type: "VARCHAR(36)"
         },
         email_update: {
             type: "BOOLEAN",
             required: true,
-            default: true
+            default: 1
         },
         active: {
             type: "BOOLEAN",
             required: true,
-            default: false
+            default: 0
         },
         config: {
             type: "TEXT",

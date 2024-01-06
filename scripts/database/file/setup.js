@@ -1,3 +1,19 @@
+import { create } from "../../shared/uuid.js";
+const defaultThemeFileUuid = create();
+
+class Insert {
+    constructor(name, kind, type, path, size, active) {
+        this.uuid = defaultThemeFileUuid;
+        this.name = name;
+        this.kind = kind;
+        this.type = type;
+        this.path = path;
+        this.size = size;
+        this.active = active;
+        this.created_by = "setup";
+    }
+}
+
 export default {
     column: {
         id: {
@@ -8,9 +24,9 @@ export default {
             auto_increment: true
         },
         uuid: {
-            type: "VARHCAR(36)",
+            type: "VARCHAR(36)",
             required: true,
-            unqiue: true
+            unique: true
         },
         name: {
             type: "VARCHAR(255)",
@@ -53,7 +69,7 @@ export default {
         },
         active: {
             type: "BOOLEAN",
-            default: false
+            default: 0
         },
         created_at: {
             type: "TIMESTAMP",
@@ -72,5 +88,10 @@ export default {
             type: "VARCHAR(36)",
             default: null
         }
-    }
+    },
+    insert: [
+        new Insert("default-theme", "theme", "directory", "/", 0, true)
+    ]
 }
+
+export { defaultThemeFileUuid }

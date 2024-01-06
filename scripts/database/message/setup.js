@@ -8,9 +8,9 @@ export default {
             auto_increment: true
         },
         uuid: {
-            type: "VARHCAR(36)",
+            type: "VARCHAR(36)",
             required: true,
-            unqiue: true
+            unique: true
         },
         resource_uuid: {
             type: "VARCHAR(36)",
@@ -26,7 +26,7 @@ export default {
         },
         seen: {
             type: "BOOLEAN",
-            default: false
+            default: 0
         },
         seen_at: {
             type: "DATETIME",

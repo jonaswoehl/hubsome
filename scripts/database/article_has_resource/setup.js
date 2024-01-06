@@ -8,7 +8,7 @@ export default {
             auto_increment: true
         },
         article_uuid: {
-            type: "VARHCAR(36)",
+            type: "VARCHAR(36)",
             required: true
         },
         resource_uuid: {

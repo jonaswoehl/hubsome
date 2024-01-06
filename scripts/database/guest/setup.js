@@ -8,12 +8,12 @@ export default {
             auto_increment: true
         },
         uuid: {
-            type: "VARHCAR(36)",
+            type: "VARCHAR(36)",
             required: true,
-            unqiue: true
+            unique: true
         },
         gender_uuid: {
-            type: "VARHCAR(36)",
+            type: "VARCHAR(36)",
             default: null
         },
         first_name: {

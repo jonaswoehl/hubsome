@@ -12,7 +12,6 @@ function create(userData) {
             email,
             business_uuid = null,
             role_uuid,
-            email_update = false,
             active = false,
             config = new ConfigInit(),
             created_by
@@ -23,8 +22,8 @@ function create(userData) {
             }
         }
         connection.query({
-            sql: "INSERT INTO user (uuid, gender_uuid, first_name, last_name, email, business_uuid, role_uuid, email_update, active, config, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, gender_uuid, first_name, last_name, email, business_uuid, role_uuid, email_update, active, JSON.stringify(config), created_by]
+            sql: "INSERT INTO user (uuid, gender_uuid, first_name, last_name, email, business_uuid, role_uuid, active, config, created_by) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [uuid, gender_uuid, first_name, last_name, email, business_uuid, role_uuid, active, JSON.stringify(config), created_by]
         }, function (error) {
             if (error) {
                 reject(error)
@@ -123,8 +122,8 @@ function update(userData) {
             }
         }
         connection.query({
-            sql: "UPDATE user SET gender_uuid=?, first_name=?, last_name=?, email=?, business_uuid=?, role_uuid=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
-            values: [gender_uuid, first_name, last_name, email, business_uuid, role_uuid, email_update, active, updated_by, uuid]
+            sql: "UPDATE user SET gender_uuid=?, first_name=?, last_name=?, email=?, business_uuid=?, role_uuid=?, active=?, updated_by=? WHERE uuid=?",
+            values: [gender_uuid, first_name, last_name, email, business_uuid, role_uuid, active, updated_by, uuid]
         }, function (error) {
             if (error) {
                 reject(error)

@@ -8,9 +8,9 @@ export default {
             auto_increment: true
         },
         session_id: {
-            type: "VARHCAR(255)",
+            type: "VARCHAR(255)",
             required: true,
-            unqiue: true
+            unique: true
         },
         data: {
             type: "TEXT",

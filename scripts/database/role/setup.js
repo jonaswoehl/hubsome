@@ -1,3 +1,16 @@
+import { create } from "../../shared/uuid.js";
+const uuidRoleAdmin = create();
+
+class Insert {
+    constructor(code, name) {
+        this.uuid = uuidRoleAdmin;
+        this.code = code;
+        this.name = name;
+        this.default = true;
+        this.created_by = "setup";
+    }
+}
+
 export default {
     column: {
         id: {
@@ -8,9 +21,9 @@ export default {
             auto_increment: true
         },
         uuid: {
-            type: "VARHCAR(36)",
+            type: "VARCHAR(36)",
             required: true,
-            unqiue: true
+            unique: true
         },
         code: {
             type: "VARCHAR(50)",
@@ -25,6 +38,10 @@ export default {
         description: {
             type: "VARCHAR(255)",
             default: null
+        },
+        default: {
+            type: "BOOLEAN",
+            default: 0
         },
         created_at: {
             type: "TIMESTAMP",
@@ -47,5 +64,12 @@ export default {
             type: "VARCHAR(36)",
             default: null
         }
-    }
+    },
+    insert: [
+        new Insert("admin", "Administrator")
+    ]
+}
+
+export {
+    uuidRoleAdmin
 }

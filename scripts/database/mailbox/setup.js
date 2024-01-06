@@ -8,9 +8,9 @@ export default {
             auto_increment: true
         },
         uuid: {
-            type: "VARHCAR(36)",
+            type: "VARCHAR(36)",
             required: true,
-            unqiue: true
+            unique: true
         },
         title: {
             type: "VARCHAR(50)",
@@ -40,17 +40,22 @@ export default {
             type: "VARCHAR(200)",
             required: true
         },
+        secure: {
+            type: "BOOLEAN",
+            default: 1
+        },
+        port: {
+            type: "SMALLINT",
+            unsigned: true,
+            default: 465
+        },
         default: {
             type: "BOOLEAN",
-            default: false
+            default: 0
         },
         active: {
             type: "BOOLEAN",
-            default: false
-        },
-        config: {
-            type: "TEXT",
-            default: null
+            default: 0
         },
         created_at: {
             type: "TIMESTAMP",

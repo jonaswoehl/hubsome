@@ -8,9 +8,9 @@ export default {
             auto_increment: true
         },
         uuid: {
-            type: "VARHCAR(36)",
+            type: "VARCHAR(36)",
             required: true,
-            unqiue: true
+            unique: true
         },
         reference_number: {
             type: "VARCHAR(255)",
@@ -26,11 +26,11 @@ export default {
         },
         version: {
             type: "BOOLEAN",
-            default: false
+            default: 0
         },
         active: {
             type: "BOOLEAN",
-            default: false
+            default: 0
         },
         description: {
             type: "TEXT",

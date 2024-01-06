@@ -1,3 +1,22 @@
+import { create } from "../../shared/uuid.js";
+import { defaultThemeFileUuid } from "../file/setup.js";
+
+class Insert {
+    constructor(file_uuid, name, version, description, author, license, config) {
+        this.uuid = create();
+        this.file_uuid = file_uuid;
+        this.name = name;
+        this.version = version;
+        this.description = description;
+        this.author = author;
+        this.license = license;
+        this.config = JSON.stringify(config);
+        this.active = true;
+        this.default = true;
+        this.created_by = "setup";
+    }
+}
+
 export default {
     column: {
         id: {
@@ -8,14 +27,14 @@ export default {
             auto_increment: true
         },
         uuid: {
-            type: "VARHCAR(36)",
+            type: "VARCHAR(36)",
             required: true,
-            unqiue: true
+            unique: true
         },
         file_uuid: {
-            type: "VARHCAR(36)",
+            type: "VARCHAR(36)",
             required: true,
-            unqiue: true
+            unique: true
         },
         name: {
             type: "VARCHAR(50)",
@@ -43,11 +62,11 @@ export default {
         },
         active: {
             type: "BOOLEAN",
-            default: false
+            default: 0
         },
         default: {
             type: "BOOLEAN",
-            default: false
+            default: 0
         },
         created_at: {
             type: "TIMESTAMP",
@@ -67,5 +86,8 @@ export default {
             default: null
         }
     },
-    check: ["JSON_VALID(config)"]
+    check: ["JSON_VALID(config)"],
+    insert: [
+        new Insert(defaultThemeFileUuid, "Default Theme", "0.0.1", "", "Jonas Woehl", "MIT", {})
+    ]
 }

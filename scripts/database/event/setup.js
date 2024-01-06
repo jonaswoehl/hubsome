@@ -8,11 +8,11 @@ export default {
             auto_increment: true
         },
         resource: {
-            type: "VARHCAR(50)",
+            type: "VARCHAR(50)",
             required: true
         },
         resource_uuid: {
-            type: "VARHCAR(36)",
+            type: "VARCHAR(36)",
             required: true
         },
         event: {

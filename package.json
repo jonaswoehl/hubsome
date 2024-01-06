@@ -1,12 +1,13 @@
 {
-  "name": "partner.elaskon.de",
+  "name": "core",
   "version": "0.0.1",
   "type": "module",
-  "description": "A business orientated cms for managing websites and stakeholder relations",
+  "description": "A content management system for implementing modern websites.",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "database_recreate": "node ./scripts/database/setup/recreate.js"
+    "database_recreate": "node ./scripts/database/setup/recreate.js",
+    "database_sanitize": "node ./scripts/database/setup/sanitize.js"
   },
   "author": "Jonas Woehl",
   "license": "MIT",
@@ -42,7 +43,7 @@
     "progress-stream": "^2.0.0",
     "puppeteer": "^15.1.1",
     "qrcode": "^1.5.1",
-    "sharp": "^0.33.1",
+    "sharp": "^0.32.6",
     "sqlite3": "^5.1.6",
     "ssh2": "^1.11.0",
     "terser": "^5.17.6",

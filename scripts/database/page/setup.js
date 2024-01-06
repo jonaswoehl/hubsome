@@ -1,3 +1,17 @@
+import { create } from "../../shared/uuid.js";
+
+class Insert {
+    constructor(slug, title) {
+        this.uuid = create();
+        this.slug = slug;
+        this.title = title;
+        this.default = true;
+        this.published = true;
+        this.restricted = false;
+        this.created_by = "setup";
+    }
+}
+
 export default {
     column: {
         id: {
@@ -8,14 +22,18 @@ export default {
             auto_increment: true
         },
         uuid: {
-            type: "VARHCAR(36)",
+            type: "VARCHAR(36)",
             required: true,
-            unqiue: true
+            unique: true
         },
         slug: {
             type: "VARCHAR(50)",
             required: true,
             unique: true
+        },
+        title: {
+            type: "TEXT",
+            default: null
         },
         description: {
             type: "TEXT",
@@ -35,15 +53,15 @@ export default {
         },
         published: {
             type: "BOOLEAN",
-            default: false
+            default: 0
         },
         restricted: {
             type: "BOOLEAN",
-            default: false
+            default: 0
         },
         default: {
             type: "BOOLEAN",
-            default: false
+            default: 0
         },
         config: {
             type: "TEXT",
@@ -71,5 +89,11 @@ export default {
             default: null
         }
     },
-    check: ["JSON_VALID(config)"]
+    check: ["JSON_VALID(config)"],
+    insert: [
+        new Insert("index", "Start"),
+        new Insert("signin", "Anmelden"),
+        new Insert("share", "Freigabe"),
+        new Insert("status", "Status")
+    ]
 }
