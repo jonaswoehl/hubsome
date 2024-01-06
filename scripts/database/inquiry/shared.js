@@ -1,7 +1,7 @@
-import * as inquiryHasResource from "../inquiry_has_resource/index.js";
+import * as inquiry_has_resource from "../inquiry_has_resource/index.js";
 
 const database = {
-    inquiryHasResource: inquiryHasResource
+    inquiry_has_resource
 }
 
 
@@ -9,9 +9,9 @@ function extend(inquiryData) {
     return new Promise(async function(resolve, reject) {
         try {
             inquiryData.config = JSON.parse(inquiryData.config);
-            inquiryData.member = await database.inquiryHasResource.member.getMember(inquiryData.uuid);
-            inquiryData.message = await database.inquiryHasResource.message.getMessage(inquiryData.uuid);
-            inquiryData.advisor = await database.inquiryHasResource.advisor.getAdvisor(inquiryData.uuid);
+            inquiryData.member = await database.inquiry_has_resource.member.getMember(inquiryData.uuid);
+            inquiryData.message = await database.inquiry_has_resource.message.getMessage(inquiryData.uuid);
+            inquiryData.advisor = await database.inquiry_has_resource.advisor.getAdvisor(inquiryData.uuid);
             resolve(inquiryData)
         } catch(error) {
             reject(error)

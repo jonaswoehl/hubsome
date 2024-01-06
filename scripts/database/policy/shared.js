@@ -10,7 +10,7 @@ const database = {
     division,
     member,
     membership,
-    policyHasResource: {
+    policy_has_resource: {
         all: {
             get,
             getByResource
@@ -20,7 +20,7 @@ const database = {
 
 async function extend(policyItem) {
     try {
-        policyItem.item = await database.policyHasResource.all.get(policyItem.uuid);
+        policyItem.item = await database.policy_has_resource.all.get(policyItem.uuid);
         if (policyItem.item) {
             const sorted = {};
             for (const item of policyItem.item) {

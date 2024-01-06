@@ -1,5 +1,5 @@
 import { get, remove } from "../../database/page/data.js";
-import { remove as pageHasResourceRemove } from "../../database/page_has_resource/all.js";
+import { remove as page_has_resourceRemove } from "../../database/page_has_resource/all.js";
 import { initializeDatabaseFile, initializeDatabasePage } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 import deleteForResource from "../file/media/delete-for-resource.js";
@@ -17,9 +17,9 @@ const database = {
             remove
         }
     },
-    pageHasResource: {
+    page_has_resource: {
         all: {
-            remove: pageHasResourceRemove
+            remove: page_has_resourceRemove
         }
     }
 }
@@ -34,7 +34,7 @@ export default async function(uuid) {
             throw "trying to delete default page"
         }
         await database.page.data.remove(uuid);
-        await database.pageHasResource.all.remove(uuid);
+        await database.page_has_resource.all.remove(uuid);
         await deleteForResource("page", uuid);
         await initializeDatabasePage();
         await initializeDatabaseFile();

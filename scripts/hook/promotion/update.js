@@ -1,5 +1,5 @@
 import { update } from "../../database/promotion/data.js";
-import { update as promotionHasResourceUpdate } from "../../database/promotion_has_resource/data.js";
+import { update as promotion_has_resourceUpdate } from "../../database/promotion_has_resource/data.js";
 import { getByCode } from "../../database/field/data.js";
 import { updateResourceField } from "../../database/field/shared.js";
 const database = {
@@ -16,9 +16,9 @@ const database = {
             update
         }
     },
-    promotionHasResource: {
+    promotion_has_resource: {
         data: {
-            update: promotionHasResourceUpdate
+            update: promotion_has_resourceUpdate
         }
     }
 }
@@ -38,7 +38,7 @@ export default async function (promotionData) {
             uuid
         } = promotionData;
         await database.promotion.data.update(promotionData);
-        await database.promotionHasResource.data.update(uuid, "article", promotionData.article);
+        await database.promotion_has_resource.data.update(uuid, "article", promotionData.article);
         if (promotionData?.field.length > 0) {
             for (const { code, value } of promotionData.field) {
                 const fieldData = await database.field.data.getByCode(code);

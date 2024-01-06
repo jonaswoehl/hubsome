@@ -19,7 +19,7 @@ const database = {
             remove
         }
     },
-    postHasResource: {
+    post_has_resource: {
         data: {
             removePost
         }
@@ -33,7 +33,7 @@ export default async function(uuid) {
             throw `post with uuid ${uuid} not found`
         }
         await database.post.data.remove(uuid);
-        await database.postHasResource.data.removePost(uuid);
+        await database.post_has_resource.data.removePost(uuid);
         await initializeDatabasePost();
         await deleteForResource("post", uuid);
         await initializeDatabaseFile();

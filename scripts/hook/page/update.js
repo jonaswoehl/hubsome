@@ -8,7 +8,7 @@ const database = {
             update
         }
     },
-    pageHasResource: {
+    page_has_resource: {
         data,
         division,
         membership,
@@ -41,7 +41,7 @@ export default async function(pageData) {
         }
         await database.page.data.update(pageData);
         for (const resource of ["division", "membership", "role", "tag", "policy"]) {
-            await database.pageHasResource.data.update(uuid, resource, pageData[resource])
+            await database.page_has_resource.data.update(uuid, resource, pageData[resource])
         }
         await core.cache.core.initializeDatabasePage();
         await core.cache.session.rebuild();

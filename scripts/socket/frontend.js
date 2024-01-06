@@ -251,7 +251,7 @@ export default async function (socket, sessionData) {
             }
             const messageUuid = shared.uuid.create();
             await database.message.data.create(sessionResource.uuid, sessionResource.resource, data.message, messageUuid);
-            await database.chatHasResource.message.create(chatUuid, messageUuid);
+            await database.chat_has_resource.message.create(chatUuid, messageUuid);
             const message = await database.message.data.get(messageUuid);
             socket.join(`chat/${chatUuid}`);
             socket.to(`chat/${chatUuid}`).emit(`chat/${chatUuid}`, {
@@ -276,7 +276,7 @@ export default async function (socket, sessionData) {
             const chatUuid = data.chat_uuid;
             const messageUuid = shared.uuid.create();
             await database.message.data.create(data.advisor_uuid, "advisor", data.message, messageUuid);
-            await database.chatHasResource.message.create(chatUuid, messageUuid);
+            await database.chat_has_resource.message.create(chatUuid, messageUuid);
             const message = await database.message.data.get(messageUuid);
             socket.join(`chat/${chatUuid}`);
             socket.to(`chat/${chatUuid}`).emit(`chat/${chatUuid}`, {
@@ -319,7 +319,7 @@ export default async function (socket, sessionData) {
             }
             const uuid = shared.uuid.create();
             await database.inquiry.data.create(data.title, null, "open", uuid);
-            await database.inquiryHasResource[sessionResource.resource].update({
+            await database.inquiry_has_resource[sessionResource.resource].update({
                 inquiry_uuid: uuid,
                 resource: [sessionResource.uuid],
                 config: null
@@ -343,7 +343,7 @@ export default async function (socket, sessionData) {
             }
             const messageUuid = shared.uuid.create();
             await database.message.data.create(sessionResource.uuid, sessionResource.resource, data.message, messageUuid);
-            await database.inquiryHasResource.message.create(data.inquiry_uuid, data.message);
+            await database.inquiry_has_resource.message.create(data.inquiry_uuid, data.message);
             callback({
                 status: "success"
             })

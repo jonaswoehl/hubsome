@@ -416,7 +416,7 @@ function upload(buffer, data) {
                                 const fileUuid = shared.uuid.create();
                                 // create a record for the file in the database
                                 await database.file.data.create(data.name, null, null, data.kind, data.type, mediaPathRelative, data.extension, stat.size, null, true, stat.ctime, data.user_uuid, fileUuid);
-                                await database[`${data.resource_group}HasResource`].file.create(fileUuid, data.resource_uuid);
+                                await database[`${data.resource_group}_has_resource`].file.create(fileUuid, data.resource_uuid);
                             }
                             break;
                         case "signin-background":

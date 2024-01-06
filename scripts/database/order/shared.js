@@ -8,7 +8,7 @@ const core = {
 }
 import { getOrder } from "../order_has_resource/data.js";
 const database = {
-    orderHasResource: {
+    order_has_resource: {
         data: {
             getOrder
         }
@@ -17,7 +17,7 @@ const database = {
 
 async function extend (orderItem) {
     try {
-        const orderResourceData = await database.orderHasResource.data.getOrder(orderItem.uuid);
+        const orderResourceData = await database.order_has_resource.data.getOrder(orderItem.uuid);
         orderItem.article = [];
         for (const item of orderResourceData) {
             if (item.resource !== "article") {

@@ -344,7 +344,7 @@ export default function (socket, sessionData) {
     socket.on("backend/api/edit", async function (data, callback) {
         try {
             await database.api.data.update(data.api_uuid, data.name, data.description, data.config, data.active, data.user_uuid);
-            await database.apiHasResource.article.updateArticle(data.api_uuid, data.article)
+            await database.api_has_resource.article.updateArticle(data.api_uuid, data.article)
             await core.cache.core.initializeDatabaseApi();
             callback({
                 status: "success"
@@ -400,7 +400,7 @@ export default function (socket, sessionData) {
             await database.email.data.create(uuid, data.subject, data.html, null, data.text, "draft", data.user_uuid);
             if (data.recipient.length > 0) {
                 data.recipient.forEach(async function (recipientItem, recipientItemIndex) {
-                    await database.emailHasResource[recipientItem.resource].update(uuid, recipientItem.uuid);
+                    await database.email_has_resource[recipientItem.resource].update(uuid, recipientItem.uuid);
                     if (recipientItemIndex == data.recipient.length - 1) {
                         socket.emit("backend/email/add", {
                             status: "success"
@@ -431,10 +431,10 @@ export default function (socket, sessionData) {
                 text: data.text,
                 status: data.status
             });
-            await database.emailHasResource.all.clearByEmail(data.email_uuid);
+            await database.email_has_resource.all.clearByEmail(data.email_uuid);
             if (data.recipient.length > 0) {
                 data.recipient.forEach(async function (recipientItem, recipientItemIndex) {
-                    await database.emailHasResource[recipientItem.resource].update(data.email_uuid, recipientItem.uuid);
+                    await database.email_has_resource[recipientItem.resource].update(data.email_uuid, recipientItem.uuid);
                     if (recipientItemIndex == data.recipient.length - 1) {
                         socket.emit("backend/email/edit", {
                             status: "success"
@@ -563,17 +563,17 @@ export default function (socket, sessionData) {
             // ----------
             // updating of existing navigation
             // ----------
-            const navigationSectionOriginal = await database.navigationHasResource.section.getSectionUuid(formData.navigation.uuid);
+            const navigationSectionOriginal = await database.navigation_has_resource.section.getSectionUuid(formData.navigation.uuid);
             await database.navigation.data.update(formData.navigation.uuid, "frontend", formData.navigation.code, formData.navigation.name, sessionUser.uuid);
             for (const sectionItem of formData.section) {
                 if (sectionItem.uuid === null) {
                     sectionItem.uuid = shared.uuid.create();
                     await database.section.data.create(sectionItem.uuid, sectionItem.title, sectionItem.subdivided, sessionUser.uuid);
-                    await database.navigationHasResource.section.create(formData.navigation.uuid, sectionItem.uuid)
+                    await database.navigation_has_resource.section.create(formData.navigation.uuid, sectionItem.uuid)
                 } else {
                     await database.section.data.update(sectionItem.uuid, sectionItem.title, sectionItem.subdivided, sessionUser.uuid);
                 }
-                await database.sectionHasResource.page.update(sectionItem.uuid, sectionItem.item);
+                await database.section_has_resource.page.update(sectionItem.uuid, sectionItem.item);
             }
             // check for deleted sections by comparing the previously stored and the newly submitted
             for (const sectionOriginalItem of navigationSectionOriginal) {
@@ -582,12 +582,12 @@ export default function (socket, sessionData) {
                 })
                 if (index === -1) {
                     await database.section.data.remove(sectionOriginalItem.resource_uuid);
-                    await database.navigationHasResource.section.removeSection(formData.navigation.uuid, sectionOriginalItem.resource_uuid);
-                    await database.sectionHasResource.data.removeSection(sectionOriginalItem.resource_uuid);
+                    await database.navigation_has_resource.section.removeSection(formData.navigation.uuid, sectionOriginalItem.resource_uuid);
+                    await database.section_has_resource.data.removeSection(sectionOriginalItem.resource_uuid);
                 }
             }
             // update the order of the sections
-            await database.navigationHasResource.section.update(formData.navigation.uuid, formData.section.map(function (item) {
+            await database.navigation_has_resource.section.update(formData.navigation.uuid, formData.section.map(function (item) {
                 return item.uuid
             }));
             // make sure the changes are reflected in the frontend
@@ -664,7 +664,7 @@ export default function (socket, sessionData) {
                                     server: item.server,
                                     user: item.user,
                                     password: item.password,
-                                    default: false,
+                                    default: 0,
                                     active: false,
                                     config: {},
                                     user_uuid: data.user_uuid
@@ -735,7 +735,7 @@ export default function (socket, sessionData) {
         try {
             const messageUuid = shared.uuid.create();
             await database.message.data.create(data.sender, "advisor", data.message, messageUuid);
-            await database.inquiryHasResource.message.create(data.inquiry_uuid, messageUuid);
+            await database.inquiry_has_resource.message.create(data.inquiry_uuid, messageUuid);
             socket.emit("backend/inquiry/reply", {
                 status: "success"
             })
@@ -757,12 +757,12 @@ export default function (socket, sessionData) {
                 status: data.status
             });
             // member
-            await database.inquiryHasResource.member.update({
+            await database.inquiry_has_resource.member.update({
                 inquiry_uuid: data.inquiry_uuid,
                 resource: data.member
             })
             // advisor      
-            await database.inquiryHasResource.advisor.update({
+            await database.inquiry_has_resource.advisor.update({
                 inquiry_uuid: data.inquiry_uuid,
                 resource: data.advisor
             })

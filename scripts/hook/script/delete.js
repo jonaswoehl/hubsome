@@ -7,7 +7,7 @@ const database = {
             remove
         }
     },
-    scriptHasResource: {
+    script_has_resource: {
         data: {
             clear
         }
@@ -32,7 +32,7 @@ export default async function (scriptUuid) {
             throw `script with uuid ${scriptUuid} not found`
         }
         await database.script.data.remove(scriptUuid);
-        await database.scriptHasResource.data.clear(scriptUuid, "cookie");
+        await database.script_has_resource.data.clear(scriptUuid, "cookie");
         await initializeDatabaseScript();
         await initializeDatabaseCookie();
         await core.cache.session.rebuild();

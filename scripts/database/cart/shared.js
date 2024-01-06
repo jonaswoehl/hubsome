@@ -1,7 +1,7 @@
 import * as apiData from "../api/data.js";
 import * as businessData from "../business/data.js";
 import * as cartData from "./data.js";
-import * as cartHasResource from "../cart_has_resource/index.js";
+import * as cart_has_resource from "../cart_has_resource/index.js";
 import * as country from "../country/index.js";
 import * as currency from "../currency/index.js";
 import * as memberData from "../member/data.js";
@@ -21,7 +21,7 @@ const database = {
     cart: {
         data: cartData
     },
-    cartHasResource,
+    cart_has_resource,
     country,
     currency,
     member: {
@@ -53,11 +53,11 @@ function getItemAmount(cartArticle) {
  */
 async function extendResource(cartItem) {
     try {
-        const cartArticleUuid = await database.cartHasResource.data.get(cartItem.uuid, "article");
+        const cartArticleUuid = await database.cart_has_resource.data.get(cartItem.uuid, "article");
         const cartArticle = cartArticleUuid?.map(function(uuid) {
             return getResourceByKey("article", "uuid", uuid)
         }) ?? null;
-        cartItem.article = database.cartHasResource.shared.sortByAmount(cartArticle);
+        cartItem.article = database.cart_has_resource.shared.sortByAmount(cartArticle);
         cartItem.price_total = cartArticle ? calculateTotal(cartItem.article) : 0;
         cartItem.item_amount = cartArticle ? cartArticle.length : 0;
         cartItem.issuer = await database[cartItem.resource].data.get(cartItem.resource_uuid);
