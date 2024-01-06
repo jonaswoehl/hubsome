@@ -9,7 +9,7 @@ const sessionStore = new MYSQLStore({
     port: config.database.connection.port,
     user: config.database.connection.user,
     password: config.database.connection.password,
-    database: config.database.connection.database,
+    database: config.database.connection.name,
     createDatabaseTable: false,
     clearExpired: true,
     // use the existing table and map the columns
