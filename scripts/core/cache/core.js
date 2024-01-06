@@ -153,7 +153,9 @@ async function cacheAllResources() {
         "user",
         "vacancy"
     ];
+    const t0 = performance.now();
     for (const resource of resources) {
+        cache.delete(resource)
         const resourceItems = await database[resource].all.get();
         if (!resourceItems) {
             continue
@@ -161,7 +163,16 @@ async function cacheAllResources() {
         for (const resourceItem of resourceItems) {
             cacheOriginalItem(resource, resourceItem)
         }
+        for (const resourceItem of resourceItems) {
+            if (!database[resource].shared?.extend) {
+                console.log(`no extend method found for resource ${resource}`)
+                continue
+            }
+            // await database[resource].shared.extend(resourceItem)
+        }
+        cache.set(resource, resourceItems)
     }
+    console.log(`cached all resources after ${performance.now() - t0} ms`)
     return true
 }
 
