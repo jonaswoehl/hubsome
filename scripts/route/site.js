@@ -25,13 +25,13 @@ async function getUrl(resourceData, localeRequest, type) {
 			for (const resourceTagItem of resourceData.tag) {
 				// check if the current page item has a tag that marks a collection
 				// iterate over all defined collections
-				const index = core.cache.findIndex(function (collectionItem) {
+				const collection = setting.core.link.collection.find(function (collectionItem) {
 					return collectionItem.tag_uuid == resourceTagItem.uuid
 				})
-				if (index === -1) {
+				if (!collection) {
 					continue
 				}
-				collectionSlugItem.push(setting.core.link.collection[index].slug);
+				collectionSlugItem.push(collection.slug);
 			}
 		}
 		// initialize the variable that may be overwritten with the collection slug, otherwise it remains an empty string
