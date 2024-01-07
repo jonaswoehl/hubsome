@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node index.js",
     "database_recreate": "node ./scripts/database/setup/recreate.js",
-    "database_sanitize": "node ./scripts/database/setup/sanitize.js"
+    "database_sanitize": "node ./scripts/database/setup/sanitize.js",
+    "database_check": "node ./scripts/database/setup/check.js"
   },
   "author": "Jonas Woehl",
   "license": "MIT",
