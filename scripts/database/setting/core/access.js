@@ -1,4 +1,5 @@
 import connection from "../../setup/connection.js";
+import { encrypt } from "../../../shared/password.js";
 
 class Init {
     constructor() {
@@ -11,7 +12,7 @@ class Init {
         },
         this.private = {
             active: false,
-            password: null
+            password: [encrypt("private-key")]
         }
     }
 }
