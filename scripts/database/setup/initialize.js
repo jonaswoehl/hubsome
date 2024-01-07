@@ -1,7 +1,7 @@
 import connection from "./connection.js";
 import * as tables from "../index.js";
 
-export default async function () {
+export default async function (simulationOnly) {
     for (const table in tables) {
         switch (table) {
             case "setup":
@@ -9,9 +9,17 @@ export default async function () {
                 continue;
         }
         const columns = structuredClone(tables[table].setup.column);
-        const inserts = tables[table].setup.insert;
+        const { 
+            insert: inserts,
+            defaultInsertCheck, 
+            deleteColumnCheck 
+        } = tables[table].setup;
         const exists = await tableExists(table);
         if (!exists) {
+            if (simulationOnly) {
+                console.log(`would create table ${table}`)
+                continue
+            }
             await createTable(table, columns);
             if (inserts) {
                 for (const insert of inserts) {
@@ -26,6 +34,10 @@ export default async function () {
             if (exists) {
                 continue
             }
+            if (simulationOnly) {
+                console.log(`would create column ${name} in table ${table}`)
+                continue
+            }
             await createColumn(table, columns[name])
         }
         const columnsExisting = await getColumns(table);
@@ -36,7 +48,31 @@ export default async function () {
             if (name in columns) {
                 continue
             }
+            if (deleteColumnCheck) {
+                const passes = deleteColumnCheck[Symbol.toStringTag] === "AsyncFunction" ? await deleteColumnCheck(name) : deleteColumnCheck(name);
+                if (!passes) {
+                    continue
+                }
+            }
+            if (simulationOnly) {
+                console.log(`would delete column ${name} from table ${table}`)
+                continue
+            }
             await deleteColumn(table, item["Field"])
+        }
+        if (inserts && defaultInsertCheck && typeof defaultInsertCheck === "function") {
+            const [ records, fields ] = await getAllRecords(table);
+            const [ insertArray, deleteArray ] = defaultInsertCheck(records, fields);
+            if (insertArray) {
+                for (const item of insertArray) {
+                    await createDefaultInsert(table, item)
+                }
+            }
+            if (deleteArray) {
+                for (const item of deleteArray) {
+                    await deleteDefaultInsert(table, "id", item.id)
+                }
+            }
         }
     }
 }
@@ -97,9 +133,7 @@ function createTable(tableName, columns) {
             lines.push(`UNIQUE KEY (${uniqueKey.join(", ")})`)
         }
         const queryCompiled = "CREATE TABLE ?? (" + lines.join(`,\n`) + "\n)";
-        const querySanitized = queryCompiled.replaceAll(/^(default|code)(?=\s)/gm, function(match) {
-            return `\`${match}\``
-        });
+        const querySanitized = sanitizeQuery(queryCompiled);
         connection.query({
             sql: querySanitized,
             values: [tableName]
@@ -111,6 +145,14 @@ function createTable(tableName, columns) {
             }
         })
     })
+}
+
+function sanitizeQuery(query) {
+    const querySanitized = query.replaceAll(/(?<=^|\s)(default|code)(?=\s)/gm, function(match) {
+        return `\`${match}\``
+    });
+    return querySanitized
+
 }
 
 function createDefaultInsert(table, insertObject) {
@@ -143,8 +185,9 @@ function createColumn(tableName, columnData) {
         if (columnData.on_update) {
             queryString += ` ON UPDATE ${columnData.on_update}`
         }
+        const querySanitized = sanitizeQuery(queryString);
         connection.query({
-            sql: queryString,
+            sql: querySanitized,
             values: [tableName]
         }, function (error, results, fields) {
             if (error) {
@@ -179,9 +222,42 @@ function getColumns(tableName) {
 }
 
 function deleteColumn(tableName, columnName) {
-    return new Promise(function (resolve, reject) {
+    return new Promise(async function (resolve, reject) {
+        try {
+            await dropIndex(tableName, columnName)
+        } catch(error) {}
         connection.query({
             sql: "ALTER TABLE ?? DROP COLUMN ??",
+            values: [tableName, columnName]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+function deleteDefaultInsert(tableName, columnIdentifier, valueIdentifier) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "DELETE FROM ?? WHERE ??=?",
+            values: [tableName, columnIdentifier, valueIdentifier]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+function dropIndex(tableName, columnName) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "ALTER TABLE ?? DROP INDEX ??",
             values: [tableName, columnName]
         }, function (error, results, fields) {
             if (error) {
@@ -211,6 +287,28 @@ function columnExists(tableName, columnData) {
                         break;
                     default:
                         reject(`invalid result`);
+                }
+            }
+        })
+    })
+}
+
+function getAllRecords(tableName) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "SELECT * FROM ??",
+            values: [tableName]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                switch (results.length) {
+                    case 0:
+                        resolve(null);
+                        break;
+                    default:
+                        resolve([results, fields]);
+                        break;
                 }
             }
         })
