@@ -32,6 +32,7 @@ import cookieUpdate from "./cookie/update.js";
 import fieldCreate from "./field/create.js";
 import fieldDelete from "./field/delete.js";
 import fieldUpdate from "./field/update.js";
+import fieldValidateProperty from "./field/validate-property.js";
 import fileFileCreateDirectory from "./file/file/create_directory.js";
 import fileFileCreateFile from "./file/file/create_file.js";
 import fileMediaCreateDirectory from "./file/media/create-directory.js";
@@ -133,6 +134,7 @@ export default {
     "field/create": fieldCreate,
     "field/delete": fieldDelete,
     "field/update": fieldUpdate,
+    "field/validate-property": fieldValidateProperty,
     "file/file/create-directory": fileFileCreateDirectory,
     "file/file/createFile": fileFileCreateFile,
     "file/media/create-directory": fileMediaCreateDirectory,

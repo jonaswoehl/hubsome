@@ -1,4 +1,5 @@
 import { create } from "../../shared/uuid.js";
+import fieldValidateProperty from "../../hook/field/validate-property.js";
 
 class Insert {
     constructor(slug, title) {
@@ -89,11 +90,14 @@ export default {
             default: null
         }
     },
-    check: ["JSON_VALID(config)"],
     insert: [
         new Insert("index", "Start"),
         new Insert("signin", "Anmelden"),
         new Insert("share", "Freigabe"),
         new Insert("status", "Status")
-    ]
+    ],
+    deleteColumnCheck: async function (name) {
+        const isProperty = await fieldValidateProperty("page", name);
+        return !isProperty
+    }
 }

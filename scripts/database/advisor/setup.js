@@ -1,3 +1,5 @@
+import fieldValidateProperty from "../../hook/field/validate-property.js";
+
 export default {
     column: {
         id: {
@@ -72,5 +74,8 @@ export default {
             default: null
         }
     },
-    check: null
+    deleteColumnCheck: async function (name) {
+        const isProperty = await fieldValidateProperty("advisor", name);
+        return !isProperty
+    }
 }

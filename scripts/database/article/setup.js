@@ -1,3 +1,5 @@
+import fieldValidateProperty from "../../hook/field/validate-property.js";
+
 export default {
     column: {
         id: {
@@ -66,5 +68,8 @@ export default {
             default: null
         }
     },
-    check: ["JSON_VALID(config)"]
+    deleteColumnCheck: async function (name) {
+        const isProperty = await fieldValidateProperty("article", name);
+        return !isProperty
+    }
 }
