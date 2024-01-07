@@ -33,6 +33,10 @@ export default {
             type: "LONGTEXT",
             default: null
         },
+        config: {
+            type: "LONGTEXT",
+            default: null
+        },
         active: {
             type: "BOOLEAN",
             default: 0,

@@ -17,6 +17,14 @@ export default {
             required: true,
             unique: true
         },
+        resource: {
+            type: "VARCHAR(50)",
+            default: null
+        },
+        resource_uuid: {
+            type: "VARCHAR(36)",
+            default: null
+        },
         name: {
             type: "VARCHAR(255)",
             required: true
