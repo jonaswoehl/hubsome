@@ -393,7 +393,11 @@ function initializeFrontend() {
                     path: path.join(config.app.root, config.app.theme.path, config.app.theme.directory, themeActive.file.name)
                 }
             }
-        })
+        });
+        frontend.on("renderViewFromFile", function(filePath, options, html) {
+            const cache = core.cache.session.get(options.session.id, "frontend");
+            cache._layout = options.layout !== undefined ? options.layout : frontend.config.layout_default;
+        });
     } catch(error) {
         throw error
     }
