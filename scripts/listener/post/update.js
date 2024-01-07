@@ -1,8 +1,8 @@
 import hook from "../../hook/index.js";
 
 export default async function (target, options, utility) {
+    const { client, session } = utility;
     try {
-        const { client, session } = utility;
         client.execute("toggleLoadingOverlay", true);
         const { uuid: updated_by } = session.getIssuer();
         const { uuid } = options;
@@ -60,6 +60,7 @@ export default async function (target, options, utility) {
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-success", `Beitrag ${postData.slug} erfolgreich aktualisiert.`);
     } catch(error) {
+        console.log(error)
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler bei der Aktualisierung des Beitrags: ${error}`);
         throw error

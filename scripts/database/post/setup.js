@@ -19,6 +19,10 @@ export default {
             required: true,
             unique: true
         },
+        title: {
+            type: "TEXT",
+            default: null
+        },
         excerpt: {
             type: "TEXT",
             default: null
@@ -35,11 +39,15 @@ export default {
             type: "LONGTEXT",
             default: null
         },
-        active: {
+        published: {
             type: "BOOLEAN",
             default: 0
         },
         restricted: {
+            type: "BOOLEAN",
+            default: 0
+        },
+        featured: {
             type: "BOOLEAN",
             default: 0
         },
