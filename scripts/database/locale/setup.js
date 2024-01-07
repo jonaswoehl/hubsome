@@ -1,3 +1,5 @@
+import { getAvailable } from "../setting/core/language.js";
+
 export default {
     column: {
         id: {
@@ -33,5 +35,12 @@ export default {
             type: "VARCHAR(36)",
             default: null
         }
+    },
+    deleteColumnCheck: async function(name) {
+        const languageAvailable = await getAvailable();
+        const isLanguageColumn = languageAvailable?.some(function(item) {
+            return item.language === name
+        });
+        return !isLanguageColumn
     }
 }
