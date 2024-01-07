@@ -19,6 +19,25 @@ class Insert {
     }
 }
 
+const initMap = {
+    core: {
+        access: new SettingCoreAccessInit(),
+        article: new SettingCoreArticleInit(),
+        brand: new SettingCoreBrandInit(),
+        image: new SettingCoreImageInit(),
+        language: new SettingCoreLanguageInit(),
+        link: new SettingCoreLinkInit(),
+        linkage: new SettingCoreLinkageInit(),
+        router: new SettingCoreRouterInit(),
+        social: new SettingCoreSocialInit(),
+        status: new SettingCoreStatusInit(),
+        terminology: new SettingCoreTerminologyInit()
+    },
+    theme: {
+        view: new SettingThemeViewInit()
+    }
+}
+
 export default {
     column: {
         id: {
@@ -51,17 +70,88 @@ export default {
         }
     },
     insert: [
-        new Insert("core", "access", new SettingCoreAccessInit()),
-        new Insert("core", "article", new SettingCoreArticleInit()),
-        new Insert("core", "brand", new SettingCoreBrandInit()),
-        new Insert("core", "image", new SettingCoreImageInit()),
-        new Insert("core", "language", new SettingCoreLanguageInit()),
-        new Insert("core", "link", new SettingCoreLinkInit()),
-        new Insert("core", "linkage", new SettingCoreLinkageInit()),
-        new Insert("core", "router", new SettingCoreRouterInit()),
-        new Insert("core", "social", new SettingCoreSocialInit()),
-        new Insert("core", "status", new SettingCoreStatusInit()),
-        new Insert("core", "terminology", new SettingCoreTerminologyInit()),
-        new Insert("theme", "view", new SettingThemeViewInit())
-    ]
+        new Insert("core", "access", initMap.core.access),
+        new Insert("core", "article", initMap.core.article),
+        new Insert("core", "brand", initMap.core.brand),
+        new Insert("core", "image", initMap.core.image),
+        new Insert("core", "language", initMap.core.language),
+        new Insert("core", "link", initMap.core.link),
+        new Insert("core", "linkage", initMap.core.linkage),
+        new Insert("core", "router", initMap.core.router),
+        new Insert("core", "social", initMap.core.social),
+        new Insert("core", "status", initMap.core.status),
+        new Insert("core", "terminology", initMap.core.terminology),
+        new Insert("theme", "view", initMap.theme.view)
+    ],
+    defaultInsertCheck: function(records) {
+        const insertArray = [];
+        const deleteArray = [];
+        for (const kind in initMap) {
+            for (const type in initMap[kind]) {
+                const databaseItem = records.find(function(item) {
+                    return item.kind === kind && item.type === type
+                })
+                const blueprint = initMap[kind][type];
+                if (!databaseItem) {
+                    insertArray.push(new Insert(kind, type, blueprint))
+                    continue
+                }
+                const hasSameKeys = compareRecursive(blueprint, JSON.parse(databaseItem.data))
+                if (hasSameKeys) {
+                    continue
+                }
+                console.log(`setting ${databaseItem.kind} ${databaseItem.type} does not have same keys as init`)
+                const merged = mergeRecursive(blueprint, JSON.parse(databaseItem.data));
+                console.log(merged)
+                insertArray.push(new Insert(kind, type, merged));
+                deleteArray.push(databaseItem)
+                function compareRecursive(blueprint, object) {
+                    try {
+                        if (typeof blueprint !== "object") {
+                            return true
+                        }
+                        if (typeof blueprint !== typeof object) {
+                            throw `type of blueprint not matching original`
+                        }
+                        for (const key in blueprint) {
+                            if (typeof blueprint[key] !== typeof object[key]) {
+                                throw `typeof blueprint not matching typeof object at key ${key}`
+                            }
+                            compareRecursive(blueprint[key], object[key])
+                        }
+                        return true
+                    } catch(error) {
+                        // console.log(`error checking setting ${kind} ${type}: ${error}`)
+                        return false
+                    }
+                }
+
+                function mergeRecursive(blueprint, object) {
+                    const merged = structuredClone(blueprint);
+                    test(merged, object)
+                    return merged
+                    function test(intermediate, object) {
+                        for (const key in blueprint) {
+                            // content is the same
+                            if (JSON.stringify(intermediate[key]) === JSON.stringify(object[key])) {
+                                console.log(`is same at key ${key}`)
+                                continue
+                            }
+                            console.log(intermediate[key], object[key])
+                            if (key in object === false) {
+                                console.log(`key ${key} is not in object`)
+                                continue
+                            }
+                            intermediate[key] = object[key]
+                            test(intermediate[key], object[key])
+                        }
+                    }
+                }
+            }
+        }
+        return [
+            insertArray.length > 0 ? insertArray : null,
+            deleteArray.length > 0 ? deleteArray : null
+        ]
+    }
 }
