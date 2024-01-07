@@ -366,7 +366,7 @@ backend.on("renderViewFromFile", function(filePath, options, html) {
         return
     }
     cache._view = filePath.replaceAll(regex, "");
-    cache._layout = options.layout ?? null;
+    cache._layout = options.layout !== undefined ? options.layout : backend.config.layout_default;
 })
 
 
