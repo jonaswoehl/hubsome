@@ -69,9 +69,12 @@ function update(data, userUuid) {
 async function updateServer(data, userUuid) {
     try {
         const dataCurrent = await get();
-        const insertData = [];
-        for (const item of data) {
-            insertData.push(new Server(item.domain, item.token, item.active))
+        let insertData = null;
+        if (data) {
+            insertData = [];
+            for (const item of data) {
+                insertData.push(new Server(item.domain, item.token, item.active))
+            }
         }
         dataCurrent.server = insertData;
         await update(dataCurrent, userUuid)
@@ -84,12 +87,12 @@ async function updateServer(data, userUuid) {
 async function updateClient(data, userUuid) {
     try {
         const dataCurrent = await get();
-        const insertData = [];
-        for (const item of data) {
-            insertData.push(new Client(item.domain, item.token, item.active))
-        }
-        if (insertData.length === 0) {
-            return false
+        let insertData = null;
+        if (data) {
+            insertData = [];
+            for (const item of data) {
+                insertData.push(new Client(item.domain, item.token, item.active))
+            }
         }
         dataCurrent.client = insertData;
         await update(dataCurrent, userUuid);
@@ -99,4 +102,12 @@ async function updateClient(data, userUuid) {
     }
 }
 
-export { Init, get, update, updateServer, updateClient };
+export { 
+    Init, 
+    Server, 
+    Client, 
+    get, 
+    update, 
+    updateServer, 
+    updateClient 
+}

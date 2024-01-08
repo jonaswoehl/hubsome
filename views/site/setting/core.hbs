@@ -115,7 +115,7 @@
                 </section>
             {{/expand}}
         </form>
-        <form {{on "submit" "setting/core/update-linkage" target="input, select"}}>
+        <form {{on "submit" "setting/core/update-linkage" target=".linkage:not(.placeholder) :is(input, select)[name]"}}>
             {{> setting-form-header}}
             {{#expand title="Anbindungen" description="Bereitstellung und Konfiguration von Verlinkungen zur programmgesteuerten Freigabe und Abfrage von Ressourcen via API-Schnittstelle."}}
                 <section>
@@ -125,16 +125,16 @@
                         {{#foreach setting.core.linkage.server}}
                             <div class="linkage">
                                 <div>
-                                    <label for="domain">Domain</label>
-                                    <input type="text" name="domain" value="{{domain}}" placeholder="https://example.com">
+                                    <label for="server_domain">Domain</label>
+                                    <input type="text" name="server_domain" value="{{domain}}" placeholder="https://example.com">
                                 </div>
                                 <div>
-                                    <label for="token">API-Schlüssel</label>
-                                    <input class="font-secondary" type="text" name="token" value="{{token}}">
+                                    <label for="server_token">API-Schlüssel</label>
+                                    <input class="font-secondary" type="text" name="server_token" value="{{token}}">
                                 </div>
                                 <div>
-                                    <label for="active">Aktiviert</label>
-                                    {{> input/toggle active=active}}
+                                    <label for="server_active">Aktiviert</label>
+                                    {{> input/toggle active=active name="server_active"}}
                                 </div>
                                 <div>
                                     Löschen
@@ -143,16 +143,16 @@
                         {{/foreach}}
                         <div class="linkage placeholder">
                             <div>
-                                <label for="domain">Domain</label>
-                                <input type="text" name="domain" placeholder="https://example.com">
+                                <label for="server_domain">Domain</label>
+                                <input type="text" name="server_domain" placeholder="https://example.com">
                             </div>
                             <div>
-                                <label for="token">API-Schlüssel</label>
-                                <input class="font-secondary" type="text" name="token" placeholder="123456890">
+                                <label for="server_token">API-Schlüssel</label>
+                                <input class="font-secondary" type="text" name="server_token" placeholder="123456890">
                             </div>
                             <div>
-                                <label for="active">Aktiviert</label>
-                                {{> input/toggle active=active}}
+                                <label for="server_active">Aktiviert</label>
+                                {{> input/toggle active=active name="server_active"}}
                             </div>
                             <div class="button" data-action="add">
                                 Hinzufügen
@@ -167,12 +167,12 @@
                         {{#foreach setting.core.linkage.client}}
                             <div class="linkage">
                                 <div>
-                                    <label for="domain">Domain</label>
-                                    <input type="text" name="domain" value="{{domain}}" placeholder="https://example.com">
+                                    <label for="client_domain">Domain</label>
+                                    <input type="text" name="client_domain" value="{{domain}}" placeholder="https://example.com">
                                 </div>
                                 <div>
-                                    <label for="active">Aktiviert</label>
-                                    {{> input/toggle active=active}}
+                                    <label for="client_active">Aktiviert</label>
+                                    {{> input/toggle active=active name="client_active"}}
                                 </div>
                                 <div>
                                     Löschen
@@ -181,20 +181,20 @@
                         {{/foreach}}
                         <div class="linkage placeholder">
                             <div>
-                                <label for="domain">Domain</label>
-                                <input type="text" name="domain" placeholder="https://example.com">
+                                <label for="client_domain">Domain</label>
+                                <input type="text" name="client_domain" placeholder="https://example.com">
                             </div>
                             <div>
-                                <label for="domain">API</label>
-                                <select name="api">
+                                <label for="client_api">API</label>
+                                <select name="client_api">
                                     {{#foreach @root.api}}
                                         <option value="{{uuid}}">{{name}}</option>
                                     {{/foreach}}
                                 </select>
                             </div>
                             <div>
-                                <label for="active">Aktiviert</label>
-                                {{> input/toggle active=active}}
+                                <label for="client_active">Aktiviert</label>
+                                {{> input/toggle active=active name="client_active"}}
                             </div>
                             <div class="button" data-action="add">
                                 Hinzufügen

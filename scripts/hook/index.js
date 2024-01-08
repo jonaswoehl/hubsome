@@ -85,6 +85,7 @@ import sessionSigninVerify from "./session/signin/verify.js";
 import settingCoreUpdateBrand from "./setting/core/update-brand.js";
 import settingCoreUpdateLanguage from "./setting/core/update-language.js";
 import settingCoreUpdateLink from "./setting/core/update-link.js";
+import settingCoreUpdateLinkage from "./setting/core/update-linkage.js";
 import settingCoreUpdateSocial from "./setting/core/update-social.js";
 import settingThemeUpdateViewMapping from "./setting/theme/update-view-mapping.js";
 import setupComplete from "./setup/complete.js";
@@ -187,6 +188,7 @@ export default {
     "setting/core/update-brand": settingCoreUpdateBrand,
     "setting/core/update-language": settingCoreUpdateLanguage,
     "setting/core/update-link": settingCoreUpdateLink,
+    "setting/core/update-linkage": settingCoreUpdateLinkage,
     "setting/core/update-social": settingCoreUpdateSocial,
     "setting/theme/update-view-mapping": settingThemeUpdateViewMapping,
     "setup/complete": setupComplete,
