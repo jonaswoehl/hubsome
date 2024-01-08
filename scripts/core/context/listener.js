@@ -53,7 +53,7 @@ async function get(sessionId, clientUuid, target, options) {
                     switch (target) {
                         case "frontend":
                             const { html, css, js, url } = await hook["render/site"](sessionId, resource, resource_slug, cacheSessionTmp, { 
-                                layout: cacheSessionTmp._layout,
+                                layout: cacheSessionTmp._layout ?? true,
                                 data: {
                                     origin: "listener"
                                 } 

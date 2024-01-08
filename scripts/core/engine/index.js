@@ -395,7 +395,15 @@ function initializeFrontend() {
             }
         });
         frontend.on("renderViewFromFile", function(filePath, options, html) {
+            if (!options?.data?.theme?.path || !options.session?.id) {
+                return
+            }
             const cache = core.cache.session.get(options.session.id, "frontend");
+            const regex = new RegExp(`${options.data.theme.path}/extensions/`, "gm");
+            if (regex.test(filePath)) {
+                cache._layout = frontend.config.layout_default;
+                return
+            }
             cache._layout = options.layout !== undefined ? options.layout : frontend.config.layout_default;
         });
     } catch(error) {
