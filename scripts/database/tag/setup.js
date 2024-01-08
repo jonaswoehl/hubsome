@@ -26,7 +26,7 @@ export default {
             type: "VARCHAR(255)",
             default: null
         },
-        interal: {
+        internal: {
             type: "BOOLEAN",
             default: 0
         },
