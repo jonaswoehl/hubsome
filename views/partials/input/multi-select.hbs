@@ -2,12 +2,13 @@
     <div class="input">
         <div class="results">
             {{#foreach result}}
-                <div class="item" data-uuid="{{uuid}}">
+                <div class="item" data-uuid="{{uuid}}" {{#if ../track_resource}}data-resource="{{instanceOf this}}"{{/if}}>
                     <span>
-                        {{#has (instanceOf this) "regex" "article|business|component|cookie|country|division|policy|role|section|tag"}}{{name}}{{/has}}
+                        {{#has (instanceOf this) "regex" "article|business|component|cookie|country|division|navigation|policy|role|section|tag"}}{{name}}{{/has}}
                         {{#has (instanceOf this) "regex" "advisor|member|user"}}{{first_name}} {{last_name}}{{/has}}
                         {{#has (instanceOf this) "regex" "page|post"}}{{title}}{{/has}}
                     </span>
+                    <span class="resource">{{terminology type="resource" term=(instanceOf this)}}</span>
                     <span class="remove icon-toggle">x</span>
                 </div>
             {{/foreach}}
@@ -16,17 +17,18 @@
     </div>
     <div class="options hidden">
         {{#foreach option}}
-            <div class="item{{#if (array "some" ../result key="uuid" match=uuid)}} hidden{{/if}}" data-uuid="{{uuid}}">
+            <div class="item{{#if (array "some" ../result key="uuid" match=uuid)}} hidden{{/if}}" data-uuid="{{uuid}}" {{#if ../track_resource}}data-resource="{{instanceOf this}}"{{/if}}>
                 <span>
-                    {{#has (instanceOf this) "regex" "article|business|component|cookie|country|division|policy|role|section|tag"}}{{name}}{{/has}}
+                    {{#has (instanceOf this) "regex" "article|business|component|cookie|country|division|navigation|policy|role|section|tag"}}{{name}}{{/has}}
                     {{#has (instanceOf this) "regex" "advisor|member|user"}}{{first_name}} {{last_name}}{{/has}}
                     {{#has (instanceOf this) "regex" "page|post"}}{{title}}{{/has}}
                 </span>
+                <span class="resource">{{terminology type="resource" term=(instanceOf this)}}</span>
                 <span class="remove icon-toggle hidden">x</span>
             </div>
         {{/foreach}}
     </div>
-    <input type="hidden" name="{{name}}" value="{{#foreach result}}{{uuid}}{{#unless @last}},{{/unless}}{{/foreach}}">
+    <input type="hidden" name="{{name}}" value="{{#foreach result}}{{uuid}}{{#if ../track_resource}}:{{instanceOf this}}{{/if}}{{#unless @last}},{{/unless}}{{/foreach}}">
 </div>
 
 <style>
@@ -115,5 +117,22 @@
 
     .multi-select .item .remove.hidden {
         display: none;
+    }
+
+    .multi-select .item {
+        display: grid;
+        grid-auto-flow: column;
+        justify-content: start;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .multi-select .item .resource {
+        background-color: grey;
+        padding: 0.2rem 0.5rem;
+        border-radius: 0.2rem;
+        font-size: 0.5rem;
+        font-family: "Source Code Pro";
+        height: fit-content;
     }
 </style>

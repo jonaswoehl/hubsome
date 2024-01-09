@@ -1,18 +1,25 @@
 import * as section_has_resource from "../section_has_resource/index.js";
 import * as page from "../page/index.js";
+import * as navigation from "../navigation/index.js";
+import { getResourceByKey } from "../../core/cache/core.js";
 
 const database = {
+    navigation,
     page,
     section_has_resource
 }
 
 async function extend(sectionItem) {
     try {
-        sectionItem.item = await database.section_has_resource.page.getPage(sectionItem.uuid);
+        sectionItem.item = await database.section_has_resource.data.getItems(sectionItem.uuid);
         if (sectionItem.item) {
-            for (const item of sectionItem.item) {
-                await database.page.shared.extend(item)
+            const extended = [];
+            for (const { uuid, resource } of sectionItem.item) {
+                const data = await database[resource].data.get(uuid);
+                await database[resource].shared.extend(data)
+                extended.push(data)
             }
+            sectionItem.item = extended;
         }
         sectionItem._resource = "section";
         return sectionItem

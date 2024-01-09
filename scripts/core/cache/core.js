@@ -541,7 +541,6 @@ async function initializeDatabasePage() {
         if (page) {
             for (const pageItem of page) {
                 await database.page.shared.extend(pageItem);
-                await database.page.shared.extendWithResource(pageItem);
             }
         }
         cache.delete("page");
@@ -673,7 +672,7 @@ async function initializeDatabaseRole() {
         const role = await database.role.all.get();
         if (role) {
             for (const roleItem of role) {
-                await database.role.shared.extendWithResource(roleItem);
+                await database.role.shared.extend(roleItem);
             }
         }
         cache.delete("role");

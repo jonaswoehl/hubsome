@@ -8,7 +8,7 @@ export default async function (sessionId, resource, slug, context, options, targ
         }
         const issuer = getIssuer(sessionId, target);
         const sessionCache = core.cache.session.get(sessionId, target, false);
-        const sessionCacheSource = issuer ? sessionCache.session[issuer.resource][resource] : sessionCache[resource]
+        const sessionCacheSource = issuer?.resource && issuer?.resource !== "guest" ? sessionCache.session[issuer.resource][resource] : sessionCache[resource];
         if (!sessionCacheSource) {
             throw "no pages available"
         }

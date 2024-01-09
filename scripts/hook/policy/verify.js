@@ -35,9 +35,6 @@ export default function (resourceData, requestResourceData, resource) {
             if (!policy.item) {
                 continue
             }
-            if (requestResource in policy.item === false) {
-                continue
-            }
             for (const policyResource in policy.item) {
                 switch (policyResource) {
                     case "advisor":

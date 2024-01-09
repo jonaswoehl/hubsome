@@ -18,19 +18,7 @@ const database = {
     }
 }
 
-function extend(pageItem) {
-    try {
-        if (pageItem.audience) {
-            pageItem.audience = JSON.parse(pageItem.audience)
-        }
-        pageItem._resource = "page";
-        return pageItem
-    } catch(error) {
-        throw error
-    }
-}
-
-async function extendWithResource(pageItem) {
+async function extend(pageItem) {
     try {
         pageItem.policy = await database.page_has_resource.data.get(pageItem.uuid, "policy");
         if (pageItem.policy) {
@@ -65,6 +53,7 @@ async function extendWithResource(pageItem) {
         } catch(error) {
             pageItem.css_minified = null;
         }
+        pageItem._resource = "page";
         return pageItem
     } catch(error) {
         throw error
@@ -72,6 +61,5 @@ async function extendWithResource(pageItem) {
 }
 
 export {
-    extend, 
-    extendWithResource
+    extend
 }

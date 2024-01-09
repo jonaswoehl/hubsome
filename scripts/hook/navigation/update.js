@@ -37,7 +37,6 @@ const hook = {
 
 export default async function (navigationData) {
     await database.navigation.data.update(navigationData);
-    console.log(navigationData)
     const sectionUuidOriginal = await database.navigation_has_resource.section.getSectionUuid(navigationData.uuid);
     for (const section of navigationData.section) {
         if (section.uuid) {
