@@ -34,7 +34,7 @@ export default async function (apiData, sessionId, query) {
             if (item[identifierType] === identifier) {
                 return true
             }
-            if (item.version) {
+            if (item.version && item.children) {
                 return item.children.some(function(child) {
                     return child[identifierType] === identifier
                 })
