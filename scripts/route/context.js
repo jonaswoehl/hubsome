@@ -175,12 +175,12 @@ async function getAdvisor(advisorUuid, context) {
         });
         context.page = pageAll
         context.session.advisor.page = pageAll.filter(function(item) {
-            return hook["policy/verify"](item, context.session.advisor, "page")
+            return hook["policy/verify"](item, context.session.advisor, "advisor")
         });
         const postAll = cacheCore.get("post");
         context.post = postAll;
         context.session.advisor.post = postAll.filter(function(item) {
-            return hook["policy/verify"](item, context.session.advisor, "post")
+            return hook["policy/verify"](item, context.session.advisor, "advisor")
         });;
         return context
     } catch (error) {
@@ -219,7 +219,7 @@ async function getShared(context, requestTarget) {
         const page = cacheCore.get("page");
         if (page) {
             const pagePublic = page.filter(function (pageItem) {
-                return pageItem.published && !pageItem.restricted && hook["policy/verify"](pageItem, null, "page")
+                return pageItem.published && !pageItem.restricted && hook["policy/verify"](pageItem, null)
             });
             context.page = pagePublic;
         }
@@ -227,7 +227,7 @@ async function getShared(context, requestTarget) {
         const post = cacheCore.get("post");
         if (post) {
             const postPublic = post.filter(function (postItem) {
-                return postItem.published && !postItem.restricted && hook["policy/verify"](pageItem, null, "post")
+                return postItem.published && !postItem.restricted && hook["policy/verify"](postItem, null)
             });
             context.post = postPublic;
         }
@@ -236,7 +236,7 @@ async function getShared(context, requestTarget) {
         // ----------
         // get all articles
         context.article = cacheCore.get("article")?.filter(function (articleItem) {
-            return articleItem.active && !articleItem.membership && hook["policy/verify"](articleItem, null, "article")
+            return articleItem.active && !articleItem.membership && hook["policy/verify"](articleItem, null)
         }) ?? null;
 
         context.promotion = cacheCore.get("promotion")?.filter(function (item) {

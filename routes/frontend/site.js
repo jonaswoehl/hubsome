@@ -78,12 +78,12 @@ router.get("/*", async function (req, res) {
         if (!siteData.published) {
             throw new Status(404)
         }
-        if (!siteData.restricted) {
-            return true
-        }
         const passesPolicy = hook["policy/verify"](siteData, res.locals.session.issuer.frontend);
         if (!passesPolicy) {
             throw new Status(403)
+        }
+        if (!siteData.restricted) {
+            return true
         }
         if (siteData.membership && siteData.membership.length > 0) {
             // check if the business of the member has the appropriate membership to access the site
