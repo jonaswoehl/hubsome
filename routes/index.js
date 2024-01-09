@@ -20,9 +20,9 @@ import signoutRoute from "./functional/signout.js";
 import downloadRoute from "./functional/download.js";
 import errorRoute from "./functional/error.js";
 import { getResourceByKey } from "../scripts/core/cache/core.js";
-// --------------------------------------------------
-// setup of routes
-// --------------------------------------------------
+
+const mediaDirectory = `/${config.app.media.directory}`;
+
 export default function (app) {
 	// Set the file extension of views to look up to .hbs
 	app.set("view engine", ".hbs");
@@ -39,7 +39,18 @@ export default function (app) {
 
 	// static routes
 	app.use(`/${config.app.client.alias}`, express.static(path.join(config.app.client.path, config.app.client.directory)));
-	const mediaDirectory = `/${config.app.media.directory}`;
+	app.use("/:request_resource", function(req, res, next) {
+		// mark request as media request
+		switch (req.params.request_resource) {
+			case "assets":
+				res.locals.request_resource = "asset";
+				break;
+			case "media":
+				res.locals.request_resource = "media";
+				break;
+		}
+		next();
+	})
 	app.use(`${mediaDirectory}/:resource/:uuid/:type`, function (req, res, next) {
 		try {
 			const resourceData = getResourceByKey(req.params.resource, "uuid", req.params.uuid);
@@ -65,6 +76,17 @@ export default function (app) {
 	})
 	app.use(mediaDirectory, express.static(path.join(config.app.media.path, config.app.media.directory)));
 	app.use(`/backend/${config.app.asset.directory}`, express.static(path.join(config.app.asset.path, config.app.asset.directory)));
+
+	app.use(function(req, res, next) {
+		// catch all static files that were not found on the disk
+		switch (res.locals.request_resource) {
+			case "asset":
+			case "media":
+				return res.sendStatus(404)
+			default:
+				return next();
+		}
+	})
 
 	app.use("/signin", signinRoute);
 	app.use("/signout", signoutRoute);
