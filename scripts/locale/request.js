@@ -83,7 +83,7 @@ function getCurrent(req, res) {
         const params = req.params?.["0"] ?? "";
         // define the supported locales
         const localeSupported = getSupported();
-        const localeSessionMember = res.locals.session.signin?.frontend ? res.locals.session.issuer.frontend.business.country.locale : null;
+        const localeSessionMember = res.locals.session.signin?.frontend && res.locals.session.issuer.frontend.business?.country ? res.locals.session.issuer.frontend.business.country.locale : null;
         const localeFallback = localeSessionMember && isLocaleSupported(localeSessionMember) ? localeSessionMember : localeSupported[0];
         const requestLocale = params !== "" ? params.split("/")[0] : null;
         // check if a locale is in the requested url and if it matches one of the supported ones
