@@ -218,7 +218,8 @@ function initializeMultiSelect(item) {
         inputUuid.value = "";
         const uuid = [];
         for (const item of multiSelectResultItems) {
-            uuid.push(item.dataset.uuid)
+            const identifier = item.dataset.resource ? `${item.dataset.uuid}:${item.dataset.resource}` : item.dataset.uuid;
+            uuid.push(identifier)
         }
         inputUuid.value = uuid.join(",")
     }

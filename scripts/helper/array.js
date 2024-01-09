@@ -44,7 +44,10 @@ export default function (method, array, options) {
                 array = [...arguments].slice(1, -1);
                 options = arguments[arguments.length -1];
                 return array
-                break;
+            case "concat":
+                array = arguments[1].concat(...[...arguments].slice(2, -1));
+                options = arguments[arguments.length -1];
+                return array
         }
     } catch (error) {
         return ""

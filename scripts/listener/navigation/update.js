@@ -39,7 +39,13 @@ export default async function (target, options, utility) {
             sectionData.uuid = uuid === "placeholder" ? null : uuid;
             switch (type) {
                 case "page":
-                    sectionData.item = item.value ? item.value.split(",") : null;
+                    sectionData.item = item.value ? item.value.split(",").map(function(item) {
+                        const [ uuid, resource ] = item.split(":");
+                        return {
+                            uuid,
+                            resource
+                        }
+                    }) : null;
                     break;
                 case "subdivided":
                 case "title":

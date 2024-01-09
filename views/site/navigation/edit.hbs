@@ -31,7 +31,7 @@
             <label for="section_placeholder_subdivided">Hat Unterabschnitte</label>
             {{> input/toggle active=section.subdivided name="section_placeholder_subdivided"}}
             <label for="section_placeholder_page">Seiten</label>
-            {{> input/multi-select option=@root.page name="section_placeholder_page"}}
+            {{> input/multi-select option=(array "concat" @root.page @root.navigation) name="section_placeholder_page" track_resource=true}}
             <div class="button" data-action="add">Hinzufügen</div>
         {{else}}
             <label for="section_{{uuid}}_title">Titel</label>
@@ -39,7 +39,7 @@
             <label for="section_{{uuid}}_subdivided">Hat Unterabschnitte</label>
             {{> input/toggle active=section.subdivided name=(concat "section_" uuid "_subdivided")}}
             <label for="section_{{uuid}}_page">Seiten</label>
-            {{> input/multi-select option=@root.page result=section.item name=(concat "section_" uuid "_page")}}
+            {{> input/multi-select option=(array "concat" @root.page @root.navigation) result=section.item name=(concat "section_" uuid "_page") track_resource=true}}
             <div class="button" data-action="delete">Löschen</div>
         {{/if}}
     </div>
