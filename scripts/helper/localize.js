@@ -34,8 +34,8 @@ async function initialize() {
     if (!localeDatabase) {
         return
     }
-    const localeDefault = await getDefault();
-    const localeSupported = await getSupported();
+    const localeDefault = getDefault();
+    const localeSupported = getSupported();
     for (const item of localeDatabase) {
         const cacheItem = {};
         for (const locale of localeSupported) {

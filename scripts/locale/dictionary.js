@@ -19,7 +19,7 @@ async function index() {
                 await indexPage(pageItem)
             }
         }
-        const articleAll = core.cache.core.get("article", false);
+        const articleAll = core.cache.core.get("article");
         if (articleAll) {
             for (const article of articleAll) {
                 await indexArticle(article)

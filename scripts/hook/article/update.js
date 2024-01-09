@@ -59,7 +59,7 @@ export default async function (articleData) {
         }
         await updateDatabaseArticle(uuid);
         const articleDataUpdated = getResourceByKey("article", "uuid", uuid);
-        await indexArticle(articleDataUpdated);
+        await locale.dictionary.indexArticle(articleDataUpdated);
         await initializeDatabaseLocale();
         await initializeDatabasePromotion();
         await core.cache.session.rebuild();

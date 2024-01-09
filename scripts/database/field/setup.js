@@ -36,6 +36,10 @@ export default {
             type: "VARCHAR(255)",
             default: null
         },
+        localize: {
+            type: "BOOLEAN",
+            default: 0
+        },
         created_at: {
             type: "TIMESTAMP",
             default: "CURRENT_TIMESTAMP"
