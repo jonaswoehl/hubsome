@@ -20,7 +20,7 @@ async function extend(userItem) {
         userItem.config = await database.user.config.get(userItem.uuid);
         userItem.role = await database.role.data.get(userItem.role_uuid);
         if (userItem.role) {
-            await database.role.shared.extendWithResource(userItem.role)
+            await database.role.shared.extend(userItem.role)
         }
         markField("user", userItem);
         userItem._resource = "user";

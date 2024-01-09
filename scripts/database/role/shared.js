@@ -8,7 +8,7 @@ const database = {
     user
 }
 
-async function extendWithResource(roleItem) {
+async function extend(roleItem) {
     try {
         roleItem.user = await database.user.all.getByRole(roleItem.uuid);
         roleItem.component = await database.role_has_resource.component.getComponent(roleItem.uuid);
@@ -24,4 +24,6 @@ async function extendWithResource(roleItem) {
     }
 }
 
-export {extendWithResource}
+export {
+    extend
+}
