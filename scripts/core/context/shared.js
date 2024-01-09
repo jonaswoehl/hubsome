@@ -25,9 +25,6 @@ async function get(sessionId, target) {
                 send: async function(emailData, recipientData, mailboxData) {
                     await email.send(emailData, recipientData, mailboxData)
                     return true
-                },
-                mailbox: async function() {
-                    return await database.mailbox.all.get()
                 }
             },
             engine: engine[target],
