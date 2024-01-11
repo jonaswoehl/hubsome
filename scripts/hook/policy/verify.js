@@ -59,6 +59,9 @@ export default function (resourceData, requestResourceData, resource) {
                         }) ? true : false
                         break;
                 }
+                if (verified) {
+                    break;
+                }
             }
             if (verified) {
                 break;
