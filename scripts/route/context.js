@@ -312,6 +312,15 @@ async function getShared(context, requestTarget) {
         context.vacancy = cacheCore.get("vacancy")?.filter(function (item) {
             return item.active
         }) ?? null;
+
+
+        const cacheCoreCart = cacheCore.get("cart");
+        if (context.session.guest) {
+            context.session.guest.cart = cacheCoreCart.find(function (cartItem) {
+                return cartItem.resource === "guest" && cartItem.resource_uuid === context.session.guest.uuid
+            }) ?? null;
+        }
+
         return context
     } catch (error) {
         throw error
@@ -354,7 +363,7 @@ async function getFrontendPublic(context) {
                         if (cacheCorePage) {
                             Object.assign(resourceItem, cacheCorePage)
                         }
-                        resourceItem.url = await route.site.getUrl(resourceItem, context.connection?.request.locale);
+                        resourceItem.url = route.site.getUrl(resourceItem, context.connection?.request.locale);
                         try {
                             await locale.localize.resource(cacheCorePage, "page", context.connection?.request.locale);
                         } catch (error) { }
