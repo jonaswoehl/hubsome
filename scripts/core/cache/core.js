@@ -795,7 +795,7 @@ async function initialize() {
         // setting
         await initializeDatabaseSetting();
 
-        await cacheAllResources();
+        // await cacheAllResources();
 
         // field
         await initializeDatabaseField();
