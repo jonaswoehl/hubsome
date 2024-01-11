@@ -4,6 +4,7 @@ import * as cartData from "./data.js";
 import * as cart_has_resource from "../cart_has_resource/index.js";
 import * as country from "../country/index.js";
 import * as currency from "../currency/index.js";
+import * as guestData from "../guest/data.js";
 import * as memberData from "../member/data.js";
 import * as advisorData from "../advisor/data.js";
 import * as setting from "../setting/index.js";
@@ -24,6 +25,9 @@ const database = {
     cart_has_resource,
     country,
     currency,
+    guest: {
+        data: guestData
+    },
     member: {
         data: memberData
     },
