@@ -40,7 +40,7 @@ async function extend(pageItem) {
                 await database.tag.shared.extend(item)
             }
         }
-        pageItem.url = await route.site.getUrl(pageItem);
+        pageItem.url = route.site.getUrl(pageItem);
         try {
             const { code } = await minifyJS(pageItem.js)
             pageItem.js_minified = code ?? null;
