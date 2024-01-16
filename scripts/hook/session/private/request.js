@@ -21,11 +21,11 @@ export default async function (sessionId, password) {
         throw `no matching password found`
     }
     if (!sessionData.signin) {
-        sessionData.signin = {}
+        sessionData.signin = {
+            private: false
+        }
     }
-    sessionData.signin = {
-        private: true
-    }
+    sessionData.signin.private = true;
     await updateData(sessionId, sessionData);
     return true
 }
