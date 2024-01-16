@@ -14,10 +14,10 @@ import * as theme from "../../scripts/theme/index.js";
 import { getRenderingSiteLayout } from "../../scripts/theme/active.js";
 import hook from "../../scripts/hook/index.js";
 
-router.get("/*", function(req, res, next) {
+function processPrivateAccess(req, res) {
     const setting = core.cache.core.get("setting");
     if (!setting.core.access.private.active || res.locals.session.signin?.private) {
-        return next()
+        return false
     }
     if (!core.cache.theme.get("view").includes("private")) {
         throw `mising 'private' view`
@@ -28,7 +28,7 @@ router.get("/*", function(req, res, next) {
         layout: core.cache.theme.get("layout")?.includes("private") ? "private" : "default",
         title: "Privat"
     })
-})
+}
 
 router.get("/*", async function (req, res) {
     const localeAssigned = res.locals.connection.request.locale;
@@ -59,10 +59,15 @@ router.get("/*", async function (req, res) {
         // check the necessary permissions and re-route if necessary
         processPermission(siteData);
         // check if the page belongs to a collection and re-route if necessary
-        await processCollection(siteData);
+        processCollection(siteData);
         // render the page to the client
+        res.locals.connection.request.resource = siteData._resource;
+        res.locals.connection.request.resource_uuid = siteData.uuid;
+        res.locals.connection.request.resource_slug = siteData.slug;
+        processPrivateAccess(req, res);
         return renderSite(siteData);
     } catch (error) {
+        processPrivateAccess(req, res);
         return res.render(theme.active.getStatusRenderingView(error.code), {
             slug: slug,
             status: error
@@ -117,16 +122,23 @@ router.get("/*", async function (req, res) {
      * @param { object } siteData 
      * @returns a redirect, if applicable
      */
-    async function processCollection(siteData) {
+    function processCollection(siteData) {
         // evaluate wether there are any collections to process
         // to prevent infinite loops, make sure that a collection redirect is only done 
         if (routeItem && routeItem.length <= 1) {
             // resolve the actual apge url including possible collections
-            const pageURL = await route.site.getUrl(siteData, localeAssigned);
+            let url = route.site.getUrl(siteData, localeAssigned);
             // check if the final url contains a collection (2 or more "/")
-            if (/\/.*\/.*\//g.test(pageURL)) {
+            if (/\/.*\/.*\//g.test(url)) {
+                if (req.query) {
+                    url += "?";
+                    for (const key in req.query) {
+                        url += `${key}=${req.query[key]}&`
+                    }
+                    url = url.replace(/\&$/gm, "")
+                }
                 // if a collection was detected, redirect to the proper url
-                return res.redirect(pageURL)
+                return res.redirect(url)
             }
         }
     }
@@ -138,9 +150,6 @@ router.get("/*", async function (req, res) {
      */
     async function renderSite(siteData) {
         const t0 = performance.now();
-        res.locals.connection.request.resource = siteData._resource;
-        res.locals.connection.request.resource_uuid = siteData.uuid;
-        res.locals.connection.request.resource_slug = siteData.slug;
         try {
             await locale.localize.resource(siteData, siteData._resource, localeAssigned);
         } catch (error) {}

@@ -30,7 +30,7 @@ async function extend(postItem) {
             }
             postItem.author = authorArray;
         }
-        postItem.url = await route.site.getUrl(postItem, null, "post");
+        postItem.url = route.site.getUrl(postItem, null, "post");
         postItem._resource = "post";
         return postItem
     } catch(error) {

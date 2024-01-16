@@ -108,7 +108,7 @@ function update(tagData) {
         const {
             uuid,
             name,
-            slug,
+            slug = null,
             description = null,
             internal = false,
             active = false,

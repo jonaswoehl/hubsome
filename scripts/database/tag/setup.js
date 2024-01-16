@@ -14,7 +14,6 @@ export default {
         },
         slug: {
             type: "VARCHAR(50)",
-            required: true,
             unique: true
         },
         name: {

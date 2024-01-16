@@ -2,7 +2,7 @@ import * as shared from "../shared/index.js";
 import { cache as cacheCore } from "../core/cache/core.js";
 import * as locale from "../locale/index.js";
 
-async function getUrl(resourceData, localeRequest, type) {
+function getUrl(resourceData, localeRequest, type) {
 	try {
 		// input validation
 		if (!resourceData) {
