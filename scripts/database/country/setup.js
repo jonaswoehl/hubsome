@@ -49,7 +49,11 @@ export default {
     },
     insert: [
         new Insert("Deutschland", "Europa", "de", "deu"),
+        new Insert("Frankreich", "Europa", "fr", "fra"),
+        new Insert("Italien", "Europa", "it", "ita"),
+        new Insert("Niederlande", "Europa", "nl", "nld"),
         new Insert("Österreich", "Europa", "de", "aut"),
-        new Insert("Schweiz", "Europa", "de", "che")
+        new Insert("Schweiz", "Europa", "de", "che"),
+        new Insert("USA", "Nordamerika", "en", "usa")
     ]
 }
