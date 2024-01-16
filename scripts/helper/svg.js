@@ -66,6 +66,9 @@ export default function (subpath, options) {
         if (options.hash.class) {
             svgAttributes += `class="${options.hash.class}"`
         }
+        if (options.hash.style) {
+            svgAttributes += `style="${options.hash.style}"`
+        }
         Object.keys(options.hash).forEach(function (item) {
             const regexData = /data-/gm;
             if (item.match(regexData)) {
