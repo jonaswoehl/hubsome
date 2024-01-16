@@ -87,10 +87,12 @@ async function extend(articleItem, options) {
         };
         const cacheCoreSetting = core.cache.core.get("setting", false);
         const urlRoot = cacheCoreSetting.core.link.root.url ?? config.app.url;
-        if (articleItem.file.media.avatar !== null) {
-            for (const avatar of articleItem.file.media.avatar) {
-                avatar.url = new URL(path.join(config.app.media.directory + avatar.path, avatar.name + avatar.extension), urlRoot);
-                // avatar.url = path.join(urlRoot, "download", avatar.uuid)
+        for (const mediaType in articleItem.file.media) {
+            if (!articleItem.file.media[mediaType]) {
+                continue
+            }
+            for (const item of articleItem.file.media[mediaType]) {
+                item.url = `${urlRoot}/${config.app.media.directory}${item.path}/${item.name}.${item.extension}`;
             }
         }
         articleItem.membership = await database.article_has_resource.membership.getMembership(articleItem.uuid);
