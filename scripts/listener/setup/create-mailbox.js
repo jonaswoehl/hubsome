@@ -20,7 +20,6 @@ export default async function (target, options, utility) {
             }
             mailboxData[item.attributes.name] = item.value;
         }
-        console.log(mailboxData)
         await hook["mailbox/create"](mailboxData);
         try {
             await hook["setup/complete"]();

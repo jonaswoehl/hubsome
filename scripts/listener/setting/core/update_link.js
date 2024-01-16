@@ -50,7 +50,6 @@ export default async function (target, options, utility) {
                     break;
             }
         }
-        console.log(linkData)
         await hook["setting/core/update-link"](linkData);
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-success", "Einstellungen erfolgreich aktualisiert.");
