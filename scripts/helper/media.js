@@ -215,7 +215,7 @@ export default function (options) {
                 case undefined:
                 case "url":
                 default:
-                    return mediaPathPublic
+                    return item.url ?? mediaPathPublic
             }
         }
 
