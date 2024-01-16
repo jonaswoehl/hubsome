@@ -126,7 +126,6 @@ function add(cartUuid, resource, resourceUuid) {
                 resolve()
             }
         })
-
     })
 }
 

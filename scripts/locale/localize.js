@@ -53,7 +53,7 @@ async function resource(resourceData, resource, targetLocale) {
                     break;
             }
             const resourceLocalized = localize(propertyRoot, resourceData, resource, targetLocale, localeResource);
-            console.log(`[scripts/locale/localize] localized ${resource} within ${performance.now() - t0} ms`)
+            // console.log(`[scripts/locale/localize] localized ${resource} within ${performance.now() - t0} ms`)
             return resourceLocalized
         } catch(error) {
             throw error
