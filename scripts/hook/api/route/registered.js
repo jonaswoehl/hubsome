@@ -44,7 +44,7 @@ export default async function (sessionId, endpoint, method, options, externalCal
                 }
                 const extensionObject = await extension.get(extensionItem.code);
                 const contextExtension = await core.context.extension.get(extensionItem.code, sessionId);
-                const contextSession = sessionId ? core.cache.session.get(sessionId, "frontend") : null;
+                const contextSession = sessionId ? core.cache.session.get(sessionId, externalCall ? "api" : "frontend") : null;
                 const responseData = async ? await extensionObject[methodExtension](options, contextSession, contextExtension) : extensionObject[methodExtension](options, contextSession, contextExtension);
                 if (id) {
                     result = {};

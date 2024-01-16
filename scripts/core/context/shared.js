@@ -19,7 +19,13 @@ async function get(sessionId, target) {
         }
         const engine = await import("../engine/index.js");
         return {
-            api: apiContext,
+            api: function(route, query) {
+                if (route in apiContext) {
+                    return apiContext[route](sessionId, query)
+                }
+                const [ endpoint, method ] = route.split("/");
+                return hook["api/route/registered"](sessionId, endpoint, method, query, false);
+            },
             core: config,
             email: {
                 send: async function(emailData, recipientData, mailboxData) {
