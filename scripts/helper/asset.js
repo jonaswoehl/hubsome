@@ -9,7 +9,22 @@ export default function(subpath, options) {
         const themeActive = core.cache.theme.get("data");
         switch (options.hash.format) {
             case "base64":
-                return `data:image/${subpath.replace(/(?=\.).*$/gm, "").slice(1)};base64, ${fs.readFileSync(path.join(themeActive.file.path_absolute, "assets", subpath), {
+                const regexFileExtension = /\.(?<extension>[^.]+)$/gm;
+                const fileExtension = subpath.match(regexFileExtension)?.groups?.extension ?? "";
+                let fileType = "";
+                switch (fileExtension) {
+                    case "jpg":
+                    case "jpeg":
+                    case "png":
+                    case "svg":
+                        fileType = "image";
+                        break;
+                    default:
+                        fileType = "application";
+                        break;
+
+                }
+                return `data:${options.hash.data_string ?? (`${fileType}/${fileExtension}`)};base64, ${fs.readFileSync(path.join(themeActive.file.path_absolute, "assets", subpath), {
                     encoding: "base64"
                 })}`;
         }

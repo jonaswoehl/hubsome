@@ -1,7 +1,6 @@
 export default async function (target, options, utility) {
     const { client, session, hook } = utility;
     try {
-        console.log(target)
         client.execute("toggleLoadingOverlay", true);
         const { uuid: updated_by } = session.getIssuer();
         const { uuid } = options;
@@ -51,7 +50,6 @@ export default async function (target, options, utility) {
                     break;
             }
         }
-        console.log(items)
         if (Object.keys(items).length > 0) {
             for (const key in items) {
                 policyData.item.push(items[key])
@@ -59,7 +57,6 @@ export default async function (target, options, utility) {
         } else {
             policyData.item = null
         }
-        console.log(policyData)
         await hook["policy/update"](policyData);
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-success", `Policy ${policyData.name} erfolgreich aktualisiert.`);

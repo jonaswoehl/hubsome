@@ -16,7 +16,7 @@ router.get("/get", async function (req, res, next) {
         const executionStart = performance.now();
         const result = await hook["api/route/article/get"](res.locals.session.api, res.locals.session.api.uuid, req.query);
         // write a record to the database for statistics
-        database.event.data.create("api", res.locals.session.api.uuid, "request_success");
+        // database.event.data.create("api", res.locals.session.api.uuid, "request_success");
         // send the request result
         const safe = removeCircularReferences(result);
         return res.json({

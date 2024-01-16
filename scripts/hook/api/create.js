@@ -52,7 +52,7 @@ export default async function (apiData) {
         const { uuid: tokenUuid } = await database.token.data.getByToken(token);
         apiData.token_uuid = tokenUuid;
         await database.api.data.create(apiData);
-        await database.event.data.create("api", uuid, "create");
+        // await database.event.data.create("api", uuid, "create");
         await initializeDatabaseApi();
         await initializeDatabaseToken();
         await core.cache.session.rebuild();

@@ -23,12 +23,15 @@ const core = {
     }
 }
 
-export default async function (businessData) {
+export default async function (businessData, options) {
     try {
         const uuid = createUuid();
         businessData.uuid = uuid;
         await database.business.data.create(businessData);
         await database.event.data.create("business", uuid, "create");
+        if (!options.cache_rebuild) {
+            return
+        }
         await initializeDatabaseBusiness();
         await core.cache.session.rebuild();
         return getResourceByKey("business", "uuid", uuid)

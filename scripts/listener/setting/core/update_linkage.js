@@ -42,7 +42,6 @@ export default async function (target, options, utility) {
                 linkageData[target] = null
             }
         }
-        console.log(linkageData)
         await hook["setting/core/update-linkage"](linkageData, updatedby);
         await client.refresh();
     } catch(error) {

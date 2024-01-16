@@ -30,7 +30,6 @@ export default async function (mailboxData) {
         const mailboxCreated = getResourceByKey("mailbox", "uuid", uuid);
         try {
             await verify(mailboxCreated);
-            console.log("mailbox verified")
         } catch(error) {
             await database.mailbox.data.remove(uuid);
             await initializeDatabaseMailbox();

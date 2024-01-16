@@ -62,14 +62,14 @@ router.use("/:endpoint?*", async function(req, res, next) {
         const apiData = core.cache.core.getResourceByKey("api", "uuid", tokenData.resource_uuid);
         if (!apiData.active) {
             // write a record to the database for statistics
-            await database.event.data.create("api", apiData.uuid, "request_error-inactive");
+            // await database.event.data.create("api", apiData.uuid, "request_error-inactive");
             // api access is not marked as "active"
             // hand an error message to the global error
             throw "token suspended"
         }
         if (!apiData.config.permission.read) {
             // write a record to the database for statistics
-            await database.event.data.create("api", apiData.uuid, "request_error-permission");
+            // await database.event.data.create("api", apiData.uuid, "request_error-permission");
             throw "permission for method 'read' denied";
         }
         res.locals.session.api = apiData;
@@ -121,7 +121,7 @@ router.use("/:resource/*", async function(req, res, next) {
                 return
             }
             // write a record to the database for statistics
-            await database.event.data.create("api", res.locals.session.api.uuid, "request_error-permission");
+            // await database.event.data.create("api", res.locals.session.api.uuid, "request_error-permission");
             throw `permission to resource ${req.params.resource} denied`;
         }
         // write a record to the database for statistics
@@ -187,7 +187,7 @@ router.use(limit);
 
 router.use("/:resource/*", async function(req, res, next) {
     try {
-        if (req.query.locale && locale.request.isLocaleSupported(req.query.locale) === false) {
+        if (req.query.locale && !locale.request.isLocaleSupported(req.query.locale)) {
             throw "locale is not supported"
         }
         next();

@@ -2,7 +2,6 @@ export default async function (target, options, utility) {
     const { client, session, hook, setTempValue, getValue } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
-        console.log(target, options)
         const { prefix } = options;
         const { value: resource } = target.find(function(item) {
             return item.attributes.name === `filter_${prefix}`
