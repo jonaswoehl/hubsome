@@ -9,7 +9,14 @@ export default function (url, options) {
         const data = options.data ? Handlebars.createFrame(options.data) : {};
         (async function() {
             try {
-                const response = await fetch(url, {
+                const urlObject = new URL(url);
+                const query = getDataFromHash(options.hash, "query");
+                if (query) {
+                    for (const [ key, value ] of Object.entries(query)) {
+                        urlObject.searchParams.append(key, value)
+                    }
+                }
+                const response = await fetch(urlObject.toString(), {
                     method: options.method ?? "get",
                     headers: getDataFromHash(options.hash, "header")
                 })
