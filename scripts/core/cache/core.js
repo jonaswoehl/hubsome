@@ -51,6 +51,21 @@ function addToResource(resource, data) {
     }
 }
 
+function set(resource, data) {
+    try {
+        if (!resource) {
+            throw "no resource provided"
+        }
+        if (Array.isArray(data) && data.length === 0) {
+            data = null
+        }
+        cache.set(resource, data);
+        return true
+    } catch(error) {
+        throw error
+    }
+}
+
 function clear() {
     try {
         cache.clear();
@@ -267,7 +282,11 @@ async function initializeDatabaseCart() {
         const cart = await database.cart.all.get();
         if (cart) {
             for (const cartItem of cart) {
-                await database.cart.shared.extendResource(cartItem)
+                try {
+                    await database.cart.shared.extendResource(cartItem)
+                } catch(error) {
+                    console.log(error)
+                }
             }
         }
         cache.delete("cart");
@@ -875,6 +894,7 @@ export {
     cache,
     addToResource,
     get,
+    set,
     getResourceByKey,
     clear,
     initialize,
