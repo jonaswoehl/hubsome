@@ -1,4 +1,5 @@
 import * as core from "../core/index.js";
+let cookies = null;
 
 async function initialize() {
     const setting = core.cache.core.get("setting");
@@ -6,19 +7,28 @@ async function initialize() {
         return
     }
     for (const item of setting.core.linkage.server) {
+        const resourceAvailable = await getResourceAvailable(item);
+        console.log(resourceAvailable)
+        for (const resource of resourceAvailable) {
+            // filter out all items that where loaded via the linkage
+            const cleared = core.cache.core.get(resource, false)?.filter(function(cacheItem) {
+                if (!cacheItem._source) {
+                    return true
+                }
+                if (cacheItem._source.type !== "linkage" || cacheItem._source.domain !== item.domain) {
+                    return true
+                }
+                return false
+            })
+            core.cache.core.set(resource, cleared)
+        }
+        await core.cache.session.rebuild();
         if (!item.active) {
             continue
         }
-        const resourceAvailable = await getResourceAvailable(item);
-        console.log(resourceAvailable)
         try {
             for (const resource of resourceAvailable) {
-                const responseList = await fetch(`${item.domain}/api/${resource}/list`, {
-                    method: "get",
-                    headers: {
-                        "Authorization": `Bearer ${item.token}`
-                    }
-                });
+                const responseList = await fetch(`${item.domain}/api/${resource}/list`, getFetchHeaders(item, "get"));
                 console.log(`[linkage] fetching ${resource} list`)
                 if (responseList.status !== 200) {
                     console.log(`[linkage] ${resource} list fetched with status ${responseList.status}`)
@@ -67,13 +77,15 @@ function getFetchHeaders(serverItem, method) {
     return {
         method,
         headers: {
-            "Authorization": `Bearer ${serverItem.token}`
+            "Authorization": `Bearer ${serverItem.token}`,
+            "Cookie": cookies ?? ""
         }
     }
 }
 
 async function getResourceAvailable(serverItem) {
     const response = await fetch(`${serverItem.domain}/api/status`, getFetchHeaders(serverItem, "get"));
+    cookies = response.headers.getSetCookie().at(0);
     const { data } = await response.json();
     return data.resource
 }

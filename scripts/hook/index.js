@@ -43,6 +43,7 @@ import fileSharedReplace from "./file/shared/replace.js";
 import fileSharedUpdate from "./file/shared/update.js";
 import importResourceCreate from "./import/resource/create.js";
 import importResourceValidate from "./import/resource/validate.js";
+import linkageRefresh from "./linkage/refresh.js";
 import localeUpdate from "./locale/update.js";
 import orderCancel from "./order/cancel.js";
 import orderCreate from "./order/create.js";
@@ -146,6 +147,7 @@ export default {
     "file/shared/update": fileSharedUpdate,
     "import/resource/create": importResourceCreate,
     "import/resource/validate": importResourceValidate,
+    "linkage/refresh": linkageRefresh,
     "locale/update": localeUpdate,
     "mailbox/create": mailboxCreate,
     "member/create": memberCreate,

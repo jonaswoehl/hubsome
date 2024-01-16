@@ -66,6 +66,7 @@ import scriptCreate from "./script/create.js";
 import scriptDelete from "./script/delete.js";
 import scriptUpdate from "./script/update.js";
 import settingBackendUpdateTheme from "./setting/backend/update_theme.js";
+import settingCoreRefreshLinkage from "./setting/core/refresh-linkage.js";
 import settingCoreUpdateAccess from "./setting/core/update_access.js";
 import settingCoreUpdateBrand from "./setting/core/update_brand.js";
 import settingCoreUpdateImage from "./setting/core/update_image.js";
@@ -160,6 +161,7 @@ export default {
     "script/delete": scriptDelete,
     "script/update": scriptUpdate,
     "setting/backend/update-theme": settingBackendUpdateTheme,
+    "setting/core/refresh-linkage": settingCoreRefreshLinkage,
     "setting/core/update-access": settingCoreUpdateAccess,
     "setting/core/update-brand": settingCoreUpdateBrand,
     "setting/core/update-image": settingCoreUpdateImage,

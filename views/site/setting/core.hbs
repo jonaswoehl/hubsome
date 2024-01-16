@@ -133,6 +133,10 @@
                                     <input class="font-secondary" type="text" name="server_token" value="{{token}}">
                                 </div>
                                 <div>
+                                    <label for="refresh">Neu Einlesen</label>
+                                    <button type="button" {{on "click" "setting/core/refresh-linkage"}}>Daten neu einlesen</button>
+                                </div>
+                                <div>
                                     <label for="server_active">Aktiviert</label>
                                     {{> input/toggle active=active name="server_active"}}
                                 </div>
