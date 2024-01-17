@@ -7,63 +7,67 @@ async function initialize() {
         return
     }
     for (const item of setting.core.linkage.server) {
-        const resourceAvailable = await getResourceAvailable(item);
-        console.log(resourceAvailable)
-        for (const resource of resourceAvailable) {
-            // filter out all items that where loaded via the linkage
-            const cleared = core.cache.core.get(resource, false)?.filter(function(cacheItem) {
-                if (!cacheItem._source) {
-                    return true
-                }
-                if (cacheItem._source.type !== "linkage" || cacheItem._source.domain !== item.domain) {
-                    return true
-                }
-                return false
-            })
-            core.cache.core.set(resource, cleared)
-        }
-        await core.cache.session.rebuild();
-        if (!item.active) {
-            continue
-        }
         try {
+            const resourceAvailable = await getResourceAvailable(item);
+            console.log(resourceAvailable)
             for (const resource of resourceAvailable) {
-                const responseList = await fetch(`${item.domain}/api/${resource}/list`, getFetchHeaders(item, "get"));
-                console.log(`[linkage] fetching ${resource} list`)
-                if (responseList.status !== 200) {
-                    console.log(`[linkage] ${resource} list fetched with status ${responseList.status}`)
-                }
-                const { 
-                    data: resourceAvailable
-                } = await responseList.json();
-                if (!resourceAvailable) {
-                    continue
-                }
-                let iteration = 0;
-                for (const uuid of resourceAvailable) {
-                    try {
-                        iteration++;
-                        console.log(`[linkage] caching ${resource} ${iteration} of ${resourceAvailable.length}`)
-                        const fetchQuery = {
-                            uuid
+                // filter out all items that where loaded via the linkage
+                const cleared = core.cache.core.get(resource, false)?.filter(function(cacheItem) {
+                    if (!cacheItem._source) {
+                        return true
+                    }
+                    if (cacheItem._source.type !== "linkage" || cacheItem._source.domain !== item.domain) {
+                        return true
+                    }
+                    return false
+                })
+                core.cache.core.set(resource, cleared)
+            }
+            await core.cache.session.rebuild();
+            if (!item.active) {
+                continue
+            }
+            try {
+                for (const resource of resourceAvailable) {
+                    const responseList = await fetch(`${item.domain}/api/${resource}/list`, getFetchHeaders(item, "get"));
+                    console.log(`[linkage] fetching ${resource} list`)
+                    if (responseList.status !== 200) {
+                        console.log(`[linkage] ${resource} list fetched with status ${responseList.status}`)
+                    }
+                    const { 
+                        data: resourceAvailable
+                    } = await responseList.json();
+                    if (!resourceAvailable) {
+                        continue
+                    }
+                    let iteration = 0;
+                    for (const uuid of resourceAvailable) {
+                        try {
+                            iteration++;
+                            console.log(`[linkage] caching ${resource} ${iteration} of ${resourceAvailable.length}`)
+                            const fetchQuery = {
+                                uuid
+                            }
+                            const responseResourceData = await fetch(`${item.domain}/api/${resource}/get?${new URLSearchParams(fetchQuery)}`, getFetchHeaders(item, "get"));
+                            console.log(`[linkage] ${resource} with uuid ${uuid} fetched with status ${responseResourceData.status}`)
+                            const { 
+                                data: resourceData 
+                            } = await responseResourceData.json();
+                            resourceData._source = {
+                                type: "linkage",
+                                domain: item.domain,
+                                updated: new Date()
+                            }
+                            resourceData._resource = resource;
+                            core.cache.core.addToResource(resource, resourceData);
+    
+                        } catch(error) {
+                            console.log(error)
                         }
-                        const responseResourceData = await fetch(`${item.domain}/api/${resource}/get?${new URLSearchParams(fetchQuery)}`, getFetchHeaders(item, "get"));
-                        console.log(`[linkage] ${resource} with uuid ${uuid} fetched with status ${responseResourceData.status}`)
-                        const { 
-                            data: resourceData 
-                        } = await responseResourceData.json();
-                        resourceData._source = {
-                            type: "linkage",
-                            domain: item.domain,
-                            updated: new Date()
-                        }
-                        resourceData._resource = resource;
-                        core.cache.core.addToResource(resource, resourceData);
-
-                    } catch(error) {
-                        console.log(error)
                     }
                 }
+            } catch(error) {
+                console.log(error)
             }
         } catch(error) {
             console.log(error)
