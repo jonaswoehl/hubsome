@@ -322,6 +322,10 @@ class Server {
                 }
             }.bind(this));
 
+            webSocket.on("error", function(error) {
+                console.trace(error)
+            });
+
         }.bind(this));
 
         this.SocketStatus = class SocketStatus {
