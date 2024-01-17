@@ -323,7 +323,7 @@ class Server {
             }.bind(this));
 
             webSocket.on("error", function(error) {
-                console.trace(error)
+                console.log(error)
             });
 
         }.bind(this));
