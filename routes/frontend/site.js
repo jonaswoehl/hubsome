@@ -14,7 +14,7 @@ import * as theme from "../../scripts/theme/index.js";
 import { getRenderingSiteLayout } from "../../scripts/theme/active.js";
 import hook from "../../scripts/hook/index.js";
 
-function processPrivateAccess(req, res) {
+function accessIsPrivate(req, res) {
     const setting = core.cache.core.get("setting");
     if (!setting.core.access.private.active || res.locals.session.signin?.private) {
         return false
@@ -24,10 +24,14 @@ function processPrivateAccess(req, res) {
     }
     res.locals.inject.header = route.inject.getSiteHeader();
     res.locals.inject.footer = route.inject.getSiteFooter(null, req.sessionID);
-    return res.render("private", {
+    return true
+}
+
+function getPrivateRenderingOptions() {
+    return {
         layout: core.cache.theme.get("layout")?.includes("private") ? "private" : "default",
         title: "Privat"
-    })
+    }
 }
 
 router.get("/*", async function (req, res) {
@@ -64,10 +68,16 @@ router.get("/*", async function (req, res) {
         res.locals.connection.request.resource = siteData._resource;
         res.locals.connection.request.resource_uuid = siteData.uuid;
         res.locals.connection.request.resource_slug = siteData.slug;
-        processPrivateAccess(req, res);
+        const isPrivate = accessIsPrivate(req, res);
+        if (isPrivate) {
+            return res.render("private", getPrivateRenderingOptions())
+        }
         return renderSite(siteData);
     } catch (error) {
-        processPrivateAccess(req, res);
+        const isPrivate = accessIsPrivate(req, res);
+        if (isPrivate) {
+            return res.render("private", getPrivateRenderingOptions())
+        }
         return res.render(theme.active.getStatusRenderingView(error.code), {
             slug: slug,
             status: error
