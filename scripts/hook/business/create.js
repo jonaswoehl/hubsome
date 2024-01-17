@@ -28,7 +28,6 @@ export default async function (businessData, options) {
         const uuid = createUuid();
         businessData.uuid = uuid;
         await database.business.data.create(businessData);
-        await database.event.data.create("business", uuid, "create");
         if (!options.cache_rebuild) {
             return
         }

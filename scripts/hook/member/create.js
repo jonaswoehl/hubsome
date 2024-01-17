@@ -29,7 +29,6 @@ export default async function (memberData) {
         const uuid = createUuid();
         memberData.uuid = uuid;
         await database.member.data.create(memberData);
-        await database.event.data.create("member", uuid, "create");
         await initializeDatabaseMember();
         await core.cache.session.rebuild();
         return getResourceByKey("member", "uuid", uuid)

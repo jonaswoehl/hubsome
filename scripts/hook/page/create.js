@@ -34,7 +34,6 @@ export default async function(pageData) {
         await database.page.data.create(pageData);
         await initializeDatabasePage();
         await core.cache.session.rebuild();
-        await database.event.data.create("page", uuid, "create");
         return getResourceByKey("page", "uuid", uuid)
     } catch(error) {
         throw error
