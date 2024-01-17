@@ -30,7 +30,6 @@ function create(emailUuid, subject, html, css, text, mailboxUuid, status, userUu
       if (error) {
         reject(error)
       } else {
-        await database.event.data.create("email", uuid, "create");
         resolve();
       }
     })

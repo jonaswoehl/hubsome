@@ -20,7 +20,6 @@ function create(code, name, userUuid) {
             if (error) {
                 reject(error)
             } else {
-                await database.event.data.create("division", uuid, "create");
                 resolve()
             }
         })

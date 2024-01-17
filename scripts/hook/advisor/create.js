@@ -28,7 +28,6 @@ export default async function (advisorData) {
         const uuid = createUuid();
         advisorData.uuid = uuid;
         await database.advisor.data.create(advisorData);
-        await database.event.data.create("advisor", uuid, "create");
         await initializeDatabaseAdvisor();
         await initializeDatabaseDivision();
         await initializeDatabaseBusiness();

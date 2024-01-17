@@ -19,7 +19,6 @@ function create(name, descriptionExternal, descriptionInternal, userUuid) {
       if (error) {
         reject(error)
       } else {
-        await database.event.data.create("membership", uuid, "create");
         resolve();
       }
     })

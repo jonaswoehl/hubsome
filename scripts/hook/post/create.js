@@ -42,7 +42,6 @@ export default async function(postData) {
         await database.post.data.create(postData);
         await initializeDatabasePost();
         await core.cache.session.rebuild();
-        await database.event.data.create("post", uuid, "create");
         return getResourceByKey("post", "uuid", uuid)
     } catch(error) {
         throw error

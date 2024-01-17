@@ -65,7 +65,6 @@ function create(fileData) {
             if (error) {
                 reject(error)
             } else {
-                await database.event.data.create("file", uuid, "upload");
                 resolve()
             }
         })
