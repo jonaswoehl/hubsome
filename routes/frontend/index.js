@@ -22,12 +22,15 @@ import siteRoute from "./site.js";
 import shareRoute from "./share.js";
 import tagRoute from "./tag.js";
 import sitemapRoute from "./sitemap.js";
+import robotsRoute from "./robots.js";
 
 router.use("/favicon.ico", function (req, res, next) {
     return res.status(404)
 });
 
 router.use("/sitemap.xml", sitemapRoute);
+
+router.use("/robots.txt", robotsRoute);
 
 // initialize the connection object that will hold request information
 router.use("/*", function (req, res, next) {
