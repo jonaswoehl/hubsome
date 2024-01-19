@@ -61,7 +61,7 @@ async function execute() {
             })
         }
         logPerformance("client scripts", "minified");
-        linkage.initialize();
+        linkage.client.initialize();
         logPerformance("linkage", "initialized");
         const extension = core.cache.core.get("extension");
         const extensionAll = await theme.active.getExtension();

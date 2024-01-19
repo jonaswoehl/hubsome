@@ -1,4 +1,4 @@
-import { initialize } from "../../linkage/index.js";
+import { initialize } from "../../linkage/client.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
