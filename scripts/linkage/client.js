@@ -1,7 +1,12 @@
 import * as core from "../core/index.js";
 let cookies = null;
 
-async function initialize() {
+/**
+ * 
+ * @param {string} resourceToInitialize optional string to define which resource should be initialized only 
+ * @returns 
+ */
+async function initialize(resourceToInitialize) {
     const setting = core.cache.core.get("setting");
     if (!setting.core.linkage.server) {
         return
@@ -9,8 +14,13 @@ async function initialize() {
     for (const item of setting.core.linkage.server) {
         try {
             const resourceAvailable = await getResourceAvailable(item);
-            console.log(resourceAvailable)
+            if (resourceToInitialize && !resourceAvailable.includes(resourceToInitialize)) {
+                throw `linkage at ${item.domain} does not provide ${resourceToInitialize} information`
+            }
             for (const resource of resourceAvailable) {
+                if (resourceToInitialize && resource !== resourceToInitialize) {
+                    continue
+                }
                 // filter out all items that where loaded via the linkage
                 const cleared = core.cache.core.get(resource, false)?.filter(function(cacheItem) {
                     if (!cacheItem._source) {
