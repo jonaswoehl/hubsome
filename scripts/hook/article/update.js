@@ -21,6 +21,13 @@ const locale = {
     }
 }
 
+import { triggerUpdate } from "../../linkage/server.js";
+const linkage = {
+    server: {
+        triggerUpdate
+    }
+}
+
 export default async function (articleData) {
     try {
         if (!articleData) {
@@ -63,6 +70,7 @@ export default async function (articleData) {
         await initializeDatabaseLocale();
         await initializeDatabasePromotion();
         await core.cache.session.rebuild();
+        linkage.server.triggerUpdate("article");
         return articleDataUpdated;
     } catch(error) {
         throw error

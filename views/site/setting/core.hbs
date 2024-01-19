@@ -140,7 +140,7 @@
                                     <label for="server_active">Aktiviert</label>
                                     {{> input/toggle active=active name="server_active"}}
                                 </div>
-                                <div>
+                                <div data-action="delete">
                                     Löschen
                                 </div>
                             </div>
@@ -175,10 +175,18 @@
                                     <input type="text" name="client_domain" value="{{domain}}" placeholder="https://example.com">
                                 </div>
                                 <div>
+                                    <label for="client_api">API</label>
+                                    <select name="client_api">
+                                        {{#foreach @root.api}}
+                                            <option value="{{uuid}}" {{#has uuid "===" ../api_uuid}}selected{{/has}}>{{name}}</option>
+                                        {{/foreach}}
+                                    </select>
+                                </div>
+                                <div>
                                     <label for="client_active">Aktiviert</label>
                                     {{> input/toggle active=active name="client_active"}}
                                 </div>
-                                <div>
+                                <div data-action="delete">
                                     Löschen
                                 </div>
                             </div>

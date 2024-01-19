@@ -1,5 +1,7 @@
 import * as core from "../core/index.js";
-let cookies = null;
+import { getFetchOptions } from "./shared.js";
+
+let cookie = null;
 
 async function initialize() {
     const setting = core.cache.core.get("setting");
@@ -29,7 +31,7 @@ async function initialize() {
             }
             try {
                 for (const resource of resourceAvailable) {
-                    const responseList = await fetch(`${item.domain}/api/${resource}/list`, getFetchHeaders(item, "get"));
+                    const responseList = await fetch(`${item.domain}/api/${resource}/list`, getFetchOptions(item, "get", null, cookie));
                     console.log(`[linkage] fetching ${resource} list`)
                     if (responseList.status !== 200) {
                         console.log(`[linkage] ${resource} list fetched with status ${responseList.status}`)
@@ -48,7 +50,7 @@ async function initialize() {
                             const fetchQuery = {
                                 uuid
                             }
-                            const responseResourceData = await fetch(`${item.domain}/api/${resource}/get?${new URLSearchParams(fetchQuery)}`, getFetchHeaders(item, "get"));
+                            const responseResourceData = await fetch(`${item.domain}/api/${resource}/get?${new URLSearchParams(fetchQuery)}`, getFetchOptions(item, "get", null, cookie));
                             console.log(`[linkage] ${resource} with uuid ${uuid} fetched with status ${responseResourceData.status}`)
                             const { 
                                 data: resourceData 
@@ -80,19 +82,9 @@ async function initialize() {
     return true
 }
 
-function getFetchHeaders(serverItem, method) {
-    return {
-        method,
-        headers: {
-            "Authorization": `Bearer ${serverItem.token}`,
-            "Cookie": cookies ?? ""
-        }
-    }
-}
-
 async function getResourceAvailable(serverItem) {
-    const response = await fetch(`${serverItem.domain}/api/status`, getFetchHeaders(serverItem, "get"));
-    cookies = response.headers.getSetCookie().at(0);
+    const response = await fetch(`${serverItem.domain}/api/status`, getFetchOptions(serverItem, "get", null, cookie));
+    cookie = response.headers.getSetCookie().at(0);
     const { data } = await response.json();
     return data.resource
 }

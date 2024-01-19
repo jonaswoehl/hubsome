@@ -1,4 +1,5 @@
 import * as core from "../core/index.js";
+import { getFetchOptions } from "./shared.js";
 
 /**
  * 
@@ -10,18 +11,16 @@ async function triggerUpdate(resource) {
     if (!setting.core.linkage.client) {
         return
     }
-    for (const { domain, active } of setting.core.linkage.client) {
+    for (const { domain, active, api } of setting.core.linkage.client) {
         try {
             if (!active) {
                 continue
             }
-            const url = new URL(`${domain}/api/linkage/initialize`);
-            url.searchParams.set("resource", resource)
-            const response = await fetch(url.toString(), {
-                method: "POST"
-            })
-            const { status } = await response.json();
-            if (status !== "success") {
+            const response = await fetch(`${domain}/api/linkage/initialize`, getFetchOptions(api.token, "post", { 
+                resource: resource
+             }))
+            const responseData = await response.json();
+            if (responseData.status !== "success") {
                 throw `error triggering linkage update for ${domain}`
             }
         } catch(error) {

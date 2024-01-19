@@ -639,6 +639,12 @@ async function initializeDatabaseSetting() {
         const settingCoreArticle = await database.setting.core.article.get();
         const settingCoreImage = await database.setting.core.image.get()
         const settingCoreLinkage = await database.setting.core.linkage.get();
+        if (settingCoreLinkage.client) {
+            for (const item of settingCoreLinkage.client) {
+                item.api = await database.api.data.get(item.api_uuid);
+                await database.api.shared.extend(item.api);
+            }
+        }
         const settingCoreRouter = await database.setting.core.router.get();
         const settingCoreSocial = await database.setting.core.social.get();
         const settingCoreStatus = await database.setting.core.status.get();
