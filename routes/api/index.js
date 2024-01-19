@@ -180,7 +180,7 @@ router.use("/*", function (req, res, next) {
 router.use(async function(req, res, next) {
     try {
         // get the cached context for the session id of the request
-        let cachedContext = core.cache.session.get(res.locals.session.api.uuid, "api", true);
+        let cachedContext = core.cache.session.get(res.locals.session.api.uuid, "api");
         // no context is cached yet, build the cache
         if (!cachedContext) {
             await route.context.getShared(res.locals);

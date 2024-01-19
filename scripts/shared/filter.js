@@ -6,6 +6,9 @@ function filterByQuery(data, query, options) {
         if (!query) {
             throw "missing query"
         }
+        if (!Array.isArray(data)) {
+            data = [data]
+        }
         // strip away the whitespaces and get multiple filter options if present
         const filterItems = query.split(options?.query_separator ?? /,(?=[^,].*:)/gm);
         // check if multiple filter options where found

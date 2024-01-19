@@ -2,6 +2,7 @@ import * as core from "../../../../core/index.js";
 import * as locale from "../../../../locale/index.js";
 import { filterInternalProperty, extendExtensionData } from "../../../../../routes/api/shared.js";
 import { filterByQuery } from "../../../../shared/filter.js";
+import listArticle from "./list.js";
 
 export default async function (apiData, sessionId, query) {
     try {
@@ -30,28 +31,9 @@ export default async function (apiData, sessionId, query) {
         }
         const identifierType = uuid ? "uuid" : "reference_number";
         const identifier = query[identifierType];
-        if (apiData?.article && !apiData.article.some(function(item) {
-            if (item[identifierType] === identifier) {
-                return true
-            }
-            if (item.version && item.children) {
-                return item.children.some(function(child) {
-                    return child[identifierType] === identifier
-                })
-            }
-            return false
-        })) {
-            throw `access to article with ${identifierType} ${identifier} denied`
-        }
         const articleData = core.cache.core.getResourceByKey("article", identifierType, identifier, true);
-        function passesFilterQuery(articleData) {
-            if (!apiData?.config.resource.article.filter?.query) {
-                return true
-            }
-            const filterResult = filterByQuery(Array.of(articleData), apiData.config.resource.article.filter.query);
-            return filterResult ? true : false
-        }
-        if (!passesFilterQuery(articleData)) {
+        const articleAvailable = await listArticle(apiData, sessionId, query);
+        if (!articleAvailable.includes(articleData.uuid)) {
             throw `access to article with ${identifierType} ${identifier} denied`
         }
         if (localeRequest) {
