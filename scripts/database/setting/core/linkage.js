@@ -1,7 +1,3 @@
-// --------------------------------------------------
-// needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database
-// --------------------------------------------------
 import connection from "../../setup/connection.js";
 
 class Init {
@@ -91,7 +87,7 @@ async function updateClient(data, userUuid) {
         if (data) {
             insertData = [];
             for (const item of data) {
-                insertData.push(new Client(item.domain, item.token, item.active))
+                insertData.push(new Client(item.domain, item.api_uuid, item.active))
             }
         }
         dataCurrent.client = insertData;

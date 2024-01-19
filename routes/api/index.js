@@ -15,6 +15,7 @@ import routeStatus from "./status.js";
 import routeOrder from "./order.js";
 import routeAdvisor from "./advisor.js";
 import routeBusiness from "./business.js";
+import routeLinkage from "./linkage.js";
 
 import { getApiCustomEndpoint } from "../../scripts/theme/active.js";
 
@@ -33,6 +34,7 @@ const api = {
 import cors from "cors";
 
 router.use(cors());
+
 
 // ----------
 // permissions
@@ -93,6 +95,7 @@ router.use(function(req, res, next) {
 })
 
 router.use("/status", routeStatus);
+router.use("/linkage", routeLinkage);
 
 router.get("/:resource/status", function (req, res, next) {
     const { resource } = req.params;

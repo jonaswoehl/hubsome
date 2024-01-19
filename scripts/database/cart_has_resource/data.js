@@ -115,6 +115,9 @@ function update(cartUuid, resource, resourceArray) {
 
 function add(cartUuid, resource, resourceUuid) {
     return new Promise(function(resolve, reject) {
+        if (!resourceUuid) {
+            throw "missing resource uuid"
+        }
         connection.query({
             sql: "INSERT INTO cart_has_resource (cart_uuid, resource_uuid, resource) VALUES (?, ?, ?)",
             values: [cartUuid, resourceUuid, resource]
