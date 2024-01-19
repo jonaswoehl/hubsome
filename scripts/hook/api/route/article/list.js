@@ -13,24 +13,24 @@ export default async function (apiData, sessionId, query) {
         if (!article) {
             return null
         }
-        if (!apiData.article && !apiData.config.resource.article.filter?.query) {
+        if (!apiData?.article && !apiData?.config.resource.article.filter?.query) {
             for (const item of getArticleRecusively(article)) {
-                articleValid.add(item)
+                articleValid.add(item.uuid)
             }
         }
 
         if (apiData?.article) {
             for (const item of getArticleRecusively(apiData.article)) {
-                articleValid.add(item)
+                articleValid.add(item.uuid)
             }
         }
 
-        if (apiData.config.resource.article.filter?.query) {
+        if (apiData?.config.resource.article.filter?.query) {
             const filtered = filterByQuery(articleValid.size > 0 ? [...articleValid] : article, apiData.config.resource.article.filter.query);
             articleValid.clear();
             if (filtered) {
                 for (const item of getArticleRecusively(filtered)) {
-                    articleValid.add(item)
+                    articleValid.add(item.uuid)
                 }
             }
         }
@@ -48,9 +48,7 @@ export default async function (apiData, sessionId, query) {
             return result
         }
 
-        return articleValid.size > 0 ? [...articleValid].map(function(item) {
-            return item.uuid
-        }) : null
+        return articleValid.size > 0 ? [...articleValid] : null
     } catch(error) {
         console.log(error)
         throw error
