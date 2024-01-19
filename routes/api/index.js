@@ -40,7 +40,7 @@ router.use(cors());
 // permissions
 // ----------
 // verify that the request is authorized
-router.use("/:endpoint?*", async function(req, res, next) {
+router.use("/:endpoint/:method", async function(req, res, next) {
     // get the current timestamp for calculating the execution time
     res.locals.execution_start = performance.now();
     try {
@@ -50,31 +50,44 @@ router.use("/:endpoint?*", async function(req, res, next) {
         if (req.headers.authorization.split(" ")[0] !== "Bearer") {
             throw "token must be provided as Bearer"
         }
-        if (!req.params.endpoint) {
+        const { endpoint } = req.params;
+        if (!endpoint) {
             throw "no endpoint provided"
         }
-        const token = req.headers.authorization.split(" ")[1];
-        try {
-            await database.token.data.verify(token, "api");
-        } catch(error) {
-            throw new shared.status.Status(403)
+        const token = req.headers.authorization.split(" ").at(1);
+        switch (endpoint) {
+            case "linkage":
+                const setting = core.cache.core.get("setting");
+                if (!setting.core.linkage.server?.some(function(item) {
+                    return item.token === token
+                })) {
+                    throw new shared.status.Status(403, "no linkage api found for token")
+                }
+                break;
+            default:
+                try {
+                    await database.token.data.verify(token, "api");
+                } catch(error) {
+                    throw new shared.status.Status(403)
+                }
+                const tokenData = core.cache.core.getResourceByKey("token", "token", token);
+                // get the api rights linked to the request token
+                const apiData = core.cache.core.getResourceByKey("api", "uuid", tokenData.resource_uuid);
+                if (!apiData.active) {
+                    // write a record to the database for statistics
+                    // await database.event.data.create("api", apiData.uuid, "request_error-inactive");
+                    // api access is not marked as "active"
+                    // hand an error message to the global error
+                    throw "token suspended"
+                }
+                if (!apiData.config.permission.read) {
+                    // write a record to the database for statistics
+                    // await database.event.data.create("api", apiData.uuid, "request_error-permission");
+                    throw "permission for method 'read' denied";
+                }
+                res.locals.session.api = apiData;
+                break;
         }
-        const tokenData = core.cache.core.getResourceByKey("token", "token", token);
-        // get the api rights linked to the request token
-        const apiData = core.cache.core.getResourceByKey("api", "uuid", tokenData.resource_uuid);
-        if (!apiData.active) {
-            // write a record to the database for statistics
-            // await database.event.data.create("api", apiData.uuid, "request_error-inactive");
-            // api access is not marked as "active"
-            // hand an error message to the global error
-            throw "token suspended"
-        }
-        if (!apiData.config.permission.read) {
-            // write a record to the database for statistics
-            // await database.event.data.create("api", apiData.uuid, "request_error-permission");
-            throw "permission for method 'read' denied";
-        }
-        res.locals.session.api = apiData;
         next();
     } catch(error) {
         // handling of global error
@@ -86,6 +99,8 @@ router.use("/:endpoint?*", async function(req, res, next) {
     }
 });
 
+router.use("/linkage", routeLinkage);
+
 router.use(function(req, res, next) {
     if (!req.session.issuer?.api) {
         session.registry.registerIssuer(req, "api", res.locals.session.api.uuid, "api")
@@ -95,7 +110,6 @@ router.use(function(req, res, next) {
 })
 
 router.use("/status", routeStatus);
-router.use("/linkage", routeLinkage);
 
 router.get("/:resource/status", function (req, res, next) {
     const { resource } = req.params;

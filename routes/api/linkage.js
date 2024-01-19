@@ -1,28 +1,31 @@
 import express from "express";
 import { getExecutionTime } from "./shared.js";
 const router = express.Router();
-import { triggerUpdate } from "../../scripts/linkage/server.js";
+import { initialize } from "../../scripts/linkage/client.js";
+import bodyParser from "body-parser";
 
-router.post("/initialize", async function(req, res, next) {
+router.post("/initialize", bodyParser.json(), async function(req, res, next) {
     try {
-        console.log(res.locals.session.api)
-        const { resource } = req.query;
+        const { resource } = req.body;
         if (!resource) {
             throw "no resource provided"
         }
         if (Array.isArray(resource)) {
             for (const item of resource) {
-                await triggerUpdate(item)
+                await initialize(item)
             }
         } else {
-            await triggerUpdate(resource)
+            await initialize(resource)
         }
         res.json({
             status: "success",
             time: getExecutionTime(res.locals.execution_start)
         })
     } catch(error) {
-        res.error(error)
+        res.json({
+            status: "error",
+            error
+        })
     }
 })
 
