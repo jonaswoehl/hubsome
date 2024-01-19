@@ -17,11 +17,12 @@ const database = {
     }
 }
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeDatabasePage } from "../../core/cache/core.js";
+import { getResourceByKey, initializeDatabasePage, initializeDatabaseNavigation } from "../../core/cache/core.js";
 const core = {
     cache: {
         core: {
-            initializeDatabasePage
+            initializeDatabasePage,
+            initializeDatabaseNavigation
         },
         session: {
             rebuild
@@ -44,6 +45,7 @@ export default async function(pageData) {
             await database.page_has_resource.data.update(uuid, resource, pageData[resource])
         }
         await core.cache.core.initializeDatabasePage();
+        await core.cache.core.initializeDatabaseNavigation();
         await core.cache.session.rebuild();
         return getResourceByKey("page", "uuid", uuid)
     } catch(error) {
