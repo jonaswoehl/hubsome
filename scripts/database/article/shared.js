@@ -101,6 +101,11 @@ async function extend(articleItem, options) {
             for (const item of articleItem.tag) {
                 await database.tag.shared.extend(item)
             }
+            if (settingCoreArticle.relationship.parent.overwrite && parentData?.tag) {
+                for (const parentTagItem of parentData.tag) {
+                    articleItem.tag.push(parentTagItem)
+                }
+            }
         }
         if (articleItem.vendor_uuid) {
             articleItem.vendor = await database.business.data.get(articleItem.vendor_uuid);
