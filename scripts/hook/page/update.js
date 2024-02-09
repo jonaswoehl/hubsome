@@ -17,16 +17,23 @@ const database = {
     }
 }
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeDatabasePage, initializeDatabaseNavigation } from "../../core/cache/core.js";
+import { getResourceByKey, initializeDatabasePage, initializeDatabaseNavigation, initializeDatabaseLocale } from "../../core/cache/core.js";
 const core = {
     cache: {
         core: {
             initializeDatabasePage,
-            initializeDatabaseNavigation
+            initializeDatabaseNavigation,
+            initializeDatabaseLocale
         },
         session: {
             rebuild
         }
+    }
+}
+import { indexSite } from "../../locale/dictionary.js";
+const locale = {
+    dictionary: {
+        indexSite
     }
 }
 
@@ -44,6 +51,8 @@ export default async function(pageData) {
         for (const resource of ["division", "membership", "role", "tag", "policy"]) {
             await database.page_has_resource.data.update(uuid, resource, pageData[resource])
         }
+        await locale.dictionary.indexSite("page", pageData);
+        await core.cache.core.initializeDatabaseLocale();
         await core.cache.core.initializeDatabasePage();
         await core.cache.core.initializeDatabaseNavigation();
         await core.cache.session.rebuild();

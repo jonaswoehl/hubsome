@@ -49,6 +49,7 @@ async function resource(resourceData, resource, targetLocale) {
                     propertyRoot.push("description");
                     break;
                 case "page":
+                case "post":
                     propertyRoot.push("html");
                     break;
             }
@@ -94,4 +95,7 @@ function resourceByProperty(resourceData, resource, property, targetLocale) {
     })
 }
 
-export {resource, resourceByProperty}
+export {
+    resource, 
+    resourceByProperty
+}

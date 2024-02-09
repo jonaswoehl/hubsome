@@ -23,15 +23,23 @@ const database = {
     }
 }
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeDatabasePost } from "../../core/cache/core.js";
+import { getResourceByKey, initializeDatabasePost, initializeDatabaseLocale } from "../../core/cache/core.js";
 const core = {
     cache: {
         core: {
-            initializeDatabasePost
+            initializeDatabasePost,
+            initializeDatabaseLocale
         },
         session: {
             rebuild
         }
+    }
+}
+
+import { indexSite } from "../../locale/dictionary.js";
+const locale = {
+    dictionary: {
+        indexSite
     }
 }
 
@@ -57,6 +65,8 @@ export default async function(postData) {
                 await database.field.shared.updateResourceField("post", uuid, value, fieldData);
             }
         }
+        await locale.dictionary.indexSite("post", postData);
+        await core.cache.core.initializeDatabaseLocale();
         await core.cache.core.initializeDatabasePost();
         await core.cache.session.rebuild();
         return getResourceByKey("post", "uuid", uuid)
