@@ -73,6 +73,9 @@ router.use("/:endpoint/:method", async function(req, res, next) {
                 const tokenData = core.cache.core.getResourceByKey("token", "token", token);
                 // get the api rights linked to the request token
                 const apiData = core.cache.core.getResourceByKey("api", "uuid", tokenData.resource_uuid);
+                if (!apiData) {
+                    throw "error finding api"
+                }
                 if (!apiData.active) {
                     // write a record to the database for statistics
                     // await database.event.data.create("api", apiData.uuid, "request_error-inactive");
@@ -94,7 +97,7 @@ router.use("/:endpoint/:method", async function(req, res, next) {
         res.json({
             status: "error",
             time: api.shared.getExecutionTime(res.locals.execution_start),
-            error: error
+            error
         })
     }
 });
