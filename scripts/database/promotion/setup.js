@@ -22,6 +22,10 @@ export default {
             type: "LONGTEXT",
             default: null
         },
+        disclaimer: {
+            type: "LONGTEXT",
+            default: null
+        },
         start_at: {
             type: "TIMESTAMP",
             default: null
