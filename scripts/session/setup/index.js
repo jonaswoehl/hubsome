@@ -1,5 +1,6 @@
 import session from "express-session";
 import MYSQLStore from "express-mysql-session";
+import connection from "../../database/setup/connection.js";
 import * as config from "../../../config.js";
 
 MYSQLStore(session);
@@ -21,7 +22,7 @@ const sessionStore = new MYSQLStore({
             data: "data"
         }
     }
-});
+}, connection);
 
 export default function (app) {
     // set the session on every request
