@@ -52,16 +52,31 @@ async function get(sessionId, clientUuid, target, options) {
                     }
                     switch (target) {
                         case "frontend":
-                            const { html, css, js, url } = await hook["render/site"](sessionId, resource, resource_slug, cacheSessionTmp, { 
-                                layout: cacheSessionTmp._layout ? (cacheSessionTmp._layout === "private" ? "default" : cacheSessionTmp._layout) : true,
-                                data: {
-                                    origin: "listener"
-                                } 
-                            }, target);
-                            data.html = html;
-                            data.css = css;
-                            data.js = js;
-                            data.url = url;
+                            try {
+                                const { html, css, js, url } = await hook["render/site"](sessionId, resource, resource_slug, cacheSessionTmp, { 
+                                    layout: cacheSessionTmp._layout ? (cacheSessionTmp._layout === "private" ? "default" : cacheSessionTmp._layout) : true,
+                                    data: {
+                                        origin: "listener",
+                                        context: cacheSession.site?.current ?? null
+                                    } 
+                                }, target);
+                                data.html = html;
+                                data.css = css;
+                                data.js = js;
+                                data.url = url;
+                            } catch(error) {
+                                const { html, css, js, url } = await hook["render/site"](sessionId, "page", "status", cacheSessionTmp, { 
+                                    layout: cacheSessionTmp._layout ? (cacheSessionTmp._layout === "private" ? "default" : cacheSessionTmp._layout) : true,
+                                    data: {
+                                        origin: "listener",
+                                        context: cacheSession.site?.current ?? null
+                                    } 
+                                }, target);
+                                data.html = html;
+                                data.css = css;
+                                data.js = js;
+                                data.url = url;
+                            }
                             break;
                         case "backend":
                             data.html = await backend.renderViewFromFile(shared.path.makeAbsolute(cacheSessionTmp._view, "view"), {
