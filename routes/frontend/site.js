@@ -182,6 +182,14 @@ router.get("/*", async function (req, res) {
             data: {
                 context: siteData
             }
+        }, function(error, html) {
+            if (error) {
+                return res.render(theme.active.getStatusRenderingView(error.code), {
+                    slug: slug,
+                    status: error
+                })
+            }
+            return res.send(html)
         });
     }
 });

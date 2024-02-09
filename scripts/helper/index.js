@@ -7,6 +7,7 @@ import calculate from "./calculate.js";
 import concat from "./concat.js";
 import date from "./date.js";
 import debug from "./debug.js";
+import exception from "./exception.js";
 import expand from "./expand.js";
 import extension from "./extension.js";
 import fetch from "./fetch.js";
@@ -48,6 +49,7 @@ export {
     concat, 
     date, 
     debug,
+    exception,
     expand, 
     extension, 
     fetch,
