@@ -33,6 +33,7 @@ export default async function (target, options, utility) {
                 case "membership":
                     businessData.membership_uuid = item.value;
                     break;
+                case "tag_external":
                 case "tag_internal":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
