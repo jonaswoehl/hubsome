@@ -1,6 +1,7 @@
 export default async function (target, options, utility) {
     const { client, session, hook } = utility;
     try {
+        let isTransfer = false;
         client.execute("toggleLoadingOverlay", true);
         client.execute("toggleProgressOverlay", true);
         const { file: fileData } = options;
@@ -44,6 +45,7 @@ export default async function (target, options, utility) {
             }
         }
         client.socket.receive("file", async function(meta, buffer, data) {
+            isTransfer = true;
             client.execute("updateProgress", meta.progress);
             if (meta.status !== "done") {
                 return
@@ -51,12 +53,18 @@ export default async function (target, options, utility) {
             const nameComponent = data.name.split(".");
             fileData.extension = nameComponent.at(-1);
             await hook["file/shared/replace"](buffer, fileData);
+            refreshClient();
         }, { output: "stream" });
         await hook["file/shared/update"](fileData);
-        await client.refresh();
-        client.execute("toggleOverlay", "#overlay-file-update", false);
-        client.execute("toggleLoadingOverlay", false);
-        client.execute("toggleProgressOverlay", false);
+        if (!isTransfer) {
+            refreshClient();
+        }
+        async function refreshClient() {
+            await client.refresh();
+            client.execute("toggleOverlay", "#overlay-file-update", false);
+            client.execute("toggleLoadingOverlay", false);
+            client.execute("toggleProgressOverlay", false);
+        }
     } catch(error) {
         client.execute("toggleOverlay", "#overlay-file-update", false);
         client.execute("toggleLoadingOverlay", false);
