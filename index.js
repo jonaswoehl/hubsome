@@ -22,3 +22,13 @@ socket(server);
 // routing is configured in the routes directory
 import routes from "./routes/index.js";
 routes(app);
+
+process.on("unhandledRejection", function (reason, promise) {
+    console.log(`unhandled rejection at ${promise} with reason ${reason}`)
+});
+
+process.on("uncaughtException", function (error, origin) {
+    console.log("uncaught exception")
+    console.log(error)
+    console.log(origin)
+});

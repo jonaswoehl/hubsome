@@ -245,10 +245,4 @@ router.use("/:endpoint/:method", function(req, res, next) {
     })
 })
 
-
-process.on("unhandledRejection", function (reason, promise) {
-    console.log(`unhandled rejection at ${promise} with reason ${reason}`)
-})
-
-
 export default router;
