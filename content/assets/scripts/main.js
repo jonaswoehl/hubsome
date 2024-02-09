@@ -21,6 +21,15 @@ document.addEventListener("keydown", function (event) {
     }
 })
 
+const toggleResourceCreate = document.querySelector(".toggle-resource-create");
+document.addEventListener("keydown", function(event) {
+    if ((event.metaKey || event.ctrlKey) && event.key === "n") {
+        // prevent the default behaviour which would be the file save dialog
+        event.preventDefault();
+        toggleResourceCreate.click();
+    }
+})
+
 const blurElements = document.querySelectorAll("body > :is(header, main, footer)");
 
 function toggleBlurElements(visible) {
