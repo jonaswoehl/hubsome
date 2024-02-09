@@ -33,7 +33,12 @@ const core = {
         }
     }
 }
-
+import { triggerUpdate } from "../../linkage/server.js";
+const linkage = {
+    server: {
+        triggerUpdate
+    }
+}
 
 export default async function (businessData) {
     try {
@@ -56,6 +61,7 @@ export default async function (businessData) {
         }
         await core.cache.core.initializeDatabaseBusiness();
         await core.cache.session.rebuild();
+        linkage.server.triggerUpdate("business");
         return getResourceByKey("business", "uuid", uuid)
     } catch (error) {
         throw error
