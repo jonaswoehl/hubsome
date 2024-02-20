@@ -201,7 +201,21 @@ function addClientCallback(clientUuid, callbackUuid, callbackData, callbackRoute
     })
     try {
         executeClientCallback(clientUuid)
-    } catch(error) {}
+    } catch(error) {
+        let iteration = 0;
+        const interval = setInterval(function() {
+            try {
+                executeClientCallback(clientUuid);
+                clearInterval(interval)
+            } catch(error) {
+                console.log(`error at client callback iteration ${iteration}`);
+                iteration++;
+                if (iteration === 5) {
+                    clearInterval(interval)
+                }
+            }
+        }, 1000)
+    }
 }
 
 function executeClientCallback(clientUuid) {
@@ -309,5 +323,6 @@ export {
     addSessionCallback, 
     unregisterSessionSocket,
     addClientCallback,
-    clientSocket
+    clientSocket,
+    sessionClient
 }
