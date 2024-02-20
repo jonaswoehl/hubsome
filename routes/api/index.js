@@ -205,6 +205,7 @@ router.use(async function(req, res, next) {
 
 router.use(limit);
 
+/*
 router.use("/:resource/*", async function(req, res, next) {
     try {
         if (req.query.locale && !locale.request.isLocaleSupported(req.query.locale)) {
@@ -220,6 +221,7 @@ router.use("/:resource/*", async function(req, res, next) {
         })
     }
 })
+*/
 
 router.use("/advisor", routeAdvisor);
 router.use("/article", routeArticle);
