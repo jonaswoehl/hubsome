@@ -39,7 +39,7 @@ export default {
     deleteColumnCheck: async function(name) {
         const languageAvailable = await getAvailable();
         const isLanguageColumn = languageAvailable?.some(function(item) {
-            return item.language === name
+            return item.locale === name
         });
         return !isLanguageColumn
     }

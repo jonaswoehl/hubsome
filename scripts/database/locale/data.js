@@ -72,11 +72,11 @@ async function updateLanguageAvailable(columnName) {
     const collumCurrent = await getColumn();
     const missingLocaleLanguage = languageAvailable.filter(function (languageAvailableItem) {
         return collumCurrent.findIndex(function (collumCurrentItem) {
-            return collumCurrentItem.Field === languageAvailableItem.language
+            return collumCurrentItem.Field === languageAvailableItem.locale
         }) === -1
     })
     for (const locale of missingLocaleLanguage) {
-        await addLocaleColumn(locale.language)
+        await addLocaleColumn(locale.locale)
     }
     return
 }

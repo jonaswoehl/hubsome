@@ -16,13 +16,12 @@ const locale = {
  */
 async function resource(resourceData, resource, targetLocale) {
         try {
-            const t0 = performance.now()
             if (!resourceData || !resource) {
                 throw "invalid input for localizing"
             }
             if (!targetLocale) {
                 const localeDefault = locale.request.getDefault();
-                targetLocale = localeDefault.language;
+                targetLocale = localeDefault.locale;
             }
             let searchUuid = resourceData.uuid;
             switch (resource) {

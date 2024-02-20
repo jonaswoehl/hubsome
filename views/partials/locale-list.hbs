@@ -1,9 +1,15 @@
 <strong>Verfügbare Übersetzungen</strong>
 <div class="locale-available">
     {{#foreach @root.setting.core.language.available}}
-        <a href="/backend/locale/edit?locale={{language}}&resource={{instanceOf ../this}}&resource-uuid={{../uuid}}" class="locale-available">
-            <span class="locale">{{string "uppercase" language}}</span>
-            <span>({{name}})</span>
-        </a>
+        {{#has iso_code "!==" @root.setting.core.language.available.[0].iso_code}}
+            <a href="/backend/locale/edit?locale={{locale}}&resource={{instanceOf ../this}}&resource-uuid={{../uuid}}" class="locale-available">
+                <span class="locale">{{language}}</span>
+                <span>({{name}})</span>
+            </a>
+            {{concat "resource:" (instanceOf ../this) ",resource_uuid:" ../uuid "," locale ":null"}}
+            {{#filter @root.locale (concat "resource:" (instanceOf ../this) ",resource_uuid:" ../uuid "," locale ":null")}}
+                {{this.length}}
+            {{/filter}}
+        {{/has}}
     {{/foreach}}
 </div>
