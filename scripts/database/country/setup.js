@@ -1,11 +1,12 @@
 import { create } from "../../shared/uuid.js";
 
 class Insert {
-    constructor(name, continent, language, iso_code) {
+    constructor(name, continent, language, locale, iso_code) {
         this.uuid = create();
         this.name = name;
-        this.continent = continent;
         this.language = language;
+        this.continent = continent;
+        this.locale = locale;
         this.iso_code = iso_code;
     }
 }
@@ -29,11 +30,15 @@ export default {
             required: true,
             unique: true
         },
+        language: {
+            type: "VARCHAR(50)",
+            required: true
+        },
         continent: {
             type: "VARCHAR(50)",
             required: true
         },
-        language: {
+        locale: {
             type: "VARCHAR(5)",
             required: true
         },
@@ -48,12 +53,12 @@ export default {
         }
     },
     insert: [
-        new Insert("Deutschland", "Europa", "de", "deu"),
-        new Insert("Frankreich", "Europa", "fr", "fra"),
-        new Insert("Italien", "Europa", "it", "ita"),
-        new Insert("Niederlande", "Europa", "nl", "nld"),
-        new Insert("Österreich", "Europa", "de", "aut"),
-        new Insert("Schweiz", "Europa", "de", "che"),
-        new Insert("USA", "Nordamerika", "en", "usa")
+        new Insert("Deutschland", "Europa", "Deutsch", "de", "deu"),
+        new Insert("Frankreich", "Europa", "Französisch", "fr", "fra"),
+        new Insert("Italien", "Europa", "Italienisch", "it", "ita"),
+        new Insert("Niederlande", "Europa", "Niederländisch", "nl", "nld"),
+        new Insert("Österreich", "Europa", "Deutsch", "de", "aut"),
+        new Insert("Schweiz", "Europa", "Deutsch", "de", "che"),
+        new Insert("USA", "Nordamerika", "Englisch", "en", "usa")
     ]
 }

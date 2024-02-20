@@ -1,0 +1,30 @@
+{{#get @root.country (concat "uuid:" connection.request.query.uuid)}}
+    <form {{on "submit" "country/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query])"}}>
+        <aside>
+
+        </aside>
+        <div>
+            {{> resource-edit-header}}
+            <section>
+                <label for="name">Bezeichnung</label>
+                <input type="text" name="name" value="{{name}}" placeholder="Bezeichnung">
+                <label for="continent">Kontinent</label>
+                <select name="continent">
+                    {{#foreach (array "from" "Europa" "Asien" "Nordamerika" "Südamerika" "Afrika" "Antarktika")}}
+                        <option value="{{this}}" {{#has this "===" ../continent}}selected{{/has}}>{{this}}</option>
+                    {{/foreach}}
+                </select>
+            </section>
+            <section>
+                <label for="language">Sprache</label>
+                <input type="text" name="language" value="{{language}}">
+                <label for="locale">Sprachkürzel</label>
+                <input type="text" name="locale" value="{{locale}}">
+                <label for="iso_code">ISO-Länderkürzel</label>
+                <input type="text" name="iso_code" value="{{iso_code}}">
+            </section>
+        </div>
+        <aside>
+        </aside>
+    </form>
+{{/get}}

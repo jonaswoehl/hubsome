@@ -29,6 +29,9 @@ import cookieConsent from "./cookie/consent.js";
 import cookieCreate from "./cookie/create.js";
 import cookieDelete from "./cookie/delete.js";
 import cookieUpdate from "./cookie/update.js";
+import countryCreate from "./country/create.js";
+import countryDelete from "./country/delete.js";
+import countryUpdate from "./country/update.js";
 import fieldCreate from "./field/create.js";
 import fieldDelete from "./field/delete.js";
 import fieldUpdate from "./field/update.js";
@@ -133,6 +136,9 @@ export default {
     "cookie/create": cookieCreate,
     "cookie/delete": cookieDelete,
     "cookie/update": cookieUpdate,
+    "country/create": countryCreate,
+    "country/delete": countryDelete,
+    "country/update": countryUpdate,
     "field/create": fieldCreate,
     "field/delete": fieldDelete,
     "field/update": fieldUpdate,

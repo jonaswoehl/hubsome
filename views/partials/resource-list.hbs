@@ -1,7 +1,8 @@
 {{#if resource}}
     {{#unless connection.request.query.limit}}{{set "connection.request.query.limit" 25}}{{/unless}}
     {{#unless connection.request.query.page}}{{set "connection.request.query.page" 0}}{{/unless}}
-    {{#paginate resource sort="name:ascending" limit=connection.request.query.limit page=connection.request.query.page}}
+    {{#if connection.request.query.filter}}{{set "resource_list" (filter resource connection.request.query.filter)}}{{else}}{{set "resource_list" resource}}{{/if}}
+    {{#paginate resource_list sort="name:ascending" limit=connection.request.query.limit page=connection.request.query.page}}
         <div class="resource-toolbar">
             <div class="pagination">
                 <div>{{terminology type="resource" term=../resource_string}} gesamt: {{meta.total}}</div>
@@ -28,7 +29,7 @@
                 <div class="icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
                 <div class="icon-toggle">{{{svg "images/icons/bin.svg"}}}</div>
             </div>
-            <button id="toggle-{{../resource_string}}-create">{{terminology type="resource" term=../resource_string}} erstellen</button>
+            <button id="toggle-{{../resource_string}}-create" class="toggle-resource-create">{{terminology type="resource" term=../resource_string}} erstellen</button>
         </div>
         <div class="resource-list">
             <div class="list-header">
@@ -94,6 +95,12 @@
                     <div>Name</div>
                     <div>ID</div>
                     <div>Anzahl Abschnitte</div>
+                {{/has}}
+                {{#has ../resource_string "regex" "country"}}
+                    <div></div>
+                    <div>Name</div>
+                    <div>Kontinent</div>
+                    <div>Sprache</div>
                 {{/has}}
             </div>
             {{#foreach current}}
@@ -228,6 +235,16 @@
                             {{code}}
                         </div>
                         <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                    {{/has}}
+                    {{#has (instanceOf this) "regex" "country"}}
+                        <div>{{{avatar first_initial=name}}}</div>
+                        <div>
+                            {{name}}
+                        </div>
+                        <div>
+                            {{continent}}
+                        </div>
+                        <div>{{locale}}</div>
                     {{/has}}
                 </a>
             {{/foreach}}

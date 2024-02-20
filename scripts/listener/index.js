@@ -16,6 +16,9 @@ import businessUpdate from "./business/update.js";
 import cookieCreate from "./cookie/create.js";
 import cookieDelete from "./cookie/delete.js";
 import cookieUpdate from "./cookie/update.js";
+import countryCreate from "./country/create.js";
+import countryDelete from "./country/delete.js";
+import countryUpdate from "./country/update.js";
 import emailCreate from "./email/create.js";
 import emailDelete from "./email/delete.js";
 import emailUpdate from "./email/update.js";
@@ -111,6 +114,9 @@ export default {
     "cookie/create": cookieCreate,
     "cookie/delete": cookieDelete,
     "cookie/update": cookieUpdate,
+    "country/create": countryCreate,
+    "country/delete": countryDelete,
+    "country/update": countryUpdate,
     "email/create": emailCreate,
     "email/delete": emailDelete,
     "email/update": emailUpdate,
