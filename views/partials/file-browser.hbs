@@ -21,7 +21,6 @@
         <div>Geändert</div>
         <div>Geändert von</div>
         <div>Größe</div>
-        <div>Version</div>
     </div>
     {{#unless root}}{{set "root" ""}}{{/unless}}
     {{#foreach file filter=(concat "path:" root @root.connection.request.query.path) sort="name:ascending"}}
@@ -31,7 +30,6 @@
                 <div>{{#has type "===" "file"}}{{format "date" "dd.mm.yyyy hh:mm" updated_at}}{{/has}}</div>
                 <div>{{#filter @root.user (concat "uuid:" created_by)}}{{first_name}} {{last_name}}{{/filter}}</div>
                 <div>{{format "file_size" "mb" size}}</div>
-                <div>{{version}}</div>
             </div>
             <div class="icon-toggle" {{on "click" "file/render-information" option-file=this option-browser-id=../id option-root=../root}}>{{{svg "images/icons/sidebar.svg"}}}</div>
         {{/unless}}
@@ -57,14 +55,14 @@
         <input type="hidden" name="created_by" value="{{@root.session.user.uuid}}">
         <button type="submit">Hochladen</button>
     </form>
-    <form id="overlay-file-update" class="overlay-static hidden" {{#if file_update}}{{on "submit" "file/update" name="update-file" target="input" option-file=file_update}}{{/if}}>
-        {{#with file_update}}
+    <form id="overlay-file-update" class="overlay-static hidden" {{#if @root.file_update}}{{on "submit" "file/update" name="update-file" target="input" option-file=@root.file_update}}{{/if}}>
+        {{#with @root.file_update}}
             <div {{on "click" "file/delete" option-uuid=uuid}}>
                 Löschen
             </div>
             {{#has type "===" "file"}}
                 <div class="file-dropzone">
-                    <input type="file" class="hidden" {{on "submit" of="update-file" type="transfer" name=kind}}>
+                    <input type="file" class="hidden" {{on "submit" of="update-file" type="transfer" name="file"}}>
                 </div>
             {{/has}}
             <label for="name">Name</label>
