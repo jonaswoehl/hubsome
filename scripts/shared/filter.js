@@ -39,8 +39,16 @@ function filterByQuery(data, query, options) {
                 }
             }
             let [key, value] = filterQuery.split(operand);
-            if (/true|false/g.test(value)) {
-                value = (value === "true")
+            switch (value) {
+                case "true":
+                case "false":
+                    if (/true|false/g.test(value)) {
+                        value = (value === "true")
+                    }
+                    break;
+                case "null":
+                    value = null;
+                    break;
             }
             const itemType = [];
             const regexType = /(?<=TYPE_).*?(?=\()/gm;
