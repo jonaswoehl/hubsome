@@ -92,7 +92,7 @@ function getRenderingSiteView(siteData) {
     const themeView = core.cache.theme.get("view");
     const coreSetting = core.cache.core.get("setting");
     if (themeView.includes(siteData.slug)) {
-        return slug
+        return siteData.slug
     }
     if (coreSetting.theme.view.mapping && siteData.tag) {
         for (const mapping of coreSetting.theme.view.mapping) {
