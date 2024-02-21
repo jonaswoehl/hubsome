@@ -1,15 +1,7 @@
-import * as database from "../database/index.js";
 import * as config from "../../config.js";
-import { get } from "../core/cache/session.js";
-const core = {
-    cache: {
-        session: {
-            get
-        }
-    }
-}
+import * as core from "../core/index.js";
 
-async function getHeader(options) {
+function getHeader(options) {
     try {
         let result = "";
         if (typeof options !== "undefined") {
@@ -20,9 +12,9 @@ async function getHeader(options) {
             }
         } else {
             // compile all available meta tags
-            result += await getMetaSeo();
-            result += await getMetaDescription();
-            result += await getMetaAuthor();
+            result += getMetaSeo();
+            result += getMetaDescription();
+            result += getMetaAuthor();
         }
         return result
     } catch(error) {
@@ -30,7 +22,7 @@ async function getHeader(options) {
     }
 }
 
-async function getMetaSeo() {
+function getMetaSeo() {
     try {
         const metaTag = `
             <meta name="robots" content="noindex">
@@ -42,17 +34,14 @@ async function getMetaSeo() {
     }
 }
 
-async function getMetaAuthor() {
+function getMetaAuthor() {
     try {
         let metaTag = "";
-        const settingCoreBrand = await database.setting.core.brand.get();
-        if (settingCoreBrand.business.uuid !== null) {
-            const businessData = await database.business.data.get(settingCoreBrand.business.uuid);
-            if (businessData !== null) {
-                metaTag = `
-                    <meta name="author" content="${businessData.name ? businessData.name : ""}">
-                `
-            }
+        const setting = core.cache.core.get("setting");
+        if (setting.core.brand.business) {
+            metaTag = `
+                <meta name="author" content="${setting.core.brand.business.name ?? ""}">
+            `
         }
         return metaTag
     } catch(error) {
@@ -60,11 +49,11 @@ async function getMetaAuthor() {
     }
 }
 
-async function getMetaDescription() {
+function getMetaDescription() {
     try {
-        const settingCoreLink = await database.setting.core.link.get();
+        const setting = core.cache.core.get("setting");
         let metaTag = `
-            <meta name="description" content="${settingCoreLink.root.name}">
+            <meta name="description" content="${setting.core.link.root.name}">
         `
         return metaTag
     } catch(error) {
