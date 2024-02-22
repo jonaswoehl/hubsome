@@ -32,7 +32,7 @@ function filterByQuery(data, query, options) {
                 filterQuery = filterQuery.replace(regexMethod, "").replace(/^\(|\)$/gm, "");
             }
             let operand;
-            for (const item of ["<:", "<", ">:", ">", "!::", "!:", "::", ":"]) {
+            for (const item of [":REGEX:", "<:", "<", ">:", ">", "!::", "!:", "::", ":"]) {
                 if (filterQuery.includes(item)) {
                     operand = item;
                     break;
@@ -142,6 +142,10 @@ function filterByQuery(data, query, options) {
                             }
                         }
                         switch (operand) {
+                            case ":REGEX:":
+                                const regex = new RegExp(value, "gm");
+                                return regex.test(item)
+                                break;
                             case ":":
                                 return item == value
                             case "::":
