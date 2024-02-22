@@ -1,6 +1,7 @@
 import * as database from "../database/index.js";
 import * as localeRequest from "./request.js";
 import * as localeShared from "./shared.js";
+import * as core from "../core/index.js";
 
 const locale = {
     request: localeRequest,
@@ -14,7 +15,7 @@ const locale = {
  * @param {String} targetLocale language to which the resource should be localized
  * @returns 
  */
-async function resource(resourceData, resource, targetLocale) {
+function resource(resourceData, resource, targetLocale) {
         try {
             if (!resourceData || !resource) {
                 throw "invalid input for localizing"
@@ -31,7 +32,10 @@ async function resource(resourceData, resource, targetLocale) {
                     }
                     break;
             }
-            const localeResource = await database.locale.all.getByResource(searchUuid, resource);
+            // const localeResource = await database.locale.all.getByResource(searchUuid, resource);
+            const localeResource = structuredClone(core.cache.core.get("locale").filter(function(item) {
+                return item.resource === resource && item.resource_uuid === searchUuid
+            }))
             if (!localeResource) {
                 throw `no locale data for ${resource} ${resourceData.uuid}`
             }

@@ -1,19 +1,26 @@
 import * as database from "../../database/index.js";
 import * as config from "../../../config.js";
+import * as locale from "../../locale/index.js";
 
 import path from "path";
 
 const cache = new Map();
+const cacheLocalized = {};
 
-function get(key, clone) {
+function get(key, localeRequested, clone) {
     try {
-        const t0 = performance.now();
-        const cacheCore = cache.get(key);
-        if (!cacheCore) {
+        if (arguments.length === 2) {
+            localeRequested = null;
+            clone = arguments[1];
+        }
+        if (localeRequested && !locale.request.getSupported().includes(localeRequested)) {
+            throw `unsupported locale ${localeRequested} provided`
+        }
+        const result = localeRequested ? cacheLocalized[localeRequested].get(key) : cache.get(key);
+        if (!result) {
             return null
         }
-        const result = clone ? structuredClone(cacheCore) : cacheCore;
-        return result
+        return clone ? structuredClone(result) : result;
     } catch (error) {
         throw error
     }
@@ -103,6 +110,7 @@ async function initializeDatabaseArticle() {
         }
         cache.delete("article");
         cache.set("article", article);
+        await cacheResourceLocale("article");
         return article
     } catch (error) {
         throw error
@@ -127,6 +135,36 @@ function cacheOriginalItem(resource, item) {
         cacheOriginal[resource] = []
     }
     cacheOriginal[resource].push(structuredClone(item));
+    return true
+}
+
+async function buildLocaleCache() {
+    const resourceToLocalize = ["article", "page", "post"];
+    for (const resource of resourceToLocalize) {
+        await cacheResourceLocale(resource)
+    }
+    console.log(cacheLocalized)
+    return true
+}
+
+async function cacheResourceLocale(resource) {
+    const localeSupported = locale.request.getSupported();
+    for (const localeItem of localeSupported) {
+        const resourceData = get(resource, true);
+        if (!resourceData) {
+            return
+        }
+        if (!cacheLocalized[localeItem]) {
+            cacheLocalized[localeItem] = new Map();
+        }
+        cacheLocalized[localeItem].delete(resource);
+        for (const item of resourceData) {
+            try {
+                await locale.localize.resource(item, item._resource, localeItem)
+            } catch(error) {}
+        }
+        cacheLocalized[localeItem].set(resource, resourceData)
+    }
     return true
 }
 
@@ -239,6 +277,7 @@ async function updateDatabaseArticle(articleUuid, single) {
                 await updateDatabaseArticle(uuid, true);
             }
         }
+        await cacheResourceLocale("article");
         return articleData
     } catch(error) {
         throw error
@@ -564,6 +603,7 @@ async function initializeDatabasePage() {
         }
         cache.delete("page");
         cache.set("page", page);
+        await cacheResourceLocale("page");
         return page
     } catch (error) {
         throw error
@@ -595,6 +635,7 @@ async function initializeDatabasePost() {
         }
         cache.delete("post");
         cache.set("post", post);
+        await cacheResourceLocale("post");
         return post
     } catch (error) {
         throw error
@@ -890,6 +931,8 @@ async function initialize() {
         await initializeDatabaseUser();
         // vacancy
         await initializeDatabaseVacancy();
+
+        await buildLocaleCache();
         return
     } catch (error) {
         throw error

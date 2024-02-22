@@ -9,7 +9,7 @@ function getSupported() {
         const cacheCoreSetting = core.cache.core.get("setting");
         if (cacheCoreSetting?.core.language.available) {
             const localeSupported = [...new Set(cacheCoreSetting.core.language.available.map(function (item) {
-                return item.language
+                return item.locale
             }))];
             return localeSupported
         }
@@ -35,7 +35,7 @@ function getDefault() {
 function getValid() {
     try {
         const localeValid = [...new Set(core.cache.core.get("country").map(function (item) {
-            return item.language
+            return item.locale
         }))]
         return localeValid
     } catch (error) {
@@ -76,19 +76,32 @@ function isLocaleSupported(locale) {
  */
 function getCurrent(req, res) {
     try {
-        if (req.session.locale && isLocaleSupported(req.session.locale)) {
-            return req.session.locale
-        }
         // get the requested path with possibly containing locale, collection and slug
         const params = req.params?.["0"] ?? "";
+        // const route = req.originalUrl.replace(/\/$/gm, "");
+        const route = req.params["0"].replace(/\/$/gm, "");
+        const paramsComponents = route.split("/").filter(function(item) {
+            return item
+        });
+        const requestLocale = paramsComponents.length > 0 ? paramsComponents.at(0) : null;
+        if (req.session.locale && isLocaleSupported(req.session.locale)) {
+            if (requestLocale && req.session.locale !== requestLocale) {
+                const newUrlComponents = [req.session.locale];
+                if (paramsComponents.length > 1) {
+                    newUrlComponents.push(...paramsComponents.slice(1))
+                }
+                res.redirect("/" + newUrlComponents.join("/"))
+                return
+            }
+            return req.session.locale
+        }
         // define the supported locales
         const localeSupported = getSupported();
-        const localeSessionMember = res.locals.session.signin?.frontend && res.locals.session.issuer.frontend.business?.country ? res.locals.session.issuer.frontend.business.country.locale : null;
-        const localeFallback = localeSessionMember && isLocaleSupported(localeSessionMember) ? localeSessionMember : localeSupported[0];
-        const requestLocale = params !== "" ? params.split("/")[0] : null;
+        const localeFallback = localeSupported.at(0);
         // check if a locale is in the requested url and if it matches one of the supported ones
-        if (typeof res !== "undefined" && requestLocale == null) {
-            return res.redirect(`/${localeFallback}`)
+        if (res && requestLocale === null) {
+            res.redirect(`/${localeFallback}`)
+            return
         }
         // check if the provided locale is valid (country in the database)
         const requestLocaleIsValid = isLocaleValid(requestLocale);
@@ -101,11 +114,16 @@ function getCurrent(req, res) {
         // construct the regex to distinguish the locale from the collection and slug part of the url
         const regex = new RegExp(`^${localeAssigned}${/\//g.test(params) ? "\/" : ""}`, "g");
         // if the requested locale was not valid, redirect to the assigned locale
-        if (typeof res !== "undefined" && requestLocaleIsSupported == false) {
-            if (regex.test(params) == false) {
-                const redirectUrl = `/${localeAssigned}/${requestLocaleIsValid ? params.replace(new RegExp("^" + requestLocale + "/"), "") : params}`
-                // const redirectUrl = `/${localeAssigned}/${params.replace(new RegExp("^" + requestLocale + "/"), "")}`
-                return res.redirect(redirectUrl)
+        if (res && requestLocaleIsSupported === false) {
+            if (!regex.test(params)) {
+                const redirectUrlComponents = [localeAssigned];
+                console.log(redirectUrlComponents)
+                console.log(paramsComponents)
+                if ((requestLocaleIsValid && paramsComponents.length > 1) || (!requestLocaleIsValid && paramsComponents.length > 0)) {
+                    redirectUrlComponents.push(...paramsComponents)
+                }
+                res.redirect("/" + redirectUrlComponents.join("/"));
+                return 
             }
         }
         return localeAssigned

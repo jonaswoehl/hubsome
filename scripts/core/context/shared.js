@@ -100,7 +100,9 @@ async function get(sessionId, target) {
                     const sessionData = await database.session.data.getBySessionId(sessionId);
                     sessionData.data.locale = localeRequested;
                     await database.session.data.updateData(sessionId, sessionData.data);
-                    await core.cache.session.rebuild(target, sessionId)
+                    await core.cache.session.rebuild(target, sessionId, {
+                        locale: localeRequested
+                    })
                     return true
                 }
             }

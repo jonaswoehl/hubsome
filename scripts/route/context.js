@@ -3,7 +3,7 @@ import * as inject from "./inject.js";
 import * as file from "../file/index.js";
 import * as locale from "../locale/index.js";
 import * as route from "../route/index.js";
-import { cache as cacheCore } from "../core/cache/core.js";
+import * as core from "../core/index.js";
 import hook from "../hook/index.js";
 
 // --------------------
@@ -14,7 +14,7 @@ async function getMember(memberUuid, context) {
         // ----------
         // member
         // ----------
-        context.session.member = cacheCore.get("member")?.find(function (item) {
+        context.session.member = core.cache.core.get("member")?.find(function (item) {
             return item.uuid === memberUuid
         })
         if (!context.session.member) {
@@ -48,7 +48,7 @@ async function getMember(memberUuid, context) {
         // make sure there is at least on inquiry to prevent crashes
         if (memberInquiryUuid !== null) {
             memberInquiry = [];
-            const inquiry = cacheCore.get("inquiry");
+            const inquiry = core.cache.core.get("inquiry");
             for (const cacheInquiryItem of inquiry) {
                 if (memberInquiryUuid.includes(cacheInquiryItem.uuid)) {
                     memberInquiry.push(cacheInquiryItem)
@@ -56,19 +56,10 @@ async function getMember(memberUuid, context) {
             }
         };
         context.session.member.inquiry = memberInquiry;
-        // ----------
-        // pages
-        // ----------
-        context.session.member.page = cacheCore.get("page");
-        // ----------
-        // posts
-        // ----------
-        context.session.member.post = cacheCore.get("post");
-        // ----------
+        context.session.member.page = core.cache.core.get("page");
+        context.session.member.post = core.cache.core.get("post");
         // articles
-        // ----------
-        // get all articles
-        const coreCacheArticle = cacheCore.get("article");
+        const coreCacheArticle = core.cache.core.get("article");
         if (coreCacheArticle) {
             const articleAll = coreCacheArticle.filter(function (item) {
                 return item.active === true
@@ -107,7 +98,7 @@ async function getMember(memberUuid, context) {
         // ----------
         // cart
         // ----------
-        const cacheCoreCart = cacheCore.get("cart");
+        const cacheCoreCart = core.cache.core.get("cart");
         context.session.member.cart = cacheCoreCart.find(function (cartItem) {
             return cartItem.resource === "member" && cartItem.resource_uuid === context.session.member.uuid
         }) ?? null;
@@ -115,7 +106,7 @@ async function getMember(memberUuid, context) {
         // chat
         // ----------
         context.session.member.chat = null;
-        const cacheCoreChat = cacheCore.get("chat");
+        const cacheCoreChat = core.cache.core.get("chat");
         if (cacheCoreChat !== null) {
             context.session.member.chat = cacheCoreChat.filter(function (item) {
                 return item.resource === "member" && item.resource_uuid === context.session.member.uuid
@@ -128,13 +119,13 @@ async function getMember(memberUuid, context) {
 }
 
 function getUser(context, req) {
-    for (const resource of cacheCore.keys()) {
+    for (const resource of core.cache.core.cache.keys()) {
         try {
-            context[resource] = structuredClone(cacheCore.get(resource))
+            context[resource] = structuredClone(core.cache.core.get(resource))
         } catch(error) {}
     }
     if (context.session.user) {
-        context.session.user = cacheCore.get("user").find(function (item) {
+        context.session.user = core.cache.core.get("user").find(function (item) {
             return item.uuid === context.session.user.uuid
         })
     }
@@ -147,9 +138,9 @@ function getUser(context, req) {
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)
 // --------------------
-async function getAdvisor(advisorUuid, context) {
+async function getAdvisor(advisorUuid, context, options) {
     try {
-        context.session.advisor = cacheCore.get("advisor")?.find(function (item) {
+        context.session.advisor = core.cache.core.get("advisor")?.find(function (item) {
             return item.uuid === advisorUuid
         });
         if (!context.session.advisor) {
@@ -162,22 +153,22 @@ async function getAdvisor(advisorUuid, context) {
         // ----------
         // articles
         // ----------
-        context.session.advisor.article = cacheCore.get("article")?.filter(function (item) {
+        context.session.advisor.article = core.cache.core.get("article")?.filter(function (item) {
             return item.active
         });
 
-        const cacheCoreCart = cacheCore.get("cart");
+        const cacheCoreCart = core.cache.core.get("cart");
         context.session.advisor.cart = cacheCoreCart.find(function (cartItem) {
             return cartItem.resource === "advisor" && cartItem.resource_uuid === context.session.advisor.uuid
         }) ?? null;
-        const pageAll = cacheCore.get("page").filter(function (item) {
+        const pageAll = core.cache.core.get("page", options?.locale)?.filter(function (item) {
             return item.published
         });
         context.page = pageAll
         context.session.advisor.page = pageAll.filter(function(item) {
             return hook["policy/verify"](item, context.session.advisor, "advisor")
         });
-        const postAll = cacheCore.get("post");
+        const postAll = core.cache.core.get("post", options?.locale);
         context.post = postAll;
         context.session.advisor.post = postAll.filter(function(item) {
             return hook["policy/verify"](item, context.session.advisor, "advisor")
@@ -195,9 +186,9 @@ class PublicInjectInit {
     }
 }
 
-async function getApi(context) {
+async function getApi(context, locale) {
     try {
-        const cacheCoreCart = cacheCore.get("cart");
+        const cacheCoreCart = core.cache.core.get("cart");
         context.session.api.cart = cacheCoreCart.find(function (cartItem) {
             return cartItem.resource === "api" && cartItem.resource_uuid === context.session.api.uuid
         }) ?? null;
@@ -213,10 +204,10 @@ async function getApi(context) {
  * @param {string} requestTarget "frontend" is implicit, "api" needs to be provided
  * @returns 
  */
-async function getShared(context, requestTarget) {
+async function getShared(context, requestTarget, options) {
     try {
         context.page = null;
-        const page = cacheCore.get("page");
+        const page = core.cache.core.get("page", options?.locale);
         if (page) {
             const pagePublic = page.filter(function (pageItem) {
                 return pageItem.published && !pageItem.restricted && hook["policy/verify"](pageItem, null)
@@ -224,7 +215,7 @@ async function getShared(context, requestTarget) {
             context.page = pagePublic;
         }
         context.post = null;
-        const post = cacheCore.get("post");
+        const post = core.cache.core.get("post", options?.locale);
         if (post) {
             const postPublic = post.filter(function (postItem) {
                 return postItem.published && !postItem.restricted && hook["policy/verify"](postItem, null)
@@ -235,54 +226,53 @@ async function getShared(context, requestTarget) {
         // articles
         // ----------
         // get all articles
-        context.article = cacheCore.get("article")?.filter(function (articleItem) {
+        context.article = core.cache.core.get("article", options?.locale)?.filter(function (articleItem) {
             return articleItem.active && !articleItem.membership && hook["policy/verify"](articleItem, null)
         }) ?? null;
 
-        context.promotion = cacheCore.get("promotion")?.filter(function (item) {
+        context.promotion = core.cache.core.get("promotion")?.filter(function (item) {
             return item.active == true
         }) ?? null;
 
         // ----------
         // member
         // ----------
-        context.member = cacheCore.get("member");
+        context.member = core.cache.core.get("member");
         // ----------
         // division
         // ----------
-        context.division = cacheCore.get("division");
+        context.division = core.cache.core.get("division");
         // ----------
         // field
         // ----------
-        context.field = cacheCore.get("field");
+        context.field = core.cache.core.get("field");
         // ----------
         // share
         // ----------
-        context.share = cacheCore.get("share");
+        context.share = core.cache.core.get("share");
         // ----------
         // advisor
         // ----------
-        context.advisor = cacheCore.get("advisor");
+        context.advisor = core.cache.core.get("advisor");
         // ----------
         // business
         // ----------
-        context.business = cacheCore.get("business");
+        context.business = core.cache.core.get("business");
         // ----------
         // country
         // ----------
-        context.country = cacheCore.get("country");
-
-        const settingCoreLink = await database.setting.core.link.get();
+        context.country = core.cache.core.get("country");
+        const setting = core.cache.core.get("setting");
         context.site = {
-            name: settingCoreLink.root.name,
+            name: setting.core.link.root.name,
             url: {
-                root: settingCoreLink.root
+                root: setting.core.link.root
             }
         }
         // ----------
         // file
         // ----------
-        const file = cacheCore.get("file");
+        const file = core.cache.core.get("file");
         context.file = null;
         if (file) {
             context.file = [];
@@ -305,16 +295,16 @@ async function getShared(context, requestTarget) {
         // ----------
         // locale
         // ----------
-        context.locale = cacheCore.get("locale");
+        context.locale = core.cache.core.get("locale");
         // ----------
         // vacancy
         // ----------
-        context.vacancy = cacheCore.get("vacancy")?.filter(function (item) {
+        context.vacancy = core.cache.core.get("vacancy")?.filter(function (item) {
             return item.active
         }) ?? null;
 
 
-        const cacheCoreCart = cacheCore.get("cart");
+        const cacheCoreCart = core.cache.core.get("cart");
         if (context.session.guest) {
             context.session.guest.cart = cacheCoreCart.find(function (cartItem) {
                 return cartItem.resource === "guest" && cartItem.resource_uuid === context.session.guest.uuid
@@ -332,20 +322,19 @@ async function getShared(context, requestTarget) {
 // --------------------
 async function getFrontendPublic(context) {
     try {
-        // get the business that runs the plattform and write it to the session for displaying purpose
-        const coreBusinessUuid = await database.setting.core.brand.getBusiness();
+        const setting = core.cache.core.get("setting");
         context.brand = {
-            business: cacheCore.get("business")?.find(function (item) {
-                return item.uuid === coreBusinessUuid
+            business: core.cache.core.get("business")?.find(function (item) {
+                return item.uuid === setting.core.brand.business.uuid
             }) ?? null,
-            social: await database.setting.core.social.get()
+            social: setting.core.social
         }
         context.core = {
             locale: {
-                available: await database.setting.core.language.getAvailable()
+                available: setting.core.language.available
             }
         }
-        const coreCacheNavigation = cacheCore.get("navigation");
+        const coreCacheNavigation = core.cache.core.get("navigation");
         if (coreCacheNavigation) {
             for (const navigationItem of coreCacheNavigation) {
                 if (!navigationItem.section) {
@@ -357,7 +346,7 @@ async function getFrontendPublic(context) {
                     }
                     let iteration = 0;
                     for (const resourceItem of sectionItem.item) {
-                        const cacheCorePage = cacheCore.get("page")?.find(function (item) {
+                        const cacheCorePage = core.cache.core.get("page", true)?.find(function (item) {
                             return item.published && item.uuid === resourceItem.uuid
                         });
                         if (cacheCorePage) {
@@ -365,7 +354,7 @@ async function getFrontendPublic(context) {
                         }
                         resourceItem.url = route.site.getUrl(resourceItem, context.connection?.request.locale);
                         try {
-                            await locale.localize.resource(cacheCorePage, "page", context.connection?.request.locale);
+                            locale.localize.resource(cacheCorePage, "page", context.connection?.request.locale);
                         } catch (error) { }
                         sectionItem.item[iteration] = resourceItem;
                         iteration++;
@@ -375,19 +364,19 @@ async function getFrontendPublic(context) {
         }
         context.navigation = coreCacheNavigation;
         // get the active theme to retreive its config for the frontend
-        const themeActive = await database.theme.data.getActive();
+        const themeActive = core.cache.theme.get("data");
         const themeConfigCustom = themeActive !== null ? await database.theme.data.getConfigCustom(themeActive.uuid) : null;
         context.theme = {
             setting: {
                 custom: themeConfigCustom
             }
         }
-        context.inject = new PublicInjectInit(await inject.getHeader(), inject.getFooter());
+        context.inject = new PublicInjectInit(inject.getHeader(), inject.getFooter());
         // ----------
         // cookie
         // ----------
-        context.cookie = cacheCore.get("cookie");
-        context.setting = cacheCore.get("setting");
+        context.cookie = core.cache.core.get("cookie");
+        context.setting = core.cache.core.get("setting");
         return context
     } catch (error) {
         throw error
@@ -396,11 +385,17 @@ async function getFrontendPublic(context) {
 
 class ContextRequestInformationConnectionInit {
     constructor(req) {
+        const queryDecoded = {};
+        if (req?.query) {
+            for (const key in req.query) {
+                queryDecoded[key] = decodeURIComponent(req.query[key])
+            }
+        }
         this.request = {
             original_url: req?.originalUrl ?? null,
             base_url: req?.baseUrl ?? null,
             path: req?.path ?? null,
-            query: req?.query ?? null,
+            query: req?.query ? queryDecoded : null,
             resource: null,
             resource_uuid: null,
             resource_slug: null,
@@ -457,7 +452,7 @@ async function getRequestInformation(context, req, res) {
                 submit: false,
                 consent: null
             }
-            const cookie = cacheCore.get("cookie");
+            const cookie = core.cache.core.get("cookie");
             const cookieEssential = cookie?.filter(function (cookieItem) {
                 return cookieItem.type === "essential"
             }) ?? null;
@@ -473,7 +468,7 @@ async function getRequestInformation(context, req, res) {
         // ----------
         // scripts depending on cookie consent
         // ----------
-        const scriptCache = cacheCore.get("script");
+        const scriptCache = core.cache.core.get("script");
         context.session.script = null;
         if (scriptCache) {
             context.session.script = [...scriptCache].filter(function (scriptItem) {

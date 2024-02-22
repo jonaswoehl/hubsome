@@ -36,7 +36,13 @@ function has(target, key) {
     }
 }
 
-async function rebuild(targetToRebuild, sessionIdToRebuild) {
+class RebuildOptionsInit {
+    constructor(sessionCache) {
+        this.locale = sessionCache.session.locale ?? (sessionCache.connection.request.locale ?? null);
+    }
+}
+
+async function rebuild(targetToRebuild, sessionIdToRebuild, options) {
     try {
         for (const target in cache) {
             if (targetToRebuild && targetToRebuild !== target) {
@@ -49,15 +55,25 @@ async function rebuild(targetToRebuild, sessionIdToRebuild) {
                 if (sessionIdToRebuild && sessionIdToRebuild !== sessionId) {
                     continue
                 }
+                if (!options) {
+                    options = new RebuildOptionsInit(sessionCache);
+                }
+                console.log(options)
                 const context = {};
                 if (sessionCache.connection) {
                     context.connection = sessionCache.connection;
+                    if (options.locale) {
+                        context.connection.request.locale = options.locale;
+                    }
                 }
                 if (sessionCache._view) {
                     context._view = sessionCache._view;
                     context._layout = sessionCache._layout;
                 }
                 if (sessionCache.session) {
+                    if (options.locale) {
+                        sessionCache.session.locale = options.locale;
+                    }
                     context.session = sessionCache.session;
                 }
                 switch (sessionCache.session.issuer?.[target].resource) {
@@ -66,10 +82,10 @@ async function rebuild(targetToRebuild, sessionIdToRebuild) {
                         buildForUser(context);
                         break;
                     case "member":
-                        await buildForMember(sessionCache.session.member.uuid, context);
+                        await buildForMember(sessionCache.session.member.uuid, context, options);
                         break;
                     case "advisor":
-                        await buildForAdvisor(sessionCache.session.advisor.uuid, context);
+                        await buildForAdvisor(sessionCache.session.advisor.uuid, context, options);
                         break;
                     case "guest":
                         await buildForGuest(context);
@@ -98,17 +114,17 @@ async function buildForGuest(context) {
     return context
 }
 
-async function buildForMember(memberUuid, context) {
+async function buildForMember(memberUuid, context, options) {
     await getFrontendPublic(context);
     await getShared(context);
-    await getMember(memberUuid, context);
+    await getMember(memberUuid, context, options);
     return context
 }
 
-async function buildForAdvisor(advisorUuid, context) {
+async function buildForAdvisor(advisorUuid, context, options) {
     await getFrontendPublic(context);
-    await getShared(context);
-    await getAdvisor(advisorUuid, context);
+    await getShared(context, "frontend", options);
+    await getAdvisor(advisorUuid, context, options);
     return context
 }
 

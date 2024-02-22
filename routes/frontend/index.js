@@ -57,11 +57,23 @@ router.use(function (req, res, next) {
     next();
 })
 
+// detect the appropriate locale and redirect, if necessary
+router.use("/*", async function (req, res, next) {
+    // initialize the connection object for further access
+    const returnedLocale = locale.request.getCurrent(req, res);
+    if (typeof returnedLocale !== "string") {
+        return
+    }
+    res.locals.connection.request.locale = returnedLocale;
+    next();
+});
+
 // --------------------------------------------------
 // data defined in res.locals is available in every route from here
 // --------------------------------------------------
 router.use(async function (req, res, next) {
     try {
+        const { connection } = res.locals;
         // get the cached context for the session id of the request
         const contextCached = core.cache.session.get(req.sessionID, "frontend", false);
         // no context is cached yet, build the cache
@@ -74,7 +86,7 @@ router.use(async function (req, res, next) {
                     await route.context.getMember(req.session.member.uuid, res.locals);
                 }
                 if (req.session.advisor) {
-                    await route.context.getAdvisor(req.session.advisor.uuid, res.locals)
+                    await route.context.getAdvisor(req.session.advisor.uuid, res.locals, res.locals.connection.request.locale)
                 }
             }
             // write the compiled context to the cache identified by the session id
@@ -96,6 +108,7 @@ router.use(async function (req, res, next) {
                 ...res.locals.session[req.session.issuer.frontend.resource]
             }
         }
+        res.locals.connection = connection;
         next();
     } catch (error) {
         console.trace(error)
@@ -103,13 +116,6 @@ router.use(async function (req, res, next) {
             error: new shared.status.Status(503)
         })
     }
-});
-
-// detect the appropriate locale and redirect, if necessary
-router.use("/*", async function (req, res, next) {
-    // initialize the connection object for further access
-    res.locals.connection.request.locale = locale.request.getCurrent(req, res);
-    next();
 });
 
 router.use("/:locale?/e/:extension_uuid", async function (req, res, next) {
