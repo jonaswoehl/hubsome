@@ -102,6 +102,18 @@ router.use("/:endpoint/:method", async function(req, res, next) {
     }
 });
 
+router.use(function(req, res, next) {
+    const regexList = /LIST\((.*)\)/;
+    for (const key in req.query) {
+        const list = req.query[key].match(regexList)?.at(1);
+        if (!list) {
+            continue
+        }
+        req.query[key] = list.split(",")
+    }
+    next();
+})
+
 router.use("/linkage", routeLinkage);
 
 router.use(function(req, res, next) {
