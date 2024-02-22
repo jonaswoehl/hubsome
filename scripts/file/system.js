@@ -179,6 +179,10 @@ async function remove(fileUuid) {
                 // delete all versions
                 for (const versionItemUuid of fileData.config.version) {
                     const versionFileData = await database.file.data.get(versionItemUuid);
+                    if (!versionFileData) {
+                        console.log(`version with uuid ${versionItemUuid} not found for file with uuid ${fileUuid}`)
+                        continue
+                    }
                     await removeFileItem(versionFileData)
                 }
             }

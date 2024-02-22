@@ -27,20 +27,36 @@ const core = {
 export default async function (fileUuid) {
     try {
         const fileData = await database.file.data.get(fileUuid);
-        const pathRelative = createPathRelative(fileData);
-        const pathAbsolute = makePathAbsolute(pathRelative, fileData.kind);
-        switch (fileData.type) {
-            case "file":
-                await fs.rm(pathAbsolute)
-                break;
-            case "directory":
-                await fs.rm(pathAbsolute, {
-                    recursive: true
-                })
-                break;
+        const filesToProcess = [fileData];
+        if (fileData.config?.resize?.original) {
+            for (const uuid of fileData.config.version) {
+                try {
+                    filesToProcess.push(await database.file.data.get(uuid))
+                } catch(error) {
+                    console.log(error)
+                }
+            }
         }
-        await database.file.data.remove(fileData.uuid);
-        await deleteForResource("file", fileUuid);
+        for (const item of filesToProcess) {
+            try {
+                const pathRelative = createPathRelative(item);
+                const pathAbsolute = makePathAbsolute(pathRelative, item.kind);
+                switch (item.type) {
+                    case "file":
+                        await fs.rm(pathAbsolute);
+                        break;
+                    case "directory":
+                        await fs.rm(pathAbsolute, {
+                            recursive: true
+                        })
+                        break;
+                }
+                await database.file.data.remove(item.uuid);
+                await deleteForResource("file", item.uuid);
+            } catch(error) {
+                console.log(error)
+            }
+        }
         await core.cache.core.initializeDatabaseFile();
         await core.cache.session.rebuild();
         return true
