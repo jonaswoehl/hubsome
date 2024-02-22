@@ -1,8 +1,10 @@
 import * as coreCache from "./cache/index.js";
 import * as coreEngine from "./engine/index.js";
 import * as coreServer from "./server/index.js";
+import * as coreContext from "./context/index.js";
 const core = {
     cache: coreCache,
+    context: coreContext,
     engine: coreEngine,
     server: coreServer
 }
@@ -17,9 +19,38 @@ import * as config from "../../config.js";
 import { initialize as initializeLocaleCache } from "../helper/localize.js";
 import hook from "../hook/index.js";
 
+let maintanceMode;
+const maintenanceStatus = {
+    progress: 0,
+    processed: {
+        theme: false,
+        cache: false,
+        locale: false,
+        extension: false
+    },
+    started_at: null,
+    updated_at: null
+}
+
 async function execute() {
+    referenceTime = performance.now();
+    setMaintenanceMode(true);
+    setMaintenanceStatus();
+    await theme.active.initializeConfig();
+    await theme.active.initializeExtensionConfig();
+    await theme.active.initializeExtensionToDatabase();
+    logPerformance("extension");
+    await core.cache.theme.initialize();
+    setMaintenanceStatus("theme");
+    logPerformance("theme cache");
+    core.engine.initializeFrontend();
+    logPerformance("engine");
+    setMaintenanceMode(true);
+    buildCache();
+}
+
+async function buildCache() {
     try {
-        referenceTime = performance.now();
         // ----------
         // caches
         // ----------
@@ -27,21 +58,15 @@ async function execute() {
         core.cache.session.clear();
         // core
         core.cache.core.clear();
-        await theme.active.initializeConfig();
-        await theme.active.initializeExtensionConfig();
-        await theme.active.initializeExtensionToDatabase();
+        // theme
         await core.cache.core.initialize();
+        setMaintenanceStatus("cache");
         logPerformance("core cache");
         await locale.dictionary.index();
         logPerformance("locale");
-        // theme
-        await core.cache.theme.initialize();
-        logPerformance("theme cache");
-        logPerformance("extension");
-        core.engine.initializeFrontend();
-        logPerformance("engine");
         initializeMediaCache();
         await initializeLocaleCache();
+        setMaintenanceStatus("locale");
         logPerformance("helper");
         await core.server.ssh.create();
         // client scripts
@@ -70,18 +95,46 @@ async function execute() {
                 if (!item.config.setting?.core?.callback?.boot) {
                     continue
                 }
-                extensionAll[item.code][item.config.setting.core.callback.boot]()
+                extensionAll[item.code][item.config.setting.core.callback.boot](core.cache.core)
             }
         }
+        setMaintenanceStatus("extension");
         try {
             await hook["setup/complete"]();
         } catch(error) {
             console.log(`switching into setup mode due to error: ${error}`)
         }
+        core.cache.session.clear();
+        setMaintenanceMode(false);
         return
     } catch(error) {
         throw error
     }
+}
+
+function setMaintenanceMode(active) {
+    maintanceMode = active;
+    console.log(`[scripts/core/boot] set maintenance mode to ${active}`);
+    return true
+}
+
+function setMaintenanceStatus(processCompleted) {
+    if (processCompleted && processCompleted in maintenanceStatus.processed) {
+        maintenanceStatus.processed[processCompleted] = true;
+    }
+    const totalProcesses = Object.keys(maintenanceStatus.processed).length;
+    let doneProcesses = 0;
+    for (const key in maintenanceStatus.processed) {
+        if (!maintenanceStatus.processed[key]) {
+            continue
+        }
+        doneProcesses++;
+    }
+    const progress = doneProcesses / totalProcesses;
+    if (progress === 0) {
+        maintenanceStatus.started_at = new Date();
+    }
+    maintenanceStatus.updated_at = new Date();
 }
 
 let referenceTime;
@@ -91,4 +144,8 @@ function logPerformance(resource, action) {
     referenceTime = performance.now()
 }
 
-export { execute }
+export { 
+    execute,
+    maintanceMode,
+    maintenanceStatus
+}

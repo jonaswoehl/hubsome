@@ -27,7 +27,7 @@ export default function (app) {
 	// Set the file extension of views to look up to .hbs
 	app.set("view engine", ".hbs");
 	const themeActive = core.cache.theme.get("data");
-	app.use("/assets", express.static(`content/themes/${themeActive.file.name}/assets`));
+	app.use("/assets", express.static(`content/themes/${themeActive.file.name}/assets`));	
 
 	app.set("views", path.join(config.app.root, "views"));
 	app.set("trust proxy", 1);
@@ -86,7 +86,7 @@ export default function (app) {
 			default:
 				return next();
 		}
-	})
+	});
 
 	app.use("/signin", signinRoute);
 	app.use("/signout", signoutRoute);
@@ -112,5 +112,18 @@ export default function (app) {
 		// proceed to the next middleware which does the actual routing
 		next();
 	});
+
+	app.use(function (req, res, next) {
+		if (core.boot.maintanceMode) {
+			if (req.originalUrl !== "/") {
+				return res.redirect("/")
+			}
+			return res.render("maintenance", {
+				status: core.boot.maintenanceStatus
+			})
+		}
+		next();
+	});
+
 	app.use("/", frontendRoute);
 };

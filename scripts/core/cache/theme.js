@@ -22,29 +22,27 @@ function clear() {
         }
 }
 
-function initialize() {
-    return new Promise(async function(resolve, reject) {
-        try {
-            // get the theme data
-            const themeActive = await theme.active.get();
-            cache.set("data", themeActive);
-            // get all view files in the theme
-            const view = await theme.active.getView(themeActive);
-            cache.set("view", view);
-            // get all layout files in the theme
-            const layout = await theme.active.getLayout(themeActive);
-            cache.set("layout", layout);
-            // get all helper functions
-            const helper = await theme.active.getHelper(themeActive);
-            cache.set("helper", helper);
-            // get all listener functions
-            const listener = await theme.active.getListener(themeActive);
-            cache.set("listener", listener);
-            resolve()
-        } catch(error) {
-            reject(`[core/cache] initializeTheme() error: ${error}`)
-        }
-    })
+async function initialize() {
+    try {
+        // get the theme data
+        const themeActive = await theme.active.get();
+        cache.set("data", themeActive);
+        // get all view files in the theme
+        const view = await theme.active.getView(themeActive);
+        cache.set("view", view);
+        // get all layout files in the theme
+        const layout = await theme.active.getLayout(themeActive);
+        cache.set("layout", layout);
+        // get all helper functions
+        const helper = await theme.active.getHelper(themeActive);
+        cache.set("helper", helper);
+        // get all listener functions
+        const listener = await theme.active.getListener(themeActive);
+        cache.set("listener", listener);
+        return true
+    } catch(error) {
+        throw `[core/cache] initializeTheme() error: ${error}`
+    }
 }
 
 export {
