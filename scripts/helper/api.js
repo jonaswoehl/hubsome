@@ -1,8 +1,9 @@
-import { addSessionCallback } from "../socket/connection.js";
+import { addClientCallback, addSessionCallback, sessionClient } from "../socket/connection.js";
 import { getDataFromHash, getAsyncTag } from "./shared.js";
 import * as shared from "../shared/index.js"
 import Handlebars from "handlebars";
 import hook from "../hook/index.js";
+import * as core from "../core/index.js";
 
 export default function(route, options) {
     try {
@@ -11,17 +12,21 @@ export default function(route, options) {
             route = route.replace(/^\//gm, "")
         }
         (async function() {
-            const t0 = performance.now();
-            const hookRoute = `api/route/${route}`;
-            let result;
-            if (hookRoute in hook) {
-                result = await hook[hookRoute](options.data.root.session.id, getDataFromHash(options.hash, "query"));
-            } else {
-                const [ endpoint, method ] = route.split("/");
-                result = await hook["api/route/registered"](options.data.root.session.id, endpoint, method, getDataFromHash(options.hash, "query"))
+            try {
+                const t0 = performance.now();
+                const hookRoute = `api/route/${route}`;
+                let result;
+                if (hookRoute in hook) {
+                    result = await hook[hookRoute](options.data.root.session.id, getDataFromHash(options.hash, "query"));
+                } else {
+                    const [ endpoint, method ] = route.split("/");
+                    result = await hook["api/route/registered"](options.data.root.session.id, endpoint, method, getDataFromHash(options.hash, "query"))
+                }
+                console.log(`[helper/api] '${route}' executed within ${performance.now() - t0} ms`)
+                addSessionCallback(options.data.root.session.id, uuid, options.fn(result), "_core/client/render-async");
+            } catch(error) {
+                throw error
             }
-            console.log(`[helper/api] '${route}' executed within ${performance.now() - t0} ms`)
-            addSessionCallback(options.data.root.session.id, uuid, options.fn(result), "_core/client/render-async");
         })();
         if (options.data) {
             const data = Handlebars.createFrame(options.data);
