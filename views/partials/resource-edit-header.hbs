@@ -54,6 +54,11 @@
                     <img src="{{url}}">
                 {{else}}
                 {{/media}}
+                {{#media type="avatar" format="png"}}
+                    <button {{on "click" "file/delete" option-uuid=uuid}}>Löschen</button>
+                    <img src="{{url}}">
+                {{else}}
+                {{/media}}
             </div>
             <button type="submit">Hochladen</button>
         </form>
