@@ -6,7 +6,7 @@ import * as core from "../../scripts/core/index.js";
 router.get("/", async function (req, res) {
     const robotsString = [];
     robotsString.push("User-agent: *");
-    robotsString.push("Allow: /");
+    robotsString.push("Disallow: /");
     const setting = core.cache.core.get("setting");
     robotsString.push(`Sitemap: ${setting.core.link.root.url}/sitemap.xml`);
     res.set("Content-Type", "text/plain");
