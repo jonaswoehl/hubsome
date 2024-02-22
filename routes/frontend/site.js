@@ -39,11 +39,9 @@ router.get("/*", async function (req, res) {
     const routeItem = route.slug.getRouteItem(req.params["0"], localeAssigned);
     const siteMap = new Map();
     for (const page of core.cache.core.get("page")) {
-        page._resource = "page";
         siteMap.set(page.slug, page);
     }
     for (const post of core.cache.core.get("post")) {
-        post._resource = "post";
         siteMap.set(post.slug, post);
     }
     let slug = route.slug.extractFromRouteItem(routeItem);
@@ -65,21 +63,29 @@ router.get("/*", async function (req, res) {
         // check if the page belongs to a collection and re-route if necessary
         processCollection(siteData);
         // render the page to the client
-        res.locals.connection.request.resource = siteData._resource;
-        res.locals.connection.request.resource_uuid = siteData.uuid;
-        res.locals.connection.request.resource_slug = siteData.slug;
+        const sessionCache = core.cache.session.get(res.locals.session.id, "frontend");
+        const siteDataForIssuer = sessionCache[siteData._resource].find(function(item) {
+            return item.slug === slug
+        })
+        if (!siteDataForIssuer) {
+            throw new Status(403)
+        }
+        res.locals.connection.request.resource = siteDataForIssuer._resource;
+        res.locals.connection.request.resource_uuid = siteDataForIssuer.uuid;
+        res.locals.connection.request.resource_slug = siteDataForIssuer.slug;
         const isPrivate = accessIsPrivate(req, res);
         if (isPrivate) {
             return res.render("private", getPrivateRenderingOptions())
         }
-        return renderSite(siteData);
+        return renderSite(siteDataForIssuer);
     } catch (error) {
+        console.log(error)
         const isPrivate = accessIsPrivate(req, res);
         if (isPrivate) {
             return res.render("private", getPrivateRenderingOptions())
         }
-        return res.render(theme.active.getStatusRenderingView(error.code), {
-            slug: slug,
+        const statusSiteData = core.cache.core.getResourceByKey("page", "slug", "status");
+        return await renderSite(statusSiteData, {
             status: error
         })
     }
@@ -118,7 +124,7 @@ router.get("/*", async function (req, res) {
             throw new Status(404)
         }
         // redirecting to dedicated signin page
-        if (req.path !== `/${localeAssigned}/signin`) {
+        if (req.originalUrl !== `/${localeAssigned}/signin`) {
             let redirectString = `/${localeAssigned}/signin`;
             if (req.originalUrl !== `/${localeAssigned}`) {
                 redirectString += `?redirect=${req.originalUrl}`
@@ -145,7 +151,7 @@ router.get("/*", async function (req, res) {
                     for (const key in req.query) {
                         url += `${key}=${req.query[key]}&`
                     }
-                    url = url.replace(/\&$/gm, "")
+                    url = url.replace(/(\&|\?)$/gm, "")
                 }
                 // if a collection was detected, redirect to the proper url
                 return res.redirect(url)
@@ -158,34 +164,33 @@ router.get("/*", async function (req, res) {
      * @param { object } siteData 
      * @returns the rendered html to the client via the view engine
      */
-    async function renderSite(siteData) {
+    async function renderSite(siteData, context) {
         const t0 = performance.now();
-        try {
-            await locale.localize.resource(siteData, siteData._resource, localeAssigned);
-        } catch (error) {}
-        res.locals.site.current = { ...{ resource: "page" }, ...siteData };
-        res.locals.site.request = siteData;
-        res.locals.inject.header = route.inject.getSiteHeader(siteData);
-        res.locals.inject.footer = route.inject.getSiteFooter(siteData, req.sessionID);
+        let siteDataLocalized = siteData;
+        res.locals.site.current = { ...{ resource: "page" }, ...siteDataLocalized };
+        res.locals.site.request = siteDataLocalized;
+        res.locals.inject.header = route.inject.getSiteHeader(siteDataLocalized);
+        res.locals.inject.footer = route.inject.getSiteFooter(siteDataLocalized, req.sessionID);
         core.cache.session.set(req.sessionID, res.locals, "frontend");
         // --------------------
         // regular route
         // --------------------
-        // database.event.data.create("page", siteData.uuid, "view");
+        // database.event.data.create("page", siteDataLocalized.uuid, "view");
         console.log(`it took ${performance.now() - t0} ms from start to before render`)
-        return res.render(theme.active.getRenderingSiteView(siteData), {
-            layout: getRenderingSiteLayout(siteData),
+        return res.render(theme.active.getRenderingSiteView(siteDataLocalized), {
+            layout: getRenderingSiteLayout(siteDataLocalized),
             slug,
             compile: {
-                content: siteData.html ?? ""
+                content: siteDataLocalized.html ?? ""
             },
             data: {
-                context: siteData
-            }
-        }, function(error, html) {
+                context: siteDataLocalized
+            },
+            ...context
+        }, async function(error, html) {
             if (error) {
-                return res.render(theme.active.getStatusRenderingView(error.code), {
-                    slug: slug,
+                const statusSiteData = core.cache.core.getResourceByKey("page", "slug", "status");
+                return await renderSite(statusSiteData, {
                     status: error
                 })
             }
