@@ -34,15 +34,16 @@ function create(countryData) {
             continent,
             language,
             locale,
-            iso_code,
+            iso_code_a2,
+            iso_code_a3,
             currency_uuid = null
         } = countryData;
         if (!continentValid.includes(continent)) {
             throw "invalid continent provided"
         }
         connection.query({
-            sql: "INSERT INTO country (uuid, name, continent, language, locale, iso_code, currency_uuid) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, name, continent, language, locale, iso_code, currency_uuid]
+            sql: "INSERT INTO country (uuid, name, continent, language, locale, iso_code_a2, iso_code_a3, currency_uuid) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [uuid, name, continent, language, locale, iso_code_a2, iso_code_a3, currency_uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -61,15 +62,16 @@ function update(countryData) {
             continent,
             language,
             locale,
-            iso_code,
+            iso_code_a2,
+            iso_code_a3,
             currency_uuid = null
         } = countryData;
         if (!continentValid.includes(continent)) {
             throw "invalid continent provided"
         }
         connection.query({
-            sql: "UPDATE country SET name=?, continent=?, language=?, locale=?, iso_code=?, currency_uuid=? WHERE uuid=?",
-            values: [name, continent, language, locale, iso_code, currency_uuid, uuid]
+            sql: "UPDATE country SET name=?, continent=?, language=?, locale=?, iso_code_a2=?, iso_code_a3=?, currency_uuid=? WHERE uuid=?",
+            values: [name, continent, language, locale, iso_code_a2, iso_code_a3, currency_uuid, uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)

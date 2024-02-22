@@ -12,7 +12,8 @@ export default async function (target, options, utility) {
             continent: undefined,
             language: undefined,
             locale: undefined,
-            iso_code: undefined,
+            iso_code_a2: undefined,
+            iso_code_a3: undefined,
             currency_uuid: undefined,
             updated_by
         }
