@@ -98,20 +98,15 @@ async function getMember(memberUuid, context) {
         // ----------
         // cart
         // ----------
-        const cacheCoreCart = core.cache.core.get("cart");
-        context.session.member.cart = cacheCoreCart.find(function (cartItem) {
+        context.session.member.cart = core.cache.core.get("cart")?.find(function (cartItem) {
             return cartItem.resource === "member" && cartItem.resource_uuid === context.session.member.uuid
         }) ?? null;
         // ----------
         // chat
         // ----------
-        context.session.member.chat = null;
-        const cacheCoreChat = core.cache.core.get("chat");
-        if (cacheCoreChat !== null) {
-            context.session.member.chat = cacheCoreChat.filter(function (item) {
-                return item.resource === "member" && item.resource_uuid === context.session.member.uuid
-            })
-        }
+        context.session.member.chat = core.cache.core.get("chat")?.filter(function (item) {
+            return item.resource === "member" && item.resource_uuid === context.session.member.uuid
+        }) ?? null
         return context
     } catch (error) {
         throw error
@@ -125,9 +120,9 @@ function getUser(context, req) {
         } catch(error) {}
     }
     if (context.session.user) {
-        context.session.user = core.cache.core.get("user").find(function (item) {
+        context.session.user = core.cache.core.get("user")?.find(function (item) {
             return item.uuid === context.session.user.uuid
-        })
+        }) ?? null;
     }
     if (req) {
         updateSessionData(context, req);
@@ -155,24 +150,20 @@ async function getAdvisor(advisorUuid, context, options) {
         // ----------
         context.session.advisor.article = core.cache.core.get("article")?.filter(function (item) {
             return item.active
-        });
-
-        const cacheCoreCart = core.cache.core.get("cart");
-        context.session.advisor.cart = cacheCoreCart.find(function (cartItem) {
+        }) ?? null;
+        context.session.advisor.cart = core.cache.core.get("cart")?.find(function (cartItem) {
             return cartItem.resource === "advisor" && cartItem.resource_uuid === context.session.advisor.uuid
         }) ?? null;
-        const pageAll = core.cache.core.get("page", options?.locale)?.filter(function (item) {
+        context.page = core.cache.core.get("page", options?.locale)?.filter(function (item) {
             return item.published
-        });
-        context.page = pageAll
-        context.session.advisor.page = pageAll.filter(function(item) {
+        }) ?? null;
+        context.session.advisor.page = context.page?.filter(function(item) {
             return hook["policy/verify"](item, context.session.advisor, "advisor")
         });
-        const postAll = core.cache.core.get("post", options?.locale);
-        context.post = postAll;
-        context.session.advisor.post = postAll.filter(function(item) {
+        context.post = core.cache.core.get("post", options?.locale) ?? null;
+        context.session.advisor.post = context.post?.filter(function(item) {
             return hook["policy/verify"](item, context.session.advisor, "advisor")
-        });;
+        }) ?? null;
         return context
     } catch (error) {
         throw error
@@ -188,8 +179,7 @@ class PublicInjectInit {
 
 async function getApi(context, locale) {
     try {
-        const cacheCoreCart = core.cache.core.get("cart");
-        context.session.api.cart = cacheCoreCart.find(function (cartItem) {
+        context.session.api.cart = core.cache.core.get("cart")?.find(function (cartItem) {
             return cartItem.resource === "api" && cartItem.resource_uuid === context.session.api.uuid
         }) ?? null;
         return context
@@ -351,7 +341,7 @@ async function getFrontendPublic(context) {
                     for (const resourceItem of sectionItem.item) {
                         const cacheCorePage = core.cache.core.get("page", true)?.find(function (item) {
                             return item.published && item.uuid === resourceItem.uuid
-                        });
+                        }) ?? null;
                         if (cacheCorePage) {
                             Object.assign(resourceItem, cacheCorePage)
                         }

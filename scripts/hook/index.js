@@ -16,6 +16,7 @@ import apiRouteRegistered from "./api/route/registered.js";
 import articleCreate from "./article/create.js";
 import articleDelete from "./article/delete.js";
 import articleUpdate from "./article/update.js";
+import backupCreate from "./backup/create.js";
 import businessCreate from "./business/create.js";
 import businessDelete from "./business/delete.js";
 import businessUpdate from "./business/update.js";
@@ -127,6 +128,7 @@ export default {
     "article/create": articleCreate,
     "article/delete": articleDelete,
     "article/update": articleUpdate,
+    "backup/create": backupCreate,
     "business/create": businessCreate,
     "business/delete": businessDelete,
     "business/update": businessUpdate,
