@@ -4,6 +4,8 @@
 <div>
     {{> resource-list resource=backup resource_string="backup"}}
     {{#*inline "overlay/resource-add"}}
+        <label for="name">Bezeichnung</label>
+        <input type="text" name="name" placeholder="Bezeichnung">
     {{/inline}}
 </div>
 <aside>
