@@ -24,6 +24,7 @@ function clear() {
 
 async function initialize() {
     try {
+        cache.clear();
         // get the theme data
         const themeActive = await theme.active.get();
         cache.set("data", themeActive);
