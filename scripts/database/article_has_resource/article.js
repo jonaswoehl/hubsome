@@ -112,10 +112,26 @@ function update(articleUuid, articleArray) {
     })
 }
 
+function remove(articleUuid) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "DELETE FROM article_has_resource WHERE article_uuid=?",
+            values: [articleUuid]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
 export { 
     getArticleChildren, 
     getArticleChildrenUuid,
     getArticleParent, 
     getArticleParentUuid,
-    update 
+    update,
+    remove
 };
