@@ -314,3 +314,39 @@ function getAllRecords(tableName) {
         })
     })
 }
+
+function renameTable(nameOld, nameNew) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "RENAME TABLE ?? TO ??",
+            values: [nameOld, nameNew]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+function deleteTable(tableName) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "DROP TABLE ??",
+            values: [tableName]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+export {
+    createTable,
+    renameTable,
+    deleteTable
+}
