@@ -9,6 +9,12 @@ export default function (item, resource, options) {
                 if (!item._resource) {
                     throw "no resource found"
                 }
+                if (options.hash.type === "alias") {
+                    if (!item._resource_alias) {
+                        throw "no resource alias found"
+                    }
+                    return item._resource_alias
+                }
                 return item._resource
             case 3:
                 if (!resource) {

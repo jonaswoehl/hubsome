@@ -39,6 +39,12 @@
                     <div>Artikelnummer</div>
                     <div>Aktiv</div>
                 {{/has}}
+                {{#has ../resource_string "regex" "backup"}}
+                    <div></div>
+                    <div>Bezeichnung</div>
+                    <div>Umfang</div>
+                    <div>Erstellt</div>
+                {{/has}}
                 {{#has ../resource_string "regex" "cart"}}
                     <div></div>
                     <div>Besteller</div>
@@ -72,6 +78,12 @@
                     <div>Slug</div>
                     <div>Aktiv</div>
                 {{/has}}
+                {{#has ../resource_string "regex" "resource"}}
+                    <div></div>
+                    <div>Bezeichnung</div>
+                    <div>ID</div>
+                    <div></div>
+                {{/has}}
                 {{#has ../resource_string "regex" "script"}}
                     <div></div>
                     <div>Bezeichnung</div>
@@ -104,7 +116,7 @@
                 {{/has}}
             </div>
             {{#foreach current}}
-               <a href="/backend/{{../../resource_string}}/edit?uuid={{uuid}}" class="item">
+               <a href="/backend/{{#with ../../resource_alias}}{{this}}{{else}}{{../../resource_string}}{{/with}}/edit?uuid={{uuid}}" class="item">
                     {{#has (instanceOf this) "regex" "article"}}
                         <div>{{{avatar first_initial=name}}}</div>
                         <div>
@@ -114,6 +126,15 @@
                             </div>
                         </div>
                         <div>{{reference_number}}</div>
+                        <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                    {{/has}}
+                    {{#has (instanceOf this) "regex" "backup"}}
+                        <div>{{{avatar first_initial=name}}}</div>
+                        <div>{{name}}</div>
+                        <div>
+                            {{resource}}
+                        </div>
+                        <div>{{format "date" "dd.mm.yyy hh:mm" created_at}}</div>
                         <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "cart"}}
@@ -193,6 +214,14 @@
                         <div>{{slug}}</div>
                         <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
                     {{/has}}
+                    {{#has (instanceOf this) "regex" "resource"}}
+                        <div>{{{avatar first_initial=name}}}</div>
+                        <div>
+                            {{name}}
+                        </div>
+                        <div>{{code}}</div>
+                        <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                    {{/has}}
                     {{#has (instanceOf this) "regex" "script"}}
                         <div>{{{avatar first_initial=name}}}</div>
                         <div>
@@ -258,7 +287,7 @@
 {{/if}}
 
 {{#insert "overlay"}}
-    <form id="overlay-{{resource_string}}-create" class="overlay-static hidden" {{on "submit" (concat resource_string "/create") target=":is(input, select)[name]" name=(concat resource_string "-create")}}>
+    <form id="overlay-{{resource_string}}-create" class="overlay-static hidden" {{on "submit" (concat resource_string "/create") target=":is(input, select)[name]" name=(concat resource_string "-create") option-resource_alias=resource_alias}}>
         <h2>{{terminology type="resource" term=resource_string}} erstellen</h2>
         {{> overlay/resource-add}}
         <button type="submit" {{on "click" for=(concat resource_string "-create")}}>{{terminology type="resource" term=resource_string}} erstellen</button>

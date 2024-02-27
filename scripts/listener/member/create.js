@@ -2,6 +2,7 @@ import hook from "../../hook/index.js";
 
 export default async function (target, options, utility) {
     const { client, session } = utility;
+    const { resource_alias } = options;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: created_by } = session.getIssuer();
@@ -25,7 +26,7 @@ export default async function (target, options, utility) {
                     break;
             }
         }
-        await hook["member/create"](memberData);
+        await hook["member/create"](memberData, resource_alias);
         await client.refresh(".resource-list");
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-success", `Mitglied ${memberData.first_name} ${memberData.last_name} erfolgreich erstellt.`);

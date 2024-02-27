@@ -3,6 +3,7 @@ import * as api from "./api/index.js";
 import * as api_has_resource from "./api_has_resource/index.js";
 import * as article from "./article/index.js";
 import * as article_has_resource from "./article_has_resource/index.js";
+import * as backup from "./backup/index.js";
 import * as business from "./business/index.js";
 import * as business_has_resource from "./business_has_resource/index.js";
 import * as cart from "./cart/index.js";
@@ -43,6 +44,7 @@ import * as promotion from "./promotion/index.js";
 import * as promotion_has_resource from "./promotion_has_resource/index.js";
 import * as inquiry from "./inquiry/index.js";
 import * as inquiry_has_resource from "./inquiry_has_resource/index.js";
+import * as resource from "./resource/index.js";
 import * as role from "./role/index.js";
 import * as role_has_resource from "./role_has_resource/index.js";
 import * as script from "./script/index.js";
@@ -68,6 +70,7 @@ export {
     api_has_resource, 
     article, 
     article_has_resource, 
+    backup,
     business, 
     business_has_resource, 
     cart, 
@@ -108,6 +111,7 @@ export {
     post_has_resource, 
     promotion, 
     promotion_has_resource, 
+    resource,
     role, 
     role_has_resource, 
     script, 

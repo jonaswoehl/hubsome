@@ -10,13 +10,13 @@ export default async function (target, options, utility) {
             if (meta.status !== "done") {
                 return
             }
-            const { type, resource, uuid, path } = options;
+            const { type, resource, resource_alias, uuid, path } = options;
             const { uuid: created_by } = session.getIssuer();
             const nameComponent = data.name.split(".");
             const fileData = {
                 type,
                 uuid,
-                resource,
+                resource: resource_alias ?? resource,
                 path,
                 extension: nameComponent.at(-1),
                 created_by

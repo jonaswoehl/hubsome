@@ -36,7 +36,6 @@
             </div>
             <div id="header-content">
                 <nav id="navigation-main">
-
                     {{#get @root.session.user.role.component "code:dashboard"}}
                         <a class="navigation-item" href="/backend">
                             <span>Dashboard</span>
@@ -92,6 +91,11 @@
                                     <span>{{terminology type="resource" term="user"}}</span>
                                 </a>
                                 {{/get}}
+                                {{#foreach @root.resource filter="template:REGEX:member"}}
+                                <a class="navigation-item" href="/backend/{{code}}">
+                                    <span>{{name}}</span>
+                                </a>
+                                {{/foreach}}
                             </div>
                         </div>
                     {{/get}}

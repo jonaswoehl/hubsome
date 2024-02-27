@@ -10,6 +10,7 @@ import articleCreate from "./article/create.js";
 import articleDelete from "./article/delete.js";
 import articleImport from "./article/import.js";
 import articleUpdate from "./article/update.js";
+import backupCreate from "./backup/create.js";
 import businessCreate from "./business/create.js";
 import businessDelete from "./business/delete.js";
 import businessUpdate from "./business/update.js";
@@ -29,10 +30,11 @@ import fileCreateFileDirectory from "./file/create-file-directory.js";
 import fileCreateMediaDirectory from "./file/create-media-directory.js";
 import fileDelete from "./file/delete.js";
 import fileUploadFile from "./file/upload-file.js";
+import fileUploadMedia from "./file/upload-media.js";
+import fileUploadTheme from "./file/upload-theme.js";
 import fileNavigateBrowser from "./file/navigate-browser.js";
 import fileRenderInformation from "./file/render-information.js";
 import fileUpdate from "./file/update.js";
-import fileUploadMedia from "./file/upload-media.js";
 import inquiryCreate from "./inquiry/create.js";
 import inquiryDelete from "./inquiry/delete.js";
 import inquiryUpdate from "./inquiry/update.js";
@@ -62,6 +64,10 @@ import postUpdate from "./post/update.js";
 import promotionCreate from "./promotion/create.js";
 import promotionDelete from "./promotion/delete.js";
 import promotionUpdate from "./promotion/update.js";
+import resourceCreate from "./resource/create.js";
+import resourceCreateItem from "./resource/create-item.js";
+import resourceDelete from "./resource/delete.js";
+import resourceUpdate from "./resource/update.js";
 import roleCreate from "./role/create.js";
 import roleDelete from "./role/delete.js";
 import roleUpdate from "./role/update.js";
@@ -79,6 +85,7 @@ import settingCoreUpdateLinkage from "./setting/core/update_linkage.js";
 import settingCoreUpdateSocial from "./setting/core/update_social.js";
 import settingCoreUpdateTerminology from "./setting/core/update_terminology.js";
 import settingThemeUpdateViewMapping from "./setting/theme/update-view-mapping.js";
+import settingThemeSetActive from "./setting/theme/set-active.js";
 import setupCreateMailbox from "./setup/create-mailbox.js";
 import setupCreateUser from "./setup/create-user.js";
 import setupSetLanguage from "./setup/set-language.js";
@@ -108,6 +115,7 @@ export default {
     "article/delete": articleDelete,
     "article/import": articleImport,
     "article/update": articleUpdate,
+    "backup/create": backupCreate,
     "business/create": businessCreate,
     "business/delete": businessDelete,
     "business/update": businessUpdate,
@@ -125,6 +133,7 @@ export default {
     "field/update": fieldUpdate,
     "file/upload-file": fileUploadFile,
     "file/upload-media": fileUploadMedia,
+    "file/upload-theme": fileUploadTheme,
     "file/create-file-directory": fileCreateFileDirectory,
     "file/create-media-directory": fileCreateMediaDirectory,
     "file/delete": fileDelete,
@@ -160,6 +169,10 @@ export default {
     "promotion/create": promotionCreate,
     "promotion/delete": promotionDelete,
     "promotion/update": promotionUpdate,
+    "resource/create": resourceCreate,
+    "resource/create-item": resourceCreateItem,
+    "resource/delete": resourceDelete,
+    "resource/update": resourceUpdate,
     "role/create": roleCreate,
     "role/delete": roleDelete,
     "role/update": roleUpdate,
@@ -177,6 +190,7 @@ export default {
     "setting/core/update-social": settingCoreUpdateSocial,
     "setting/core/update-terminology": settingCoreUpdateTerminology,
     "setting/theme/update-view-mapping": settingThemeUpdateViewMapping,
+    "setting/theme/set-active": settingThemeSetActive,
     "setup/create-mailbox": setupCreateMailbox,
     "setup/create-user": setupCreateUser,
     "setup/set-language": setupSetLanguage,

@@ -1,6 +1,7 @@
 import * as database from "../../database/index.js";
 import * as config from "../../../config.js";
 import * as locale from "../../locale/index.js";
+import { markField } from "../../database/field/shared.js";
 
 import path from "path";
 
@@ -295,6 +296,22 @@ async function initializeDatabaseApi() {
         cache.delete("api");
         cache.set("api", api);
         return api
+    } catch (error) {
+        throw error
+    }
+}
+
+async function initializeDatabaseBackup() {
+    try {
+        const backup = await database.backup.all.get();
+        if (backup) {
+            for (const item of backup) {
+                await database.backup.shared.extend(item)
+            }
+        }
+        cache.delete("backup");
+        cache.set("backup", backup);
+        return backup
     } catch (error) {
         throw error
     }
@@ -855,6 +872,27 @@ async function initializeListener(themeData) {
     }
 }
 
+async function initializeDatabaseResource() {
+    const resource = await database.resource.all.get();
+    if (resource) {
+        for (const item of resource) {
+            database.resource.shared.extend(item)
+            const resources = await database[item.template].all.get(item.code);
+            if (resources) {
+                for (const resourceItem of resources) {
+                    markField(item.code, resourceItem)
+                    resourceItem._resource = item.template;
+                    resourceItem._resource_alias = item.code;
+                }
+            }
+            cache.set(item.code, resources)
+        }
+    }
+    cache.delete("resource");
+    cache.set("resource", resource);
+    return resource
+}
+
 async function initialize() {
     try {
         await initializeListener();
@@ -865,12 +903,16 @@ async function initialize() {
 
         // field
         await initializeDatabaseField();
+
+        await initializeDatabaseResource();
         // advisor
         await initializeDatabaseAdvisor();
         // article
         await initializeDatabaseArticle();
         // api
         await initializeDatabaseApi();
+        // backup
+        await initializeDatabaseBackup();
         // business
         await initializeDatabaseBusiness();
         // cart
@@ -949,6 +991,7 @@ export {
     initialize,
     initializeDatabaseAdvisor,
     initializeDatabaseApi,
+    initializeDatabaseBackup,
     addDatabaseArticle,
     initializeDatabaseArticle,
     updateDatabaseArticle,
@@ -984,5 +1027,6 @@ export {
     initializeDatabaseToken,
     initializeDatabaseUser,
     initializeDatabaseVacancy,
-    initializeListener
+    initializeListener,
+    initializeDatabaseResource
 }

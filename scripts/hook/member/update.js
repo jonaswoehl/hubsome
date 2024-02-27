@@ -17,7 +17,7 @@ const database = {
     }
 }
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeDatabaseBusiness, initializeDatabaseMember } from "../../core/cache/core.js";
+import { getResourceByKey, initializeDatabaseBusiness, initializeDatabaseMember, initializeDatabaseResource } from "../../core/cache/core.js";
 const core = {
     cache: {
         core: {
@@ -30,25 +30,28 @@ const core = {
     }
 }
 
-export default async function (memberData) {
+export default async function (memberData, resourceCode) {
     try {
         const {
             uuid
         } = memberData;
-        await database.member.data.update(memberData);
+        await database.member.data.update(memberData, resourceCode);
         if (memberData.field.length > 0) {
             for (const { code, value } of memberData.field) {
                 const fieldData = await database.field.data.getByCode(code);
                 if (!fieldData) {
                     throw `field with code ${code} not found`
                 }
-                await database.field.shared.updateResourceField("member", uuid, value, fieldData);
+                await database.field.shared.updateResourceField(resourceCode ?? "member", uuid, value, fieldData);
             }
         }
         await initializeDatabaseMember();
+        if (resourceCode) {
+            await initializeDatabaseResource()
+        }
         await initializeDatabaseBusiness();
         await core.cache.session.rebuild();
-        return getResourceByKey("member", "uuid", uuid)
+        return getResourceByKey(resourceCode ?? "member", "uuid", uuid)
     } catch(error) {
         throw error
     }

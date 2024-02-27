@@ -11,7 +11,7 @@ import * as shared from "../../shared/index.js";
 import { Init as ConfigInit } from "./config.js";
 
 
-function create(memberData) {
+function create(memberData, resourceCode) {
     return new Promise(function (resolve, reject) {
         const {
             uuid = shared.uuid.create(),
@@ -31,8 +31,8 @@ function create(memberData) {
             throw "missing created_by"
         }
         connection.query({
-            sql: "INSERT INTO member (uuid, business_uuid, gender_uuid, first_name, last_name, email, config, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, business_uuid, gender_uuid, first_name, last_name, email, JSON.stringify(config), active, created_by]
+            sql: "INSERT INTO ?? (uuid, business_uuid, gender_uuid, first_name, last_name, email, config, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [resourceCode ?? "member", uuid, business_uuid, gender_uuid, first_name, last_name, email, JSON.stringify(config), active, created_by]
         }, async function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -77,11 +77,11 @@ function getUuid(memberEmail) {
     })
 }
 
-function remove(memberUuid) {
+function remove(memberUuid, resourceCode) {
     return new Promise(function (resolve, reject) {
         connection.query({
-            sql: "DELETE FROM member WHERE uuid=?",
-            values: [memberUuid]
+            sql: "DELETE FROM ?? WHERE uuid=?",
+            values: [resourceCode ?? "member", memberUuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -92,7 +92,7 @@ function remove(memberUuid) {
     })
 }
 
-function update(memberData) {
+function update(memberData, resourceCode) {
     return new Promise(async function (resolve, reject) {
         const {
             uuid,
@@ -114,8 +114,8 @@ function update(memberData) {
             throw "missing updated_by"
         }
         connection.query({
-            sql: "UPDATE member SET gender_uuid=?, first_name=?, last_name=?, email=?, business_uuid=?, active=?, updated_by=? WHERE uuid=?",
-            values: [gender_uuid, first_name, last_name, email, business_uuid, active, updated_by, uuid]
+            sql: "UPDATE ?? SET gender_uuid=?, first_name=?, last_name=?, email=?, business_uuid=?, active=?, updated_by=? WHERE uuid=?",
+            values: [resourceCode ?? "member", gender_uuid, first_name, last_name, email, business_uuid, active, updated_by, uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -148,4 +148,11 @@ function verifyEmail(email) {
     })
 }
 
-export { create, get, getUuid, remove, update, verifyEmail };
+export { 
+    create, 
+    get, 
+    getUuid, 
+    remove, 
+    update, 
+    verifyEmail 
+}

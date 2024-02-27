@@ -5,7 +5,7 @@ export default async function (target, options, utility) {
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: updated_by } = session.getIssuer();
-        const { uuid } = options;
+        const { uuid, resource_alias } = options;
         const memberData = {
             uuid,
             first_name: undefined,
@@ -37,7 +37,7 @@ export default async function (target, options, utility) {
                     break;
             }
         }
-        await hook["member/update"](memberData);
+        await hook["member/update"](memberData, resource_alias);
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-success", `Mitglied ${memberData.first_name} ${memberData.last_name} erfolgreich aktualisiert.`);
     } catch(error) {

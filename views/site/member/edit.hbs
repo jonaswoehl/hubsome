@@ -1,5 +1,10 @@
-{{#get @root.member (concat "uuid:" connection.request.query.uuid)}}
-    <form {{on "submit" "member/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
+{{#if _resource}}
+    {{set "resource_string" _resource.code}}
+{{else}}
+    {{set "resource_string" "member"}}
+{{/if}}
+{{#get (lookup @root resource_string) (concat "uuid:" connection.request.query.uuid)}}
+    <form {{on "submit" "member/update" option-uuid=uuid option-resource_alias=../resource_string target=":is(input, select, textarea)[name]:not([name=query])"}}>
         <aside>
 
         </aside>

@@ -1,0 +1,23 @@
+{{#get @root.resource (concat "uuid:" connection.request.query.uuid)}}
+    <form {{on "submit" "resource/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
+        <aside>
+        </aside>
+        <div>
+            {{> resource-edit-header}}
+            <section>
+                <label for="code">ID</label>
+                <input type="text" name="code" value="{{code}}">
+                <label for="name">Bezeichnung</label>
+                <input type="text" name="name" value="{{name}}">
+                <label for="template">Vorlage</label>
+                <select name="template">
+                    {{#foreach @root.template_valid}}
+                        <option value="{{this}}" {{#has this "===" ../template}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
+                    {{/foreach}}
+                </select>
+            </section>
+        </div>
+        <aside>
+        </aside>
+    </form>
+{{/get}}

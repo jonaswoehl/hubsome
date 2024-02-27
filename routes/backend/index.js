@@ -30,6 +30,7 @@ import policyRoute from "./policy.js";
 import postRoute from "./post.js";
 import promotionRoute from "./promotion.js";
 import inquiryRoute from "./inquiry.js";
+import resourceRoute from "./resource.js";
 import roleRoute from "./role.js";
 import scriptRoute from "./script.js";
 import settingRoute from "./setting.js";
@@ -156,6 +157,7 @@ router.use("/policy", policyRoute);
 router.use("/post", postRoute);
 router.use("/promotion", promotionRoute);
 router.use("/inquiry", inquiryRoute);
+router.use("/resource", resourceRoute);
 router.use("/role", roleRoute);
 router.use("/script", scriptRoute);
 router.use("/signin", signinRoute);
@@ -164,5 +166,31 @@ router.use("/user", userRoute);
 router.use("/vacancy", vacancyRoute);
 router.use("/setting", settingRoute);
 
+router.use("/:resource/:action?", function(req, res, next) {
+    const resourceAvailable = core.cache.core.get("resource");
+    const resourceRequest = resourceAvailable.find(function(item) {
+        return item.code === req.params.resource
+    })
+    if (!resourceRequest) {
+        return next()
+    }
+    switch (req.params.action) {
+        case "edit":
+            res.render(`site/${resourceRequest.template}/edit`, {
+                _resource: resourceRequest
+            })
+            break;
+        case undefined:
+            res.render(`site/${resourceRequest.template}/index`, {
+                _resource: resourceRequest
+            })
+            break;
+        default:
+            return next();
+    }
+})
+
 export default router;
-export { getDataset }
+export { 
+    getDataset 
+}

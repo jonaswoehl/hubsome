@@ -302,15 +302,18 @@ async function getShared(context, requestTarget, options) {
         context.vacancy = core.cache.core.get("vacancy")?.filter(function (item) {
             return item.active
         }) ?? null;
-
-
-        const cacheCoreCart = core.cache.core.get("cart");
+        
         if (context.session.guest) {
-            context.session.guest.cart = cacheCoreCart.find(function (cartItem) {
+            context.session.guest.cart = core.cache.core.get("cart")?.find(function (cartItem) {
                 return cartItem.resource === "guest" && cartItem.resource_uuid === context.session.guest.uuid
             }) ?? null;
         }
-
+        const resource = core.cache.core.get("resource");
+        if (resource) {
+            for (const item of resource) {
+                context[item.code] = core.cache.core.get(item.code)
+            }
+        }
         return context
     } catch (error) {
         throw error

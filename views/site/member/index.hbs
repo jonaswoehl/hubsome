@@ -2,7 +2,11 @@
 
 </aside>
 <div>
-    {{> resource-list resource=member resource_string="member"}}
+    {{#if _resource}}
+        {{> resource-list resource=(lookup @root _resource.code) resource_string="member" resource_alias=_resource.code}}
+    {{else}}
+        {{> resource-list resource=advisor resource_string="member"}}
+    {{/if}}
     {{#*inline "overlay/resource-add"}}
         <label for="gender">Geschlecht</label>
         <select name="gender">

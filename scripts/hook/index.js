@@ -14,6 +14,7 @@ import apiRouteBusinessList from "./api/route/business/list.js";
 import apiRouteOrderCreate from "./api/route/order/create.js";
 import apiRouteRegistered from "./api/route/registered.js";
 import articleCreate from "./article/create.js";
+import articleDelete from "./article/delete.js";
 import articleUpdate from "./article/update.js";
 import businessCreate from "./business/create.js";
 import businessDelete from "./business/delete.js";
@@ -42,6 +43,7 @@ import fileMediaCreateDirectory from "./file/media/create-directory.js";
 import fileMediaCreateFile from "./file/media/create_file.js";
 import fileMediaGetForResource from "./file/media/get-for-resource.js";
 import fileSharedDelete from "./file/shared/delete.js";
+import fileSharedMove from "./file/shared/move.js";
 import fileSharedReplace from "./file/shared/replace.js";
 import fileSharedUpdate from "./file/shared/update.js";
 import importResourceCreate from "./import/resource/create.js";
@@ -74,6 +76,9 @@ import promotionCreate from "./promotion/create.js";
 import promotionDelete from "./promotion/delete.js";
 import promotionUpdate from "./promotion/update.js";
 import renderSite from "./render/site.js";
+import resourceCreate from "./resource/create.js";
+import resourceDelete from "./resource/delete.js";
+import resourceUpdate from "./resource/update.js";
 import roleCreate from "./role/create.js";
 import roleDelete from "./role/delete.js";
 import roleUpdate from "./role/update.js";
@@ -120,6 +125,7 @@ export default {
     "api/route/order/create": apiRouteOrderCreate,
     "api/route/registered": apiRouteRegistered,
     "article/create": articleCreate,
+    "article/delete": articleDelete,
     "article/update": articleUpdate,
     "business/create": businessCreate,
     "business/delete": businessDelete,
@@ -149,6 +155,7 @@ export default {
     "file/media/createFile": fileMediaCreateFile,
     "file/media/get-for-resource": fileMediaGetForResource,
     "file/shared/delete": fileSharedDelete,
+    "file/shared/move": fileSharedMove,
     "file/shared/replace": fileSharedReplace,
     "file/shared/update": fileSharedUpdate,
     "import/resource/create": importResourceCreate,
@@ -181,6 +188,9 @@ export default {
     "promotion/delete": promotionDelete,
     "promotion/update": promotionUpdate,
     "render/site": renderSite,
+    "resource/create": resourceCreate,
+    "resource/delete": resourceDelete,
+    "resource/update": resourceUpdate,
     "role/create": roleCreate,
     "role/delete": roleDelete,
     "role/update": roleUpdate,

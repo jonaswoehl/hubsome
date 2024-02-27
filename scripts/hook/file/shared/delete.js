@@ -13,6 +13,7 @@ import { createPathRelative, makePathAbsolute } from "../../../file/utility.js";
 import deleteForResource from "../media/delete-for-resource.js";
 import { initializeDatabaseFile } from "../../../core/cache/core.js";
 import { rebuild } from "../../../core/cache/session.js";
+import { initializeCache as initializeMediaCache } from "../../../helper/media.js";
 const core = {
     cache: {
         core: {
@@ -58,6 +59,9 @@ export default async function (fileUuid) {
             }
         }
         await core.cache.core.initializeDatabaseFile();
+        if (fileData.kind === "media") {
+            initializeMediaCache();
+        }
         await core.cache.session.rebuild();
         return true
     } catch (error) {
