@@ -27,6 +27,7 @@ const core = {
 }
 
 import { rename } from "../../../file/system.js";
+import { initializeCache as initializeMediaCache } from "../../../helper/media.js";
 const file = {
     system: {
         rename
@@ -46,6 +47,9 @@ export default async function (fileData) {
         await core.cache.core.initializeDatabaseFile();
         await initializeDatabasePolicy();
         await core.cache.session.rebuild();
+        if (fileDataCurrent.kind === "media") {
+            initializeMediaCache()
+        }
         return core.cache.core.getResourceByKey("file", "uuid", fileData.uuid, false)
     } catch(error) {
         throw error
