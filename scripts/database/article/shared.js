@@ -9,7 +9,6 @@ import { get } from "./data.js";
 import * as file from "../../file/index.js";
 import * as core from "../../core/index.js"
 import * as config from "../../../config.js";
-import path from "path";
 import { markField } from "../field/shared.js";
 const database = {
     article: {

@@ -1,22 +1,7 @@
-/*
-needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-e.g. database
-*/
 import connection from "../setup/connection.js";
-import * as event from "../event/index.js";
-import * as country from "../country/index.js";
-const database = {
-	event: event,
-	country: country
-}
 import * as file from "../../file/index.js";
 import * as shared from "../../shared/index.js";
 
-/*
-creates a new business in the database
-usage:
-  busines.data.get([businessUuid])
-*/
 function create(businessData) {
 	return new Promise(function (resolve, reject) {
 		const {

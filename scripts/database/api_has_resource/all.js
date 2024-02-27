@@ -8,11 +8,7 @@ function get() {
             if (error) {
                 return reject()
             }
-            if (results.length > 0) {
-                resolve(results)
-            } else {
-                resolve(null)
-            }
+            resolve(results.length > 0 ? results : null)
         })
     })
 }

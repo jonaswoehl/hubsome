@@ -1,15 +1,10 @@
-// --------------------------------------------------
-// node modules
-// --------------------------------------------------
+
 import express from "express";
 const router = express.Router();
-// --------------------------------------------------
-// custom modules
-// --------------------------------------------------
+
 import { Status } from "../../scripts/shared/status.js";
 import * as core from "../../scripts/core/index.js";
 import * as route from "../../scripts/route/index.js";
-import * as locale from "../../scripts/locale/index.js";
 import * as theme from "../../scripts/theme/index.js";
 import { getRenderingSiteLayout } from "../../scripts/theme/active.js";
 import hook from "../../scripts/hook/index.js";
@@ -38,10 +33,10 @@ router.get("/*", async function (req, res) {
     const localeAssigned = res.locals.connection.request.locale;
     const routeItem = route.slug.getRouteItem(req.params["0"], localeAssigned);
     const siteMap = new Map();
-    for (const page of core.cache.core.get("page")) {
+    for (const page of core.cache.core.get("page") ?? []) {
         siteMap.set(page.slug, page);
     }
-    for (const post of core.cache.core.get("post")) {
+    for (const post of core.cache.core.get("post") ?? []) {
         siteMap.set(post.slug, post);
     }
     let slug = route.slug.extractFromRouteItem(routeItem);
@@ -79,7 +74,6 @@ router.get("/*", async function (req, res) {
         }
         return renderSite(siteDataForIssuer);
     } catch (error) {
-        console.log(error)
         const isPrivate = accessIsPrivate(req, res);
         if (isPrivate) {
             return res.render("private", getPrivateRenderingOptions())
@@ -177,6 +171,8 @@ router.get("/*", async function (req, res) {
         // --------------------
         // database.event.data.create("page", siteDataLocalized.uuid, "view");
         console.log(`it took ${performance.now() - t0} ms from start to before render`)
+        console.log(theme.active.getRenderingSiteLayout(siteDataLocalized))
+        console.log(theme.active.getRenderingSiteLayout(siteDataLocalized))
         return res.render(theme.active.getRenderingSiteView(siteDataLocalized), {
             layout: getRenderingSiteLayout(siteDataLocalized),
             slug,

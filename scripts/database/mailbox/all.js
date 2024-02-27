@@ -1,5 +1,4 @@
 import connection from "../setup/connection.js";
-import * as shared from "../../shared/index.js";
 
 function get() {
     return new Promise(function (resolve, reject) {
@@ -9,14 +8,7 @@ function get() {
             if (error) {
                 reject(error)
             } else {
-                switch (results.length) {
-                    case 0:
-                        resolve(null);
-                        break;
-                    default:
-                        resolve(results);
-                        break;
-                }
+                resolve(results.length > 0 ? results : null)
             }
         })
     })

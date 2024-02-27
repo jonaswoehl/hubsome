@@ -1,6 +1,5 @@
 import connection from "../setup/connection.js";
 
-
 function get() {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -9,7 +8,7 @@ function get() {
             if (error) {
                 reject(error)
             } else {
-                resolve(results);
+                resolve(results.length > 0 ? results : null)
             }
         })
     })
@@ -23,7 +22,7 @@ function getIsoCode() {
             if (error) {
                 reject(error)
             } else {
-                resolve(results)
+                resolve(results.length > 0 ? results : null)
             }
         })
     })

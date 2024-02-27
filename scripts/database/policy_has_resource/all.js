@@ -1,7 +1,7 @@
 import connection from "../setup/connection.js";
 
 function get(policyUuid) {
-    return new Promise(function(resolve, reject) {
+    return new Promise(function (resolve, reject) {
         connection.query({
             sql: "SELECT * FROM policy_has_resource WHERE policy_uuid=?",
             values: [policyUuid]
@@ -9,18 +9,14 @@ function get(policyUuid) {
             if (error) {
                 reject(error)
             } else {
-                if (results.length > 0) {
-                    resolve(results)
-                } else {
-                    resolve(null)
-                }
+                resolve(results.length > 0 ? results : null)
             }
         })
     })
 }
 
 function getByResource(policyUuid, resource) {
-    return new Promise(function(resolve, reject) {
+    return new Promise(function (resolve, reject) {
         connection.query({
             sql: "SELECT * FROM policy_has_resource WHERE policy_uuid=? AND resource=?",
             values: [policyUuid, resource]
@@ -38,8 +34,8 @@ function getByResource(policyUuid, resource) {
     })
 }
 
-function clear (policyUuid) {
-    return new Promise(function(resolve, reject) {
+function clear(policyUuid) {
+    return new Promise(function (resolve, reject) {
         connection.query({
             sql: "DELETE FROM policy_has_resource WHERE policy_uuid=?",
             values: [policyUuid]

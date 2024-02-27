@@ -45,7 +45,6 @@ async function execute() {
     logPerformance("theme cache");
     core.engine.initializeFrontend();
     logPerformance("engine");
-    setMaintenanceMode(true);
     buildCache();
 }
 
@@ -54,9 +53,7 @@ async function buildCache() {
         // ----------
         // caches
         // ----------
-        // session
         core.cache.session.clear();
-        // core
         core.cache.core.clear();
         // theme
         await core.cache.core.initialize();
@@ -108,6 +105,7 @@ async function buildCache() {
         setMaintenanceMode(false);
         return
     } catch(error) {
+        console.log(error)
         throw error
     }
 }

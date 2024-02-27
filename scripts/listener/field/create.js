@@ -18,7 +18,7 @@ export default async function (target, options, utility) {
             }
             fieldData[item.attributes.name] = item.value;
         }
-        const fieldDataCreated = await hook["field/create"](fieldData);
+        await hook["field/create"](fieldData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-success", `Feld ${fieldData.name} erfolgreich erstellt.`);

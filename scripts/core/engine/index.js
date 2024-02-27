@@ -11,7 +11,7 @@ const configDefault = {
     layout_directory: undefined,
     layout_default: "default",
     view_default: "default",
-    cache: process.env.NODE_ENV === "production" ? true : false,
+    cache: process.env.NODE_ENV === "production",
     identifier: undefined,
     data: undefined
 }
@@ -96,9 +96,9 @@ class Engine {
                 ...this.config.helpers
             },
             partials: await this.getPartials({
-                cache: cache
+                cache
             }),
-            cache: cache
+            cache
         };
         if (options) {
             renderOptions.data = Object.assign(renderOptions.data, options.data);
@@ -239,6 +239,7 @@ class Engine {
                 return cache[filePath]
             } catch(error) {
                 delete cache[filePath]
+                throw error
             }
         } catch(error) {
             throw error

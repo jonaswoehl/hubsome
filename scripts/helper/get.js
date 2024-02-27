@@ -15,6 +15,6 @@ export default function (context, query, options) {
         }
         return result ? options.fn(result) : options.inverse(this)
     } catch(error) {
-        throw error
+        return error
     }
 }

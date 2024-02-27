@@ -4,12 +4,8 @@ function get() {
     return new Promise(function(resolve, reject) {
         connection.query({
             sql: "SELECT * FROM chat_has_resource"
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results)
-            }
+        }, function(error, results, fields) {
+            resolve(results.length > 0 ? results : null)
         })
     })
 }

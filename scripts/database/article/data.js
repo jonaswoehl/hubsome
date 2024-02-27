@@ -1,18 +1,6 @@
-// --------------------------------------------------
-// needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database
-// --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 import * as file from "../../file/index.js";
-import * as articleShared from "./shared.js";
-import * as databaseField from "../field/index.js";
-const database = {
-    article: {
-        shared: articleShared
-    },
-    field: databaseField
-}
 
 class InitConfig {
     constructor() {
@@ -23,15 +11,15 @@ class InitConfig {
 function create(articleData) {
     return new Promise(function (resolve, reject) {
         try {
-            const { 
+            const {
                 uuid = shared.uuid.create(),
-                reference_number = null, 
-                name = null, 
-                config = null, 
-                active = false, 
-                description = null, 
-                vendor_uuid = null, 
-                created_by 
+                reference_number = null,
+                name = null,
+                config = null,
+                active = false,
+                description = null,
+                vendor_uuid = null,
+                created_by
             } = articleData;
             if (!created_by) {
                 throw "missing created_by"
@@ -45,7 +33,7 @@ function create(articleData) {
                 }
                 resolve()
             })
-        } catch(error) {
+        } catch (error) {
             reject(error)
         }
     })
@@ -66,6 +54,21 @@ function get(uuid) {
                 } else {
                     resolve(null)
                 }
+            }
+        })
+    })
+}
+
+function remove(uuid) {
+    return new Promise(function (resolve, reject) {
+        connection.query({
+            sql: "DELETE FROM article WHERE uuid=?",
+            values: [uuid]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
             }
         })
     })
@@ -141,7 +144,7 @@ function update(articleData) {
                 }
                 resolve()
             })
-        } catch(error) {
+        } catch (error) {
             reject(error)
         }
     })
@@ -200,11 +203,11 @@ function updateConfig(uuid, config) {
 }
 
 function updateProperty(uuid, property, value) {
-    return new Promise(function(resolve, reject) {
+    return new Promise(function (resolve, reject) {
         connection.query({
             sql: "UPDATE article SET ??=? WHERE uuid=?",
             values: [property, value, uuid]
-        }, function(error, results, fields) {
+        }, function (error, results, fields) {
             if (error) {
                 reject(error)
             } else {
@@ -214,4 +217,15 @@ function updateProperty(uuid, property, value) {
     })
 }
 
-export { InitConfig, create, get, getActive, getByReferenceNumber, update, migrate, updateConfig, updateProperty };
+export {
+    InitConfig,
+    create,
+    get,
+    getActive,
+    getByReferenceNumber,
+    update,
+    migrate,
+    updateConfig,
+    updateProperty,
+    remove
+}
