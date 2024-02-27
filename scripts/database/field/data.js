@@ -1,6 +1,6 @@
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
-import { resource as resourceValid } from "./shared.js";
+import { getResourceValid } from "./shared.js";
 
 function get(fieldUuid) {
     return new Promise(function(resolve, reject) {
@@ -54,6 +54,7 @@ function create(fieldData) {
             localize = false,
             created_by
         } = fieldData;
+        const resourceValid = getResourceValid();
         if (!resourceValid.includes(resource)) {
             throw `invalid resource ${resource}`
         }
@@ -70,7 +71,7 @@ function create(fieldData) {
     })
 }
 
-function update(fieldData) {
+function update(fieldData, skipResourceValidation) {
     return new Promise(function(resolve, reject) {
         const {
             uuid,
@@ -84,8 +85,11 @@ function update(fieldData) {
             localize = false,
             updated_by
         } = fieldData;
-        if (!resourceValid.includes(resource)) {
-            throw `invalid resource ${resource}`
+        if (!skipResourceValidation) {
+            const resourceValid = getResourceValid();
+            if (!resourceValid.includes(resource)) {
+                throw `invalid resource ${resource}`
+            }
         }
         for (const key in fieldData) {
             if (fieldData[key] === undefined) {

@@ -9,6 +9,19 @@ const database = {
 
 const resource = ["advisor", "article", "business", "division", "member", "membership", "page", "post", "promotion", "user"];
 
+function getResourceValid() {
+    const resources = core.cache.core.get("resource");
+    if (!resources) {
+        return resource
+    }
+    const result = [];
+    result.push(...resource);
+    result.push(...resources.map(function(item) {
+        return item.code
+    }))
+    return result
+}
+
 const typeDefault = [
     {
         uuid: "text",
@@ -241,5 +254,6 @@ export {
     composeField,
     markField,
     segmentField,
-    extend
+    extend,
+    getResourceValid
 }

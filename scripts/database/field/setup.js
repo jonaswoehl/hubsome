@@ -28,6 +28,10 @@ export default {
             type: "VARCHAR(255)",
             required: true
         },
+        description: {
+            type: "TEXT",
+            default: null
+        },
         prefix: {
             type: "VARCHAR(255)",
             default: null
