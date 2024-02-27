@@ -643,8 +643,9 @@ textarea {
     height: fit-content;
 }
 
-input[disabled] {
+:is(input, button)[disabled] {
     opacity: 0.2;
+    pointer-events: none;
 }
 
 label {
