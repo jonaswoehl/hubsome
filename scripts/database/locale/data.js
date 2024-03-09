@@ -62,7 +62,7 @@ function getByResourceAndLocale(resource, resourceUuid, resourceProperty, locale
     })
 }
 
-async function updateLanguageAvailable(columnName) {
+async function updateLanguageAvailable() {
     // get all languages that should be localized
     const languageAvailable = await database.setting.core.language.getAvailable();
     if (!languageAvailable) {
