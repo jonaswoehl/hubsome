@@ -76,12 +76,13 @@ import scriptDelete from "./script/delete.js";
 import scriptUpdate from "./script/update.js";
 import settingBackendUpdateTheme from "./setting/backend/update_theme.js";
 import settingCoreRefreshLinkage from "./setting/core/refresh-linkage.js";
-import settingCoreUpdateAccess from "./setting/core/update_access.js";
+import settingCoreUpdateAccess from "./setting/core/update-access.js";
 import settingCoreUpdateBrand from "./setting/core/update_brand.js";
 import settingCoreUpdateImage from "./setting/core/update_image.js";
 import settingCoreUpdateLanguage from "./setting/core/update_language.js";
 import settingCoreUpdateLink from "./setting/core/update_link.js";
 import settingCoreUpdateLinkage from "./setting/core/update_linkage.js";
+import settingCoreUpdateSeo from "./setting/core/update-seo.js";
 import settingCoreUpdateSocial from "./setting/core/update_social.js";
 import settingCoreUpdateTerminology from "./setting/core/update_terminology.js";
 import settingThemeUpdateViewMapping from "./setting/theme/update-view-mapping.js";
@@ -187,6 +188,7 @@ export default {
     "setting/core/update-language": settingCoreUpdateLanguage,
     "setting/core/update-link": settingCoreUpdateLink,
     "setting/core/update-linkage": settingCoreUpdateLinkage,
+    "setting/core/update-seo": settingCoreUpdateSeo,
     "setting/core/update-social": settingCoreUpdateSocial,
     "setting/core/update-terminology": settingCoreUpdateTerminology,
     "setting/theme/update-view-mapping": settingThemeUpdateViewMapping,

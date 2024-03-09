@@ -92,10 +92,12 @@ import sectionCreate from "./section/create.js";
 import sessionPrivateRequest from "./session/private/request.js";
 import sessionSigninRequest from "./session/signin/request.js";
 import sessionSigninVerify from "./session/signin/verify.js";
+import settingCoreUpdateAccess from "./setting/core/update-access.js";
 import settingCoreUpdateBrand from "./setting/core/update-brand.js";
 import settingCoreUpdateLanguage from "./setting/core/update-language.js";
 import settingCoreUpdateLink from "./setting/core/update-link.js";
 import settingCoreUpdateLinkage from "./setting/core/update-linkage.js";
+import settingCoreUpdateSeo from "./setting/core/update-seo.js";
 import settingCoreUpdateSocial from "./setting/core/update-social.js";
 import settingThemeUpdateViewMapping from "./setting/theme/update-view-mapping.js";
 import setupComplete from "./setup/complete.js";
@@ -205,10 +207,12 @@ export default {
     "session/private/request": sessionPrivateRequest,
     "session/signin/request": sessionSigninRequest,
     "session/signin/verify": sessionSigninVerify,
+    "setting/core/update-access": settingCoreUpdateAccess,
     "setting/core/update-brand": settingCoreUpdateBrand,
     "setting/core/update-language": settingCoreUpdateLanguage,
     "setting/core/update-link": settingCoreUpdateLink,
     "setting/core/update-linkage": settingCoreUpdateLinkage,
+    "setting/core/update-seo": settingCoreUpdateSeo,
     "setting/core/update-social": settingCoreUpdateSocial,
     "setting/theme/update-view-mapping": settingThemeUpdateViewMapping,
     "setup/complete": setupComplete,
