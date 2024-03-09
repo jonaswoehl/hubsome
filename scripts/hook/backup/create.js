@@ -18,19 +18,32 @@ class BackupInit {
 }
 
 import { initializeDatabaseBackup, getResourceByKey } from "../../core/cache/core.js";
+import { rebuild } from "../../core/cache/session.js";
+const core = {
+    cache: {
+        session: {
+            rebuild
+        }
+    }
+}
 
 export default async function(backupData) {
     const uuid = createUuid();
     backupData.uuid = uuid;
+    const resources = await database.resource.all.get();
     const tables = await database.setup.backup.getTableAll();
     const data = {};
     for (const table of tables) {
-        data[table] = await database[table].all.get();
+        const resourceAlias = resources?.find(function(item) {
+            return item.code === table
+        });
+        data[table] = await database[resourceAlias?.template ?? table].all.get(resourceAlias?.code ?? undefined);
     }
     const backupContent = new BackupInit(data);
     const fileData = await fileBackupCreate(backupData, backupContent);
     backupData.file_uuid = fileData.uuid;
     await database.backup.data.create(backupData);
     await initializeDatabaseBackup();
+    await core.cache.session.rebuild("backend");
     return getResourceByKey("backup", "uuid", uuid)
 }
