@@ -2,13 +2,15 @@ import { create } from "../../shared/uuid.js";
 import fieldValidateProperty from "../../hook/field/validate-property.js";
 
 class Insert {
-    constructor(slug, title) {
+    constructor(slug, title, searchExclude, sitemapExclude) {
         this.uuid = create();
         this.slug = slug;
         this.title = title;
         this.default = true;
         this.published = true;
         this.restricted = false;
+        this.search_exclude = searchExclude;
+        this.sitemap_exclude = sitemapExclude;
         this.created_by = "setup";
     }
 }
@@ -34,15 +36,18 @@ export default {
         },
         title: {
             type: "TEXT",
-            default: null
+            default: null,
+            localize: true
         },
         description: {
             type: "TEXT",
-            default: null
+            default: null,
+            localize: true
         },
         html: {
             type: "LONGTEXT",
-            default: null
+            default: null,
+            localize: true
         },
         css: {
             type: "LONGTEXT",
@@ -51,6 +56,16 @@ export default {
         js: {
             type: "LONGTEXT",
             default: null
+        },
+        meta_title: {
+            type: "TEXT",
+            default: null,
+            localize: true
+        },
+        meta_description: {
+            type: "TEXT",
+            default: null,
+            localize: true
         },
         published: {
             type: "BOOLEAN",
@@ -61,6 +76,14 @@ export default {
             default: 0
         },
         default: {
+            type: "BOOLEAN",
+            default: 0
+        },
+        search_exclude: {
+            type: "BOOLEAN",
+            default: 0
+        },
+        sitemap_exclude: {
             type: "BOOLEAN",
             default: 0
         },
@@ -91,10 +114,10 @@ export default {
         }
     },
     insert: [
-        new Insert("index", "Start"),
-        new Insert("signin", "Anmelden"),
-        new Insert("share", "Freigabe"),
-        new Insert("status", "Status")
+        new Insert("index", "Start", false, false),
+        new Insert("signin", "Anmelden", false, false),
+        new Insert("share", "Freigabe", true, true),
+        new Insert("status", "Status", true, true)
     ],
     deleteColumnCheck: async function (name) {
         const isProperty = await fieldValidateProperty("page", name);

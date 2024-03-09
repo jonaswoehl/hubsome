@@ -27,8 +27,12 @@ function create(pageData) {
             html = null,
             css = null,
             js = null,
+            meta_title = null,
+            meta_description = null,
             restricted = false,
             published = false,
+            search_exclude = false,
+            sitemap_exclude = false,
             created_by
         } = pageData;
         for (const key of ["slug", "created_by"]) {
@@ -37,8 +41,8 @@ function create(pageData) {
             }
         }
         connection.query({
-            sql: "INSERT INTO page (uuid, slug, title, html, css, js, restricted, published, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, slug, title, html, css, js, restricted, published, created_by]
+            sql: "INSERT INTO page (uuid, slug, title, html, css, js, meta_title, meta_description, restricted, published, search_exclude, sitemap_exclude, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [uuid, slug, title, html, css, js, meta_title, meta_description, restricted, published, search_exclude, sitemap_exclude, created_by]
         }, async function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -97,15 +101,19 @@ function update(pageData) {
             title = null,
             description = null,
             html = null,
-            js = null,
             css = null,
+            js = null,
+            meta_title = null,
+            meta_description = null,
             restricted = false,
             published = false,
+            search_exclude = false,
+            sitemap_exclude = false,
             updated_by
         } = pageData;
         connection.query({
-            sql: "UPDATE page SET slug=?, title=?, description=?, html=?, css=?, js=?, restricted=?, published=?, updated_by=? WHERE uuid=?",
-            values: [slug, title, description, html, css, js, restricted, published, updated_by, uuid]
+            sql: "UPDATE page SET slug=?, title=?, description=?, html=?, css=?, js=?, meta_title=?, meta_description=?, restricted=?, published=?, search_exclude=?, sitemap_exclude=?, updated_by=? WHERE uuid=?",
+            values: [slug, title, description, html, css, js, meta_title, meta_description, restricted, published, search_exclude, sitemap_exclude, updated_by, uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)

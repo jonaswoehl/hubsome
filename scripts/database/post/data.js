@@ -19,15 +19,19 @@ function create(postData) {
             html = null,
             css = null,
             js = null,
+            meta_title = null,
+            meta_description = null,
             published = false,
             restricted = false,
             featured = false,
+            search_exclude = false,
+            sitemap_exclude = false,
             published_at,
             created_by
         } = postData;
         connection.query({
-            sql: "INSERT INTO post (uuid, slug, title, html, css, js, excerpt, published, featured, restricted, published_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, slug, title, html, css, js, excerpt, published, featured, restricted, published_at, created_by]
+            sql: "INSERT INTO post (uuid, slug, title, html, css, js, meta_title, meta_description, excerpt, published, featured, restricted, search_exclude, sitemap_exclude, published_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [uuid, slug, title, html, css, js, meta_title, meta_description, excerpt, published, featured, restricted, search_exclude, sitemap_exclude, published_at, created_by]
         }, async function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -78,15 +82,19 @@ function update(postData) {
             html = null,
             css = null,
             js = null,
+            meta_title = null,
+            meta_description = null,
             published = false,
             restricted = false,
             featured = false,
+            search_exclude = false,
+            sitemap_exclude = false,
             published_at,
             updated_by
         } = postData;
         connection.query({
-            sql: "UPDATE post SET slug=?, title=?, html=?, css=?, js=?, excerpt=?, published=?, restricted=?, featured=?, published_at=?, updated_by=? WHERE uuid=?",
-            values: [slug, title, html, css, js, excerpt, published, restricted, featured, published_at, updated_by, uuid]
+            sql: "UPDATE post SET slug=?, title=?, html=?, css=?, js=?, meta_title=?, meta_description=?, excerpt=?, published=?, restricted=?, featured=?, search_exclude=?, sitemap_exclude=?, published_at=?, updated_by=? WHERE uuid=?",
+            values: [slug, title, html, css, js, meta_title, meta_description, excerpt, published, restricted, featured, search_exclude, sitemap_exclude, published_at, updated_by, uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)

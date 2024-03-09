@@ -55,11 +55,21 @@
                 {{> input/toggle name="featured" active=featured}}
             </section>
             <section>
+                <label for="meta_title">Meta-Titel</label>
+                <input type="text" name="meta_title" value="{{meta_title}}" placeholder="Meta-Titel eingeben">
+                <label for="meta_description">Meta-Beschreibung</label>
+                <textarea name="meta_description" rows="10">{{meta_description}}</textarea>
+            </section>
+            <section>
                 <h1>Zugriffsberechtigungen</h1>
                 <label for="published">Veröffentlicht</label>
                 {{> input/toggle name="published" active=published}}
                 <label for="restricted">Eingeschränkter Zugriff</label>
                 {{> input/toggle name="restricted" active=restricted}}
+                <label for="search_exclude">Aus Suche ausschließen</label>
+                {{> input/toggle name="search_exclude" active=search_exclude}}
+                <label for="sitemap_exclude">Aus Sitemap ausschließen</label>
+                {{> input/toggle name="sitemap_exclude" active=sitemap_exclude}}
             </section>
             <section>
                 <label for="published_at">Datum der Veröffentlichung</label>
