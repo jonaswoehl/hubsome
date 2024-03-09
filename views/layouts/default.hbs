@@ -2,13 +2,13 @@
 <html lang="{{#if connection.request.locale}}{{connection.request.locale}}{{else}}de{{/if}}">
 
 <head>
-    <link rel="icon" href="{{media type="favicon" format="png"}}" type="image/png">
     <link rel="stylesheet" href="{{asset "stylesheets/main.css"}}">
     {{{insert.style}}}
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="initial-scale=1.0, user-scalable=no, width=device-width">
     <meta name="theme-color" content="#17171A">
+    <link rel="icon" href="{{media type="favicon" size="s"}}" type="image/png">
     {{{insert.head}}}
     <title>{{setting.core.link.root.name}} - Backend</title>
     <script type="text/javascript" src="/core/socket.js"></script>
@@ -68,7 +68,7 @@
                     {{#get @root.session.user.role.component "code:profile"}}
                         <div class="navigation-group">
                             <div class="navigation-group-title">
-                                <span>Konten</span>
+                                <span>Profile</span>
                             </div>
                             <div class="navigation-items">
                                 {{#get @root.session.user.role.component "code:business"}}
