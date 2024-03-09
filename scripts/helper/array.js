@@ -48,6 +48,11 @@ export default function (method, array, options) {
                 array = arguments[1].concat(...[...arguments].slice(2, -1));
                 options = arguments[arguments.length -1];
                 return array
+            case "join":
+                if (!options.hash.separator) {
+                    throw "missing separator"
+                }
+                return array.join(options.hash.separator);
         }
     } catch (error) {
         return ""
