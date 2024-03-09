@@ -36,7 +36,8 @@ export default {
         },
         description: {
             type: "TEXT",
-            default: null
+            default: null,
+            localize: true
         },
         price_cost: {
             type: "DECIMAL(15,2)",

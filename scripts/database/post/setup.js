@@ -21,15 +21,18 @@ export default {
         },
         title: {
             type: "TEXT",
-            default: null
+            default: null,
+            localize: true
         },
         excerpt: {
             type: "TEXT",
-            default: null
+            default: null,
+            localize: true
         },
         html: {
             type: "LONGTEXT",
-            default: null
+            default: null,
+            localize: true
         },
         css: {
             type: "LONGTEXT",
@@ -38,6 +41,16 @@ export default {
         js: {
             type: "LONGTEXT",
             default: null
+        },
+        meta_title: {
+            type: "TEXT",
+            default: null,
+            localize: true
+        },
+        meta_description: {
+            type: "TEXT",
+            default: null,
+            localize: true
         },
         published: {
             type: "BOOLEAN",
@@ -48,6 +61,14 @@ export default {
             default: 0
         },
         featured: {
+            type: "BOOLEAN",
+            default: 0
+        },
+        search_exclude: {
+            type: "BOOLEAN",
+            default: 0
+        },
+        sitemap_exclude: {
             type: "BOOLEAN",
             default: 0
         },

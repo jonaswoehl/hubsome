@@ -19,11 +19,13 @@ export default {
         name: {
             type: "VARCHAR(50)",
             required: true,
-            unique: true
+            unique: true,
+            localize: true
         },
         description: {
             type: "VARCHAR(255)",
-            default: null
+            default: null,
+            localize: true
         },
         internal: {
             type: "BOOLEAN",

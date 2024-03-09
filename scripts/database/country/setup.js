@@ -29,15 +29,18 @@ export default {
         name: {
             type: "VARCHAR(255)",
             required: true,
-            unique: true
+            unique: true,
+            localize: true
         },
         language: {
             type: "VARCHAR(50)",
-            required: true
+            required: true,
+            localize: true
         },
         continent: {
             type: "VARCHAR(50)",
-            required: true
+            required: true,
+            localize: true
         },
         locale: {
             type: "VARCHAR(5)",

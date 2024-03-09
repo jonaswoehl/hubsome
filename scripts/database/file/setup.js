@@ -33,10 +33,12 @@ export default {
             required: true
         },
         display_name: {
-            type: "VARCHAR(255)"
+            type: "VARCHAR(255)",
+            localize: true
         },
         description: {
-            type: "VARCHAR(255)"
+            type: "VARCHAR(255)",
+            localize: true
         },
         kind: {
             type: "VARCHAR(50)",

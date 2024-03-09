@@ -14,23 +14,28 @@ export default {
         },
         title: {
             type: "VARCHAR(255)",
-            required: true
+            required: true,
+            localize: true
         },
         description: {
             type: "LONGTEXT",
-            default: null
+            default: null,
+            localize: true
         },
         assignment: {
             type: "LONGTEXT",
-            default: null
+            default: null,
+            localize: true
         },
         qualification: {
             type: "LONGTEXT",
-            default: null
+            default: null,
+            localize: true
         },
         benefit: {
             type: "LONGTEXT",
-            default: null
+            default: null,
+            localize: true
         },
         start_at: {
             type: "TIMESTAMP",

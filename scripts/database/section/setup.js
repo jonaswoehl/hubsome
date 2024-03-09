@@ -14,7 +14,8 @@ export default {
         },
         title: {
             type: "VARCHAR(255)",
-            default: null
+            default: null,
+            localize: true
         },
         subdivided: {
             type: "BOOLEAN",
