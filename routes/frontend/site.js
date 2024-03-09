@@ -9,6 +9,39 @@ import * as theme from "../../scripts/theme/index.js";
 import { getRenderingSiteLayout } from "../../scripts/theme/active.js";
 import hook from "../../scripts/hook/index.js";
 
+const aliasMap = new Map();
+const siteMap = new Map();
+
+function rebuildAliasMap() {
+    aliasMap.clear();
+    for (const member of core.cache.core.get("member") ?? []) {
+        if (!member.slug || !member.page_uuid) {
+            continue
+        }
+        aliasMap.set(member.slug, "member")
+    }
+    for (const resource of core.cache.core.get("resource") ?? []) {
+        for (const resourceItem of core.cache.core.get(resource.code)) {
+            if (!resourceItem.slug || !resourceItem.page_uuid) {
+                continue
+            }
+            aliasMap.set(resourceItem.slug, resource.code)
+        }
+    }
+    return true
+}
+
+function rebuildSiteMap() {
+    siteMap.clear();
+    for (const page of core.cache.core.get("page") ?? []) {
+        siteMap.set(page.slug, page);
+    }
+    for (const post of core.cache.core.get("post") ?? []) {
+        siteMap.set(post.slug, post);
+    }
+    return true
+}
+
 function accessIsPrivate(req, res) {
     const setting = core.cache.core.get("setting");
     if (!setting.core.access.private.active || res.locals.session.signin?.private) {
@@ -17,8 +50,10 @@ function accessIsPrivate(req, res) {
     if (!core.cache.theme.get("view").includes("private")) {
         throw `mising 'private' view`
     }
-    res.locals.inject.header = route.inject.getSiteHeader();
-    res.locals.inject.footer = route.inject.getSiteFooter(null, req.sessionID);
+    res.locals.inject = {
+        header: route.inject.getSiteHeader(),
+        footer: route.inject.getSiteFooter(null, req.sessionID)
+    }
     return true
 }
 
@@ -32,23 +67,32 @@ function getPrivateRenderingOptions() {
 router.get("/*", async function (req, res) {
     const localeAssigned = res.locals.connection.request.locale;
     const routeItem = route.slug.getRouteItem(req.params["0"], localeAssigned);
-    const siteMap = new Map();
-    for (const page of core.cache.core.get("page") ?? []) {
-        siteMap.set(page.slug, page);
-    }
-    for (const post of core.cache.core.get("post") ?? []) {
-        siteMap.set(post.slug, post);
-    }
     let slug = route.slug.extractFromRouteItem(routeItem);
+    let isAliasCall = false;
+    switch (slug) {
+        case "index":
+            return res.redirect(`/${localeAssigned}`);
+        case null:
+            slug = "index";
+            break;
+    };
+    
+    const resourceAlias = core.cache.session.get(req.sessionID, "frontend")[aliasMap.get(slug)]?.find(function(item) {
+        return item.slug === slug
+    }) ?? null;
     // initialize the variable that will hold the compiled html to be insertend in the {{{content}}} block in the view
     try {
-        switch (slug) {
-            case "index":
-                return res.redirect(`/${localeAssigned}`);
-            case null:
-                slug = "index";
-                break;
-        };
+        if (resourceAlias) {
+            if (!resourceAlias.active) {
+                throw new Status(403)
+            }
+            if (!resourceAlias.page_uuid) {
+                throw new Status(404)
+            }
+            isAliasCall = true;
+            const renderPageData = core.cache.core.getResourceByKey("page", "uuid", resourceAlias.page_uuid);
+            slug = renderPageData.slug;
+        }
         if (!siteMap.has(slug)) {
             throw new Status(404)
         };
@@ -61,7 +105,7 @@ router.get("/*", async function (req, res) {
         const sessionCache = core.cache.session.get(res.locals.session.id, "frontend");
         const siteDataForIssuer = sessionCache[siteData._resource].find(function(item) {
             return item.slug === slug
-        })
+        });
         if (!siteDataForIssuer) {
             throw new Status(403)
         }
@@ -138,6 +182,9 @@ router.get("/*", async function (req, res) {
         if (routeItem && routeItem.length <= 1) {
             // resolve the actual apge url including possible collections
             let url = route.site.getUrl(siteData, localeAssigned);
+            if (isAliasCall) {
+                url = `/${url.split("/").slice(1, -1).join("/")}/${resourceAlias.slug}`;
+            }
             // check if the final url contains a collection (2 or more "/")
             if (/\/.*\/.*\//g.test(url)) {
                 if (req.query) {
@@ -160,27 +207,26 @@ router.get("/*", async function (req, res) {
      */
     async function renderSite(siteData, context) {
         const t0 = performance.now();
-        let siteDataLocalized = siteData;
-        res.locals.site.current = { ...{ resource: "page" }, ...siteDataLocalized };
-        res.locals.site.request = siteDataLocalized;
-        res.locals.inject.header = route.inject.getSiteHeader(siteDataLocalized);
-        res.locals.inject.footer = route.inject.getSiteFooter(siteDataLocalized, req.sessionID);
+        res.locals.site.current = { ...{ resource: "page" }, ...siteData };
+        res.locals.site.request = siteData;
+        res.locals.inject = {
+            header: route.inject.getSiteHeader(siteData),
+            footer: route.inject.getSiteFooter(req.sessionID)
+        }
         core.cache.session.set(req.sessionID, res.locals, "frontend");
         // --------------------
         // regular route
         // --------------------
-        // database.event.data.create("page", siteDataLocalized.uuid, "view");
+        // database.event.data.create("page", siteData.uuid, "view");
         console.log(`it took ${performance.now() - t0} ms from start to before render`)
-        console.log(theme.active.getRenderingSiteLayout(siteDataLocalized))
-        console.log(theme.active.getRenderingSiteLayout(siteDataLocalized))
-        return res.render(theme.active.getRenderingSiteView(siteDataLocalized), {
-            layout: getRenderingSiteLayout(siteDataLocalized),
+        return res.render(theme.active.getRenderingSiteView(siteData), {
+            layout: getRenderingSiteLayout(siteData),
             slug,
             compile: {
-                content: siteDataLocalized.html ?? ""
+                content: siteData.html ?? ""
             },
             data: {
-                context: siteDataLocalized
+                context: isAliasCall ? resourceAlias : siteData
             },
             ...context
         }, async function(error, html) {
@@ -196,3 +242,9 @@ router.get("/*", async function (req, res) {
 });
 
 export default router;
+
+export {
+    rebuildAliasMap,
+    aliasMap,
+    rebuildSiteMap
+}

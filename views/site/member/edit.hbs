@@ -33,6 +33,17 @@
                 </select>
             </section>
             <section>
+                <label for="slug">Slug</label>
+                <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
+                <label for="page_uuid">Render Template</label>
+                <select name="page_uuid">
+                    <option>-</option>
+                    {{#foreach @root.page}}
+                        <option value="{{uuid}}" {{#has uuid "===" ../page_uuid}}selected{{/has}}>{{title}}</option>
+                    {{/foreach}}
+                </select>
+            </section>
+            <section>
                 {{> field}}
             </section>
         </div>

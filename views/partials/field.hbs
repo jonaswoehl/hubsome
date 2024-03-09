@@ -3,7 +3,11 @@
         <label for="{{code}}">{{name}}</label>
         {{#has type "==" "text"}}<input type="text" name="{{code}}" placeholder="{{#if (parentOverwrite code resource=../../this)}}{{lookup ../../this code}}{{/if}}" value="{{#unless (parentOverwrite code resource=../../this)}}{{lookup ../../this code}}{{/unless}}">{{/has}}
         {{#has type "==" "variable"}}<input type="text" name="{{code}}" value="{{lookup ../../this code}}">{{/has}}
-        {{#has type "==" "html"}}{{> input/editor-code name=code language="html" resource=../../this}}{{/has}}
+        {{#if ../../_resource_alias}}
+            {{#has type "==" "html"}}{{> input/editor-code name=code language="html" resource_overwrite=../../_resource_alias resource=../../this}}{{/has}}
+        {{else}}
+            {{#has type "==" "html"}}{{> input/editor-code name=code language="html" resource=../../this}}{{/has}}
+        {{/if}}
         {{#has type "==" "number"}}<input type="number" name="code" value="{{lookup ../../this code}}">{{/has}}
         {{#has type "==" "boolean"}}{{> input/toggle active=(lookup ../../this code) name=code}}{{/has}}
     {{/get}}

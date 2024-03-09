@@ -9,6 +9,7 @@ const database = {
     membership: membership
 }
 import { markField } from "../field/shared.js";
+import { getResourceUrl } from "../../route/site.js";
 
 const defaultColumn = ["id", "uuid", "business_uuid", "gender_uuid", "first_name", "last_name", "email", "email_update", "active", "config", "created_at", "created_by", "updated_at", "updated_by"];
 
@@ -26,7 +27,10 @@ async function extend(memberItem, options) {
         // memberItem.membership = memberItem.membership_uuid !== null ? await database.membership.data.get(memberItem.membership_uuid) : null;
         memberItem.event = await database.event.data.getByResource("member", memberItem.uuid);
         memberItem.gender = memberItem.gender_uuid ? await database.gender.data.get(memberItem.gender_uuid) : null;
-        markField("member", memberItem)
+        markField("member", memberItem);
+        try {
+            memberItem.url = getResourceUrl(memberItem);
+        } catch(error) {};
         memberItem._resource = "member";
         return memberItem
     } catch(error) {

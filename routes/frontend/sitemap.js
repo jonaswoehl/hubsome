@@ -5,6 +5,8 @@ import xml from "xml";
 import * as core from "../../scripts/core/index.js";
 import { format } from "../../scripts/shared/date.js";
 
+import { aliasMap } from "./site.js";
+
 router.get("/", async function (req, res) {
     const sitemap = {
         urlset: [
@@ -22,7 +24,7 @@ router.get("/", async function (req, res) {
             continue
         }
         for (const item of resourceAll) {
-            if (!item.published || item.restricted) {
+            if (!item.published || item.restricted || item.sitemap_exclude) {
                 continue
             }
             sitemap.urlset.push({
@@ -40,6 +42,23 @@ router.get("/", async function (req, res) {
             })
         }
     }
+    for (const [ slug, resource ] of aliasMap.entries()) {
+        const resourceData = core.cache.core.getResourceByKey(resource, "slug", slug);
+        sitemap.urlset.push({
+            url: [
+                {
+                    loc: `${setting.core.link.root.url}${resourceData.url}`
+                },
+                {
+                    lastmod: format(resourceData.updated_at, "yyyy-mm-dd")
+                },
+                {
+                    changefreq: "monthly"
+                }
+            ]
+        })
+    }
+    
     const xmlString = xml(sitemap, {
         declaration: true
     });

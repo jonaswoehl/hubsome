@@ -2,20 +2,26 @@ import * as database from "../../database/index.js";
 import * as config from "../../../config.js";
 import * as locale from "../../locale/index.js";
 import { markField } from "../../database/field/shared.js";
+import { getResourceUrl } from "../../route/site.js";
 
 import path from "path";
+import { rebuildAliasMap, rebuildSiteMap } from "../../../routes/frontend/site.js";
+import { getLocalizableResources } from "../../locale/shared.js";
 
 const cache = new Map();
 const cacheLocalized = {};
 
 function get(key, localeRequested, clone) {
     try {
-        if (arguments.length === 2) {
+        if (arguments.length === 2 && typeof arguments[1] === "boolean") {
             localeRequested = null;
             clone = arguments[1];
         }
-        if (localeRequested && !locale.request.getSupported().includes(localeRequested)) {
-            throw `unsupported locale ${localeRequested} provided`
+        if (localeRequested) {
+            const supported = locale.request.getSupported();
+            if (!supported.includes(localeRequested)) {
+                throw `unsupported locale ${localeRequested} provided`
+            }
         }
         const result = localeRequested ? cacheLocalized[localeRequested].get(key) : cache.get(key);
         if (!result) {
@@ -140,19 +146,20 @@ function cacheOriginalItem(resource, item) {
 }
 
 async function buildLocaleCache() {
-    const resourceToLocalize = ["article", "page", "post"];
+    const resourceToLocalize = getLocalizableResources();
+    console.log(resourceToLocalize)
     for (const resource of resourceToLocalize) {
         await cacheResourceLocale(resource)
     }
-    console.log(cacheLocalized)
     return true
 }
 
 async function cacheResourceLocale(resource) {
     const localeSupported = locale.request.getSupported();
     for (const localeItem of localeSupported) {
-        const resourceData = get(resource, true);
+        const resourceData = get(resource, null, true);
         if (!resourceData) {
+            console.log(`no resource data for ${resource}`)
             return
         }
         if (!cacheLocalized[localeItem]) {
@@ -161,8 +168,16 @@ async function cacheResourceLocale(resource) {
         cacheLocalized[localeItem].delete(resource);
         for (const item of resourceData) {
             try {
-                await locale.localize.resource(item, item._resource, localeItem)
-            } catch(error) {}
+                await locale.localize.resource(item, resource, localeItem)
+                if (resource === "artist" && resourceData.name === "Exil der Schatten") {
+                    console.log(item)
+                }
+            } catch(error) {
+                console.log(error)
+            }
+        }
+        if (resource === "artist" && resourceData.name === "Exil der Schatten") {
+            console.log(resourceData)
         }
         cacheLocalized[localeItem].set(resource, resourceData)
     }
@@ -556,6 +571,9 @@ async function initializeDatabaseMember() {
         }
         cache.delete("member");
         cache.set("member", member);
+        try {
+            rebuildAliasMap();
+        } catch(error) {}
         return member
     } catch (error) {
         throw error
@@ -621,6 +639,9 @@ async function initializeDatabasePage() {
         cache.delete("page");
         cache.set("page", page);
         await cacheResourceLocale("page");
+        try {
+            rebuildSiteMap();
+        } catch(error) {}
         return page
     } catch (error) {
         throw error
@@ -653,6 +674,9 @@ async function initializeDatabasePost() {
         cache.delete("post");
         cache.set("post", post);
         await cacheResourceLocale("post");
+        try {
+            rebuildSiteMap();
+        } catch(error) {}
         return post
     } catch (error) {
         throw error
@@ -704,6 +728,7 @@ async function initializeDatabaseSetting() {
             }
         }
         const settingCoreRouter = await database.setting.core.router.get();
+        const settingCoreSeo = await database.setting.core.seo.get();
         const settingCoreSocial = await database.setting.core.social.get();
         const settingCoreStatus = await database.setting.core.status.get();
         const settingThemeView = await database.setting.theme.view.get();
@@ -718,6 +743,7 @@ async function initializeDatabaseSetting() {
                 link: settingCoreLink,
                 linkage: settingCoreLinkage,
                 router: settingCoreRouter,
+                seo: settingCoreSeo,
                 social: settingCoreSocial,
                 status: settingCoreStatus,
                 terminology: settingCoreTerminology
@@ -880,7 +906,10 @@ async function initializeDatabaseResource() {
             const resources = await database[item.template].all.get(item.code);
             if (resources) {
                 for (const resourceItem of resources) {
-                    markField(item.code, resourceItem)
+                    markField(item.code, resourceItem);
+                    try {
+                        resourceItem.url = getResourceUrl(resourceItem);
+                    } catch(error) {};
                     resourceItem._resource = item.template;
                     resourceItem._resource_alias = item.code;
                 }
@@ -890,6 +919,9 @@ async function initializeDatabaseResource() {
     }
     cache.delete("resource");
     cache.set("resource", resource);
+    try {
+        rebuildAliasMap();
+    } catch(error) {}
     return resource
 }
 
@@ -903,8 +935,6 @@ async function initialize() {
 
         // field
         await initializeDatabaseField();
-
-        await initializeDatabaseResource();
         // advisor
         await initializeDatabaseAdvisor();
         // article
@@ -974,7 +1004,12 @@ async function initialize() {
         // vacancy
         await initializeDatabaseVacancy();
 
+        await initializeDatabaseResource();
+
         await buildLocaleCache();
+
+        rebuildAliasMap();
+        rebuildSiteMap();
         return
     } catch (error) {
         throw error
@@ -1028,5 +1063,6 @@ export {
     initializeDatabaseUser,
     initializeDatabaseVacancy,
     initializeListener,
-    initializeDatabaseResource
+    initializeDatabaseResource,
+    buildLocaleCache
 }

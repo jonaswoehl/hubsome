@@ -20,8 +20,10 @@ function create(memberData, resourceCode) {
             first_name = null,
             last_name = null,
             email,
-            active = false,
+            slug = null,
+            page_uuid = null,
             config = new ConfigInit(),
+            active = false,
             created_by
         } = memberData;
         if (!email) {
@@ -31,8 +33,8 @@ function create(memberData, resourceCode) {
             throw "missing created_by"
         }
         connection.query({
-            sql: "INSERT INTO ?? (uuid, business_uuid, gender_uuid, first_name, last_name, email, config, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [resourceCode ?? "member", uuid, business_uuid, gender_uuid, first_name, last_name, email, JSON.stringify(config), active, created_by]
+            sql: "INSERT INTO ?? (uuid, business_uuid, gender_uuid, first_name, last_name, email, slug, page_uuid, config, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [resourceCode ?? "member", uuid, business_uuid, gender_uuid, first_name, last_name, email, slug, page_uuid, JSON.stringify(config), active, created_by]
         }, async function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -101,6 +103,8 @@ function update(memberData, resourceCode) {
             first_name = null,
             last_name = null,
             email,
+            slug = null,
+            page_uuid = null,
             active = false,
             updated_by
         } = memberData;
@@ -114,8 +118,8 @@ function update(memberData, resourceCode) {
             throw "missing updated_by"
         }
         connection.query({
-            sql: "UPDATE ?? SET gender_uuid=?, first_name=?, last_name=?, email=?, business_uuid=?, active=?, updated_by=? WHERE uuid=?",
-            values: [resourceCode ?? "member", gender_uuid, first_name, last_name, email, business_uuid, active, updated_by, uuid]
+            sql: "UPDATE ?? SET gender_uuid=?, first_name=?, last_name=?, email=?, business_uuid=?, slug=?, page_uuid=?, active=?, updated_by=? WHERE uuid=?",
+            values: [resourceCode ?? "member", gender_uuid, first_name, last_name, email, business_uuid, slug, page_uuid, active, updated_by, uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)

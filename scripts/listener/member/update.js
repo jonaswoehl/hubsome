@@ -13,6 +13,8 @@ export default async function (target, options, utility) {
             email: undefined,
             business_uuid: undefined,
             gender_uuid: undefined,
+            slug: undefined,
+            page_uuid: undefined,
             active: undefined,
             field: [],
             updated_by
