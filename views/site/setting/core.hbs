@@ -4,18 +4,18 @@
         <h1>Seite</h1>
         <form {{on "submit" "setting/core/update-brand" target=":is(input, select)[name]"}}>
             {{> setting-form-header}}
-        {{#expand title="Branding" description="Grundlegende Einstellungen zur Marke der Plattform."}}
-            <section>
-                <h2>Unternehmensdaten</h2>
-                <label for="business">Unternehmen</label>
-                <select name="business">
-                    {{#foreach @root.business}}
-                        <option value="{{uuid}}" {{#has uuid "===" @root.setting.core.brand.business.uuid}}selected{{/has}}>{{name}}</option>
-                    {{/foreach}}
-                </select>
-            </section>
-            <section>
-                <h2>Grafiken</h2>
+            {{#expand title="Branding" description="Grundlegende Einstellungen zur Marke der Plattform."}}
+                <section>
+                    <h2>Unternehmensdaten</h2>
+                    <label for="business">Unternehmen</label>
+                    <select name="business">
+                        {{#foreach @root.business}}
+                            <option value="{{uuid}}" {{#has uuid "===" @root.setting.core.brand.business.uuid}}selected{{/has}}>{{name}}</option>
+                        {{/foreach}}
+                    </select>
+                </section>
+                <section>
+                    <h2>Grafiken</h2>
                     <h3>Favicon</h3>
                     <div class="file-dropzone">
                         <img src="{{media type="favicon" size="l"}}">
@@ -26,8 +26,8 @@
                         <img src="{{media type="banner"}}">
                         <input type="file" {{on "input" "file/upload-media" option-type="banner" type="transfer" name="media"}}>
                     </div>
-            </section>
-        {{/expand}}
+                </section>
+            {{/expand}}
         </form>
         <form {{on "submit" "setting/core/update-link" target=":not(.placeholder) :is(input, select)[name]"}}>
             {{> setting-form-header}}
@@ -264,8 +264,58 @@
                 {{/with}}
             {{/expand}}
         </form>
+        <form {{on "submit" "setting/core/update-seo" target=".robots-list:not(.placeholder) :is(input, select)[name]"}}>
+            {{> setting-form-header}}
+            {{#expand title="SEO" description=""}}
                 <section>
-
+                    <h2>Crawler</h2>
+                    {{#foreach setting.core.seo.robots.rules}}
+                        <div class="robots-list">
+                            <div>
+                                <label for="robots_rule_user_agent">Robot-Typ</label>
+                                <select name="robots_rule_user_agent">
+                                    <option value="*">*</option>
+                                    <option value="googlebot">Googlebot</option>
+                                    <option value="googlebot-image">Googlebot Image</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="robots_rule_allow">Allow</label>
+                                <input type="text" name="robots_rule_allow" value="{{allow}}" placeholder="">
+                            </div>
+                            <div>
+                                <label for="robots_rule_disallow">Disallow</label>
+                                <input type="text" name="robots_rule_disallow" value="{{disallow}}" placeholder="">
+                            </div>
+                            <div class="button" data-action="delete">
+                                Löschen
+                            </div>
+                        </div>
+                    {{/foreach}}
+                    <div class="robots-list placeholder">
+                            <div>
+                                <label for="robots_rule_user_agent">Robot-Typ</label>
+                                <select name="robots_rule_user_agent">
+                                    <option value="*">*</option>
+                                    <option value="googlebot">Googlebot</option>
+                                    <option value="googlebot-image">Googlebot Image</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="robots_rule_allow">Allow</label>
+                                <input type="text" name="robots_rule_allow" placeholder="">
+                            </div>
+                            <div>
+                                <label for="robots_rule_disallow">Disallow</label>
+                                <input type="text" name="robots_rule_disallow" placeholder="">
+                            </div>
+                            <div class="button" data-action="add">
+                                Hinzufügen
+                            </div>
+                    </div>
+                </section>
+                <section>
+                    <h2>Sitemap</h2>
                 </section>
             {{/expand}}
         </form>
@@ -282,7 +332,7 @@
             {{#expand title="Verfügbare Sprachen" description="Auswahl der verfügbaren Sprachversionen für die Inhalte des Frontends."}}
                 <section>
                     <label for="country">Sprachen</label>
-                    {{> input/multi-select option=@root.country result=setting.core.language.available}}
+                    {{> input/multi-select name="country" option=@root.country result=setting.core.language.available}}
                 </section>
             {{/expand}}
         </form>
@@ -584,6 +634,12 @@
         .mailbox-list .mailbox {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
+            gap: 0 2rem;
+        }
+
+        .robots-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr) auto;
             gap: 0 2rem;
         }
 
