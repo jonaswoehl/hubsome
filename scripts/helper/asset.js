@@ -4,7 +4,8 @@ import fs from "fs";
 import * as core from "../core/index.js";
 
 export default function(subpath, options) {
-    const prefix = options.data.engine.identifier === "backend" ? "/backend" : "";
+    const prefix = options.data.engine.identifier === "backend" ? "backend" : "";
+    const setting = core.cache.core.get("setting")
     if (options.hash.format) {
         const themeActive = core.cache.theme.get("data");
         switch (options.hash.format) {
@@ -30,5 +31,5 @@ export default function(subpath, options) {
         }
     }
     // called for backend route
-    return `${prefix}/${config.app.asset.directory}/${subpath}`
+    return `${setting.core.link.root.url ?? ""}/${prefix ? prefix + "/" : ""}${config.app.asset.directory}/${subpath}`
 }
