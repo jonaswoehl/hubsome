@@ -1,18 +1,27 @@
 import connection from "../../setup/connection.js";
-import { encrypt } from "../../../shared/password.js";
+import { decrypt, encrypt } from "../../../shared/password.js";
 
 class Init {
     constructor() {
         this.frontend = {
-            advisor: true,
-            member: true
+            advisor: {
+                active: true,
+                filter: null
+            },
+            member: {
+                active: true,
+                filter: null
+            }
         },
         this.backend = {
-            user: true
+            user: {
+                active: true,
+                filter: null
+            }
         },
         this.private = {
             active: false,
-            password: [encrypt("private-key")]
+            password: null
         }
     }
 }
@@ -27,7 +36,15 @@ function get() {
                 reject(error)
             } else {
                 try {
-                    resolve(JSON.parse(results[0].data))
+                    const data = JSON.parse(results[0].data)
+                    if (data.private.password && Array.isArray(data.private.password)) {
+                        const decrypted = [];
+                        for (const item of data.private.password) {
+                            decrypted.push(decrypt(item))
+                        }
+                        data.private.password = decrypted;
+                    }
+                    resolve(data)
                 } catch (error) {
                     reject(error)
                 }
@@ -39,6 +56,13 @@ function get() {
 function update(data, userUuid) {
     return new Promise(async function (resolve, reject) {
         try {
+            if (data.private.password && Array.isArray(data.private.password)) {
+                const encrypted = [];
+                for (const item of data.private.password) {
+                    encrypted.push(encrypt(item))
+                }
+                data.private.password = encrypted;
+            }
             connection.query({
                 sql: "UPDATE setting SET data=?, updated_by=? WHERE kind=? AND type=?",
                 values: [JSON.stringify(data), userUuid, "core", "access"]
@@ -55,4 +79,8 @@ function update(data, userUuid) {
     })
 }
 
-export { Init, get, update };
+export { 
+    Init, 
+    get, 
+    update 
+}

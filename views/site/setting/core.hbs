@@ -227,9 +227,43 @@
                 </section>
             {{/expand}}
         </form>
-        <form action="">
+        <form id="access" {{on "submit" "setting/core/update-access" target="#access :not(.placeholder) :is(input, select)[name]"}}>
             {{> setting-form-header}}
             {{#expand title="Zugriff" description="Definieren Sie, unter welchen Umständen Ihre Seite erreicht werden kann."}}
+                {{#with @root.setting.core.access}}
+                    <section>
+                        <h2>Login-Berechtigungen</h2>
+                        <label for="frontend_advisor">{{terminology type="resource" term="advisor"}}</label>
+                        {{> input/toggle name="frontend_advisor" active=frontend.advisor.active}}
+                        <label for="frontend_member">{{terminology type="resource" term="member"}}</label>
+                        {{> input/toggle name="frontend_member" active=frontend.member.active}}
+                        <label for="backend_user">{{terminology type="resource" term="user"}}</label>
+                        {{> input/toggle name="backend_user" active=backend.user.active}}
+                    </section>
+                    <section>
+                        <h2>Privater Zugriff</h2>
+                        <label for="private_active">Aktiviert</label>
+                        {{> input/toggle name="private_active" active=private.active}}
+                        <div class="private-password-list">
+                            {{#foreach private.password}}
+                                <div class="private-password">
+                                    <input type="password" name="private_password" value="{{this}}">
+                                </div>
+                                <div class="button" data-action="delete">
+                                    Löschen
+                                </div>
+                            {{/foreach}}
+                            <div class="private-password placeholder">
+                                <input type="password" name="private_password" placeholder="Passwort">
+                                <div class="button" data-action="add">
+                                    Hinzufügen
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                {{/with}}
+            {{/expand}}
+        </form>
                 <section>
 
                 </section>

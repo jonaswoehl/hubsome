@@ -16,7 +16,7 @@ export default async function (sessionId, password) {
         return true
     }
     if (!setting.core.access.private.password.some(function(item) {
-        return decrypt(item) === password
+        return item === password
     })) {
         throw `no matching password found`
     }
