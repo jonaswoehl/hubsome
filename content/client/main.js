@@ -315,7 +315,9 @@ function initializeListener(parentElement) {
                             })
                         }
                         const buffer = await readFile();
-                        socket.transfer(receiveName, buffer, transferOptions)
+                        setTimeout(function() {
+                            socket.transfer(receiveName, buffer, transferOptions)
+                        }, 500);
                     }
                 }
             }
