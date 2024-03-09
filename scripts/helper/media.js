@@ -19,6 +19,7 @@ export default function (options) {
     try {
         let result;
         let parent = this;
+        const setting = core.cache.core.get("setting");
         if (!options) {
             throw "missing options"
         }
@@ -40,10 +41,12 @@ export default function (options) {
                     parent = options.hash.context
                 }
                 options = arguments[0];
-                const pathRoot = createMediaPathRelative(parent._resource_alias ?? parent._resource, parent.uuid, options.hash.type);
-                result = [...cacheMedia.values()].filter(function(item) {
-                    return item.path === pathRoot || item.path?.includes(pathRoot)
-                });
+                try {
+                    const pathRoot = createMediaPathRelative(parent._resource_alias ?? parent._resource, parent.uuid, options.hash.type);
+                    result = [...cacheMedia.values()].filter(function(item) {
+                        return item.path === pathRoot || item.path?.includes(pathRoot)
+                    });
+                } catch(error) {};
                 result = filterResults(result);
             }
             break;
@@ -91,24 +94,44 @@ export default function (options) {
 
         function filterResults(result) {
             switch (options.hash.type) {
+                case "banner":
                 case "favicon":
-                    const faviconData = {
-                        kind: "media",
-                        type: "file",
-                        path: "/core/favicon",
-                        name: "favicon",
-                        extension: "webp",
-                        config: null,
-                        internal: true
-                    };
-                    switch (options.hash.format) {
+                    result = [...cacheMedia.values()].filter(function(item) {
+                        return item.path === `/core/${options.hash.type}`
+                    });
+                    for (const item of result) {
+                        item.internal = true;
+                    }
+                    switch (options.hash.size) {
                         case undefined:
+                            result = result.filter(function(item) {
+                                return item.name === options.hash.type
+                            })
                             break;
                         default:
-                            faviconData.extension = options.hash.format;
+                            result = result.filter(function(item) {
+                                return item.name === `${options.hash.type}_${options.hash.size}`
+                            })
                             break;
                     }
-                    result = [faviconData];
+                    if (options.hash.type === "banner") {
+                        switch (options.hash.format) {
+                            case undefined:
+                                if (result.some(function(item) {
+                                    return item.config.resize
+                                })) {
+                                    result = result.filter(function(item) {
+                                        return item.extension === "webp"
+                                    })
+                                }
+                                break;
+                            default:
+                                result = result.filter(function(item) {
+                                    return item.extension === options.hash.format
+                                })
+                                break;
+                        }
+                    }
                     break;
                 case "custom":
                     switch (options.hash.path) {
@@ -193,7 +216,7 @@ export default function (options) {
         function processResultItem(item) {
             const resourceMediaPathRelative = options.hash.type === "custom" ? item.path.replace(new RegExp(regexPatternMediaPath), "") : null;
             const mediaPathRelative = `${item.internal ? item.path : createMediaPathRelative(parent._resource_alias ?? parent._resource, parent.uuid, options.hash.type)}${resourceMediaPathRelative && /^\//.test(resourceMediaPathRelative) ? "" : "/"}${resourceMediaPathRelative ? resourceMediaPathRelative + "/" : ""}${item.name}.${item.extension}`;
-            const mediaPathPublic = options.data?.root?.setting?.core.link.root.url ? `${options.data.root.setting.core.link.root.url}/media${mediaPathRelative}` : `/media${mediaPathRelative}`;
+            const mediaPathPublic = setting.core.link.root.url ? `${setting.core.link.root.url}/media${mediaPathRelative}` : `/media${mediaPathRelative}`;
             switch (options.hash.as) {
                 case "uuid":
                     return item.uuid
@@ -220,6 +243,7 @@ export default function (options) {
         }
 
     } catch(error) {
+        // console.log(error)
         return ""
     }
 }
