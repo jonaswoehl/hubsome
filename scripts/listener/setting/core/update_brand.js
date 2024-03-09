@@ -1,6 +1,7 @@
 import { Init } from "../../../database/setting/core/brand.js";
 
 export default async function (target, options, utility) {
+    const { client, hook } = utility;
     try {
         const brandData = new Init();
         for (const item of target) {
@@ -10,8 +11,13 @@ export default async function (target, options, utility) {
                     break;
             }
         }
-        
+        await hook["setting/core/update-brand"](brandData);
+        await client.refresh();
+        client.execute("toggleLoadingOverlay", false);
+        client.execute("displayStatusOverlay", "#overlay-status-success", "Einstellungen erfolgreich aktualisiert.");
     } catch(error) {
-        throw error
+        console.log(error)
+        client.execute("toggleLoadingOverlay", false);
+        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Aktualisieren der Einstellungen: ${error}`);
     }
 }
