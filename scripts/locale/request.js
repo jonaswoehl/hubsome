@@ -117,8 +117,6 @@ function getCurrent(req, res) {
         if (res && requestLocaleIsSupported === false) {
             if (!regex.test(params)) {
                 const redirectUrlComponents = [localeAssigned];
-                console.log(redirectUrlComponents)
-                console.log(paramsComponents)
                 if ((requestLocaleIsValid && paramsComponents.length > 1) || (!requestLocaleIsValid && paramsComponents.length > 0)) {
                     redirectUrlComponents.push(...paramsComponents)
                 }

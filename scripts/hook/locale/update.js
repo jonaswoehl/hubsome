@@ -8,7 +8,7 @@ const database = {
 }
 
 import { rebuild } from "../../core/cache/session.js";
-import { initializeDatabaseLocale } from "../../core/cache/core.js";
+import { initializeDatabaseLocale, buildLocaleCache } from "../../core/cache/core.js";
 import { initialize } from "../../helper/localize.js";
 const helper = {
     localize: {
@@ -17,6 +17,10 @@ const helper = {
 }
 const core = {
     cache: {
+        core: {
+            initializeDatabaseLocale,
+            buildLocaleCache
+        },
         session: {
             rebuild
         }
@@ -32,7 +36,8 @@ export default async function (localeData) {
         } else {
             await database.locale.data.update(localeData);
         }
-        await initializeDatabaseLocale();
+        await core.cache.core.initializeDatabaseLocale();
+        await core.cache.core.buildLocaleCache();
         await core.cache.session.rebuild();
         await helper.localize.initialize();
         return true

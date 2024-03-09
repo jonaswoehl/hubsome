@@ -8,8 +8,8 @@
         <div class="locale-list">
             {{#foreach @root.locale filter=(concat "resource:" @root.connection.request.query.resource ",resource_uuid:" @root.connection.request.query.resource-uuid)}}  
                 <div>
-                    <span>{{de}}</span>
-                    <span data-clipboard-value="{{de}}" class="icon-toggle">{{{svg "images/icons/copy.svg" class="icon-clipboard"}}}</span>
+                    <span>{{lookup this @root.setting.core.language.available.[0].locale}}</span>
+                    <span data-clipboard-value="{{lookup this @root.setting.core.language.available.[0].locale}}" class="icon-toggle">{{{svg "images/icons/copy.svg" class="icon-clipboard"}}}</span>
                 </div>
                 <div>
                     <input type="text" name="{{uuid}}" value="{{#lookup this @root.connection.request.query.locale}}{{this}}{{/lookup}}" placeholder="{{string "uppercase"  @root.connection.request.query.locale}} Version hinterlegen">

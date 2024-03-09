@@ -20,9 +20,9 @@ function resource(resourceData, resource, targetLocale) {
             if (!resourceData || !resource) {
                 throw "invalid input for localizing"
             }
+            const localeDefault = locale.shared.getDefault();
             if (!targetLocale) {
-                const localeDefault = locale.request.getDefault();
-                targetLocale = localeDefault.locale;
+                targetLocale = localeDefault;
             }
             let searchUuid = resourceData.uuid;
             switch (resource) {
@@ -33,51 +33,51 @@ function resource(resourceData, resource, targetLocale) {
                     break;
             }
             // const localeResource = await database.locale.all.getByResource(searchUuid, resource);
-            const localeResource = structuredClone(core.cache.core.get("locale").filter(function(item) {
+            const localeResource = structuredClone(core.cache.core.get("locale")?.filter(function(item) {
                 return item.resource === resource && item.resource_uuid === searchUuid
-            }))
+            }) ?? null)
             if (!localeResource) {
                 throw `no locale data for ${resource} ${resourceData.uuid}`
             }
             // sort by ascending character length to ensure the replacing is done by correct priority
             localeResource.sort(function(a, b) {
-                return b.de.length - a.de.length
+                return b[localeDefault].length - a[localeDefault].length
             })
             if (typeof localeResource[0] === "object" && targetLocale in localeResource[0] === false) {
                 throw `locale ${targetLocale} not found in locale data for ${resource} ${resourceData.uuid}`
             }
-            const propertyRoot = [];
-            switch (resource) {
-                case "article":
-                    propertyRoot.push("description");
-                    break;
-                case "page":
-                case "post":
-                    propertyRoot.push("html");
-                    break;
-            }
+            const propertyRoot = localeShared.getLocalizeProperties(resource);
             const resourceLocalized = localize(propertyRoot, resourceData, resource, targetLocale, localeResource);
             // console.log(`[scripts/locale/localize] localized ${resource} within ${performance.now() - t0} ms`)
             return resourceLocalized
         } catch(error) {
+            console.log(error)
             throw error
         }
 }
 
 function localize(propertyToLocalize, resourceData, resource, targetLocale, localeResource) {
+    const localeDefault = locale.shared.getDefault();
     const localizeField = locale.shared.getLocalizeFields(null, resource)?.map(function(item) {
         return item.code
-    }) ?? [];
-    const propertyToProcess = [...propertyToLocalize, ...localizeField];
+    });
+    const propertyToProcess = [];
+    if (propertyToLocalize) {
+        for (const item of propertyToLocalize) {
+            propertyToProcess.push(item)
+        }
+    }
+    if (localizeField) {
+        for (const item of localizeField) {
+            propertyToProcess.push(item)
+        }
+    }
     for (const property of propertyToProcess) {
         if (!resourceData[property] || resourceData[property] === "") {
             continue
         }
         for (const localeItem of localeResource) {
-            if (!resourceData[property]) {
-                continue
-            }
-            resourceData[property] = resourceData[property].replaceAll(localeItem.de, localeItem[targetLocale] ?? localeItem.de)
+            resourceData[property] = resourceData[property].replaceAll(localeItem[localeDefault], localeItem[targetLocale] ?? localeItem[localeDefault])
         }
     }
     return resourceData

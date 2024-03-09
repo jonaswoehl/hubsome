@@ -79,7 +79,9 @@ router.use(async function (req, res, next) {
         // no context is cached yet, build the cache
         if (!contextCached || contextCached._clear) {
             await route.context.getFrontendPublic(res.locals, res);
-            await route.context.getShared(res.locals);
+            await route.context.getShared(res.locals, null, {
+                locale: req.session.locale
+            });
             // only make the following data available when the member is signed in
             if (req.session.signin) {
                 if (req.session.member) {

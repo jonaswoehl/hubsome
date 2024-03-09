@@ -88,7 +88,7 @@ async function rebuild(targetToRebuild, sessionIdToRebuild, options) {
                         await buildForAdvisor(sessionCache.session.advisor.uuid, context, options);
                         break;
                     case "guest":
-                        await buildForGuest(context);
+                        await buildForGuest(context, options);
                         break;
                     case "api":
                         await buildForApi(context);
@@ -108,9 +108,9 @@ function buildForUser(context) {
     return context
 }
 
-async function buildForGuest(context) {
-    await getFrontendPublic(context);
-    await getShared(context);
+async function buildForGuest(context, options) {
+    await getFrontendPublic(context, options);
+    await getShared(context, "frontend", options);
     return context
 }
 
