@@ -13,12 +13,15 @@ export default function (url, options) {
                 const query = getDataFromHash(options.hash, "query");
                 if (query) {
                     for (const [ key, value ] of Object.entries(query)) {
+                        if (options.hash.ignore_null && !value) {
+                            continue
+                        }
                         urlObject.searchParams.append(key, value)
                     }
                 }
                 const response = await fetch(urlObject.toString(), {
                     method: options.method ?? "get",
-                    headers: getDataFromHash(options.hash, "header")
+                    headers: getDataFromHash(options.hash, "header") ?? undefined
                 })
                 const result = await response.json();
                 data.loading = false;
