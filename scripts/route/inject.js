@@ -1,25 +1,10 @@
 import * as config from "../../config.js";
 import * as core from "../core/index.js";
+import { getUrl } from "./site.js";
 
-function getHeader(options) {
-    try {
-        let result = "";
-        if (typeof options !== "undefined") {
-            if ("meta" in options) {
-                if ("seo" in options.meta && options.meta.set == true) {
-                    result += getMetaSeo()
-                }
-            }
-        } else {
-            // compile all available meta tags
-            result += getMetaSeo();
-            result += getMetaDescription();
-            result += getMetaAuthor();
-        }
-        return result
-    } catch(error) {
-        throw error
-    }
+import { media } from "../helper/index.js";
+const helper = {
+    media
 }
 
 function getMetaSeo() {
@@ -39,22 +24,8 @@ function getMetaAuthor() {
         let metaTag = "";
         const setting = core.cache.core.get("setting");
         if (setting.core.brand.business) {
-            metaTag = `
-                <meta name="author" content="${setting.core.brand.business.name ?? ""}">
-            `
+            metaTag = `<meta name="author" content="${setting.core.brand.business.alias ?? (setting.core.band.business.name ?? "")}">`
         }
-        return metaTag
-    } catch(error) {
-        throw error
-    }
-}
-
-function getMetaDescription() {
-    try {
-        const setting = core.cache.core.get("setting");
-        let metaTag = `
-            <meta name="description" content="${setting.core.link.root.name}">
-        `
         return metaTag
     } catch(error) {
         throw error
@@ -64,34 +35,44 @@ function getMetaDescription() {
 function getSiteHeader(siteData, type) {
     let injectStyle = null;
     const head = [];
+    head.push(getMetaAuthor());
     if (siteData) {
+        const setting = core.cache.core.get("setting");
+        head.push(`<meta name="description" content="${siteData.meta_description ?? ""}">`);
+        for (const item of setting.core.language.available) {
+            head.push(`<link rel="alternate" href="${getUrl(siteData, item.locale, siteData._resource)}" hrefLang="${item.locale}-${item.iso_code_a2}">`)
+        }
         if (siteData.css_minified) {
             injectStyle = siteData.css_minified
         } else if (siteData.css) {
             injectStyle = siteData.css
         }
-        head.push(`<meta property="og:title" content="${siteData.title}"/>`);
-        head.push(`<meta property="og:description" content="${"excerpt" in siteData ? siteData.excerpt : ""}">`)
+        const coverSite = helper.media({
+            hash: {
+                context: siteData,
+                type: "cover"
+            }
+        })
+        if (coverSite) {
+            head.push(`<meta property="og:image" content="${coverSite}">`)
+        } else {
+            const bannerImage = helper.media({
+                hash: {
+                    type: "banner"
+                }
+            });
+            if (bannerImage) {
+                head.push(`<meta property="og:image" content="${bannerImage}">`)
+            }
+        }
+        head.push(`<meta property="og:title" content="${siteData.meta_title ?? siteData.title}"/>`);
+        head.push(`<meta property="og:description" content="${siteData.meta_description ?? (siteData.excerpt ?? "")}">`);
     }
-    head.push(`<meta property="og:type" content="${typeof type !== "undefined" && type == "post" ? "article": "website"}">`)
+    head.push(`<meta property="og:type" content="${typeof type !== "undefined" && type == "post" ? "article": "website"}">`);
     if (injectStyle) {
         head.push(`<style data-core-type="inject">${injectStyle}</style>`)
     }
     return head.join("\r\n")
-}
-
-function getFooter(options) {
-    try {
-        let result = "";
-        if (typeof options !== "undefined") {
-
-        } else {
-
-        }
-        return result
-    } catch(error) {
-        throw error
-    }
 }
 
 function getSiteFooter(siteData, sessionId) {
@@ -103,10 +84,11 @@ function getSiteFooter(siteData, sessionId) {
             injectScript = siteData.js
         }
     }
+    const setting = core.cache.core.get("setting");
     const script = [];
-    script.push(`<script type="text/javascript" src="/${config.app.client.alias}/socket${config.performance.minify ? ".min" : ""}.js"></script>`);
+    script.push(`<script type="text/javascript" src="${setting.core.link.root.url}/${config.app.client.alias}/socket${config.performance.minify ? ".min" : ""}.js"></script>`);
     script.push(`<script type="text/javascript">const socket = new SocketClient("/");</script>`);
-    script.push(`<script defer type="text/javascript" src="/${config.app.client.alias}/main${config.performance.minify ? ".min" : ""}.js"></script>`);
+    script.push(`<script defer type="text/javascript" src="${setting.core.link.root.url}/${config.app.client.alias}/main${config.performance.minify ? ".min" : ""}.js"></script>`);
     if (sessionId) {
         const sessionCache = core.cache.session.get(sessionId, "frontend");
         if (sessionCache.session?.script) {
@@ -125,8 +107,6 @@ function getSiteFooter(siteData, sessionId) {
 }
 
 export {
-    getHeader, 
     getSiteHeader, 
-    getFooter, 
     getSiteFooter
 }
