@@ -1,5 +1,4 @@
 import * as database from "../database/index.js";
-import * as inject from "./inject.js";
 import * as file from "../file/index.js";
 import * as locale from "../locale/index.js";
 import * as route from "../route/index.js";
@@ -170,13 +169,6 @@ async function getAdvisor(advisorUuid, context, options) {
     }
 }
 
-class PublicInjectInit {
-    constructor(header, footer) {
-        this.header = header;
-        this.footer = footer;
-    }
-}
-
 async function getApi(context, locale) {
     try {
         context.session.api.cart = core.cache.core.get("cart")?.find(function (cartItem) {
@@ -301,7 +293,7 @@ async function getShared(context, requestTarget, options) {
         const resource = core.cache.core.get("resource");
         if (resource) {
             for (const item of resource) {
-                context[item.code] = core.cache.core.get(item.code)
+                context[item.code] = core.cache.core.get(item.code, options?.locale)
             }
         }
         return context
@@ -313,7 +305,7 @@ async function getShared(context, requestTarget, options) {
 // --------------------
 //  @context is the object that will be extended with the member specific data (typically res.locals)
 // --------------------
-async function getFrontendPublic(context) {
+async function getFrontendPublic(context, options) {
     try {
         const setting = core.cache.core.get("setting");
         context.brand = {
@@ -339,7 +331,7 @@ async function getFrontendPublic(context) {
                     }
                     let iteration = 0;
                     for (const resourceItem of sectionItem.item) {
-                        const cacheCorePage = core.cache.core.get("page", true)?.find(function (item) {
+                        const cacheCorePage = core.cache.core.get("page", options?.locale, true)?.find(function (item) {
                             return item.published && item.uuid === resourceItem.uuid
                         }) ?? null;
                         if (cacheCorePage) {
@@ -364,7 +356,6 @@ async function getFrontendPublic(context) {
                 custom: themeConfigCustom
             }
         }
-        context.inject = new PublicInjectInit(inject.getHeader(), inject.getFooter());
         // ----------
         // cookie
         // ----------

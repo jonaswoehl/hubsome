@@ -5,6 +5,7 @@ export default async function (target, options, utility) {
     try {
         client.execute("toggleLoadingOverlay", true);
         const languageData = new Init();
+        languageData.available = [];
         for (const item of target) {
             switch (item.attributes.name) {
                 case "country":
@@ -20,7 +21,8 @@ export default async function (target, options, utility) {
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-success", "Einstellungen erfolgreich aktualisiert.");
     } catch(error) {
+        console.log(error)
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Fehler beim Aktualisieren der Einstellungen: ${error}`);
+        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Aktualisieren der Einstellungen: ${error}`);
     }
 }
