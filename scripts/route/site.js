@@ -1,5 +1,9 @@
-import * as shared from "../shared/index.js";
-import { cache as cacheCore } from "../core/cache/core.js";
+import { core as cacheCore } from "../core/cache/index.js";
+const core = {
+	cache: {
+		core: cacheCore
+	}
+}
 import * as locale from "../locale/index.js";
 
 function getUrl(resourceData, localeRequest, type) {
@@ -8,18 +12,16 @@ function getUrl(resourceData, localeRequest, type) {
 		if (!resourceData) {
 			throw "invalid resource data input"
 		}
-		const setting = cacheCore.get("setting");
+		const setting = core.cache.core.get("setting");
 		const collectionSlugItem = [];
-		if (type) {
-			switch (type) {
-				case "post":
-					const collectionPostSlugIndex = setting.core.link.collection.findIndex(function (item) {
-						return item.default && item.type === "post"
-					})
-					collectionSlugItem.push(setting.core.link.collection[collectionPostSlugIndex].slug)
-					break;
+		switch (type) {
+			case "post":
+				const collectionPostSlugIndex = setting.core.link.collection.findIndex(function (item) {
+					return item.default && item.type === "post"
+				})
+				collectionSlugItem.push(setting.core.link.collection[collectionPostSlugIndex].slug)
+				break;
 
-			}
 		}
 		if (resourceData.tag) {
 			for (const resourceTagItem of resourceData.tag) {
@@ -45,4 +47,24 @@ function getUrl(resourceData, localeRequest, type) {
 	}
 }
 
-export { getUrl };
+function getResourceUrl(resourceData, locale) {
+	try {
+		if (!resourceData.slug) {
+			throw "no slug defined"
+		}
+		if (!resourceData.page_uuid) {
+			throw "no render page defined"
+		}
+		const pageData = core.cache.core.getResourceByKey("page", "uuid", resourceData.page_uuid);
+		const pageUrl = getUrl(pageData, locale);
+		const url = `/${pageUrl.split("/").slice(1, -1).join("/")}/${resourceData.slug}`
+		return url
+	} catch(error) {
+		throw error
+	}
+}
+
+export { 
+	getUrl,
+	getResourceUrl
+}
