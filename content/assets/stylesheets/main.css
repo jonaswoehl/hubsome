@@ -8,6 +8,9 @@
     --font-primary: "Source Sans Pro";
     --font-secondary: "Source Code Pro";
     --transition-regular: 0.2s ease-in-out;
+    --layout-footer-height: 3rem;
+    --layout-content-margin: 2rem;
+    --layout-content-height: calc(100vh - var(--layout-footer-height) - var(--layout-content-margin));
     --box-shadow-regular: 0px 0px 4px rgba(0, 0, 0, 0.05);
     --site-padding: 1rem;
 }
@@ -780,7 +783,7 @@ site layout
 
 body {
     display: grid;
-    grid-template-rows: 1fr auto;
+    grid-template-rows: 1fr var(--layout-footer-height);
     height: 100vh;
     color: var(--color-primary-dark);
     background-color: var(--color-primary-light);
@@ -832,7 +835,8 @@ main>form> :not(aside),
 main> :not(form, aside) {
     overflow-y: scroll;
     scrollbar-width: none;
-    max-height: 100%;
+    max-height: var(--layout-content-height);
+
 }
 
 main > aside,
@@ -840,8 +844,9 @@ main > form > aside {
     position: sticky;
     display: grid;
     align-items: end;
+    height: var(--layout-content-height);
     top: 0;
-    padding: 0 2rem;
+    padding: 2rem;
     opacity: 0.2;
     transition: var(--transition-regular);
 }
