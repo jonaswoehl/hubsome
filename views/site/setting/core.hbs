@@ -3,6 +3,7 @@
     <section>
         <h1>Seite</h1>
         <form {{on "submit" "setting/core/update-brand" target=":is(input, select)[name]"}}>
+            {{> setting-form-header}}
         {{#expand title="Branding" description="Grundlegende Einstellungen zur Marke der Plattform."}}
             <section>
                 <h2>Unternehmensdaten</h2>
@@ -15,6 +16,16 @@
             </section>
             <section>
                 <h2>Grafiken</h2>
+                    <h3>Favicon</h3>
+                    <div class="file-dropzone">
+                        <img src="{{media type="favicon" size="l"}}">
+                        <input type="file" {{on "input" "file/upload-media" option-type="favicon" type="transfer" name="media"}}>
+                    </div>
+                    <h3>Seiten Cover</h3>
+                    <div class="file-dropzone">
+                        <img src="{{media type="banner"}}">
+                        <input type="file" {{on "input" "file/upload-media" option-type="banner" type="transfer" name="media"}}>
+                    </div>
             </section>
         {{/expand}}
         </form>

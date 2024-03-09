@@ -12,7 +12,7 @@ import { createMediaPathRelative, makePathAbsolute } from "../../../file/utility
 
 import { rebuild } from "../../../core/cache/session.js";
 
-const mediaTypeValid = ["avatar", "cover", "custom"];
+const mediaTypeValid = ["avatar", "cover", "custom", "favicon", "banner"];
 
 const core = {
     cache: {
@@ -34,7 +34,7 @@ const database = {
 
 export default async function (buffer, mediaData, options) {
     try {
-        const {
+        let {
             type,
             uuid,
             resource,
@@ -52,9 +52,48 @@ export default async function (buffer, mediaData, options) {
         }
         
         const resizeUuid = [];
-        const mediaRootPath = createMediaPathRelative(resource, uuid, type);
-        const pathRelative = new RegExp("^" + mediaRootPath, "i").test(filePath) ? filePath : path.join(mediaRootPath, filePath && filePath !== "/" ? filePath : "");
+        const mediaRootPath = createMediaPathRelative(resource ?? "", uuid ?? "", type);
+        let pathRelative = new RegExp("^" + mediaRootPath, "i").test(filePath) ? filePath : path.join(mediaRootPath, filePath && filePath !== "/" ? filePath : "");
         switch (type) {
+            case "favicon": {
+                const sizeFavicon = [
+                    {
+                        dimension: 20,
+                        name: "s"
+                    },
+                    {
+                        dimension: 50,
+                        name: "m"
+                    },
+                    {
+                        dimension: 100,
+                        name: "l"
+                    },
+                    {
+                        dimension: 32,
+                        name: "original"
+                    }
+                ];
+                for (const { dimension, name } of sizeFavicon) {
+                    const bufferFavicon = await file.image.createFavicon(buffer, dimension);
+                    const fileName = `favicon${name !== "original" ? `_${name}` : ""}`;
+                    const pathRelative = "/core/favicon";
+                    const pathAbsolute = makePathAbsolute(`${pathRelative}/${fileName}.png`, "media")
+                    await file.system.writeFile(bufferFavicon, pathAbsolute);
+                    const stat = await fs.stat(pathAbsolute);
+                    await writeToDatabase({
+                        name: fileName,
+                        extension: "png",
+                        path: pathRelative,
+                        stat
+                    })
+                }
+                break;
+            }
+            case "banner":
+                name = "banner";
+                pathRelative = "/core/banner";
+                resize = true;
             case "custom": {
                 if (resize) {
                     await resizeMedia();
@@ -137,10 +176,10 @@ export default async function (buffer, mediaData, options) {
                 }
                 await database.file.data.replace(fileDataReplacement)
             } else {
-                const uuid = createUuid();
-                resizeUuid.push(uuid);
                 const config = {};
                 if (resize) {
+                    const uuid = createUuid();
+                    resizeUuid.push(uuid);
                     config.resize = {};
                     if (resize.original) {
                         config.resize.original = true;

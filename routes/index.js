@@ -53,22 +53,30 @@ export default function (app) {
 	})
 	app.use(`${mediaDirectory}/:resource/:uuid/:type`, function (req, res, next) {
 		try {
-			const resourceData = getResourceByKey(req.params.resource, "uuid", req.params.uuid);
-			switch (resourceData._resource) {
-				case "page":
-				case "post":
-					if (resourceData.restricted && !res.locals.session.signin?.frontend) {
-						throw `page is restricted and issuer not signed in`
-					}
-					break;
+			switch (req.params.resource) {
+				case "core":
+					return next();
+				case undefined:
+					throw "no resource provided";
 				default:
+					const resourceData = getResourceByKey(req.params.resource, "uuid", req.params.uuid);
+					switch (resourceData._resource) {
+						case "page":
+						case "post":
+							if (resourceData.restricted && !res.locals.session.signin?.frontend) {
+								throw `page is restricted and issuer not signed in`
+							}
+							break;
+						default:
+							break;
+					}
+					const passes = hook["policy/verify"](resourceData, res.locals.session.issuer?.frontend, res.locals.session.issuer?.frontend?.resource);
+					if (!passes) {
+						throw `media not allowed for resource`
+					}
+					next();
 					break;
 			}
-			const passes = hook["policy/verify"](resourceData, res.locals.session.issuer?.frontend, res.locals.session.issuer?.frontend?.resource);
-			if (!passes) {
-				throw `media not allowed for resource`
-			}
-			next();
 		} catch(error) {
 			console.log(error)
 			return res.sendStatus(404)

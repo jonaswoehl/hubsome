@@ -36,6 +36,12 @@
         </div>
         <aside>
             <section>
+                <div class="file-dropzone media-dropzone icon-toggle">
+                    <img src="{{media type="cover" size="m"}}" alt="Cover image for page {{title}}">
+                    <input type="file" {{on "input" "file/upload-media" option-resource=(instanceOf this) option-uuid=uuid option-type="cover" type="transfer" name="media"}}>
+                </div>
+            </section>
+            <section>
                 <label for="slug">Slug</label>
                 <input type="text" name="slug" value="{{slug}}" {{#if default}}disabled{{else}}placeholder="Slug eingeben" onkeydown="validateSlug(this)" oninput="updateSlugPreview(this)"{{/if}}>
                 <p class="slug-preview">
