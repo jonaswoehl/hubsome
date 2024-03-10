@@ -9,7 +9,7 @@
                 {{#with page}}
                     <div class="page-select">
                         <span>Seite</span> 
-                        <select name="page">
+                        <select name="page" {{on "input" "shared/pagination/set-page"}}>
                             {{#foreach all}}
                                 <option value="{{index}}" {{#if current}}selected{{/if}}>{{index}}</option>
                             {{/foreach}}
@@ -17,10 +17,10 @@
                         <span>von {{total}}</span>
                     </div>
                     <div>
-                        <a href="/backend/{{../../resource_string}}?page={{previous}}">vorherige</a>
-                        <a href="/backend/{{../../resource_string}}?page={{next}}">nächste</a>
+                        {{#has @root.connection.request.query.page ">" 1}}<a {{on "click" "shared/pagination/move-page" option-type="previous"}}>vorherige</a>{{/has}}
+                        {{#has @root.connection.request.query.page "!==" total}}<a {{on "click" "shared/pagination/move-page" option-type="next"}}>nächste</a>{{/has}}
                     </div>
-                    <input type="number" name="limit" value="{{../meta.limit}}">
+                    <input type="number" name="limit" value="{{../meta.limit}}" {{on "input" "shared/pagination/set-limit"}}>
                 {{/with}}
             </div>
             <div class="icons">

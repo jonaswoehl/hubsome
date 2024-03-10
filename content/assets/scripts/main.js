@@ -97,6 +97,12 @@ const siteHeader = document.querySelector("body > header");
 const headerToggle = siteHeader.querySelector("#header-toggle");
 headerToggle.addEventListener("click", function() {
     siteHeader.classList.toggle("open")
+});
+const siteMain = document.querySelector("body > main");
+const mainAside = siteMain.querySelector(":scope > form > aside");
+const mainAsideToggle = siteMain.querySelector("#aside-toggle");
+mainAsideToggle.addEventListener("click", function() {
+    mainAside.classList.toggle("open")
 })
 
 const overlaySessionUser = document.querySelector("#overlay-session-user");
@@ -188,3 +194,27 @@ function displayStatusOverlay(overlay, message, visible) {
             break;
     }
 }
+
+function toggleLoadingOverlay(visible) {
+    const loadingOverlay = document.querySelector("#overlay-loading");
+    toggleOverlay(loadingOverlay, visible)
+}
+
+// site main search
+const searchMain = document.querySelector("#search-main");
+const toggleSearchMain = document.querySelector("#toggle-search-main");
+document.addEventListener("keydown", function (event) {
+    if ((event.metaKey || event.ctrlKey) && event.key === "f") {
+        // prevent the default behaviour which would be the file save dialog
+        event.preventDefault();
+        toggleSearchMain.click();
+    }
+})
+
+toggleSearchMain.addEventListener("click", function() {
+    toggleOverlay(searchMain);
+    const input = searchMain.querySelector("input[name=query]");
+    console.log(input)
+    input.focus();
+    input.select();
+})

@@ -92,6 +92,9 @@ import setupCreateUser from "./setup/create-user.js";
 import setupSetLanguage from "./setup/set-language.js";
 import sharedImport from "./shared/import.js";
 import sharedSearch from "./shared/search.js";
+import sharedPaginationMovePage from "./shared/pagination/move-page.js";
+import sharedPaginationSetLimit from "./shared/pagination/set-limit.js";
+import sharedPaginationSetPage from "./shared/pagination/set-page.js";
 import signinRequest from "./signin/request.js";
 import tagCreate from "./tag/create.js";
 import tagDelete from "./tag/delete.js";
@@ -198,6 +201,9 @@ export default {
     "setup/set-language": setupSetLanguage,
     "shared/import": sharedImport,
     "shared/search": sharedSearch,
+    "shared/pagination/move-page": sharedPaginationMovePage,
+    "shared/pagination/set-limit": sharedPaginationSetLimit,
+    "shared/pagination/set-page": sharedPaginationSetPage,
     "signin/request": signinRequest,
     "tag/create": tagCreate,
     "tag/delete": tagDelete,

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="initial-scale=1.0, user-scalable=no, width=device-width">
     <link rel="icon" href="{{media type="favicon" size="s"}}" type="image/png">
+    <link rel="stylesheet" href="{{asset "stylesheets/shared.css"}}">
     <link rel="stylesheet" href="{{asset "stylesheets/main.css"}}">
     <title>{{setting.core.link.root.name}} - Backend</title>
     {{{insert.head}}}
@@ -160,17 +161,21 @@
             {{/get}}
             {{/get}}
         </nav>
-        <div>
+        <div id="header-action">
             {{#with session.user}}
                 <div id="toggle-session-user">
                     {{{avatar first_initial=first_name last_initial=last_name}}}
                 </div>
             {{/with}}
+            <div id="toggle-search-main">
+                {{{svg "images/icons/search.svg" class="icon icon-toggle icon-search"}}}
+            </div>
         </div>
-        <button id="header-toggle">Nav</button>
+        <div id="header-toggle">Nav</div>
     </header>
     <main>
         {{{view}}}
+        <div id="aside-toggle" class="toggle"></div>
     </main>
     <aside>
         {{#if session.signin.backend}}
@@ -183,6 +188,59 @@
                         {{/foreach}}
                     </select>
                 </form>
+            </div>
+            <div id="search-main" class="overlay overlay-static hidden">
+                <h2>Wonach suchst Du?</h2>
+                <form {{on "submit" "shared/search" target="input" name="search-main"}}>
+                    <input type="text" name="query" placeholder="Suchbegriff eingeben" {{on "input" for="search-main" timeout=500}}>
+                </form>
+                <div id="search-main-result" {{#unless search_main_result}}class="hidden"{{/unless}}>
+                    {{#if search_main_result}}
+                        {{#foreach search_main_result}}
+                            {{#if this}}
+                                <div class="search-result-resource">
+                                    <h2>{{terminology type="resource" term=@key}} <span>{{this.length}} Ergebnisse</span></h2>
+                                    {{#foreach this sort="name:ascending"}}
+                                        <a class="search-result-item" href="/backend/{{_resource}}/edit?uuid={{uuid}}">
+                                            {{#has (instanceOf this) "regex" "article"}}
+                                                <div>
+                                                    <span>{{name}}</span>
+                                                    {{#if version}}<span class="patch">Version</span>{{/if}}
+                                                </div>
+                                                <div class="description">
+                                                    {{reference_number}}
+                                                </div>
+                                            {{/has}}
+                                            {{#has (instanceOf this) "regex" "page|post"}}
+                                                <div>
+                                                    <span>{{title}}</span>
+                                                </div>
+                                                <div class="description">
+                                                    <span>{{url}}</span>
+                                                </div>
+                                            {{/has}}
+                                            {{#has (instanceOf this) "regex" "business|membership|tag|api|division|role"}}
+                                                <div>
+                                                    <span>{{name}}</span>
+                                                </div>
+                                                <div>{{slug}}</div>
+                                            {{/has}}
+                                            {{#has (instanceOf this) "regex" "advisor|member|user"}}
+                                                <div>
+                                                    {{#if title}}<span>{{title}}</span>{{/if}}
+                                                    <span>{{first_name}} {{last_name}}</span>
+                                                </div>
+                                                <div class="description">
+                                                    <span>{{email}}</span>
+                                                </div>
+                                            {{/has}}
+                                        </a>
+                                    {{/foreach}}
+                                </div>
+                            {{/if}}
+                        {{/foreach}}
+                    {{/if}}
+                </div>
             </div>
             <div id="overlay-status-success" class="overlay-status hidden">
                 <p></p>

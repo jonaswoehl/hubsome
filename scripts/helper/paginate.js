@@ -19,6 +19,9 @@ export default function(array, options) {
         if (typeof page === "string") {
             page = parseInt(page)
         }
+        if (page > 0) {
+            page--
+        }
         const pagination = new ResourcePagination(array, limit, page);
         if (options.fn) {
             return options.fn(pagination)
