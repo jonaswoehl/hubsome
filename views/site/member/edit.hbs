@@ -5,9 +5,6 @@
 {{/if}}
 {{#get (lookup @root resource_string) (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "member/update" option-uuid=uuid option-resource_alias=../resource_string target=":is(input, select, textarea)[name]:not([name=query])"}}>
-        <aside>
-
-        </aside>
         <div>
             {{> resource-edit-header}}
             <section>

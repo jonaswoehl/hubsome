@@ -1,8 +1,5 @@
 {{#get @root.business (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "business/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query])"}}>
-        <aside>
-
-        </aside>
         <div>
             {{> resource-edit-header}}
             <section>

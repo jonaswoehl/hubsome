@@ -1,8 +1,5 @@
 {{#get @root.role (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "role/update" option-uuid=uuid target=":is(input)[name]:not([name=query])"}}>
-        <aside>
-
-        </aside>
         <article>
             {{> resource-edit-header}}
             <section>

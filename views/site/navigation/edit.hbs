@@ -1,8 +1,5 @@
 {{#get @root.navigation (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "navigation/update" option-uuid=uuid target=".target:not(.placeholder) :is(input)[name]:not([name=query])"}}>
-        <aside>
-
-        </aside>
         <article>
             {{> resource-edit-header}}
             <section class="target">

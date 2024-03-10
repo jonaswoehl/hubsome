@@ -1,10 +1,5 @@
 {{#get @root.article (concat "uuid:" connection.request.query.uuid)}}
     <form id="article-update" {{on "submit" "article/update" option-uuid=uuid target=":is(input, select)[name]:not([name=query])"}}>
-        <aside>
-            <section>
-                {{> locale-list}}
-            </section>
-        </aside>
         <div>
             {{> resource-edit-header}}
             <section>
@@ -78,6 +73,9 @@
             </section>
         </div>
         <aside>
+            <section>
+                {{> locale-list}}
+            </section>
             <section>
                 <label for="version">Aktiv</label>
                 {{> input/toggle active=active name="active"}}

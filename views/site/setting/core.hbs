@@ -4,7 +4,11 @@
         <h1>Seite</h1>
         <form {{on "submit" "setting/core/update-brand" target=":is(input, select)[name]"}}>
             {{> setting-form-header}}
-            {{#expand title="Branding" description="Grundlegende Einstellungen zur Marke der Plattform."}}
+            <details>
+                <summary>
+                    <div class="title">Branding</div>
+                    <p>Grundlegende Einstellungen zur Marke der Plattform.</p>
+                </summary>
                 <section>
                     <h2>Unternehmensdaten</h2>
                     <label for="business">Unternehmen</label>
@@ -27,11 +31,15 @@
                         <input type="file" {{on "input" "file/upload-media" option-type="banner" type="transfer" name="media"}}>
                     </div>
                 </section>
-            {{/expand}}
+            </details>
         </form>
         <form {{on "submit" "setting/core/update-link" target=":not(.placeholder) :is(input, select)[name]"}}>
             {{> setting-form-header}}
-            {{#expand title="Linkstruktur" description="Zusammensetzung der URLs für Backend und Frontend und Strukturierung von Inhalten."}}
+            <details>
+                <summary>
+                    <div class="title">Linkstruktur</div>
+                    <p>Zusammensetzung der URLs für Backend und Frontend und Strukturierung von Inhalten.</p>
+                </summary>
                 <section>
                     <h2>Domain</h2>
                     <label for="root_name">Seiten-Name</label>
@@ -104,11 +112,15 @@
                         </div>
                     </div>
                 </section>
-            {{/expand}}
+            </details>
         </form>
         <form {{on "submit" "setting/core/update-social" target="input, select"}}>
             {{> setting-form-header}}
-            {{#expand title="Verlinkungen" description="Weiterführende Links, soziale Netzwerke."}}
+            <details>
+                <summary>
+                    <div class="title">Verlinkungen</div>
+                    <p>Weiterführende Links, soziale Netzwerke.</p>
+                </summary>
                 <section>
                     <h2>Kanäle</h2>
                     <div>
@@ -124,11 +136,15 @@
                         <input type="text" name="website" value="{{setting.core.social.website.url}}">
                     </div>
                 </section>
-            {{/expand}}
+            </details>
         </form>
         <form {{on "submit" "setting/core/update-linkage" target=".linkage:not(.placeholder) :is(input, select)[name]"}}>
             {{> setting-form-header}}
-            {{#expand title="Anbindungen" description="Bereitstellung und Konfiguration von Verlinkungen zur programmgesteuerten Freigabe und Abfrage von Ressourcen via API-Schnittstelle."}}
+            <details>
+                <summary>
+                    <div class="title">Anbindungen</div>
+                    <p>Bereitstellung und Konfiguration von Verlinkungen zur programmgesteuerten Freigabe und Abfrage von Ressourcen via API-Schnittstelle.</p>
+                </summary>
                 <section>
                     <h2>Server</h2>
                     <p>Erfassung aller Core-Instanzen von denen Daten automatisch abgefragt werden. Der Umfang der Daten und die entsprechenden Berechtigungen werden durch den Server definiert.</p>
@@ -225,11 +241,15 @@
                         </div>
                     </div>
                 </section>
-            {{/expand}}
+            </details>
         </form>
         <form id="access" {{on "submit" "setting/core/update-access" target="#access :not(.placeholder) :is(input, select)[name]"}}>
             {{> setting-form-header}}
-            {{#expand title="Zugriff" description="Definieren Sie, unter welchen Umständen Ihre Seite erreicht werden kann."}}
+            <details>
+                <summary>
+                    <div class="title">Zugriff</div>
+                    <p>Definieren Sie, unter welchen Umständen Ihre Seite erreicht werden kann.</p>
+                </summary>
                 {{#with @root.setting.core.access}}
                     <section>
                         <h2>Login-Berechtigungen</h2>
@@ -262,11 +282,15 @@
                         </div>
                     </section>
                 {{/with}}
-            {{/expand}}
+            </details>
         </form>
         <form {{on "submit" "setting/core/update-seo" target=".robots-list:not(.placeholder) :is(input, select)[name]"}}>
             {{> setting-form-header}}
-            {{#expand title="SEO" description=""}}
+            <details>
+                <summary>
+                    <div class="title">SEO</div>
+                    <p></p>
+                </summary>
                 <section>
                     <h2>Crawler</h2>
                     {{#foreach setting.core.seo.robots.rules}}
@@ -317,7 +341,7 @@
                 <section>
                     <h2>Sitemap</h2>
                 </section>
-            {{/expand}}
+            </details>
         </form>
     </section>
 
@@ -329,16 +353,24 @@
         <h1>Sprache</h1>
         <form {{on "submit" "setting/core/update-language" target="input, select"}}>
             {{> setting-form-header}}
-            {{#expand title="Verfügbare Sprachen" description="Auswahl der verfügbaren Sprachversionen für die Inhalte des Frontends."}}
+            <details>
+                <summary>
+                    <div class="title">Verfügbare Sprachen</div>
+                    <p>Auswahl der verfügbaren Sprachversionen für die Inhalte des Frontends.</p>
+                </summary>
                 <section>
                     <label for="country">Sprachen</label>
                     {{> input/multi-select name="country" option=@root.country result=setting.core.language.available}}
                 </section>
-            {{/expand}}
+            </details>
         </form>
         <form {{on "submit" "setting/core/update-terminology" target="input, select"}}>
             {{> setting-form-header}}
-            {{#expand title="Terminologie" description="Individualisierung der Bezeichnungen von Core-Resourcen."}}
+            <details>
+                <summary>
+                    <div class="title">Terminologie</div>
+                    <p>Individualisierung der Bezeichnungen von Core-Resourcen.</p>
+                </summary>
                 <div class="resource">
                     <h3>Berater <span>advisor</span></h3>
                     <p>Mitarbeiter des Unternehmens, von dem diese Plattform betrieben wird. Sie können Unternehmen (<span class="patch_resource">business</span>) oder Mitgliedern (<span class="patch_resource">member</span>) zugewiesen werden - beispielsweise als persönlicher Ansprechpartner.</p>
@@ -395,7 +427,7 @@
                         <input type="text" name="user" value="{{terminology type="resource" term="user"}}">
                     </div>
                 </div>
-            {{/expand}}
+            </details>
         </form>
     </section>
 
@@ -403,7 +435,11 @@
         <h1>Dateisystem</h1>
         <form {{on "submit" "setting/core/update-image" target="input, select"}}>
             {{> setting-form-header}}
-            {{#expand title="Bildgrößen" description="Definition von Versionen und Auflösungen für die automatische Medienkonvertierung."}}
+            <details>
+                <summary>
+                    <div class="title">Bildgrößen</div>
+                    <p>Definition von Versionen und Auflösungen für die automatische Medienkonvertierung.</p>
+                </summary>
                 <div class="image-size-list">
                     {{#foreach setting.core.image.size}}
                         <div class="image-size">
@@ -442,61 +478,73 @@
                         </div>
                     </div>
                 </div>
-            {{/expand}}
+            </details>
         </form>
     </section>
 
     <section>
         <h1>E-Mail</h1>
-        {{#expand title="Postfächer" description="Verwaltung verschiedener hinterlegter E-Mail-Accounts."}}
+        <details>
+            <summary>
+                <div class="title">Postfächer</div>
+                <p>Verwaltung verschiedener hinterlegter E-Mail-Accounts.</p>
+            </summary>
             <section>
                 <div class="mailbox-list">
                     {{#foreach mailbox}}
-                        {{#expand title=title description=address}}
-                            <div class="mailbox">
-                                <div>
-                                    <label for="title">Aktiv</label>
-                                    {{> input/toggle active=active}}
+                        <details>
+                            <summary>
+                                <div>{{title}}</div>
+                                <p>{{address}}</p>
+                            </summary>
+                                <div class="mailbox">
+                                    <div>
+                                        <label for="title">Aktiv</label>
+                                        {{> input/toggle active=active}}
+                                    </div>
+                                    <div>
+                                        <label for="title">Standard</label>
+                                        {{> input/toggle active=default}}
+                                    </div>                            
+                                    <div>
+                                        <label for="title">Bezeichnung</label>
+                                        <input type="text" name="title" value="{{title}}">
+                                    </div>
+                                    <div>
+                                        <label for="description">Beschreibung</label>
+                                        <textarea name="description" rows="3">{{description}}</textarea>
+                                    </div>
+                                    <h3>Absender</h3>
+                                    <div>
+                                        <label for="name">Name</label>
+                                        <input type="text" name="name" value="{{name}}">
+                                    </div>
+                                    <div>
+                                        <label for="address">Adresse</label>
+                                        <input type="text" name="address" value="{{address}}">
+                                    </div>
+                                    <h3>Verbindung</h3>
+                                    <div>
+                                        <label for="server">Server</label>
+                                        <input type="text" name="server" value="{{server}}">
+                                    </div>
+                                    <div>
+                                        <label for="user">Benutzer</label>
+                                        <input type="text" name="user" value="{{user}}">
+                                    </div>
+                                    <div>
+                                        <label for="password">Passwort</label>
+                                        <input type="password" name="password" value="{{password}}">
+                                    </div>
                                 </div>
-                                <div>
-                                    <label for="title">Standard</label>
-                                    {{> input/toggle active=default}}
-                                </div>                            
-                                <div>
-                                    <label for="title">Bezeichnung</label>
-                                    <input type="text" name="title" value="{{title}}">
-                                </div>
-                                <div>
-                                    <label for="description">Beschreibung</label>
-                                    <textarea name="description" rows="3">{{description}}</textarea>
-                                </div>
-                                <h3>Absender</h3>
-                                <div>
-                                    <label for="name">Name</label>
-                                    <input type="text" name="name" value="{{name}}">
-                                </div>
-                                <div>
-                                    <label for="address">Adresse</label>
-                                    <input type="text" name="address" value="{{address}}">
-                                </div>
-                                <h3>Verbindung</h3>
-                                <div>
-                                    <label for="server">Server</label>
-                                    <input type="text" name="server" value="{{server}}">
-                                </div>
-                                <div>
-                                    <label for="user">Benutzer</label>
-                                    <input type="text" name="user" value="{{user}}">
-                                </div>
-                                <div>
-                                    <label for="password">Passwort</label>
-                                    <input type="password" name="password" value="{{password}}">
-                                </div>
-                            </div>
-                        {{/expand}}
+                        </details>
                     {{/foreach}}
                     <div class="placeholder">
-                        {{#expand title="Name" description="Beschreibung" editable=true}}
+                        <details>
+                            <summary>
+                                <div>Name</div>
+                                <p>Beschreibung</p>
+                            </summary>
                             <div class="mailbox">
                                 <div>
                                     <label for="title">Aktiv</label>
@@ -537,18 +585,18 @@
                                     <input type="password" name="password">
                                 </div>
                             </div>
-                        {{/expand}}
+                        </details>
                     </div>
                 </div>
             </section>
-        {{/expand}}
+        </details>
     </section>
 </div>
 <aside></aside>
 
 {{#insert "style"}}
     <style>
-        #setting-core-update .expand section:not(:last-of-type) {
+        #setting-core-update details section:not(:last-of-type) {
             margin-bottom: 2rem;
         }
 
@@ -560,7 +608,7 @@
             position: relative;
          }
 
-         #setting-core-update form[data-update="true"] .expand .header {
+         #setting-core-update form[data-update="true"] .header {
             background-color: var(--color-confirmation);
          }
 
@@ -644,21 +692,4 @@
         }
 
     </style>
-{{/insert}}
-
-{{#insert "script"}}
-    <script>
-        const settingCoreEdit = document.querySelector("#setting-core-update");
-        const expand = document.querySelectorAll(".expand");
-        for (const item of expand) {
-            addExpandEventListener(item)
-        }
-
-        function addExpandEventListener(expandItem) {
-            const expandButton = expandItem.querySelector(".header .button");
-            expandButton.addEventListener("click", function() {
-                expandItem.dataset.expand = expandItem.dataset.expand === "true" ? "false" : "true";
-            })
-        }
-    </script>
 {{/insert}}

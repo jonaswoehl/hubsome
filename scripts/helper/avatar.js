@@ -16,7 +16,7 @@ export default function(options) {
         if (last_initial) {
             initial.push(last_initial.charAt(0))
         }
-        options.type = "avatar";
+        options.hash.type = "avatar";
         const imgUrl = media.bind(this)(options);
         return `
             <div class="avatar" ${size ? 'data-size="' + size + '"' : ""} ${update ? 'data-update="true"' : ""}>

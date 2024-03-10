@@ -1,15 +1,5 @@
 {{#get @root.post (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "post/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
-        <aside>
-            <nav>
-                {{#foreach @root.title}}
-                    <a href="{{link}}">{{name}}</a>
-                {{/foreach}}
-            </nav>
-            <section>
-                {{> locale-list}}
-            </section>
-        </aside>
         <div>
             {{> resource-edit-header}}
             <section>
@@ -33,6 +23,9 @@
             </section>
         </div>
         <aside>
+            <section>
+                {{> locale-list}}
+            </section>
             <section>
                 <div class="file-dropzone media-dropzone icon-toggle">
                     <img src="{{media type="cover" size="m"}}" alt="Cover image for post {{title}}">

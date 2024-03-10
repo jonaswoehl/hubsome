@@ -1,8 +1,5 @@
 {{#get @root.vacancy (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "vacancy/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
-        <aside>
-
-        </aside>
         <div>
             {{> resource-edit-header}}
             <label for="title">Bezeichnung</label>

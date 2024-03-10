@@ -1,4 +1,4 @@
-<div class="file-browser" {{#if id}}data-browser-id="{{id}}"{{/if}}>
+<div class="file-browser tile" {{#if id}}data-browser-id="{{id}}"{{/if}}>
     <div class="toolbar resource-toolbar">
         <div class="navigation">
             {{#if file_browser_path_trace}}
@@ -113,7 +113,6 @@
             grid-auto-flow: row;
             grid-template-columns: 1fr repeat(5, auto);
             gap: 0 2rem;
-            border: 1px solid var(--color-primary-shade-1);
         }
 
         .file-browser .resource-toolbar {

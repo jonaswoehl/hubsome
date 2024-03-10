@@ -1,40 +1,41 @@
 {{#get @root.page (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "page/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query])"}}>
-        <aside>
+        {{> resource-edit-header}}
+        <div class="content-slider">
             <nav>
-                {{#foreach @root.title}}
-                    <a href="{{link}}">{{name}}</a>
-                {{/foreach}}
+                <div>Inhalt</div>
+                <div>Kategorisierung</div>
+                <div>Zugriff</div>
+                <div>Dateien</div>
             </nav>
+            <div>
+                <section>
+                    <div class="site-editor">
+                        {{> input/editor-code name="html" language="html"}}
+                        {{> input/editor-code name="js" language="js"}}
+                        {{> input/editor-code name="css" language="css"}}
+                    </div>
+                </section>
+                <section>
+                    <label for="tag-internal">Interne Tags</label>
+                    {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter tag "internal:true") name="tag_internal"}}
+                    <label for="tag-external">Externe Tags</label>
+                    {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter tag "internal:false") name="tag_external"}}
+                </section>
+                <section>
+                    <label for="policy">Zugriff</label>
+                    {{> input/multi-select option=@root.policy result=policy name="policy"}}
+                </section>
+                <section>
+                    <h1>Dateien</h1>
+                    {{> file-browser file=(filter @root.file "kind:media") root=(concat "/page/" uuid "/custom") kind="media"}}
+                </section>
+            </div>
+        </div>
+        <aside>
             <section>
                 {{> locale-list}}
             </section>
-        </aside>
-        <div>
-            {{> resource-edit-header}}
-            <section>
-                <div class="site-editor">
-                    {{> input/editor-code name="html" language="html"}}
-                    {{> input/editor-code name="js" language="js"}}
-                    {{> input/editor-code name="css" language="css"}}
-                </div>
-            </section>
-            <section>
-                <label for="tag-internal">Interne Tags</label>
-                {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter tag "internal:true") name="tag_internal"}}
-                <label for="tag-external">Externe Tags</label>
-                {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter tag "internal:false") name="tag_external"}}
-            </section>
-            <section>
-                <label for="policy">Zugriff</label>
-                {{> input/multi-select option=@root.policy result=policy name="policy"}}
-            </section>
-            <section>
-                <h1>Dateien</h1>
-                {{> file-browser file=(filter @root.file "kind:media") root=(concat "/page/" uuid "/custom") kind="media"}}
-            </section>
-        </div>
-        <aside>
             <section>
                 <div class="file-dropzone media-dropzone icon-toggle">
                     <img src="{{media type="cover" size="m"}}" alt="Cover image for page {{title}}">
