@@ -6,6 +6,7 @@
                 <div>Inhalt</div>
                 <div>Kategorisierung</div>
                 <div>Zugriff</div>
+                <div>Sichtbarkeit</div>
                 <div>Dateien</div>
             </nav>
             <div>
@@ -23,8 +24,31 @@
                     {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter tag "internal:false") name="tag_external"}}
                 </section>
                 <section>
-                    <label for="policy">Zugriff</label>
-                    {{> input/multi-select option=@root.policy result=policy name="policy"}}
+                    <section>
+                        <h1>Berechtigungen</h1>
+                        <label for="published">Veröffentlicht</label>
+                        {{> input/toggle name="published" active=published}}
+                        <label for="restricted">Eingeschränkter Zugriff</label>
+                        {{> input/toggle name="restricted" active=restricted}}
+                    </section>
+                    <section>
+                        <label for="policy">Zugriff</label>
+                        {{> input/multi-select option=@root.policy result=policy name="policy"}}
+                    </section>
+                </section>
+                <section>
+                    <section>
+                        <label for="meta_title">Meta-Titel</label>
+                        <input type="text" name="meta_title" value="{{meta_title}}" placeholder="Meta-Titel eingeben">
+                        <label for="meta_description">Meta-Beschreibung</label>
+                        <textarea name="meta_description" rows="10">{{meta_description}}</textarea>
+                    </section>
+                    <section>
+                        <label for="search_exclude">Aus Suche ausschließen</label>
+                        {{> input/toggle name="search_exclude" active=search_exclude}}
+                        <label for="sitemap_exclude">Aus Sitemap ausschließen</label>
+                        {{> input/toggle name="sitemap_exclude" active=sitemap_exclude}}
+                    </section>
                 </section>
                 <section>
                     <h1>Dateien</h1>
@@ -54,23 +78,6 @@
                 <input type="text" name="title" value="{{title}}" placeholder="Titel eingeben">
                 <label for="description">Beschreibung</label>
                 <textarea name="description" rows="10">{{description}}</textarea>
-            </section>
-            <section>
-                <label for="meta_title">Meta-Titel</label>
-                <input type="text" name="meta_title" value="{{meta_title}}" placeholder="Meta-Titel eingeben">
-                <label for="meta_description">Meta-Beschreibung</label>
-                <textarea name="meta_description" rows="10">{{meta_description}}</textarea>
-            </section>
-            <section>
-                <h1>Zugriffsberechtigungen</h1>
-                <label for="published">Veröffentlicht</label>
-                {{> input/toggle name="published" active=published}}
-                <label for="restricted">Eingeschränkter Zugriff</label>
-                {{> input/toggle name="restricted" active=restricted}}
-                <label for="search_exclude">Aus Suche ausschließen</label>
-                {{> input/toggle name="search_exclude" active=search_exclude}}
-                <label for="sitemap_exclude">Aus Sitemap ausschließen</label>
-                {{> input/toggle name="sitemap_exclude" active=sitemap_exclude}}
             </section>
         </aside>
     </form>
