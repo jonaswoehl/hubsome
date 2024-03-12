@@ -80,7 +80,7 @@ router.use(async function (req, res, next) {
         if (!contextCached || contextCached._clear) {
             await route.context.getFrontendPublic(res.locals, res);
             await route.context.getShared(res.locals, null, {
-                locale: req.session.locale
+                locale: res.locals.connection.request.locale
             });
             // only make the following data available when the member is signed in
             if (req.session.signin) {
@@ -88,7 +88,9 @@ router.use(async function (req, res, next) {
                     await route.context.getMember(req.session.member.uuid, res.locals);
                 }
                 if (req.session.advisor) {
-                    await route.context.getAdvisor(req.session.advisor.uuid, res.locals, res.locals.connection.request.locale)
+                    await route.context.getAdvisor(req.session.advisor.uuid, res.locals, {
+                        locale: res.locals.connection.request.locale
+                    })
                 }
             }
             // write the compiled context to the cache identified by the session id
