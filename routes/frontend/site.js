@@ -211,7 +211,7 @@ router.get("/*", async function (req, res) {
         res.locals.site.request = siteData;
         res.locals.inject = {
             header: route.inject.getSiteHeader(siteData),
-            footer: route.inject.getSiteFooter(req.sessionID)
+            footer: route.inject.getSiteFooter(siteData, req.sessionID)
         }
         core.cache.session.set(req.sessionID, res.locals, "frontend");
         // --------------------
