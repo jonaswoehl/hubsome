@@ -442,7 +442,6 @@ class SocketClient {
             options,
             progress
         } = transferRouteQueue.get(transferUuid);
-        console.log(transferRouteQueue)
         if (transferBufferChunked.length !== 100) {
             throw "invalid buffer chunked package"
         };

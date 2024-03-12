@@ -40,7 +40,7 @@ function getSiteHeader(siteData, type) {
         const setting = core.cache.core.get("setting");
         head.push(`<meta name="description" content="${siteData.meta_description ?? ""}">`);
         for (const item of setting.core.language.available) {
-            head.push(`<link rel="alternate" href="${getUrl(siteData, item.locale, siteData._resource)}" hrefLang="${item.locale}-${item.iso_code_a2}">`)
+            head.push(`<link rel="alternate" href="${getUrl(siteData, item.locale, siteData._resource)}" hreflang="${item.locale}-${item.iso_code_a2}">`)
         }
         if (siteData.css_minified) {
             injectStyle = siteData.css_minified
@@ -76,14 +76,7 @@ function getSiteHeader(siteData, type) {
 }
 
 function getSiteFooter(siteData, sessionId) {
-    let injectScript = null;
-    if (siteData) {
-        if (siteData.js_minified) {
-            injectScript = siteData.js_minified
-        } else if (siteData.js) {
-            injectScript = siteData.js
-        }
-    }
+    const injectScript = siteData ? ((siteData.js_minified ?? siteData.js) ?? null) : null;
     const setting = core.cache.core.get("setting");
     const script = [];
     script.push(`<script type="text/javascript" src="${setting.core.link.root.url}/${config.app.client.alias}/socket${config.performance.minify ? ".min" : ""}.js"></script>`);

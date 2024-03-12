@@ -8,7 +8,6 @@ const shared = {
 
 function create(sectionData) {
     return new Promise(function(resolve, reject) {
-        console.log(sectionData)
         const {
             uuid,
             title = null,

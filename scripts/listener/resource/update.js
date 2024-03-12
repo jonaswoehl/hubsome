@@ -19,7 +19,6 @@ export default async function (target, options, utility) {
             }
             resourceData[item.attributes.name] = item.value;
         }
-        console.log(resourceData)
         await hook["resource/update"](resourceData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);

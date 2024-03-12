@@ -20,6 +20,7 @@ router.get("/", function(req, res, next) {
             }
         })
     } catch(error) {
+        console.log(error)
         res.json({
             status: "error",
             error

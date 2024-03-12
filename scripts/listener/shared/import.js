@@ -25,7 +25,6 @@ export default async function (target, options, utility) {
                     const importDataset = await hook["import/resource/validate"](buffer, resource);
                     setTempValue(tempValueNamespace, importDataset);
                     await client.refresh(`#overlay-${resource}-import`);
-                    console.log(importDataset)
                     client.execute("toggleLoadingOverlay", false);
                     client.execute("toggleProgressOverlay", false);
                 })

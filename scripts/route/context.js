@@ -340,7 +340,7 @@ async function getFrontendPublic(context, options) {
                         resourceItem.url = route.site.getUrl(resourceItem, context.connection?.request.locale);
                         try {
                             locale.localize.resource(cacheCorePage, "page", context.connection?.request.locale);
-                        } catch (error) { }
+                        } catch (error) {}
                         sectionItem.item[iteration] = resourceItem;
                         iteration++;
                     }

@@ -13,7 +13,6 @@ export default async function (target, options, utility) {
             }
             const { uuid: created_by } = session.getIssuer();
             const themeCreated = await hook["file/theme/create"](buffer, created_by);
-            console.log(themeCreated)
             client.execute("toggleOverlay", "#overlay-file-create", false);
             client.execute("toggleLoadingOverlay", false);
             client.execute("toggleProgressOverlay", false);

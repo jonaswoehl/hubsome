@@ -77,9 +77,7 @@ socket.on("_core/client/execute", function(response) {
     }
     try {
         window[response.data.method](...response.data.data);
-    } catch(error) {
-        console.log(error)
-    }
+    } catch(error) {}
 });
 
 socket.on("_core/client/download", function(response) {
@@ -209,7 +207,6 @@ function initializeListener(parentElement) {
                     break;
                 case "mutation":
                     const observer = new MutationObserver(function(mutationList, observer) {
-                        console.log(mutationList)
                         executeListener(getListenerForOptions(listener))
                     });
                     observer.observe(listener, {
