@@ -15,7 +15,7 @@
     </script>
 </head>
 <body data-theme="{{session.user.config.theme}}">
-    <header class="open">
+    <header class="{{#if session.user.config.layout.navigation.open}}open{{/if}}">
         <div id="header-brand">
             {{#with setting.core.brand.business}}{{{avatar first_initial=name}}}{{/with}}
             {{#with setting.core.link.root}}
@@ -39,16 +39,19 @@
                     <div class="items">
                         {{#get @root.session.user.role.component "code:post"}}
                             <a class="item" href="/backend/post">
+                                {{{svg "images/icons/post.svg" class="icon icon-post"}}}
                                 <span>Beiträge</span>
                             </a>
                         {{/get}}
                         {{#get @root.session.user.role.component "code:page"}}
                             <a class="item" href="/backend/page">
+                                {{{svg "images/icons/page.svg" class="icon icon-page"}}}
                                 <span>Seiten</span>
                             </a>
                         {{/get}}
                         {{#get @root.session.user.role.component "code:vacancy"}}
                             <a class="item" href="/backend/vacancy">
+                                {{{svg "images/icons/user-group.svg" class="icon icon-user-group"}}}
                                 <span>Stellenausschreibung</span>
                             </a>
                         {{/get}}
@@ -107,6 +110,7 @@
                         {{/get}}
                         {{#get @root.session.user.role.component "code:cart"}}
                         <a class="item" href="/backend/cart">
+                            {{{svg "images/icons/cart.svg" class="icon icon-cart"}}}
                             <span>Warenkorb</span>
                         </a>
                         {{/get}}
@@ -171,9 +175,9 @@
                 {{{svg "images/icons/search.svg" class="icon icon-toggle icon-search"}}}
             </div>
         </div>
-        <div id="header-toggle">Nav</div>
+        <div id="header-toggle" {{on "click" "user/config/set-layout-navigation-open"}}>Nav</div>
     </header>
-    <main>
+    <main class="{{#if session.user.config.layout.aside.open}}open{{/if}}">
         {{{view}}}
         <div id="aside-toggle" class="toggle"></div>
     </main>
@@ -251,8 +255,8 @@
             <div id="overlay-loading" class="overlay-static hidden">
                 <span class="loader"></span>
             </div>
-            <div id="overlay-progress" class="hidden">
-                <label for="progress">Dateiupload läuft</label>
+            <div id="overlay-progress" class="overlay-status hidden">
+                <p>Dateiupload läuft</p>
                 <progress id="progress" max="100" value="0"></progress>
             </div>
             <div id="overlay-clipboard" class="overlay-status hidden">

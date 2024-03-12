@@ -99,6 +99,8 @@ import signinRequest from "./signin/request.js";
 import tagCreate from "./tag/create.js";
 import tagDelete from "./tag/delete.js";
 import tagUpdate from "./tag/update.js";
+import userConigSetLayoutAsideOpen from "./user/config/set-layout-aside-open.js";
+import userConigSetLayoutNavigationOpen from "./user/config/set-layout-navigation-open.js";
 import userCreate from "./user/create.js";
 import userDelete from "./user/delete.js";
 import userUpdate from "./user/update.js";
@@ -208,6 +210,8 @@ export default {
     "tag/create": tagCreate,
     "tag/delete": tagDelete,
     "tag/update": tagUpdate,
+    "user/config/set-layout-aside-open": userConigSetLayoutAsideOpen,
+    "user/config/set-layout-navigation-open": userConigSetLayoutNavigationOpen,
     "user/create": userCreate,
     "user/delete": userDelete,
     "user/update": userUpdate,

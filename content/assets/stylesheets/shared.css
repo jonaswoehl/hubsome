@@ -589,6 +589,6 @@ body {
 body[data-theme="dark"] {
     --color-primary-dark: #ffffff;
     --color-primary-light: #17171a;
-    --color-primary-shade-1: rgba(61, 75, 102, 0.5);
+    --color-primary-shade-1: hsl(0, 0%, 20%);
     --box-shadow-regular: 0px 0px 10px rgba(255, 255, 255, 0.1);
 }

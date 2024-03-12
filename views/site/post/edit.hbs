@@ -1,26 +1,62 @@
 {{#get @root.post (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "post/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
-        <div>
-            {{> resource-edit-header}}
-            <section>
-                <div class="site-editor">
-                    {{> input/editor-code name="html" language="html"}}
-                    {{> input/editor-code name="js" value=js language="js"}}
-                    {{> input/editor-code name="css" value=css language="css"}}
+        {{> resource-edit-header}}
+        <div class="content-slider">
+            <nav>
+                <div>Inhalt</div>
+                <div>Kategorisierung</div>
+                <div>Zugriff</div>
+                <div>Sichtbarkeit</div>
+                <div>Dateien</div>
+            </nav>
+            <div>
+                <div>
+                    <section>
+                        <div class="site-editor">
+                            {{> input/editor-code name="html" language="html"}}
+                            {{> input/editor-code name="js" value=js language="js"}}
+                            {{> input/editor-code name="css" value=css language="css"}}
+                        </div>
+                    </section>
                 </div>
-            </section>
-            <section>
-                <h1>Dateien</h1>
-                {{> file-browser file=(filter @root.file "kind:media") root=(concat "/post/" uuid "/custom") kind="media"}}
-            </section>
-            <section>
-                <h1>Autoren</h1>
-                {{> input/multi-select name="author" option=@root.advisor result=author}}
-            </section>
-            <section>
-                <h1>Tags</h1>
-                {{> input/multi-select name="tag_external" option=(filter @root.tag "internal:false") result=(filter tag "internal:false")}}
-            </section>
+                <div>
+                    <section>
+                        <h1>Autoren</h1>
+                        {{> input/multi-select name="author" option=@root.advisor result=author}}
+                    </section>
+                    <section>
+                        <h1>Tags</h1>
+                        {{> input/multi-select name="tag_external" option=(filter @root.tag "internal:false") result=(filter tag "internal:false")}}
+                    </section>
+                </div>
+                <div>
+                    <section>
+                        <label for="meta_title">Meta-Titel</label>
+                        <input type="text" name="meta_title" value="{{meta_title}}" placeholder="Meta-Titel eingeben">
+                        <label for="meta_description">Meta-Beschreibung</label>
+                        <textarea name="meta_description" rows="10">{{meta_description}}</textarea>
+                    </section>
+                </div>
+                <div>
+                    <section>
+                        <h1>Zugriffsberechtigungen</h1>
+                        <label for="published">Veröffentlicht</label>
+                        {{> input/toggle name="published" active=published}}
+                        <label for="restricted">Eingeschränkter Zugriff</label>
+                        {{> input/toggle name="restricted" active=restricted}}
+                        <label for="search_exclude">Aus Suche ausschließen</label>
+                        {{> input/toggle name="search_exclude" active=search_exclude}}
+                        <label for="sitemap_exclude">Aus Sitemap ausschließen</label>
+                        {{> input/toggle name="sitemap_exclude" active=sitemap_exclude}}
+                    </section>
+                </div>
+                <div>
+                    <section>
+                        <h1>Dateien</h1>
+                        {{> file-browser file=(filter @root.file "kind:media") root=(concat "/post/" uuid "/custom") kind="media"}}
+                    </section>
+                </div>
+            </div>
         </div>
         <aside>
             <section>
@@ -46,23 +82,6 @@
                 <textarea name="excerpt" rows="10">{{excerpt}}</textarea>
                 <label for="featured">Hervorgehoben</label>
                 {{> input/toggle name="featured" active=featured}}
-            </section>
-            <section>
-                <label for="meta_title">Meta-Titel</label>
-                <input type="text" name="meta_title" value="{{meta_title}}" placeholder="Meta-Titel eingeben">
-                <label for="meta_description">Meta-Beschreibung</label>
-                <textarea name="meta_description" rows="10">{{meta_description}}</textarea>
-            </section>
-            <section>
-                <h1>Zugriffsberechtigungen</h1>
-                <label for="published">Veröffentlicht</label>
-                {{> input/toggle name="published" active=published}}
-                <label for="restricted">Eingeschränkter Zugriff</label>
-                {{> input/toggle name="restricted" active=restricted}}
-                <label for="search_exclude">Aus Suche ausschließen</label>
-                {{> input/toggle name="search_exclude" active=search_exclude}}
-                <label for="sitemap_exclude">Aus Sitemap ausschließen</label>
-                {{> input/toggle name="sitemap_exclude" active=sitemap_exclude}}
             </section>
             <section>
                 <label for="published_at">Datum der Veröffentlichung</label>

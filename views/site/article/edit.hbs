@@ -1,76 +1,95 @@
 {{#get @root.article (concat "uuid:" connection.request.query.uuid)}}
     <form id="article-update" {{on "submit" "article/update" option-uuid=uuid target=":is(input, select)[name]:not([name=query])"}}>
-        <div>
-            {{> resource-edit-header}}
-            <section>
-                <label for="reference_number">Artikelnummer</label>
-                <input type="text" name="reference_number" value="{{reference_number}}">
-                <label for="name">Bezeichnung</label>
-                <input type="text" name="name" value="{{name}}">
-                <label for="description">Beschreibung</label>
-                {{> input/editor-code name="description" language="html" empty=(parentOverwrite "description")}}
-                <label for="vendor">Hersteller</label>
-                <select name="vendor">
-                    {{#unless vendor_uuid}}<option disabled selected value="null">-</option>{{/unless}}
-                    {{#foreach @root.business}}
-                        <option value="{{uuid}}" {{#has uuid "===" ../vendor_uuid}}selected{{/has}}>{{name}}</option>
-                    {{/foreach}}
-                </select>
-            </section>
-            <section>
-                {{> field}}
-            </section>
-            <section>
-                <h1>Preisgestaltung</h1>
-                <label for="price_cost">Einstandspreis</label>
-                <input type="number" step="0.01" name="price_cost" {{#if price_cost}}value="{{price_cost}}"{{else}}{{#if parent}}placeholder="{{parent.price_cost}}"{{/if}}{{/if}}>
-                <label for="price_cost">Verkaufspreis</label>
-                <input type="number" step="0.01" name="price_sales" {{#if price_cost}}value="{{price_sales}}"{{else}}{{#if parent}}placeholder="{{parent.price_sales}}"{{/if}}{{/if}}>
-            </section>
-            <section>
-                <h1>Verknüfungen</h1>
-                {{#if parent}}
-                    {{#with parent}}
-                        <p>Dieser {{terminology type="resource" term="article"}} ist eine Variante von {{terminology type="resource" term="article"}} <strong><a href="/backend/article/edit?uuid={{uuid}}">{{name}}</a></strong>.</p>
-                    {{/with}}
-                {{else}}
-                    <div>
-                        <label for="version">Artikel hat Varianten</label>
-                        {{> input/toggle active=version name="version"}}
-                        <div id="article-select-container" class="{{#unless version}}disabled{{/unless}}">
-                            <label for="article">Varianten</label>
-                            {{> input/multi-select name="article" option=(sort @root.article "name:ascending") result=children}}
-                        </div>
-                    </div>
-                {{/if}}
-                {{#insert "script"}}
-                    <script>
-                        const formArticleUpdate = document.querySelector("#article-update");
-                        const toggleArticleVersion = formArticleUpdate.querySelector(".toggle[data-name=version]");
-                        const articleSelectContainer = formArticleUpdate.querySelector("#article-select-container");
-                        if (toggleArticleVersion) {
-                            toggleArticleVersion.addEventListener("click", function(item) {
-                                if (toggleArticleVersion.dataset.active === "true") {
-                                    articleSelectContainer.classList.remove("disabled");
-                                } else {
-                                    articleSelectContainer.classList.add("disabled");
+        {{> resource-edit-header}}
+        <div class="content-slider">
+            <nav>
+                <div>Allgemein</div>
+                <div>Felder</div>
+                <div>Kategorisierung</div>
+                <div>Preisgestaltung</div>
+                <div>Dateien</div>
+            </nav>
+            <div>
+                <div>
+                    <section>
+                        <label for="reference_number">Artikelnummer</label>
+                        <input type="text" name="reference_number" value="{{reference_number}}">
+                        <label for="name">Bezeichnung</label>
+                        <input type="text" name="name" value="{{name}}">
+                        <label for="description">Beschreibung</label>
+                        {{> input/editor-code name="description" language="html" empty=(parentOverwrite "description")}}
+                        <label for="vendor">Hersteller</label>
+                        <select name="vendor">
+                            {{#unless vendor_uuid}}<option disabled selected value="null">-</option>{{/unless}}
+                            {{#foreach @root.business}}
+                                <option value="{{uuid}}" {{#has uuid "===" ../vendor_uuid}}selected{{/has}}>{{name}}</option>
+                            {{/foreach}}
+                        </select>
+                    </section>
+                </div>
+                <div>
+                    <section>
+                        {{> field}}
+                    </section>
+                </div>
+                <div>
+                    <section>
+                        <h1>Verknüfungen</h1>
+                        {{#if parent}}
+                            {{#with parent}}
+                                <p>Dieser {{terminology type="resource" term="article"}} ist eine Variante von {{terminology type="resource" term="article"}} <strong><a href="/backend/article/edit?uuid={{uuid}}">{{name}}</a></strong>.</p>
+                            {{/with}}
+                        {{else}}
+                            <div>
+                                <label for="version">Artikel hat Varianten</label>
+                                {{> input/toggle active=version name="version"}}
+                                <div id="article-select-container" class="{{#unless version}}disabled{{/unless}}">
+                                    <label for="article">Varianten</label>
+                                    {{> input/multi-select name="article" option=(sort @root.article "name:ascending") result=children}}
+                                </div>
+                            </div>
+                        {{/if}}
+                        {{#insert "script"}}
+                            <script>
+                                const formArticleUpdate = document.querySelector("#article-update");
+                                const toggleArticleVersion = formArticleUpdate.querySelector(".toggle[data-name=version]");
+                                const articleSelectContainer = formArticleUpdate.querySelector("#article-select-container");
+                                if (toggleArticleVersion) {
+                                    toggleArticleVersion.addEventListener("click", function(item) {
+                                        if (toggleArticleVersion.dataset.active === "true") {
+                                            articleSelectContainer.classList.remove("disabled");
+                                        } else {
+                                            articleSelectContainer.classList.add("disabled");
+                                        }
+                                    })
                                 }
-                            })
-                        }
-                    </script>
-                {{/insert}}
-            </section>
-            <section>
-                <h1>Kategorisierung</h1>
-                <label for="tag_internal">Interne Tags</label>
-                {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter tag "internal:true") name="tag_internal"}}
-                <label for="tag_external">Externe Tags</label>
-                {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter tag "internal:false") name="tag_external"}}
-            </section>
-            <section>
-                <h1>Dateien</h1>
-                {{> file-browser file=(filter @root.file "kind:media") root=(concat "/article/" uuid "/custom") kind="media"}}
-            </section>
+                            </script>
+                        {{/insert}}
+                    </section>
+                    <section>
+                        <h1>Kategorisierung</h1>
+                        <label for="tag_internal">Interne Tags</label>
+                        {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter tag "internal:true") name="tag_internal"}}
+                        <label for="tag_external">Externe Tags</label>
+                        {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter tag "internal:false") name="tag_external"}}
+                    </section>
+                </div>
+                <div>
+                    <section>
+                        <h1>Preisgestaltung</h1>
+                        <label for="price_cost">Einstandspreis</label>
+                        <input type="number" step="0.01" name="price_cost" {{#if price_cost}}value="{{price_cost}}"{{else}}{{#if parent}}placeholder="{{parent.price_cost}}"{{/if}}{{/if}}>
+                        <label for="price_cost">Verkaufspreis</label>
+                        <input type="number" step="0.01" name="price_sales" {{#if price_cost}}value="{{price_sales}}"{{else}}{{#if parent}}placeholder="{{parent.price_sales}}"{{/if}}{{/if}}>
+                    </section>
+                </div>
+                <div>
+                    <section>
+                        <h1>Dateien</h1>
+                        {{> file-browser file=(filter @root.file "kind:media") root=(concat "/article/" uuid "/custom") kind="media"}}
+                    </section>
+                </div>
+            </div>
         </div>
         <aside>
             <section>
@@ -83,13 +102,3 @@
         </aside>
     </form>
 {{/get}}
-
-<style>
-    #article-update > div {
-        padding: 0 max(100px, 10%);
-    }
-
-    .editor {
-        height: 25vh;
-    }
-</style>

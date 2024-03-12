@@ -21,7 +21,7 @@ export default function(options) {
         return `
             <div class="avatar" ${size ? 'data-size="' + size + '"' : ""} ${update ? 'data-update="true"' : ""}>
                 <div class="overlay">${overlay ?? ""}</div>
-                ${imgUrl ? '<img src="' + imgUrl + '" alt="">' : ""}
+                ${imgUrl ? '<img src="' + imgUrl + '" alt="Avatar" loading="lazy">' : ""}
                 <div class="content">${initial.join(" ")}</div>
             </div>
         `

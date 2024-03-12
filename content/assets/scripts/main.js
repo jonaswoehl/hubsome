@@ -153,7 +153,7 @@ function toggleOverlay(overlay, visible) {
 }
 
 const overlayClipboard = document.querySelector("#overlay-clipboard");
-const clipboardValue = document.querySelector("#clipboard-value");
+const clipboardValue = overlayClipboard.querySelector(".value");
 
 const clipBoardItem = document.querySelectorAll("[data-clipboard-value");
 if (clipBoardItem) {
@@ -209,12 +209,150 @@ document.addEventListener("keydown", function (event) {
         event.preventDefault();
         toggleSearchMain.click();
     }
-})
+});
+
+const toggleResourceCreate = document.querySelector(".toggle-resource-create");
+if (toggleResourceCreate) {
+    document.addEventListener("keydown", function(event) {
+        if ((event.metaKey || event.ctrlKey) && event.key === "n") {
+            // prevent the default behaviour which would be the file save dialog
+            event.preventDefault();
+            toggleResourceCreate.click();
+        }
+    })
+}
+
+const toggleResourceUpdate = document.querySelector(".toggle-resource-update");
+if (toggleResourceUpdate) {
+    document.addEventListener("keydown", function(event) {
+        if ((event.metaKey || event.ctrlKey) && event.key === "s") {
+            // prevent the default behaviour which would be the file save dialog
+            event.preventDefault();
+            toggleResourceUpdate.click();
+        }
+    })
+}
 
 toggleSearchMain.addEventListener("click", function() {
-    toggleOverlay(searchMain);
-    const input = searchMain.querySelector("input[name=query]");
-    console.log(input)
-    input.focus();
-    input.select();
+    toggleOverlay(searchMain, true);
+    setTimeout(function() {
+        const input = searchMain.querySelector("input[name=query]");
+        input.focus();
+        input.select();
+    }, 100)
 })
+
+
+const multiSelect = document.querySelectorAll(".multi-select");
+if (multiSelect) {
+    for (const item of multiSelect) {
+        initializeMultiSelect(item)
+    }
+}
+
+function initializeMultiSelect(item) {
+    if (typeof item === "string") {
+        item = document.querySelectorAll(item)
+        if (!item) {
+            return
+        }
+        for (const element of item) {
+            initializeMultiSelect(element)
+        }
+        return
+    }
+    const inputQuery = item.querySelector('input[name="query"]');
+    const multiSelectOptions = item.querySelector(".options");
+    const multiSelectOptionsItem = multiSelectOptions.querySelectorAll(".item");
+    inputQuery.addEventListener("input", function() {
+        for (const item of multiSelectOptionsItem) {
+            if (!item.querySelector("span").textContent.toLowerCase().includes(inputQuery.value.toLowerCase())) {
+                item.classList.add("hidden")
+            } else {
+                item.classList.remove("hidden")
+            }
+        }
+    })
+    const multiSelectResults = item.querySelector(".results");
+    const multiSelectItemRemove = multiSelectResults.querySelectorAll(".item .remove");
+    for (const item of multiSelectItemRemove) {
+        item.addEventListener("click", removeMultiSelectOption);
+    }
+    function removeMultiSelectOption() {
+        const parentItem = event.target.closest(".item");
+        const { uuid } = parentItem.dataset;
+        const option = multiSelectOptions.querySelector(`.item[data-uuid="${uuid}"]`);
+        option.classList.remove("disabled");
+        option.addEventListener("click", handleOptionClick)
+        parentItem.remove();
+        updateUuid();
+    }
+    const multiSelectInputContainer = item.querySelector(".input");
+    multiSelectInputContainer.scrollLeft = multiSelectInputContainer.getBoundingClientRect().width;
+    const input = item.querySelector('input[name="query"]');
+    const inputUuid = item.querySelector('input[type="hidden"]');
+    input.addEventListener("focus", showMultiSelectOptions);
+    input.addEventListener("blur", hideMultiSelectOptions);
+    for (const option of multiSelectOptionsItem) {
+        option.addEventListener("click", handleOptionClick);
+    }
+    function handleOptionClick() {
+        const option = event.target.closest(".item");
+        selectMultiSelectOption(option);
+        hideMultiSelectOptions();
+        option.removeEventListener("click", handleOptionClick)
+    }
+    function showMultiSelectOptions() {
+        multiSelectOptions.classList.remove("hidden");
+    }
+
+    function hideMultiSelectOptions() {
+        multiSelectOptions.classList.add("hidden");
+    }
+
+    function selectMultiSelectOption(option) {
+        const clone = option.cloneNode(true);
+        clone.querySelector(".remove").classList.remove("hidden");
+        clone.querySelector(".remove").addEventListener("click", removeMultiSelectOption)
+        option.classList.add("disabled");
+        multiSelectResults.insertAdjacentElement("beforeend", clone);
+        updateUuid();
+    }
+
+    function updateUuid() {
+        const multiSelectResultItems = multiSelectResults.querySelectorAll(".item");
+        inputUuid.value = "";
+        const uuid = [];
+        for (const item of multiSelectResultItems) {
+            const identifier = item.dataset.resource ? `${item.dataset.uuid}:${item.dataset.resource}` : item.dataset.uuid;
+            uuid.push(identifier)
+        }
+        inputUuid.value = uuid.join(",")
+    }
+}
+
+function toggle(item) {
+    const checkbox = item.querySelector('input[type="checkbox"]');
+    switch (item.dataset.active) {
+        case "true":
+            item.dataset.active = "false";
+            checkbox.checked = false;
+            break;
+        case "false":
+            item.dataset.active = "true";
+            checkbox.checked = true;
+            break;
+    }
+}
+
+
+
+const progressOverlay = document.querySelector("#overlay-progress");
+function toggleProgressOverlay(visible) {
+    toggleOverlay(progressOverlay, visible);
+}
+
+function updateProgress(progress) {
+    const progressBar = progressOverlay.querySelector("progress");
+    progressBar.value = progress;
+}

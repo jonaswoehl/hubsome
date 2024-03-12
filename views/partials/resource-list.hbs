@@ -22,6 +22,12 @@
                     </div>
                     <input type="number" name="limit" value="{{../meta.limit}}" {{on "input" "shared/pagination/set-limit"}}>
                 {{/with}}
+                <select name="" id="">
+                    {{#foreach (object "keys" current.[0])}}
+                        <option value="{{this}}">{{this}}</option>
+                    {{/foreach}}
+                </select>
+                
             </div>
             <div class="icons">
                 <div class="icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>

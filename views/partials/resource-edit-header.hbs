@@ -15,7 +15,7 @@
         <div class="icon-toggle">{{{svg "images/icons/upload.svg"}}}</div>
         {{#unless default}}<div class="icon-toggle" data-action="delete">{{{svg "images/icons/bin.svg"}}}</div>{{/unless}}
     </div>
-    <button type="submit">Änderungen speichern</button>
+    <button type="submit" class="toggle-resource-update">Änderungen speichern</button>
     {{#insert "overlay"}}
         <form id="overlay-{{instanceOf this}}-delete" class="overlay-static overlay-confirm hidden" {{on "submit" (concat (instanceOf this) "/delete") option-uuid=uuid target="input" name=(concat (instanceOf this) "-delete")}}>
             <h2>Möchten Sie {{terminology type="resource" term=(instanceOf this)}} wirklich löschen?</h2>
