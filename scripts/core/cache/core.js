@@ -7,6 +7,7 @@ import { getResourceUrl } from "../../route/site.js";
 import path from "path";
 import { rebuildAliasMap, rebuildSiteMap } from "../../../routes/frontend/site.js";
 import { getLocalizableResources } from "../../locale/shared.js";
+import { resetIfInvalid } from "../../database/user/config.js";
 
 const cache = new Map();
 const cacheLocalized = {};
@@ -147,7 +148,6 @@ function cacheOriginalItem(resource, item) {
 
 async function buildLocaleCache() {
     const resourceToLocalize = getLocalizableResources();
-    console.log(resourceToLocalize)
     for (const resource of resourceToLocalize) {
         await cacheResourceLocale(resource)
     }
@@ -159,7 +159,6 @@ async function cacheResourceLocale(resource) {
     for (const localeItem of localeSupported) {
         const resourceData = get(resource, null, true);
         if (!resourceData) {
-            console.log(`no resource data for ${resource}`)
             return
         }
         if (!cacheLocalized[localeItem]) {
@@ -172,9 +171,7 @@ async function cacheResourceLocale(resource) {
                 if (resource === "artist" && resourceData.name === "Exil der Schatten") {
                     console.log(item)
                 }
-            } catch(error) {
-                console.log(error)
-            }
+            } catch(error) {}
         }
         if (resource === "artist" && resourceData.name === "Exil der Schatten") {
             console.log(resourceData)
@@ -856,7 +853,11 @@ async function initializeDatabaseUser() {
         const user = await database.user.all.get();
         if (user) {
             for (const userItem of user) {
-                await database.user.shared.extend(userItem)
+                await database.user.shared.extend(userItem);
+                const configReset = await resetIfInvalid(userItem.uuid, userItem.config);
+                if (configReset) {
+                    userItem.config = configReset
+                }
             }
         }
         cache.delete("user");

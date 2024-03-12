@@ -12,6 +12,8 @@ import { Init as SettingCoreStatusInit } from "./core/status.js";
 import { Init as SettingCoreTerminologyInit } from "./core/terminology.js";
 import { Init as SettingThemeViewInit } from "./theme/view.js";
 
+import { compareRecursive } from "../../shared/object.js";
+
 class Insert {
     constructor(kind, type, data) {
         this.kind = kind;
@@ -108,26 +110,6 @@ export default {
                 console.log(merged)
                 insertArray.push(new Insert(kind, type, merged));
                 deleteArray.push(databaseItem)
-                function compareRecursive(blueprint, object) {
-                    try {
-                        if (typeof blueprint !== "object") {
-                            return true
-                        }
-                        if (typeof blueprint !== typeof object) {
-                            throw `type of blueprint not matching original`
-                        }
-                        for (const key in blueprint) {
-                            if (typeof blueprint[key] !== typeof object[key]) {
-                                throw `typeof blueprint not matching typeof object at key ${key}`
-                            }
-                            compareRecursive(blueprint[key], object[key])
-                        }
-                        return true
-                    } catch(error) {
-                        // console.log(`error checking setting ${kind} ${type}: ${error}`)
-                        return false
-                    }
-                }
 
                 function mergeRecursive(blueprint, object) {
                     const merged = structuredClone(blueprint);
