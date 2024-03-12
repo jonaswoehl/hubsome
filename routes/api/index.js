@@ -4,7 +4,6 @@ const router = express.Router();
 import * as config from "../../config.js";
 import * as database from "../../scripts/database/index.js";
 import * as shared from "../../scripts/shared/index.js";
-import * as locale from "../../scripts/locale/index.js";
 import * as apiShared from "./shared.js";
 import * as route from "../../scripts/route/index.js";
 import * as core from "../../scripts/core/index.js";
@@ -40,7 +39,7 @@ router.use(cors());
 // permissions
 // ----------
 // verify that the request is authorized
-router.use("/:endpoint/:method", async function(req, res, next) {
+router.use("/:endpoint/:method?", async function(req, res, next) {
     // get the current timestamp for calculating the execution time
     res.locals.execution_start = performance.now();
     try {
