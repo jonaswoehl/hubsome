@@ -81,6 +81,9 @@ function format(value, format, options) {
         case "mm":
             result = month;
             break;
+        case "yyyy":
+            result = year;
+            break;
         case "dd.mm.":
             result = `${day}.${month}.`;
             break;
