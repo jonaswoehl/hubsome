@@ -20,7 +20,7 @@ const core = {
 }
 
 
-export default async function (uuid) {
+export default async function (uuid, resourceAlias) {
     try {
         const memberData = await database.member.data.get(uuid);
         if (!memberData) {

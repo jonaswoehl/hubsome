@@ -45,11 +45,11 @@ function create(memberData, resourceCode) {
     })
 }
 
-function get(memberUuid) {
+function get(memberUuid, resourceCode) {
     return new Promise(function (resolve, reject) {
         connection.query({
-            sql: "SELECT * FROM member WHERE uuid=?",
-            values: [memberUuid]
+            sql: "SELECT * FROM ?? WHERE uuid=?",
+            values: [resourceCode ?? "member", memberUuid]
         }, async function (error, results, fields) {
             if (error) {
                 reject(error)

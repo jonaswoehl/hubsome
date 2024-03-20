@@ -3,6 +3,7 @@ import hook from "../../hook/index.js";
 
 export default async function (target, options, utility) {
     const { client } = utility;
+    const { resource_alias } = options;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid } = options;
@@ -13,7 +14,7 @@ export default async function (target, options, utility) {
         if (fullNameValidation !== `${first_name} ${last_name}`) {
             throw `full name validation input ${fullNameValidation} not matching full name ${first_name} ${last_name}}`
         }
-        await hook["member/delete"](uuid);
+        await hook["member/delete"](uuid, resource_alias);
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-success", `Mitglied ${first_name} ${last_name} erfolgreich gelöscht.`);
     } catch(error) {

@@ -1,9 +1,10 @@
 import connection from "../setup/connection.js";
 
-function get() {
+function get(resourceCode) {
     return new Promise(function (resolve, reject) {
         connection.query({
-            sql: "SELECT * FROM page"
+            sql: "SELECT * FROM ??",
+            values: [resourceCode ?? "page"]
         }, async function (error, results, fields) {
             if (error) {
                 reject(error)

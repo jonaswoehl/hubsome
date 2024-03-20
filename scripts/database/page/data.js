@@ -18,7 +18,7 @@ const database = {
     setting: setting
 }
 
-function create(pageData) {
+function create(pageData, resourceCode) {
     return new Promise(function (resolve, reject) {
         const {
             uuid = createUuid(),
@@ -41,8 +41,8 @@ function create(pageData) {
             }
         }
         connection.query({
-            sql: "INSERT INTO page (uuid, slug, title, html, css, js, meta_title, meta_description, restricted, published, search_exclude, sitemap_exclude, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, slug, title, html, css, js, meta_title, meta_description, restricted, published, search_exclude, sitemap_exclude, created_by]
+            sql: "INSERT INTO ?? (uuid, slug, title, html, css, js, meta_title, meta_description, restricted, published, search_exclude, sitemap_exclude, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [resourceCode ?? "page", uuid, slug, title, html, css, js, meta_title, meta_description, restricted, published, search_exclude, sitemap_exclude, created_by]
         }, async function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -53,11 +53,11 @@ function create(pageData) {
     })
 }
 
-function get(pageUuid, locale) {
+function get(pageUuid, resourceCode) {
     return new Promise(function (resolve, reject) {
         connection.query({
-            sql: "SELECT * FROM page WHERE uuid=?",
-            values: [pageUuid]
+            sql: "SELECT * FROM ?? WHERE uuid=?",
+            values: [resourceCode ?? "page", pageUuid]
         }, async function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -93,7 +93,7 @@ function getBySlug(slug) {
     })
 }
 
-function update(pageData) {
+function update(pageData, resourceCode) {
     return new Promise(function (resolve, reject) {
         const {
             uuid,
@@ -112,8 +112,8 @@ function update(pageData) {
             updated_by
         } = pageData;
         connection.query({
-            sql: "UPDATE page SET slug=?, title=?, description=?, html=?, css=?, js=?, meta_title=?, meta_description=?, restricted=?, published=?, search_exclude=?, sitemap_exclude=?, updated_by=? WHERE uuid=?",
-            values: [slug, title, description, html, css, js, meta_title, meta_description, restricted, published, search_exclude, sitemap_exclude, updated_by, uuid]
+            sql: "UPDATE ?? SET slug=?, title=?, description=?, html=?, css=?, js=?, meta_title=?, meta_description=?, restricted=?, published=?, search_exclude=?, sitemap_exclude=?, updated_by=? WHERE uuid=?",
+            values: [resourceCode ?? "page", slug, title, description, html, css, js, meta_title, meta_description, restricted, published, search_exclude, sitemap_exclude, updated_by, uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -193,11 +193,11 @@ function updateProperty(uuid, property, value) {
     })
 }
 
-function remove(pageUuid) {
+function remove(pageUuid, resourceCode) {
     return new Promise(function (resolve, reject) {
         connection.query({
-            sql: "DELETE FROM page WHERE uuid=?",
-            values: [pageUuid]
+            sql: "DELETE FROM ?? WHERE uuid=?",
+            values: [resourceCode ?? "page", pageUuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)
