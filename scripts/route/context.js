@@ -3,6 +3,7 @@ import * as file from "../file/index.js";
 import * as locale from "../locale/index.js";
 import * as route from "../route/index.js";
 import * as core from "../core/index.js";
+import * as config from "../../config.js";
 import hook from "../hook/index.js";
 
 // --------------------
@@ -123,6 +124,7 @@ function getUser(context, req) {
             return item.uuid === context.session.user.uuid
         }) ?? null;
     }
+    context.config = config;
     if (req) {
         updateSessionData(context, req);
     }
