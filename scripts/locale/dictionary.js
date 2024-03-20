@@ -10,11 +10,14 @@ const locale = {
  * 
  * @returns 
  */
-async function index() {
+async function index(resourceToIndex) {
     try {
         await database.locale.data.updateLanguageAvailable();
         const resources = shared.getLocalizableResources();
         for (const resource of resources) {
+            if (resourceToIndex && resource !== resourceToIndex) {
+                continue
+            }
             const resourceAll = core.cache.core.get(resource);
             if (!resourceAll) {
                 continue
