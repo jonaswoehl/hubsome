@@ -21,7 +21,7 @@ function rebuildAliasMap() {
         aliasMap.set(member.slug, "member")
     }
     for (const resource of core.cache.core.get("resource") ?? []) {
-        for (const resourceItem of core.cache.core.get(resource.code)) {
+        for (const resourceItem of core.cache.core.get(resource.code) ?? []) {
             if (!resourceItem.slug || !resourceItem.page_uuid) {
                 continue
             }
