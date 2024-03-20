@@ -42,11 +42,11 @@ class Server {
         })
 
         this.webSocketServer.on("close", function() {
-            console.log("[webSocket] connection closed")
+            console.log("[websocket] connection closed")
         });
 
         this.webSocketServer.on("error", function(error) {
-            console.log("[webSocket] error", error)
+            console.log("[websocket] error", error)
         })
 
         this.webSocketServer.on("listening", function() {
@@ -54,7 +54,7 @@ class Server {
         })
 
         this.webSocketServer.on("wsClientError", function(error) {
-            console.log("[webSocket] client error")
+            console.log("[websocket] client error")
         })
 
         this.ClientSocket = class ClientSocket {
@@ -93,7 +93,7 @@ class Server {
             const { 
                 client_uuid: clientUuid 
             } = clientSocket.handshake;
-            console.log(`[webSocket] registered new client with uuid ${clientUuid}`)
+            console.log(`[websocket] registered new client with uuid ${clientUuid}`)
             this.clientRegistry.set(clientUuid, new this.ClientRegistryDataset(clientSocket));
 
             /*
@@ -103,7 +103,7 @@ class Server {
             */
            
             const executeDisconnection = async function() {
-                console.log(`[webSocket] unregistering socket client with uuid ${clientUuid}`);
+                console.log(`[websocket] unregistering socket client with uuid ${clientUuid}`);
                 const clientSocket = this.clientRegistry.get(clientUuid);
                 if (!clientSocket) {
                     return
@@ -144,7 +144,7 @@ class Server {
                 try {
                     await this.executeEvent("disconnection", null, [clientSocket.webSocket], clientUuid);
                 } catch(error) {
-                    console.log("[webSocket] error", error)
+                    console.log("[websocket] error", error)
                 }
                 this.clientRegistry.delete(clientUuid);
             }.bind(this)
@@ -161,9 +161,12 @@ class Server {
                     // check if the route is not an event
                     if (packetType !== 4) {
                         switch (packetType) {
+                            case 0:
+                                console.log(`[websocket] got connection packet`)
+                                break;
                             // disconnection
                             case 1:
-                                console.log(`[webSocket] got disconnect event from client ${clientUuid}`);
+                                console.log(`[websocket] got disconnect event from client ${clientUuid}`);
                                 await executeDisconnection();
                                 break;
                             // heartbeat

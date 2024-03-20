@@ -168,13 +168,7 @@ async function cacheResourceLocale(resource) {
         for (const item of resourceData) {
             try {
                 await locale.localize.resource(item, resource, localeItem)
-                if (resource === "artist" && resourceData.name === "Exil der Schatten") {
-                    console.log(item)
-                }
             } catch(error) {}
-        }
-        if (resource === "artist" && resourceData.name === "Exil der Schatten") {
-            console.log(resourceData)
         }
         cacheLocalized[localeItem].set(resource, resourceData)
     }
