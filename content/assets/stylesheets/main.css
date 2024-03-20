@@ -265,7 +265,7 @@ navigation
 
 #aside-toggle {
     display: none;
-    position: absolute;
+    position: fixed;
     top: 0;
     right: 0;
     height: 100%;
@@ -415,11 +415,8 @@ svg.icon-search path {
 }
 
 #navigation-main .group .title::after {
-    content: "";
+    content: ">";
     display: inline-block;
-    width: 1rem;
-    height: 1px;
-    background-color: var(--color-primary-dark);
     position: absolute;
     right: 0;
     top: 50%;
