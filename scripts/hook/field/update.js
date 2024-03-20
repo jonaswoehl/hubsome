@@ -1,8 +1,9 @@
 import { getResourceByKey, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseField, initializeDatabaseMember, initializeDatabaseMembership, initializeDatabasePage, initializeDatabasePost, initializeDatabasePromotion, initializeDatabaseUser } from "../../core/cache/core.js";
-import { update } from "../../database/field/data.js";
+import { get, update } from "../../database/field/data.js";
 const database = {
     field: {
         data: {
+            get,
             update
         }
     }
@@ -15,6 +16,12 @@ const core = {
         }
     }
 }
+import { index } from "../../locale/dictionary.js";
+const locale = {
+    dictionary: {
+        index
+    }
+}
 
 export default async function (fieldData) {
     try {
@@ -22,8 +29,12 @@ export default async function (fieldData) {
             uuid,
             resource
         } = fieldData;
+        const fieldDataBefore = await database.field.data.get(uuid);
         await database.field.data.update(fieldData);
         await initializeDatabaseField();
+        if (fieldDataBefore.localize !== fieldData.localize) {
+            await locale.dictionary.index(fieldData.resource);
+        }
         await initializeResource(resource);
         await core.cache.session.rebuild();
         return getResourceByKey("field", "uuid", uuid)
