@@ -25,6 +25,10 @@ export default function (method, array, options) {
                 })
             case "filter":
                 const filtered = array.filter(function(item) {
+                    if (options.hash.regex) {
+                        const regex = new RegExp(options.hash.regex);
+                        return regex.test(item)
+                    }
                     return item[options.hash.key] === options.hash.match
                 });
                 if ("index" in options.hash) {
