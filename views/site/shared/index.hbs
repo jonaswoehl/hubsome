@@ -1,0 +1,11 @@
+<aside>
+
+</aside>
+<div>
+    {{> resource-list resource=(lookup @root _resource.code) resource_string="shared" resource_alias=_resource.code}}
+    {{#*inline "overlay/resource-add"}}
+    {{/inline}}
+</div>
+<aside>
+
+</aside>

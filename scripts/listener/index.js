@@ -90,6 +90,9 @@ import settingThemeSetActive from "./setting/theme/set-active.js";
 import setupCreateMailbox from "./setup/create-mailbox.js";
 import setupCreateUser from "./setup/create-user.js";
 import setupSetLanguage from "./setup/set-language.js";
+import sharedCreate from "./shared/create.js";
+import sharedDelete from "./shared/delete.js";
+import sharedUpdate from "./shared/update.js";
 import sharedImport from "./shared/import.js";
 import sharedSearch from "./shared/search.js";
 import sharedPaginationMovePage from "./shared/pagination/move-page.js";
@@ -201,6 +204,9 @@ export default {
     "setup/create-mailbox": setupCreateMailbox,
     "setup/create-user": setupCreateUser,
     "setup/set-language": setupSetLanguage,
+    "shared/create": sharedCreate,
+    "shared/delete": sharedDelete,
+    "shared/update": sharedUpdate,
     "shared/import": sharedImport,
     "shared/search": sharedSearch,
     "shared/pagination/move-page": sharedPaginationMovePage,

@@ -101,6 +101,9 @@ import settingCoreUpdateSeo from "./setting/core/update-seo.js";
 import settingCoreUpdateSocial from "./setting/core/update-social.js";
 import settingThemeUpdateViewMapping from "./setting/theme/update-view-mapping.js";
 import setupComplete from "./setup/complete.js";
+import sharedCreate from "./shared/create.js";
+import sharedDelete from "./shared/delete.js";
+import sharedUpdate from "./shared/update.js";
 import tagCreate from "./tag/create.js";
 import tagDelete from "./tag/delete.js";
 import tagUpdate from "./tag/update.js";
@@ -216,6 +219,9 @@ export default {
     "setting/core/update-social": settingCoreUpdateSocial,
     "setting/theme/update-view-mapping": settingThemeUpdateViewMapping,
     "setup/complete": setupComplete,
+    "shared/create": sharedCreate,
+    "shared/delete": sharedDelete,
+    "shared/update": sharedUpdate,
     "tag/create": tagCreate,
     "tag/delete": tagDelete,
     "tag/update": tagUpdate,

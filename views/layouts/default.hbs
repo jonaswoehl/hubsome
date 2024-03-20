@@ -88,7 +88,7 @@
                             <span>{{terminology type="resource" term="user"}}</span>
                         </a>
                         {{/get}}
-                        {{#foreach @root.resource filter="template:REGEX:member"}}
+                        {{#foreach @root.resource filter="template:member"}}
                         <a class="item" href="/backend/{{code}}">
                             {{{svg "images/icons/profile.svg" class="icon icon-profile"}}}
                             <span>{{name}}</span>
@@ -156,6 +156,12 @@
                     <span>Dateien</span>
                 </a>
             {{/get}}
+            {{#foreach @root.resource filter="template:shared"}}
+            <a class="item" href="/backend/{{code}}">
+                {{{svg "images/icons/page.svg" class="icon icon-profile"}}}
+                <span>{{name}}</span>
+            </a>
+            {{/foreach}}
             {{!-- only visible for the role "admin" --}}
             {{#get @root.session.user.role.component "code:setting"}}
                 <a class="item" href="/backend/setting">
@@ -184,13 +190,29 @@
     <aside>
         {{#if session.signin.backend}}
             <div id="overlay-session-user" class="overlay-static hidden">
-                <form id="setting-backend-update-theme" {{on "submit" "setting/backend/update-theme" target="select" name="update-theme"}}>
-                    <label for="theme">Erscheinungsbild</label>
-                    <select name="theme" {{on "input" for="update-theme"}}>
-                        {{#foreach (array "from" "auto" "light" "dark" "grey")}}
-                            <option value="{{this}}" {{#has this "===" @root.session.user.config.theme}}selected{{/has}}>{{this}}</option>
-                        {{/foreach}}
-                    </select>
+                <form id="setting-backend-update-theme" class="content-slider" {{on "submit" "setting/backend/update-theme" target="select" name="update-theme"}}>
+                    <nav>
+                        <div>Nutzereinstellungen</div>
+                        <div>System Informationen</div>
+                    </nav>
+                    <div>
+                        <div>
+                            <label for="theme">Erscheinungsbild</label>
+                            <select name="theme" {{on "input" for="update-theme"}}>
+                                {{#foreach (array "from" "auto" "light" "dark" "grey")}}
+                                    <option value="{{this}}" {{#has this "===" @root.session.user.config.theme}}selected{{/has}}>{{this}}</option>
+                                {{/foreach}}
+                            </select>
+                        </div>
+                        <div>
+                            {{#with config.app}}
+                                <label>Core Version</label>
+                                <div>{{version}}</div>
+                                <label>System Root</label>
+                                <div>{{root}}</div>
+                            {{/with}}
+                        </div>
+                    </div>
                 </form>
             </div>
             <div id="search-main" class="overlay overlay-static hidden">

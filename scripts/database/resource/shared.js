@@ -1,5 +1,7 @@
 const templateValid = [
-    "member"
+    "member",
+    "page",
+    "shared"
 ];
 
 function resourceNameIsValid(nameRequested) {

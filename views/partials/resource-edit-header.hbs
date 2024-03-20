@@ -1,6 +1,6 @@
 <div class="resource-toolbar">
     <div>
-        <span><a href="/backend/{{instanceOf this}}">{{terminology type="resource" term=(instanceOf this)}}</a>:</span>
+        <span><a href="/backend/{{instanceOf this}}">{{terminology type="resource" term=(instanceOf this) alias=resource_alias}}</a>:</span>
         <span>
             <strong>
                 {{#has (instanceOf this) "regex" "api|article|business|navigation|role|tag"}}{{name}}{{/has}}
@@ -18,7 +18,7 @@
     <button type="submit" class="toggle-resource-update">Änderungen speichern</button>
     {{#insert "overlay"}}
         <form id="overlay-{{instanceOf this}}-delete" class="overlay-static overlay-confirm hidden" {{on "submit" (concat (instanceOf this) "/delete") option-uuid=uuid target="input" name=(concat (instanceOf this) "-delete")}}>
-            <h2>Möchten Sie {{terminology type="resource" term=(instanceOf this)}} wirklich löschen?</h2>
+            <h2>Möchten Sie {{terminology type="resource" term=(instanceOf this) alias=resource_alias}} wirklich löschen?</h2>
             <p>Das Löschen kann im Anschluss nicht mehr rückgänig gemacht werden.</p>
             {{#has (instanceOf this) "regex" "api|article|business|cookie|field|navigation|resource|role|script|tag"}}
                 <input type="text" name="name" placeholder="Geben Sie zur Bestätigung '{{name}}' ein.">
@@ -32,7 +32,7 @@
             {{#has (instanceOf this) "regex" "member|user|advisor"}}
                 <input type="text" name="full_name" placeholder="Geben Sie zur Bestätigung '{{first_name}} {{last_name}}' ein.">
             {{/has}}
-            <button class="delete" type="submit" {{on "click" for=(concat (instanceOf this) "-delete")}}>{{terminology type="resource" term=(instanceOf this)}} löschen</button>
+            <button class="delete" type="submit" {{on "click" for=(concat (instanceOf this) "-delete")}}>{{terminology type="resource" term=(instanceOf this) alias=resource_alias}} löschen</button>
         </form>
     {{/insert}}
 </div>

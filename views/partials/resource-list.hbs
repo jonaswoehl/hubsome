@@ -22,7 +22,7 @@
                     </div>
                     <input type="number" name="limit" value="{{../meta.limit}}" {{on "input" "shared/pagination/set-limit"}}>
                 {{/with}}
-                <select name="" id="">
+                <select name="">
                     {{#foreach (object "keys" current.[0])}}
                         <option value="{{this}}">{{this}}</option>
                     {{/foreach}}
@@ -35,7 +35,7 @@
                 <div class="icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
                 <div class="icon-toggle">{{{svg "images/icons/bin.svg"}}}</div>
             </div>
-            <button id="toggle-{{../resource_string}}-create" class="toggle-resource-create">{{terminology type="resource" term=../resource_string}} erstellen</button>
+            <button id="toggle-{{../resource_string}}-create" class="toggle-resource-create">{{terminology type="resource" term=../resource_string alias=../resource_alias}} erstellen</button>
         </div>
         <div class="resource-list">
             <div class="list-header">
