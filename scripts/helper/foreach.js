@@ -21,52 +21,38 @@ export default function (context, options) {
 			if (options.data) {
 				data = Handlebars.create().createFrame(options.data);
 			}
-			if (options.hash?.id) {
-				let navigationIndex = context.findIndex(function (item) {
-					return item.code == options.hash.id
+			// make sure that the filter hash was provided and that it looks valid (format [key]:[value] or [key]: [value])
+			if (options.hash.filter) {
+				context = filterByQuery(context, options.hash.filter, { query_separator: options.hash.query_separator });
+			}
+			// after all filtering is done
+			if (context && options.hash.sort) {
+				context = sortByQuery(context, options.hash.sort)
+			}
+			if (!context || context.length === 0) {
+				return ""
+			}
+			if (options.hash.limit) {
+				context.length = options.hash.limit
+			}
+			let iteration = 0;
+			while (iteration < context.length) {
+				data.index = iteration;
+				data.last = false;
+				data.first = false;
+				if (iteration == 0) {
+					data.first = true;
+				}
+				if (iteration == context.length - 1) {
+					data.last = true;
+				}
+				if (isObject) {
+					data.key = objectKeys[iteration]
+				}
+				result += options.fn(context[iteration], {
+					data: data
 				});
-				if (context[navigationIndex].section.length > 0) {
-					context[navigationIndex].section.forEach(function (sectionItem) {
-						result += options.fn(sectionItem)
-					})
-				}
-			} else {
-				// ----------
-				// filtering
-				// ----------
-				// make sure that the filter hash was provided and that it looks valid (format [key]:[value] or [key]: [value])
-				if (options.hash.filter) {
-					context = filterByQuery(context, options.hash.filter, { query_separator: options.hash.query_separator });
-				}
-				// after all filtering is done
-				if (context && options.hash.sort) {
-					context = sortByQuery(context, options.hash.sort)
-				}
-				if (!context || context.length === 0) {
-					return ""
-				}
-				if (options.hash.limit) {
-					context.length = options.hash.limit
-				}
-				let iteration = 0;
-				while (iteration < context.length) {
-					data.index = iteration;
-					data.last = false;
-					data.first = false;
-					if (iteration == 0) {
-						data.first = true;
-					}
-					if (iteration == context.length - 1) {
-						data.last = true;
-					}
-					if (isObject) {
-						data.key = objectKeys[iteration]
-					}
-					result += options.fn(context[iteration], {
-						data: data
-					});
-					iteration++;
-				}
+				iteration++;
 			}
 		}
 		return result
