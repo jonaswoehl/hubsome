@@ -96,6 +96,7 @@ import sharedUpdate from "./shared/update.js";
 import sharedImport from "./shared/import.js";
 import sharedSearch from "./shared/search.js";
 import sharedPaginationMovePage from "./shared/pagination/move-page.js";
+import sharedPaginationSetFilter from "./shared/pagination/set-filter.js";
 import sharedPaginationSetLimit from "./shared/pagination/set-limit.js";
 import sharedPaginationSetPage from "./shared/pagination/set-page.js";
 import signinRequest from "./signin/request.js";
@@ -211,6 +212,7 @@ export default {
     "shared/search": sharedSearch,
     "shared/pagination/move-page": sharedPaginationMovePage,
     "shared/pagination/set-limit": sharedPaginationSetLimit,
+    "shared/pagination/set-filter": sharedPaginationSetFilter,
     "shared/pagination/set-page": sharedPaginationSetPage,
     "signin/request": signinRequest,
     "tag/create": tagCreate,

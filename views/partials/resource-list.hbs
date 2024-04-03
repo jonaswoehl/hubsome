@@ -22,12 +22,6 @@
                     </div>
                     <input type="number" name="limit" value="{{../meta.limit}}" {{on "input" "shared/pagination/set-limit"}}>
                 {{/with}}
-                <select name="">
-                    {{#foreach (object "keys" current.[0])}}
-                        <option value="{{this}}">{{this}}</option>
-                    {{/foreach}}
-                </select>
-                
             </div>
             <div class="icons">
                 <div class="icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
@@ -37,6 +31,32 @@
             </div>
             <button id="toggle-{{../resource_string}}-create" class="toggle-resource-create">{{terminology type="resource" term=../resource_string alias=../resource_alias}} erstellen</button>
         </div>
+        <details>
+            <summary>Filter ({{#with (string "split" @root.connection.request.query.filter substring=",")}}{{this.length}}{{/with}})</summary>
+            <form class="resource-list-filter" {{on "submit" "shared/pagination/set-filter" target=".item:not(.placeholder) :is(select, input)[name]"}}>
+                <div class="item placeholder">
+                    <select name="property">
+                        {{#foreach (object "keys" current.[0])}}
+                            <option value="{{this}}">{{this}}</option>
+                        {{/foreach}}
+                    </select>
+                    <select name="operand">
+                        <option value=":">ist</option>
+                        <option value="::">ist gleich</option>
+                        <option value="!:">ist nicht</option>
+                        <option value="!::">ist nicht gleich</option>
+                        <option value="<">kleiner</option>
+                        <option value="<:">kleiner gleich</option>
+                        <option value=">">größer</option>
+                        <option value=">:">größer gleich</option>
+                        <option value=":REGEX:">RegEx</option>
+                    </select>
+                    <input type="text" name="value" placeholder="Filter-Wert eingeben">
+                    <button class="button" type="button" data-action="add">Hinzufügen</button>
+                </div>
+                <button type="submit">Filter anwenden</button>
+            </form>
+        </details>
         <div class="resource-list">
             <div class="list-header">
                 {{#has ../resource_string "regex" "article"}}
@@ -310,9 +330,9 @@
 
 {{#insert "overlay"}}
     <form id="overlay-{{resource_string}}-create" class="overlay-static hidden" {{on "submit" (concat resource_string "/create") target=":is(input, select)[name]" name=(concat resource_string "-create") option-resource_alias=resource_alias}}>
-        <h2>{{terminology type="resource" term=resource_string}} erstellen</h2>
+        <h2>{{terminology type="resource" term=resource_string alias=resource_alias}} erstellen</h2>
         {{> overlay/resource-add}}
-        <button type="submit" {{on "click" for=(concat resource_string "-create")}}>{{terminology type="resource" term=resource_string}} erstellen</button>
+        <button type="submit" {{on "click" for=(concat resource_string "-create")}}>{{terminology type="resource" term=resource_string alias=resource_alias}} erstellen</button>
     </form>
     <form id="overlay-{{resource_string}}-import" class="overlay-static overlay-import {{#unless resource_import_validate}}hidden{{/unless}}" {{on "submit" "shared/import" name="shared-import" option-action="create" option-resource=resource_string option-import_uuid=resource_import_validate.uuid}}>
         <div class="file-dropzone" {{on "init" "shared/import" option-resource=resource_string}}>
@@ -424,6 +444,18 @@
         top: 0;
         z-index: 2;
         background-color: var(--color-primary-light);
+    }
+
+    .resource-list-filter {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .resource-list-filter .item {
+        display: flex;
+        flex-direction: row;
+        gap: 1rem;
     }
 </style>
 {{/insert}}
