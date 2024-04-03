@@ -105,6 +105,7 @@
                     <div class="items">
                         {{#get @root.session.user.role.component "code:article"}}
                         <a class="item" href="/backend/article">
+                            {{{svg "images/icons/product.svg" class="icon icon-article"}}}
                             <span>{{terminology type="resource" term="article"}}</span>
                         </a>
                         {{/get}}
@@ -116,11 +117,13 @@
                         {{/get}}
                         {{#get @root.session.user.role.component "code:order"}}
                         <a class="item" href="/backend/order">
+                            {{{svg "images/icons/cart.svg" class="icon icon-cart"}}}
                             <span>Bestellung</span>
                         </a>
                         {{/get}}
                         {{#get @root.session.user.role.component "code:promotion"}}
                         <a class="item" href="/backend/promotion">
+                            {{{svg "images/icons/cart.svg" class="icon icon-cart"}}}
                             <span>Verkaufsaktionen</span>
                         </a>
                         {{/get}}
@@ -135,16 +138,19 @@
                     <div class="items">
                         {{#get @root.session.user.role.component "code:email"}}
                         <a class="item" href="/backend/email">
+                            {{{svg "images/icons/send.svg" class="icon icon-send"}}}
                             <span>E-Mail</span>
                         </a>
                         {{/get}}
                         {{#get @root.session.user.role.component "code:chat"}}
                         <a class="item" href="/backend/chat">
+                            {{{svg "images/icons/send.svg" class="icon icon-send"}}}
                             <span>Chats</span>
                         </a>
                         {{/get}}
                         {{#get @root.session.user.role.component "code:inquiry"}}
                         <a class="item" href="/backend/inquiry">
+                            {{{svg "images/icons/send.svg" class="icon icon-send"}}}
                             <span>Anfragen</span>
                         </a>
                         {{/get}}
