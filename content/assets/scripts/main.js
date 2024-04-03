@@ -356,3 +356,30 @@ function updateProgress(progress) {
     const progressBar = progressOverlay.querySelector("progress");
     progressBar.value = progress;
 }
+
+const placeholder = document.querySelectorAll(".placeholder");
+for (const item of placeholder) {
+    const buttonAdd = item.querySelector('[data-action="add"]');
+    if (!buttonAdd) {
+        continue
+    }
+    buttonAdd.addEventListener("click", function() {
+        const clone = item.cloneNode(true);
+        clone.classList.remove("placeholder");
+        const buttonCloned = clone.querySelector(".button");
+        buttonCloned.dataset.action = "delete";
+        buttonCloned.addEventListener("click", function() {
+            this.parentNode.remove()
+        })
+        buttonCloned.textContent = "Löschen";
+        for (const input of item.querySelectorAll("input, select")) {
+            clone.querySelector(`${input.tagName.toLowerCase()}[name=${input.getAttribute("name")}]`).value = input.value;
+            // input.value = "";
+        }
+        item.parentNode.insertBefore(clone, item);
+    })
+}
+
+socket.on("_core/client/refresh", function() {
+    console.log(arguments)
+})
