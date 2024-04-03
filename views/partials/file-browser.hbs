@@ -33,6 +33,8 @@
             </div>
             <div class="icon-toggle" {{on "click" "file/render-information" option-file=this option-browser-id=../id option-root=../root}}>{{{svg "images/icons/sidebar.svg"}}}</div>
         {{/unless}}
+    {{else}}
+        <p>Aktuell sind hier keine Dateien vorhanden.</p>
     {{/foreach}}
 </div>
 
