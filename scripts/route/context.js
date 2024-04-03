@@ -350,6 +350,7 @@ async function getFrontendPublic(context, options) {
             }
         }
         context.navigation = coreCacheNavigation;
+        /*
         // get the active theme to retreive its config for the frontend
         const themeActive = core.cache.theme.get("data");
         const themeConfigCustom = themeActive !== null ? await database.theme.data.getConfigCustom(themeActive.uuid) : null;
@@ -358,6 +359,7 @@ async function getFrontendPublic(context, options) {
                 custom: themeConfigCustom
             }
         }
+        */
         // ----------
         // cookie
         // ----------

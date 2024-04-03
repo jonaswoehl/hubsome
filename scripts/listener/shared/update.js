@@ -27,7 +27,8 @@ export default async function (target, options, utility) {
                     break;
             }
         }
-        await hook["shared/update"](sharedData, resource_alias);
+        const updated = await hook["shared/update"](sharedData, resource_alias);
+        console.log(updated)
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-success", `Element erfolgreich aktualisiert.`);
     } catch(error) {

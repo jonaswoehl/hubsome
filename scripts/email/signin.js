@@ -38,7 +38,7 @@ async function send(recipientData, tokenData, resource, sessionId) {
         // final rendering
         // ----------
         const context = {
-            ...core.cache.session.get(sessionId, target, true), ...{
+            ...core.cache.session.get(sessionId, target), ...{
                 layout,
                 prevent_callback: true,
                 signin: {
@@ -64,6 +64,7 @@ async function send(recipientData, tokenData, resource, sessionId) {
         })
         return true
     } catch (error) {
+        console.log(error)
         throw error
     }
 }

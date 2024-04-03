@@ -34,7 +34,6 @@ export default async function (sharedData, resourceCode) {
         const {
             uuid
         } = sharedData;
-        console.log(arguments)
         await database.shared.data.update(sharedData, resourceCode);
         if (sharedData.field.length > 0) {
             for (const { code, value } of sharedData.field) {
@@ -45,7 +44,7 @@ export default async function (sharedData, resourceCode) {
                 await database.field.shared.updateResourceField(resourceCode, uuid, value, fieldData);
             }
         }
-        await initializeDatabaseResource();
+        await core.cache.core.initializeDatabaseResource();
         await core.cache.session.rebuild();
         return getResourceByKey(resourceCode, "uuid", uuid)
     } catch(error) {

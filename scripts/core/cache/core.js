@@ -897,7 +897,8 @@ async function initializeDatabaseResource() {
     const resource = await database.resource.all.get();
     if (resource) {
         for (const item of resource) {
-            database.resource.shared.extend(item)
+            cache.delete(item.code);
+            database.resource.shared.extend(item);
             const resources = await database[item.template].all.get(item.code);
             if (resources) {
                 for (const resourceItem of resources) {
@@ -908,8 +909,8 @@ async function initializeDatabaseResource() {
                     resourceItem._resource = item.template;
                     resourceItem._resource_alias = item.code;
                 }
+                cache.set(item.code, resources)
             }
-            cache.set(item.code, resources)
         }
     }
     cache.delete("resource");
