@@ -115,21 +115,21 @@ async function buildForGuest(context, options) {
 }
 
 async function buildForMember(memberUuid, context, options) {
-    await getFrontendPublic(context);
-    await getShared(context);
+    await getFrontendPublic(context, options);
+    await getShared(context, "frontend", options);
     await getMember(memberUuid, context, options);
     return context
 }
 
 async function buildForAdvisor(advisorUuid, context, options) {
-    await getFrontendPublic(context);
+    await getFrontendPublic(context, options);
     await getShared(context, "frontend", options);
     await getAdvisor(advisorUuid, context, options);
     return context
 }
 
 async function buildForApi(context) {
-    await getShared(context);
+    await getShared(context, "api");
     await getApi(context);
     return context
 }
