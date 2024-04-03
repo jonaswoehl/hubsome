@@ -90,6 +90,12 @@
                     <div>ID</div>
                     <div></div>
                 {{/has}}
+                {{#has ../resource_string "regex" "shared"}}
+                    <div></div>
+                    <div>Bezeichnung</div>
+                    <div></div>
+                    <div></div>
+                {{/has}}
                 {{#has ../resource_string "regex" "script"}}
                     <div></div>
                     <div>Bezeichnung</div>
@@ -227,6 +233,16 @@
                         </div>
                         <div>{{code}}</div>
                         <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                    {{/has}}
+                    {{#has (instanceOf this) "regex" "shared"}}
+                        {{#get @root.resource (concat "code:" _resource_alias)}}
+                            <div>{{{avatar first_initial=(lookup ../this identifier)}}}</div>
+                            <div>
+                                {{lookup ../this identifier}}
+                            </div>
+                            <div></div>
+                            <div></div>
+                        {{/get}}
                     {{/has}}
                     {{#has (instanceOf this) "regex" "script"}}
                         <div>{{{avatar first_initial=name}}}</div>

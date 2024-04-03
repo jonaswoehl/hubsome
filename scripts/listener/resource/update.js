@@ -11,6 +11,7 @@ export default async function (target, options, utility) {
             code: undefined,
             name: undefined,
             template: undefined,
+            identifier: undefined,
             updated_by
         }
         for (const item of target) {

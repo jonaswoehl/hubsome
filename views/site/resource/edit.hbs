@@ -10,8 +10,16 @@
                 <label for="template">Vorlage</label>
                 <select name="template">
                     {{#foreach @root.template_valid}}
-                        <option value="{{this}}" {{#has this "===" ../template}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
+                        <option value="{{this}}" {{#has this "===" ../template}}selected{{/has}}>{{#has this "===" "shared"}}Blank{{else}}{{terminology type="resource" term=this}}{{/has}}</option>
                     {{/foreach}}
+                </select>
+                <label for="identifier">Identifier</label>
+                <select name="identifier">
+                    {{#with (lookup @root code)}}
+                        {{#foreach (object "keys" this.[0])}}
+                            <option value="{{this}}" {{#has this "===" ../../identifier}}selected{{/has}}>{{this}}</option>
+                        {{/foreach}}
+                    {{/with}}
                 </select>
             </section>
         </div>

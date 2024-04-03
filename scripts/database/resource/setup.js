@@ -28,6 +28,9 @@ export default {
             type: "VARCHAR(50)",
             required: true
         },
+        identifier: {
+            type: "VARCHAR(255)"
+        },
         created_at: {
             type: "TIMESTAMP",
             default: "CURRENT_TIMESTAMP"

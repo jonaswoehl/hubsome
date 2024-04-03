@@ -1,11 +1,16 @@
 <div class="resource-toolbar">
     <div>
-        <span><a href="/backend/{{instanceOf this}}">{{terminology type="resource" term=(instanceOf this) alias=resource_alias}}</a>:</span>
+        <span><a href="/backend/{{#if _resource_alias}}{{_resource_alias}}{{else}}{{instanceOf this}}{{/if}}">{{terminology type="resource" term=(instanceOf this) alias=_resource_alias}}</a>:</span>
         <span>
             <strong>
                 {{#has (instanceOf this) "regex" "api|article|business|navigation|role|tag"}}{{name}}{{/has}}
                 {{#has (instanceOf this) "regex" "page|post|vacancy"}}{{title}}{{/has}}
                 {{#has (instanceOf this) "regex" "member|user|advisor"}}{{first_name}} {{last_name}}{{/has}}
+                {{#has (instanceOf this) "regex" "shared"}}
+                        {{#get @root.resource (concat "code:" _resource_alias)}}
+                            {{lookup ../this identifier}}
+                        {{/get}}
+                {{/has}}
             </strong>
         </span>
     </div>
