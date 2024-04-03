@@ -18,13 +18,15 @@
                         <input type="text" name="name" value="{{name}}">
                         <label for="description">Beschreibung</label>
                         {{> input/editor-code name="description" language="html" empty=(parentOverwrite "description")}}
-                        <label for="vendor">Hersteller</label>
-                        <select name="vendor">
-                            {{#unless vendor_uuid}}<option disabled selected value="null">-</option>{{/unless}}
-                            {{#foreach @root.business}}
-                                <option value="{{uuid}}" {{#has uuid "===" ../vendor_uuid}}selected{{/has}}>{{name}}</option>
-                            {{/foreach}}
-                        </select>
+                        {{#async}}
+                            <label for="vendor">Hersteller</label>
+                            <select name="vendor">
+                                {{#unless vendor_uuid}}<option disabled selected value="null">-</option>{{/unless}}
+                                {{#foreach @root.business}}
+                                    <option value="{{uuid}}" {{#has uuid "===" ../vendor_uuid}}selected{{/has}}>{{name}}</option>
+                                {{/foreach}}
+                            </select>
+                        {{/async}}
                     </section>
                 </div>
                 <div>

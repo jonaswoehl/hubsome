@@ -1,4 +1,5 @@
 import access from "./access.js";
+import async from "./async.js";
 import api from "./api.js";
 import array from "./array.js";
 import asset from "./asset.js";
@@ -44,6 +45,7 @@ export {
     api, 
     array, 
     asset, 
+    async,
     avatar, 
     calculate, 
     concat, 

@@ -15,31 +15,37 @@
                 </div>
             </section>
             <h1>Personalisierung</h1>
-            <section id="api-personalization">
-                {{#if resource}}{{set "api_select_resource" resource}}{{/if}}
-                {{#if @root.api_select_resource}}{{set "api_select_resource" @root.api_select_resource}}{{/if}}
-                <label for="resource">Resource</label>
-                <select name="resource" {{on "input" "api/set-select-resource"}}>
-                    <option disabled {{#unless resource}}selected{{/unless}} value>-</option>
-                    {{#foreach (array "from" "business" "member" "advisor")}}
-                        <option value="{{this}}" {{#has ../resource "===" this}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
-                    {{/foreach}}
-                </select>
-                <label for="resource_uuid">Entität</label>
-                <select name="resource_uuid">
-                    <option disabled {{#unless resource_uuid}}selected{{/unless}} value>-</option>
-                    {{#foreach (lookup @root @root.api_select_resource)}}
-                        <option value="{{uuid}}">
-                            {{#has (instanceOf this) "regex" "advisor|member"}}
-                                {{first_name}} {{last_name}}
-                            {{/has}}
-                            {{#has (instanceOf this) "regex" "business"}}
-                                {{name}}
-                            {{/has}}
-                        </option>
-                    {{/foreach}}
-                </select>
-            </section>
+            {{#async loading=true}}
+                {{#if @loading}}
+                    {{> loading/table}}
+                {{else}}
+                    <section id="api-personalization">
+                        {{#if resource}}{{set "api_select_resource" resource}}{{/if}}
+                        {{#if @root.api_select_resource}}{{set "api_select_resource" @root.api_select_resource}}{{/if}}
+                        <label for="resource">Resource</label>
+                        <select name="resource" {{on "input" "api/set-select-resource"}}>
+                            <option disabled {{#unless resource}}selected{{/unless}} value>-</option>
+                            {{#foreach (array "from" "business" "member" "advisor")}}
+                                <option value="{{this}}" {{#has ../resource "===" this}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
+                            {{/foreach}}
+                        </select>
+                        <label for="resource_uuid">Entität</label>
+                        <select name="resource_uuid">
+                            <option disabled {{#unless resource_uuid}}selected{{/unless}} value>-</option>
+                            {{#foreach (lookup @root @root.api_select_resource)}}
+                                <option value="{{uuid}}">
+                                    {{#has (instanceOf this) "regex" "advisor|member"}}
+                                        {{first_name}} {{last_name}}
+                                    {{/has}}
+                                    {{#has (instanceOf this) "regex" "business"}}
+                                        {{name}}
+                                    {{/has}}
+                                </option>
+                            {{/foreach}}
+                        </select>
+                    </section>
+                {{/if}}
+            {{/async}}
             <h1>Berechtigungen</h1>
             <section>
                 <h2>Global</h2>
@@ -87,21 +93,27 @@
                         {{> resource-item resource="role"}}
                         {{> resource-item resource="user"}}
                         {{#*inline "resource-item"}}
-                            <div>
-                                <h3>{{terminology type="resource" term=resource}}</h3>
-                                <label for="{{concat "resource_" resource}}">Ressourcen</label>
-                                {{> input/multi-select name=(concat "resource_" resource) option=(lookup @root resource) result=(lookup this resource)}}
-                                <label for="{{concat "filter_query_" resource}}">Filter Query</label>
-                                <input type="text" name={{concat "filter_query_" resource}} value="{{#with (lookup config.resource resource)}}{{filter.query}}{{/with}}">
-                                {{#with (lookup config.resource resource)}}
-                                    <label for="{{concat "resource_permission_edit_" resource}}">Bearbeiten</label>
-                                    {{> input/toggle name=(concat "resource_permission_edit_" ../resource) active=permission.edit}}
-                                    <label for="{{concat "resource_permission_read_" resource}}">Lesen</label>
-                                    {{> input/toggle name=(concat "resource_permission_read_" ../resource) active=permission.read}}
-                                    <label for="{{concat "resource_permission_write_" resource}}">Schreiben</label>
-                                    {{> input/toggle name=(concat "resource_permission_write_" ../resource) active=permission.write}}
-                                {{/with}}
-                            </div>
+                            {{#async loading=true}}
+                                {{#if @loading}}
+                                    {{> loading/table}}
+                                {{else}}
+                                    <div>
+                                        <h3>{{terminology type="resource" term=resource}}</h3>
+                                        <label for="{{concat "resource_" resource}}">Ressourcen</label>
+                                        {{> input/multi-select name=(concat "resource_" resource) option=(lookup @root resource) result=(lookup this resource)}}
+                                        <label for="{{concat "filter_query_" resource}}">Filter Query</label>
+                                        <input type="text" name={{concat "filter_query_" resource}} value="{{#with (lookup config.resource resource)}}{{filter.query}}{{/with}}">
+                                        {{#with (lookup config.resource resource)}}
+                                            <label for="{{concat "resource_permission_edit_" resource}}">Bearbeiten</label>
+                                            {{> input/toggle name=(concat "resource_permission_edit_" ../resource) active=permission.edit}}
+                                            <label for="{{concat "resource_permission_read_" resource}}">Lesen</label>
+                                            {{> input/toggle name=(concat "resource_permission_read_" ../resource) active=permission.read}}
+                                            <label for="{{concat "resource_permission_write_" resource}}">Schreiben</label>
+                                            {{> input/toggle name=(concat "resource_permission_write_" ../resource) active=permission.write}}
+                                        {{/with}}
+                                    </div>
+                                {{/if}}
+                            {{/async}}
                         {{/inline}}
                     </div>
                 </div>
