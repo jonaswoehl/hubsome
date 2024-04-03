@@ -388,7 +388,6 @@ svg.icon-search path {
     font-size: 0.8rem;
     font-weight: 200;
     padding: 0.5rem 1rem;
-    border-bottom: 1px solid var(--color-primary-dark);
 }
 
 #navigation-main:not(:has(.group.open)) .toggle-back {
@@ -546,7 +545,11 @@ main layout
 
 /* --- site editor */
 .editor {
-    height: 100vh;
+    height: max(25vh, 20rem);
+}
+
+.site-editor .editor {
+    height: 80vh;
 }
 
 .site-editor {
@@ -705,14 +708,6 @@ body>header .avatar {
 
 h1 {
     margin-bottom: 1rem;
-}
-
-h1::after {
-    content: "";
-    display: inline-block;
-    height: 1px;
-    width: 100%;
-    background-color: var(--color-primary-dark);
 }
 
 section:not(:last-of-type) {
