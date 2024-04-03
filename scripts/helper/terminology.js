@@ -13,8 +13,8 @@ export default function(options) {
             case "resource":
                 if (!setting.core.terminology.resource[options.hash.term] && options.hash.alias) {
                     const resourceAliasData = resource.find(function(item) {
-                        return item.template === options.hash.term && item.code === options.hash.alias
-                    });
+                        return item.code === options.hash.alias && item.template === options.hash.term
+                    })
                     if (!resourceAliasData) {
                         throw `resource ${options.hash.term} not found`
                     }
