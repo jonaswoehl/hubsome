@@ -37,7 +37,6 @@ const database = {
     setting: databaseSetting
 }
 
-const defaultColumn = ["id", "uuid", "reference_number", "name", "type", "config", "active", "description", "price_cost", "price_sales", "vendor_uuid", "created_at", "created_by", "updated_at", "updated_by", "version"];
 async function extend(articleItem, options) {
     try {
         articleItem.config = JSON.parse(articleItem.config);
@@ -118,7 +117,7 @@ async function extend(articleItem, options) {
             }
             articleItem.promotion = promotion;
         }
-        markField("article", articleItem)
+        markField("article", articleItem);
         articleItem._resource = "article";
         return articleItem
     } catch (error) {
@@ -126,4 +125,6 @@ async function extend(articleItem, options) {
     }
 }
 
-export { extend, defaultColumn }
+export { 
+    extend 
+}
