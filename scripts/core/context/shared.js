@@ -104,6 +104,13 @@ async function get(sessionId, target) {
                         locale: localeRequested
                     })
                     return true
+                },
+                setValue: async function(namespace, data) {
+                    const sessionData = await database.session.data.getBySessionId(sessionId);
+                    sessionData.data[namespace] = data;
+                    await database.session.data.updateData(sessionId, sessionData.data);
+                    await core.cache.session.rebuild(target, sessionId)
+                    return true
                 }
             }
         }
