@@ -24,7 +24,7 @@ router.get("/", async function (req, res) {
             continue
         }
         for (const item of resourceAll) {
-            if (!item.published || item.restricted || item.sitemap_exclude) {
+            if (excludeFromSitemap(item)) {
                 continue
             }
             sitemap.urlset.push({
@@ -44,6 +44,10 @@ router.get("/", async function (req, res) {
     }
     for (const [ slug, resource ] of aliasMap.entries()) {
         const resourceData = core.cache.core.getResourceByKey(resource, "slug", slug);
+        const pageData = core.cache.core.getResourceByKey("page", "uuid", resourceData.page_uuid);
+        if (excludeFromSitemap(pageData)) {
+            continue
+        }
         sitemap.urlset.push({
             url: [
                 {
@@ -65,5 +69,14 @@ router.get("/", async function (req, res) {
     res.set("Content-Type", "text/xml");
     res.send(xmlString)
 })
+
+/**
+ * 
+ * @param {*} pageItem 
+ * @returns a boolean stating whether the resource should be excluded from the sitemap
+ */
+function excludeFromSitemap(pageItem) {
+    return !pageItem.published || pageItem.restricted || pageItem.sitemap_exclude
+}
 
 export default router;
