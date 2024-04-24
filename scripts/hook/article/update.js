@@ -27,6 +27,7 @@ const linkage = {
         triggerUpdate
     }
 }
+import { rebuildAliasMap } from "../../../routes/frontend/site.js";
 
 export default async function (articleData) {
     try {
@@ -70,6 +71,7 @@ export default async function (articleData) {
         await initializeDatabaseLocale();
         await initializeDatabasePromotion();
         await core.cache.session.rebuild();
+        rebuildAliasMap();
         linkage.server.triggerUpdate("article");
         return articleDataUpdated;
     } catch(error) {

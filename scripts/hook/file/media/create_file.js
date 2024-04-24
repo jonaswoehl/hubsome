@@ -11,6 +11,7 @@ import * as config from "../../../../config.js";
 import { createMediaPathRelative, makePathAbsolute } from "../../../file/utility.js";
 
 import { rebuild } from "../../../core/cache/session.js";
+import { rebuildAliasMap } from "../../../../routes/frontend/site.js";
 
 const mediaTypeValid = ["avatar", "cover", "custom", "favicon", "banner"];
 
@@ -213,6 +214,7 @@ export default async function (buffer, mediaData, options) {
             }
             await core.cache.session.rebuild();
             initializeMediaCache();
+            rebuildAliasMap();
         }
         return true
     } catch(error) {

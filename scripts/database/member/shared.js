@@ -9,13 +9,9 @@ const database = {
     membership: membership
 }
 import { markField } from "../field/shared.js";
-import { getResourceUrl } from "../../route/site.js";
-
-const defaultColumn = ["id", "uuid", "business_uuid", "gender_uuid", "first_name", "last_name", "email", "email_update", "active", "config", "created_at", "created_by", "updated_at", "updated_by"];
 
 async function extend(memberItem, options) {
     try {
-        markCustom(memberItem);
         if (options?.business) {
             memberItem.business = {...options.business}
         } else {
@@ -28,9 +24,6 @@ async function extend(memberItem, options) {
         memberItem.event = await database.event.data.getByResource("member", memberItem.uuid);
         memberItem.gender = memberItem.gender_uuid ? await database.gender.data.get(memberItem.gender_uuid) : null;
         markField("member", memberItem);
-        try {
-            memberItem.url = getResourceUrl(memberItem);
-        } catch(error) {};
         memberItem._resource = "member";
         return memberItem
     } catch(error) {
@@ -38,15 +31,6 @@ async function extend(memberItem, options) {
     }
 }
 
-function markCustom(memberItem) {
-    memberItem.custom = [];
-    Object.keys(memberItem).forEach(function(item) {
-      if (item !== "custom" && defaultColumn.some(function(defaultColumnItem) {
-        return defaultColumnItem == item
-      }) == false) {
-        memberItem.custom.push(item)
-      }
-    })
+export {
+    extend
 }
-
-export {defaultColumn, extend}

@@ -119,6 +119,9 @@ async function initializeDatabaseArticle() {
         cache.delete("article");
         cache.set("article", article);
         await cacheResourceLocale("article");
+        try {
+            rebuildAliasMap();
+        } catch(error) {};
         return article
     } catch (error) {
         throw error
@@ -285,6 +288,9 @@ async function updateDatabaseArticle(articleUuid, single) {
             }
         }
         await cacheResourceLocale("article");
+        try {
+            rebuildAliasMap();
+        } catch(error) {};
         return articleData
     } catch(error) {
         throw error
@@ -333,6 +339,9 @@ async function initializeDatabaseBusiness() {
         }
         cache.delete("business");
         cache.set("business", business);
+        try {
+            rebuildAliasMap();
+        } catch(error) {};
         return business
     } catch (error) {
         throw error
@@ -564,7 +573,7 @@ async function initializeDatabaseMember() {
         cache.set("member", member);
         try {
             rebuildAliasMap();
-        } catch(error) {}
+        } catch(error) {};
         return member
     } catch (error) {
         throw error
