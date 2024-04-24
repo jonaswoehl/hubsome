@@ -1,10 +1,14 @@
 import { get } from "../promotion_has_resource/data.js";
 import { get as getArticleData } from "../article/data.js";
+import { extend as extendArticleShared } from "../article/shared.js";
 import { markField } from "../field/shared.js";
 const database = {
     article: {
         data: {
             get: getArticleData
+        },
+        shared: {
+            extend: extendArticleShared
         }
     },
     promotion_has_resource: {
@@ -20,7 +24,9 @@ async function extend (promotionItem) {
         if (promotionItem.article) {
             const articleData = [];
             for (const item of promotionItem.article) {
-                articleData.push(await database.article.data.get(item))
+                const data = await database.article.data.get(item);
+                await database.article.shared.extend(data);
+                articleData.push(data)
             }
             promotionItem.article = articleData;
         }
