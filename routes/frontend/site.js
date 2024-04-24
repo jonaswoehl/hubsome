@@ -8,17 +8,24 @@ import * as route from "../../scripts/route/index.js";
 import * as theme from "../../scripts/theme/index.js";
 import { getRenderingSiteLayout } from "../../scripts/theme/active.js";
 import hook from "../../scripts/hook/index.js";
+import { getResourceUrl } from "../../scripts/route/site.js";
 
 const aliasMap = new Map();
 const siteMap = new Map();
 
 function rebuildAliasMap() {
     aliasMap.clear();
-    for (const member of core.cache.core.get("member") ?? []) {
-        if (!member.slug || !member.page_uuid) {
-            continue
+    const resourcesToProcess = ["article", "business", "member"];
+    for (const resource of resourcesToProcess) {
+        for (const item of core.cache.core.get(resource) ?? []) {
+            if (!item.slug || !item.page_uuid) {
+                continue
+            }
+            aliasMap.set(item.slug, resource)
+            try {
+                item.url = getResourceUrl(item)
+            } catch(error) {}
         }
-        aliasMap.set(member.slug, "member")
     }
     for (const resource of core.cache.core.get("resource") ?? []) {
         for (const resourceItem of core.cache.core.get(resource.code) ?? []) {
@@ -26,6 +33,9 @@ function rebuildAliasMap() {
                 continue
             }
             aliasMap.set(resourceItem.slug, resource.code)
+            try {
+                resourceItem.url = getResourceUrl(resourceItem)
+            } catch(error) {}
         }
     }
     return true
