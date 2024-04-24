@@ -26,6 +26,14 @@ export default {
             type: "VARCHAR(50)",
             default: null
         },
+        slug: {
+            type: "VARCHAR(50)",
+            default: null
+        },
+        page_uuid: {
+            type: "VARCHAR(36)",
+            default: null
+        },
         street: {
             type: "VARCHAR(255)",
             default: null

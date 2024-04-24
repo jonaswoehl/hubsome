@@ -74,6 +74,15 @@
                         {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter tag "internal:true") name="tag_internal"}}
                         <label for="tag_external">Externe Tags</label>
                         {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter tag "internal:false") name="tag_external"}}
+                        <label for="slug">Slug</label>
+                        <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
+                        <label for="page_uuid">Render Template</label>
+                        <select name="page_uuid">
+                            <option>-</option>
+                            {{#foreach @root.page}}
+                                <option value="{{uuid}}" {{#has uuid "===" ../page_uuid}}selected{{/has}}>{{title}}</option>
+                            {{/foreach}}
+                        </select>
                     </section>
                 </div>
                 <div>

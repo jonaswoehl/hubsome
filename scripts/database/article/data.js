@@ -15,6 +15,8 @@ function create(articleData) {
                 uuid = shared.uuid.create(),
                 reference_number = null,
                 name = null,
+                slug = null,
+                page_uuid = null,
                 config = null,
                 active = false,
                 description = null,
@@ -25,8 +27,8 @@ function create(articleData) {
                 throw "missing created_by"
             }
             connection.query({
-                sql: "INSERT INTO article (uuid, reference_number, name, config, active, description, vendor_uuid, created_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?)",
-                values: [uuid, reference_number, name, config, active, description, vendor_uuid, created_by]
+                sql: "INSERT INTO article (uuid, reference_number, name, slug, page_uuid, config, active, description, vendor_uuid, created_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                values: [uuid, reference_number, name, slug, page_uuid, config, active, description, vendor_uuid, created_by]
             }, function (error, results, fields) {
                 if (error) {
                     throw error
@@ -121,6 +123,8 @@ function update(articleData) {
                 uuid,
                 reference_number = null,
                 name = null,
+                slug = null,
+                page_uuid = null,
                 version = false,
                 active = false,
                 description = null,
@@ -136,8 +140,8 @@ function update(articleData) {
                 throw "missing updated_by"
             }
             connection.query({
-                sql: "UPDATE article SET reference_number=?, name=?, description=?, price_cost=?, price_sales=?, version=?, active=?, vendor_uuid=?, updated_by=? WHERE uuid=?",
-                values: [reference_number, name, description, price_cost, price_sales, version, active, vendor_uuid, updated_by, uuid]
+                sql: "UPDATE article SET reference_number=?, name=?, slug=?, page_uuid=?, description=?, price_cost=?, price_sales=?, version=?, active=?, vendor_uuid=?, updated_by=? WHERE uuid=?",
+                values: [reference_number, name, slug, page_uuid, description, price_cost, price_sales, version, active, vendor_uuid, updated_by, uuid]
             }, function (error, results, fields) {
                 if (error) {
                     throw error

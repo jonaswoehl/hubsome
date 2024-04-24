@@ -22,6 +22,14 @@ export default {
             type: "VARCHAR(255)",
             required: true
         },
+        slug: {
+            type: "VARCHAR(50)",
+            default: null
+        },
+        page_uuid: {
+            type: "VARCHAR(36)",
+            default: null
+        },
         config: {
             type: "TEXT",
             default: null

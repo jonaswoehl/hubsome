@@ -8,6 +8,8 @@ function create(businessData) {
 			uuid = shared.uuid.create(),
 			name,
 			alias = null,
+			slug = null,
+			page_uuid = null,
 			street = null,
 			street_number = null,
 			postal_code = null,
@@ -26,8 +28,8 @@ function create(businessData) {
 			throw "missing created_by"
 		}
 		connection.query({
-			sql: "INSERT INTO business (uuid, name, alias, street, street_number, postal_code, city, country_uuid, reference_number, membership_uuid, active, email_update, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-			values: [uuid, name, alias, street, street_number, postal_code, city, country_uuid, reference_number, membership_uuid, active, email_update, created_by]
+			sql: "INSERT INTO business (uuid, name, alias, slug, page_uuid, street, street_number, postal_code, city, country_uuid, reference_number, membership_uuid, active, email_update, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+			values: [uuid, name, alias, slug, page_uuid, street, street_number, postal_code, city, country_uuid, reference_number, membership_uuid, active, email_update, created_by]
 		}, async function (error, results, fields) {
 			if (error) {
 				reject(error)
@@ -174,6 +176,8 @@ function update(businessData) {
 			uuid,
 			name,
 			alias = null,
+			slug = null,
+			page_uuid = null,
 			street = null,
 			street_number = null,
 			postal_code = null,
@@ -193,8 +197,8 @@ function update(businessData) {
 			throw "missing updated_by"
 		}
 		connection.query({
-			sql: "UPDATE business SET name=?, alias=?, street=?, street_number=?, postal_code=?, city=?, country_uuid=?, reference_number=?, website=?, membership_uuid=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
-			values: [name, alias, street, street_number, postal_code, city, country_uuid, reference_number, website, membership_uuid, email_update, active, updated_by, uuid]
+			sql: "UPDATE business SET name=?, alias=?, slug=?, page_uuid=?, street=?, street_number=?, postal_code=?, city=?, country_uuid=?, reference_number=?, website=?, membership_uuid=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
+			values: [name, alias, slug, page_uuid, street, street_number, postal_code, city, country_uuid, reference_number, website, membership_uuid, email_update, active, updated_by, uuid]
 		}, function (error, results, fields) {
 			if (error) {
 				reject(error)
