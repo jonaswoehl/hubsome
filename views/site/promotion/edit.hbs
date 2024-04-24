@@ -1,33 +1,40 @@
 {{#get @root.promotion (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "promotion/update" option-uuid=uuid target=":is(input)[name]:not([name=query])"}}>
-        <article>
-            {{> resource-edit-header}}
-            <section>
-                <label for="title">Bezeichnung</label>
-                <input type="text" name="title" value="{{title}}">
-                <label for="description">Beschreibung</label>
-                {{> input/editor-code name="description" language="html"}}
-            </section>
-            <section>
-                <label for="disclaimer">Aktionsbedingungen</label>
-                {{> input/editor-code name="disclaimer" language="html"}}
-            </section>
-            <section>
-                <label for="article">Artikel</label>
-                {{> input/multi-select option=@root.article result=article name="article"}}
-            </section>
-            <section>
-                {{> field}}
-            </section>
-            <section>
-                <label for="tag_external">Tag</label>
-                {{> input/multi-select option=(filter @root.tag "internal:true") name="tag_internal"}}
-            </section>
-            <section>
-                <h1>Dateien</h1>
-                {{> file-browser file=(filter @root.file "kind:media") root=(concat "/promotion/" uuid "/custom") kind="media"}}
-            </section>
-        </article>
+        {{> resource-edit-header}}
+        <div class="content-slider">
+            <nav>
+                <div>Inhalt</div>
+            </nav>
+            <div>
+                <div>
+                    <section>
+                        <label for="title">Bezeichnung</label>
+                        <input type="text" name="title" value="{{title}}">
+                        <label for="description">Beschreibung</label>
+                        {{> input/editor-code name="description" language="html"}}
+                    </section>
+                    <section>
+                        <label for="disclaimer">Aktionsbedingungen</label>
+                        {{> input/editor-code name="disclaimer" language="html"}}
+                    </section>
+                    <section>
+                        <label for="article">Artikel</label>
+                        {{> input/multi-select option=@root.article result=article name="article"}}
+                    </section>
+                    <section>
+                        {{> field}}
+                    </section>
+                    <section>
+                        <label for="tag_external">Tag</label>
+                        {{> input/multi-select option=(filter @root.tag "internal:true") name="tag_internal"}}
+                    </section>
+                    <section>
+                        <h1>Dateien</h1>
+                        {{> file-browser file=(filter @root.file "kind:media") root=(concat "/promotion/" uuid "/custom") kind="media"}}
+                    </section>
+                </div>
+            </div>
+        </div>
         <aside>
             <section>
                 <div class="file-dropzone">
