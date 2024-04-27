@@ -34,6 +34,10 @@ export default {
         updated_by: {
             type: "VARCHAR(36)",
             default: null
+        },
+        de: {
+            type: "TEXT",
+            default: null
         }
     },
     deleteColumnCheck: async function(name) {

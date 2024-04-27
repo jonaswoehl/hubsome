@@ -1,8 +1,10 @@
 import { create } from "../../shared/uuid.js";
 
+const uuidLocaleDefault = create();
+
 class Insert {
     constructor(name, continent, language, locale, isoCodeA2, isoCodeA3) {
-        this.uuid = create();
+        this.uuid = isoCodeA3 === "deu" ? uuidLocaleDefault : create();
         this.name = name;
         this.language = language;
         this.continent = continent;
@@ -108,4 +110,8 @@ export default {
         new Insert("Vereinigtes Königreich", "Europa", "Englisch", "gb", "gb", "gbr"),
         new Insert("Vietnam", "Asien", "Vietnamesisch", "vi", "vn", "vnm")
     ]
+}
+
+export {
+    uuidLocaleDefault
 }

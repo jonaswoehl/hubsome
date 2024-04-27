@@ -69,7 +69,7 @@ function getLocalizableResources() {
 
 function getDefault() {
     const setting = core.cache.core.get("setting");
-    return setting.core.language.available.at(0).locale
+    return setting.core.language.available.at(0).locale;
 }
 
 export { 

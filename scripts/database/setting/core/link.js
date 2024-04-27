@@ -4,7 +4,7 @@ class Init {
 	constructor() {
 		this.root = {
 			name: null,
-			url: "https://example.com"
+			url: null
 		};
 		this.collection = [
 			{

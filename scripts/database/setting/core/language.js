@@ -4,11 +4,13 @@ const database = {
     country: country
 }
 
+import { uuidLocaleDefault } from "../../country/setup.js";
+
 const methodSupported = ["parameter", "query", "session"];
 
 class Init {
     constructor() {
-        this.available = null;
+        this.available = [uuidLocaleDefault];
         this.method = "parameter";
     }
 }
