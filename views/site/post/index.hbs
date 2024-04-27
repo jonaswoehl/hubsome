@@ -1,27 +1,7 @@
-<div>
-    {{> resource-list resource=post resource_string="post"}}
-    {{#*inline "overlay/resource-add"}}
-        <label for="title">Titel</label>
-        <input type="text" name="title" placeholder="Titel">
-        <label for="slug">Slug</label>
-        <input type="text" name="slug" placeholder="Slug">
-    {{/inline}}
-</div>
-<aside>
-</aside>
-
-{{#insert "style"}}
-    <style>
-
-    </style>
-{{/insert}}
-
-{{#insert "script"}}
-    <script>
-        const togglePostCreate = document.querySelector("#toggle-post-create");
-        const overlayPostCreate = document.querySelector("#overlay-post-create");
-        togglePostCreate.addEventListener("click", function() {
-            toggleOverlay(overlayPostCreate, true);
-        });
-    </script>
-{{/insert}}
+{{> resource-list resource=post resource_string="post"}}
+{{#*inline "overlay/resource-add"}}
+    <label for="title">Titel</label>
+    <input type="text" name="title" placeholder="Titel">
+    <label for="slug">Slug</label>
+    <input type="text" name="slug" placeholder="Slug">
+{{/inline}}

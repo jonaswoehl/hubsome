@@ -3,28 +3,6 @@ const blurElements = [
     document.querySelector("body > main")
 ]
 
-const navigationMain = document.querySelector("#navigation-main");
-const navigationMainGroup = navigationMain.querySelectorAll(".group");
-const navigationMainBackToggle = navigationMain.querySelector(".toggle-back");
-for (const item of navigationMainGroup) {
-    item.addEventListener("click", function() {
-        navigationMain.style.transform = "translateX(-100%)";
-        for (const groupItem of navigationMainGroup) {
-            groupItem.classList.remove("open")
-            if (item === groupItem) {
-                item.classList.add("open")
-            }
-        }
-    })
-}
-
-navigationMainBackToggle.addEventListener("click", function() {
-    navigationMain.style.transform = "translateX(0)";
-    for (const item of navigationMainGroup) {
-        item.classList.remove("open")
-    }
-})
-
 const buttonDelete = document.querySelectorAll('[data-action="delete"]');
 for (const item of buttonDelete) {
     item.addEventListener("click", function() {
@@ -94,22 +72,7 @@ function initializeContentSlider(parent) {
 }
 
 const siteHeader = document.querySelector("body > header");
-const headerToggle = siteHeader.querySelector("#header-toggle");
-headerToggle.addEventListener("click", function() {
-    siteHeader.classList.toggle("open")
-});
 const siteMain = document.querySelector("body > main");
-const mainAside = siteMain.querySelector(":scope > form > aside");
-const mainAsideToggle = siteMain.querySelector("#aside-toggle");
-mainAsideToggle.addEventListener("click", function() {
-    mainAside.classList.toggle("open")
-})
-
-const overlaySessionUser = document.querySelector("#overlay-session-user");
-const toggleSessionUser = document.querySelector("#toggle-session-user");
-toggleSessionUser.addEventListener("click", function() {
-    toggleOverlay(overlaySessionUser)
-})
 
 
 function toggleOverlay(overlay, visible) {

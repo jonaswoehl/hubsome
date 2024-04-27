@@ -1,17 +1,9 @@
-<aside>
-
-</aside>
-<div>
-    {{> resource-list resource=tag resource_string="tag"}}
-    {{#*inline "overlay/resource-add"}}
-        <label for="name">Bezeichnung</label>
-        <input type="text" name="name" placeholder="Bezeichnung">
-        <label for="slug">Slug</label>
-        <input type="text" name="slug" placeholder="Slug">
-        <label for="internal">Interner Tag</label>
-        {{> input/toggle name="internal"}}
-    {{/inline}}
-</div>
-<aside>
-
-</aside>
+{{> resource-list resource=tag resource_string="tag"}}
+{{#*inline "overlay/resource-add"}}
+    <label for="name">Bezeichnung</label>
+    <input type="text" name="name" placeholder="Bezeichnung">
+    <label for="slug">Slug</label>
+    <input type="text" name="slug" placeholder="Slug">
+    <label for="internal">Interner Tag</label>
+    {{> input/toggle name="internal"}}
+{{/inline}}

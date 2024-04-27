@@ -1,15 +1,7 @@
-<aside>
-
-</aside>
-<div>
-    {{> resource-list resource=navigation resource_string="navigation"}}
-    {{#*inline "overlay/resource-add"}}
-        <label for="name">Name</label>
-        <input type="text" name="name" placeholder="Name">
-        <label for="code">ID</label>
-        <input type="text" name="code" placeholder="ID">
-    {{/inline}}
-</div>
-<aside>
-
-</aside>
+{{> resource-list resource=navigation resource_string="navigation"}}
+{{#*inline "overlay/resource-add"}}
+    <label for="name">Name</label>
+    <input type="text" name="name" placeholder="Name">
+    <label for="code">ID</label>
+    <input type="text" name="code" placeholder="ID">
+{{/inline}}

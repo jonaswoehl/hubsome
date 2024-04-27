@@ -1,27 +1,19 @@
-<aside>
-
-</aside>
-<div>
-  {{> resource-list resource=field resource_string="field"}}
-    {{#*inline "overlay/resource-add"}}
-        <label for="name">Bezeichnung</label>
-        <input type="text" name="name" placeholder="Bezeichnung">
-        <label for="code">ID</label>
-        <input type="text" name="code" placeholder="ID">
-        <label for="resource">Ressource</label>
-        <select name="resource">
-            {{#foreach @root.resource}}
-                <option value="{{this}}">{{terminology type="resource" term=this}}</option>
-            {{/foreach}}
-        </select>
-        <label for="type">Datentyp</label>
-        <select name="type">
-            {{#foreach @root.type}}
-                <option value="{{uuid}}">{{name}}</option>
-            {{/foreach}}
-        </select>
-    {{/inline}}
-</div>
-<aside>
-
-</aside>
+{{> resource-list resource=field resource_string="field"}}
+{{#*inline "overlay/resource-add"}}
+    <label for="name">Bezeichnung</label>
+    <input type="text" name="name" placeholder="Bezeichnung">
+    <label for="code">ID</label>
+    <input type="text" name="code" placeholder="ID">
+    <label for="resource">Ressource</label>
+    <select name="resource">
+        {{#foreach @root.resource}}
+            <option value="{{this}}">{{terminology type="resource" term=this}}</option>
+        {{/foreach}}
+    </select>
+    <label for="type">Datentyp</label>
+    <select name="type">
+        {{#foreach @root.type}}
+            <option value="{{uuid}}">{{name}}</option>
+        {{/foreach}}
+    </select>
+{{/inline}}

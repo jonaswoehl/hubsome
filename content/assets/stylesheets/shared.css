@@ -1,18 +1,17 @@
 :root {
+    font-size: 15px;
     --color-primary-dark: #17171A;
     --color-primary-light: #FFFFFF;
     --color-primary-shade-1: #EDEDED;
+    --color-highlight: #24365c;
     --color-hyperlink: #3B5998;
-    --color-delete: #E61717;
-    --color-confirmation: #85997A;
     --font-primary: "Source Sans Pro";
     --font-secondary: "Source Code Pro";
     --transition-regular: 0.2s ease-in-out;
-    --layout-footer-height: 3rem;
-    --layout-content-margin: 2rem;
-    --layout-content-height: calc(100vh - var(--layout-footer-height) - var(--layout-content-margin));
-    --box-shadow-regular: 0px 0px 10px rgba(0, 0, 0, 0.1);
-    --site-padding: 1rem;
+    --layout-header-height: 4rem;
+    --layout-content-height: calc(100vh - var(--layout-header-height));
+    --box-shadow-regular: 0px 0px 5px rgba(0, 0, 0, 0.1);
+    --border-radius-regular: 0.2rem;
 }
 
 @font-face {

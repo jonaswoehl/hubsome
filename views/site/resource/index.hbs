@@ -1,29 +1,13 @@
-<aside>
-    <section>
-        <div><strong>Schnellaktionen</strong></div>
-        <button>{{terminology type="resource" term="resource"}} erstellen</button>
-    </section>
-</aside>
-<div>
-    {{> resource-list resource=resource resource_string="resource"}}
-    {{#*inline "overlay/resource-add"}}
-        <label for="template">Vorlage</label>
-        <select name="template">
-            {{#foreach @root.template_valid}}
-                <option value="{{this}}">{{terminology type="resource" term=this}}</option>
-            {{/foreach}}
-        </select>
-        <label for="code">ID</label>
-        <input type="text" name="code" placeholder="ID">
-        <label for="name">Bezeichnung</label>
-        <input type="text" name="name" placeholder="Bezeichnung">
-    {{/inline}}
-</div>
-<aside>
-</aside>
-
-{{#insert "style"}}
-    <style>
-
-    </style>
-{{/insert}}
+{{> resource-list resource=resource resource_string="resource"}}
+{{#*inline "overlay/resource-add"}}
+    <label for="template">Vorlage</label>
+    <select name="template">
+        {{#foreach @root.template_valid}}
+            <option value="{{this}}">{{terminology type="resource" term=this}}</option>
+        {{/foreach}}
+    </select>
+    <label for="code">ID</label>
+    <input type="text" name="code" placeholder="ID">
+    <label for="name">Bezeichnung</label>
+    <input type="text" name="name" placeholder="Bezeichnung">
+{{/inline}}

@@ -1,15 +1,7 @@
-<aside>
-
-</aside>
-<div>
-    {{> resource-list resource=policy resource_string="policy"}}
-    {{#*inline "overlay/resource-add"}}
-        <label for="name">Bezeichnung</label>
-        <input type="text" name="name" placeholder="Bezeichnung">
-        <label for="code">ID</label>
-        <input type="text" name="code" placeholder="ID">
-    {{/inline}}
-</div>
-<aside>
-
-</aside>
+{{> resource-list resource=policy resource_string="policy"}}
+{{#*inline "overlay/resource-add"}}
+    <label for="name">Bezeichnung</label>
+    <input type="text" name="name" placeholder="Bezeichnung">
+    <label for="code">ID</label>
+    <input type="text" name="code" placeholder="ID">
+{{/inline}}

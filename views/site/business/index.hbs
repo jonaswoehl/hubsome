@@ -1,15 +1,7 @@
-<aside>
-
-</aside>
-<div>
-    {{> resource-list resource=business resource_string="business"}}
-    {{#*inline "overlay/resource-add"}}
-        <label for="name">Bezeichnung</label>
-        <input type="text" name="name" placeholder="Bezeichnung">
-        <label for="alias">Alias</label>
-        <input type="text" name="alias" placeholder="Alias">
-    {{/inline}}
-</div>
-<aside>
-
-</aside>
+{{> resource-list resource=business resource_string="business"}}
+{{#*inline "overlay/resource-add"}}
+    <label for="name">Bezeichnung</label>
+    <input type="text" name="name" placeholder="Bezeichnung">
+    <label for="alias">Alias</label>
+    <input type="text" name="alias" placeholder="Alias">
+{{/inline}}

@@ -1,14 +1,10 @@
-<div>
-    {{> resource-list resource=(sort page "url:ascending") resource_string="page"}}
-    {{#*inline "overlay/resource-add"}}
-        <label for="title">Titel</label>
-        <input type="text" name="title" placeholder="Titel">
-        <label for="slug">Slug</label>
-        <input type="text" name="slug" placeholder="Slug">
-    {{/inline}}
-</div>
-<aside>
-</aside>
+{{> resource-list resource=(sort page "url:ascending") resource_string="page"}}
+{{#*inline "overlay/resource-add"}}
+    <label for="title">Titel</label>
+    <input type="text" name="title" placeholder="Titel">
+    <label for="slug">Slug</label>
+    <input type="text" name="slug" placeholder="Slug">
+{{/inline}}
 
 {{#insert "script"}}
     <script>

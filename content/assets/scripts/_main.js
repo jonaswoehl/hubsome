@@ -1,46 +1,116 @@
-// site main search
-const searchMain = document.querySelector("#search-main");
-const toggleSearchMain = document.querySelector("#toggle-search-main");
-document.addEventListener("keydown", function (event) {
-    if ((event.metaKey || event.ctrlKey) && event.key === "f") {
-        // prevent the default behaviour which would be the file save dialog
-        event.preventDefault();
-        toggleSearchMain.click();
-        const input = searchMain.querySelector('input[type="text"]');
-        input.focus();
-        input.select();
+const blurElements = [
+    document.querySelector("body > header"),
+    document.querySelector("body > main")
+]
+
+const navigationMain = document.querySelector("#navigation-main");
+const navigationMainGroup = navigationMain.querySelectorAll(".group");
+const navigationMainBackToggle = navigationMain.querySelector(".toggle-back");
+for (const item of navigationMainGroup) {
+    item.addEventListener("click", function() {
+        navigationMain.style.transform = "translateX(-100%)";
+        for (const groupItem of navigationMainGroup) {
+            groupItem.classList.remove("open")
+            if (item === groupItem) {
+                item.classList.add("open")
+            }
+        }
+    })
+}
+
+navigationMainBackToggle.addEventListener("click", function() {
+    navigationMain.style.transform = "translateX(0)";
+    for (const item of navigationMainGroup) {
+        item.classList.remove("open")
     }
 })
 
-const toggleNavigationMain = document.querySelector("#toggle-navigation-main");
-document.addEventListener("keydown", function (event) {
-    if ((event.metaKey || event.ctrlKey) && event.key === "m") {
-        // prevent the default behaviour which would be the file save dialog
-        event.preventDefault();
-        toggleNavigationMain.click();
-    }
-})
+const buttonDelete = document.querySelectorAll('[data-action="delete"]');
+for (const item of buttonDelete) {
+    item.addEventListener("click", function() {
+        this.parentNode.remove()
+    })
+}
 
-const toggleResourceCreate = document.querySelector(".toggle-resource-create");
-document.addEventListener("keydown", function(event) {
-    if ((event.metaKey || event.ctrlKey) && event.key === "n") {
-        // prevent the default behaviour which would be the file save dialog
-        event.preventDefault();
-        toggleResourceCreate.click();
-    }
-})
-
-const blurElements = document.querySelectorAll("body > :is(header, main, footer)");
-
-function toggleBlurElements(visible) {
-    for (const item of blurElements) {
-        if (visible) {
-            item.classList.remove("blur")
-        }  else {
-            item.classList.add("blur")
+const forms = document.querySelectorAll("form");
+if (forms) {
+    for (const form of forms) {
+        const inputItem = form.querySelectorAll("input, select");
+        for (const item of inputItem) {
+            item.addEventListener("input", function() {
+                this.closest("form").dataset.update = "true"
+            })
+        }
+        for (const item of form) {
+            const html = item.outerHTML;
+            const resetButton = item.querySelector('.header [data-action="reset"]');
+            if (!resetButton) {
+                continue
+            }
+            resetButton.addEventListener("click", resetButtonListener);
+        
+            function resetButtonListener() {
+                const newForm = document.createRange().createContextualFragment(html);
+                for (const expand of newForm.querySelectorAll("details")) {
+                    addExpandEventListener(expand)
+                }
+                item.replaceWith(newForm)
+            }
         }
     }
 }
+
+initializeContentSlider();
+
+function initializeContentSlider(parent) {
+    if (!parent) {
+        parent = document
+    }
+    const contentSlider = parent.querySelectorAll(".content-slider");
+    for (const item of contentSlider) {
+        const navigation = item.querySelector(":scope > nav");
+        const navigationItem = navigation.querySelectorAll(":scope > *");
+        [...navigationItem].at(0).classList.add("active")
+        const content = item.querySelector(":scope > div");
+        const indicator = document.createElement("div");
+        indicator.classList.add("indicator");
+        navigation.appendChild(indicator);
+        let iteration = 0;
+        for (const item2 of navigationItem) {
+            item2.addEventListener("click", function() {
+                content.style.transform = `translateX(-${this * 100}%)`;
+                indicator.style.width = `${item2.offsetWidth}px`;
+                indicator.style.left = `${item2.offsetLeft}px`;
+                for (const item of navigationItem) {
+                    item.classList.remove("active");
+                    if (item === item2) {
+                        item.classList.add("active")
+                    }
+                }
+            }.bind(iteration));
+            iteration++;
+        }
+    }
+}
+
+const siteHeader = document.querySelector("body > header");
+const headerToggle = siteHeader.querySelector("#header-toggle");
+headerToggle.addEventListener("click", function() {
+    siteHeader.classList.toggle("open")
+});
+const siteMain = document.querySelector("body > main");
+const mainAside = siteMain.querySelector(":scope > form > aside");
+const mainAsideToggle = siteMain.querySelector("#aside-toggle");
+mainAsideToggle.addEventListener("click", function() {
+    mainAside.classList.toggle("open")
+})
+
+const overlaySessionUser = document.querySelector("#overlay-session-user");
+const toggleSessionUser = document.querySelector("#toggle-session-user");
+toggleSessionUser.addEventListener("click", function() {
+    toggleOverlay(overlaySessionUser)
+})
+
 
 function toggleOverlay(overlay, visible) {
     if (typeof overlay === "string") {
@@ -82,6 +152,24 @@ function toggleOverlay(overlay, visible) {
     }
 }
 
+const overlayClipboard = document.querySelector("#overlay-clipboard");
+const clipboardValue = overlayClipboard.querySelector(".value");
+
+const clipBoardItem = document.querySelectorAll("[data-clipboard-value");
+if (clipBoardItem) {
+    for (const item of clipBoardItem) {
+        item.addEventListener("click", async function() {
+            try {
+                await navigator.clipboard.writeText(item.dataset.clipboardValue);
+                clipboardValue.textContent = item.dataset.clipboardValue;
+                displayStatusOverlay(overlayClipboard)
+            } catch(error) {
+                console.log(`clipboard error: ${error}`)
+            }
+        })
+    }
+}
+
 const statusOverlayDuration = 5000;
 function displayStatusOverlay(overlay, message, visible) {
     if (typeof overlay === "string") {
@@ -107,43 +195,52 @@ function displayStatusOverlay(overlay, message, visible) {
     }
 }
 
-function toggle(item) {
-    const checkbox = item.querySelector('input[type="checkbox"]');
-    switch (item.dataset.active) {
-        case "true":
-            item.dataset.active = "false";
-            checkbox.checked = false;
-            break;
-        case "false":
-            item.dataset.active = "true";
-            checkbox.checked = true;
-            break;
-    }
+function toggleLoadingOverlay(visible) {
+    const loadingOverlay = document.querySelector("#overlay-loading");
+    toggleOverlay(loadingOverlay, visible)
 }
 
-function validateSlug() {
-    if (/\s|\$/gm.test(event.key)) {
-        replaceLetter("-");
-    }
-    if (event.key.length === 1 && /[A-Z]/gm.test(event.key)) {
-        replaceLetter(event.key.toLowerCase());
-    }
-    function replaceLetter(replacement) {
+// site main search
+const searchMain = document.querySelector("#search-main");
+const toggleSearchMain = document.querySelector("#toggle-search-main");
+document.addEventListener("keydown", function (event) {
+    if ((event.metaKey || event.ctrlKey) && event.key === "f") {
+        // prevent the default behaviour which would be the file save dialog
         event.preventDefault();
-        const start = event.target.selectionStart;
-        const end = event.target.selectionEnd;
-        event.target.value = event.target.value.slice(0, start) + replacement + event.target.value.slice(end);
+        toggleSearchMain.click();
     }
+});
+
+const toggleResourceCreate = document.querySelector(".toggle-resource-create");
+if (toggleResourceCreate) {
+    document.addEventListener("keydown", function(event) {
+        if ((event.metaKey || event.ctrlKey) && event.key === "n") {
+            // prevent the default behaviour which would be the file save dialog
+            event.preventDefault();
+            toggleResourceCreate.click();
+        }
+    })
 }
 
-function updateSlugPreview(item) {
-    if (/\s/gm.test(item.value)) {
-        event.preventDefault();
-        return
-    }
-    const slugPreview = item.parentNode.querySelector(".slug-preview .slug");
-    slugPreview.textContent = item.value;
+const toggleResourceUpdate = document.querySelector(".toggle-resource-update");
+if (toggleResourceUpdate) {
+    document.addEventListener("keydown", function(event) {
+        if ((event.metaKey || event.ctrlKey) && event.key === "s") {
+            // prevent the default behaviour which would be the file save dialog
+            event.preventDefault();
+            toggleResourceUpdate.click();
+        }
+    })
 }
+
+toggleSearchMain.addEventListener("click", function() {
+    toggleOverlay(searchMain, true);
+    setTimeout(function() {
+        const input = searchMain.querySelector("input[name=query]");
+        input.focus();
+        input.select();
+    }, 100)
+})
 
 
 const multiSelect = document.querySelectorAll(".multi-select");
@@ -234,10 +331,21 @@ function initializeMultiSelect(item) {
     }
 }
 
-function toggleLoadingOverlay(visible) {
-    const loadingOverlay = document.querySelector("#overlay-loading");
-    toggleOverlay(loadingOverlay, visible)
+function toggle(item) {
+    const checkbox = item.querySelector('input[type="checkbox"]');
+    switch (item.dataset.active) {
+        case "true":
+            item.dataset.active = "false";
+            checkbox.checked = false;
+            break;
+        case "false":
+            item.dataset.active = "true";
+            checkbox.checked = true;
+            break;
+    }
 }
+
+
 
 const progressOverlay = document.querySelector("#overlay-progress");
 function toggleProgressOverlay(visible) {
@@ -248,25 +356,6 @@ function updateProgress(progress) {
     const progressBar = progressOverlay.querySelector("progress");
     progressBar.value = progress;
 }
-
-const overlayClipboard = document.querySelector("#overlay-clipboard");
-const clipboardValue = document.querySelector("#clipboard-value");
-
-const clipBoardItem = document.querySelectorAll("[data-clipboard-value");
-if (clipBoardItem) {
-    for (const item of clipBoardItem) {
-        item.addEventListener("click", async function() {
-            try {
-                await navigator.clipboard.writeText(item.dataset.clipboardValue);
-                clipboardValue.textContent = item.dataset.clipboardValue;
-                displayStatusOverlay(overlayClipboard)
-            } catch(error) {
-                console.log(`clipboard error: ${error}`)
-            }
-        })
-    }
-}
-
 
 const placeholder = document.querySelectorAll(".placeholder");
 for (const item of placeholder) {
@@ -283,87 +372,14 @@ for (const item of placeholder) {
             this.parentNode.remove()
         })
         buttonCloned.textContent = "Löschen";
-        for (const input of item.querySelectorAll("input")) {
-            input.value = "";
+        for (const input of item.querySelectorAll("input, select")) {
+            clone.querySelector(`${input.tagName.toLowerCase()}[name=${input.getAttribute("name")}]`).value = input.value;
+            // input.value = "";
         }
         item.parentNode.insertBefore(clone, item);
     })
 }
 
-const buttonDelete = document.querySelectorAll('[data-action="delete"]');
-for (const item of buttonDelete) {
-    item.addEventListener("click", function() {
-        this.parentNode.remove()
-    })
-}
-
-const forms = document.querySelectorAll("form");
-if (forms) {
-    for (const form of forms) {
-        const inputItem = form.querySelectorAll("input, select");
-        for (const item of inputItem) {
-            item.addEventListener("input", function() {
-                this.closest("form").dataset.update = "true"
-            })
-        }
-        for (const item of form) {
-            const html = item.outerHTML;
-            const resetButton = item.querySelector('.header [data-action="reset"]');
-            if (!resetButton) {
-                continue
-            }
-            resetButton.addEventListener("click", resetButtonListener);
-        
-            function resetButtonListener() {
-                const newForm = document.createRange().createContextualFragment(html);
-                for (const expand of newForm.querySelectorAll("details")) {
-                    addExpandEventListener(expand)
-                }
-                item.replaceWith(newForm)
-            }
-        }
-    }
-}
-
-const navigationGroup = document.querySelectorAll(".navigation-group");
-for (const item of navigationGroup) {
-    item.addEventListener("click", toggleNavigationGroup)
-    
-    function toggleNavigationGroup() {
-        if (event.target.classList.contains("navigation-back-toggle")) {
-            return
-        }
-        for (const item of navigationGroup) {
-            if (item !== this) {
-                item.classList.remove("visible")
-            } else {
-                item.classList.toggle("visible")
-            }
-        }
-        this.parentNode.classList.add("visible")
-    }
-}
-
-const navigationMain = document.querySelector("#navigation-main");
-if (toggleNavigationMain) {
-    toggleNavigationMain.addEventListener("click", function() {
-        displayNavigationItem(navigationMain)
-    })
-}
-
-if (toggleSearchMain) {
-    toggleSearchMain.addEventListener("click", function() {
-        displayNavigationItem(searchMain)
-    })
-}
-
-function displayNavigationItem(item) {
-    const headerContentItem = document.querySelectorAll("#header-content > *");
-    for (const element of headerContentItem) {
-        if (element !== item) {
-            element.classList.remove("visible")
-        } else {
-            element.classList.toggle("visible")
-        }
-    }
-}
+socket.on("_core/client/refresh", function() {
+    console.log(arguments)
+})

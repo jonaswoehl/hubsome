@@ -1,15 +1,5 @@
-<aside>
-    <section>
-        <div><strong>Schnellaktionen</strong></div>
-        <button>{{terminology type="resource" term="promotion"}} erstellen</button>
-    </section>
-</aside>
-<div>
-    {{> resource-list resource=promotion resource_string="promotion"}}
-    {{#*inline "overlay/resource-add"}}
-        <label for="title">Titel</label>
-        <input type="text" name="title" placeholder="Titel">
-    {{/inline}}
-</div>
-<aside>
-</aside>
+{{> resource-list resource=promotion resource_string="promotion"}}
+{{#*inline "overlay/resource-add"}}
+    <label for="title">Titel</label>
+    <input type="text" name="title" placeholder="Titel">
+{{/inline}}

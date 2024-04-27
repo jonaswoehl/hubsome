@@ -1,25 +1,17 @@
-<aside>
-
-</aside>
-<div>
-    {{> resource-list resource=vacancy resource_string="vacancy"}}
-    {{#*inline "overlay/resource-add"}}
-        <label for="title">Bezeichnung</label>
-        <input type="text" name="title" placeholder="Bezeichnung">
-        <label for="division">Abteilung</label>
-        <select name="division">
-            {{#foreach @root.division}}
-                <option value="{{uuid}}">{{name}}</option>
-            {{/foreach}}
-        </select>
-        <label for="business">Unternehmen</label>
-        <select name="business">
-            {{#foreach @root.business}}
-                <option value="{{uuid}}">{{name}}</option>
-            {{/foreach}}
-        </select>
-    {{/inline}}
-</div>
-<aside>
-
-</aside>
+{{> resource-list resource=vacancy resource_string="vacancy"}}
+{{#*inline "overlay/resource-add"}}
+    <label for="title">Bezeichnung</label>
+    <input type="text" name="title" placeholder="Bezeichnung">
+    <label for="division">Abteilung</label>
+    <select name="division">
+        {{#foreach @root.division}}
+            <option value="{{uuid}}">{{name}}</option>
+        {{/foreach}}
+    </select>
+    <label for="business">Unternehmen</label>
+    <select name="business">
+        {{#foreach @root.business}}
+            <option value="{{uuid}}">{{name}}</option>
+        {{/foreach}}
+    </select>
+{{/inline}}

@@ -1,23 +1,15 @@
-<aside>
-
-</aside>
-<div>
-    {{> resource-list resource=country resource_string="country"}}
-    {{#*inline "overlay/resource-add"}}
-        <label for="name">Bezeichnung</label>
-        <input type="text" name="name" placeholder="Bezeichnung">
-        <label for="continent">Kontinent</label>
-        <input type="text" name="continent" placeholder="Kontinent">
-        <label for="locale">Sprachkürzel</label>
-        <input type="text" name="locale" placeholder="Sprachkürzel">
-        <label for="language">Sprachkürzel</label>
-        <input type="text" name="language" placeholder="Sprache">
-        <label for="iso_code_a2">ISO-Code A2</label>
-        <input type="text" name="iso_code_a2" placeholder="ISO-Code A2">
-        <label for="iso_code_a3">ISO-Code A3</label>
-        <input type="text" name="iso_code_a3" placeholder="ISO-Code A3">
-    {{/inline}}
-</div>
-<aside>
-
-</aside>
+{{> resource-list resource=country resource_string="country"}}
+{{#*inline "overlay/resource-add"}}
+    <label for="name">Bezeichnung</label>
+    <input type="text" name="name" placeholder="Bezeichnung">
+    <label for="continent">Kontinent</label>
+    <input type="text" name="continent" placeholder="Kontinent">
+    <label for="locale">Sprachkürzel</label>
+    <input type="text" name="locale" placeholder="Sprachkürzel">
+    <label for="language">Sprachkürzel</label>
+    <input type="text" name="language" placeholder="Sprache">
+    <label for="iso_code_a2">ISO-Code A2</label>
+    <input type="text" name="iso_code_a2" placeholder="ISO-Code A2">
+    <label for="iso_code_a3">ISO-Code A3</label>
+    <input type="text" name="iso_code_a3" placeholder="ISO-Code A3">
+{{/inline}}
