@@ -32,7 +32,6 @@ export default function (context, options) {
 			if (options.hash.limit && options.hash.limit < context.length) {
 				context.length = options.hash.limit
 			}
-			console.log(context)
 			let iteration = 0;
 			while (iteration < context.length) {
 				data.index = iteration;
