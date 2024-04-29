@@ -24,7 +24,7 @@ function getMetaAuthor() {
         let metaTag = "";
         const setting = core.cache.core.get("setting");
         if (setting.core.brand.business.uuid) {
-            metaTag = `<meta name="author" content="${setting.core.brand.business.alias ?? (setting.core.band.business.name ?? "")}">`
+            metaTag = `<meta name="author" content="${setting.core.brand.business.alias ?? (setting.core.brand.business.name ?? "")}">`
         }
         return metaTag
     } catch(error) {
