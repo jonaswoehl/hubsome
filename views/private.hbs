@@ -1,1 +1,6 @@
-<h1>This Site is Private.</h1>
+<form id="private-signin" {{on "submit" "session/request-private-access" target=":is(input)[name]"}}>
+    <h1>This site is currently private.</h1>
+    <p>Start by entering your password for private access.</p>
+    <input type="password" name="password" placeholder="Your Private Password">
+    <button type="submit">Request Access</button>
+</form>

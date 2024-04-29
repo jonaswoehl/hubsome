@@ -1,0 +1,12 @@
+export default async function (target, options, context, utility) {
+    const { client, hook, session } = utility;
+    try {
+        const { value: password } = target.find(function(item) {
+            return item.attributes.name === "password"
+        })
+        await hook["session/private/request"](session.id, password);
+        await client.refresh();
+    } catch(error) {
+        console.log(error)
+    }
+}
