@@ -5,23 +5,53 @@
             <nav>
                 <div>Inhalt</div>
                 <div>Kategorisierung</div>
-                <div>Zugriff</div>
                 <div>Sichtbarkeit</div>
+                <div>SEO</div>
                 <div>Dateien</div>
             </nav>
             <div>
-                <section>
+                <section class="tile">
                     <div class="site-editor">
-                        {{> input/editor-code name="html" language="html"}}
-                        {{> input/editor-code name="js" language="js"}}
-                        {{> input/editor-code name="css" language="css"}}
+                        <details open>
+                            <summary>HTML</summary>
+                            {{> input/editor-code name="html" language="html"}}
+                        </details>
+                        <details>
+                            <summary>JS</summary>
+                            {{> input/editor-code name="js" language="js"}}
+                        </details>
+                        <details>
+                            <summary>CSS</summary>
+                            {{> input/editor-code name="css" language="css"}}
+                        </details>
                     </div>
                 </section>
                 <section>
+                    <section>
+                        <div class="file-dropzone media-dropzone icon-toggle">
+                            <img src="{{media type="cover" size="m"}}" alt="Cover image for page {{title}}">
+                            <input type="file" {{on "input" "file/upload-media" option-resource=(instanceOf this) option-uuid=uuid option-type="cover" type="transfer" name="media"}}>
+                        </div>
+                    </section>
+                    <section>
+                        <label for="slug">Slug</label>
+                        <input type="text" name="slug" value="{{slug}}" {{#if default}}disabled{{else}}placeholder="Slug eingeben" onkeydown="validateSlug(this)" oninput="updateSlugPreview(this)"{{/if}}>
+                        <p class="slug-preview">
+                            <span class="root">{{@root.setting.core.link.root.url}}/</span><span class="slug">{{slug}}</span>
+                        </p>
+                    </section>
+                    <section>
+                        <label for="title">Titel</label>
+                        <input type="text" name="title" value="{{title}}" placeholder="Titel eingeben">
+                        <label for="description">Beschreibung</label>
+                        <textarea name="description" rows="10">{{description}}</textarea>
+                    </section>
+                    <section>
                     <label for="tag-internal">Interne Tags</label>
-                    {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter tag "internal:true") name="tag_internal"}}
-                    <label for="tag-external">Externe Tags</label>
-                    {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter tag "internal:false") name="tag_external"}}
+                        {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter tag "internal:true") name="tag_internal"}}
+                        <label for="tag-external">Externe Tags</label>
+                        {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter tag "internal:false") name="tag_external"}}
+                    </section>
                 </section>
                 <section>
                     <section>
@@ -35,14 +65,6 @@
                         <label for="policy">Zugriff</label>
                         {{> input/multi-select option=@root.policy result=policy name="policy"}}
                     </section>
-                </section>
-                <section>
-                    <section>
-                        <label for="meta_title">Meta-Titel</label>
-                        <input type="text" name="meta_title" value="{{meta_title}}" placeholder="Meta-Titel eingeben">
-                        <label for="meta_description">Meta-Beschreibung</label>
-                        <textarea name="meta_description" rows="10">{{meta_description}}</textarea>
-                    </section>
                     <section>
                         <label for="search_exclude">Aus Suche ausschließen</label>
                         {{> input/toggle name="search_exclude" active=search_exclude}}
@@ -51,7 +73,14 @@
                     </section>
                 </section>
                 <section>
-                    <h1>Dateien</h1>
+                    <section>
+                        <label for="meta_title">Meta-Titel</label>
+                        <input type="text" name="meta_title" value="{{meta_title}}" placeholder="Meta-Titel eingeben">
+                        <label for="meta_description">Meta-Beschreibung</label>
+                        <textarea name="meta_description" rows="10">{{meta_description}}</textarea>
+                    </section>
+                </section>
+                <section>
                     {{> file-browser file=(filter @root.file "kind:media") root=(concat "/page/" uuid "/custom") kind="media"}}
                 </section>
             </div>
@@ -59,25 +88,6 @@
         <aside>
             <section>
                 {{> locale-list}}
-            </section>
-            <section>
-                <div class="file-dropzone media-dropzone icon-toggle">
-                    <img src="{{media type="cover" size="m"}}" alt="Cover image for page {{title}}">
-                    <input type="file" {{on "input" "file/upload-media" option-resource=(instanceOf this) option-uuid=uuid option-type="cover" type="transfer" name="media"}}>
-                </div>
-            </section>
-            <section>
-                <label for="slug">Slug</label>
-                <input type="text" name="slug" value="{{slug}}" {{#if default}}disabled{{else}}placeholder="Slug eingeben" onkeydown="validateSlug(this)" oninput="updateSlugPreview(this)"{{/if}}>
-                <p class="slug-preview">
-                    <span class="root">{{@root.setting.core.link.root.url}}/</span><span class="slug">{{slug}}</span>
-                </p>
-            </section>
-            <section>
-                <label for="title">Titel</label>
-                <input type="text" name="title" value="{{title}}" placeholder="Titel eingeben">
-                <label for="description">Beschreibung</label>
-                <textarea name="description" rows="10">{{description}}</textarea>
             </section>
         </aside>
     </form>

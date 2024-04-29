@@ -25,7 +25,7 @@
         {{> resource resource="user"}}
         {{#*inline "resource"}}
             <div class="item">
-                <h2>{{terminology type="resource" term=resource}}</h2>
+                <h3>{{terminology type="resource" term=resource}}</h3>
                 {{#filter session_active (concat "data." resource)}}
                     <table>
                         {{#foreach this}}

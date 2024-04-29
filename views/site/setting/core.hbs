@@ -1,8 +1,9 @@
-<aside></aside>
-<div id="setting-core-update">
     <section>
         <h1>Seite</h1>
-        <form {{on "submit" "setting/core/update-brand" target=":is(input, select)[name]"}}>
+        <p>
+            Lorem ipsum dolor sit amet consectetur adipisicing elit. Aspernatur maiores ex voluptates perferendis eaque delectus aliquid rerum quaerat illo, deserunt est reprehenderit omnis autem architecto quod enim eligendi earum iusto.
+        </p>
+        <form class="tile" {{on "submit" "setting/core/update-brand" target=":is(input, select)[name]"}}>
             {{> setting-form-header}}
             <details>
                 <summary>
@@ -33,7 +34,7 @@
                 </section>
             </details>
         </form>
-        <form {{on "submit" "setting/core/update-link" target=":not(.placeholder) :is(input, select)[name]"}}>
+        <form class="tile" {{on "submit" "setting/core/update-link" target=":not(.placeholder) :is(input, select)[name]"}}>
             {{> setting-form-header}}
             <details>
                 <summary>
@@ -114,7 +115,7 @@
                 </section>
             </details>
         </form>
-        <form {{on "submit" "setting/core/update-social" target="input, select"}}>
+        <form class="tile" {{on "submit" "setting/core/update-social" target="input, select"}}>
             {{> setting-form-header}}
             <details>
                 <summary>
@@ -138,7 +139,7 @@
                 </section>
             </details>
         </form>
-        <form {{on "submit" "setting/core/update-linkage" target=".linkage:not(.placeholder) :is(input, select)[name]"}}>
+        <form class="tile" {{on "submit" "setting/core/update-linkage" target=".linkage:not(.placeholder) :is(input, select)[name]"}}>
             {{> setting-form-header}}
             <details>
                 <summary>
@@ -243,7 +244,7 @@
                 </section>
             </details>
         </form>
-        <form id="access" {{on "submit" "setting/core/update-access" target="#access :not(.placeholder) :is(input, select)[name]"}}>
+        <form id="access" class="tile" {{on "submit" "setting/core/update-access" target="#access :not(.placeholder) :is(input, select)[name]"}}>
             {{> setting-form-header}}
             <details>
                 <summary>
@@ -284,7 +285,7 @@
                 {{/with}}
             </details>
         </form>
-        <form {{on "submit" "setting/core/update-seo" target=".robots-list:not(.placeholder) :is(input, select)[name]"}}>
+        <form class="tile" {{on "submit" "setting/core/update-seo" target=".robots-list:not(.placeholder) :is(input, select)[name]"}}>
             {{> setting-form-header}}
             <details>
                 <summary>
@@ -344,14 +345,12 @@
             </details>
         </form>
     </section>
-
-    <section>
-        <h1>Server</h1>
-    </section>
-
     <section>
         <h1>Sprache</h1>
-        <form {{on "submit" "setting/core/update-language" target="input, select"}}>
+        <p>
+            Lorem ipsum dolor sit amet consectetur adipisicing elit. Aspernatur maiores ex voluptates perferendis eaque delectus aliquid rerum quaerat illo, deserunt est reprehenderit omnis autem architecto quod enim eligendi earum iusto.
+        </p>
+        <form class="tile" {{on "submit" "setting/core/update-language" target="input, select"}}>
             {{> setting-form-header}}
             <details>
                 <summary>
@@ -364,7 +363,7 @@
                 </section>
             </details>
         </form>
-        <form {{on "submit" "setting/core/update-terminology" target="input, select"}}>
+        <form class="tile" {{on "submit" "setting/core/update-terminology" target="input, select"}}>
             {{> setting-form-header}}
             <details>
                 <summary>
@@ -433,7 +432,10 @@
 
     <section>
         <h1>Dateisystem</h1>
-        <form {{on "submit" "setting/core/update-image" target="input, select"}}>
+        <p>
+            Lorem ipsum dolor sit amet consectetur adipisicing elit. Aspernatur maiores ex voluptates perferendis eaque delectus aliquid rerum quaerat illo, deserunt est reprehenderit omnis autem architecto quod enim eligendi earum iusto.
+        </p>
+        <form class="tile" {{on "submit" "setting/core/update-image" target="input, select"}}>
             {{> setting-form-header}}
             <details>
                 <summary>
@@ -484,19 +486,71 @@
 
     <section>
         <h1>E-Mail</h1>
-        <details>
-            <summary>
-                <div class="title">Postfächer</div>
-                <p>Verwaltung verschiedener hinterlegter E-Mail-Accounts.</p>
-            </summary>
-            <section>
-                <div class="mailbox-list">
-                    {{#foreach mailbox}}
-                        <details>
-                            <summary>
-                                <div>{{title}}</div>
-                                <p>{{address}}</p>
-                            </summary>
+        <p>
+            Lorem ipsum dolor sit amet consectetur adipisicing elit. Aspernatur maiores ex voluptates perferendis eaque delectus aliquid rerum quaerat illo, deserunt est reprehenderit omnis autem architecto quod enim eligendi earum iusto.
+        </p>
+        <form class="tile">
+            <details>
+                <summary>
+                    <div class="title">Postfächer</div>
+                    <p>Verwaltung verschiedener hinterlegter E-Mail-Accounts.</p>
+                </summary>
+                <section>
+                    <div class="mailbox-list">
+                        {{#foreach mailbox}}
+                            <details>
+                                <summary>
+                                    <div>{{title}}</div>
+                                    <p>{{address}}</p>
+                                </summary>
+                                    <div class="mailbox">
+                                        <div>
+                                            <label for="title">Aktiv</label>
+                                            {{> input/toggle active=active}}
+                                        </div>
+                                        <div>
+                                            <label for="title">Standard</label>
+                                            {{> input/toggle active=default}}
+                                        </div>                            
+                                        <div>
+                                            <label for="title">Bezeichnung</label>
+                                            <input type="text" name="title" value="{{title}}">
+                                        </div>
+                                        <div>
+                                            <label for="description">Beschreibung</label>
+                                            <textarea name="description" rows="3">{{description}}</textarea>
+                                        </div>
+                                        <h3>Absender</h3>
+                                        <div>
+                                            <label for="name">Name</label>
+                                            <input type="text" name="name" value="{{name}}">
+                                        </div>
+                                        <div>
+                                            <label for="address">Adresse</label>
+                                            <input type="text" name="address" value="{{address}}">
+                                        </div>
+                                        <h3>Verbindung</h3>
+                                        <div>
+                                            <label for="server">Server</label>
+                                            <input type="text" name="server" value="{{server}}">
+                                        </div>
+                                        <div>
+                                            <label for="user">Benutzer</label>
+                                            <input type="text" name="user" value="{{user}}">
+                                        </div>
+                                        <div>
+                                            <label for="password">Passwort</label>
+                                            <input type="password" name="password" value="{{password}}">
+                                        </div>
+                                    </div>
+                            </details>
+                        {{/foreach}}
+                        <div class="placeholder">
+                            <details>
+                                <summary>
+                                    <div>Name</div>
+                                    <p>Beschreibung</p>
+                                </summary>
                                 <div class="mailbox">
                                     <div>
                                         <label for="title">Aktiv</label>
@@ -505,112 +559,76 @@
                                     <div>
                                         <label for="title">Standard</label>
                                         {{> input/toggle active=default}}
-                                    </div>                            
+                                    </div>     
                                     <div>
                                         <label for="title">Bezeichnung</label>
-                                        <input type="text" name="title" value="{{title}}">
+                                        <input type="text" name="title">
                                     </div>
                                     <div>
                                         <label for="description">Beschreibung</label>
-                                        <textarea name="description" rows="3">{{description}}</textarea>
+                                        <textarea name="description" rows="3"></textarea>
                                     </div>
                                     <h3>Absender</h3>
                                     <div>
                                         <label for="name">Name</label>
-                                        <input type="text" name="name" value="{{name}}">
+                                        <input type="text" name="name">
                                     </div>
                                     <div>
                                         <label for="address">Adresse</label>
-                                        <input type="text" name="address" value="{{address}}">
+                                        <input type="text" name="address">
                                     </div>
                                     <h3>Verbindung</h3>
                                     <div>
                                         <label for="server">Server</label>
-                                        <input type="text" name="server" value="{{server}}">
+                                        <input type="text" name="server">
                                     </div>
                                     <div>
                                         <label for="user">Benutzer</label>
-                                        <input type="text" name="user" value="{{user}}">
+                                        <input type="text" name="user">
                                     </div>
                                     <div>
                                         <label for="password">Passwort</label>
-                                        <input type="password" name="password" value="{{password}}">
+                                        <input type="password" name="password">
                                     </div>
                                 </div>
-                        </details>
-                    {{/foreach}}
-                    <div class="placeholder">
-                        <details>
-                            <summary>
-                                <div>Name</div>
-                                <p>Beschreibung</p>
-                            </summary>
-                            <div class="mailbox">
-                                <div>
-                                    <label for="title">Aktiv</label>
-                                    {{> input/toggle active=active}}
-                                </div>
-                                <div>
-                                    <label for="title">Standard</label>
-                                    {{> input/toggle active=default}}
-                                </div>     
-                                <div>
-                                    <label for="title">Bezeichnung</label>
-                                    <input type="text" name="title">
-                                </div>
-                                <div>
-                                    <label for="description">Beschreibung</label>
-                                    <textarea name="description" rows="3"></textarea>
-                                </div>
-                                <h3>Absender</h3>
-                                <div>
-                                    <label for="name">Name</label>
-                                    <input type="text" name="name">
-                                </div>
-                                <div>
-                                    <label for="address">Adresse</label>
-                                    <input type="text" name="address">
-                                </div>
-                                <h3>Verbindung</h3>
-                                <div>
-                                    <label for="server">Server</label>
-                                    <input type="text" name="server">
-                                </div>
-                                <div>
-                                    <label for="user">Benutzer</label>
-                                    <input type="text" name="user">
-                                </div>
-                                <div>
-                                    <label for="password">Passwort</label>
-                                    <input type="password" name="password">
-                                </div>
-                            </div>
-                        </details>
+                            </details>
+                        </div>
                     </div>
-                </div>
-            </section>
-        </details>
+                </section>
+            </details>
+        </form>
     </section>
-</div>
-<aside></aside>
 
 {{#insert "style"}}
     <style>
-        #setting-core-update details section:not(:last-of-type) {
-            margin-bottom: 2rem;
+        main {
+
+            & h1, & h1 ~ p {
+                margin-bottom: 1rem;
+            }
+
+            & > section:not(:last-of-type) {
+                margin-bottom: 2rem;
+            }
+
+
+            & form {
+                position: relative;
+
+                &:not(:last-of-type) {
+                    margin-bottom: 1rem;
+                }
+
+                & details section:not(:last-of-type) {
+                    margin-bottom: 2rem;
+                }
+
+                &[data-update="true"] .header {
+                    background-color: var(--color-confirmation);
+                }
+
+            }
         }
-
-        #setting-core-update form:not(:last-of-type) {
-            margin-bottom: 1rem;
-        }
-
-         #setting-core-update form {
-            position: relative;
-         }
-
-         #setting-core-update form[data-update="true"] .header {
-            background-color: var(--color-confirmation);
-         }
 
         .collection-list {
             display: grid;

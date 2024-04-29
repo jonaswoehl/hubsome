@@ -15,10 +15,9 @@
         </span>
     </div>
     <div class="icons">
-        <div class="icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
-        <div class="icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
-        <div class="icon-toggle">{{{svg "images/icons/upload.svg"}}}</div>
-        {{#unless default}}<div class="icon-toggle" data-action="delete">{{{svg "images/icons/bin.svg"}}}</div>{{/unless}}
+        <div class="icon-toggle icon-download">{{{svg "images/icons/download.svg"}}}</div>
+        <div class="icon-toggle icon-upload">{{{svg "images/icons/upload.svg"}}}</div>
+        {{#unless default}}<div class="icon-toggle icon-bin" data-action="delete">{{{svg "images/icons/bin.svg"}}}</div>{{/unless}}
     </div>
     <button type="submit" class="toggle-resource-update">Änderungen speichern</button>
     {{#insert "overlay"}}
@@ -80,7 +79,7 @@
                 <h2>{{first_name}} {{last_name}}</h2>
             {{/has}}
         </div>
-        <div class="history">
+        <div class="history meta">
             <div>Erstellt:</div>
             <div>{{format "date" "dd.mm.yyyy hh:mm" created_at}} von {{#get @root.user (concat "uuid:" created_by)}}<strong>{{first_name}} {{last_name}}</strong>{{/get}}</div>
             {{#if updated_by}}
@@ -121,47 +120,50 @@
         grid-auto-flow: column;
         justify-content: start;
         gap: 2rem;
-    }
+        margin-bottom: 1rem;
 
-    .resource-header .name {
-        display: grid;
-        grid-auto-flow: column;
-        justify-content: start;
-        align-content: center;
-    }
+        & .name {
+            display: grid;
+            grid-auto-flow: column;
+            justify-content: start;
+            align-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 0.2rem;
+        }
 
-    .resource-header h2 {
-        font-weight: 600;
-        font-size: 1.5rem;
-        display: inline;
-        margin-bottom: unset;
-    }
+        & h2 {
+            font-weight: 600;
+            font-size: 1.5rem;
+            display: inline;
+            margin-bottom: unset;
+        }
 
-    .resource-header > .avatar {
-        height: 4rem;
-        margin: auto 0;
-    }
+        & > .avatar {
+            height: 3rem;
+            margin: auto 0;
 
-    .avatar:has(img) {
-        border: unset;
-    }
+            &:has(img) {
+                border: unset;
+            }
+        }
 
-    .resource-header .history {
-        display: grid;
-        grid-auto-flow: column;
-        grid-template-columns: auto auto;
-        justify-content: start;
-        gap: 0 2rem;
-    }
+        & .history {
+            display: grid;
+            grid-auto-flow: column;
+            grid-template-columns: auto auto;
+            justify-content: start;
+            gap: 0 2rem;
 
-    .resource-header .history > div:not(:nth-child(1), :nth-child(2)) {
-        grid-column: 2;
-    }
+            & .avatar {
+                height: 2rem;
+                display: inline-grid;
+                margin-left: 1rem;
+            }
 
-    .resource-header .history .avatar {
-        height: 2rem;
-        display: inline-grid;
-        margin-left: 1rem;
+            & > div:not(:nth-child(1), :nth-child(2)) {
+                grid-column: 2;
+            }
+        }
     }
 </style>
 {{/insert}}

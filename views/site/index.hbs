@@ -1,12 +1,200 @@
-<article>
+<article id="charts" class="tile">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.3/dist/chart.umd.min.js"></script>
+    <div id="chart-signin" class="chart">
+        <canvas></canvas>
+    </div>
+    {{#insert "script"}}
+        <script>
+            const chartOptions = {
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        display: true,
+                        ticks: {
+                            display: false,
+                        },
+                        grid: {
+                            color: "rgba(0, 0, 0, 0.05)",
+                            tickLength: 0
+                        },
+                        border: {
+                            display: false
+                        }
+                    },
+                    y: {
+                        display: true,
+                        ticks: {
+                            display: false,
+                            font: {
+                                size: 12,
+                                family: "Source Sans Pro",
+                                weight: 400
+                            },
+                            color: "rgba(0, 0, 0, 0.2)",
+                            padding: 10
+                        },
+                        grid: {
+                            color: "rgba(0, 0, 0, 0.05)",
+                            tickLength: 0
+                        },
+                        border: {
+                            display: false
+                        }
+                    }
+                },
+                hover: {
+                    intersect: false
+                },
+                plugins: {
+                    legend: {
+                        display: false,
+                        labels: {
+                            font: {
+                                size: 12,
+                                family: "Source Sans Pro",
+                                weight: 400
+                            }
+                        }
+                    }
+                }
+            };
+            const datasetOptions = {
+                cubicInterpolationMode: "monotone",
+                spanGaps: true,
+                borderWidth: 2,
+                borderColor: "rgba(0, 0, 0)",
+                backgroundColor: "rgba(0, 0, 0, 0)",
+                pointStyle: "circle",
+                pointRadius: 0,
+                fill: true
+            }
+            new Chart(
+                document.querySelector("#chart-signin canvas"),
+                {
+                    type: "line",
+                    options: chartOptions,
+                    data: {
+                        labels: [{{#foreach (sort (filter event (concat "resource:advisor,event:signin,TYPE_DATE(created_at)>:TYPE_DATE(" (date "new" "last_month") ")")) "past_days_by_day")}}"{{@key}}"{{#unless @last}},{{/unless}}{{/foreach}}],
+                        datasets: [
+                            {
+                                label: "Login {{terminology type="resource" term="advisor"}}",
+                                data: [{{#foreach (sort (filter event (concat "resource:advisor,event:signin,TYPE_DATE(created_at)>:TYPE_DATE(" (date "new" "last_month") ")")) "past_days_by_day")}}"{{this.length}}"{{#unless @last}},{{/unless}}{{/foreach}}],
+                                ...datasetOptions,
+                                // backgroundColor: null
+                            },
+                            {
+                                label: "Login {{terminology type="resource" term="member"}}",
+                                data: [{{#foreach (sort (filter event (concat "resource:member,event:signin,TYPE_DATE(created_at)>:TYPE_DATE(" (date "new" "last_month") ")")) "past_days_by_day")}}"{{this.length}}"{{#unless @last}},{{/unless}}{{/foreach}}],
+                                ...datasetOptions,
+                                // backgroundColor: null
+                            },
+                            {
+                                label: "Login {{terminology type="resource" term="user"}}",
+                                data: [{{#foreach (sort (filter event (concat "resource:user,event:signin,TYPE_DATE(created_at)>:TYPE_DATE(" (date "new" "last_month") ")")) "past_days_by_day")}}"{{this.length}}"{{#unless @last}},{{/unless}}{{/foreach}}],
+                                ...datasetOptions,
+                                // backgroundColor: null
+                            }
+                        ]
+                    }
+                }
+            );
+        </script>
+    {{/insert}}
+</article>
+<article class="tile">
+    <h2>Aktive Sitzungen</h2>
+    <div id="session-active">
+        {{> resource resource="member"}}
+        {{> resource resource="advisor"}}
+        {{> resource resource="user"}}
+        {{#*inline "resource"}}
+            {{#filter session_active (concat "data." resource)}}
+                <details>
+                    <summary>
+                        <h3>{{terminology type="resource" term=resource}}</h3>
+                    </summary>
+                    <table>
+                        {{#foreach this}}
+                            <div class="resource">
+                                {{#get (lookup @root ../../resource) (concat "uuid:" (lookup (lookup data ../../resource) "uuid"))}}
+                                    <a href="/backend/{{../../../resource}}/edit?uuid={{uuid}}">
+                                        {{{avatar first_initial=first_name last_initial=last_name size="s"}}}
+                                        <span>{{first_name}} {{last_name}}</span>
+                                        {{#has ../session_id "===" @root.session.id}}<span class="patch">Du</span>{{/has}}
+                                    </a>
+                                {{/get}}
+                                <div class="description">
+                                    <div><strong>Aktiv seit</strong>: {{format "date" created_at}}</div>
+                                    <div><strong>Zuletzt aktiv</strong>: {{format "date" updated_at}}</div>
+                                </div>
+                            </div>
+                        {{/foreach}}
+                    </table>
+                </details>
+            {{else}}
+                <p>Aktuell ist kein {{terminology type="resource" term=resource}} aktiv.</p>
+            {{/filter}}
+        {{/inline}}
+    </div>
+</article>
+<article class="tile">
+    <h2>Zuletzt bearbeitet</h2>
+    <table>
+        <tr>
+            <th>Titel</th>
+            <th>Typ</th>
+            <th>Zuletzt aktualisiert</th>
+        </tr>
+        {{#foreach (array "concat" @root.article @root.business @root.page @root.post) sort="updated_at:descending" limit=10}}
+            <tr>
+                <td>
+                    <a href="/backend/{{instanceOf this}}/edit?uuid={{uuid}}">
+                        {{#has (instanceOf this) "regex" "page|post"}}{{title}}{{/has}}
+                        {{#has (instanceOf this) "regex" "article|business"}}{{name}}{{/has}}
+                    </a>
+                </td>
+                <td>{{terminology type="resource" term=(instanceOf this)}}</td>
+                <td>{{format "date" "dd.mm.yyyy hh:mm" updated_at}}</td>
+            </tr>
+        {{/foreach}}
+    </table>
+</article>
+<article class="tile">
 
 </article>
-<article>
-    
-</article>
-<article>
-    
-</article>
-<article>
-    
-</article>
+
+<style>
+    main {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 1rem;
+    }
+
+    .chart {
+        position: relative;
+
+        & canvas {
+            height: 25vh;
+        }
+    }
+
+    #charts {
+        grid-column: 1 / -1;
+    }
+
+    table {
+        text-align: left;
+        table-layout: fixed;
+        width: 100%;
+        border-collapse: collapse;
+
+        & tr :is(th, td) {
+            padding: 0.5rem;
+            border-bottom: 1px solid var(--color-primary-shade-1);
+        }
+
+        & tr th {
+            border-bottom-color: var(--color-primary-dark);
+        }
+    }
+</style>
