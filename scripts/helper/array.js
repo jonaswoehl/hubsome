@@ -1,6 +1,6 @@
 export default function (method, array, options) {
     try {
-        if (!Array.isArray(array) && !["from"].includes(method)) {
+        if (!Array.isArray(array) && !["concat", "from"].includes(method)) {
             throw "input is no array"
         }
         switch (method) {
@@ -49,7 +49,7 @@ export default function (method, array, options) {
                 options = arguments[arguments.length -1];
                 return array
             case "concat":
-                array = arguments[1].concat(...[...arguments].slice(2, -1));
+                array = (arguments[1] ?? []).concat(...[...arguments].slice(2, -1));
                 options = arguments[arguments.length -1];
                 return array
             case "join":
@@ -59,6 +59,7 @@ export default function (method, array, options) {
                 return array.join(options.hash.separator);
         }
     } catch (error) {
+        console.log(error)
         return ""
     }
 }
