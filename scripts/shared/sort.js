@@ -1,6 +1,9 @@
 import { format } from "../helper/index.js";
 
 function getSortProperty(item, selector) {
+    if (!item) {
+        return 0
+    }
     if (/\./gm.test(selector)) {
         let result = item;
         const split = selector.split(".");
@@ -59,6 +62,7 @@ function sortByQuery(array, query) {
         }
         return array
     } catch (error) {
+        console.trace(error)
         throw error
     }
 }
