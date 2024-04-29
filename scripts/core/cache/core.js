@@ -24,7 +24,7 @@ function get(key, localeRequested, clone) {
                 throw `unsupported locale ${localeRequested} provided`
             }
         }
-        const result = localeRequested ? cacheLocalized[localeRequested].get(key) : cache.get(key);
+        const result = localeRequested && locale.request.getDefault() !== localeRequested ? cacheLocalized[localeRequested].get(key) : cache.get(key);
         if (!result) {
             return null
         }
@@ -151,6 +151,7 @@ function cacheOriginalItem(resource, item) {
 
 async function buildLocaleCache() {
     const resourceToLocalize = getLocalizableResources();
+    console.log(resourceToLocalize)
     for (const resource of resourceToLocalize) {
         await cacheResourceLocale(resource)
     }
