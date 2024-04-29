@@ -1,6 +1,3 @@
-// --------------------------------------------------
-// to do
-// --------------------------------------------------
 import Handlebars from "handlebars";
 import { filterByQuery } from "../shared/filter.js";
 import { sortByQuery } from "../shared/sort.js";
@@ -32,9 +29,10 @@ export default function (context, options) {
 			if (!context || context.length === 0) {
 				return ""
 			}
-			if (options.hash.limit) {
+			if (options.hash.limit && options.hash.limit < context.length) {
 				context.length = options.hash.limit
 			}
+			console.log(context)
 			let iteration = 0;
 			while (iteration < context.length) {
 				data.index = iteration;
