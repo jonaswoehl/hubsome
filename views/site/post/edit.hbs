@@ -5,54 +5,89 @@
             <nav>
                 <div>Inhalt</div>
                 <div>Kategorisierung</div>
-                <div>Zugriff</div>
                 <div>Sichtbarkeit</div>
+                <div>SEO</div>
                 <div>Dateien</div>
             </nav>
             <div>
-                <div>
-                    <section>
-                        <div class="site-editor">
+                <div class="tile">
+                    <div class="site-editor">
+                        <details open>
+                            <summary>HTML</summary>
                             {{> input/editor-code name="html" language="html"}}
-                            {{> input/editor-code name="js" value=js language="js"}}
-                            {{> input/editor-code name="css" value=css language="css"}}
-                        </div>
-                    </section>
+                        </details>
+                        <details>
+                            <summary>JS</summary>
+                            {{> input/editor-code name="js" language="js"}}
+                        </details>
+                        <details>
+                            <summary>CSS</summary>
+                            {{> input/editor-code name="css" language="css"}}
+                        </details>
+                    </div>
                 </div>
                 <div>
-                    <section>
-                        <h1>Autoren</h1>
-                        {{> input/multi-select name="author" option=@root.advisor result=author}}
+                    <section class="tile">
+                        <label for="slug">Slug</label>
+                        <input type="text" name="slug" value="{{slug}}" placeholder="Slug eingeben" onkeydown="validateSlug(this)" oninput="updateSlugPreview(this)">
+                        <p class="slug-preview">
+                            <span class="root">{{@root.setting.core.link.root.url}}/</span><span class="slug">{{slug}}</span>
+                        </p>
+                        <label for="title">Titel</label>
+                        <input type="text" name="title" value="{{title}}" placeholder="Titel eingeben">
+                        <label for="excerpt">Vorschau</label>
+                        <textarea name="excerpt" rows="10">{{excerpt}}</textarea>
                     </section>
-                    <section>
+                    <section class="tile">
+                        <div class="file-dropzone media-dropzone icon-toggle">
+                            <img src="{{media type="cover" size="m"}}" alt="Cover image for post {{title}}">
+                            <input type="file" {{on "input" "file/upload-media" option-resource=(instanceOf this) option-uuid=uuid option-type="cover" type="transfer" name="media"}}>
+                        </div>
+                    </section>
+                    <section class="tile">
+                        <label for="published_at">Datum der Veröffentlichung</label>
+                        <input type="datetime-local" name="published_at" value="{{format "date" "yyyy-mm-dd hh:mm:ss" published_at}}">
+                        <label for="author">Autoren</label>
+                        {{> input/multi-select name="author" option=@root.advisor result=author}}
+                        <label for="featured">Hervorgehoben</label>
+                        {{> input/toggle name="featured" active=featured}}
+                    </section>
+                    <section class="tile">
                         <h1>Tags</h1>
+                        <p>
+                            {{> text/tag-description}}
+                        </p>
                         {{> input/multi-select name="tag_external" option=(filter @root.tag "internal:false") result=(filter tag "internal:false")}}
                     </section>
                 </div>
                 <div>
-                    <section>
-                        <label for="meta_title">Meta-Titel</label>
-                        <input type="text" name="meta_title" value="{{meta_title}}" placeholder="Meta-Titel eingeben">
-                        <label for="meta_description">Meta-Beschreibung</label>
-                        <textarea name="meta_description" rows="10">{{meta_description}}</textarea>
-                    </section>
-                </div>
-                <div>
-                    <section>
-                        <h1>Zugriffsberechtigungen</h1>
+                    <section class="tile">
                         <label for="published">Veröffentlicht</label>
                         {{> input/toggle name="published" active=published}}
                         <label for="restricted">Eingeschränkter Zugriff</label>
                         {{> input/toggle name="restricted" active=restricted}}
+                    </section>
+                    <section class="tile">
+                        <label for="policy">Zugriff</label>
+                        {{> input/multi-select option=@root.policy result=policy name="policy"}}
+                    </section>
+                    <section class="tile">
                         <label for="search_exclude">Aus Suche ausschließen</label>
                         {{> input/toggle name="search_exclude" active=search_exclude}}
+                    </section>
+                </div>
+                <div>
+                    <section class="tile">
+                        <label for="meta_title">Meta-Titel</label>
+                        <input type="text" name="meta_title" value="{{meta_title}}" placeholder="Meta-Titel eingeben">
+                        <label for="meta_description">Meta-Beschreibung</label>
+                        <textarea name="meta_description" rows="10">{{meta_description}}</textarea>
                         <label for="sitemap_exclude">Aus Sitemap ausschließen</label>
                         {{> input/toggle name="sitemap_exclude" active=sitemap_exclude}}
                     </section>
                 </div>
                 <div>
-                    <section>
-                        <h1>Dateien</h1>
+                    <section class="tile">
                         {{> file-browser file=(filter @root.file "kind:media") root=(concat "/post/" uuid "/custom") kind="media"}}
                     </section>
                 </div>
@@ -61,31 +96,6 @@
         <aside>
             <section>
                 {{> locale-list}}
-            </section>
-            <section>
-                <div class="file-dropzone media-dropzone icon-toggle">
-                    <img src="{{media type="cover" size="m"}}" alt="Cover image for post {{title}}">
-                    <input type="file" {{on "input" "file/upload-media" option-resource=(instanceOf this) option-uuid=uuid option-type="cover" type="transfer" name="media"}}>
-                </div>
-            </section>
-            <section>
-                <label for="slug">Slug</label>
-                <input type="text" name="slug" value="{{slug}}" placeholder="Slug eingeben" onkeydown="validateSlug(this)" oninput="updateSlugPreview(this)">
-                <p class="slug-preview">
-                    <span class="root">{{@root.setting.core.link.root.url}}/</span><span class="slug">{{slug}}</span>
-                </p>
-            </section>
-            <section>
-                <label for="title">Titel</label>
-                <input type="text" name="title" value="{{title}}" placeholder="Titel eingeben">
-                <label for="excerpt">Vorschau</label>
-                <textarea name="excerpt" rows="10">{{excerpt}}</textarea>
-                <label for="featured">Hervorgehoben</label>
-                {{> input/toggle name="featured" active=featured}}
-            </section>
-            <section>
-                <label for="published_at">Datum der Veröffentlichung</label>
-                <input type="datetime-local" name="published_at" value="{{format "date" "yyyy-mm-dd hh:mm:ss" published_at}}">
             </section>
         </aside>
     </form>

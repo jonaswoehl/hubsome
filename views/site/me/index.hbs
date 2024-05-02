@@ -1,0 +1,28 @@
+{{#with session.user}}
+    {{first_name}}
+{{/with}}
+
+<form id="setting-backend-update-theme" class="content-slider" {{on "submit" "setting/backend/update-theme" target="select" name="update-theme"}}>
+    <nav>
+        <div>Nutzereinstellungen</div>
+        <div>System Informationen</div>
+    </nav>
+    <div>
+        <div>
+            <label for="theme">Erscheinungsbild</label>
+            <select name="theme" {{on "input" for="update-theme"}}>
+                {{#foreach (array "from" "auto" "light" "dark" "grey")}}
+                    <option value="{{this}}" {{#has this "===" @root.session.user.config.theme}}selected{{/has}}>{{this}}</option>
+                {{/foreach}}
+            </select>
+        </div>
+        <div>
+            {{#with config.app}}
+                <label>Core Version</label>
+                <div>{{version}}</div>
+                <label>System Root</label>
+                <div>{{root}}</div>
+            {{/with}}
+        </div>
+    </div>
+</form>

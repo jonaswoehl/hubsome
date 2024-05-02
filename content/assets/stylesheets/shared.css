@@ -10,6 +10,7 @@
     --transition-regular: 0.2s ease-in-out;
     --layout-header-height: 4rem;
     --layout-content-height: calc(100vh - var(--layout-header-height));
+    --layout-horizontal-padding: max(10vw, 2rem);
     --box-shadow-regular: 0px 0px 5px rgba(0, 0, 0, 0.1);
     --border-radius-regular: 0.2rem;
 }
@@ -585,9 +586,22 @@ body {
     font-family: "Source Sans Pro";
 }
 
+body[data-theme="light"] {
+    --color-primary-dark: #17171a;
+    --color-primary-light: #ffffff;
+}
+
 body[data-theme="dark"] {
     --color-primary-dark: #ffffff;
     --color-primary-light: #17171a;
     --color-primary-shade-1: hsl(0, 0%, 20%);
     --box-shadow-regular: 0px 0px 10px rgba(255, 255, 255, 0.1);
+}
+
+@media screen and (prefers-color-scheme: dark) {
+    body[data-theme="auto"] {
+        --color-primary-dark: #ffffff;
+        --color-primary-light: #17171a;
+        --color-primary-shade-1: hsl(0, 0%, 20%);
+    }
 }

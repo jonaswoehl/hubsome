@@ -32,7 +32,7 @@
             <button id="toggle-{{../resource_string}}-create" class="toggle-resource-create">{{terminology type="resource" term=../resource_string alias=../resource_alias}} erstellen</button>
         </div>
         <details>
-            <summary>Filter ({{#with (string "split" @root.connection.request.query.filter substring=",")}}{{this.length}}{{/with}})</summary>
+            <summary>{{#if @root.connection.request.query.filter}}Filter ({{#with (string "split" @root.connection.request.query.filter substring=",")}}{{this.length}}{{/with}}){{else}}Füge Deinen ersten Filter hinzu.{{/if}}</summary>
             <form class="resource-list-filter" {{on "submit" "shared/pagination/set-filter" target=".item:not(.placeholder) :is(select, input)[name]"}}>
                 <div class="item placeholder">
                     <select name="property">

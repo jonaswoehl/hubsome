@@ -1,39 +1,39 @@
 {{#get @root.user (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "user/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
-        <article>
-            {{> resource-edit-header}}
-            <section>
-                <label for="gender">{{terminology type="resource" term="gender"}}</label>
-                <select name="gender">
-                    {{#foreach @root.gender}}
-                        <option value="{{uuid}}" {{#has uuid "===" ../gender_uuid}}selected{{/has}}>{{name}}</option>
-                    {{/foreach}}
-                </select>
-                <label for="first_name">Vorname</label>
-                <input type="text" name="first_name" value="{{first_name}}">
-                <label for="last_name">Nachname</label>
-                <input type="text" name="last_name" value="{{last_name}}">
-                <label for="email">E-Mail</label>
-                <input type="email" name="email" value="{{email}}">
-                <label for="role">{{terminology type="resource" term="role"}}</label>
-                <select name="role">
-                    {{#foreach @root.role}}
-                        <option value="{{uuid}}" {{#has uuid "===" ../role_uuid}}selected{{/has}}>{{name}}</option>
-                    {{/foreach}}
-                </select>
-                <label for="business">{{terminology type="resource" term="business"}}</label>
-                <select name="business">
-                    {{#foreach @root.business}}
-                        <option value="{{uuid}}" {{#has uuid "===" ../business_uuid}}selected{{/has}}>{{name}}</option>
-                    {{/foreach}}
-                </select>
-            </section>
-        </article>
-        <aside>
+        {{> resource-edit-header}}
+        <section class="tile">
+            <label for="gender">{{terminology type="resource" term="gender"}}</label>
+            <select name="gender">
+                {{#foreach @root.gender}}
+                    <option value="{{uuid}}" {{#has uuid "===" ../gender_uuid}}selected{{/has}}>{{name}}</option>
+                {{/foreach}}
+            </select>
+            <label for="first_name">Vorname</label>
+            <input type="text" name="first_name" value="{{first_name}}">
+            <label for="last_name">Nachname</label>
+            <input type="text" name="last_name" value="{{last_name}}">
+            <label for="email">E-Mail</label>
+            <input type="email" name="email" value="{{email}}">
+            <label for="business">{{terminology type="resource" term="business"}}</label>
+            <select name="business">
+                {{#foreach @root.business}}
+                    <option value="{{uuid}}" {{#has uuid "===" ../business_uuid}}selected{{/has}}>{{name}}</option>
+                {{/foreach}}
+            </select>
+        </section>
+        <section class="tile">
+            <label for="role">{{terminology type="resource" term="role"}}</label>
+            <select name="role">
+                {{#foreach @root.role}}
+                    <option value="{{uuid}}" {{#has uuid "===" ../role_uuid}}selected{{/has}}>{{name}}</option>
+                {{/foreach}}
+            </select>
+        </section>
+        <section class="tile">
             <label for="active">Aktiv</label>
             {{> input/toggle name="active" active=active}}
             <label for="email_update">E-Mail-Updates</label>
             {{> input/toggle name="email_update" active=email_update}}
-        </aside>
+        </section>
     </form>
 {{/get}}

@@ -6,27 +6,21 @@
                 <div>Allgemein</div>
                 <div>Felder</div>
                 <div>Kategorisierung</div>
-                <div>Preisgestaltung</div>
+                <div>Sichtbarkeit</div>
+                <div>Verkauf</div>
                 <div>Dateien</div>
             </nav>
             <div>
                 <div>
-                    <section>
+                    <section class="tile">
                         <label for="reference_number">Artikelnummer</label>
                         <input type="text" name="reference_number" value="{{reference_number}}">
                         <label for="name">Bezeichnung</label>
                         <input type="text" name="name" value="{{name}}">
+                    </section>
+                    <section class="tile">
                         <label for="description">Beschreibung</label>
                         {{> input/editor-code name="description" language="html" empty=(parentOverwrite "description")}}
-                        {{#async}}
-                            <label for="vendor">Hersteller</label>
-                            <select name="vendor">
-                                {{#unless vendor_uuid}}<option disabled selected value="null">-</option>{{/unless}}
-                                {{#foreach @root.business}}
-                                    <option value="{{uuid}}" {{#has uuid "===" ../vendor_uuid}}selected{{/has}}>{{name}}</option>
-                                {{/foreach}}
-                            </select>
-                        {{/async}}
                     </section>
                 </div>
                 <div>
@@ -35,8 +29,8 @@
                     </section>
                 </div>
                 <div>
-                    <section>
-                        <h1>Verknüfungen</h1>
+                    <section class="tile">
+                        <h1>Verknüpfungen</h1>
                         {{#if parent}}
                             {{#with parent}}
                                 <p>Dieser {{terminology type="resource" term="article"}} ist eine Variante von {{terminology type="resource" term="article"}} <strong><a href="/backend/article/edit?uuid={{uuid}}">{{name}}</a></strong>.</p>
@@ -68,12 +62,28 @@
                             </script>
                         {{/insert}}
                     </section>
-                    <section>
+                    <section class="tile">
                         <h1>Kategorisierung</h1>
+                        {{#async}}
+                            <label for="vendor">Hersteller</label>
+                            <select name="vendor">
+                                {{#unless vendor_uuid}}<option disabled selected value="null">-</option>{{/unless}}
+                                {{#foreach @root.business}}
+                                    <option value="{{uuid}}" {{#has uuid "===" ../vendor_uuid}}selected{{/has}}>{{name}}</option>
+                                {{/foreach}}
+                            </select>
+                        {{/async}}
+                    </section>
+                    <section class="tile">
+                        <h1>Tags</h1>
                         <label for="tag_internal">Interne Tags</label>
                         {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter tag "internal:true") name="tag_internal"}}
                         <label for="tag_external">Externe Tags</label>
                         {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter tag "internal:false") name="tag_external"}}
+                    </section>
+                </div>
+                <div>
+                    <section class="tile">
                         <label for="slug">Slug</label>
                         <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
                         <label for="page_uuid">Render Template</label>
@@ -84,9 +94,13 @@
                             {{/foreach}}
                         </select>
                     </section>
+                    <section class="tile">
+                        <label for="version">Aktiv</label>
+                        {{> input/toggle active=active name="active"}}
+                    </section>
                 </div>
                 <div>
-                    <section>
+                    <section class="tile">
                         <h1>Preisgestaltung</h1>
                         <label for="price_cost">Einstandspreis</label>
                         <input type="number" step="0.01" name="price_cost" {{#if price_cost}}value="{{price_cost}}"{{else}}{{#if parent}}placeholder="{{parent.price_cost}}"{{/if}}{{/if}}>
@@ -95,8 +109,7 @@
                     </section>
                 </div>
                 <div>
-                    <section>
-                        <h1>Dateien</h1>
+                    <section class="tile">
                         {{> file-browser file=(filter @root.file "kind:media") root=(concat "/article/" uuid "/custom") kind="media"}}
                     </section>
                 </div>
@@ -105,10 +118,6 @@
         <aside>
             <section>
                 {{> locale-list}}
-            </section>
-            <section>
-                <label for="version">Aktiv</label>
-                {{> input/toggle active=active name="active"}}
             </section>
         </aside>
     </form>

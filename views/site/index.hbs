@@ -145,7 +145,7 @@
             <th>Typ</th>
             <th>Zuletzt aktualisiert</th>
         </tr>
-        {{#foreach (array "concat" @root.article @root.business @root.page @root.post) sort="updated_at:descending" limit=10}}
+        {{#foreach (array "concat" @root.article @root.business @root.page @root.post) sort="updated_at:descending" limit=5}}
             <tr>
                 <td>
                     <a href="/backend/{{instanceOf this}}/edit?uuid={{uuid}}">
@@ -160,7 +160,29 @@
     </table>
 </article>
 <article class="tile">
-
+    <h2>Historie</h2>
+    <table>
+        <tr>
+            <th>Titel</th>
+            <th>Typ</th>
+            <th>Zuletzt aktualisiert</th>
+        </tr>
+        {{#foreach @root.event sort="created_at:descending" limit=5}}
+            {{#get resource (concat "uuid:" resource_uuid)}}
+                <tr>
+                    <td>
+                        <a href="/backend/{{instanceOf this}}/edit?uuid={{uuid}}">
+                            {{#has (instanceOf this) "regex" "page|post"}}{{title}}{{/has}}
+                            {{#has (instanceOf this) "regex" "article|business"}}{{name}}{{/has}}
+                            {{#has (instanceOf this) "regex" "member|user"}}{{first_name}} {{last_name}}{{/has}}
+                        </a>
+                    </td>
+                    <td>{{../event}}</td>
+                    <td>{{format "date" "dd.mm.yyyy hh:mm" ../created_at}}</td>
+                </tr>
+            {{/get}}
+        {{/foreach}}
+    </table>
 </article>
 
 <style>

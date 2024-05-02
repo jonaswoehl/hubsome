@@ -28,14 +28,20 @@
                         <span>Inhalte</span>
                     </div>
                     <div class="items">
-                        {{#get @root.session.user.role.component "code:post"}}
-                            <a href="/backend/post">
-                                <span>Beiträge</span>
-                            </a>
-                        {{/get}}
                         {{#get @root.session.user.role.component "code:page"}}
                             <a href="/backend/page">
-                                <span>Seiten</span>
+                                <div>Seiten</div>
+                                <p class="meta">
+                                    Statische Inhaltsseiten für reguläre Inhalte wie Landing-Pages, Render-Templates und sonstige Inhalte.
+                                </p>
+                            </a>
+                        {{/get}}
+                        {{#get @root.session.user.role.component "code:post"}}
+                            <a href="/backend/post">
+                                <div>Beiträge</div>
+                                <p class="meta">
+                                    Seiten für dynamische Inhalte wie Blogs, News-Beiträge und sonstigen Short-Content.
+                                </p>
                             </a>
                         {{/get}}
                         {{#get @root.session.user.role.component "code:vacancy"}}
@@ -54,12 +60,18 @@
                     <div class="items">
                         {{#get @root.session.user.role.component "code:business"}}
                             <a href="/backend/business">
-                                <span>{{terminology type="resource" term="business"}}</span>
+                                <div>{{terminology type="resource" term="business"}}</div>
+                                <p class="meta">
+                                    {{terminology type="resource" term="business"}} sind übergeordnete Einheiten, denen Personenkonten zugeordnet und in {{terminology type="resource" term="division"}} organisiert werden können.
+                                </p>
                             </a>
                         {{/get}}
                         {{#get @root.session.user.role.component "code:member"}}
                             <a href="/backend/member">
-                                <span>{{terminology type="resource" term="member"}}</span>
+                                <div>{{terminology type="resource" term="member"}}</div>
+                                <p class="meta">
+                                    {{terminology type="resource" term="member"}} sind Personenkonten, die sich je nach Freigabe im Frontend anmelden können.
+                                </p>
                             </a>
                         {{/get}}
                         {{#get @root.session.user.role.component "code:advisor"}}
@@ -69,12 +81,15 @@
                         {{/get}}
                         {{#get @root.session.user.role.component "code:user"}}
                             <a href="/backend/user">
-                                <span>{{terminology type="resource" term="user"}}</span>
+                                <div>{{terminology type="resource" term="user"}}</div>
+                                <p class="meta">
+                                    {{terminology type="resource" term="user"}} sind Personenkonten, die sich je nach Freigabe im Backend anmelden können.
+                                </p>
                             </a>
                         {{/get}}
                         {{#foreach @root.resource filter="template:member"}}
                             <a href="/backend/{{code}}">
-                                <span>{{name}}</span>
+                                <div>{{name}}</div>
                             </a>
                         {{/foreach}}
                     </div>
@@ -88,22 +103,34 @@
                     <div class="items">
                         {{#get @root.session.user.role.component "code:article"}}
                             <a href="/backend/article">
-                                <span>{{terminology type="resource" term="article"}}</span>
+                                <div>{{terminology type="resource" term="article"}}</div>
+                                <p class="meta">
+                                    {{terminology type="resource" term="article"}} können in Varianten mit vererbaren Eigenschaften organisiert und kauf- oder anfragbar sein.
+                                </p>
                             </a>
                         {{/get}}
                         {{#get @root.session.user.role.component "code:cart"}}
                             <a href="/backend/cart">
-                                <span>Warenkorb</span>
+                                <div>Warenkorb</div>
+                                <p class="meta">
+                                    Warenkörbe sind die Vorstufe von Bestellungen und können sowohl Sessions (temporär) als auch Personenkonten (permanent) zugeordnet sein.
+                                </p>
                             </a>
                         {{/get}}
                         {{#get @root.session.user.role.component "code:order"}}
                             <a href="/backend/order">
-                                <span>Bestellung</span>
+                                <div>Bestellung</div>
+                                <p class="meta">
+                                    Bestellungen resultieren aus Warenkörben und können sowohl über die Plattform als auch über Schnittstellen platziert werden.
+                                </p>
                             </a>
                         {{/get}}
                         {{#get @root.session.user.role.component "code:promotion"}}
                             <a href="/backend/promotion">
-                                <span>Verkaufsaktionen</span>
+                                <div>Verkaufsaktionen</div>
+                                <p class="meta">
+                                    Verkaufsaktionen definieren gesonderte Bedingungen für den Erwerb von Artikeln.
+                                </p>
                             </a>
                         {{/get}}
                     </div>
@@ -148,15 +175,15 @@
                     <span>Einstellungen</span>
                 </a>
             {{/get}}
-            <div class="highlight">
+            <a class="highlight" href="/backend/me">
                 <span>Account</span>
-            </div>
+            </a>
         </nav>
         <div id="toggle-search-main">
             {{{svg "images/icons/search.svg" class="icon icon-toggle icon-search"}}}
         </div>
         <div id="overlay-progress" class="hidden">
-            <p>Dateiupload läuft</p>
+            <p class="meta">Dateiupload läuft</p>
             <progress id="progress" max="100" value="0"></progress>
         </div>
     </header>
@@ -219,10 +246,10 @@
                 </div>
             </div>
             <div id="overlay-status-success" class="overlay-status hidden">
-                <p></p>
+                <p class="meta"></p>
             </div>
             <div id="overlay-status-error" class="overlay-status hidden">
-                <p></p>
+                <p class="meta"></p>
             </div>
             <div id="overlay-loading" class="overlay-static hidden">
                 <span class="loader"></span>

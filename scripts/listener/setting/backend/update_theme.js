@@ -12,6 +12,7 @@ export default async function (target, options, utility) {
         const config = await session.getIssuerConfig();
         config.theme = value;
         await session.setIssuerConfig(config);
+        client.reload();
     } catch(error) {
         throw error
     }

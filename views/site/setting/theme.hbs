@@ -82,27 +82,33 @@
             {{else}}
                 <p>Bisher wurden keine View-Mappings angelegt.</p>
             {{/if}}
-            <div class="view-mapping placeholder">
-                <div>
-                    <label for="tag_internal">Interner Tag</label>
-                    <select name="tag_internal">
-                        {{#foreach (filter @root.tag "internal:true")}}
-                            <option value="{{uuid}}">{{name}}</option>
-                        {{/foreach}}
-                    </select>
+            {{#filter @root.tag "internal:true"}}
+                <div class="view-mapping placeholder">
+                    <div>
+                        <label for="tag_internal">Interner Tag</label>
+                        <select name="tag_internal">
+                            {{#foreach (filter @root.tag "internal:true")}}
+                                <option value="{{uuid}}">{{name}}</option>
+                            {{/foreach}}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="view">View</label>
+                        <select name="view">
+                            {{#foreach @root.theme_active.view}}
+                                <option value="{{this}}">{{this}}</option>
+                            {{/foreach}}
+                        </select>
+                    </div>
+                    <div class="button" data-action="add">
+                        Hinzufügen
+                    </div>
                 </div>
-                <div>
-                    <label for="view">View</label>
-                    <select name="view">
-                        {{#foreach @root.theme_active.view}}
-                            <option value="{{this}}">{{this}}</option>
-                        {{/foreach}}
-                    </select>
-                </div>
-                <div class="button" data-action="add">
-                    Hinzufügen
-                </div>
-            </div>
+            {{else}}
+                <p>
+                    Bisher sind noch keine internen Tags vorhanden. Beginn damit, deinen ersten <a href="/backend/tag">internen Tag</a> zu erstellen.
+                </p>
+            {{/filter}}
         </form>
         <h1>Layout-Mapping</h1>
         <p>
@@ -137,27 +143,33 @@
             {{else}}
                 <p>Bisher wurden keine View-Mappings angelegt.</p>
             {{/if}}
-            <div class="view-mapping placeholder">
-                <div>
-                    <label for="tag_internal">Interner Tag</label>
-                    <select name="tag_internal">
-                        {{#foreach (filter @root.tag "internal:true")}}
-                            <option value="{{uuid}}">{{name}}</option>
-                        {{/foreach}}
-                    </select>
+            {{#filter @root.tag "internal:true"}}
+                <div class="view-mapping placeholder">
+                    <div>
+                        <label for="tag_internal">Interner Tag</label>
+                        <select name="tag_internal">
+                            {{#foreach (filter @root.tag "internal:true")}}
+                                <option value="{{uuid}}">{{name}}</option>
+                            {{/foreach}}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="view">View</label>
+                        <select name="view">
+                            {{#foreach @root.theme_active.layout}}
+                                <option value="{{this}}">{{this}}</option>
+                            {{/foreach}}
+                        </select>
+                    </div>
+                    <div class="button" data-action="add">
+                        Hinzufügen
+                    </div>
                 </div>
-                <div>
-                    <label for="view">View</label>
-                    <select name="view">
-                        {{#foreach @root.theme_active.layout}}
-                            <option value="{{this}}">{{this}}</option>
-                        {{/foreach}}
-                    </select>
-                </div>
-                <div class="button" data-action="add">
-                    Hinzufügen
-                </div>
-            </div>
+            {{else}}
+                <p>
+                    Bisher sind noch keine internen Tags vorhanden. Beginn damit, deinen ersten <a href="/backend/tag">internen Tag</a> zu erstellen.
+                </p>
+            {{/filter}}
         </form>
     </section>
 </div>

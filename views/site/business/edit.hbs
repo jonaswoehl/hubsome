@@ -1,74 +1,89 @@
 {{#get @root.business (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "business/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query])"}}>
-        <div>
-            {{> resource-edit-header}}
-            <section>
-                <label for="name">Bezeichnung</label>
-                <input type="text" name="name" value="{{name}}" placeholder="Bezeichnung">
-                <label for="alias">Alias</label>
-                <input type="text" name="alias" value="{{alias}}" placeholder="Alias">
-                <label for="reference_number">Kundennummer</label>
-                <input type="text" name="reference_number" value="{{reference_number}}" placeholder="Kundennummer">
-            </section>
-            <section>
-                <label for="street">Straße</label>
-                <input type="text" name="street" value="{{street}}" placeholder="Straße">
-                <label for="street_number">Hausnummer</label>
-                <input type="text" name="street_number" value="{{street_number}}" placeholder="Hausnummer">
-                <label for="postal_code">Postleitzahl</label>
-                <input type="text" name="postal_code" value="{{postal_code}}" placeholder="Postleitzahl">
-                <label for="city">Stadt</label>
-                <input type="text" name="city" value="{{city}}" placeholder="Stadt">
-                <label for="country">Land</label>
-                <select name="country">
-                    {{#foreach @root.country}}
-                        <option value="{{uuid}}" {{#has uuid "===" ../country_uuid}}selected{{/has}}>{{name}}</option>
-                    {{/foreach}}
-                </select>
-            </section>
-            <section>
-                <label for="website">Website</label>
-                <input type="text" name="website" value="{{website}}" placeholder="Website">
-            </section>
-            <section>
-                <label for="advisor">Berater</label>
-                {{> input/multi-select name="advisor" option=(sort @root.advisor "first_name:ascending") result=advisor}}
-                <label for="membership">{{terminology type="resource" term="membership"}}</label>
-                <select name="membership">
-                    {{#foreach @root.membership}}
-                        <option value="{{uuid}}" {{#has uuid "===" ../membership_uuid}}selected{{/has}}>{{name}}</option>
-                    {{/foreach}}
-                </select>
-            </section>
-            <section>
-                {{> field}}
-            </section>
-            <section>
-                <h1>Kategorisierung</h1>
-                <label for="tag_internal">Interne Tags</label>
-                {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter tag "internal:true") name="tag_internal"}}
-                <label for="tag_external">Externe Tags</label>
-                {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter tag "internal:false") name="tag_external"}}
-                <label for="slug">Slug</label>
-                <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
-                <label for="page_uuid">Render Template</label>
-                <select name="page_uuid">
-                    <option>-</option>
-                    {{#foreach @root.page}}
-                        <option value="{{uuid}}" {{#has uuid "===" ../page_uuid}}selected{{/has}}>{{title}}</option>
-                    {{/foreach}}
-                </select>
-            </section>
+        {{> resource-edit-header}}
+        <div class="content-slider">
+            <nav>
+                <div>Allgemein</div>
+                <div>Felder</div>
+                <div>Kategorisierung</div>
+                <div>Verknüpfungen</div>
+            </nav>
+            <div>
+                <div>
+                    <section class="tile">
+                        <label for="name">Bezeichnung</label>
+                        <input type="text" name="name" value="{{name}}" placeholder="Bezeichnung">
+                        <label for="alias">Alias</label>
+                        <input type="text" name="alias" value="{{alias}}" placeholder="Alias">
+                        <label for="reference_number">Kundennummer</label>
+                        <input type="text" name="reference_number" value="{{reference_number}}" placeholder="Kundennummer">
+                    </section>
+                    <section class="tile">
+                        <label for="street">Straße</label>
+                        <input type="text" name="street" value="{{street}}" placeholder="Straße">
+                        <label for="street_number">Hausnummer</label>
+                        <input type="text" name="street_number" value="{{street_number}}" placeholder="Hausnummer">
+                        <label for="postal_code">Postleitzahl</label>
+                        <input type="text" name="postal_code" value="{{postal_code}}" placeholder="Postleitzahl">
+                        <label for="city">Stadt</label>
+                        <input type="text" name="city" value="{{city}}" placeholder="Stadt">
+                        <label for="country">Land</label>
+                        <select name="country">
+                            {{#foreach @root.country}}
+                                <option value="{{uuid}}" {{#has uuid "===" ../country_uuid}}selected{{/has}}>{{name}}</option>
+                            {{/foreach}}
+                        </select>
+                    </section>
+                    <section class="tile">
+                        <label for="website">Website</label>
+                        <input type="text" name="website" value="{{website}}" placeholder="Website">
+                    </section>
+                    <section class="tile">
+                        <label for="active">Aktiv</label>
+                        {{> input/toggle name="active" active=active}}
+                    </section>
+                    <section class="tile">
+                        <label for="email_update">E-Mail-Updates erhalten</label>
+                        {{> input/toggle name="email_update" active=email_update}}
+                    </section>
+                </div>
+                <div>
+                    <section class="tile">
+                        {{> field}}
+                    </section>
+                </div>
+                <div>
+                    <section class="tile">
+                        <label for="tag_internal">Interne Tags</label>
+                        {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter tag "internal:true") name="tag_internal"}}
+                        <label for="tag_external">Externe Tags</label>
+                        {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter tag "internal:false") name="tag_external"}}
+                        <label for="slug">Slug</label>
+                        <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
+                        <label for="page_uuid">Render Template</label>
+                        <select name="page_uuid">
+                            <option>-</option>
+                            {{#foreach @root.page}}
+                                <option value="{{uuid}}" {{#has uuid "===" ../page_uuid}}selected{{/has}}>{{title}}</option>
+                            {{/foreach}}
+                        </select>
+                    </section>
+                </div>
+                <div>
+                    <section class="tile">
+                        <label for="advisor">Berater</label>
+                        {{> input/multi-select name="advisor" option=(sort @root.advisor "first_name:ascending") result=advisor}}
+                    </section>
+                    <section class="tile">
+                        <label for="membership">{{terminology type="resource" term="membership"}}</label>
+                        <select name="membership">
+                            {{#foreach @root.membership}}
+                                <option value="{{uuid}}" {{#has uuid "===" ../membership_uuid}}selected{{/has}}>{{name}}</option>
+                            {{/foreach}}
+                        </select>
+                    </section>
+                </div>
+            </div>
         </div>
-        <aside>
-            <section>
-                <label for="active">Aktiv</label>
-                {{> input/toggle name="active" active=active}}
-            </section>
-            <section>
-                <label for="email_update">E-Mail-Updates erhalten</label>
-                {{> input/toggle name="email_update" active=email_update}}
-            </section>
-        </aside>
     </form>
 {{/get}}
