@@ -214,7 +214,7 @@ function segmentField(resource, resourceItem, field) {
             return item.resource === resource
         });
     } else {
-        fieldResource = [...field]
+        fieldResource = [...(field ?? [])]
     }
     for (const item of fieldResource) {
         const key = item.code;
