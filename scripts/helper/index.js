@@ -9,7 +9,6 @@ import concat from "./concat.js";
 import date from "./date.js";
 import debug from "./debug.js";
 import exception from "./exception.js";
-import expand from "./expand.js";
 import extension from "./extension.js";
 import fetch from "./fetch.js";
 import foreach from "./foreach.js";
@@ -52,7 +51,6 @@ export {
     date, 
     debug,
     exception,
-    expand, 
     extension, 
     fetch,
     foreach, 
