@@ -2,9 +2,18 @@ import { filterByQuery } from "../shared/filter.js";
 
 export default function (item, query, options) {
     try {
-        let filtered = filterByQuery(item, query, { query_separator: options.hash.query_separator });
-        if (!filtered) {
-            return options.inverse ? options.inverse(this) : ""
+        let filtered;
+        try {
+            filtered = filterByQuery(item, query, { query_separator: options.hash.query_separator });
+            if (!filtered) {
+                throw "empty result"
+            }
+        } catch(error) {
+            if (options.fn && options.inverse && (!filtered || filtered.length === 0)) {
+                return options.inverse(this)
+            } else {
+                throw error
+            }
         }
         const { output } = options.hash;
         if (output) {
