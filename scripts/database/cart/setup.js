@@ -12,9 +12,13 @@ export default {
             required: true,
             unique: true
         },
+        identifier: {
+            type: "VARCHAR(50)",
+            required: true
+        },
         resource_uuid: {
             type: "VARCHAR(36)",
-            required: true
+            default: null
         },
         resource: {
             type: "VARCHAR(50)",

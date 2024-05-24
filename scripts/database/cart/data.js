@@ -43,14 +43,17 @@ function getByResource(resource, resourceUuid) {
     })
 }
 
-function create(uuid, resource, resourceUuid) {
+function create(cartData) {
     return new Promise(function(resolve, reject) {
-        if (typeof uuid == "undefined") {
-            uuid = shared.uuid.create();
-        }
+        const {
+            uuid = shared.uuid.create(),
+            identifier = null,
+            resource,
+            resource_uuid
+        } = cartData;
         connection.query({
-            sql: "INSERT INTO cart (uuid, resource_uuid, resource) VALUES (?, ?, ?)",
-            values: [uuid, resourceUuid, resource]
+            sql: "INSERT INTO cart (uuid, identifier, resource_uuid, resource) VALUES (?, ?, ?, ?)",
+            values: [uuid, identifier, resource_uuid, resource]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)

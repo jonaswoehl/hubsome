@@ -23,7 +23,11 @@ export default async function (resource, resourceUuid, uuid) {
         if (!uuid) {
             uuid = createUuid();
         }
-        await database.cart.data.create(uuid, resource, resourceUuid);
+        await database.cart.data.create({
+            uuid,
+            resource,
+            resource_uuid: resourceUuid
+        });
         await initializeDatabaseCart();
         await updateSessionResourceCart(resourceUuid, resource);
         await core.cache.session.rebuild("backend");
