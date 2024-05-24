@@ -14,10 +14,9 @@
                     <div>{{#with setting.core.link.root.url}}für <a href="{{this}}" target="_blank">{{this}}</a>{{/with}}</div>
                 </h1>
                 <p>
-                    Willkommen zurück!<br>
                     Starte, indem Du Deinen Login-Link anforderst.
                 </p>
-                <input type="email" name="email" placeholder="user@example.com" autofocus>
+                <input type="email" name="email" placeholder="Deine E-Mail-Adresse" autofocus>
                 <button type="submit">Login-Link anfordern</button>
             </div>
         {{/if}}
@@ -57,11 +56,14 @@
             overflow: hidden;
 
             & h1 {
+                font-size: 1.5rem;
+                font-weight: normal;
                 margin-bottom: 2rem;
 
                 & > div:last-child {
-                    font-size: 1rem;
+                    font-size: 0.8rem;
                     font-weight: 200;
+                    margin-top: 0.2rem;
                 }
             }
 
@@ -70,7 +72,14 @@
             }
 
             & > picture {
-                background-color: var(--color-highlight);
+                background: linear-gradient(90deg, var(--color-highlight), var(--color-primary-dark));
+                display: flex;
+                place-content: center;
+                place-items: center;
+
+                & > img {
+                    height: 25%;
+                }
             }
 
             & > div {
