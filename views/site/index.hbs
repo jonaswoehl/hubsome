@@ -111,14 +111,17 @@
             {{#filter session_active (concat "data." resource)}}
                 <details>
                     <summary>
-                        <h3>{{terminology type="resource" term=resource}}</h3>
+                        <h3>{{terminology type="resource" term=../resource}}</h3>
+                        <p>
+                            Aktuell sind {{this.length}} {{terminology type="resource" term=../resource}} aktiv.
+                        </p>
                     </summary>
                     <table>
                         {{#foreach this}}
                             <div class="resource">
                                 {{#get (lookup @root ../../resource) (concat "uuid:" (lookup (lookup data ../../resource) "uuid"))}}
                                     <a href="/backend/{{../../../resource}}/edit?uuid={{uuid}}">
-                                        {{{avatar first_initial=first_name last_initial=last_name size="s"}}}
+                                        {{{avatar first_initial=first_name last_initial=last_name size="m"}}}
                                         <span>{{first_name}} {{last_name}}</span>
                                         {{#has ../session_id "===" @root.session.id}}<span class="patch">Du</span>{{/has}}
                                     </a>
@@ -138,12 +141,12 @@
     </div>
 </article>
 <article class="tile">
-    <h2>Zuletzt bearbeitet</h2>
+    <h2>Zuletzt aktualisiert</h2>
     <table>
         <tr>
-            <th>Titel</th>
-            <th>Typ</th>
-            <th>Zuletzt aktualisiert</th>
+            <th>ID</th>
+            <th>Resource</th>
+            <th>Zeitpunkt</th>
         </tr>
         {{#foreach (array "concat" @root.article @root.business @root.page @root.post) sort="updated_at:descending" limit=5}}
             <tr>
@@ -163,9 +166,9 @@
     <h2>Historie</h2>
     <table>
         <tr>
-            <th>Titel</th>
-            <th>Typ</th>
-            <th>Zuletzt aktualisiert</th>
+            <th>Auslöser</th>
+            <th>Event</th>
+            <th>Zeitpunkt</th>
         </tr>
         {{#foreach @root.event sort="created_at:descending" limit=5}}
             {{#get resource (concat "uuid:" resource_uuid)}}
@@ -174,7 +177,7 @@
                         <a href="/backend/{{instanceOf this}}/edit?uuid={{uuid}}">
                             {{#has (instanceOf this) "regex" "page|post"}}{{title}}{{/has}}
                             {{#has (instanceOf this) "regex" "article|business"}}{{name}}{{/has}}
-                            {{#has (instanceOf this) "regex" "member|user"}}{{first_name}} {{last_name}}{{/has}}
+                            {{#has (instanceOf this) "regex" "advisor|member|user"}}{{first_name}} {{last_name}}{{/has}}
                         </a>
                     </td>
                     <td>{{../event}}</td>
@@ -213,10 +216,40 @@
         & tr :is(th, td) {
             padding: 0.5rem;
             border-bottom: 1px solid var(--color-primary-shade-1);
+            white-space: nowrap;
+            overflow: hidden;
         }
 
         & tr th {
             border-bottom-color: var(--color-primary-dark);
+        }
+    }
+
+    #session-active {
+
+        & > *:not(:last-child) {
+            margin-bottom: 1rem;
+        }
+
+        & .resource {
+
+            & a {
+                display: flex;
+                place-items: center;
+                margin-bottom: 0.5rem;
+            }
+
+            &:not(:last-of-type) {
+                --gap: 1rem;
+                margin-bottom: var(--gap);
+                padding-bottom: var(--gap);
+                border-bottom: 1px solid var(--color-primary-shade-1);
+            }
+
+            & .avatar {
+                display: inline-grid;
+                margin-right: 1rem;
+            }
         }
     }
 </style>
