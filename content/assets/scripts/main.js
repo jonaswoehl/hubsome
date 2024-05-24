@@ -1,3 +1,7 @@
+addEventListener("load", function() {
+    this.document.body.classList.add("loaded")
+});
+
 const blurElements = [
     document.querySelector("body > header"),
     document.querySelector("body > main")
@@ -160,7 +164,18 @@ function displayStatusOverlay(overlay, message, visible) {
 
 function toggleLoadingOverlay(visible) {
     const loadingOverlay = document.querySelector("#overlay-loading");
-    toggleOverlay(loadingOverlay, visible)
+    toggleOverlay(loadingOverlay, visible);
+    switch (visible) {
+        case true:
+            document.body.classList.remove("loaded");
+            break;
+        case false:
+            document.body.classList.add("loaded");
+            break;
+        default:
+            document.body.classList.toggle("loading");
+            break;
+    }
 }
 
 // site main search
@@ -255,7 +270,7 @@ function initializeMultiSelect(item) {
     const input = item.querySelector('input[name="query"]');
     const inputUuid = item.querySelector('input[type="hidden"]');
     input.addEventListener("focus", showMultiSelectOptions);
-    input.addEventListener("blur", hideMultiSelectOptions);
+    // input.addEventListener("blur", hideMultiSelectOptions);
     for (const option of multiSelectOptionsItem) {
         option.addEventListener("click", handleOptionClick);
     }

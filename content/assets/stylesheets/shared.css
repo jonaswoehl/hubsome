@@ -595,6 +595,7 @@ body[data-theme="dark"] {
     --color-primary-dark: #ffffff;
     --color-primary-light: #17171a;
     --color-primary-shade-1: hsl(0, 0%, 20%);
+    --color-highlight: #ededed;
     --box-shadow-regular: 0px 0px 10px rgba(255, 255, 255, 0.1);
 }
 
@@ -604,4 +605,9 @@ body[data-theme="dark"] {
         --color-primary-light: #17171a;
         --color-primary-shade-1: hsl(0, 0%, 20%);
     }
+}
+
+body:not(.loaded) #overlay-site-loading {
+    opacity: 1;
+    pointer-events: all;
 }

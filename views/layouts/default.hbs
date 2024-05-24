@@ -201,10 +201,10 @@
                     {{#if search_main_result}}
                         {{#foreach search_main_result}}
                             {{#if this}}
-                                <div class="search-result-resource">
+                                <div class="resource">
                                     <h2>{{terminology type="resource" term=@key}} <span>{{this.length}} Ergebnisse</span></h2>
                                     {{#foreach this sort="name:ascending"}}
-                                        <a class="search-result-item" href="/backend/{{_resource}}/edit?uuid={{uuid}}">
+                                        <a href="/backend/{{_resource}}/edit?uuid={{uuid}}">
                                             {{#has (instanceOf this) "regex" "article"}}
                                                 <div>
                                                     <span>{{name}}</span>
@@ -256,6 +256,9 @@
             </div>
             <div id="overlay-clipboard" class="overlay-status hidden">
                 <span class="value"></span> erfolgreich in Zwischenablage kopiert.
+            </div>
+            <div id="overlay-site-loading">
+                <div {{#with @root.setting.core.brand.business}}style="mask-image:url({{media type="avatar" size="l"}})"{{/with}}></div>
             </div>
         {{/if}}
         {{{insert.overlay}}}
