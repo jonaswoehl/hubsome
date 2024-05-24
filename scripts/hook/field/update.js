@@ -35,7 +35,9 @@ export default async function (fieldData) {
         if (fieldDataBefore.localize !== fieldData.localize) {
             await locale.dictionary.index(fieldData.resource);
         }
-        await initializeResource(resource);
+        if (fieldDataBefore.code !== fieldData.code) {
+            await initializeResource(resource)
+        }
         await core.cache.session.rebuild();
         return getResourceByKey("field", "uuid", uuid)
     } catch(error) {
