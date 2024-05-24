@@ -7,6 +7,8 @@
                 <input type="text" name="code" value="{{code}}">
                 <label for="name">Bezeichnung</label>
                 <input type="text" name="name" value="{{name}}">
+                <label for="description">Beschreibung</label>
+                <textarea name="description" placeholder="Beschreibung">{{description}}</textarea>
                 <label for="template">Vorlage</label>
                 <select name="template">
                     {{#foreach @root.template_valid}}

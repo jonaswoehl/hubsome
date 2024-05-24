@@ -24,6 +24,11 @@ export default {
             required: true,
             unique: true
         },
+        description: {
+            type: "TEXT",
+            default: null,
+            localize: true
+        },
         template: {
             type: "VARCHAR(50)",
             required: true

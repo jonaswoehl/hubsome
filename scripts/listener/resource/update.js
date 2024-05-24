@@ -10,6 +10,7 @@ export default async function (target, options, utility) {
             uuid,
             code: undefined,
             name: undefined,
+            description: undefined,
             template: undefined,
             identifier: undefined,
             updated_by

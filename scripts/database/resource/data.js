@@ -25,13 +25,14 @@ function update(resourceData) {
             uuid,
             code,
             name,
+            description,
             template,
             identifier = null,
             updated_by
         } = resourceData;
         connection.query({
-            sql: "UPDATE resource SET code=?, name=?, template=?, identifier=?, updated_by=? WHERE uuid=?",
-            values: [code, name, template, identifier, updated_by, uuid]
+            sql: "UPDATE resource SET code=?, name=?, description=?, template=?, identifier=?, updated_by=? WHERE uuid=?",
+            values: [code, name, description, template, identifier, updated_by, uuid]
         }, function (error) { 
             if (error) {
                 reject(error)
@@ -48,13 +49,14 @@ function create(resourceData) {
             uuid = createUuid(),
             code,
             name,
+            description,
             template,
             identifier = null,
             created_by
         } = resourceData;
         connection.query({
-            sql: "INSERT INTO resource (uuid, code, name, template, identifier, created_by) VALUES (?, ?, ?, ?, ?, ?)",
-            values: [uuid, code, name, template, identifier, created_by]
+            sql: "INSERT INTO resource (uuid, code, name, description, template, identifier, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            values: [uuid, code, name, description, template, identifier, created_by]
         }, function (error) {
             if (error) {
                 reject(error)
