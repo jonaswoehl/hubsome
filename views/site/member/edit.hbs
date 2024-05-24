@@ -5,50 +5,65 @@
 {{/if}}
 {{#get (lookup @root resource_string) (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "member/update" option-uuid=uuid option-resource_alias=../resource_string target=":is(input, select, textarea)[name]:not([name=query])"}}>
-        <div>
             {{> resource-edit-header}}
-            <section>
-                <label for="gender">Geschlecht</label>
-                <select name="gender">
-                    {{#foreach @root.gender}}
-                        <option value="{{uuid}}" {{#has uuid "===" ../gender_uuid}}selected{{/has}}>{{name}}</option>
-                    {{/foreach}}
-                </select>
-                <label for="first_name">Vorname</label>
-                <input type="text" name="first_name" value="{{first_name}}" placeholder="Vorname">
-                <label for="last_name">Nachname</label>
-                <input type="text" name="last_name" value="{{last_name}}" placeholder="Nachname">
-            </section>
-            <section>
-                <label for="email">E-Mail</label>
-                <input type="text" name="email" value="{{email}}" placeholder="E-Mail">
-                <label for="business">Unternehmen</label>
-                <select name="business">
-                    {{#foreach @root.business}}
-                        <option value="{{uuid}}" {{#has uuid "===" ../business_uuid}}selected{{/has}}>{{name}}</option>
-                    {{/foreach}}
-                </select>
-            </section>
-            <section>
-                <label for="slug">Slug</label>
-                <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
-                <label for="page_uuid">Render Template</label>
-                <select name="page_uuid">
-                    <option>-</option>
-                    {{#foreach @root.page}}
-                        <option value="{{uuid}}" {{#has uuid "===" ../page_uuid}}selected{{/has}}>{{title}}</option>
-                    {{/foreach}}
-                </select>
-            </section>
-            <section>
-                {{> field}}
-            </section>
-        </div>
-        <aside>
-            <section>
-                <label for="active">Aktiv</label>
-                {{> input/toggle name="active" active=active}}
-            </section>
-        </aside>
+            <div class="content-slider">
+                <nav>
+                    <div>Allgemein</div>
+                    <div>Felder</div>
+                    <div>Kategorisierung</div>
+                    <div>Verknüpfung</div>
+                </nav>
+                <div>
+                    <div>
+                        <section class="tile">
+                            <label for="gender">Geschlecht</label>
+                            <select name="gender">
+                                {{#foreach @root.gender}}
+                                    <option value="{{uuid}}" {{#has uuid "===" ../gender_uuid}}selected{{/has}}>{{name}}</option>
+                                {{/foreach}}
+                            </select>
+                            <label for="first_name">Vorname</label>
+                            <input type="text" name="first_name" value="{{first_name}}" placeholder="Vorname">
+                            <label for="last_name">Nachname</label>
+                            <input type="text" name="last_name" value="{{last_name}}" placeholder="Nachname">
+                            <label for="email">E-Mail</label>
+                            <input type="text" name="email" value="{{email}}" placeholder="E-Mail">
+                        </section>
+                        <section class="tile">
+                            <label for="business">Unternehmen</label>
+                            <select name="business">
+                                {{#foreach @root.business}}
+                                    <option value="{{uuid}}" {{#has uuid "===" ../business_uuid}}selected{{/has}}>{{name}}</option>
+                                {{/foreach}}
+                            </select>
+                        </section>
+                        <section class="tile">
+                            <label for="active">Aktiv</label>
+                            {{> input/toggle name="active" active=active}}
+                        </section>
+                    </div>
+                    <div>
+                        <section class="tile">
+                            {{> field}}
+                        </section>
+                    </div>
+                    <div>
+                        <section class="tile">
+                            <label for="slug">Slug</label>
+                            <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
+                            <label for="page_uuid">Render Template</label>
+                            <select name="page_uuid">
+                                <option>-</option>
+                                {{#foreach @root.page}}
+                                    <option value="{{uuid}}" {{#has uuid "===" ../page_uuid}}selected{{/has}}>{{title}}</option>
+                                {{/foreach}}
+                            </select>
+                        </section>
+                    </div>
+                    <div>
+                        
+                    </div>
+                </div>
+            </div>
     </form>
 {{/get}}

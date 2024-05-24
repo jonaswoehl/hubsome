@@ -67,10 +67,12 @@
                         <label for="restricted">Eingeschränkter Zugriff</label>
                         {{> input/toggle name="restricted" active=restricted}}
                     </section>
+                    {{!--
                     <section class="tile">
                         <label for="policy">Zugriff</label>
                         {{> input/multi-select option=@root.policy result=policy name="policy"}}
                     </section>
+                    --}}
                     <section class="tile">
                         <label for="search_exclude">Aus Suche ausschließen</label>
                         {{> input/toggle name="search_exclude" active=search_exclude}}

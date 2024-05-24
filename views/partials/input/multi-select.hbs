@@ -51,7 +51,7 @@
             grid-template-columns: auto 1fr;
             width: 100%;
             gap: 1rem;
-            border: 1px solid var(--color-primary-dark);
+            border: 1px solid var(--color-primary-shade-1);
             overflow: hidden;
             overflow-x: scroll;
             scrollbar-width: none;
@@ -82,7 +82,7 @@
             padding: 0.5rem;
             display: grid;
             grid-auto-flow: row;
-            z-index: 2;
+            z-index: 100;
             transition: all var(--transition-regular);
             max-height: 50vh;
             overflow-y: scroll;
@@ -114,10 +114,6 @@
             cursor: pointer;
         }
 
-        .hidden {
-            display: none;
-        }
-
         & .item {
             display: grid;
             grid-auto-flow: column;
@@ -135,5 +131,8 @@
             }
         }
 
+        & .hidden {
+            display: none;
+        }
     }
 </style>

@@ -29,7 +29,8 @@
                         <input type="text" name="city" value="{{city}}" placeholder="Stadt">
                         <label for="country">Land</label>
                         <select name="country">
-                            {{#foreach @root.country}}
+                            <option {{#unless ../country_uuid}}selected{{/unless}}>-</option>
+                            {{#foreach @root.country sort="name:ascending"}}
                                 <option value="{{uuid}}" {{#has uuid "===" ../country_uuid}}selected{{/has}}>{{name}}</option>
                             {{/foreach}}
                         </select>
