@@ -28,6 +28,62 @@ function group(results, groupBy) {
     }
 }
 
+function sortToDate(results, dateArray) {
+    const result = [];
+    for (const date of dateArray) {
+        const resultItem = {
+            date: date,
+            value: 0,
+            amount: 0
+        }
+        for (const item of results) {
+            if (!item.total) {
+                continue
+            }
+            if (new Date(date).toDateString() === new Date(item.created_at).toDateString()) {
+                resultItem.value += item.total;
+                resultItem.amount++;
+            }
+        }
+        result.push(resultItem)
+    }
+    for (const resultItem of result) {
+        resultItem.value = resultItem.value.toFixed(2),
+        resultItem.value_average = (resultItem.value / resultItem.amount).toFixed(2)
+    }
+    sortAscending(result);
+    function sortAscending(result) {
+        // sort by date ascending
+        result.sort(function(a, b) {
+            if (new Date(a.date) > new Date(b.date)) {
+                return 1
+            } else {
+                return -1
+            }
+        })   
+    }
+    return result
+}
+
+function getDateSteps(dateStart, dateEnd, granularity) {
+    const label = [];
+    switch (granularity) {
+        case "day":
+            getDays(new Date(dateStart), new Date(dateEnd));
+            function getDays(dateStart, dateEnd) {
+                // const date = [];
+                let currentDate = dateStart;
+                while (currentDate <= dateEnd) {
+                    label.push(currentDate);
+                    currentDate = new Date(currentDate);
+                    currentDate = new Date(currentDate.setDate(currentDate.getDate() + 1));
+                }
+            }
+            break;
+    }
+    return label
+}
+
 function format(value, format, options) {
     let result;
     let date;
@@ -132,5 +188,7 @@ function format(value, format, options) {
 
 export {
     format,
-    group
+    group,
+    sortToDate,
+    getDateSteps
 }
