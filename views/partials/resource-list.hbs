@@ -146,9 +146,21 @@
                     <div>Kontinent</div>
                     <div>Sprache</div>
                 {{/has}}
+                {{#has ../resource_string "regex" "locale"}}
+                    <div></div>
+                    <div>Phrase</div>
+                    <div>Resource</div>
+                    <div>Alle Übersetzungen hinterlegt</div>
+                {{/has}}
             </div>
             {{#foreach current}}
-               <a href="/backend/{{#with ../../resource_alias}}{{this}}{{else}}{{../../resource_string}}{{/with}}/edit?uuid={{uuid}}" class="item">
+               <a href="/backend/
+                    {{#has ../../resource_string "regex" "locale"}}
+                        {{~#with this}}locale/edit?locale=en&resource={{resource}}&resource-uuid={{resource_uuid}}{{/with}}
+                    {{else}}
+                        {{~#with ../../resource_alias}}{{this}}{{else}}{{../../resource_string}}{{/with}}/edit?uuid={{uuid}}
+                    {{/has}}
+               " class="item">
                     {{#has (instanceOf this) "regex" "article"}}
                         <div>{{{avatar first_initial=name}}}</div>
                         <div>
@@ -316,6 +328,18 @@
                             {{continent}}
                         </div>
                         <div>{{locale}}</div>
+                    {{/has}}
+                    {{#has ../../resource_string "regex" "locale"}}
+                        <div>{{{avatar first_initial=name}}}</div>
+                        <div>
+                            {{lookup this @root.setting.core.language.available.[0].locale}}
+                        </div>
+                        <div>
+                            {{#get (lookup @root resource) (concat "uuid:" resource_uuid)}}
+                                <span>{{slug}}</span>
+                            {{/get}}
+                        </div>
+                        <div>{{#unless (lookup this @root.setting.core.language.available.[1].locale)}}nein{{/unless}}</div>
                     {{/has}}
                 </a>
             {{/foreach}}
