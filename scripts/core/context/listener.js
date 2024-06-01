@@ -113,6 +113,23 @@ async function get(sessionId, clientUuid, target, options) {
                     )
                     return true
                 },
+                //
+                redirect: function(slug) {
+                    const setting = core.cache.core.get("setting");
+                    const cacheSession = core.cache.session.get(sessionId, target, false);
+                    cacheSession.connection.request.initial = false;
+                    const siteData = core.cache.core.getResourceByKey("page", "slug", slug);
+                    addClientCallback(
+                        clientUuid,
+                        shared.uuid.create(),
+                        {
+                            url: `${setting.core.link.root.url}${siteData.url}`,
+                            query: cacheSession.connection.request.query
+                        },
+                        "_core/client/redirect"
+                    )
+                    return true
+                },
                 // transfer and download a buffer
                 download: function(fileBuffer, fileName) {
                     const uuid = shared.uuid.create();
