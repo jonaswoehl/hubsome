@@ -1,16 +1,15 @@
-import * as shared from "../shared/index.js";
+const functional = ["download", "signin", "signout"];
+const frontend = ["index", "share"];
+const statics = ["assets", "media"];
+const routes = ["backend", "api"];
 
-const functional = ["download", "error", "signin", "signout", "media", "assets"];
-const frontend = ["index", "status", "share"];
 const invalidCharacter = /\s|,|_|\/|\.|[äÄöÖüÜß]/g;
 
 function validate(slug) {
-    const reserved = [...functional, ...frontend];
-    // ----------
-    // first check: reserved keywords
-    // ----------
+    const reserved = [...functional, ...frontend, ...statics, ...routes];
+    // reserved keywords
     if (reserved.some(function (reservedItem) {
-        return reservedItem == slug
+        return reservedItem === slug
     })) {
         throw "reserved"
     }

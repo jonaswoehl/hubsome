@@ -151,7 +151,6 @@ function cacheOriginalItem(resource, item) {
 
 async function buildLocaleCache() {
     const resourceToLocalize = getLocalizableResources();
-    console.log(resourceToLocalize)
     for (const resource of resourceToLocalize) {
         await cacheResourceLocale(resource)
     }

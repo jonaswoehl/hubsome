@@ -64,7 +64,6 @@ export default function (method, format, value, options) {
             }
             return result
         } catch (error) {
-            console.log(error)
             return ""
         }
     }

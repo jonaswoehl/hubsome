@@ -160,7 +160,7 @@ class Engine {
             const renderOptions = await this.getRenderOptions(options, "view");
             const regexRoot = new RegExp(`^${path.join(config.app.root, config.app.view.path ?? "", config.app.view.directory)}/`, "gm");
             renderOptions.data.engine.view = filePath.replace(regexRoot, "");
-            console.log(`[engine] getRenderOptions took ${performance.now() - t1} ms`);
+            // console.log(`[engine] getRenderOptions took ${performance.now() - t1} ms`);
             if (options.compile) {
                 for (const key in options.compile) {
                     const template = this.compileTemplate(options.compile[key], options);
@@ -290,13 +290,13 @@ class Engine {
                         encoding: "utf-8"
                     }), options)
                 }
-                console.log(`[engine][${this.config.identifier}] partials compiled and cached in ${performance.now() - t0} ms`)
+                // console.log(`[engine][${this.config.identifier}] partials compiled and cached in ${performance.now() - t0} ms`)
             }
 
             if (options.cache === undefined || options.cache === false) {
                 await compileAllPartials.bind(this)()
             } else {
-                console.log(`[engine][${this.config.identifier}] partials taken from cache`)
+                // console.log(`[engine][${this.config.identifier}] partials taken from cache`)
             }
             return this.cache.partial.compiled
         } catch (error) {
