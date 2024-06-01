@@ -45,6 +45,10 @@ const app = {
         path: "content",
         directory: "backup"
     },
+    debug: {
+        path: "content",
+        directory: "debug"
+    },
     certificate: {
         path: "content",
         directory: "certificates"

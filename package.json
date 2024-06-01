@@ -8,7 +8,8 @@
     "start": "node index.js",
     "database_recreate": "node ./scripts/database/setup/recreate.js",
     "database_sanitize": "node ./scripts/database/setup/sanitize.js",
-    "database_check": "node ./scripts/database/setup/check.js"
+    "database_check": "node ./scripts/database/setup/check.js",
+    "heap_snapshot": "node ./scripts/core/debug/heap_snapshot.js"
   },
   "author": "Jonas Woehl",
   "license": "MIT",
