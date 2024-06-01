@@ -48,6 +48,7 @@ function register(sessionId, resource, resourceUuid) {
                 break;
         }
         resourceRegistry.set(sessionId, dataset);
+        return dataset
     } catch (error) {
         throw error
     }
@@ -70,26 +71,27 @@ function getIssuer(sessionId, target) {
 
 /**
  * 
- * @param { object } req 
+ * @param { object } sessionObject the object that stores all relevant session information, e.g. req.session or sessionCache.session 
  * @param { string } resource 
  * @param { string } resourceUuid
+ * @param { string } target frontend or backend
  */
-async function registerIssuer(req, resource, resourceUuid, target) {
+async function registerIssuer(sessionObject, resource, resourceUuid, target) {
     try {
-        if (!req.session.issuer) {
-            req.session.issuer = {}
+        if (!sessionObject.issuer) {
+            sessionObject.issuer = {}
         }
-        req.session.issuer[target] = {
+        sessionObject.issuer[target] = {
             resource: resource,
             uuid: resourceUuid
         }
-        req.session[resource] = {
+        sessionObject[resource] = {
             uuid: resourceUuid
         };
         if (!["api", "guest"].includes(resource)) {
-            await registerSignin(req, resource)
+            return await registerSignin(sessionObject, resource)
         }
-        return true
+        return sessionObject
     } catch(error) {
         throw error
     }
@@ -100,7 +102,7 @@ async function registerIssuer(req, resource, resourceUuid, target) {
  * @param { object } req 
  * @param { string } resource 
  */
-async function registerSignin(req, resource) {
+async function registerSignin(sessionObject, resource) {
     try {
         let target;
         switch (resource) {
@@ -115,15 +117,15 @@ async function registerSignin(req, resource) {
                 target = "api";
                 break;
         }
-        if ("signin" in req.session === false) {
-            req.session.signin = {};
+        if ("signin" in sessionObject === false) {
+            sessionObject.signin = {}
         };
-        req.session.signin[target] = true;
-        if ("guest" in req.session) {
-            await database.guest.data.clearBySessionId(req.sessionID);
-            delete req.session.guest;
+        sessionObject.signin[target] = true;
+        if ("guest" in sessionObject) {
+            await database.guest.data.clearBySessionId(sessionObject.id);
+            delete sessionObject.guest;
         };
-        return true
+        return sessionObject
     } catch(error) {
         throw error
     }
@@ -162,16 +164,20 @@ function deregister(req) {
 /**
  * 
  * @param { string } resourceUuid 
- * @returns the session id
+ * @returns an array containing all session ids where the resource is signed in
  */
-function getSessionIdByResource(resourceUuid) {
+function getSessionIdsByResource(resourceUuid) {
     try {
+        const sessionIds = [];
         for (const [ sessionId, resourceData ] of resourceRegistry.entries()) {
             for (const target in resourceData) {
                 if (resourceData[target]?.uuid === resourceUuid) {
-                    return sessionId
+                    sessionIds.push(sessionId)
                 }
             }
+        }
+        if (sessionIds.length > 0) {
+            return sessionIds
         }
         throw `no session id for resource uuid ${resourceUuid} found`
     } catch(error) {
@@ -200,6 +206,6 @@ export {
     deregister, 
     registerIssuer, 
     getIssuer, 
-    getSessionIdByResource, 
+    getSessionIdsByResource, 
     getResourceBySessionId 
 }

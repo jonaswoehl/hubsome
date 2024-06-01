@@ -46,7 +46,7 @@ router.use(async function (req, res, next) {
         if (!guestData) {
             await database.guest.data.create(null, null, null, null, null, req.sessionID, guestUuid);
         };
-        session.registry.registerIssuer(req, "guest", guestUuid, "frontend");
+        session.registry.registerIssuer(req.session, "guest", guestUuid, "frontend");
     };
     next();
 });
