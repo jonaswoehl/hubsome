@@ -4,7 +4,7 @@ const cache = {
     api: new Map()
 };
 import * as database from "../../database/index.js";
-import { getSessionIdByResource } from "../../session/registry.js";
+import { getSessionIdsByResource } from "../../session/registry.js";
 
 import { getAdvisor, getApi, getFrontendPublic, getMember, getShared, getUser } from "../../route/context.js";
 
@@ -58,7 +58,6 @@ async function rebuild(targetToRebuild, sessionIdToRebuild, options) {
                 if (!options) {
                     options = new RebuildOptionsInit(sessionCache);
                 }
-                console.log(options)
                 const context = {};
                 if (sessionCache.connection) {
                     context.connection = sessionCache.connection;
@@ -223,12 +222,14 @@ async function updateCart(resourceUuid, resource, sessionId) {
 
 async function updateSessionResourceCart(resourceUuid, resource) {
     try {
-        const sessionId = getSessionIdByResource(resourceUuid);
+        const sessionId = getSessionIdsByResource(resourceUuid);
         const cartData = await database.cart.data.getByResource(resource, resourceUuid);
         await database.cart.shared.extendResource(cartData);
-        const cacheSession = get(resource === "api" ? resourceUuid : sessionId, resource === "api" ? "api" : "frontend");
-        cacheSession.session[resource].cart = cartData;
-        set(sessionId, cacheSession, "frontend");
+        for (const item of sessionId) {
+            const cacheSession = get(resource === "api" ? resourceUuid : item, resource === "api" ? "api" : "frontend");
+            cacheSession.session[resource].cart = cartData;
+            set(item, cacheSession, "frontend");
+        }
         return true
     } catch(error) {
         throw error
