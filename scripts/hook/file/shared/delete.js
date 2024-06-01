@@ -1,6 +1,10 @@
 import { get, remove } from "../../../database/file/data.js";
+import { getChildren } from "../../../database/file/all.js";
 const database = {
     file: {
+        all: {
+            getChildren
+        },
         data: {
             get,
             remove
@@ -25,7 +29,13 @@ const core = {
     }
 }
 
-export default async function (fileUuid) {
+/**
+ * 
+ * @param {*} fileUuid 
+ * @param {*} options 
+ * @returns 
+ */
+export default async function (fileUuid, options) {
     try {
         const fileData = await database.file.data.get(fileUuid);
         const filesToProcess = [fileData];
@@ -45,18 +55,33 @@ export default async function (fileUuid) {
                 switch (item.type) {
                     case "file":
                         await fs.rm(pathAbsolute);
+                        await deleteForResource("file", item.uuid, {
+                            rebuild_cache: false
+                        });
                         break;
                     case "directory":
                         await fs.rm(pathAbsolute, {
                             recursive: true
                         })
+                        const children = await database.file.all.getChildren(item, true);
+                        console.log(children)
+                        if (children) {
+                            for (const child of children) {
+                                await database.file.data.remove(child.uuid);
+                                await deleteForResource("file", child.uuid, { 
+                                    rebuild_cache: false
+                                });
+                            }
+                        }
                         break;
                 }
                 await database.file.data.remove(item.uuid);
-                await deleteForResource("file", item.uuid);
             } catch(error) {
                 console.log(error)
             }
+        }
+        if (options && options.rebuild_cache === false) {
+            return true
         }
         await core.cache.core.initializeDatabaseFile();
         if (fileData.kind === "media") {

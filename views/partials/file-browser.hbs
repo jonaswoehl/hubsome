@@ -59,9 +59,7 @@
     </form>
     <form id="overlay-file-update" class="overlay-static hidden" {{#if @root.file_update}}{{on "submit" "file/update" name="update-file" target="input" option-file=@root.file_update}}{{/if}}>
         {{#with @root.file_update}}
-            <div {{on "click" "file/delete" option-uuid=uuid}}>
-                Löschen
-            </div>
+            <button type="button" {{on "click" "file/delete" option-uuid=uuid}}>Löschen</button>
             {{#has type "===" "file"}}
                 <div class="file-dropzone">
                     <input type="file" class="hidden" {{on "submit" of="update-file" type="transfer" name="file"}}>

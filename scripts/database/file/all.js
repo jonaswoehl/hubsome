@@ -65,14 +65,14 @@ function getByPath(path) {
         connection.query({
             sql: "SELECT * FROM file WHERE path=? ORDER BY type ASC, name ASC",
             values: [path]
-        }, function (error, results, fields) {
+        }, async function (error, results, fields) {
             if (error) {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    results.map(async function (resultItem) {
-                        await database.file.shared.extend(resultItem)
-                    })
+                    for (const item of results) {
+                        await database.file.shared.extend(item)
+                    }
                     resolve(results)
                 } else {
                     resolve(null)
@@ -116,22 +116,41 @@ function getRecurring(fileUuid) {
     })
 }
 
-function extendRecurring(rootData) {
-    return new Promise(async function (resolve, reject) {
-        await getSiblings(rootData);
-        async function getSiblings(fileItem) {
-            if (fileItem.type == "directory") {
-                fileItem.content = await getByPath(path.join(fileItem.path, fileItem.name));
-                if (fileItem.content !== null && fileItem.content.length > 0) {
-                    for (const item of fileItem) {
-                        await getSiblings(item);
-                    }
-                }
-            }
-            return fileItem;
-        }
-        resolve(rootData)
-    })
+async function extendRecurring(rootData) {
+    rootData.content = await getChildren(rootData, true);
+    return rootData
 }
 
-export { clearByResourceGroup, get, getByKind, getByPath, getByPathRegex, getRecurring };
+/**
+ * 
+ * @param {*} fileItem 
+ * @param {*} recursive defaults to true
+ * @returns 
+ */
+async function getChildren(fileItem, recursive) {
+    let siblings = [];
+    if (fileItem.type === "directory") {
+        const byPath = await getByPath(path.join(fileItem.path, fileItem.name));
+        if (byPath) {
+            for (const item of byPath) {
+                siblings.push(item)
+            }
+        }
+        if (recursive !== false && siblings.length > 0) {
+            for (const item of siblings) {
+                siblings = [...siblings, ...(await getChildren(item, recursive) ?? [])];
+            }
+        }
+    }
+    return siblings.length > 0 ? siblings : null;
+}
+
+export { 
+    clearByResourceGroup, 
+    get, 
+    getByKind, 
+    getByPath, 
+    getByPathRegex, 
+    getRecurring, 
+    getChildren 
+}
