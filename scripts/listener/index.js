@@ -99,6 +99,7 @@ import sharedPaginationMovePage from "./shared/pagination/move-page.js";
 import sharedPaginationSetFilter from "./shared/pagination/set-filter.js";
 import sharedPaginationSetLimit from "./shared/pagination/set-limit.js";
 import sharedPaginationSetPage from "./shared/pagination/set-page.js";
+import sharedSlugValidate from "./shared/slug/validate.js";
 import signinRequest from "./signin/request.js";
 import tagCreate from "./tag/create.js";
 import tagDelete from "./tag/delete.js";
@@ -214,6 +215,7 @@ export default {
     "shared/pagination/set-limit": sharedPaginationSetLimit,
     "shared/pagination/set-filter": sharedPaginationSetFilter,
     "shared/pagination/set-page": sharedPaginationSetPage,
+    "shared/slug/validate": sharedSlugValidate,
     "signin/request": signinRequest,
     "tag/create": tagCreate,
     "tag/delete": tagDelete,
