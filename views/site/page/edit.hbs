@@ -51,13 +51,13 @@
                         </p>
                         <label for="tag-internal">Interne Tags</label>
                         {{#filter @root.tag "internal:true"}}
-                            {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter tag "internal:true") name="tag_internal"}}
+                            {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter ../tag "internal:true") name="tag_internal"}}
                         {{else}}
                             <p>Aktuell wurden noch keine internen Tags definiert. Erstelle deinen ersten <a href="/backend/tag">internen Tag</a>.</p>
                         {{/filter}}
                         <label for="tag-external">Externe Tags</label>
                         {{#filter @root.tag "internal:false"}}
-                            {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter tag "internal:false") name="tag_external"}}
+                            {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter ../tag "internal:false") name="tag_external"}}
                         {{else}}
                             <p>Bisher wurden noch keine externen Tags erstellt. Erstelle deinen ersten <a href="/backend/tag">externen Tag</a>.</p>
                         {{/filter}}
