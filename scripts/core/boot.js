@@ -19,8 +19,9 @@ import * as config from "../../config.js";
 import { initialize as initializeLocaleCache } from "../helper/localize.js";
 import hook from "../hook/index.js";
 
-let maintanceMode;
+let maintanceMode = false;
 const maintenanceStatus = {
+    active: maintanceMode,
     progress: 0,
     processed: {
         theme: false,
