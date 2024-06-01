@@ -2,6 +2,7 @@ import * as business from "../business/index.js";
 import * as division from "../division/index.js";
 import * as gender from "../gender/index.js";
 import { markField } from "../field/shared.js";
+import { decrypt } from "../../shared/password.js";
 
 const database = {
 	business: business,
@@ -13,6 +14,9 @@ const defaultColumn = ["id", "uuid", "gender_uuid", "title", "first_name", "last
 
 async function extend(advisorItem, options) {
 	try {
+		if (advisorItem.password) {
+			advisorItem.password = decrypt(advisorItem.password)
+		}
 		markCustom(advisorItem);
 		if (advisorItem.config) {
 			advisorItem.config = JSON.parse(advisorItem.config)

@@ -35,6 +35,10 @@ export default {
             required: true,
             unique: true
         },
+        password: {
+            type: "VARCHAR(200)",
+            default: null
+        },
         active: {
             type: "BOOLEAN",
             default: 0

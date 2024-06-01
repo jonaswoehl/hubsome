@@ -90,7 +90,9 @@ import searchBackend from "./search/backend.js";
 import searchFrontend from "./search/frontend.js";
 import sectionCreate from "./section/create.js";
 import sessionPrivateRequest from "./session/private/request.js";
+import sessionSigninExecute from "./session/signin/execute.js";
 import sessionSigninRequest from "./session/signin/request.js";
+import sessionSigninValidate from "./session/signin/validate.js";
 import sessionSigninVerify from "./session/signin/verify.js";
 import settingCoreUpdateAccess from "./setting/core/update-access.js";
 import settingCoreUpdateBrand from "./setting/core/update-brand.js";
@@ -104,6 +106,7 @@ import setupComplete from "./setup/complete.js";
 import sharedCreate from "./shared/create.js";
 import sharedDelete from "./shared/delete.js";
 import sharedUpdate from "./shared/update.js";
+import sharedUpdatePassword from "./shared/update-password.js";
 import tagCreate from "./tag/create.js";
 import tagDelete from "./tag/delete.js";
 import tagUpdate from "./tag/update.js";
@@ -208,7 +211,9 @@ export default {
     "search/frontend": searchFrontend,
     "section/create": sectionCreate,
     "session/private/request": sessionPrivateRequest,
+    "session/signin/execute": sessionSigninExecute,
     "session/signin/request": sessionSigninRequest,
+    "session/signin/validate": sessionSigninValidate,
     "session/signin/verify": sessionSigninVerify,
     "setting/core/update-access": settingCoreUpdateAccess,
     "setting/core/update-brand": settingCoreUpdateBrand,
@@ -222,6 +227,7 @@ export default {
     "shared/create": sharedCreate,
     "shared/delete": sharedDelete,
     "shared/update": sharedUpdate,
+    "shared/update-password": sharedUpdatePassword,
     "tag/create": tagCreate,
     "tag/delete": tagDelete,
     "tag/update": tagUpdate,

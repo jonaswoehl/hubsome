@@ -9,6 +9,7 @@ const database = {
 }
 import * as shared from "../../shared/index.js";
 import { Init as ConfigInit } from "./config.js";
+import { encrypt } from "../../shared/password.js";
 
 
 function create(memberData, resourceCode) {
@@ -20,6 +21,7 @@ function create(memberData, resourceCode) {
             first_name = null,
             last_name = null,
             email,
+            password = null,
             slug = null,
             page_uuid = null,
             config = new ConfigInit(),
@@ -33,8 +35,8 @@ function create(memberData, resourceCode) {
             throw "missing created_by"
         }
         connection.query({
-            sql: "INSERT INTO ?? (uuid, business_uuid, gender_uuid, first_name, last_name, email, slug, page_uuid, config, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [resourceCode ?? "member", uuid, business_uuid, gender_uuid, first_name, last_name, email, slug, page_uuid, JSON.stringify(config), active, created_by]
+            sql: "INSERT INTO ?? (uuid, business_uuid, gender_uuid, first_name, last_name, email, password, slug, page_uuid, config, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [resourceCode ?? "member", uuid, business_uuid, gender_uuid, first_name, last_name, email, password ? encrypt(password) : password, slug, page_uuid, JSON.stringify(config), active, created_by]
         }, async function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -103,6 +105,7 @@ function update(memberData, resourceCode) {
             first_name = null,
             last_name = null,
             email,
+            password = null,
             slug = null,
             page_uuid = null,
             active = false,
@@ -118,8 +121,8 @@ function update(memberData, resourceCode) {
             throw "missing updated_by"
         }
         connection.query({
-            sql: "UPDATE ?? SET gender_uuid=?, first_name=?, last_name=?, email=?, business_uuid=?, slug=?, page_uuid=?, active=?, updated_by=? WHERE uuid=?",
-            values: [resourceCode ?? "member", gender_uuid, first_name, last_name, email, business_uuid, slug, page_uuid, active, updated_by, uuid]
+            sql: "UPDATE ?? SET gender_uuid=?, first_name=?, last_name=?, email=?, password=?, business_uuid=?, slug=?, page_uuid=?, active=?, updated_by=? WHERE uuid=?",
+            values: [resourceCode ?? "member", gender_uuid, first_name, last_name, email, password ? encrypt(password) : password, business_uuid, slug, page_uuid, active, updated_by, uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)

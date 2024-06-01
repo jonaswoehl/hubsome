@@ -14,6 +14,7 @@ const database = {
 import * as shared from "../../shared/index.js";
 import * as theme from "../../theme/index.js";
 import { Init } from "./config.js";
+import { encrypt } from "../../shared/password.js";
 
 function create(advisorData) {
     return new Promise(async function (resolve, reject) {
@@ -27,6 +28,7 @@ function create(advisorData) {
             first_name = null,
             last_name = null,
             email,
+            password = null,
             business_uuid = null,
             division_uuid = null,
             active = false,
@@ -39,8 +41,8 @@ function create(advisorData) {
             }
         }
         connection.query({
-            sql: "INSERT INTO advisor (uuid, gender_uuid, title, first_name, last_name, email, business_uuid, division_uuid, email_update, active, config, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, gender_uuid, title, first_name, last_name, email, business_uuid, division_uuid, email_update, active, JSON.stringify(config), created_by]
+            sql: "INSERT INTO advisor (uuid, gender_uuid, title, first_name, last_name, email, password, business_uuid, division_uuid, email_update, active, config, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [uuid, gender_uuid, title, first_name, last_name, email, password ? encrypt(password) : password, business_uuid, division_uuid, email_update, active, JSON.stringify(config), created_by]
         }, async function (error) {
             if (error) {
                 reject(error)
@@ -109,6 +111,7 @@ function update(advisorData) {
             first_name = null,
             last_name = null,
             email,
+            password = null,
             business_uuid = null,
             division_uuid = null,
             active = false,
@@ -125,8 +128,8 @@ function update(advisorData) {
             throw "missing updated_by"
         }
         connection.query({
-            sql: "UPDATE advisor SET gender_uuid=?, title=?, first_name=?, last_name=?, email=?, business_uuid=?, division_uuid=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
-            values: [gender_uuid, title, first_name, last_name, email, business_uuid, division_uuid, email_update, active, updated_by, uuid]
+            sql: "UPDATE advisor SET gender_uuid=?, title=?, first_name=?, last_name=?, email=?, password=?, business_uuid=?, division_uuid=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
+            values: [gender_uuid, title, first_name, last_name, email, password ? encrypt(password) : password, business_uuid, division_uuid, email_update, active, updated_by, uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)

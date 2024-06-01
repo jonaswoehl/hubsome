@@ -9,9 +9,13 @@ const database = {
     membership: membership
 }
 import { markField } from "../field/shared.js";
+import { decrypt } from "../../shared/password.js";
 
 async function extend(memberItem, options) {
     try {
+        if (memberItem.password) {
+            memberItem.password = decrypt(memberItem.password)
+        }
         if (options?.business) {
             memberItem.business = {...options.business}
         } else {

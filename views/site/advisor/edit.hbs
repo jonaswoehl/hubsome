@@ -1,46 +1,64 @@
 {{#get @root.advisor (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "advisor/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
-        <div>
-            {{> resource-edit-header}}
-            <section>
-                <label for="gender">Geschlecht</label>
-                <select name="gender">
-                    {{#foreach @root.gender}}
-                        <option value="{{uuid}}" {{#has uuid "===" ../gender_uuid}}selected{{/has}}>{{name}}</option>
-                    {{/foreach}}
-                </select>
-                <label for="title">Titel</label>
-                <input type="text" name="title" value="{{title}}" placeholder="Titel">
-                <label for="first_name">Vorname</label>
-                <input type="text" name="first_name" value="{{first_name}}" placeholder="Vorname">
-                <label for="last_name">Nachname</label>
-                <input type="text" name="last_name" value="{{last_name}}" placeholder="Nachname">
-            </section>
-            <section>
-                <label for="email">E-Mail</label>
-                <input type="text" name="email" value="{{email}}" placeholder="E-Mail">
-                <label for="business">Unternehmen</label>
-                <select name="business">
-                    {{#foreach @root.business}}
-                        <option value="{{uuid}}" {{#has uuid "===" ../business_uuid}}selected{{/has}}>{{name}}</option>
-                    {{/foreach}}
-                </select>
-                <label for="division">Abteilung</label>
-                <select name="division">
-                    {{#foreach @root.division}}
-                        <option value="{{uuid}}" {{#has uuid "===" ../division_uuid}}selected{{/has}}>{{name}}</option>
-                    {{/foreach}}
-                </select>
-            </section>
-            <section>
-                {{> field}}
-            </section>
+        {{> resource-edit-header}}
+        <div class="content-slider">
+            <nav>
+                <div>Allgemein</div>
+                <div>Felder</div>
+                <div>Kategorisierung</div>
+                <div>Zugriff</div>
+            </nav>
+            <div>
+                <div>
+                    <section class="tile">
+                        <label for="gender">Geschlecht</label>
+                        <select name="gender">
+                            {{#foreach @root.gender}}
+                                <option value="{{uuid}}" {{#has uuid "===" ../gender_uuid}}selected{{/has}}>{{name}}</option>
+                            {{/foreach}}
+                        </select>
+                        <label for="title">Titel</label>
+                        <input type="text" name="title" value="{{title}}" placeholder="Titel">
+                        <label for="first_name">Vorname</label>
+                        <input type="text" name="first_name" value="{{first_name}}" placeholder="Vorname">
+                        <label for="last_name">Nachname</label>
+                        <input type="text" name="last_name" value="{{last_name}}" placeholder="Nachname">
+                    </section>
+                    <section class="tile">
+                        <label for="email">E-Mail</label>
+                        <input type="text" name="email" value="{{email}}" placeholder="E-Mail">
+                        <label for="business">Unternehmen</label>
+                        <select name="business">
+                            <option value="" {{#unless business_uuid}}selected{{/unless}}>-</option>
+                            {{#foreach @root.business}}
+                                <option value="{{uuid}}" {{#has uuid "===" ../business_uuid}}selected{{/has}}>{{name}}</option>
+                            {{/foreach}}
+                        </select>
+                        <label for="division">Abteilung</label>
+                        <select name="division">
+                            <option value="" {{#unless division_uuid}}selected{{/unless}}>-</option>
+                            {{#foreach @root.division}}
+                                <option value="{{uuid}}" {{#has uuid "===" ../division_uuid}}selected{{/has}}>{{name}}</option>
+                            {{/foreach}}
+                        </select>
+                    </section>
+                </div>
+                <div>
+                    {{> field}}
+                </div>
+                <div>
+                    <section class="tile">
+                        <label for="active">Aktiv</label>
+                        {{> input/toggle name="active" active=active}}
+                    </section>
+                </div>
+                <div>
+                    <section class="tile">
+                        <label for="password">Passwort</label>
+                        <input type="password" name="password" value="{{password}}" placeholder="Passwort für Login via Passwort">
+                    </section>
+                </div>
+            </div>
         </div>
-        <aside>
-            <section>
-                <label for="active">Aktiv</label>
-                {{> input/toggle name="active" active=active}}
-            </section>
-        </aside>
     </form>
 {{/get}}

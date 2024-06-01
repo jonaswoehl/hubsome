@@ -1,19 +1,12 @@
 import crypto from "crypto";
 const algorithm = "aes-256-cbc";
 const iv = crypto.randomBytes(16);
-const key = ("Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.").slice(0, 32)
-import * as debug from "./debug.js";
-const shared = {
-    debug
-}
+const key = ("Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.").slice(0, 32);
 
 // encrypt a password in a way that it can be converted to plain text again
 function encrypt(password) {
-    // initialize the cipher object
     const cipher = crypto.createCipheriv(algorithm, Buffer.from(key), iv);
-    // start the encryption
     let encrypted = cipher.update(password);
-    // finalize the encryption
     encrypted = Buffer.concat([encrypted, cipher.final()]);
     // return a string that contains the initialization vector and the encrypted passwort so it can be decrypted again
     return iv.toString("hex") + ":" + encrypted.toString("hex");

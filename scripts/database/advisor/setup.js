@@ -35,6 +35,10 @@ export default {
             required: true,
             unique: true
         },
+        password: {
+            type: "VARCHAR(200)",
+            default: null
+        },
         business_uuid: {
             type: "VARCHAR(36)",
             default: null
