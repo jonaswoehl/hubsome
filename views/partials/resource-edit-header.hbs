@@ -85,9 +85,11 @@
     <script>
         const toggleResourceDelete = document.querySelector('.icon-toggle[data-action="delete"]');
         const overlayResourceDelete = document.querySelector("#overlay-{{instanceOf this}}-delete");
-        toggleResourceDelete.addEventListener("click", function() {
-            toggleOverlay(overlayResourceDelete, true);
-        });
+        if (toggleResourceDelete) {
+            toggleResourceDelete.addEventListener("click", function() {
+                toggleOverlay(overlayResourceDelete, true);
+            })
+        }
 
         const toggleAvatarUpload = document.querySelectorAll(".resource-header .avatar[data-update=true]");
                     const overlayAvatarUpload = document.querySelector("#overlay-avatar-upload");
