@@ -61,6 +61,24 @@ export default function (method, format, value, options) {
                 // convert to date object
                 result = date.format(value, format, options.hash)
                 break;
+            case "uri":
+                switch (format) {
+                    case "encode":
+                        result = encodeURI(value);
+                        break;
+                    case "decode":
+                        result = decodeURI(value);
+                        break;
+                    case "encode_component":
+                        result = encodeURIComponent(value);
+                        break;
+                    case "decode_component":
+                        result = decodeURIComponent(value);
+                        break;
+                }
+                break;
+            default:
+                throw `unsupported method ${method}`
             }
             return result
         } catch (error) {
