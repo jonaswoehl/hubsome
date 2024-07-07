@@ -1,6 +1,7 @@
 import * as database from "../../database/index.js";
 import { create as createUuid } from "../../shared/uuid.js";
 import { addSessionCallback } from "../../socket/connection.js";
+import { getResourceByKey } from "../cache/core.js";
 import * as coreContextShared from "./shared.js";
 const core = {
     context: {
@@ -8,9 +9,9 @@ const core = {
     }
 }
 
-async function get(extensionId, sessionId) {
+async function get(extensionCode, sessionId) {
     try {
-        const extension = await database.extension.data.getByCode(extensionId);
+        const extension = getResourceByKey("extension", "code", extensionCode);
         const contextShared = await core.context.shared.get(sessionId, "frontend");
         const context = {
             extension: extension,
