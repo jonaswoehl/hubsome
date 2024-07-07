@@ -130,6 +130,7 @@ function update(articleData) {
                 description = null,
                 price_cost = null,
                 price_sales = null,
+                currency_uuid = null,
                 vendor_uuid = null,
                 updated_by
             } = articleData;
@@ -140,8 +141,8 @@ function update(articleData) {
                 throw "missing updated_by"
             }
             connection.query({
-                sql: "UPDATE article SET reference_number=?, name=?, slug=?, page_uuid=?, description=?, price_cost=?, price_sales=?, version=?, active=?, vendor_uuid=?, updated_by=? WHERE uuid=?",
-                values: [reference_number, name, slug, page_uuid, description, price_cost, price_sales, version, active, vendor_uuid, updated_by, uuid]
+                sql: "UPDATE article SET reference_number=?, name=?, slug=?, page_uuid=?, description=?, price_cost=?, price_sales=?, currency_uuid=?, version=?, active=?, vendor_uuid=?, updated_by=? WHERE uuid=?",
+                values: [reference_number, name, slug, page_uuid, description, price_cost, price_sales, currency_uuid, version, active, vendor_uuid, updated_by, uuid]
             }, function (error, results, fields) {
                 if (error) {
                     throw error

@@ -55,6 +55,10 @@ export default {
             type: "DECIMAL(15,2)",
             default: null
         },
+        currency_uuid: {
+            type: "VARCHAR(36)",
+            default: null
+        },
         vendor_uuid: {
             type: "VARCHAR(36)",
             default: null

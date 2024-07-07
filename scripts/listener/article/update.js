@@ -17,6 +17,7 @@ export default async function (target, options, utility) {
             description: undefined,
             price_cost: undefined,
             price_sales: undefined,
+            currency_uuid: undefined,
             vendor_uuid: undefined,
             updated_by,
             article: [],

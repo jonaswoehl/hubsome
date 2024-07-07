@@ -100,9 +100,15 @@
                 <div>
                     <section class="tile">
                         <h1>Preisgestaltung</h1>
+                        <label for="currency_uuid">Währung</label>
+                        <select name="currency_uuid">
+                            {{#foreach @root.currency}}
+                                <option value="{{uuid}}">{{name}} ({{symbol}})</option>
+                            {{/foreach}}
+                        </select>
                         <label for="price_cost">Einstandspreis</label>
                         <input type="number" step="0.01" name="price_cost" {{#if price_cost}}value="{{price_cost}}"{{else}}{{#if parent}}placeholder="{{parent.price_cost}}"{{/if}}{{/if}}>
-                        <label for="price_cost">Verkaufspreis</label>
+                        <label for="price_sales">Verkaufspreis</label>
                         <input type="number" step="0.01" name="price_sales" {{#if price_cost}}value="{{price_sales}}"{{else}}{{#if parent}}placeholder="{{parent.price_sales}}"{{/if}}{{/if}}>
                     </section>
                 </div>
