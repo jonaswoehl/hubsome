@@ -2,6 +2,8 @@ import Handlebars from "handlebars";
 import path from "path";
 import { promises as fs } from "fs";
 import * as config from "../../../config.js";
+import * as puppeteer from "puppeteer";
+import { resize } from "../../file/image.js";
 
 import * as helperBackend from "../../helper/index.js";
 
@@ -329,6 +331,71 @@ class Engine {
             return layouts
         } catch (error) {
             throw error
+        }
+    }
+
+    /**
+     * 
+     * @param {*} pdfOptions 
+     */
+    async renderToFile(output, options, pdfOptions) {
+        function isPath(item) {
+            const regexPath = /^\//gm;
+            return regexPath.test(item)
+        }
+        let {
+            html,
+            css,
+            format,
+            orientation,
+            width,
+            height,
+            compile_css
+        } = pdfOptions;
+        if (isPath(html)) {
+            html = await fs.readFile(html, {
+                encoding: "utf-8"
+            })
+        }
+        if (isPath(css)) {
+            css = await fs.readFile(css, {
+                encoding: "utf-8"
+            })
+        }
+        const browser = await puppeteer.launch({
+            args: ["--font-render-hinting=none", "--no-sandbox"]
+        });
+        const page = await browser.newPage();
+        await page.setContent(await this.renderString(html, options), {
+            waitUntil: "domcontentloaded"
+        });
+        if (compile_css) {
+            css = await this.renderString(css, options)
+        }
+        await page.addStyleTag({
+            content: css
+        });
+        await page.evaluateHandle("document.fonts.ready");
+        const pdfRenderOptions = {
+            printBackground: true
+        };
+        if (width && height) {
+            pdfRenderOptions.width = `${width}mm`;
+            pdfRenderOptions.height = `${height}mm`;
+        } else {
+            pdfRenderOptions.format = format;
+            pdfRenderOptions.orientation = orientation;
+            pdfRenderOptions.preferCSSPageSize = true;
+        }
+        const buffer = await page.pdf(pdfRenderOptions);
+        await browser.close();
+        switch (output) {
+            case "pdf":
+                return buffer;
+            case "webp":
+            case "png":
+            case "jpg":
+                return Buffer.from(await resize(buffer, "pdf", output, width)).toString("base64");
         }
     }
 
