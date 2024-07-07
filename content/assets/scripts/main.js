@@ -2,11 +2,6 @@ addEventListener("load", function() {
     this.document.body.classList.add("loaded")
 });
 
-const blurElements = [
-    document.querySelector("body > header"),
-    document.querySelector("body > main")
-]
-
 const buttonDelete = document.querySelectorAll('[data-action="delete"]');
 for (const item of buttonDelete) {
     item.addEventListener("click", function() {
@@ -79,12 +74,19 @@ const siteHeader = document.querySelector("body > header");
 const siteMain = document.querySelector("body > main");
 
 
-function toggleOverlay(overlay, visible) {
+function toggleOverlay(overlay, visible, skipCloseOverlays) {
+    const blurElements = [
+        document.querySelector("body > header"),
+        document.querySelector("body > main")
+    ];
     if (typeof overlay === "string") {
         overlay = document.querySelector(overlay)
     }
     if (!overlay) {
         throw `invalid overlay element`
+    }
+    if (!skipCloseOverlays) {
+        closeAllOverlays()
     }
     switch (visible) {
         case true:
@@ -116,6 +118,13 @@ function toggleOverlay(overlay, visible) {
                 item.classList.toggle("blur")
             }
             break;
+    }
+}
+
+function closeAllOverlays() {
+    const overlays = document.querySelectorAll(".overlay, [popovertarget]");
+    for (const item of overlays) {
+        toggleOverlay(item, false, true)
     }
 }
 
