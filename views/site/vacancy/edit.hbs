@@ -1,50 +1,71 @@
 {{#get @root.vacancy (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "vacancy/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
-        <div>
-            {{> resource-edit-header}}
-            <label for="title">Bezeichnung</label>
-            <input type="text" name="title" value="{{title}}" placeholder="Bezeichnung">
-            <label for="description">Beschreibung</label>
-            {{> input/editor-code name="description" language="html"}}
-            <label for="assignment">Aufgaben</label>
-            {{> input/editor-code name="assignment" language="html"}}
-            <label for="qualification">Profil</label>
-            {{> input/editor-code name="qualification" language="html"}}
-            <label for="benefit">Vorteile</label>
-            {{> input/editor-code name="benefit" language="html"}}
-        </div>
-        <aside>
-            <section>
-                <div class="file-dropzone">
-                    <img src="{{media type="cover" size="m"}}" alt="">
-                    <input type="file" {{on "input" "file/upload-media" type="transfer" name="media" option-resource=(instanceOf this) option-uuid=uuid option-type="cover"}}>
+        {{> resource-edit-header}}
+        <div class="content-slider">
+            <nav>
+                <div>Allgemein</div>
+                <div>Inhalte</div>
+                <div>Sichtbarkeit</div>
+            </nav>
+            <div>
+                <div>
+                    <section class="tile">
+                        <label for="title">Bezeichnung</label>
+                        <input type="text" name="title" value="{{title}}" placeholder="Bezeichnung">
+                    </section>
+                    <section class="tile">
+                        <label for="start_at">Beginn</label>
+                        <input type="date" name="start_at" value="{{format "date" "yyyy-mm-dd" start_at}}">
+                        <label for="end_at">Befristung</label>
+                        <input type="date" name="end_at" value="{{format "date" "yyyy-mm-dd" end_at}}">
+                    </section>
+                    <section class="tile">
+                        <div class="file-dropzone">
+                            <img src="{{media type="cover" size="m"}}" alt="">
+                            <input type="file" {{on "input" "file/upload-media" type="transfer" name="media" option-resource=(instanceOf this) option-uuid=uuid option-type="cover"}}>
+                        </div>
+                    </section>
                 </div>
-            </section>
-            <section>
-                <label for="active">Aktiv</label>
-                {{> input/toggle name="active" active=active}}
-            </section>
-            <section>
-                <label for="start_at">Beginn</label>
-                <input type="date" name="start_at" value="{{format "date" "yyyy-mm-dd" start_at}}">
-                <label for="end_at">Befristung</label>
-                <input type="date" name="end_at" value="{{format "date" "yyyy-mm-dd" end_at}}">
-            </section>
-            <section>
-                <label for="business">Unternehmen</label>
-                <select name="business">
-                    {{#foreach @root.business}}
-                        <option value="{{uuid}}" {{#has uuid "===" ../business_uuid}}selected{{/has}}>{{name}}</option>
-                    {{/foreach}}
-                </select>
-                <label for="business">Abteilung</label>
-                <select name="division">
-                    {{#foreach @root.division}}
-                        <option value="{{uuid}}" {{#has uuid "===" ../division_uuid}}selected{{/has}}>{{name}}</option>
-                    {{/foreach}}
-                </select>
-            </section>
-        </aside>
+                <div>
+                    <section class="tile">
+                        <label for="description">Beschreibung</label>
+                        {{> input/editor-code name="description" language="html"}}
+                    </section>
+                    <section class="tile">
+                        <label for="assignment">Aufgaben</label>
+                        {{> input/editor-code name="assignment" language="html"}}
+                    </section>
+                    <section class="tile">
+                        <label for="qualification">Profil</label>
+                        {{> input/editor-code name="qualification" language="html"}}
+                    </section>
+                    <section class="tile">
+                        <label for="benefit">Vorteile</label>
+                        {{> input/editor-code name="benefit" language="html"}}
+                    </section>
+                </div>
+                <div>
+                    <section class="tile">
+                        <label for="active">Aktiv</label>
+                        {{> input/toggle name="active" active=active}}
+                    </section>
+                    <section class="tile">
+                        <label for="business">Unternehmen</label>
+                        <select name="business">
+                            {{#foreach @root.business}}
+                                <option value="{{uuid}}" {{#has uuid "===" ../business_uuid}}selected{{/has}}>{{name}}</option>
+                            {{/foreach}}
+                        </select>
+                        <label for="business">Abteilung</label>
+                        <select name="division">
+                            {{#foreach @root.division}}
+                                <option value="{{uuid}}" {{#has uuid "===" ../division_uuid}}selected{{/has}}>{{name}}</option>
+                            {{/foreach}}
+                        </select>
+                    </section>
+                </div>
+            </div>
+        </div>
     </form>
 {{/get}}
 

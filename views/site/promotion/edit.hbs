@@ -4,54 +4,61 @@
         <div class="content-slider">
             <nav>
                 <div>Inhalt</div>
+                <div>Verknüpfungen</div>
+                <div>Sichtbarkeit</div>
+                <div>Dateien</div>
             </nav>
             <div>
                 <div>
-                    <section>
+                    <section class="tile">
                         <label for="title">Bezeichnung</label>
                         <input type="text" name="title" value="{{title}}">
                         <label for="description">Beschreibung</label>
                         {{> input/editor-code name="description" language="html"}}
                     </section>
-                    <section>
+                    <section class="tile">
+                        <label for="start_at">Beginn</label>
+                        <input type="datetime-local" name="start_at" value="{{format "date" "yyyy-mm-dd hh:mm:ss" start_at}}">
+                        <label for="end_at">Beginn</label>
+                        <input type="datetime-local" name="end_at" value="{{format "date" "yyyy-mm-dd hh:mm:ss" end_at}}">
+                    </section>
+                    <section class="tile">
                         <label for="disclaimer">Aktionsbedingungen</label>
                         {{> input/editor-code name="disclaimer" language="html"}}
                     </section>
-                    <section>
-                        <label for="article">Artikel</label>
-                        {{> input/multi-select option=@root.article result=article name="article"}}
+                    <section class="tile">
+                        <div class="file-dropzone">
+                            <img src="{{media type="cover" size="m"}}" alt="">
+                            <input type="file" {{on "input" "file/upload-media" type="transfer" name="media" option-resource=(instanceOf this) option-uuid=uuid option-type="cover"}}>
+                        </div>
                     </section>
                     <section>
                         {{> field}}
                     </section>
-                    <section>
+                </div>
+                <div>
+                    <section class="tile">
+                        <label for="article">Artikel</label>
+                        {{> input/multi-select option=@root.article result=article name="article"}}
+                    </section>
+                    <section class="tile">
                         <label for="tag_external">Tag</label>
                         {{> input/multi-select option=(filter @root.tag "internal:true") name="tag_internal"}}
                     </section>
-                    <section>
+                </div>
+                <div>
+                    <section class="tile">
+                        <label for="active">Aktiv</label>
+                        {{> input/toggle name="active" active=active}}
+                    </section>
+                </div>
+                <div>
+                    <section class="tile">
                         <h1>Dateien</h1>
                         {{> file-browser file=(filter @root.file "kind:media") root=(concat "/promotion/" uuid "/custom") kind="media"}}
                     </section>
                 </div>
             </div>
         </div>
-        <aside>
-            <section>
-                <div class="file-dropzone">
-                    <img src="{{media type="cover" size="m"}}" alt="">
-                    <input type="file" {{on "input" "file/upload-media" type="transfer" name="media" option-resource=(instanceOf this) option-uuid=uuid option-type="cover"}}>
-                </div>
-            </section>
-            <section>
-                <label for="active">Aktiv</label>
-                {{> input/toggle name="active" active=active}}
-            </section>
-            <section>
-                <label for="start_at">Beginn</label>
-                <input type="datetime-local" name="start_at" value="{{format "date" "yyyy-mm-dd hh:mm:ss" start_at}}">
-                <label for="end_at">Beginn</label>
-                <input type="datetime-local" name="end_at" value="{{format "date" "yyyy-mm-dd hh:mm:ss" end_at}}">
-            </section>
-        </aside>
     </form>
 {{/get}}
