@@ -14,6 +14,7 @@ export default async function (target, options, utility) {
             prefix: undefined,
             suffix: undefined,
             type: undefined,
+            source_resource: undefined,
             localize: undefined,
             description: undefined,
             updated_by
@@ -25,7 +26,7 @@ export default async function (target, options, utility) {
             }
             fieldData[item.attributes.name] = item.value
         }
-        const fieldDataUpdated = await hook["field/update"](fieldData);
+        await hook["field/update"](fieldData);
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-success", `Feld ${fieldData.name} erfolgreich aktualisiert.`);
     } catch(error) {

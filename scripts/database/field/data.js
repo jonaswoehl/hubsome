@@ -46,6 +46,7 @@ function create(fieldData) {
             uuid = shared.uuid.create(),
             resource,
             type,
+            source_resource = null,
             code,
             name,
             description = null,
@@ -59,8 +60,8 @@ function create(fieldData) {
             throw `invalid resource ${resource}`
         }
         connection.query({
-            sql: "INSERT INTO field (uuid, resource, type, code, name, description, prefix, suffix, localize, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, resource, type, code, name, description, prefix, suffix, localize, created_by]
+            sql: "INSERT INTO field (uuid, resource, type, source_resource, code, name, description, prefix, suffix, localize, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [uuid, resource, type, source_resource, code, name, description, prefix, suffix, localize, created_by]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)
@@ -77,6 +78,7 @@ function update(fieldData, skipResourceValidation) {
             uuid,
             resource,
             type,
+            source_resource = null,
             code,
             name,
             description = null,
@@ -97,8 +99,8 @@ function update(fieldData, skipResourceValidation) {
             }
         }
         connection.query({
-            sql: "UPDATE field SET resource=?, type=?, code=?, name=?, description=?, prefix=?, suffix=?, localize=?, updated_by=? WHERE uuid=?",
-            values: [resource, type, code, name, description, prefix, suffix, localize, updated_by, uuid]
+            sql: "UPDATE field SET resource=?, type=?, source_resource=?, code=?, name=?, description=?, prefix=?, suffix=?, localize=?, updated_by=? WHERE uuid=?",
+            values: [resource, type, source_resource, code, name, description, prefix, suffix, localize, updated_by, uuid]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)

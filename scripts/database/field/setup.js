@@ -24,6 +24,10 @@ export default {
             type: "VARCHAR(255)",
             required: true
         },
+        source_resource: {
+            type: "VARCHAR(50)",
+            default: null
+        },
         name: {
             type: "VARCHAR(255)",
             required: true

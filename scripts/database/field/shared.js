@@ -52,6 +52,15 @@ const typeDefault = [
         uuid: "boolean",
         name: "Checkbox",
         sql_type: "BOOLEAN"
+    },
+    {
+        uuid: "select",
+        name: "Select",
+        sql_type: "VARCHAR(255)"
+    },
+    {
+        uuid: "multi_select",
+        name: "Multi Select"
     }
 ];
 
