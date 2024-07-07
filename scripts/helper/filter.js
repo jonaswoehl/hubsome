@@ -28,7 +28,6 @@ export default function (item, query, options) {
         }
         return options.fn ? options.fn(filtered) : filtered
     } catch(error) {
-        console.log(error)
         return ""
     }
 }

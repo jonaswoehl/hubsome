@@ -175,16 +175,10 @@ function remove(fileUuid) {
                 reject(error)
             } else {
                 await removeResourceLink(fileUuid);
-                if (fileDataBefore.type == "directory") {
-                    if (fileDataBefore.path == "/") {
-                        await removeNestedFilePath(fileDataBefore.path + fileDataBefore.name)
-                    } else {
-                        await removeNestedFilePath(fileDataBefore.path + "/" + fileDataBefore.name)
-                    }
-                    resolve()
-                } else {
-                    resolve()
+                if (fileDataBefore?.type === "directory") {
+                    await removeNestedFilePath(`${fileDataBefore.path}${fileDataBefore.path === "/" ? "" : "/"}${fileDataBefore.name}`);
                 }
+                resolve()
             }
         })
     })

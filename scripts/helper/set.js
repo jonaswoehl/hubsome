@@ -8,7 +8,7 @@ export default function(variable, value, options) {
         value = options.fn(this)
     }
     if (/\./gm.test(variable)) {
-        const setProperty = (obj, path, value) => {
+        const setProperty = function(obj, path, value) {
             const [head, ...rest] = path.split('.')
             return {
                 ...obj,

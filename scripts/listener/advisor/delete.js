@@ -4,6 +4,7 @@ import hook from "../../hook/index.js";
 export default async function (target, options, utility) {
     const { client } = utility;
     try {
+        client.execute("toggleLoadingOverlay", true);
         const { uuid } = options;
         const { value: fullNameValidation } = target.find(function(item) {
             return item.attributes.name === "full_name"
