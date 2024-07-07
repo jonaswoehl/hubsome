@@ -1,9 +1,16 @@
 export default function (method, array, options) {
     try {
-        if (!Array.isArray(array) && !["concat", "from"].includes(method)) {
+        if (!Array.isArray(array) && !["concat", "from", "new"].includes(method)) {
             throw "input is no array"
         }
+        switch(arguments.length) {
+            case 2:
+                options = arguments[1];
+                break;
+        }
         switch (method) {
+            case "new":
+                return new Array(array).fill(options.hash.fill ?? null)
             case "length":
                 return array.length
             case "some":
@@ -57,9 +64,24 @@ export default function (method, array, options) {
                     throw "missing separator"
                 }
                 return array.join(options.hash.separator);
+            case "sum":
+                if (!options.hash.key) {
+                    throw "missing key property"
+                }
+                let result = 0;
+                for (const item of array) {
+                    let current = item;
+                    for (const layer of options.hash.key.split(".")) {
+                        if (layer in current) {
+                            result += current[layer]
+                        } else {
+                            current = current[layer.split(".").at(0)]
+                        }
+                    }
+                }
+                return result
         }
     } catch (error) {
-        console.log(error)
         return ""
     }
 }
