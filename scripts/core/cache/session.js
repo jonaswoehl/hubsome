@@ -45,6 +45,7 @@ class RebuildOptionsInit {
 async function rebuild(targetToRebuild, sessionIdToRebuild, options) {
     try {
         for (const target in cache) {
+            try {
             if (targetToRebuild && targetToRebuild !== target) {
                 continue
             }
@@ -52,6 +53,7 @@ async function rebuild(targetToRebuild, sessionIdToRebuild, options) {
                 continue
             }
             for (const [ sessionId, sessionCache ] of cache[target].entries()) {
+                    try {
                 if (sessionIdToRebuild && sessionIdToRebuild !== sessionId) {
                     continue
                 }
@@ -94,6 +96,12 @@ async function rebuild(targetToRebuild, sessionIdToRebuild, options) {
                         break;
                 }
                 set(sessionId, context, target);
+                    } catch(error) {
+                        console.log(error)
+                    }
+                }
+            } catch(error) {
+                console.log(error)
             }
         }
         return true
