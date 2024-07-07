@@ -45,6 +45,7 @@ import * as promotion_has_resource from "./promotion_has_resource/index.js";
 import * as inquiry from "./inquiry/index.js";
 import * as inquiry_has_resource from "./inquiry_has_resource/index.js";
 import * as resource from "./resource/index.js";
+import * as resource_has_resource from "./resource_has_resource/index.js";
 import * as role from "./role/index.js";
 import * as role_has_resource from "./role_has_resource/index.js";
 import * as script from "./script/index.js";
@@ -112,6 +113,7 @@ export {
     promotion, 
     promotion_has_resource, 
     resource,
+    resource_has_resource,
     role, 
     role_has_resource, 
     script, 
