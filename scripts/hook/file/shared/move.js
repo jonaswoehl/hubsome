@@ -29,8 +29,16 @@ const core = {
 import { initializeCache as initializeMediaCache } from "../../../helper/media.js";
 import { makePathAbsolute } from "../../../file/utility.js";
 
-export default async function (fileData, pathNew) {
+/**
+ * 
+ * @param {*} fileData 
+ * @param {*} target 
+ * @returns 
+ */
+export default async function (fileData, target) {
     try {
+        const targetIsFileData = typeof target === "object" && target.type === "directory";
+        const pathNew = targetIsFileData ? `${target.path}/${target.name}` : target;
         const fileDataCurrent = await database.file.data.get(fileData.uuid);
         const pathAbsoluteOld = makePathAbsolute(`${fileDataCurrent.path}/${fileDataCurrent.name}.${fileDataCurrent.extension}`, fileData.kind);
         const pathAbbsoluteNew = makePathAbsolute(`${pathNew}/${fileDataCurrent.name}.${fileDataCurrent.extension}`, fileData.kind);
