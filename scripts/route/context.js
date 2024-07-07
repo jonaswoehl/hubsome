@@ -98,7 +98,7 @@ async function getMember(memberUuid, context) {
         // ----------
         // cart
         // ----------
-        context.session.member.cart = core.cache.core.get("cart")?.find(function (cartItem) {
+        context.session.member.cart = core.cache.core.get("cart")?.filter(function (cartItem) {
             return cartItem.resource === "member" && cartItem.resource_uuid === context.session.member.uuid
         }) ?? null;
         // ----------
@@ -152,7 +152,7 @@ async function getAdvisor(advisorUuid, context, options) {
         context.session.advisor.article = core.cache.core.get("article")?.filter(function (item) {
             return item.active
         }) ?? null;
-        context.session.advisor.cart = core.cache.core.get("cart")?.find(function (cartItem) {
+        context.session.advisor.cart = core.cache.core.get("cart")?.filter(function (cartItem) {
             return cartItem.resource === "advisor" && cartItem.resource_uuid === context.session.advisor.uuid
         }) ?? null;
         context.page = core.cache.core.get("page", options?.locale)?.filter(function (item) {
@@ -173,7 +173,7 @@ async function getAdvisor(advisorUuid, context, options) {
 
 async function getApi(context, locale) {
     try {
-        context.session.api.cart = core.cache.core.get("cart")?.find(function (cartItem) {
+        context.session.api.cart = core.cache.core.get("cart")?.filter(function (cartItem) {
             return cartItem.resource === "api" && cartItem.resource_uuid === context.session.api.uuid
         }) ?? null;
         return context
@@ -288,7 +288,7 @@ async function getShared(context, requestTarget, options) {
         }) ?? null;
         
         if (context.session.guest) {
-            context.session.guest.cart = core.cache.core.get("cart")?.find(function (cartItem) {
+            context.session.guest.cart = core.cache.core.get("cart")?.filter(function (cartItem) {
                 return cartItem.resource === "guest" && cartItem.resource_uuid === context.session.guest.uuid
             }) ?? null;
         }

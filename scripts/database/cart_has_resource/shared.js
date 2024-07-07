@@ -9,11 +9,13 @@ function sortByAmount(cartArticle) {
         });
         if (index == -1) {
             cartArticleItem.amount = 1;
-            cartArticleItem.price_total = cartArticleItem.price_sales * cartArticleItem.amount;
+            cartArticleItem.price_sales_total = cartArticleItem.price_sales * cartArticleItem.amount;
+            cartArticleItem.price_cost_total = cartArticleItem.price_cost * cartArticleItem.amount;
             articleSorted.push(cartArticleItem)
         } else {
             articleSorted[index].amount++;
-            articleSorted[index].price_total = articleSorted[index].price_sales * articleSorted[index].amount;
+            articleSorted[index].price_sales_total = articleSorted[index].price_sales * articleSorted[index].amount;
+            articleSorted[index].price_cost_total = articleSorted[index].price_cost * articleSorted[index].amount;
         }        
     }
     return articleSorted

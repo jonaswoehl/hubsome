@@ -7,9 +7,9 @@ const database = {
     }
 }
 
-export default async function(resource, resourceUuid) {
+export default async function(resource, resourceUuid, identifier) {
     try {
-        const cartData = await database.cart.data.getByResource(resource, resourceUuid);
+        const cartData = await database.cart.data.getByResource(resource, resourceUuid, identifier);
         return cartData
     } catch(error) {
         throw error

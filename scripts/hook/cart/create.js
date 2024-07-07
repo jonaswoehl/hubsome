@@ -18,20 +18,16 @@ const core = {
     }
 }
 
-export default async function (resource, resourceUuid, uuid) {
+export default async function (cartData) {
     try {
-        if (!uuid) {
-            uuid = createUuid();
+        if (!cartData.uuid) {
+            cartData.uuid = createUuid();
         }
-        await database.cart.data.create({
-            uuid,
-            resource,
-            resource_uuid: resourceUuid
-        });
+        await database.cart.data.create(cartData);
         await initializeDatabaseCart();
-        await updateSessionResourceCart(resourceUuid, resource);
+        await updateSessionResourceCart(cartData.resource_uuid, cartData.resource);
         await core.cache.session.rebuild("backend");
-        return getResourceByKey("cart", "uuid", uuid)
+        return getResourceByKey("cart", "uuid", cartData.uuid)
     } catch(error) {
         throw error
     }

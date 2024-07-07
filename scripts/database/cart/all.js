@@ -14,4 +14,26 @@ function get() {
     })
 }
 
-export {get};
+function getByResource(resource, resourceUuid) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "SELECT * FROM cart WHERE resource=? AND resource_uuid=?",
+            values: [resource, resourceUuid]
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                if (results.length > 0) {
+                    resolve(results)
+                } else {
+                    resolve(null)
+                }
+            }
+        })
+    })
+}
+
+export {
+    get,
+    getByResource
+}

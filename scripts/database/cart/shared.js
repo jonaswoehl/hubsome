@@ -35,11 +35,20 @@ const database = {
 }
 
 function calculateTotal(cartArticle) {
-    let priceTotal = 0;
-    for (const cartArticleItem of cartArticle) {
-        priceTotal += cartArticleItem.price_total
+    let priceSalesTotal = 0;
+    let priceCostTotal = 0;
+    if (cartArticle) {
+        for (const cartArticleItem of cartArticle) {
+            priceSalesTotal += cartArticleItem.price_total;
+            priceCostTotal += cartArticleItem.price_cost;
+        }
     }
-    return priceTotal
+    return {
+        price_sales: priceSalesTotal,
+        price_cost: priceCostTotal,
+        marge: priceSalesTotal && priceCostTotal ? (priceSalesTotal / priceCostTotal) - 1 : 0,
+        amount: cartArticle ? getItemAmount(cartArticle) : 0
+    }
 }
 
 function getItemAmount(cartArticle) {
@@ -58,12 +67,12 @@ function getItemAmount(cartArticle) {
 async function extendResource(cartItem) {
     try {
         const cartArticleUuid = await database.cart_has_resource.data.get(cartItem.uuid, "article");
+        // is the total amount of elements in the cart and thus may include duplicates
         const cartArticle = cartArticleUuid?.map(function(uuid) {
             return getResourceByKey("article", "uuid", uuid)
         }) ?? null;
         cartItem.article = database.cart_has_resource.shared.sortByAmount(cartArticle);
-        cartItem.price_total = cartArticle ? calculateTotal(cartItem.article) : 0;
-        cartItem.item_amount = cartArticle ? cartArticle.length : 0;
+        cartItem.total = calculateTotal(cartItem.article)
         cartItem.issuer = await database[cartItem.resource].data.get(cartItem.resource_uuid);
         cartItem.currency = null;
         const coreBusinessUuid = await database.setting.core.brand.getBusiness();

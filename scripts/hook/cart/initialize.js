@@ -5,10 +5,15 @@ const hook = {
     "cart/get-by-owner": getByOwner
 }
 
-export default async function (resource, resourceUuid) {
-    const cartExisting = await hook["cart/get-by-owner"](resource, resourceUuid);
+export default async function (resource, resourceUuid, identifier) {
+    const cartExisting = await hook["cart/get-by-owner"](resource, resourceUuid, identifier);
     if (cartExisting) {
         return cartExisting
     }
-    return await hook["cart/create"](resource, resourceUuid);
+    const cartData = {
+        resource,
+        resource_uuid: resourceUuid,
+        identifier
+    }
+    return await hook["cart/create"](cartData);
 }

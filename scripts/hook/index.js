@@ -23,6 +23,8 @@ import businessUpdate from "./business/update.js";
 import cartAddArticle from "./cart/add-article.js";
 import cartClear from "./cart/clear.js";
 import cartCreate from "./cart/create.js";
+import cartDelete from "./cart/delete.js";
+import cartDeleteArticle from "./cart/delete-article.js";
 import cartGetByOwner from "./cart/get-by-owner.js";
 import cartGet from "./cart/get.js";
 import cartInitialize from "./cart/initialize.js";
@@ -144,6 +146,8 @@ export default {
     "cart/checkout": orderCreateFromCart,
     "cart/create": cartCreate,
     "cart/clear": cartClear,
+    "cart/delete": cartDelete,
+    "cart/delete-article": cartDeleteArticle,
     "cart/get": cartGet,
     "cart/get-by-owner": cartGetByOwner,
     "cart/initialize": cartInitialize,

@@ -19,7 +19,7 @@ function get(cartUuid, resource) {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    resolve(results.map(function(item) {
+                    resolve(results.map(function (item) {
                         return item.resource_uuid
                     }))
                 } else {
@@ -40,7 +40,7 @@ function getByResource(resourceUuid, resource) {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    resolve(results.map(function(item) {
+                    resolve(results.map(function (item) {
                         return item.cart_uuid
                     }))
                 } else {
@@ -114,18 +114,37 @@ function update(cartUuid, resource, resourceArray) {
 }
 
 function add(cartUuid, resource, resourceUuid) {
-    return new Promise(function(resolve, reject) {
+    return new Promise(function (resolve, reject) {
         if (!resourceUuid) {
             throw "missing resource uuid"
         }
         connection.query({
             sql: "INSERT INTO cart_has_resource (cart_uuid, resource_uuid, resource) VALUES (?, ?, ?)",
             values: [cartUuid, resourceUuid, resource]
-        }, async function(error, results, fields) {
+        }, async function (error, results, fields) {
             if (error) {
                 reject(error)
             } else {
-              await database.cart.data.updateTimestamp(cartUuid);
+                await database.cart.data.updateTimestamp(cartUuid);
+                resolve()
+            }
+        })
+    })
+}
+
+function remove(cartUuid, resource, resourceUuid) {
+    return new Promise(function (resolve, reject) {
+        if (!resourceUuid) {
+            throw "missing resource uuid"
+        }
+        connection.query({
+            sql: "DELETE FROM cart_has_resource WHERE cart_uuid=? AND resource_uuid=? AND resource=?",
+            values: [cartUuid, resourceUuid, resource]
+        }, async function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                await database.cart.data.updateTimestamp(cartUuid);
                 resolve()
             }
         })
@@ -138,5 +157,6 @@ export {
     clear,
     getCart,
     update,
-    add
+    add,
+    remove
 }

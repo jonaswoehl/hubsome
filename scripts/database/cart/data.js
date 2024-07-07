@@ -1,7 +1,3 @@
-// --------------------------------------------------
-// needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database
-// --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
@@ -24,11 +20,11 @@ function get(cartUuid) {
     })
 }
 
-function getByResource(resource, resourceUuid) {
+function getByResource(resource, resourceUuid, identifier) {
     return new Promise(function(resolve, reject) {
         connection.query({
-            sql: "SELECT * FROM cart WHERE resource=? AND resource_uuid=?",
-            values: [resource, resourceUuid]
+            sql: "SELECT * FROM cart WHERE resource=? AND resource_uuid=? AND identifier=?",
+            values: [resource, resourceUuid, identifier ?? null]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)
@@ -94,4 +90,10 @@ function remove(cartUuid) {
     })
 }
 
-export {create, get, getByResource, updateTimestamp, remove};
+export {
+    create, 
+    get, 
+    getByResource, 
+    updateTimestamp, 
+    remove
+}

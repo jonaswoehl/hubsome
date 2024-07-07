@@ -46,56 +46,56 @@ async function rebuild(targetToRebuild, sessionIdToRebuild, options) {
     try {
         for (const target in cache) {
             try {
-            if (targetToRebuild && targetToRebuild !== target) {
-                continue
-            }
-            if (cache[target].size === 0) {
-                continue
-            }
-            for (const [ sessionId, sessionCache ] of cache[target].entries()) {
-                    try {
-                if (sessionIdToRebuild && sessionIdToRebuild !== sessionId) {
+                if (targetToRebuild && targetToRebuild !== target) {
                     continue
                 }
-                if (!options) {
-                    options = new RebuildOptionsInit(sessionCache);
+                if (cache[target].size === 0) {
+                    continue
                 }
-                const context = {};
-                if (sessionCache.connection) {
-                    context.connection = sessionCache.connection;
-                    if (options.locale) {
-                        context.connection.request.locale = options.locale;
-                    }
-                }
-                if (sessionCache._view) {
-                    context._view = sessionCache._view;
-                    context._layout = sessionCache._layout;
-                }
-                if (sessionCache.session) {
-                    if (options.locale) {
-                        sessionCache.session.locale = options.locale;
-                    }
-                    context.session = sessionCache.session;
-                }
-                switch (sessionCache.session.issuer?.[target].resource) {
-                    case "setup":
-                    case "user":
-                        buildForUser(context);
-                        break;
-                    case "member":
-                        await buildForMember(sessionCache.session.member.uuid, context, options);
-                        break;
-                    case "advisor":
-                        await buildForAdvisor(sessionCache.session.advisor.uuid, context, options);
-                        break;
-                    case "guest":
-                        await buildForGuest(context, options);
-                        break;
-                    case "api":
-                        await buildForApi(context);
-                        break;
-                }
-                set(sessionId, context, target);
+                for (const [ sessionId, sessionCache ] of cache[target].entries()) {
+                    try {
+                        if (sessionIdToRebuild && sessionIdToRebuild !== sessionId) {
+                            continue
+                        }
+                        if (!options) {
+                            options = new RebuildOptionsInit(sessionCache);
+                        }
+                        const context = {};
+                        if (sessionCache.connection) {
+                            context.connection = sessionCache.connection;
+                            if (options.locale) {
+                                context.connection.request.locale = options.locale;
+                            }
+                        }
+                        if (sessionCache._view) {
+                            context._view = sessionCache._view;
+                            context._layout = sessionCache._layout;
+                        }
+                        if (sessionCache.session) {
+                            if (options.locale) {
+                                sessionCache.session.locale = options.locale;
+                            }
+                            context.session = sessionCache.session;
+                        }
+                        switch (sessionCache.session.issuer?.[target].resource) {
+                            case "setup":
+                            case "user":
+                                buildForUser(context);
+                                break;
+                            case "member":
+                                await buildForMember(sessionCache.session.member.uuid, context, options);
+                                break;
+                            case "advisor":
+                                await buildForAdvisor(sessionCache.session.advisor.uuid, context, options);
+                                break;
+                            case "guest":
+                                await buildForGuest(context, options);
+                                break;
+                            case "api":
+                                await buildForApi(context);
+                                break;
+                        }
+                        set(sessionId, context, target);
                     } catch(error) {
                         console.log(error)
                     }
@@ -217,10 +217,14 @@ function updateResourceByUuid(resource, resourceData) {
 
 async function updateCart(resourceUuid, resource, sessionId) {
     try {
-        const cartData = await database.cart.data.getByResource(resource, resourceUuid);
-        await database.cart.shared.extendResource(cartData);
+        const cartAll = await database.cart.all.getByResource(resource, resourceUuid);
+        if (cartAll) {
+            for (const item of cartAll) {
+                await database.cart.shared.extendResource(item);
+            }
+        }
         const cacheSession = get(sessionId, "frontend");
-        cacheSession.cart = cartData;
+        cacheSession.cart = cartAll;
         set(sessionId, cacheSession, "frontend");
         return true
     } catch(error) {
@@ -231,11 +235,15 @@ async function updateCart(resourceUuid, resource, sessionId) {
 async function updateSessionResourceCart(resourceUuid, resource) {
     try {
         const sessionId = getSessionIdsByResource(resourceUuid);
-        const cartData = await database.cart.data.getByResource(resource, resourceUuid);
-        await database.cart.shared.extendResource(cartData);
+        const cartAll = await database.cart.all.getByResource(resource, resourceUuid);
+        if (cartAll) {
+            for (const item of cartAll) {
+                await database.cart.shared.extendResource(item);
+            }
+        }
         for (const item of sessionId) {
             const cacheSession = get(resource === "api" ? resourceUuid : item, resource === "api" ? "api" : "frontend");
-            cacheSession.session[resource].cart = cartData;
+            cacheSession.session[resource].cart = cartAll;
             set(item, cacheSession, "frontend");
         }
         return true
