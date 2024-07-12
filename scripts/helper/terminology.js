@@ -11,9 +11,9 @@ export default function(options) {
         const resource = core.cache.core.get("resource");
         switch (options.hash.type) {
             case "resource":
-                if (!setting.core.terminology.resource[options.hash.term] && options.hash.alias) {
+                if (!setting.core.terminology.resource[options.hash.term]) {
                     const resourceAliasData = resource.find(function(item) {
-                        return item.code === options.hash.alias && item.template === options.hash.term
+                        return item.code === options.hash.term
                     })
                     if (!resourceAliasData) {
                         throw `resource ${options.hash.term} not found`

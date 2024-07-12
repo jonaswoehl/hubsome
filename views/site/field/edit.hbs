@@ -23,6 +23,15 @@
                         <option value="{{uuid}}" {{#has uuid "===" ../type}}selected{{/has}}>{{name}}</option>
                     {{/foreach}}
                 </select>
+                <label for="type">Datenquelle Resource</label>
+                <select name="source_resource">
+                    <option>-</option>
+                    {{#foreach @root.resource}}
+                        {{#has this "!==" ../resource}}
+                            <option value="{{this}}" {{#has this "===" ../source_resource}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
+                        {{/has}}
+                    {{/foreach}}
+                </select>
             </section>
             <section>
                 <label for="prefix">Prefix</label>

@@ -7,8 +7,13 @@
                         {{#has (instanceOf this) "regex" "article|business|component|cookie|country|division|navigation|policy|role|section|tag"}}{{name}}{{/has}}
                         {{#has (instanceOf this) "regex" "advisor|member|user"}}{{first_name}} {{last_name}}{{/has}}
                         {{#has (instanceOf this) "regex" "page|post"}}{{title}}{{/has}}
+                        {{#has (instanceOf this) "regex" "shared"}}
+                            {{#get @root.resource (concat "code:" _resource_alias)}}
+                                {{lookup ../this identifier}}
+                            {{/get}}
+                        {{/has}}
                     </span>
-                    <span class="resource">{{terminology type="resource" term=(instanceOf this)}}</span>
+                    <span class="resource">{{terminology type="resource" term=(instanceOf this type="prefer_alias")}}</span>
                     <span class="remove icon-toggle">x</span>
                 </div>
             {{/foreach}}
@@ -22,8 +27,13 @@
                     {{#has (instanceOf this) "regex" "article|business|component|cookie|country|division|navigation|policy|role|section|tag"}}{{name}}{{/has}}
                     {{#has (instanceOf this) "regex" "advisor|member|user"}}{{first_name}} {{last_name}}{{/has}}
                     {{#has (instanceOf this) "regex" "page|post"}}{{title}}{{/has}}
+                    {{#has (instanceOf this) "regex" "shared"}}
+                        {{#get @root.resource (concat "code:" _resource_alias)}}
+                            {{lookup ../this identifier}}
+                        {{/get}}
+                    {{/has}}
                 </span>
-                <span class="resource">{{terminology type="resource" term=(instanceOf this)}}</span>
+                <span class="resource">{{terminology type="resource" term=(instanceOf this type="prefer_alias")}}</span>
                 <span class="remove icon-toggle hidden">x</span>
             </div>
         {{/foreach}}

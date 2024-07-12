@@ -162,7 +162,7 @@
                     {{/has}}
                " class="item">
                     {{#has (instanceOf this) "regex" "article"}}
-                        <div>{{{avatar first_initial=name}}}</div>
+                        <div>{{{avatar first_initial=name size="s"}}}</div>
                         <div>
                             <div>
                                 <span>{{name}}</span>
@@ -173,7 +173,7 @@
                         <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "backup"}}
-                        <div>{{{avatar first_initial=name}}}</div>
+                        <div>{{{avatar first_initial=name size="s"}}}</div>
                         <div>{{name}}</div>
                         <div>
                             {{resource}}
@@ -182,7 +182,7 @@
                         <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "cart"}}
-                        <div>{{{avatar first_initial=uuid}}}</div>
+                        <div>{{{avatar first_initial=uuid size="s"}}}</div>
                         <div>
                             {{#with issuer}}
                                 <span>{{first_name}}</span>
@@ -194,7 +194,7 @@
                         <div>{{format "date" "dd.mm.yyyy hh:mm" updated_at}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "cookie"}}
-                        <div>{{{avatar first_initial=name}}}</div>
+                        <div>{{{avatar first_initial=name size="s"}}}</div>
                         <div>
                             {{name}}
                         </div>
@@ -202,7 +202,7 @@
                         <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "order"}}
-                        <div>{{{avatar first_initial=reference_number}}}</div>
+                        <div>{{{avatar first_initial=reference_number size="s"}}}</div>
                         <div>
                             <div>
                                 <span>{{reference_number}}</span>
@@ -227,7 +227,7 @@
                         <div>{{status}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "promotion"}}
-                        <div>{{{avatar first_initial=title}}}</div>
+                        <div>{{{avatar first_initial=title size="s"}}}</div>
                         <div>
                             <div>
                                 <span>{{title}}</span>
@@ -238,7 +238,7 @@
                         <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "page|post"}}
-                        <div>{{{avatar first_initial=title}}}</div>
+                        <div>{{{avatar first_initial=title size="s"}}}</div>
                         <div>
                             <div>
                                 <span>{{title}}</span>
@@ -249,7 +249,7 @@
                         <div class="icon">{{#if restricted}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "business|field|membership|tag|api|division|policy|role"}}
-                        <div>{{{avatar first_initial=name}}}</div>
+                        <div>{{{avatar first_initial=name size="s"}}}</div>
                         <div>
                             <div>
                                 <span>{{name}}</span>
@@ -259,7 +259,7 @@
                         <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "resource"}}
-                        <div>{{{avatar first_initial=name}}}</div>
+                        <div>{{{avatar first_initial=name size="s"}}}</div>
                         <div>
                             {{name}}
                         </div>
@@ -268,7 +268,7 @@
                     {{/has}}
                     {{#has (instanceOf this) "regex" "shared"}}
                         {{#get @root.resource (concat "code:" _resource_alias)}}
-                            <div>{{{avatar first_initial=(lookup ../this identifier)}}}</div>
+                            <div>{{{avatar first_initial=(lookup ../this identifier) size="s"}}}</div>
                             <div>
                                 {{lookup ../this identifier}}
                             </div>
@@ -277,7 +277,7 @@
                         {{/get}}
                     {{/has}}
                     {{#has (instanceOf this) "regex" "script"}}
-                        <div>{{{avatar first_initial=name}}}</div>
+                        <div>{{{avatar first_initial=name size="s"}}}</div>
                         <div>
                             {{name}}
                         </div>
@@ -285,7 +285,7 @@
                         <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "vacancy"}}
-                        <div>{{{avatar first_initial=title}}}</div>
+                        <div>{{{avatar first_initial=title size="s"}}}</div>
                         <div>
                             <div>
                                 <span>{{title}}</span>
@@ -295,7 +295,7 @@
                         <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "advisor|member|user"}}
-                        <div>{{{avatar first_initial=first_name last_initial=last_name}}}</div>
+                        <div>{{{avatar first_initial=first_name last_initial=last_name size="s"}}}</div>
                         <div>
                             <div>
                                 <span>{{#if title}}{{title}} {{/if}}{{first_name}} {{last_name}}</span>
@@ -310,7 +310,7 @@
                         <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "navigation"}}
-                        <div>{{{avatar first_initial=name}}}</div>
+                        <div>{{{avatar first_initial=name size="s"}}}</div>
                         <div>
                             {{name}}
                         </div>
@@ -330,7 +330,7 @@
                         <div>{{locale}}</div>
                     {{/has}}
                     {{#has ../../resource_string "regex" "locale"}}
-                        <div>{{{avatar first_initial=name}}}</div>
+                        <div>{{{avatar first_initial=name size="s"}}}</div>
                         <div>
                             {{lookup this @root.setting.core.language.available.[0].locale}}
                         </div>

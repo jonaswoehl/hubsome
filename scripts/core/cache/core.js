@@ -1,7 +1,7 @@
 import * as database from "../../database/index.js";
 import * as config from "../../../config.js";
 import * as locale from "../../locale/index.js";
-import { markField } from "../../database/field/shared.js";
+import { markField, extendFieldData } from "../../database/field/shared.js";
 import { getResourceUrl } from "../../route/site.js";
 
 import path from "path";
@@ -912,6 +912,7 @@ async function initializeDatabaseResource() {
             if (resources) {
                 for (const resourceItem of resources) {
                     markField(item.code, resourceItem);
+                    await extendFieldData(resourceItem);
                     try {
                         resourceItem.url = getResourceUrl(resourceItem);
                     } catch(error) {};

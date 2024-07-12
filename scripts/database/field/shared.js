@@ -1,9 +1,17 @@
 import connection from "../setup/connection.js";
 import * as fieldData from "./data.js";
+import * as sharedData from "../shared/data.js";
+import * as databaseResourceAll from "../resource/all.js";
 import * as core from "../../core/index.js";
 const database = {
     field: {
         data: fieldData
+    },
+    resource: {
+        all: databaseResourceAll
+    },
+    shared: {
+        data: sharedData
     }
 }
 
@@ -46,7 +54,7 @@ const typeDefault = [
     {
         uuid: "integer",
         name: "Ganzzahl",
-        sql_type: "BIGINT(10,4)"
+        sql_type: "BIGINT(20)"
     },
     {
         uuid: "boolean",
@@ -60,7 +68,8 @@ const typeDefault = [
     },
     {
         uuid: "multi_select",
-        name: "Multi Select"
+        name: "Multi Select",
+        sql_type: "TEXT"
     }
 ];
 
@@ -253,6 +262,38 @@ function extend(fieldItem) {
     }
 }
 
+async function extendFieldData(resourceData) {
+    const resourceAll = await database.resource.all.get();
+    for (const fieldItem of resourceData.field) {
+        if (!fieldItem.source_resource) {
+            continue
+        }
+        if (!resourceData[fieldItem.code]) {
+            continue
+        }
+        switch (fieldItem.type) {
+            case "multi_select":
+                const extendedData = [];
+                for (const uuid of resourceData[fieldItem.code].split(",")) {
+                    const data = await database.shared.data.get(uuid, fieldItem.code);
+                    markField(fieldItem.code, data);
+                    const sourceResource = resourceAll.find(function(item) {
+                        return item.code === fieldItem.source_resource
+                    })
+                    if (sourceResource) {
+                        data._resource = sourceResource.template;
+                        data._resource_alias = sourceResource.code;
+                    }
+                    extendedData.push(data)
+                }
+                resourceData[fieldItem.code] = extendedData;
+                console.log(resourceData)
+                break;
+        }
+    }
+    return resourceData
+}
+
 export {
     resource,
     typeDefault,
@@ -264,5 +305,6 @@ export {
     markField,
     segmentField,
     extend,
-    getResourceValid
+    getResourceValid,
+    extendFieldData
 }
