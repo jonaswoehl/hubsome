@@ -298,7 +298,13 @@
                         <div>{{{avatar first_initial=first_name last_initial=last_name size="s"}}}</div>
                         <div>
                             <div>
-                                <span>{{#if title}}{{title}} {{/if}}{{first_name}} {{last_name}}</span>
+                                {{#if _resource_alias}}
+                                    {{#get @root.resource (concat "code:" _resource_alias)}}
+                                        <span>{{lookup ../this identifier}}</span>
+                                    {{/get}}
+                                {{else}}
+                                    <span>{{#if title}}{{title}} {{/if}}{{first_name}} {{last_name}}</span>
+                                {{/if}}
                             </div>
                             <div class="description">{{email}}</div>
                         </div>
