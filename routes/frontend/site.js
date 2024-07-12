@@ -122,6 +122,7 @@ router.get("/*", async function (req, res) {
         res.locals.connection.request.resource = siteDataForIssuer._resource;
         res.locals.connection.request.resource_uuid = siteDataForIssuer.uuid;
         res.locals.connection.request.resource_slug = siteDataForIssuer.slug;
+        res.locals.connection.request.site = siteDataForIssuer;
         const isPrivate = accessIsPrivate(req, res);
         if (isPrivate) {
             return res.render("private", getPrivateRenderingOptions())
