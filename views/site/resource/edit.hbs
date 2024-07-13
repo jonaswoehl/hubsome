@@ -1,31 +1,43 @@
 {{#get @root.resource (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "resource/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
-        <div>
-            {{> resource-edit-header}}
-            <section>
-                <label for="code">ID</label>
-                <input type="text" name="code" value="{{code}}">
-                <label for="name">Bezeichnung</label>
-                <input type="text" name="name" value="{{name}}">
-                <label for="description">Beschreibung</label>
-                <textarea name="description" placeholder="Beschreibung">{{description}}</textarea>
-                <label for="template">Vorlage</label>
-                <select name="template">
-                    {{#foreach @root.template_valid}}
-                        <option value="{{this}}" {{#has this "===" ../template}}selected{{/has}}>{{#has this "===" "shared"}}Blank{{else}}{{terminology type="resource" term=this}}{{/has}}</option>
-                    {{/foreach}}
-                </select>
-                <label for="identifier">Identifier</label>
-                <select name="identifier">
-                    {{#with (lookup @root code)}}
-                        {{#foreach (object "keys" this.[0])}}
-                            <option value="{{this}}" {{#has this "===" ../../identifier}}selected{{/has}}>{{this}}</option>
-                        {{/foreach}}
-                    {{/with}}
-                </select>
-            </section>
+        {{> resource-edit-header}}
+        <div class="content-slider">
+            <nav>
+                <div>Allgemein</div>
+                <div>Kategorisierung</div>
+            </nav>
+            <div>
+                <div>
+                    <section class="tile">
+                        <label for="code">ID</label>
+                        <input type="text" name="code" value="{{code}}">
+                        <label for="name">Bezeichnung</label>
+                        <input type="text" name="name" value="{{name}}">
+                    </section>
+                    <section class="tile">
+                        <label for="description">Beschreibung</label>
+                        <textarea name="description" placeholder="Beschreibung">{{description}}</textarea>
+                    </section>
+                </div>
+                <div>
+                    <section class="tile">
+                        <label for="template">Vorlage</label>
+                        <select name="template">
+                            {{#foreach @root.template_valid}}
+                                <option value="{{this}}" {{#has this "===" ../template}}selected{{/has}}>{{#has this "===" "shared"}}Blank{{else}}{{terminology type="resource" term=this}}{{/has}}</option>
+                            {{/foreach}}
+                        </select>
+                        <label for="identifier">Identifier</label>
+                        <select name="identifier">
+                            {{#with (lookup @root code)}}
+                                {{#foreach (object "keys" this.[0])}}
+                                    <option value="{{this}}" {{#has this "===" ../../identifier}}selected{{/has}}>{{this}}</option>
+                                {{/foreach}}
+                            {{/with}}
+                        </select>
+                    </section>
+                </div>
+            </div>
         </div>
-        <aside>
-        </aside>
     </form>
 {{/get}}

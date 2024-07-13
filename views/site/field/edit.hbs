@@ -1,51 +1,58 @@
 {{#get @root.field (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "field/update" target=":is(input, select, textarea)[name]:not([name=query])" option-uuid=uuid}}>
-        <article>
-            {{> resource-edit-header}}
-            <section>
-                <label for="name">Bezeichnung</label>
-                <input type="text" name="name" placeholder="Bezeichnung" value="{{name}}">
-                <label for="code">ID</label>
-                <input type="text" name="code" placeholder="ID" value="{{code}}">
-                <label for="description">Beschreibung</label>
-                <textarea name="description" rows="4">{{description}}</textarea>
-            </section>
-            <section>
-                <label for="resource">Ressource</label>
-                <select name="resource">
-                    {{#foreach @root.resource}}
-                        <option value="{{this}}" {{#has this "===" ../resource}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
-                    {{/foreach}}
-                </select>
-                <label for="type">Datentyp</label>
-                <select name="type">
-                    {{#foreach @root.type}}
-                        <option value="{{uuid}}" {{#has uuid "===" ../type}}selected{{/has}}>{{name}}</option>
-                    {{/foreach}}
-                </select>
-                <label for="type">Datenquelle Resource</label>
-                <select name="source_resource">
-                    <option>-</option>
-                    {{#foreach @root.resource}}
-                        {{#has this "!==" ../resource}}
-                            <option value="{{this}}" {{#has this "===" ../source_resource}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
-                        {{/has}}
-                    {{/foreach}}
-                </select>
-            </section>
-            <section>
-                <label for="prefix">Prefix</label>
-                <input type="text" name="prefix" value="{{prefix}}" placeholder="Prefix">
-                <label for="suffix">Suffix</label>
-                <input type="text" name="suffix" value="{{suffix}}" placeholder="Suffix">
-            </section>
-            <section>
-                <label for="localize">Übersetzungen erfassen</label>
-                {{> input/toggle name="localize" active=localize}}
-            </section>
-        </article>
-        <aside>
-
-        </aside>
+        {{> resource-edit-header}}
+        <div class="content-slider">
+            <nav>
+                <div>Allgemein</div>
+                <div>Datenverarbeitung</div>
+            </nav>
+            <div>
+                <div>
+                    <section class="tile">
+                        <label for="name">Bezeichnung</label>
+                        <input type="text" name="name" placeholder="Bezeichnung" value="{{name}}">
+                        <label for="description">Beschreibung</label>
+                        <textarea name="description" rows="4">{{description}}</textarea>
+                    </section>
+                    <section class="tile">
+                        <label for="localize">Übersetzungen erfassen</label>
+                        {{> input/toggle name="localize" active=localize}}
+                    </section>
+                </div>
+                <div>
+                    <section class="tile">
+                        <label for="code">ID</label>
+                        <input type="text" name="code" placeholder="ID" value="{{code}}">
+                        <label for="resource">Ressource</label>
+                        <select name="resource">
+                            {{#foreach @root.resource}}
+                                <option value="{{this}}" {{#has this "===" ../resource}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
+                            {{/foreach}}
+                        </select>
+                        <label for="type">Datentyp</label>
+                        <select name="type">
+                            {{#foreach @root.type}}
+                                <option value="{{uuid}}" {{#has uuid "===" ../type}}selected{{/has}}>{{name}}</option>
+                            {{/foreach}}
+                        </select>
+                        <label for="type">Datenquelle Resource</label>
+                        <select name="source_resource">
+                            <option>-</option>
+                            {{#foreach @root.resource}}
+                                {{#has this "!==" ../resource}}
+                                    <option value="{{this}}" {{#has this "===" ../source_resource}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
+                                {{/has}}
+                            {{/foreach}}
+                        </select>
+                    </section>
+                    <section class="tile">
+                        <label for="prefix">Prefix</label>
+                        <input type="text" name="prefix" value="{{prefix}}" placeholder="Prefix">
+                        <label for="suffix">Suffix</label>
+                        <input type="text" name="suffix" value="{{suffix}}" placeholder="Suffix">
+                    </section>
+                </div>
+            </div>
+        </div>
     </form>
 {{/get}}
