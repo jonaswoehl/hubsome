@@ -14,9 +14,57 @@ function get() {
     })
 }
 
+function getBySourceResource(sourceResource, sourceResourceUuid) {
+    return new Promise(function (resolve, reject) {
+        connection.query({
+            sql: "SELECT * FROM resource_has_resource WHERE source_resource=? AND source_resource_uuid=?",
+            values: [sourceResource, sourceResourceUuid]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve(results.length > 0 ? results : null)
+            }
+        })
+    })
+}
+
+function getBySourceResourceAndCode(sourceResource, sourceResourceUuid, code) {
+    return new Promise(function (resolve, reject) {
+        connection.query({
+            sql: "SELECT * FROM resource_has_resource WHERE source_resource=? AND source_resource_uuid=? AND code=?",
+            values: [sourceResource, sourceResourceUuid, code]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve(results.length > 0 ? results : null)
+            }
+        })
+    })
+}
+
+function getByTargetResource(targetResource, targetResourceUuid) {
+    return new Promise(function (resolve, reject) {
+        connection.query({
+            sql: "SELECT * FROM resource_has_resource WHERE target_resource=? AND target_resource_uuid=?",
+            values: [targetResource, targetResourceUuid]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve(results.length > 0 ? results : null)
+            }
+        })
+    })
+}
+
 function update(sourceResource, sourceResourceUuid, code, dataArray) {
     return new Promise(async function (resolve, reject) {
         await clearBySourceResourceAndUuid(sourceResource, sourceResourceUuid);
+        if (!dataArray) {
+            return resolve()
+        }
         const insertArray = [];
         for (const item of dataArray) {
             const {
@@ -55,6 +103,9 @@ function clearBySourceResourceAndUuid(sourceResource, sourceResourceUuid) {
 
 export { 
     get,
+    getBySourceResource,
+    getBySourceResourceAndCode,
+    getByTargetResource,
     update,
     clearBySourceResourceAndUuid
 }

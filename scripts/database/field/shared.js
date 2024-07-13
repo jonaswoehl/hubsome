@@ -3,12 +3,16 @@ import * as fieldData from "./data.js";
 import * as sharedData from "../shared/data.js";
 import * as databaseResourceAll from "../resource/all.js";
 import * as core from "../../core/index.js";
+import * as databaseResourceHasResourceAll from "../resource_has_resource/all.js";
 const database = {
     field: {
         data: fieldData
     },
     resource: {
         all: databaseResourceAll
+    },
+    resource_has_resource: {
+        all: databaseResourceHasResourceAll
     },
     shared: {
         data: sharedData
@@ -114,22 +118,43 @@ function insertColumn(resource, columnName, dataType) {
 }
 
 
-function updateResourceField(resource, resourceUuid, fieldValue, fieldData) {
-    return new Promise(async function (resolve, reject) {
-        try {
-            connection.query({
-                sql: `UPDATE ${resource} SET ${fieldData.code}=? WHERE uuid=?`,
-                values: [fieldValue, resourceUuid]
-            }, function (error, results, fields) {
-                if (error) {
-                    reject(error)
-                } else {
-                    resolve()
-                }
+async function updateResourceField(resource, resourceUuid, fieldValue, fieldData) {
+    switch (fieldData.type) {
+        case "multi_select":
+            await setResourceHasResourceField(resource, resourceUuid, fieldValue, fieldData);
+            return true
+        default:
+            await setResourceFieldValue(resource, resourceUuid, fieldValue, fieldData);
+            return true
+    }
+}
+
+async function setResourceHasResourceField(resource, resourceUuid, fieldValue, fieldData) {
+    const dataArray = [];
+    if (fieldValue) {
+        for (const uuid of fieldValue.split(",")) {
+            dataArray.push({
+                target_resource_uuid: uuid,
+                target_resource: fieldData.source_resource
             })
-        } catch (error) {
-            reject(error)
         }
+    }
+    await database.resource_has_resource.all.update(resource, resourceUuid, fieldData.code, dataArray.length > 0 ? dataArray : null)
+    return true
+}
+
+function setResourceFieldValue(resource, resourceUuid, fieldValue, fieldData) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: `UPDATE ${resource} SET ${fieldData.code}=? WHERE uuid=?`,
+            values: [fieldValue, resourceUuid]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
     })
 }
 
@@ -268,13 +293,14 @@ async function extendFieldData(resourceData) {
         if (!fieldItem.source_resource) {
             continue
         }
-        if (!resourceData[fieldItem.code]) {
-            continue
-        }
         switch (fieldItem.type) {
             case "multi_select":
                 const extendedData = [];
-                for (const uuid of resourceData[fieldItem.code].split(",")) {
+                const linkedResources = await database.resource_has_resource.all.getBySourceResourceAndCode(fieldItem.resource, resourceData.uuid, fieldItem.code);
+                if (!linkedResources) {
+                    continue
+                }
+                for (const { target_resource_uuid: uuid } of linkedResources) {
                     const data = await database.shared.data.get(uuid, fieldItem.code);
                     markField(fieldItem.code, data);
                     const sourceResource = resourceAll.find(function(item) {
@@ -287,7 +313,6 @@ async function extendFieldData(resourceData) {
                     extendedData.push(data)
                 }
                 resourceData[fieldItem.code] = extendedData;
-                console.log(resourceData)
                 break;
         }
     }
