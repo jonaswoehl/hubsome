@@ -1,5 +1,7 @@
 import connection from "../setup/connection.js";
 import * as database from "../index.js";
+import { getResourceByKey } from "../../core/cache/core.js";
+import { clearBySourceResourceAndUuid } from "../resource_has_resource/all.js";
 
 function create(resourceData, resourceCode) {
     return new Promise(function (resolve, reject) {
@@ -25,7 +27,7 @@ function get(resourceUuid, resourceCode) {
         connection.query({
             sql: "SELECT * FROM ?? WHERE uuid=?",
             values: [resourceCode, resourceUuid]
-        }, async function (error, results, fields) {
+        }, function (error, results, fields) {
             if (error) {
                 reject(error)
             } else {
@@ -39,15 +41,136 @@ function get(resourceUuid, resourceCode) {
     })
 }
 
+/**
+ * 
+ * @param {*} resourceUuid 
+ * @param {*} resource 
+ * @returns 
+ */
+function getParentUuid(resourceUuid, resource, code) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "SELECT * FROM resource_has_resource WHERE target_resource_uuid=? AND target_resource=? AND code=?",
+            values: [resourceUuid, resource, code]
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                if (results.length > 0) {
+                    resolve(results[0].source_resource_uuid)
+                } else {
+                    resolve(null)
+                }
+            }
+        })
+    })
+}
+
+/**
+ * 
+ * @param {string} resourceUuid 
+ * @param {string} resource 
+ * @param {string} code 
+ * @param {boolean} skipExtend 
+ * @returns 
+ */
+async function getParent(resourceUuid, resource, code) {
+    const parentUuid = await getParentUuid(resourceUuid, resource, code);
+    if (!parentUuid) {
+        return null
+    }
+    try {
+        const cached = getResourceByKey(resource, "uuid", parentUuid);
+        if (cached) {
+            console.log(`got parent ${resource} with uuid ${resourceUuid} from cache`)
+            return cached
+        }
+    } catch(error) {};
+    const data = await database[resource].data.get(parentUuid);
+    if (!data) {
+        return data
+    }
+    await database[resource].shared.extend(data, {
+        recursive: false,
+        issuer: "shared_get_parent"
+    });
+    return data
+}
+
+/**
+ * 
+ * @param {*} resourceUuid 
+ * @param {*} resource 
+ * @param {*} code 
+ * @returns 
+ */
+function getChildrenUuid(resourceUuid, resource, code) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "SELECT * FROM resource_has_resource WHERE target_resource_uuid=? AND target_resource=? AND code=?",
+            values: [resourceUuid, resource, code]
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                if (results.length > 0) {
+                    resolve(results.map(function(item) {
+                        return item.target_resource_uuid
+                    }))
+                } else {
+                    resolve(null)
+                }
+            }
+        })
+    })
+}
+
+/**
+ * 
+ * @param {*} resourceUuid 
+ * @param {*} resource 
+ * @param {*} code 
+ * @returns 
+ */
+async function getChildren(resourceUuid, resource, code) {
+    const childrenUuid = await getChildrenUuid(resourceUuid, resource, code);
+    if (!childrenUuid) {
+        return null
+    }
+    const result = [];
+    try {
+        for (const uuid of childrenUuid) {
+            const cached = getResourceByKey(resource, "uuid", uuid);
+            if (cached) {
+                console.log(`got child ${resource} with uuid ${uuid} from cache`)
+                result.push(cached)
+            }
+        }
+        return result
+    } catch(error) {};
+    for (const uuid of childrenUuid) {
+        const data = await database[resource].data.get(uuid);
+        await database[resource].shared.extend(data, {
+            recursive: false,
+            issuer: "shared_get_children"
+        });
+        result.push(data)
+    }
+    return result.length > 0 ? result : null
+}
+
+
+
 function remove(resourceUuid, resourceCode) {
     return new Promise(function (resolve, reject) {
         connection.query({
             sql: "DELETE FROM ?? WHERE uuid=?",
             values: [resourceCode, resourceUuid]
-        }, function (error, results, fields) {
+        }, async function (error, results, fields) {
             if (error) {
                 reject(error)
             } else {
+                await clearBySourceResourceAndUuid(resourceCode, resourceUuid);
                 resolve()
             }
         })
@@ -95,14 +218,18 @@ function updateProperty(resource, uuid, property, value) {
  * @param { array } resourcesToExtend 
  * @returns the modified resourceData object
  */
-async function extend(resourceData, resource, resourcesToExtend) {
+async function extend(resourceData, resource, resourcesToExtend, skipExtend) {
     for (const { resource: item, code } of resourcesToExtend) {
         resourceData[code] = await database.resource_has_resource.all.getBySourceResourceAndCode(resource, resourceData.uuid, code);
         if (resourceData[code]) {
             const extended = [];
             for (const uuid of resourceData[code]) {
                 const data = await database[item].data.get(uuid);
-                await database[item].shared.extend(data);
+                if (!skipExtend) {
+                    await database[item].shared.extend(data, {
+                        issuer: "shared_extend"
+                    });
+                }
                 extended.push(data)
             }
             resourceData[code] = extended
@@ -114,6 +241,8 @@ async function extend(resourceData, resource, resourcesToExtend) {
 export {
     create,
     get,
+    getParent,
+    getChildren,
     remove,
     update,
     updateProperty,

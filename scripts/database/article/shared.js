@@ -1,88 +1,91 @@
-import * as article_has_resource from "../article_has_resource/index.js";
 import * as databaseFile from "../file/index.js";
 import * as databaseSetting from "../setting/index.js";
 import * as databaseBusiness from "../business/index.js";
-import { get as getPromotionData } from "../promotion/data.js"
-import { getByResource } from "../promotion_has_resource/data.js";
-import { extend as extendTag } from "../tag/shared.js";
-import { get } from "./data.js";
 import * as file from "../../file/index.js";
 import * as core from "../../core/index.js"
 import * as config from "../../../config.js";
+import { extend as sharedExtend, getParent as sharedGetParent, getChildren as sharedGetChildren } from "../shared/data.js";
 import { markField } from "../field/shared.js";
 const database = {
-    article: {
-        data: {
-            get
-        }
-    },
-    article_has_resource,
     business: databaseBusiness,
-    promotion: {
-        data: {
-            get: getPromotionData
-        }
-    },
-    promotion_has_resource: {
-        data: {
-            getByResource
-        }
-    },
-    tag: {
-        shared: {
-            extend: extendTag
-        }
-    },
     file: databaseFile,
     setting: databaseSetting
 }
 
+const extendableResources = [
+    {
+        resource: "article",
+        code: "child"
+    },
+    {
+        resource: "tag",
+        code: "tag"
+    },
+    {
+        resource: "promotion",
+        code: "promotion"
+    }
+]
+
 async function extend(articleItem, options) {
     try {
+        console.log(articleItem.name)
         articleItem.config = JSON.parse(articleItem.config);
-        const settingCoreArticle = await database.setting.core.article.get();
-        const parentData = await database.article_has_resource.article.getArticleParent(articleItem.uuid);
-        if (options?.recursive !== false && parentData && settingCoreArticle.relationship.parent.inherit) {
-            await extend(parentData)
-            if (!options || "parent_overwrite" in options === false || options.parent_overwrite === true) {
-                if (settingCoreArticle.relationship.parent.overwrite == true) {
-                    checkParentOverwrite(articleItem, parentData);
-                    function checkParentOverwrite(item, parent) {
-                        if (item === null) {
-                            return
-                        }
-                        for (const key in item) {
-                            if (item[key] === null || item[key] === "") {
-                                item[key] = parent[key]
-                            }
-                            if (typeof item[key] === "object") {
-                                checkParentOverwrite(item[key], parent[key])
+        articleItem.parent = null;
+        articleItem.child = null;
+        switch (options?.issuer) {
+            case "shared_get_children":
+            case "shared_extend":
+                break;
+            case "shared_get_parent":
+                await sharedExtend(articleItem, "article", extendableResources, true);
+                break;
+            default:
+                await sharedExtend(articleItem, "article", extendableResources);
+                break;
+        }
+        if (!articleItem.version) {
+            articleItem.parent = await sharedGetParent(articleItem.uuid, "article", "child");
+            if (options?.recursive !== false) {
+                const settingCoreArticle = await database.setting.core.article.get();
+                if (articleItem.parent && settingCoreArticle.relationship.parent.inherit) {
+                    if (!options || "parent_overwrite" in options === false || options.parent_overwrite === true) {
+                        if (settingCoreArticle.relationship.parent.overwrite == true) {
+                            checkParentOverwrite(articleItem, articleItem.parent);
+                            function checkParentOverwrite(item, parent) {
+                                if (!item || !parent) {
+                                    return
+                                }
+                                for (const key in item) {
+                                    switch (key) {
+                                        case "child":
+                                            continue;
+                                        default:
+                                            if (item[key] === null || item[key] === "") {
+                                                item[key] = parent[key]
+                                            }
+                                            if (typeof item[key] === "object" && typeof parent[key] === "object") {
+                                                checkParentOverwrite(item[key], parent[key])
+                                            }
+                                            break;
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
         }
-        articleItem.parent = parentData;
-        articleItem.children = await database.article_has_resource.article.getArticleChildrenUuid(articleItem.uuid);
-        if (articleItem.children) {
-            const resultArray = [];
-            for (const uuid of articleItem.children) {
-                const articleData = await database.article.data.get(uuid);
-                await extend(articleData, {
-                    recursive: false
-                })
-                resultArray.push(articleData)
-            }
-            articleItem.children = resultArray;
-        }
         articleItem.file = {
             media: {
                 avatar: await database.file.all.getByPathRegex(file.utility.createMediaPathRelative("article", articleItem.uuid, "avatar")),
                 custom: await database.file.all.getByPathRegex(file.utility.createMediaPathRelative("article", articleItem.uuid, "custom"))
-            },
-            file: await database.article_has_resource.file.getFile(articleItem.uuid)
-        };
+            }
+        }
+        await sharedExtend(articleItem.file, "article", [{
+            resource: "file",
+            code: "file"
+        }])
         const cacheCoreSetting = core.cache.core.get("setting", false);
         const urlRoot = cacheCoreSetting.core.link.root.url ?? config.app.url;
         for (const mediaType in articleItem.file.media) {
@@ -93,38 +96,20 @@ async function extend(articleItem, options) {
                 item.url = `${urlRoot}/${config.app.media.directory}${item.path}/${item.name}.${item.extension}`;
             }
         }
-        articleItem.membership = await database.article_has_resource.membership.getMembership(articleItem.uuid);
-        articleItem.tag = await database.article_has_resource.tag.getTag(articleItem.uuid);
-        if (articleItem.tag) {
-            for (const item of articleItem.tag) {
-                await database.tag.shared.extend(item)
-            }
-            if (settingCoreArticle.relationship.parent.overwrite && parentData?.tag) {
-                for (const parentTagItem of parentData.tag) {
-                    articleItem.tag.push(parentTagItem)
-                }
-            }
-        }
         if (articleItem.vendor_uuid) {
             articleItem.vendor = await database.business.data.get(articleItem.vendor_uuid);
             await database.business.shared.extend(articleItem.vendor);
-        }
-        articleItem.promotion = await database.promotion_has_resource.data.getByResource(articleItem.uuid, "article");
-        if (articleItem.promotion) {
-            const promotion = [];
-            for (const uuid of articleItem.promotion) {
-                promotion.push(await database.promotion.data.get(uuid))
-            }
-            articleItem.promotion = promotion;
         }
         markField("article", articleItem);
         articleItem._resource = "article";
         return articleItem
     } catch (error) {
+        console.log(error)
         throw error
     }
 }
 
 export { 
-    extend 
+    extend,
+    extendableResources
 }

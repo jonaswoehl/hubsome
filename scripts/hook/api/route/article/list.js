@@ -39,8 +39,8 @@ export default async function (apiData, sessionId, query) {
             const result = [];
             for (const item of articleArray) {
                 result.push(item)
-                if (item.version && item.children) {
-                    for (const child of item.children) {
+                if (item.version && item.child) {
+                    for (const child of item.child) {
                         result.push(child);
                     }
                 }

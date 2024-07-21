@@ -1,14 +1,9 @@
 import { remove } from "../../database/article/data.js";
-import { remove as articleHasResourceRemoveArticle } from "../../database/article_has_resource/article.js";
+import { remove as sharedRemove } from "../../database/shared/data.js";
 const database = {
     article: {
         data: {
             remove
-        }
-    },
-    article_has_resource: {
-        article: {
-            remove: articleHasResourceRemoveArticle
         }
     }
 }
@@ -30,7 +25,7 @@ import deleteForResource from "../file/media/delete-for-resource.js";
 export default async function (articleUuid) {
     try {
         await database.article.data.remove(articleUuid);
-        await database.article_has_resource.article.remove(articleUuid);
+        await sharedRemove(articleUuid, "article");
         await deleteForResource("article", articleUuid);
         await core.cache.core.initializeDatabaseArticle();
         await core.cache.core.initializeDatabaseFile();

@@ -20,7 +20,7 @@ export default async function (target, options, utility) {
             currency_uuid: undefined,
             vendor_uuid: undefined,
             updated_by,
-            article: [],
+            child: [],
             tag: [],
             membership: [],
             field: []
@@ -35,10 +35,10 @@ export default async function (target, options, utility) {
                         }
                     }
                     break;
-                case "article":
+                case "child":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
-                            articleData.article.push(uuid)
+                            articleData.child.push(uuid)
                         }
                     }
                     break;

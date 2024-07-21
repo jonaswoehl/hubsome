@@ -71,19 +71,6 @@ async function getMember(memberUuid, context) {
                 if (!articleItem.active) {
                     continue
                 }
-                // get all memberships linked to the article
-                const articleMembership = await database.article_has_resource.membership.getMembership(articleItem.uuid);
-                // if the article is not restricted to certain memberships, it can be visible for the member
-                if (!articleMembership) {
-                    memberArticle.push(articleItem)
-                } else {
-                    // if the article has membership restrictions, check if the member meets them
-                    if (context.session.member.membership !== null && articleMembership.some(function (membershipItem) {
-                        return membershipItem.uuid == context.session.member.business.membership_uuid
-                    })) {
-                        memberArticle.push(articleItem)
-                    }
-                }
             }
             for (const item of memberArticle) {
                 item.file = {

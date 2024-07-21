@@ -29,20 +29,18 @@
                 <div>
                     <section class="tile">
                         <h1>Verknüpfungen</h1>
-                        {{#if parent}}
-                            {{#with parent}}
-                                <p>Dieser {{terminology type="resource" term="article"}} ist eine Variante von {{terminology type="resource" term="article"}} <strong><a href="/backend/article/edit?uuid={{uuid}}">{{name}}</a></strong>.</p>
-                            {{/with}}
+                        {{#with parent}}
+                            <p>Dieser {{terminology type="resource" term="article"}} ist eine Variante von {{terminology type="resource" term="article"}} <strong><a href="/backend/article/edit?uuid={{uuid}}">{{name}}</a></strong>.</p>
                         {{else}}
                             <div>
                                 <label for="version">Artikel hat Varianten</label>
                                 {{> input/toggle active=version name="version"}}
                                 <div id="article-select-container" class="{{#unless version}}disabled{{/unless}}">
-                                    <label for="article">Varianten</label>
-                                    {{> input/multi-select name="article" option=(sort @root.article "name:ascending") result=children}}
+                                    <label for="child">Varianten</label>
+                                    {{> input/multi-select name="child" option=(sort @root.article "name:ascending") result=child}}
                                 </div>
                             </div>
-                        {{/if}}
+                        {{/with}}
                         {{#insert "script"}}
                             <script>
                                 const formArticleUpdate = document.querySelector("#article-update");
@@ -65,7 +63,7 @@
                         {{#async}}
                             <label for="vendor">Hersteller</label>
                             <select name="vendor">
-                                {{#unless vendor_uuid}}<option disabled selected value="null">-</option>{{/unless}}
+                                {{#unless vendor_uuid}}<option disabled selected>-</option>{{/unless}}
                                 {{#foreach @root.business}}
                                     <option value="{{uuid}}" {{#has uuid "===" ../vendor_uuid}}selected{{/has}}>{{name}}</option>
                                 {{/foreach}}

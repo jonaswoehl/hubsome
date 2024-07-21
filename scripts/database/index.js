@@ -2,7 +2,6 @@ import * as advisor from "./advisor/index.js";
 import * as api from "./api/index.js";
 import * as api_has_resource from "./api_has_resource/index.js";
 import * as article from "./article/index.js";
-import * as article_has_resource from "./article_has_resource/index.js";
 import * as backup from "./backup/index.js";
 import * as business from "./business/index.js";
 import * as business_has_resource from "./business_has_resource/index.js";
@@ -69,8 +68,7 @@ export {
     advisor, 
     api, 
     api_has_resource, 
-    article, 
-    article_has_resource, 
+    article,
     backup,
     business, 
     business_has_resource, 

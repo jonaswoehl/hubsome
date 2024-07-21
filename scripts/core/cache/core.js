@@ -4,6 +4,8 @@ import * as locale from "../../locale/index.js";
 import { markField, extendFieldData } from "../../database/field/shared.js";
 import { getResourceUrl } from "../../route/site.js";
 
+import { getParent, getChildren } from "../../database/shared/data.js";
+
 import path from "path";
 import { rebuildAliasMap, rebuildSiteMap } from "../../../routes/frontend/site.js";
 import { getLocalizableResources } from "../../locale/shared.js";
@@ -276,14 +278,13 @@ async function updateDatabaseArticle(articleUuid, single) {
         if (single) {
             return
         }
-        const parentUuid = await database.article_has_resource.article.getArticleParentUuid(articleUuid)
-        if (parentUuid) {
-            await updateDatabaseArticle(parentUuid, true);
+        const parent = await getParent(articleUuid, "article", "article");
+        if (parent) {
+            await updateDatabaseArticle(parent.uuid, true);
         }
-
-        const children = await database.article_has_resource.article.getArticleChildrenUuid(articleUuid);
+        const children = await getChildren(articleUuid, "article", "article");
         if (children) {
-            for (const uuid of children) {
+            for (const { uuid } of children) {
                 await updateDatabaseArticle(uuid, true);
             }
         }

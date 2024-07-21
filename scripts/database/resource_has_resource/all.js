@@ -68,6 +68,14 @@ function getByTargetResource(targetResource, targetResourceUuid) {
     })
 }
 
+/**
+ * 
+ * @param {*} sourceResource 
+ * @param {*} sourceResourceUuid 
+ * @param {*} code 
+ * @param {*} dataArray 
+ * @returns 
+ */
 function update(sourceResource, sourceResourceUuid, code, dataArray) {
     return new Promise(async function (resolve, reject) {
         await clearBySourceResourceAndUuidAndCode(sourceResource, sourceResourceUuid, code);

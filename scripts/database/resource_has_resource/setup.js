@@ -26,6 +26,10 @@ export default {
         target_resource: {
             type: "VARCHAR(50)",
             required: true
+        },
+        config: {
+            type: "TEXT",
+            default: null
         }
     }
 }

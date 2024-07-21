@@ -1,8 +1,8 @@
-import { article, article_has_resource, field } from "../../database/index.js";
+import { article, field, resource_has_resource } from "../../database/index.js";
 const database = {
     article,
-    article_has_resource,
-    field
+    field,
+    resource_has_resource
 }
 import { initializeDatabaseLocale, initializeDatabasePromotion, updateDatabaseArticle } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
@@ -28,23 +28,18 @@ const linkage = {
     }
 }
 import { rebuildAliasMap } from "../../../routes/frontend/site.js";
+import { extendableResources } from "../../database/article/shared.js";
 
 export default async function (articleData) {
+    console.log(articleData)
     try {
         if (!articleData) {
             throw "no article data provided"
         }
-        if (articleData.tag === undefined) {
-            throw "missing tag"
-        }
-        if (articleData.article === undefined) {
-            throw "missing article"
-        }
-        if (articleData.membership === undefined) {
-            throw "missing membership"
-        }
-        if (articleData.field === undefined) {
-            throw "missing field"
+        for (const resource of ["tag", "child", "field"]) {
+            if (articleData[resource] === undefined) {
+                throw `missing ${resource}`
+            }
         }
         const {
             uuid
@@ -53,9 +48,14 @@ export default async function (articleData) {
             throw "missing uuid"
         }
         await database.article.data.update(articleData);
-        await database.article_has_resource.tag.update(uuid, articleData.tag);
-        await database.article_has_resource.article.update(uuid, articleData.article);
-        await database.article_has_resource.membership.update(uuid, articleData.membership);
+        for (const { resource, code } of extendableResources) {
+            await database.resource_has_resource.all.update("article", uuid, code, articleData[code]?.map(function(item) {
+                return {
+                    target_resource_uuid: item,
+                    target_resource: resource
+                }
+            }) ?? null)
+        }
         if (articleData?.field.length > 0) {
             for (const { code, value } of articleData.field) {
                 const fieldData = await database.field.data.getByCode(code);
@@ -75,6 +75,7 @@ export default async function (articleData) {
         linkage.server.triggerUpdate("article");
         return articleDataUpdated;
     } catch(error) {
+        console.log(error)
         throw error
     }
 }
