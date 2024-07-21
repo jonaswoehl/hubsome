@@ -1,5 +1,5 @@
 import { get, update } from "../../database/page/data.js";
-import { division, membership, role, tag, data } from "../../database/page_has_resource/index.js";
+import { update as resourceHasResourceUpdate } from "../../database/resource_has_resource/all.js";
 import { validate } from "../../route/slug.js";
 const database = {
     page: {
@@ -8,12 +8,10 @@ const database = {
             update
         }
     },
-    page_has_resource: {
-        data,
-        division,
-        membership,
-        role,
-        tag
+    resource_has_resource: {
+        all: {
+            update: resourceHasResourceUpdate
+        }
     }
 }
 import { rebuild } from "../../core/cache/session.js";
@@ -48,8 +46,13 @@ export default async function(pageData) {
             validate(slug)
         }
         await database.page.data.update(pageData);
-        for (const resource of ["division", "membership", "role", "tag", "policy"]) {
-            await database.page_has_resource.data.update(uuid, resource, pageData[resource])
+        for (const resource of ["tag", "policy"]) {
+            await database.resource_has_resource.all.update("page", uuid, resource, pageData[resource].map(function(item) {
+                return {
+                    target_resource_uuid: item,
+                    target_resource: resource
+                }
+            }))
         }
         await locale.dictionary.indexSite("page", pageData);
         await core.cache.core.initializeDatabaseLocale();
@@ -58,6 +61,7 @@ export default async function(pageData) {
         await core.cache.session.rebuild();
         return getResourceByKey("page", "uuid", uuid)
     } catch(error) {
+        console.log(error)
         throw error
     }
 }

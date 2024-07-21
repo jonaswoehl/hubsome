@@ -29,6 +29,13 @@ function getBySourceResource(sourceResource, sourceResourceUuid) {
     })
 }
 
+/**
+ * 
+ * @param {*} sourceResource 
+ * @param {*} sourceResourceUuid 
+ * @param {*} code 
+ * @returns either null or an array of uuids of the requested resource
+ */
 function getBySourceResourceAndCode(sourceResource, sourceResourceUuid, code) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -38,7 +45,9 @@ function getBySourceResourceAndCode(sourceResource, sourceResourceUuid, code) {
             if (error) {
                 reject(error)
             } else {
-                resolve(results.length > 0 ? results : null)
+                resolve(results.length > 0 ? results.map(function(item) {
+                    return item.target_resource_uuid
+                }) : null)
             }
         })
     })
@@ -61,8 +70,8 @@ function getByTargetResource(targetResource, targetResourceUuid) {
 
 function update(sourceResource, sourceResourceUuid, code, dataArray) {
     return new Promise(async function (resolve, reject) {
-        await clearBySourceResourceAndUuid(sourceResource, sourceResourceUuid);
-        if (!dataArray) {
+        await clearBySourceResourceAndUuidAndCode(sourceResource, sourceResourceUuid, code);
+        if (!dataArray || dataArray.length === 0) {
             return resolve()
         }
         const insertArray = [];
@@ -73,9 +82,25 @@ function update(sourceResource, sourceResourceUuid, code, dataArray) {
             } = item;
             insertArray.push([code, sourceResourceUuid, sourceResource, target_resource_uuid, target_resource])
         }
+        console.log(insertArray)
         connection.query({
             sql: "INSERT INTO resource_has_resource (code, source_resource_uuid, source_resource, target_resource_uuid, target_resource) VALUES ?",
             values: [insertArray]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+function clearBySourceResourceAndUuidAndCode(sourceResource, sourceResourceUuid, code) {
+    return new Promise(function (resolve, reject) {
+        connection.query({
+            sql: "DELETE FROM resource_has_resource WHERE source_resource=? AND source_resource_uuid=? AND code=?",
+            values: [sourceResource, sourceResourceUuid, code]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -107,5 +132,6 @@ export {
     getBySourceResourceAndCode,
     getByTargetResource,
     update,
-    clearBySourceResourceAndUuid
+    clearBySourceResourceAndUuid,
+    clearBySourceResourceAndUuidAndCode
 }

@@ -300,7 +300,7 @@ async function extendFieldData(resourceData) {
                 if (!linkedResources) {
                     continue
                 }
-                for (const { target_resource_uuid: uuid } of linkedResources) {
+                for (const uuid of linkedResources) {
                     const data = await database.shared.data.get(uuid, fieldItem.code);
                     markField(fieldItem.code, data);
                     const sourceResource = resourceAll.find(function(item) {

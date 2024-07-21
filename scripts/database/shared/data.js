@@ -1,4 +1,5 @@
 import connection from "../setup/connection.js";
+import * as database from "../index.js";
 
 function create(resourceData, resourceCode) {
     return new Promise(function (resolve, reject) {
@@ -87,10 +88,34 @@ function updateProperty(resource, uuid, property, value) {
     })
 }
 
+/**
+ * 
+ * @param { object } resourceData 
+ * @param { string } resource 
+ * @param { array } resourcesToExtend 
+ * @returns the modified resourceData object
+ */
+async function extend(resourceData, resource, resourcesToExtend) {
+    for (const { resource: item, code } of resourcesToExtend) {
+        resourceData[code] = await database.resource_has_resource.all.getBySourceResourceAndCode(resource, resourceData.uuid, code);
+        if (resourceData[code]) {
+            const extended = [];
+            for (const uuid of resourceData[code]) {
+                const data = await database[item].data.get(uuid);
+                await database[item].shared.extend(data);
+                extended.push(data)
+            }
+            resourceData[code] = extended
+        }
+    }
+    return resourceData
+}
+
 export {
     create,
     get,
     remove,
     update,
-    updateProperty
+    updateProperty,
+    extend
 }
