@@ -23,7 +23,6 @@ export default function(options) {
                 return setting.core.terminology.resource[options.hash.term]
         }
     } catch(error) {
-        console.log(error)
         return ""
     }
 }
