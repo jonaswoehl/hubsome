@@ -187,7 +187,6 @@ async function cacheAllResources() {
         "article",
         "business",
         "cart",
-        "chat",
         "component",
         "cookie",
         "country",
@@ -199,12 +198,10 @@ async function cacheAllResources() {
         "field",
         "file",
         "gender",
-        "inquiry",
         "locale",
         "mailbox",
         "member",
         "membership",
-        "message",
         "navigation",
         "order",
         "page",
@@ -369,22 +366,6 @@ async function initializeDatabaseCart() {
     }
 }
 
-async function initializeDatabaseChat() {
-    try {
-        const chat = await database.chat.all.get();
-        if (chat) {
-            for (const chatItem of chat) {
-                await database.chat.shared.extend(chatItem)
-            }
-        }
-        cache.delete("chat");
-        cache.set("chat", chat);
-        return chat
-    } catch (error) {
-        throw error
-    }
-}
-
 async function initializeDatabaseCookie() {
     try {
         const cookie = await database.cookie.all.get();
@@ -514,22 +495,6 @@ async function initializeDatabaseGender() {
         cache.delete("gender");
         cache.set("gender", gender);
         return gender
-    } catch (error) {
-        throw error
-    }
-}
-
-async function initializeDatabaseInquiry() {
-    try {
-        const inquiry = await database.inquiry.all.get();
-        if (inquiry) {
-            for (const item of inquiry) {
-                await database.inquiry.shared.extend(item)
-            }
-        }
-        cache.delete("inquiry");
-        cache.set("inquiry", inquiry);
-        return inquiry
     } catch (error) {
         throw error
     }
@@ -954,8 +919,6 @@ async function initialize() {
         await initializeDatabaseBusiness();
         // cart
         await initializeDatabaseCart();
-        // chat
-        await initializeDatabaseChat();
         // component
         await initializeDatabaseComponent();
         // cookie
@@ -970,8 +933,6 @@ async function initialize() {
         await initializeDatabaseExtension();
         // file
         await initializeDatabaseFile();
-        // inquiry
-        await initializeDatabaseInquiry();
         //gender
         await initializeDatabaseGender();
         // locale
@@ -1039,7 +1000,6 @@ export {
     updateDatabaseArticle,
     initializeDatabaseBusiness,
     initializeDatabaseCart,
-    initializeDatabaseChat,
     initializeDatabaseComponent,
     initializeDatabaseCookie,
     initializeDatabaseCountry,
@@ -1049,7 +1009,6 @@ export {
     initializeDatabaseField,
     initializeDatabaseFile,
     initializeDatabaseGender,
-    initializeDatabaseInquiry,
     initializeDatabaseLocale,
     initializeDatabaseMailbox,
     initializeDatabaseMember,

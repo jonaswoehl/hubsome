@@ -22,7 +22,6 @@ class Init {
             gender: "Geschlecht",
             guest: "Gastnutzer",
             event: "Verlauf",
-            inquiry: "Anfrage",
             locale: "Übersetzung",
             mailbox: "Postfach",
             member: "Ansprechpartner",

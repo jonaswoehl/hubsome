@@ -71,9 +71,6 @@ function getSearchProperty(resource) {
         case "file":
             property.push("uuid", "name", "display_name", "description")
             break;
-        case "inquiry":
-            property.push("uuid", "title")
-            break;
         case "page":
             property.push("uuid", "url", "title", "html", "slug")
             break;

@@ -10,7 +10,6 @@ class Init {
     this.email = {
       update: {
         all: true,
-        inquiry: true,
         share: true
       }
     }

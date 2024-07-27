@@ -79,9 +79,6 @@ export default {
         new Insert("post", "Beiträge", "site", "content"),
         //
         new Insert("communication", "Kommunikation", "group"),
-        new Insert("email", "E-Mail", "site", "communication"),
-        new Insert("chat", "Chats", "site", "communication"),
-        new Insert("inquiry", "Anfragen", "site", "communication"),
         new Insert("vacancy", "Stellenausschreibungen", "site", "communication"),
         //
         new Insert("sales", "Verkauf", "group"),

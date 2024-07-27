@@ -35,9 +35,6 @@ import fileUploadTheme from "./file/upload-theme.js";
 import fileNavigateBrowser from "./file/navigate-browser.js";
 import fileRenderInformation from "./file/render-information.js";
 import fileUpdate from "./file/update.js";
-import inquiryCreate from "./inquiry/create.js";
-import inquiryDelete from "./inquiry/delete.js";
-import inquiryUpdate from "./inquiry/update.js";
 import localeUpdate from "./locale/update.js";
 import memberCreate from "./member/create.js";
 import memberDelete from "./member/delete.js";
@@ -99,6 +96,7 @@ import sharedPaginationMovePage from "./shared/pagination/move-page.js";
 import sharedPaginationSetFilter from "./shared/pagination/set-filter.js";
 import sharedPaginationSetLimit from "./shared/pagination/set-limit.js";
 import sharedPaginationSetPage from "./shared/pagination/set-page.js";
+import sharedSet from "./shared/set.js";
 import sharedSlugValidate from "./shared/slug/validate.js";
 import signinRequest from "./signin/request.js";
 import tagCreate from "./tag/create.js";
@@ -151,9 +149,6 @@ export default {
     "file/navigate-browser": fileNavigateBrowser,
     "file/render-information": fileRenderInformation,
     "file/update": fileUpdate,
-    "inquiry/create": inquiryCreate,
-    "inquiry/delete": inquiryDelete,
-    "inquiry/update": inquiryUpdate,
     "locale/update": localeUpdate,
     "member/create": memberCreate,
     "member/delete": memberDelete,
@@ -211,6 +206,7 @@ export default {
     "shared/update": sharedUpdate,
     "shared/import": sharedImport,
     "shared/search": sharedSearch,
+    "shared/set": sharedSet,
     "shared/pagination/move-page": sharedPaginationMovePage,
     "shared/pagination/set-limit": sharedPaginationSetLimit,
     "shared/pagination/set-filter": sharedPaginationSetFilter,

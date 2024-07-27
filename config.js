@@ -90,7 +90,7 @@ const file = {
 
 const resource = {
     file: {
-        linkable: ["article", "business", "email", "inquiry", "page", "post"]
+        linkable: ["article", "business", "email", "page", "post"]
     }
 }
 

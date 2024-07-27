@@ -24,38 +24,6 @@ async function getMember(memberUuid, context) {
         // membership
         // ----------
         context.session.member.membership = context.session.member.business !== null ? await database.membership.data.get(context.session.member.business.membership_uuid) : null;
-        // ----------
-        // posts
-        // ----------
-        // get only the posts available for the membership
-        context.session.member.post = null;
-        if (context.session.member.membership !== null) {
-            context.session.member.post = await database.post_has_resource.membership.getPost(context.session.member.business.membership_uuid);
-        }
-        // extend the post data
-        if (context.session.member.post !== null && context.session.member.post.length > 0) {
-            for (const item of context.session.member.post) {
-                item.tag = await database.post_has_resource.tag.getTag(item.uuid);
-                item.user = await database.post_has_resource.user.getUser(item.uuid);
-            }
-        }
-        // ----------
-        // inquiries
-        // ----------
-        // get all inquiries linked to the member
-        let memberInquiry = null;
-        const memberInquiryUuid = await database.inquiry_has_resource.member.getInquiryUuid(context.session.member.uuid);
-        // make sure there is at least on inquiry to prevent crashes
-        if (memberInquiryUuid !== null) {
-            memberInquiry = [];
-            const inquiry = core.cache.core.get("inquiry");
-            for (const cacheInquiryItem of inquiry) {
-                if (memberInquiryUuid.includes(cacheInquiryItem.uuid)) {
-                    memberInquiry.push(cacheInquiryItem)
-                }
-            }
-        };
-        context.session.member.inquiry = memberInquiry;
         context.session.member.page = core.cache.core.get("page");
         context.session.member.post = core.cache.core.get("post");
         // articles
@@ -129,10 +97,6 @@ async function getAdvisor(advisorUuid, context, options) {
         if (!context.session.advisor) {
             throw "advisor not found"
         }
-        // ----------
-        // inquiries
-        // ----------
-        context.session.advisor.inquiry = await database.inquiry_has_resource.advisor.getInquiry(context.session.advisor.uuid);
         // ----------
         // articles
         // ----------
