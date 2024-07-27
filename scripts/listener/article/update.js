@@ -50,7 +50,7 @@ export default async function (target, options, utility) {
                     }
                     break;
                 case "vendor":
-                    articleData.vendor_uuid = item.value !== "null" ? item.value : null;
+                    articleData.vendor_uuid = item.value ?? null;
                     break;
                 default:
                     if (item.attributes.name in articleData) {

@@ -1,10 +1,7 @@
 import * as core from "../core/index.js";
 import * as database from "../database/index.js";
 import * as shared from "../shared/index.js";
-import * as route from "../route/index.js";
 import * as extension from "../extension/index.js";
-import * as theme from "../theme/index.js";
-import hook from "../hook/index.js";
 
 export default async function (socket, sessionData) {
     // add the socket to a room identified by the session id to allow communication outside of this scope
@@ -184,22 +181,6 @@ export default async function (socket, sessionData) {
             })
         }
     })
-    socket.on("member/config/email/update/inquiry/update", async function (data) {
-        try {
-            const member = await getSessionMember();
-            const memberConfig = await database.member.config.get(member.uuid);
-            memberConfig.email.update.inquiry = data;
-            await database.member.config.update(member.uuid, memberConfig);
-            socket.emit("member/config/email/update/inquiry/update", {
-                status: "success"
-            })
-        } catch (error) {
-            socket.emit("member/config/email/update/inquiry/update", {
-                status: "error",
-                error: error
-            })
-        }
-    })
     socket.on("member/config/email/update/share/update", async function (data) {
         try {
             const member = await getSessionMember();
@@ -211,144 +192,6 @@ export default async function (socket, sessionData) {
             })
         } catch (error) {
             socket.emit("member/config/email/update/share/update", {
-                status: "error",
-                error: error
-            })
-        }
-    })
-
-    // --------------------------------------------------
-    // chats
-    // --------------------------------------------------
-    socket.on("chat/create", async function (callback) {
-        try {
-            const sessionResource = await getSessionResource();
-            const chatUuid = shared.uuid.create();
-            await database.chat.data.create(chatUuid, sessionResource.resource, sessionResource.uuid);
-            await database.chat.data.setActive(chatUuid, true);
-            socket.join(`chat/${chatUuid}`);
-            callback({
-                status: "success",
-                uuid: chatUuid
-            })
-        } catch (error) {
-            callback({
-                status: "error",
-                error: error
-            })
-        }
-    })
-    socket.on("chat/request", async function (data) {
-        try {
-            if ("chat_uuid" in data == false) {
-                throw "no chat uuid provided"
-            }
-            const chatUuid = data.chat_uuid;
-            const sessionResource = await getSessionResource();
-            const permission = await database.chat.data.validateResource(chatUuid, sessionResource.resource, sessionResource.uuid);
-            if (permission == false) {
-                throw "permission denied"
-            }
-            const messageUuid = shared.uuid.create();
-            await database.message.data.create(sessionResource.uuid, sessionResource.resource, data.message, messageUuid);
-            await database.chat_has_resource.message.create(chatUuid, messageUuid);
-            const message = await database.message.data.get(messageUuid);
-            socket.join(`chat/${chatUuid}`);
-            socket.to(`chat/${chatUuid}`).emit(`chat/${chatUuid}`, {
-                status: "success",
-                data: message
-            })
-            socket.emit("chat/request", {
-                status: "success"
-            });
-        } catch (error) {
-            socket.emit("chat/request", {
-                status: "error",
-                error: error
-            })
-        }
-    })
-    socket.on("chat/response", async function (data, callback) {
-        try {
-            if ("chat_uuid" in data == false) {
-                throw "no chat uuid provided"
-            }
-            const chatUuid = data.chat_uuid;
-            const messageUuid = shared.uuid.create();
-            await database.message.data.create(data.advisor_uuid, "advisor", data.message, messageUuid);
-            await database.chat_has_resource.message.create(chatUuid, messageUuid);
-            const message = await database.message.data.get(messageUuid);
-            socket.join(`chat/${chatUuid}`);
-            socket.to(`chat/${chatUuid}`).emit(`chat/${chatUuid}`, {
-                status: "success",
-                data: message
-            })
-            callback({
-                status: "success"
-            })
-        } catch (error) {
-            callback({
-                status: "error",
-                error: error
-            })
-        }
-    })
-
-    socket.on("chat/room/connect", function (data, callback) {
-        try {
-            socket.join(`chat/${data.chat_uuid}`);
-            callback({
-                status: "success"
-            })
-        } catch (error) {
-            callback({
-                status: "error",
-                error: error
-            })
-        }
-    })
-
-    // --------------------------------------------------
-    // inquiries
-    // --------------------------------------------------
-    socket.on("inquiry/create", async function (data) {
-        try {
-            const sessionResource = await getSessionResource();
-            if (sessionResource == null) {
-                throw "no session resource found"
-            }
-            const uuid = shared.uuid.create();
-            await database.inquiry.data.create(data.title, null, "open", uuid);
-            await database.inquiry_has_resource[sessionResource.resource].update({
-                inquiry_uuid: uuid,
-                resource: [sessionResource.uuid],
-                config: null
-            })
-            socket.emit("inquiry/create", {
-                status: "success"
-            })
-        } catch (error) {
-            socket.emit("inquiry/create", {
-                status: "error",
-                error: error
-            })
-        }
-    });
-
-    socket.on("inquiry/reply", async function (data, callback) {
-        try {
-            const sessionResource = await getSessionResource();
-            if (resource == null) {
-                throw "no resource found in session"
-            }
-            const messageUuid = shared.uuid.create();
-            await database.message.data.create(sessionResource.uuid, sessionResource.resource, data.message, messageUuid);
-            await database.inquiry_has_resource.message.create(data.inquiry_uuid, data.message);
-            callback({
-                status: "success"
-            })
-        } catch (error) {
-            callback({
                 status: "error",
                 error: error
             })
