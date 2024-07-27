@@ -63,7 +63,7 @@
                         {{#async}}
                             <label for="vendor">Hersteller</label>
                             <select name="vendor">
-                                {{#unless vendor_uuid}}<option disabled selected>-</option>{{/unless}}
+                                {{#unless vendor_uuid}}<option value="" disabled selected>-</option>{{/unless}}
                                 {{#foreach @root.business}}
                                     <option value="{{uuid}}" {{#has uuid "===" ../vendor_uuid}}selected{{/has}}>{{name}}</option>
                                 {{/foreach}}
