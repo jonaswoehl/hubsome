@@ -363,7 +363,13 @@ class Engine {
             })
         }
         const browser = await puppeteer.launch({
-            args: ["--font-render-hinting=none", "--no-sandbox"]
+            args: [
+                "--font-render-hinting=none", 
+                "--no-sandbox",
+                "--disable-web-security",
+                "--disable-features=IsolateOrigins",
+                "--disable-site-isolation-trials"
+            ]
         });
         const page = await browser.newPage();
         await page.setContent(await this.renderString(html, options), {
