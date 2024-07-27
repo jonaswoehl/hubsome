@@ -1,18 +1,15 @@
 import { update } from "../../database/policy/data.js";
-import { update as policy_has_resourceUpdate } from "../../database/policy_has_resource/data.js";
-import { clear } from "../../database/policy_has_resource/all.js";
+import { update as resourceHasResourceUpdate } from "../../database/resource_has_resource/all.js";
+import { extendableResources } from "../../database/policy/shared.js";
 const database = {
     policy: {
         data: {
             update
         }
     },
-    policy_has_resource: {
+    resource_has_resource: {
         all: {
-            clear
-        },
-        data: {
-            update: policy_has_resourceUpdate
+            update: resourceHasResourceUpdate
         }
     }
 }
@@ -32,14 +29,18 @@ export default async function (policyData) {
         if (!policyData) {
             throw "no policy data provided"
         }
+        console.log(policyData)
         const { uuid } = policyData;
         await database.policy.data.update(policyData);
         if (policyData.item) {
-            for (const item of policyData.item) {
-                await database.policy_has_resource.data.update(uuid, item.resource, item.resource_uuid)
+            for (const { resource, code } of extendableResources) {
+                await database.resource_has_resource.all.update("policy", uuid, code, policyData.item[code].map(function(item) {
+                    return {
+                        target_resource_uuid: item,
+                        target_resource: resource
+                    }
+                }))
             }
-        } else {
-            await database.policy_has_resource.all.clear(uuid)
         }
         await initializeDatabasePolicy();
         await initializeDatabasePage();

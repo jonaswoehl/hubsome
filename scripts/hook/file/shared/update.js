@@ -1,5 +1,6 @@
 import { get, update } from "../../../database/file/data.js";
-import { data } from "../../../database/file_has_resource/index.js";
+import { extendableResources } from "../../../database/file/shared.js";
+import { update as resourceHasResourceUpdate } from "../../../database/resource_has_resource/all.js";
 const database = {
     file: {
         data: {
@@ -7,8 +8,10 @@ const database = {
             update
         }
     },
-    file_has_resource: {
-        data
+    resource_has_resource: {
+        all: {
+            update: resourceHasResourceUpdate
+        }
     }
 }
 
@@ -28,6 +31,7 @@ const core = {
 
 import { rename } from "../../../file/system.js";
 import { initializeCache as initializeMediaCache } from "../../../helper/media.js";
+import { resource_has_resource } from "../../../database/index.js";
 const file = {
     system: {
         rename
@@ -41,8 +45,13 @@ export default async function (fileData) {
             await file.system.rename(fileDataCurrent, fileData.name)
         }
         await database.file.data.update(fileData);
-        for (const resource of ["tag", "policy"]) {
-            await database.file_has_resource.data.update(fileData.uuid, resource, fileData[resource]);
+        for (const { resource, code } of extendableResources) {
+            await database.resource_has_resource.all.update("file", fileData.uuid, code, fileData[code].map(function(item) {
+                return {
+                    target_resource_uuid: item,
+                    target_resource: resource
+                }
+            }))
         }
         await core.cache.core.initializeDatabaseFile();
         await initializeDatabasePolicy();

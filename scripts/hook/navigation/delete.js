@@ -1,14 +1,15 @@
 import { remove } from "../../database/navigation/data.js";
-import { getSectionUuid } from "../../database/navigation_has_resource/section.js";
+import { removeResource, getBySourceResourceAndCode } from "../../database/resource_has_resource/all.js";
 const database = {
     navigation: {
         data: {
             remove
         }
     },
-    navigation_has_resource: {
-        section: {
-            getSectionUuid
+    resource_has_resource: {
+        all: {
+            removeResource,
+            getBySourceResourceAndCode
         }
     }
 }
@@ -28,12 +29,13 @@ const hook = {
 
 export default async function (navigationUuid) {
     await database.navigation.data.remove(navigationUuid);
-    const sectionUuid = await database.navigation_has_resource.section.getSectionUuid(navigationUuid);
+    const sectionUuid = await database.resource_has_resource.all.getBySourceResourceAndCode("navigation", navigationUuid, "section");
     if (sectionUuid) {
         for (const uuid of sectionUuid) {
-            await hook["section/delete"](uuid, navigationUuid)
+            await hook["section/delete"](uuid)
         }
     }
+    await database.resource_has_resource.all.removeResource("navigation", navigationUuid);
     await initializeDatabaseNavigation();
     await core.cache.session.rebuild();
 }

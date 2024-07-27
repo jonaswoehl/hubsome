@@ -1,5 +1,8 @@
 import * as route from "../../route/index.js";
 import { extend as sharedExtend } from "../shared/data.js";
+import { minify as minifyJS } from "terser";
+import CleanCss from "clean-css";
+
 const extendableResources = [
     {
         resource: "advisor",
@@ -19,6 +22,18 @@ async function extend(postItem) {
     try {
         await sharedExtend(postItem, "post", extendableResources)
         postItem.url = route.site.getUrl(postItem, null, "post");
+        try {
+            const { code } = await minifyJS(postItem.js)
+            postItem.js_minified = code ?? null;
+        } catch(error) {
+            postItem.js_minified = null;
+        }
+        try {
+            const { styles: minified } = new CleanCss().minify(postItem.css);
+            postItem.css_minified = minified;
+        } catch(error) {
+            postItem.css_minified = null;
+        }
         postItem._resource = "post";
         return postItem
     } catch(error) {

@@ -1,20 +1,29 @@
 import { update } from "../../database/section/data.js";
-import { updateItems } from "../../database/section_has_resource/data.js";
+import { update as resourceHasResourceUpdate } from "../../database/resource_has_resource/all.js";
+import { extendableResources } from "../../database/section/shared.js";
+
 const database = {
     section: {
         data: {
             update
         }
     },
-    section_has_resource: {
-        data: {
-            updateItems
+    resource_has_resource: {
+        all: {
+            update: resourceHasResourceUpdate
         }
     }
 }
 
 export default async function (sectionData) {
     await database.section.data.update(sectionData);
-    await database.section_has_resource.data.updateItems(sectionData.uuid, sectionData.item);
+    for (const { resource, code } of extendableResources) {
+        await database.resource_has_resource.all.update("section", sectionData.uuid, code, sectionData[code].map(function(item) {
+            return {
+                target_resource_uuid: item,
+                target_resource: resource
+            }
+        }))
+    }
     return true
 }

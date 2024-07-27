@@ -1,5 +1,5 @@
 import { get, remove } from "../../database/post/data.js";
-import { removePost } from "../../database/post_has_resource/data.js";
+import { removeResource } from "../../database/resource_has_resource/all.js";
 import { initializeDatabaseFile, initializeDatabasePost } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 import deleteForResource from "../file/media/delete-for-resource.js";
@@ -19,9 +19,9 @@ const database = {
             remove
         }
     },
-    post_has_resource: {
-        data: {
-            removePost
+    resource_has_resource: {
+        all: {
+            removeResource
         }
     }
 }
@@ -33,7 +33,7 @@ export default async function(uuid) {
             throw `post with uuid ${uuid} not found`
         }
         await database.post.data.remove(uuid);
-        await database.post_has_resource.data.removePost(uuid);
+        await database.resource_has_resource.all.removeResource("post", uuid);
         await initializeDatabasePost();
         await deleteForResource("post", uuid);
         await initializeDatabaseFile();

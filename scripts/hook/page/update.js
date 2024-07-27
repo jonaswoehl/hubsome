@@ -1,7 +1,18 @@
 import { get, update } from "../../database/page/data.js";
+import { getByCode } from "../../database/field/data.js";
+import { updateResourceField } from "../../database/field/shared.js";
 import { update as resourceHasResourceUpdate } from "../../database/resource_has_resource/all.js";
+import { extendableResources } from "../../database/page/shared.js";
 import { validate } from "../../route/slug.js";
 const database = {
+    field: {
+        data: {
+            getByCode
+        },
+        shared: {
+            updateResourceField
+        }
+    },
     page: {
         data: {
             get,
@@ -46,13 +57,22 @@ export default async function(pageData) {
             validate(slug)
         }
         await database.page.data.update(pageData);
-        for (const resource of ["tag", "policy"]) {
-            await database.resource_has_resource.all.update("page", uuid, resource, pageData[resource].map(function(item) {
+        for (const { resource, code } of extendableResources) {
+            await database.resource_has_resource.all.update("page", uuid, code, pageData[code].map(function(item) {
                 return {
                     target_resource_uuid: item,
                     target_resource: resource
                 }
             }))
+        }
+        if (pageData?.field.length > 0) {
+            for (const { code, value } of pageData.field) {
+                const fieldData = await database.field.data.getByCode(code);
+                if (!fieldData) {
+                    throw `field with code ${code} not found`
+                }
+                await database.field.shared.updateResourceField("page", uuid, value, fieldData);
+            }
         }
         await locale.dictionary.indexSite("page", pageData);
         await core.cache.core.initializeDatabaseLocale();

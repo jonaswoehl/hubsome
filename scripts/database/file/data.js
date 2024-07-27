@@ -5,22 +5,12 @@
 import * as config from "../../../config.js"
 import connection from "../setup/connection.js";
 import * as event from "../event/index.js";
-import * as business_has_resource from "../business_has_resource/index.js";
-import * as email_has_resource from "../email_has_resource/index.js";
-import * as inquiry_has_resource from "../inquiry_has_resource/index.js";
-import * as page_has_resource from "../page_has_resource/index.js";
-import * as post_has_resource from "../post_has_resource/index.js";
 import * as fileShared from "./shared.js";
 const database = {
     event: event,
-    business_has_resource,
-    email_has_resource,
     file: {
         shared: fileShared
     },
-    inquiry_has_resource,
-    page_has_resource,
-    post_has_resource
 }
 import * as shared from "../../shared/index.js";
 

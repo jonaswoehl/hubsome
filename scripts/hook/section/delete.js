@@ -1,27 +1,21 @@
 import { remove } from "../../database/section/data.js";
-import { removeSection } from "../../database/section_has_resource/data.js";
-import { removeSection as navigation_has_resourceRemoveSection } from "../../database/navigation_has_resource/section.js";
+import { removeResource } from "../../database/resource_has_resource/all.js";
+
 const database = {
     section: {
         data: {
             remove
         }
     },
-    section_has_resource: {
-        data: {
-            removeSection
-        }
-    },
-    navigation_has_resource: {
-        data: {
-            removeSection: navigation_has_resourceRemoveSection
+    resource_has_resource: {
+        all: {
+            removeResource
         }
     }
 }
 
-export default async function (sectionUuid, navigationUuid) {
+export default async function (sectionUuid) {
     await database.section.data.remove(sectionUuid);
-    await database.section_has_resource.data.removeSection(sectionUuid);
-    await database.navigation_has_resource.data.removeSection(navigationUuid, sectionUuid);
+    await database.resource_has_resource.all.removeResource("section", sectionUuid);
     return true
 }

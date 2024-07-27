@@ -28,14 +28,16 @@ export default async function (target, options, utility) {
             updated_by,
             author: [],
             tag: [],
+            policy: [],
             field: []
         };
         for (const item of target) {
             switch (item.attributes.name) {
                 case "author":
+                case "policy":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
-                            postData.author.push(uuid)
+                            postData[item.attributes.name].push(uuid)
                         }
                     }
                     break;

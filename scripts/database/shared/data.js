@@ -79,13 +79,13 @@ async function getParent(resourceUuid, resource, code) {
     if (!parentUuid) {
         return null
     }
-    try {
-        const cached = getResourceByKey(resource, "uuid", parentUuid);
-        if (cached) {
-            console.log(`got parent ${resource} with uuid ${resourceUuid} from cache`)
-            return cached
-        }
-    } catch(error) {};
+    // try {
+    //     const cached = getResourceByKey(resource, "uuid", parentUuid);
+    //     if (cached) {
+    //         console.log(`got parent ${resource} with uuid ${resourceUuid} from cache`)
+    //         return cached
+    //     }
+    // } catch(error) {};
     const data = await database[resource].data.get(parentUuid);
     if (!data) {
         return data
@@ -138,16 +138,16 @@ async function getChildren(resourceUuid, resource, code) {
         return null
     }
     const result = [];
-    try {
-        for (const uuid of childrenUuid) {
-            const cached = getResourceByKey(resource, "uuid", uuid);
-            if (cached) {
-                console.log(`got child ${resource} with uuid ${uuid} from cache`)
-                result.push(cached)
-            }
-        }
-        return result
-    } catch(error) {};
+    // try {
+    //     for (const uuid of childrenUuid) {
+    //         const cached = getResourceByKey(resource, "uuid", uuid);
+    //         if (cached) {
+    //             console.log(`got child ${resource} with uuid ${uuid} from cache`)
+    //             result.push(cached)
+    //         }
+    //     }
+    //     return result
+    // } catch(error) {};
     for (const uuid of childrenUuid) {
         const data = await database[resource].data.get(uuid);
         await database[resource].shared.extend(data, {
@@ -219,23 +219,29 @@ function updateProperty(resource, uuid, property, value) {
  * @returns the modified resourceData object
  */
 async function extend(resourceData, resource, resourcesToExtend, skipExtend) {
-    for (const { resource: item, code } of resourcesToExtend) {
-        resourceData[code] = await database.resource_has_resource.all.getBySourceResourceAndCode(resource, resourceData.uuid, code);
-        if (resourceData[code]) {
-            const extended = [];
-            for (const uuid of resourceData[code]) {
-                const data = await database[item].data.get(uuid);
-                if (!skipExtend) {
-                    await database[item].shared.extend(data, {
-                        issuer: "shared_extend"
-                    });
+    try {
+        for (const { resource: item, code } of resourcesToExtend) {
+            const resourceUuids = await database.resource_has_resource.all.getBySourceResourceAndCode(resource, resourceData.uuid, code); 
+            const alreadyHasItems = resourceData[code] && Array.isArray(resourceData[code]);
+            if (resourceUuids) {
+                const extended = [];
+                for (const uuid of resourceUuids) {
+                    const data = await database[item].data.get(uuid);
+                    if (!skipExtend) {
+                        await database[item].shared.extend(data, {
+                            issuer: "shared_extend"
+                        });
+                    }
+                    extended.push(data)
                 }
-                extended.push(data)
+                resourceData[code] = alreadyHasItems ? resourceData[code].concat(extended) : extended
             }
-            resourceData[code] = extended
         }
+        return resourceData
+    } catch(error) {
+        console.log(error)
+        console.log(arguments)
     }
-    return resourceData
 }
 
 export {

@@ -1,6 +1,6 @@
 import { initializeDatabaseCart } from "../../core/cache/core.js";
 import { updateSessionResourceCart } from "../../core/cache/session.js";
-import { clear } from "../../database/cart_has_resource/all.js";
+import { removeResource } from "../../database/resource_has_resource/all.js";
 import { remove } from "../../database/cart/data.js";
 const database = {
     cart: {
@@ -8,9 +8,9 @@ const database = {
             remove
         }
     },
-    cart_has_resource: {
+    resource_has_resource: {
         all: {
-            clear
+            removeResource
         }
     }
 }
@@ -27,13 +27,16 @@ const core = {
     }
 }
 
-export default async function(cartUuid) {
+export default async function(cartUuid, options) {
     try {
         const cartData = await hook["cart/get"](cartUuid);
-        await database.cart_has_resource.all.clear(cartUuid);
+        await database.resource_has_resource.all.removeResource("cart", cartUuid);
         await database.cart.data.remove(cartUuid);
         await initializeDatabaseCart();
         await updateSessionResourceCart(cartData.resource_uuid, cartData.resource);
+        if (options && options.cache_rebuild === false) {
+            return true
+        }
         await core.cache.session.rebuild();
         return true
     } catch(error) {

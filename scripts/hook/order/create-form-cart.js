@@ -1,8 +1,7 @@
 import { get, remove } from "../../database/cart/data.js";
 import { extendResource } from "../../database/cart/shared.js";
 import { create as createOrder } from "../../database/order/data.js";
-import { clear } from "../../database/cart_has_resource/data.js";
-import { add } from "../../database/order_has_resource/data.js";
+import { add } from "../../database/resource_has_resource/data.js";
 const database = {
     cart: {
         data: {
@@ -13,17 +12,12 @@ const database = {
             extendResource
         }
     },
-    cart_has_resource: {
-        data: {
-            clear
-        }
-    },
     order: {
         data: {
             create: createOrder
         }
     },
-    order_has_resource: {
+    resource_has_resource: {
         data: {
             add
         }
@@ -44,6 +38,8 @@ const core = {
         }
     }
 }
+
+import hookCartDelete from "../cart/delete.js";
 
 export default async function(cartUuid, orderUuid) {
     try {
@@ -76,11 +72,11 @@ export default async function(cartUuid, orderUuid) {
                 amount: article.amount,
                 price_total: article.price_total
             };
-            await database.order_has_resource.data.add(orderData.uuid, "article", article.uuid, insertArticle);
+            await database.resource_has_resource.data.add(orderData.uuid, "order", article.uuid, "article", "article", insertArticle);
         }
-        await database.cart.data.remove(cartUuid);
-        await database.cart_has_resource.data.clear(cartUuid, "article");
-        await initializeDatabaseCart();
+        await hookCartDelete(cartUuid, {
+            cache_rebuild: false
+        });
         await initializeDatabaseOrder();
         await core.cache.session.rebuild();
         return getResourceByKey("order", "uuid", orderUuid)

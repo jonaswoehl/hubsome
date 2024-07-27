@@ -1,14 +1,14 @@
 import { update } from "../../database/script/data.js";
-import { update as script_has_resourceUpdate } from "../../database/script_has_resource/data.js";
+import { update as resourceHasResourceUpdate } from "../../database/resource_has_resource/all.js";
 const database = {
     script: {
         data: {
             update
         }
     },
-    script_has_resourceUpdate: {
-        data: {
-            update: script_has_resourceUpdate
+    resource_has_resource: {
+        all: {
+            update: resourceHasResourceUpdate
         }
     }
 }
@@ -26,7 +26,14 @@ export default async function (scriptData) {
     try {
         const { uuid } = scriptData;
         await database.script.data.update(scriptData);
-        await database.script_has_resourceUpdate.data.update(scriptData.uuid, "cookie", scriptData.cookie);
+        for (const { resource, code } of extendableResources) {
+            await database.resource_has_resource.all.update("script", uuid, code, scriptData[code].map(function(item) {
+                return {
+                    target_resource_uuid: item,
+                    target_resource: resource
+                }
+            }))
+        }
         await initializeDatabaseCookie();
         await initializeDatabaseScript();
         await core.cache.session.rebuild();

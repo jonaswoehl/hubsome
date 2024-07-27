@@ -6,24 +6,25 @@ const core = {
         }
     }
 }
-import { getOrder } from "../order_has_resource/data.js";
+
+import { getBySourceResourceAndCode } from "../resource_has_resource/all.js";
 const database = {
-    order_has_resource: {
-        data: {
-            getOrder
+    resource_has_resource: {
+        all: {
+            getBySourceResourceAndCode
         }
     }
 }
 
 async function extend (orderItem) {
     try {
-        const orderResourceData = await database.order_has_resource.data.getOrder(orderItem.uuid);
+        const orderResourceData = await database.resource_has_resource.all.getBySourceResourceAndCode("order", orderItem.uuid, "article");
         orderItem.article = [];
         for (const item of orderResourceData) {
             if (item.resource !== "article") {
                 continue
             }
-            orderItem.article.push(item.resource_data)
+            orderItem.article.push(item.config)
         }
         if (orderItem.article.length === 0) {
             orderItem.article = null

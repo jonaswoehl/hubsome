@@ -1,5 +1,5 @@
 import { get, remove } from "../../database/script/data.js";
-import { clear } from "../../database/script_has_resource/data.js";
+import { removeResource } from "../../database/resource_has_resource/all.js";
 const database = {
     script: {
         data: {
@@ -7,9 +7,9 @@ const database = {
             remove
         }
     },
-    script_has_resource: {
-        data: {
-            clear
+    resource_has_resource: {
+        all: {
+            removeResource
         }
     }
 }
@@ -32,7 +32,7 @@ export default async function (scriptUuid) {
             throw `script with uuid ${scriptUuid} not found`
         }
         await database.script.data.remove(scriptUuid);
-        await database.script_has_resource.data.clear(scriptUuid, "cookie");
+        await database.resource_has_resource.all.removeResource("script", scriptUuid);
         await initializeDatabaseScript();
         await initializeDatabaseCookie();
         await core.cache.session.rebuild();

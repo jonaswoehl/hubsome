@@ -1,5 +1,6 @@
 import { get, remove } from "../../../database/file/data.js";
 import { getChildren } from "../../../database/file/all.js";
+import { removeResource } from "../../../database/resource_has_resource/all.js";
 const database = {
     file: {
         all: {
@@ -8,6 +9,11 @@ const database = {
         data: {
             get,
             remove
+        }
+    },
+    resource_has_resource: {
+        all: {
+            removeResource
         }
     }
 }
@@ -76,6 +82,7 @@ export default async function (fileUuid, options) {
                         break;
                 }
                 await database.file.data.remove(item.uuid);
+                await database.resource_has_resource.all.removeResource("file", item.uuid);
             } catch(error) {
                 console.log(error)
             }

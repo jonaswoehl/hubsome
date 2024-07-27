@@ -1,15 +1,11 @@
 import { promises as fs } from "fs";
 import { get, updatePath } from "../../../database/file/data.js";
-import { data } from "../../../database/file_has_resource/index.js";
 const database = {
     file: {
         data: {
             get,
             updatePath
         }
-    },
-    file_has_resource: {
-        data
     }
 }
 

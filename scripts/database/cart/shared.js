@@ -1,7 +1,7 @@
 import * as apiData from "../api/data.js";
 import * as businessData from "../business/data.js";
 import * as cartData from "./data.js";
-import * as cart_has_resource from "../cart_has_resource/index.js";
+import { extend as sharedExtend } from "../shared/data.js";
 import * as country from "../country/index.js";
 import * as currency from "../currency/index.js";
 import * as guestData from "../guest/data.js";
@@ -22,7 +22,6 @@ const database = {
     cart: {
         data: cartData
     },
-    cart_has_resource,
     country,
     currency,
     guest: {
@@ -32,6 +31,41 @@ const database = {
         data: memberData
     },
     setting
+}
+
+const extendableResources = [
+    {
+        resource: "article",
+        code: "article"
+    }
+]
+
+/**
+ * 
+ * @param {Object} cartItem the cart item object that should be extended with the additional information
+ * @returns the extended cart object
+ */
+async function extendResource(cartItem) {
+    try {
+        await sharedExtend(cartItem, "cart", extendableResources);
+        cartItem.article = sortByAmount(cartItem.article);
+        cartItem.total = calculateTotal(cartItem.article)
+        cartItem.issuer = await database[cartItem.resource].data.get(cartItem.resource_uuid);
+        cartItem.currency = null;
+        const coreBusinessUuid = await database.setting.core.brand.getBusiness();
+        if (coreBusinessUuid) {
+            const businessData = await database.business.data.get(coreBusinessUuid);
+            if (businessData.country_uuid) {
+                const countryData = await database.country.data.get(businessData.country_uuid);
+                const currencyData = await database.currency.data.get(countryData.currency_uuid);
+                cartItem.currency = currencyData                    
+            }
+        }
+        cartItem._resource = "cart";
+        return cartItem
+    } catch(error) {
+        throw error
+    }
 }
 
 function calculateTotal(cartArticle) {
@@ -59,36 +93,27 @@ function getItemAmount(cartArticle) {
     return itemAmount;
 }
 
-/**
- * 
- * @param {Object} cartItem the cart item object that should be extended with the additional information
- * @returns the extended cart object
- */
-async function extendResource(cartItem) {
-    try {
-        const cartArticleUuid = await database.cart_has_resource.data.get(cartItem.uuid, "article");
-        // is the total amount of elements in the cart and thus may include duplicates
-        const cartArticle = cartArticleUuid?.map(function(uuid) {
-            return getResourceByKey("article", "uuid", uuid)
-        }) ?? null;
-        cartItem.article = database.cart_has_resource.shared.sortByAmount(cartArticle);
-        cartItem.total = calculateTotal(cartItem.article)
-        cartItem.issuer = await database[cartItem.resource].data.get(cartItem.resource_uuid);
-        cartItem.currency = null;
-        const coreBusinessUuid = await database.setting.core.brand.getBusiness();
-        if (coreBusinessUuid) {
-            const businessData = await database.business.data.get(coreBusinessUuid);
-            if (businessData.country_uuid) {
-                const countryData = await database.country.data.get(businessData.country_uuid);
-                const currencyData = await database.currency.data.get(countryData.currency_uuid);
-                cartItem.currency = currencyData                    
-            }
-        }
-        cartItem._resource = "cart";
-        return cartItem
-    } catch(error) {
-        throw error
+function sortByAmount(cartArticle) {
+    if (!cartArticle) {
+        return null
     }
+    const articleSorted = [];
+    for (const cartArticleItem of cartArticle) {
+        const index = articleSorted.findIndex(function(articleSortedItem) {
+            return cartArticleItem.uuid == articleSortedItem.uuid
+        });
+        if (index == -1) {
+            cartArticleItem.amount = 1;
+            cartArticleItem.price_sales_total = cartArticleItem.price_sales * cartArticleItem.amount;
+            cartArticleItem.price_cost_total = cartArticleItem.price_cost * cartArticleItem.amount;
+            articleSorted.push(cartArticleItem)
+        } else {
+            articleSorted[index].amount++;
+            articleSorted[index].price_sales_total = articleSorted[index].price_sales * articleSorted[index].amount;
+            articleSorted[index].price_cost_total = articleSorted[index].price_cost * articleSorted[index].amount;
+        }        
+    }
+    return articleSorted
 }
 
 export {

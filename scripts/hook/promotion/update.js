@@ -1,7 +1,9 @@
 import { update } from "../../database/promotion/data.js";
-import { update as promotion_has_resourceUpdate } from "../../database/promotion_has_resource/data.js";
+import { update as resourceHasResourceUpdate } from "../../database/resource_has_resource/all.js";
+import { extendableResources } from "../../database/promotion/shared.js";
 import { getByCode } from "../../database/field/data.js";
 import { updateResourceField } from "../../database/field/shared.js";
+
 const database = {
     field: {
         data: {
@@ -16,9 +18,9 @@ const database = {
             update
         }
     },
-    promotion_has_resource: {
-        data: {
-            update: promotion_has_resourceUpdate
+    resource_has_resource: {
+        all: {
+            update: resourceHasResourceUpdate
         }
     }
 }
@@ -38,7 +40,14 @@ export default async function (promotionData) {
             uuid
         } = promotionData;
         await database.promotion.data.update(promotionData);
-        await database.promotion_has_resource.data.update(uuid, "article", promotionData.article);
+        for (const { resource, code } of extendableResources) {
+            await database.resource_has_resource.all.update("promotion", uuid, code, promotionData[code].map(function(item) {
+                return {
+                    target_resource_uuid: item,
+                    target_resource: resource
+                }
+            }))
+        }
         if (promotionData?.field.length > 0) {
             for (const { code, value } of promotionData.field) {
                 const fieldData = await database.field.data.getByCode(code);

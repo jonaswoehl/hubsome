@@ -5,7 +5,6 @@
 import connection from "../setup/connection.js";
 import * as event from "../event/index.js";
 import * as pageShared from "./shared.js";
-import * as page_has_resource from "../page_has_resource/index.js";
 import * as setting from "../setting/index.js";
 import { shared } from "./index.js";
 import { create as createUuid } from "../../shared/uuid.js";
@@ -14,7 +13,6 @@ const database = {
     page: {
         shared: pageShared
     },
-    page_has_resource,
     setting: setting
 }
 

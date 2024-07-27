@@ -1,16 +1,17 @@
 import { getResourceByKey, initializeDatabaseNavigation } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 import { update } from "../../database/navigation/data.js";
-import { getSectionUuid } from "../../database/navigation_has_resource/section.js";
+import { getBySourceResourceAndCode } from "../../database/resource_has_resource/all.js";
+
 const database = {
     navigation: {
         data: {
             update
         }
     },
-    navigation_has_resource: {
-        section: {
-            getSectionUuid
+    resource_has_resource: {
+        all: {
+            getBySourceResourceAndCode
         }
     }
 }
@@ -37,7 +38,7 @@ const hook = {
 
 export default async function (navigationData) {
     await database.navigation.data.update(navigationData);
-    const sectionUuidOriginal = await database.navigation_has_resource.section.getSectionUuid(navigationData.uuid);
+    const sectionUuidOriginal = await database.resource_has_resource.all.getBySourceResourceAndCode("navigation", navigationData.uuid, "section");
     for (const section of navigationData.section) {
         if (section.uuid) {
             section.updated_by = navigationData.updated_by;
@@ -54,7 +55,7 @@ export default async function (navigationData) {
         if (stillInNavigation) {
             continue
         }
-        await hook["section/delete"](uuidOriginal, navigationData.uuid);
+        await hook["section/delete"](uuidOriginal);
     }
     // await hook["navigation/set-section"](navigationData.uuid, navigationData.section);
     await initializeDatabaseNavigation();

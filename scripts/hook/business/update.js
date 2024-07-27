@@ -1,16 +1,12 @@
 import { update } from "../../database/business/data.js";
-import { advisor as business_has_resourceAdvisor, tag as business_has_resourceTag } from "../../database/business_has_resource/index.js";
 import { getByCode } from "../../database/field/data.js";
 import { updateResourceField } from "../../database/field/shared.js";
+import { extendableResources } from "../../database/business/shared.js";
 const database = {
     business: {
         data: {
             update
         }
-    },
-    business_has_resource: {
-        advisor: business_has_resourceAdvisor,
-        tag: business_has_resourceTag
     },
     field: {
         data: {
@@ -22,11 +18,12 @@ const database = {
     }
 }
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeDatabaseBusiness } from "../../core/cache/core.js";
+import { getResourceByKey, initializeDatabaseBusiness, initializeDatabaseVacancy } from "../../core/cache/core.js";
 const core = {
     cache: {
         core: {
-            initializeDatabaseBusiness
+            initializeDatabaseBusiness,
+            initializeDatabaseVacancy
         },
         session: {
             rebuild
@@ -44,12 +41,16 @@ export default async function (businessData) {
     try {
         const {
             uuid,
-            advisor,
-            tag
         } = businessData;
         await database.business.data.update(businessData);
-        await database.business_has_resource.advisor.update(uuid, advisor);
-        await database.business_has_resource.tag.update(uuid, tag);
+        for (const { resource, code } of extendableResources) {
+            await database.resource_has_resource.all.update("business", uuid, code, businessData[code].map(function(item) {
+                return {
+                    target_resource_uuid: item,
+                    target_resource: resource
+                }
+            }))
+        }
         if (businessData?.field.length > 0) {
             for (const { code, value } of businessData.field) {
                 const fieldData = await database.field.data.getByCode(code);
@@ -60,6 +61,7 @@ export default async function (businessData) {
             }
         }
         await core.cache.core.initializeDatabaseBusiness();
+        await core.cache.core.initializeDatabaseVacancy();
         await core.cache.session.rebuild();
         linkage.server.triggerUpdate("business");
         return getResourceByKey("business", "uuid", uuid)

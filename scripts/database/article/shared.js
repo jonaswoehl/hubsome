@@ -29,7 +29,6 @@ const extendableResources = [
 
 async function extend(articleItem, options) {
     try {
-        console.log(articleItem.name)
         articleItem.config = JSON.parse(articleItem.config);
         articleItem.parent = null;
         articleItem.child = null;
