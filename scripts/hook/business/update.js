@@ -2,6 +2,7 @@ import { update } from "../../database/business/data.js";
 import { getByCode } from "../../database/field/data.js";
 import { updateResourceField } from "../../database/field/shared.js";
 import { extendableResources } from "../../database/business/shared.js";
+import { update as resourceHasResourceUpdate } from "../../database/resource_has_resource/all.js";
 const database = {
     business: {
         data: {
@@ -14,6 +15,11 @@ const database = {
         },
         shared: {
             updateResourceField
+        }
+    },
+    resource_has_resource: {
+        all: {
+            update: resourceHasResourceUpdate
         }
     }
 }
