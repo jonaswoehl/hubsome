@@ -145,7 +145,6 @@ function filterByQuery(data, query, options) {
                             case ":REGEX:":
                                 const regex = new RegExp(value, "gm");
                                 return regex.test(item)
-                                break;
                             case ":":
                                 return item == value
                             case "::":
