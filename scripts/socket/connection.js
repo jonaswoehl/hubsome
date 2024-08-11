@@ -31,6 +31,7 @@ export default function (server) {
                 const { 
                     uuid, 
                     target: clientTarget, 
+                    self,
                     trigger 
                 } = listenerData;
                 if (!listenerClient.has(uuid)) {
@@ -54,7 +55,7 @@ export default function (server) {
                     throw `listener ${name} for ${target} not found in theme`
                 };
                 // execute the listener
-                listenerTarget[name](...listenerOptions);
+                listenerTarget[name].bind(self)(...listenerOptions);
             } catch(error) {
                 console.log(error)
             }

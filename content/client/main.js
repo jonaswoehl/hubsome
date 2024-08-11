@@ -181,8 +181,12 @@ function initializeListener(parentElement) {
                             cancelable: true
                         });
                         eventObject.listener = {
-                            trigger: listenerUuid
+                            trigger: listenerUuid,
+                            target: listener.dataset.listenerTarget ? [...listener.querySelectorAll(listener.dataset.listenerTarget)].map(function(item) {
+                                return new TargetData(item)
+                            }) : null
                         }
+                        console.log(eventObject)
                         listenerTarget.dispatchEvent(eventObject);
                     }
                 }
@@ -234,25 +238,6 @@ function initializeListener(parentElement) {
                     executeSocket();
                 }
                 async function executeSocket() {
-                    class TargetData {
-                        constructor(element) {
-                            this.attributes = {};
-                            for (const attribute of element.attributes) {
-                                this.attributes[attribute.name] = attribute.value
-                            }
-                            this.tag = element.tagName.toLowerCase();
-                            this.type = element.type ?? null;
-                            switch (element.type) {
-                                case "checkbox":
-                                    this.value = element.checked;
-                                    break;
-                                default:
-                                    this.value = element.value !== "" ? element.value : null;
-                                    break;
-                            }
-                            
-                        }
-                    }
                     // necessary in case a child element of the listener target triggers the event
                     const target = event.target.dataset.listenerUuid ? event.target : event.target.closest("[data-listener-uuid]")
                     const targetDefault = new TargetData(target);
@@ -269,7 +254,9 @@ function initializeListener(parentElement) {
                     function emitSocket(trigger) {
                         socket.emit("listener", {
                             uuid: listenerUuid,
-                            target: targetCustom ?? targetDefault,
+                            // if the listener is triggered by another listener, the target of the triggering listener is used
+                            target: event.listener?.target ?? (targetCustom ?? targetDefault),
+                            self: `[data-listener-uuid="${listenerUuid}"]`,
                             trigger: trigger ?? (event.listener?.trigger ?? null)
                         });
                     }
@@ -324,6 +311,26 @@ function initializeListener(parentElement) {
     }
 }
 
+
+class TargetData {
+    constructor(element) {
+        this.attributes = {};
+        for (const attribute of element.attributes) {
+            this.attributes[attribute.name] = attribute.value
+        }
+        this.tag = element.tagName.toLowerCase();
+        this.type = element.type ?? null;
+        switch (element.type) {
+            case "checkbox":
+                this.value = element.checked;
+                break;
+            default:
+                this.value = element.value ?? null;
+                break;
+        }
+        
+    }
+}
 
 function updateSiteFragment(html, css, js, url, selector) {
     const htmlRange = document.createRange().createContextualFragment(html);
