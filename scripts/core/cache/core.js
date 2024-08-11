@@ -240,7 +240,11 @@ async function cacheAllResources() {
 
 async function addDatabaseArticle(articleUuid) {
     try {
-        const articleCached = cache.get("article");
+        let articleCached = cache.get("article");
+        if (!articleCached) {
+            cache.set("article", [])
+            articleCached = cache.get("article");
+        }
         const articleData = await getExtendedArticleData(articleUuid);
         articleCached.push(articleData);
         return articleData
