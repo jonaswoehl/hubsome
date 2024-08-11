@@ -27,7 +27,6 @@ const session = {
 }
 
 export default async function (resource, resourceUuid, password) {
-    console.log(arguments)
     await database.shared.data.updateProperty(resource, resourceUuid, "password", encrypt(password));
     switch (resource) {
         case "advisor":

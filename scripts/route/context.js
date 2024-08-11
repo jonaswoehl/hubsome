@@ -106,13 +106,9 @@ async function getAdvisor(advisorUuid, context, options) {
         context.session.advisor.cart = core.cache.core.get("cart")?.filter(function (cartItem) {
             return cartItem.resource === "advisor" && cartItem.resource_uuid === context.session.advisor.uuid
         }) ?? null;
-        context.page = core.cache.core.get("page", options?.locale)?.filter(function (item) {
-            return item.published
-        }) ?? null;
         context.session.advisor.page = context.page?.filter(function(item) {
             return hook["policy/verify"](item, context.session.advisor, "advisor")
         });
-        context.post = core.cache.core.get("post", options?.locale) ?? null;
         context.session.advisor.post = context.post?.filter(function(item) {
             return hook["policy/verify"](item, context.session.advisor, "advisor")
         }) ?? null;
@@ -145,7 +141,7 @@ async function getShared(context, requestTarget, options) {
         const page = core.cache.core.get("page", options?.locale);
         if (page) {
             const pagePublic = page.filter(function (pageItem) {
-                return pageItem.published && !pageItem.restricted && hook["policy/verify"](pageItem, null)
+                return pageItem.published && hook["policy/verify"](pageItem, null)
             });
             context.page = pagePublic;
         }
@@ -153,7 +149,7 @@ async function getShared(context, requestTarget, options) {
         const post = core.cache.core.get("post", options?.locale);
         if (post) {
             const postPublic = post.filter(function (postItem) {
-                return postItem.published && !postItem.restricted && hook["policy/verify"](postItem, null)
+                return postItem.published && hook["policy/verify"](postItem, null)
             });
             context.post = postPublic;
         }
@@ -193,6 +189,7 @@ async function getShared(context, requestTarget, options) {
         // business
         // ----------
         context.business = core.cache.core.get("business");
+        context.order = core.cache.core.get("order");
         // ----------
         // country
         // ----------

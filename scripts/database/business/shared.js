@@ -22,10 +22,6 @@ const extendableResources = [
     {
         resource: "tag",
         code: "tag"
-    },
-    {
-        resource: "member",
-        code: "contact"
     }
 ]
 

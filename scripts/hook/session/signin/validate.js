@@ -1,4 +1,3 @@
-import { encrypt, decrypt } from "../../../shared/password.js";
 import { getResourceByKey } from "../../../core/cache/core.js";
 import { get } from "../../../core/cache/core.js";
 const core = {
@@ -15,10 +14,12 @@ export default function(email, password) {
     }) ?? [];
     
     for (const resource of ["advisor", "member", "user", ...resources]) {
-        const issuerData = getResourceByKey(resource, "email", email);
-        if (password === issuerData.password) {
-            return issuerData
-        }
+        try {
+            const issuerData = getResourceByKey(resource, "email", email);
+            if (password === issuerData.password) {
+                return issuerData
+            }
+        } catch(error) {};
     }
 
     throw "invalid combination of email and password"

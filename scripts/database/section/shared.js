@@ -15,7 +15,6 @@ async function extend(sectionItem) {
     try {
         await sharedExtend(sectionItem, "section", extendableResources);
         sectionItem._resource = "section";
-        console.log(sectionItem)
         return sectionItem
     } catch(error) {
         throw error

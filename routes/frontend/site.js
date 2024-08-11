@@ -86,7 +86,7 @@ router.get("/*", async function (req, res) {
             slug = "index";
             break;
     };
-    
+
     const resourceAlias = core.cache.session.get(req.sessionID, "frontend")[aliasMap.get(slug)]?.find(function(item) {
         return item.slug === slug
     }) ?? null;

@@ -31,7 +31,6 @@ import { rebuildAliasMap } from "../../../routes/frontend/site.js";
 import { extendableResources } from "../../database/article/shared.js";
 
 export default async function (articleData) {
-    console.log(articleData)
     try {
         if (!articleData) {
             throw "no article data provided"
