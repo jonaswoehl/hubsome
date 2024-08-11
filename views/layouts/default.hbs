@@ -136,25 +136,6 @@
                     </div>
                 </div>
             {{/get}}
-            {{#get @root.session.user.role.component "code:communication"}}
-                <div class="group">
-                    <div class="title">
-                        <span>Kommunikation</span>
-                    </div>
-                    <div class="items">
-                        {{#get @root.session.user.role.component "code:email"}}
-                        <a href="/backend/email">
-                            <span>E-Mail</span>
-                        </a>
-                        {{/get}}
-                        {{#get @root.session.user.role.component "code:chat"}}
-                        <a href="/backend/chat">
-                            <span>Chats</span>
-                        </a>
-                        {{/get}}
-                    </div>
-                </div>
-            {{/get}}
             {{#get @root.session.user.role.component "code:file"}}
                 <a href="/backend/file?path=/">
                     <span>Dateien</span>
