@@ -32,6 +32,11 @@ function createConnection() {
 
 export default connection
 
+export {
+    createConnection,
+    connectionOptions
+}
+
 export function reconnect() {
     try {
         connection.query("USE ??;", [config.database.connection.name]);

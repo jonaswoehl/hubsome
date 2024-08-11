@@ -1,46 +1,75 @@
 import connection from "./connection.js";
-import * as tables from "../index.js";
+import mysql from "mysql";
+import * as tablesCore from "../index.js";
 
-export default async function (simulationOnly) {
+/**
+ * 
+ * @param {object} tables 
+ * @param {object} options 
+ */
+export default async function (tables, options) {
+    let {
+        simulate = false,
+        connection: customConnection = null,
+        internal: internalCall = false
+    } = options ?? {};
+    
+    if (internalCall) {
+        tables = tablesCore
+    }
+
+    if (customConnection) {
+        const { database: database_name } = customConnection;
+        customConnection = mysql.createConnection({
+            ...customConnection,
+            database: undefined
+        });
+        await createDatabase(database_name, customConnection);
+        await useDatabase(database_name, customConnection);
+    }
+
     for (const table in tables) {
-        switch (table) {
-            case "setup":
-            case "shared":
-                continue;
+        if (internalCall) {
+            switch (table) {
+                case "setup":
+                case "shared":
+                    continue;
+            }
         }
-        const columns = structuredClone(tables[table].setup.column);
+        const tableSetupInformation = internalCall ? tables[table].setup : tables[table];
+        const columns = structuredClone(tableSetupInformation.column);
         const { 
             insert: inserts,
             defaultInsertCheck, 
             deleteColumnCheck 
-        } = tables[table].setup;
-        const exists = await tableExists(table);
+        } = tableSetupInformation;
+        const exists = await tableExists(table, customConnection);
         if (!exists) {
-            if (simulationOnly) {
+            if (simulate) {
                 console.log(`would create table ${table}`)
                 continue
             }
-            await createTable(table, columns);
+            await createTable(table, columns, customConnection);
             if (inserts) {
                 for (const insert of inserts) {
-                    await createDefaultInsert(table, insert);
+                    await createDefaultInsert(table, insert, customConnection);
                 }
             }
             continue
         }
         for (const name in columns) {
             columns[name].name = name;
-            const exists = await columnExists(table, columns[name]);
+            const exists = await columnExists(table, columns[name], customConnection);
             if (exists) {
                 continue
             }
-            if (simulationOnly) {
+            if (simulate) {
                 console.log(`would create column ${name} in table ${table}`)
                 continue
             }
-            await createColumn(table, columns[name])
+            await createColumn(table, columns[name], customConnection)
         }
-        const columnsExisting = await getColumns(table);
+        const columnsExisting = await getColumns(table, customConnection);
         for (const item of columnsExisting) {
             const {
                 Field: name
@@ -54,32 +83,32 @@ export default async function (simulationOnly) {
                     continue
                 }
             }
-            if (simulationOnly) {
+            if (simulate) {
                 console.log(`would delete column ${name} from table ${table}`)
                 continue
             }
-            await deleteColumn(table, item["Field"])
+            await deleteColumn(table, item["Field"], customConnection)
         }
         if (inserts && defaultInsertCheck && typeof defaultInsertCheck === "function") {
-            const [ records, fields ] = await getAllRecords(table);
+            const [ records, fields ] = await getAllRecords(table, customConnection);
             const [ insertArray, deleteArray ] = defaultInsertCheck(records, fields);
             if (insertArray) {
                 for (const item of insertArray) {
-                    await createDefaultInsert(table, item)
+                    await createDefaultInsert(table, item, customConnection)
                 }
             }
             if (deleteArray) {
                 for (const item of deleteArray) {
-                    await deleteDefaultInsert(table, "id", item.id)
+                    await deleteDefaultInsert(table, "id", item.id, customConnection)
                 }
             }
         }
     }
 }
 
-function tableExists(tableName) {
+function tableExists(tableName, customConnection) {
     return new Promise(function (resolve, reject) {
-        connection.query({
+        (customConnection ?? connection).query({
             sql: "SHOW TABLES LIKE ?",
             values: [tableName]
         }, function (error, results, fields) {
@@ -101,7 +130,37 @@ function tableExists(tableName) {
     })
 }
 
-function createTable(tableName, columns) {
+function createDatabase(name, customConnection) {
+    return new Promise(function(resolve, reject) {
+        customConnection.query({
+            sql: "CREATE DATABASE IF NOT EXISTS ??",
+            values: [name]
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+function useDatabase(name, customConnection) {
+    return new Promise(function(resolve, reject) {
+        customConnection.query({
+            sql: "USE ??",
+            values: [name]
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+function createTable(tableName, columns, customConnection) {
     return new Promise(function (resolve, reject) {
         const primaryKey = [];
         const uniqueKey = [];
@@ -119,7 +178,14 @@ function createTable(tableName, columns) {
                 uniqueKey.push(item)
             }
             if (columns[item].default) {
-                string += ` DEFAULT ${columns[item].default}`
+                switch (columns[item].default) {
+                    case "CURRENT_TIMESTAMP":
+                        string += ` DEFAULT ${columns[item].default}`
+                        break;
+                    default:
+                        string += ` DEFAULT '${columns[item].default}'`
+                        break;
+                }
             }
             if (columns[item].on_update) {
                 string += ` ON UPDATE ${columns[item].on_update}`
@@ -134,7 +200,7 @@ function createTable(tableName, columns) {
         }
         const queryCompiled = "CREATE TABLE ?? (" + lines.join(`,\n`) + "\n)";
         const querySanitized = sanitizeQuery(queryCompiled);
-        connection.query({
+        (customConnection ?? connection).query({
             sql: querySanitized,
             values: [tableName]
         }, function (error, results, fields) {
@@ -155,9 +221,9 @@ function sanitizeQuery(query) {
 
 }
 
-function createDefaultInsert(table, insertObject) {
+function createDefaultInsert(table, insertObject, customConnection) {
     return new Promise(function (resolve, reject) {
-        connection.query({
+        (customConnection ?? connection).query({
             sql: "INSERT INTO ?? SET ?",
             values: [table, insertObject]
         }, function (error, results, fields) {
@@ -170,7 +236,7 @@ function createDefaultInsert(table, insertObject) {
     })
 }
 
-function createColumn(tableName, columnData) {
+function createColumn(tableName, columnData, customConnection) {
     return new Promise(function (resolve, reject) {
         let queryString = `ALTER TABLE ?? ADD COLUMN ${columnData.name} ${columnData.type}`;
         if (columnData.unsigned) {
@@ -186,7 +252,7 @@ function createColumn(tableName, columnData) {
             queryString += ` ON UPDATE ${columnData.on_update}`
         }
         const querySanitized = sanitizeQuery(queryString);
-        connection.query({
+        (customConnection ?? connection).query({
             sql: querySanitized,
             values: [tableName]
         }, function (error, results, fields) {
@@ -199,9 +265,9 @@ function createColumn(tableName, columnData) {
     })
 }
 
-function getColumns(tableName) {
+function getColumns(tableName, customConnection) {
     return new Promise(function (resolve, reject) {
-        connection.query({
+        (customConnection ?? connection).query({
             sql: "SHOW COLUMNS FROM ??",
             values: [tableName]
         }, function (error, results, fields) {
@@ -221,12 +287,12 @@ function getColumns(tableName) {
     })
 }
 
-function deleteColumn(tableName, columnName) {
+function deleteColumn(tableName, columnName, customConnection) {
     return new Promise(async function (resolve, reject) {
         try {
             await dropIndex(tableName, columnName)
         } catch(error) {}
-        connection.query({
+        (customConnection ?? connection).query({
             sql: "ALTER TABLE ?? DROP COLUMN ??",
             values: [tableName, columnName]
         }, function (error, results, fields) {
@@ -239,9 +305,9 @@ function deleteColumn(tableName, columnName) {
     })
 }
 
-function deleteDefaultInsert(tableName, columnIdentifier, valueIdentifier) {
+function deleteDefaultInsert(tableName, columnIdentifier, valueIdentifier, customConnection) {
     return new Promise(function(resolve, reject) {
-        connection.query({
+        (customConnection ?? connection).query({
             sql: "DELETE FROM ?? WHERE ??=?",
             values: [tableName, columnIdentifier, valueIdentifier]
         }, function (error, results, fields) {
@@ -254,9 +320,9 @@ function deleteDefaultInsert(tableName, columnIdentifier, valueIdentifier) {
     })
 }
 
-function dropIndex(tableName, columnName) {
+function dropIndex(tableName, columnName, customConnection) {
     return new Promise(function(resolve, reject) {
-        connection.query({
+        (customConnection ?? connection).query({
             sql: "ALTER TABLE ?? DROP INDEX ??",
             values: [tableName, columnName]
         }, function (error, results, fields) {
@@ -269,9 +335,9 @@ function dropIndex(tableName, columnName) {
     })
 }
 
-function columnExists(tableName, columnData) {
+function columnExists(tableName, columnData, customConnection) {
     return new Promise(function (resolve, reject) {
-        connection.query({
+        (customConnection ?? connection).query({
             sql: "SHOW COLUMNS FROM ?? LIKE ?",
             values: [tableName, columnData.name]
         }, function (error, results, fields) {
@@ -293,9 +359,9 @@ function columnExists(tableName, columnData) {
     })
 }
 
-function getAllRecords(tableName) {
+function getAllRecords(tableName, customConnection) {
     return new Promise(function(resolve, reject) {
-        connection.query({
+        (customConnection ?? connection).query({
             sql: "SELECT * FROM ??",
             values: [tableName]
         }, function (error, results, fields) {
@@ -315,9 +381,9 @@ function getAllRecords(tableName) {
     })
 }
 
-function renameTable(nameOld, nameNew) {
+function renameTable(nameOld, nameNew, customConnection) {
     return new Promise(function(resolve, reject) {
-        connection.query({
+        (customConnection ?? connection).query({
             sql: "RENAME TABLE ?? TO ??",
             values: [nameOld, nameNew]
         }, function (error, results, fields) {
@@ -330,9 +396,9 @@ function renameTable(nameOld, nameNew) {
     })
 }
 
-function deleteTable(tableName) {
+function deleteTable(tableName, customConnection) {
     return new Promise(function(resolve, reject) {
-        connection.query({
+        (customConnection ?? connection).query({
             sql: "DROP TABLE ??",
             values: [tableName]
         }, function (error, results, fields) {

@@ -2,6 +2,7 @@ import connection from "./connection.js";
 import { reconnect } from "./connection.js";
 import initialize from "./initialize.js";
 import * as config from "../../../config.js";
+import * as tables from "../index.js";
 
 function createDatabase(name) {
     return new Promise(function (resolve, reject) {
@@ -33,10 +34,16 @@ function removeDatabase(name) {
     })
 }
 console.log(`deleting database '${config.database.connection.name}'`);
-await removeDatabase(config.database.connection.name);
+try {
+    await removeDatabase(config.database.connection.name);
+} catch(error) {
+    console.log(error)
+}
 console.log(`creating database '${config.database.connection.name}'`);
 await createDatabase(config.database.connection.name);
 console.log(`initializing database '${config.database.connection.name}'`);
 reconnect();
-await initialize();
+await initialize(tables, {
+    internal: true
+});
 console.log(`database '${config.database.connection.name}' recreated successfully`)
