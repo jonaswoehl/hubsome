@@ -4,7 +4,7 @@ function add(sourceResourceUuid, sourceResource, targetResourceUuid, targetResou
     return new Promise(function(resolve, reject) {
         connection.query({
             sql: "INSERT INTO resource_has_resource (code, source_resource_uuid, source_resource, target_resource_uuid, target_resource, config) VALUES (?, ?, ?, ?, ?, ?)",
-            values: [code, sourceResourceUuid, sourceResource, targetResourceUuid, targetResource, config]
+            values: [code, sourceResourceUuid, sourceResource, targetResourceUuid, targetResource, JSON.stringify(config)]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)

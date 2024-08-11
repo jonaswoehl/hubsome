@@ -41,45 +41,34 @@ const core = {
 
 import hookCartDelete from "../cart/delete.js";
 
-export default async function(cartUuid, orderUuid) {
+export default async function(cartUuid, orderData) {
     try {
-        if (!orderUuid) {
-            orderUuid = shared.uuid.create();
+        if (!orderData.uuid) {
+            orderData.uuid = shared.uuid.create();
         }
         const cartData = await database.cart.data.get(cartUuid);
         await database.cart.shared.extendResource(cartData);
         if (!cartData.article || !Array.isArray(cartData.article) || cartData.article.length === 0) {
             throw `no articles in cart ${cartData.uuid}`
         }
-        if (!orderUuid) {
-            orderUuid = shared.uuid.create()
-        }
-        const orderData = {
-            uuid: orderUuid,
-            resource: cartData.resource,
-            resource_uuid: cartData.resource_uuid,
-            article: cartData.article
-        }
+        orderData.article = cartData.article;
         await database.order.data.create(orderData);
         for (const article of cartData.article) {
-            const insertArticle = {
-                uuid: article.uuid,
-                reference_number: article.reference_number,
-                name: article.name,
-                description: article.description,
-                vendor_uuid: article.vendor_uuid,
-                _resource: "article",
-                amount: article.amount,
-                price_total: article.price_total
+            const config = {
+                snapshot: {
+                    amount: article.amount,
+                    price_total: article.amount * (article.price_sales ?? 0),
+                    cost_total: article.amount * (article.price_cost ?? 0)
+                }
             };
-            await database.resource_has_resource.data.add(orderData.uuid, "order", article.uuid, "article", "article", insertArticle);
+            await database.resource_has_resource.data.add(orderData.uuid, "order", article.uuid, "article", "article", config);
         }
         await hookCartDelete(cartUuid, {
             cache_rebuild: false
         });
         await initializeDatabaseOrder();
         await core.cache.session.rebuild();
-        return getResourceByKey("order", "uuid", orderUuid)
+        return getResourceByKey("order", "uuid", orderData.uuid)
     } catch(error) {
         throw error
     }

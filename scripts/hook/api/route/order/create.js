@@ -10,8 +10,12 @@ export default async function (apiData, sessionId, body, query) {
             sessionId = arguments[0];
             query = arguments[1];
         }
-        const orderData = await hook["order/create"]("api", apiData.uuid, body.article);
-        return orderData
+        const orderData = {
+            resource: "api",
+            resource_uuid: apiData.uuid
+        }
+        const orderCreated = await hook["order/create"](orderData, body.article);
+        return orderCreated
     } catch(error) {
         throw error
     }

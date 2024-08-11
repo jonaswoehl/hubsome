@@ -1,4 +1,5 @@
 import { getResourceByKey } from "../../core/cache/core.js";
+import { extend as sharedExtend } from "../shared/data.js";
 const core = {
     cache: {
         core: {
@@ -7,31 +8,26 @@ const core = {
     }
 }
 
-import { getBySourceResourceAndCode } from "../resource_has_resource/all.js";
-const database = {
-    resource_has_resource: {
-        all: {
-            getBySourceResourceAndCode
-        }
+const extendableResources = [
+    {
+        resource: "article",
+        code: "article"
+    },
+    {
+        resource: "cart",
+        code: "cart"
     }
-}
+];
 
 async function extend (orderItem) {
     try {
-        const orderResourceData = await database.resource_has_resource.all.getBySourceResourceAndCode("order", orderItem.uuid, "article");
-        orderItem.article = [];
-        for (const item of orderResourceData) {
-            if (item.resource !== "article") {
-                continue
-            }
-            orderItem.article.push(item.config)
-        }
-        if (orderItem.article.length === 0) {
-            orderItem.article = null
-        } else {
+        await sharedExtend(orderItem, "order", extendableResources);
+        if (orderItem.article) {
             orderItem.total = 0;
+            orderItem.amount = 0;
             for (const item of orderItem.article) {
-                orderItem.total += item.price_total
+                orderItem.total += item.snapshot.price_total
+                orderItem.amount += item.snapshot.amount
             }
         }
         orderItem.issuer = core.cache.core.getResourceByKey(orderItem.resource, "uuid", orderItem.resource_uuid);

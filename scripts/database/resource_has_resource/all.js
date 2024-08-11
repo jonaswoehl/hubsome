@@ -46,6 +46,12 @@ function getBySourceResourceAndCode(sourceResource, sourceResourceUuid, code, fu
             if (error) {
                 reject(error)
             } else {
+                for (const item of results) {
+                    if (!item.config) {
+                        continue
+                    }
+                    item.config = JSON.parse(item.config)
+                }
                 resolve(results.length > 0 ? fullDataset ? results : results.map(function(item) {
                     return item.target_resource_uuid
                 }) : null)
@@ -90,7 +96,7 @@ function update(sourceResource, sourceResourceUuid, code, dataArray) {
                 target_resource,
                 config = null
             } = item;
-            insertArray.push([code, sourceResourceUuid, sourceResource, target_resource_uuid, target_resource, config])
+            insertArray.push([code, sourceResourceUuid, sourceResource, target_resource_uuid, target_resource, JSON.stringify(config)])
         }
         connection.query({
             sql: "INSERT INTO resource_has_resource (code, source_resource_uuid, source_resource, target_resource_uuid, target_resource, config) VALUES ?",

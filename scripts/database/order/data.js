@@ -25,7 +25,7 @@ const statusValid = [
     }
 ];
 
-const sourceValid = ["core", "api"];
+const sourceValid = ["core", "api", "extension"];
 
 function get(orderUuid) {
     return new Promise(function(resolve, reject) {
@@ -54,15 +54,25 @@ function create(orderData) {
                 reference_number = shared.uuid.create(),
                 resource,
                 resource_uuid,
+                shipment_street = null,
+                shipment_street_number = null,
+                shipment_city = null,
+                shipment_postal_code = null,
+                shipment_country_uuid = null,
+                invoice_street = null,
+                invoice_street_number = null,
+                invoice_city = null,
+                invoice_postal_code = null,
+                invoice_country_uuid = null,
                 status = "pending",
                 source = "core"
             } = orderData;
-            if (!sourceValid?.includes(source)) {
-                throw "source is not valid"
-            }
+            // if (!sourceValid?.includes(source)) {
+            //     throw "source is not valid"
+            // }
             connection.query({
-                sql: "INSERT INTO `order` (uuid, reference_number, resource_uuid, resource, status, source, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                values: [uuid, reference_number, resource_uuid, resource, status, source, resource]
+                sql: "INSERT INTO `order` (uuid, reference_number, resource_uuid, resource, shipment_street, shipment_street_number, shipment_city, shipment_postal_code, shipment_country_uuid, invoice_street, invoice_street_number, invoice_city, invoice_postal_code, invoice_country_uuid, status, source, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                values: [uuid, reference_number, resource_uuid, resource, shipment_street, shipment_street_number, shipment_city, shipment_postal_code, shipment_country_uuid, invoice_street, invoice_street_number, invoice_city, invoice_postal_code, invoice_country_uuid, status, source, resource_uuid]
             }, function(error, results, fields) {
                 if (error) {
                     throw error

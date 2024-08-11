@@ -7,15 +7,18 @@ const hook = {
     "order/create-from-cart": hookOrderCreateFromCart
 }
 
-export default async function(resource, resourceUuid, articleUuidArray) {
+export default async function(orderData, articleUuidArray) {
     try {
         if (!articleUuidArray || !Array.isArray(articleUuidArray) || articleUuidArray.length === 0) {
             throw "invalid article array input"
         }
-        const { uuid: cartUuid } = await hook["cart/create"](resource, resourceUuid);
+        const { uuid: cartUuid } = await hook["cart/create"]({
+            resource: orderData.resource,
+            resource_uuid: orderData.resource_uuid
+        });
         await hook["cart/set-article"](cartUuid, articleUuidArray);
-        const orderData = await hook["order/create-from-cart"](cartUuid);
-        return orderData
+        const orderCreated = await hook["order/create-from-cart"](cartUuid, orderData);
+        return orderCreated
     } catch(error) {
         throw error
     }

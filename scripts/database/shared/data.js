@@ -221,16 +221,21 @@ function updateProperty(resource, uuid, property, value) {
 async function extend(resourceData, resource, resourcesToExtend, skipExtend) {
     try {
         for (const { resource: item, code } of resourcesToExtend) {
-            const resourceUuids = await database.resource_has_resource.all.getBySourceResourceAndCode(resource, resourceData.uuid, code); 
+            const resourceUuids = await database.resource_has_resource.all.getBySourceResourceAndCode(resource, resourceData.uuid, code, true); 
             const alreadyHasItems = resourceData[code] && Array.isArray(resourceData[code]);
             if (resourceUuids) {
                 const extended = [];
-                for (const uuid of resourceUuids) {
+                for (const { target_resource_uuid: uuid, config } of resourceUuids) {
                     const data = await database[item].data.get(uuid);
                     if (!skipExtend) {
                         await database[item].shared.extend(data, {
                             issuer: "shared_extend"
                         });
+                    }
+                    switch (resource) {
+                        case "order":
+                            Object.assign(data, config)
+                            break;
                     }
                     extended.push(data)
                 }
@@ -240,7 +245,7 @@ async function extend(resourceData, resource, resourcesToExtend, skipExtend) {
         return resourceData
     } catch(error) {
         console.log(error)
-        console.log(arguments)
+        // console.log(arguments)
     }
 }
 
