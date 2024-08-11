@@ -93,7 +93,7 @@ async function buildCache() {
                 if (!item.config.setting?.core?.callback?.boot) {
                     continue
                 }
-                extensionAll[item.code][item.config.setting.core.callback.boot](core.cache.core)
+                extensionAll[item.code][item.config.setting.core.callback.boot](await core.context.shared.get(null, "frontend"))
             }
         }
         setMaintenanceStatus("extension");
