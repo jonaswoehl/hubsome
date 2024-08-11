@@ -6,8 +6,12 @@ import hook from "../../hook/index.js";
 import * as session from "../../session/index.js";
 import * as core from "../../core/index.js";
 
-
-
+/**
+ * 
+ * @param {string} sessionId 
+ * @param {string} target can be either frontend or backend
+ * @returns 
+ */
 async function get(sessionId, target) {
     try {
         const apiContext = {};
@@ -27,6 +31,9 @@ async function get(sessionId, target) {
                 return hook["api/route/registered"](sessionId, endpoint, method, query, false);
             },
             core: config,
+            database: {
+                initialize: database.setup.initialize
+            },
             email: {
                 send: async function(emailData, recipientData, mailboxData) {
                     await email.send(emailData, recipientData, mailboxData)
@@ -43,7 +50,7 @@ async function get(sessionId, target) {
                 }
             },
             hook,
-            session: {
+            session: sessionId ? {
                 id: sessionId,
                 getIssuer: function() {
                     return session.registry.getIssuer(sessionId, target)
@@ -112,7 +119,7 @@ async function get(sessionId, target) {
                     await core.cache.session.rebuild(target, sessionId)
                     return true
                 }
-            }
+            } : null
         }
     } catch(error) {
         throw error
