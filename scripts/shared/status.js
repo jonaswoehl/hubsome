@@ -6,6 +6,10 @@ class Status {
             this.message = mesage ?? "Ok";
             this.type = "success";
             break;
+        case 400:
+            this.message = mesage ?? "bad request";
+            this.type = "error";
+            break;
         case 403:
             this.message = mesage ?? "access to resource denied";
             this.type = "error";

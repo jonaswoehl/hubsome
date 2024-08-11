@@ -44,7 +44,7 @@ router.use("/:endpoint/:method?", async function(req, res, next) {
     res.locals.execution_start = performance.now();
     try {
         if (!req.headers.authorization) {
-            throw "no authorization header provided"
+            throw new shared.status.Status(400, "no authorization header provided")
         }
         if (req.headers.authorization.split(" ")[0] !== "Bearer") {
             throw "token must be provided as Bearer"
