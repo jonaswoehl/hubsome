@@ -1,181 +1,187 @@
-<aside></aside>
-<div>
-    <section id="theme-upload">
-        <h1>Themes verwalten</h1>
-        <h2>Upload</h2>
-        <form {{on "submit" "file/upload-theme" name="upload-theme"}}>
-            <div class="file-dropzone">
-                <input type="file" class="hidden" {{on "submit" of="upload-theme" type="transfer" name="theme"}}>
-            </div>
-            <button type="submit">Hochladen</button>
-        </form>
-        <h2>Aktuell installiert</h2>
-        <table>
-            <tr>
-                <th>Name</th>
-                <th>Author</th>
-                <th>Version</th>
-                <th>Lizenz</th>
-                <th>Beschreibung</th>
-                <th>Erstellt</th>
-            </tr>
-            {{#foreach @root.theme}}
-                <tr>
-                    <td>{{name}}</td>
-                    <td>{{author}}</td>
-                    <td>{{version}}</td>
-                    <td>{{license}}</td>
-                    <td>{{description}}</td>
-                    <td>{{#get @root.user (concat "uuid:" created_by)}}{{first_name}} {{last_name}}{{else}}Setup{{/get}} am {{format "date" "dd.mm.yyyy" created_at}}</td>
-                    <td>
-                        <button {{#if active}}disabled{{/if}} {{on "click" "setting/theme/set-active" option-uuid=uuid}}>Aktivieren</button>
-                    </td>
-                </tr>
-            {{/foreach}}
-        </table>
-    </section>
-    <section id="theme-information">
-        <h1>Theme-Informationen</h1>
-    </section>
-    <section id="theme-config">
-        <h1>Individuelle Theme-Einstellungen</h1>
-        <p>
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Ipsum voluptate id repellat! Animi quisquam voluptatum molestiae modi quae non id maiores velit? Molestiae numquam corporis, ea odio eos animi quae.
-        </p>
-        {{#if theme_active.config.custom}}
-            {{debug theme_active.config.custom}}
-        {{else}}
-            <p>Das Theme bietet keinen individuellen Konfigurationsmöglichkeiten.</p>
-        {{/if}}
-    </section>
-    <section>
-        <h1>View Mapping</h1>
-        <p>
-            Lorem ipsum dolor, sit amet consectetur adipisicing elit. Atque distinctio, necessitatibus eum itaque suscipit laudantium vero pariatur aperiam! Illum neque vero ea ut mollitia maxime similique necessitatibus pariatur eum consectetur.
-        </p>
-        <form class="view-mapping-container" {{on "submit" "setting/theme/update-view-mapping" option-type="view" target=".view-mapping:not(.placeholder) select[name]"}}>
-            {{> setting-form-header}}
-            {{#if setting.theme.view.mapping}}
-                {{#foreach setting.theme.view.mapping filter="type:view"}}
-                    <div class="view-mapping">
-                        <div>
-                            <label for="tag_internal">Interner Tag</label>
-                            <select name="tag_internal">
-                                {{#foreach (filter @root.tag "internal:true")}}
-                                    <option value="{{uuid}}" {{#has uuid "===" ../tag_uuid}}selected{{/has}}>{{name}}</option>
-                                {{/foreach}}
-                            </select>
-                        </div>
-                        <div>
-                            <label for="view">View</label>
-                            <select name="view">
-                                {{#foreach @root.theme_active.view}}
-                                    <option value="{{this}}" {{#has this "===" ../view}}selected{{/has}}>{{this}}</option>
-                                {{/foreach}}
-                            </select>
-                        </div>
-                        <div class="button" data-action="delete">
-                            Löschen
-                        </div>
-                    </div>
-                {{/foreach}}
-            {{else}}
-                <p>Bisher wurden keine View-Mappings angelegt.</p>
-            {{/if}}
-            {{#filter @root.tag "internal:true"}}
-                <div class="view-mapping placeholder">
-                    <div>
-                        <label for="tag_internal">Interner Tag</label>
-                        <select name="tag_internal">
-                            {{#foreach (filter @root.tag "internal:true")}}
-                                <option value="{{uuid}}">{{name}}</option>
-                            {{/foreach}}
-                        </select>
-                    </div>
-                    <div>
-                        <label for="view">View</label>
-                        <select name="view">
-                            {{#foreach @root.theme_active.view}}
-                                <option value="{{this}}">{{this}}</option>
-                            {{/foreach}}
-                        </select>
-                    </div>
-                    <div class="button" data-action="add">
-                        Hinzufügen
-                    </div>
-                </div>
-            {{else}}
+<div class="content-slider">
+    <nav>
+        <div>Aktuelles Theme</div>
+        <div>Themes verwalten</div>
+    </nav>
+    <div>
+        <div>
+            <section id="theme-information" class="tile">
+                <h1>Theme-Informationen</h1>
+            </section>
+            <section id="theme-config" class="tile">
+                <h1>Individuelle Theme-Einstellungen</h1>
                 <p>
-                    Bisher sind noch keine internen Tags vorhanden. Beginn damit, deinen ersten <a href="/backend/tag">internen Tag</a> zu erstellen.
+                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Ipsum voluptate id repellat! Animi quisquam voluptatum molestiae modi quae non id maiores velit? Molestiae numquam corporis, ea odio eos animi quae.
                 </p>
-            {{/filter}}
-        </form>
-        <h1>Layout-Mapping</h1>
-        <p>
-            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Esse, ratione. Iure fuga quos odio labore aperiam perferendis esse architecto? Ut quas possimus nihil ab dolore enim vero ipsam corporis ex.
-        </p>
-        <form class="view-mapping-container" {{on "submit" "setting/theme/update-view-mapping" option-type="layout" target=".view-mapping:not(.placeholder) select[name]"}}>
-            {{> setting-form-header}}
-            {{#if setting.theme.view.mapping}}
-                {{#foreach setting.theme.view.mapping filter="type:layout"}}
-                    <div class="view-mapping">
-                        <div>
-                            <label for="tag_internal">Interner Tag</label>
-                            <select name="tag_internal">
-                                {{#foreach (filter @root.tag "internal:true")}}
-                                    <option value="{{uuid}}" {{#has uuid "===" ../tag_uuid}}selected{{/has}}>{{name}}</option>
-                                {{/foreach}}
-                            </select>
-                        </div>
-                        <div>
-                            <label for="view">View</label>
-                            <select name="view">
-                                {{#foreach @root.theme_active.layout}}
-                                    <option value="{{this}}" {{#has this "===" ../view}}selected{{/has}}>{{this}}</option>
-                                {{/foreach}}
-                            </select>
-                        </div>
-                        <div class="button" data-action="delete">
-                            Löschen
-                        </div>
-                    </div>
-                {{/foreach}}
-            {{else}}
-                <p>Bisher wurden keine View-Mappings angelegt.</p>
-            {{/if}}
-            {{#filter @root.tag "internal:true"}}
-                <div class="view-mapping placeholder">
-                    <div>
-                        <label for="tag_internal">Interner Tag</label>
-                        <select name="tag_internal">
-                            {{#foreach (filter @root.tag "internal:true")}}
-                                <option value="{{uuid}}">{{name}}</option>
-                            {{/foreach}}
-                        </select>
-                    </div>
-                    <div>
-                        <label for="view">View</label>
-                        <select name="view">
-                            {{#foreach @root.theme_active.layout}}
-                                <option value="{{this}}">{{this}}</option>
-                            {{/foreach}}
-                        </select>
-                    </div>
-                    <div class="button" data-action="add">
-                        Hinzufügen
-                    </div>
-                </div>
-            {{else}}
+                {{#if theme_active.config.custom}}
+                    {{debug theme_active.config.custom}}
+                {{else}}
+                    <p>Das Theme bietet keinen individuellen Konfigurationsmöglichkeiten.</p>
+                {{/if}}
+            </section>
+            <section class="tile">
+                <h1>View Mapping</h1>
                 <p>
-                    Bisher sind noch keine internen Tags vorhanden. Beginn damit, deinen ersten <a href="/backend/tag">internen Tag</a> zu erstellen.
+                    Lorem ipsum dolor, sit amet consectetur adipisicing elit. Atque distinctio, necessitatibus eum itaque suscipit laudantium vero pariatur aperiam! Illum neque vero ea ut mollitia maxime similique necessitatibus pariatur eum consectetur.
                 </p>
-            {{/filter}}
-        </form>
-    </section>
+                <form class="view-mapping-container" {{on "submit" "setting/theme/update-view-mapping" option-type="view" target=".view-mapping:not(.placeholder) select[name]"}}>
+                    {{> setting-form-header}}
+                    {{#if setting.theme.view.mapping}}
+                        {{#foreach setting.theme.view.mapping filter="type:view"}}
+                            <div class="view-mapping">
+                                <div>
+                                    <label for="tag_internal">Interner Tag</label>
+                                    <select name="tag_internal">
+                                        {{#foreach (filter @root.tag "internal:true")}}
+                                            <option value="{{uuid}}" {{#has uuid "===" ../tag_uuid}}selected{{/has}}>{{name}}</option>
+                                        {{/foreach}}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="view">View</label>
+                                    <select name="view">
+                                        {{#foreach @root.theme_active.view}}
+                                            <option value="{{this}}" {{#has this "===" ../view}}selected{{/has}}>{{this}}</option>
+                                        {{/foreach}}
+                                    </select>
+                                </div>
+                                <div class="button" data-action="delete">
+                                    Löschen
+                                </div>
+                            </div>
+                        {{/foreach}}
+                    {{else}}
+                        <p>Bisher wurden keine View-Mappings angelegt.</p>
+                    {{/if}}
+                    {{#filter @root.tag "internal:true"}}
+                        <div class="view-mapping placeholder">
+                            <div>
+                                <label for="tag_internal">Interner Tag</label>
+                                <select name="tag_internal">
+                                    {{#foreach (filter @root.tag "internal:true")}}
+                                        <option value="{{uuid}}">{{name}}</option>
+                                    {{/foreach}}
+                                </select>
+                            </div>
+                            <div>
+                                <label for="view">View</label>
+                                <select name="view">
+                                    {{#foreach @root.theme_active.view}}
+                                        <option value="{{this}}">{{this}}</option>
+                                    {{/foreach}}
+                                </select>
+                            </div>
+                            <div class="button" data-action="add">
+                                Hinzufügen
+                            </div>
+                        </div>
+                    {{else}}
+                        <p>
+                            Bisher sind noch keine internen Tags vorhanden. Beginn damit, deinen ersten <a href="/backend/tag">internen Tag</a> zu erstellen.
+                        </p>
+                    {{/filter}}
+                </form>
+                <h1>Layout-Mapping</h1>
+                <p>
+                    Lorem ipsum dolor sit amet consectetur, adipisicing elit. Esse, ratione. Iure fuga quos odio labore aperiam perferendis esse architecto? Ut quas possimus nihil ab dolore enim vero ipsam corporis ex.
+                </p>
+                <form class="view-mapping-container" {{on "submit" "setting/theme/update-view-mapping" option-type="layout" target=".view-mapping:not(.placeholder) select[name]"}}>
+                    {{> setting-form-header}}
+                    {{#if setting.theme.view.mapping}}
+                        {{#foreach setting.theme.view.mapping filter="type:layout"}}
+                            <div class="view-mapping">
+                                <div>
+                                    <label for="tag_internal">Interner Tag</label>
+                                    <select name="tag_internal">
+                                        {{#foreach (filter @root.tag "internal:true")}}
+                                            <option value="{{uuid}}" {{#has uuid "===" ../tag_uuid}}selected{{/has}}>{{name}}</option>
+                                        {{/foreach}}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="view">View</label>
+                                    <select name="view">
+                                        {{#foreach @root.theme_active.layout}}
+                                            <option value="{{this}}" {{#has this "===" ../view}}selected{{/has}}>{{this}}</option>
+                                        {{/foreach}}
+                                    </select>
+                                </div>
+                                <div class="button" data-action="delete">
+                                    Löschen
+                                </div>
+                            </div>
+                        {{/foreach}}
+                    {{else}}
+                        <p>Bisher wurden keine View-Mappings angelegt.</p>
+                    {{/if}}
+                    {{#filter @root.tag "internal:true"}}
+                        <div class="view-mapping placeholder">
+                            <div>
+                                <label for="tag_internal">Interner Tag</label>
+                                <select name="tag_internal">
+                                    {{#foreach (filter @root.tag "internal:true")}}
+                                        <option value="{{uuid}}">{{name}}</option>
+                                    {{/foreach}}
+                                </select>
+                            </div>
+                            <div>
+                                <label for="view">View</label>
+                                <select name="view">
+                                    {{#foreach @root.theme_active.layout}}
+                                        <option value="{{this}}">{{this}}</option>
+                                    {{/foreach}}
+                                </select>
+                            </div>
+                            <div class="button" data-action="add">
+                                Hinzufügen
+                            </div>
+                        </div>
+                    {{else}}
+                        <p>
+                            Bisher sind noch keine internen Tags vorhanden. Beginn damit, deinen ersten <a href="/backend/tag">internen Tag</a> zu erstellen.
+                        </p>
+                    {{/filter}}
+                </form>
+            </section>
+        </div>
+        <div>
+            <section id="theme-upload" class="tile">
+                <h1>Themes verwalten</h1>
+                <h2>Upload</h2>
+                <form {{on "submit" "file/upload-theme" name="upload-theme"}}>
+                    <div class="file-dropzone">
+                        <input type="file" class="hidden" {{on "submit" of="upload-theme" type="transfer" name="theme"}}>
+                    </div>
+                    <button type="submit">Hochladen</button>
+                </form>
+                <h2>Aktuell installiert</h2>
+                <table>
+                    <tr>
+                        <th>Name</th>
+                        <th>Author</th>
+                        <th>Version</th>
+                        <th>Lizenz</th>
+                        <th>Beschreibung</th>
+                        <th>Erstellt</th>
+                    </tr>
+                    {{#foreach @root.theme}}
+                        <tr>
+                            <td>{{name}}</td>
+                            <td>{{author}}</td>
+                            <td>{{version}}</td>
+                            <td>{{license}}</td>
+                            <td>{{description}}</td>
+                            <td>{{#get @root.user (concat "uuid:" created_by)}}{{first_name}} {{last_name}}{{else}}Setup{{/get}} am {{format "date" "dd.mm.yyyy" created_at}}</td>
+                            <td>
+                                <button {{#if active}}disabled{{/if}} {{on "click" "setting/theme/set-active" option-uuid=uuid}}>Aktivieren</button>
+                            </td>
+                        </tr>
+                    {{/foreach}}
+                </table>
+            </section>
+        </div>
+    </div>
 </div>
-<aside>
-
-</aside>
 
 {{#insert "style"}}
     <style>

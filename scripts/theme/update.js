@@ -24,14 +24,14 @@ function validate(buffer) {
         // views directory
         const regexViews = /^views\//gm;
         if (!zipEntries.some(function (item) {
-            return item.isDirectory && regexViews.test(item.entryName)
+            return regexViews.test(item.entryName)
         })) {
             throw "no views directory found";
         }
         // layouts directory
         const regexLayouts = /^views\/layouts\//gm;
         if (!zipEntries.some(function (item) {
-            return item.isDirectory && regexLayouts.test(item.entryName)
+            return regexLayouts.test(item.entryName)
         })) {
             throw "no layouts directory found";
         }

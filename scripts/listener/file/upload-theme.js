@@ -1,8 +1,5 @@
-import { validate } from "../../theme/update.js";
-import hook from "../../hook/index.js";
-
 export default async function (target, options, utility) {
-    const { client, getValue, session, setTempValue } = utility;
+    const { client, getValue, session, setTempValue, hook } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         client.execute("toggleProgressOverlay", true);
@@ -12,7 +9,7 @@ export default async function (target, options, utility) {
                 return
             }
             const { uuid: created_by } = session.getIssuer();
-            const themeCreated = await hook["file/theme/create"](buffer, created_by);
+            await hook["file/theme/create"](buffer, created_by);
             client.execute("toggleOverlay", "#overlay-file-create", false);
             client.execute("toggleLoadingOverlay", false);
             client.execute("toggleProgressOverlay", false);

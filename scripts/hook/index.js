@@ -49,6 +49,7 @@ import fileSharedDelete from "./file/shared/delete.js";
 import fileSharedMove from "./file/shared/move.js";
 import fileSharedReplace from "./file/shared/replace.js";
 import fileSharedUpdate from "./file/shared/update.js";
+import fileThemeCreate from "./file/theme/create.js";
 import importResourceCreate from "./import/resource/create.js";
 import importResourceValidate from "./import/resource/validate.js";
 import linkageRefresh from "./linkage/refresh.js";
@@ -112,6 +113,7 @@ import sharedUpdatePassword from "./shared/update-password.js";
 import tagCreate from "./tag/create.js";
 import tagDelete from "./tag/delete.js";
 import tagUpdate from "./tag/update.js";
+import themeSetActive from "./theme/set-active.js";
 import userCreate from "./user/create.js";
 import userDelete from "./user/delete.js";
 import userUpdate from "./user/update.js";
@@ -172,6 +174,7 @@ export default {
     "file/shared/move": fileSharedMove,
     "file/shared/replace": fileSharedReplace,
     "file/shared/update": fileSharedUpdate,
+    "file/theme/create": fileThemeCreate,
     "import/resource/create": importResourceCreate,
     "import/resource/validate": importResourceValidate,
     "linkage/refresh": linkageRefresh,
@@ -235,6 +238,7 @@ export default {
     "tag/create": tagCreate,
     "tag/delete": tagDelete,
     "tag/update": tagUpdate,
+    "theme/set-active": themeSetActive,
     "user/create": userCreate,
     "user/delete": userDelete,
     "user/update": userUpdate,

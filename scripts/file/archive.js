@@ -50,7 +50,7 @@ async function create(fileData, dataType) {
 function extract(buffer, targetPath) {
     try {
         const zip = new AdmZip(buffer);
-        zip.extractAllTo(targetPath, true);
+        zip.extractAllTo(targetPath, false);
         return true
     } catch (error) {
         throw error
