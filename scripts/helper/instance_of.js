@@ -19,7 +19,6 @@ export default function (item, resource, options) {
                         if (item._resource_alias) {
                             return item._resource_alias
                         }
-                        break;
                     default:
                         return item._resource
                 }
