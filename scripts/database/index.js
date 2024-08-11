@@ -13,6 +13,7 @@ import * as extension from "./extension/index.js";
 import * as field from "./field/index.js";
 import * as file from "./file/index.js";
 import * as gender from "./gender/index.js";
+import * as global from "./global/index.js";
 import * as guest from "./guest/index.js";
 import * as event from "./event/index.js";
 import * as locale from "./locale/index.js";
@@ -59,6 +60,7 @@ export {
     field, 
     file, 
     gender, 
+    global,
     guest, 
     locale, 
     mailbox, 

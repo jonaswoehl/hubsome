@@ -1,0 +1,86 @@
+import connection from "../setup/connection.js";
+import { create as createUuid } from "../../shared/uuid.js";
+
+function get(globalUuid) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "SELECT * FROM global WHERE uuid=?",
+            values: [globalUuid]
+        }, function(error, results, fields) {
+            if (error) {
+                return reject()
+            }
+            if (results.length > 0) {
+                resolve(results[0])
+            } else {
+                resolve(null)
+            }
+        })
+    })
+}
+
+function update(globalData) {
+    return new Promise(function(resolve, reject) {
+        const {
+            uuid,
+            code,
+            value = null,
+            localize = false,
+            updated_by
+        } = globalData;
+        connection.query({
+            sql: "UPDATE global SET code=?, value=?, localize=?, updated_by=? WHERE uuid=?",
+            values: [code, value, localize, updated_by, uuid]
+        }, function (error) { 
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+function create(globalData) {
+    return new Promise(function(resolve, reject) {
+        const {
+            uuid = createUuid(),
+            code,
+            value = null,
+            localize = false,
+            created_by
+        } = globalData;
+        connection.query({
+            sql: "INSERT INTO global (uuid, code, value, localize, created_by) VALUES (?, ?, ?, ?, ?)",
+            values: [uuid, code, value, localize, created_by]
+        }, function (error) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+function remove (globalUuid) {
+    return new Promise(function(resolve, reject) {
+        connection.query({
+            sql: "DELETE FROM global WHERE uuid=?",
+            values: [globalUuid]
+        }, function(error) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+export {
+    create,
+    get,
+    update,
+    remove
+};
