@@ -48,6 +48,10 @@ export default {
             type: "BOOLEAN",
             default: 0
         },
+        api_exclude: {
+            type: "BOOLEAN",
+            default: 0
+        },
         created_at: {
             type: "TIMESTAMP",
             default: "CURRENT_TIMESTAMP"
