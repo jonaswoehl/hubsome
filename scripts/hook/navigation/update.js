@@ -39,23 +39,27 @@ const hook = {
 export default async function (navigationData) {
     await database.navigation.data.update(navigationData);
     const sectionUuidOriginal = await database.resource_has_resource.all.getBySourceResourceAndCode("navigation", navigationData.uuid, "section");
-    for (const section of navigationData.section) {
-        if (section.uuid) {
-            section.updated_by = navigationData.updated_by;
-            await hook["section/update"](section)
-        } else {
-            section.created_by = navigationData.updated_by;
-            await hook["section/create"](section, navigationData.uuid);
+    if (navigationData.section) {
+        for (const section of navigationData.section) {
+            if (section.uuid) {
+                section.updated_by = navigationData.updated_by;
+                await hook["section/update"](section)
+            } else {
+                section.created_by = navigationData.updated_by;
+                await hook["section/create"](section, navigationData.uuid);
+            }
         }
     }
-    for (const uuidOriginal of sectionUuidOriginal) {
-        const stillInNavigation = navigationData.section.some(function(item) {
-            return item.uuid === uuidOriginal
-        })
-        if (stillInNavigation) {
-            continue
+    if (sectionUuidOriginal) {
+        for (const uuidOriginal of sectionUuidOriginal) {
+            const stillInNavigation = navigationData.section?.some(function(item) {
+                return item.uuid === uuidOriginal
+            }) ?? false;
+            if (stillInNavigation) {
+                continue
+            }
+            await hook["section/delete"](uuidOriginal);
         }
-        await hook["section/delete"](uuidOriginal);
     }
     // await hook["navigation/set-section"](navigationData.uuid, navigationData.section);
     await initializeDatabaseNavigation();

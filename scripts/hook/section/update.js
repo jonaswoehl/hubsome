@@ -20,7 +20,7 @@ export default async function (sectionData) {
     for (const { resource, code } of extendableResources) {
         await database.resource_has_resource.all.update("section", sectionData.uuid, code, sectionData[code].map(function(item) {
             return {
-                target_resource_uuid: item,
+                target_resource_uuid: item.uuid,
                 target_resource: resource
             }
         }))

@@ -31,7 +31,7 @@ export default async function (roleData) {
         } = roleData;
         await database.role.data.update(roleData);
         for (const { resource, code } of extendableResources) {
-            await database.resource_has_resource.all.update("post", uuid, code, postData[code].map(function(item) {
+            await database.resource_has_resource.all.update("role", uuid, code, roleData[code].map(function(item) {
                 return {
                     target_resource_uuid: item,
                     target_resource: resource
