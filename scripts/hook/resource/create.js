@@ -1,5 +1,6 @@
 import { createTable } from "../../database/setup/initialize.js";
 import { create } from "../../database/resource/data.js";
+import fieldCreate from "../field/create.js";
 
 const database = {
     resource: {
@@ -39,6 +40,11 @@ export default async function (resourceData) {
     resourceData.uuid = uuid;
     await database.resource.data.create(resourceData);
     await initializeDatabaseResource();
+    if (resourceData?.field?.length > 0) {
+        for (const fieldData of resourceData.field) {
+            await fieldCreate(fieldData)
+        }
+    }
     await core.cache.session.rebuild();
     return getResourceByKey("resource", "uuid", uuid)
 }
