@@ -227,6 +227,9 @@ async function extend(resourceData, resource, resourcesToExtend, skipExtend) {
                 const extended = [];
                 for (const { target_resource_uuid: uuid, config } of resourceUuids) {
                     const data = await database[item].data.get(uuid);
+                    if (!data) {
+                        continue
+                    }
                     if (!skipExtend) {
                         await database[item].shared.extend(data, {
                             issuer: "shared_extend"
@@ -245,7 +248,6 @@ async function extend(resourceData, resource, resourcesToExtend, skipExtend) {
         return resourceData
     } catch(error) {
         console.log(error)
-        // console.log(arguments)
     }
 }
 
