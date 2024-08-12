@@ -105,9 +105,9 @@
                             {{/foreach}}
                         </select>
                         <label for="price_cost">Einstandspreis</label>
-                        <input type="number" step="0.01" name="price_cost" {{#if price_cost}}value="{{price_cost}}"{{else}}{{#if parent}}placeholder="{{parent.price_cost}}"{{/if}}{{/if}}>
+                        <input type="number" step="0.01" name="price_cost" {{#if price_cost}}value="{{price_cost}}"{{else}}{{#if parent}}placeholder="{{parent.price_cost}}"{{else}}value="0.00"{{/if}}{{/if}}>
                         <label for="price_sales">Verkaufspreis</label>
-                        <input type="number" step="0.01" name="price_sales" {{#if price_cost}}value="{{price_sales}}"{{else}}{{#if parent}}placeholder="{{parent.price_sales}}"{{/if}}{{/if}}>
+                        <input type="number" step="0.01" name="price_sales" {{#if price_cost}}value="{{price_sales}}"{{else}}{{#if parent}}placeholder="{{parent.price_sales}}"{{else}}value="0.00"{{/if}}{{/if}}>
                     </section>
                 </div>
                 <div>

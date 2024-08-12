@@ -49,11 +49,11 @@ export default {
         },
         price_cost: {
             type: "DECIMAL(15,2)",
-            default: null
+            default: 0
         },
         price_sales: {
             type: "DECIMAL(15,2)",
-            default: null
+            default: 0
         },
         currency_uuid: {
             type: "VARCHAR(36)",
