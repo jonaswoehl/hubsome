@@ -113,7 +113,7 @@ router.get("/*", async function (req, res) {
         processCollection(siteData);
         // render the page to the client
         const sessionCache = core.cache.session.get(res.locals.session.id, "frontend");
-        const siteDataForIssuer = sessionCache[siteData._resource].find(function(item) {
+        const siteDataForIssuer = (sessionCache.session.signin?.frontend ? sessionCache.session[sessionCache.session.issuer.frontend.resource] : sessionCache)[siteData._resource].find(function(item) {
             return item.slug === slug
         });
         if (!siteDataForIssuer) {

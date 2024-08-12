@@ -25,6 +25,7 @@ async function extend(policyItem) {
             uuid: policyItem.uuid
         }
         await sharedExtend(policyItem.item, "policy", extendableResources);
+        delete policyItem.item.uuid
         policyItem._resource = "policy";
         return policyItem
     } catch (error) {

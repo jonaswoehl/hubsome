@@ -106,10 +106,10 @@ async function getAdvisor(advisorUuid, context, options) {
         context.session.advisor.cart = core.cache.core.get("cart")?.filter(function (cartItem) {
             return cartItem.resource === "advisor" && cartItem.resource_uuid === context.session.advisor.uuid
         }) ?? null;
-        context.session.advisor.page = context.page?.filter(function(item) {
+        context.session.advisor.page = core.cache.core.get("page")?.filter(function(item) {
             return hook["policy/verify"](item, context.session.advisor, "advisor")
         });
-        context.session.advisor.post = context.post?.filter(function(item) {
+        context.session.advisor.post = core.cache.core.get("post")?.filter(function(item) {
             return hook["policy/verify"](item, context.session.advisor, "advisor")
         }) ?? null;
         return context

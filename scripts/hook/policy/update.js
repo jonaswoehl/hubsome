@@ -34,7 +34,9 @@ export default async function (policyData) {
         await database.policy.data.update(policyData);
         if (policyData.item) {
             for (const { resource, code } of extendableResources) {
-                await database.resource_has_resource.all.update("policy", uuid, code, policyData.item[code].map(function(item) {
+                await database.resource_has_resource.all.update("policy", uuid, code, policyData.item.find(function(item) {
+                    return item.resource === code
+                })?.resource_uuid.map(function(item) {
                     return {
                         target_resource_uuid: item,
                         target_resource: resource
