@@ -152,6 +152,12 @@
                     <div>Resource</div>
                     <div>Alle Übersetzungen hinterlegt</div>
                 {{/has}}
+                {{#has ../resource_string "regex" "global"}}
+                    <div></div>
+                    <div>Bezeichnung</div>
+                    <div>Identifier</div>
+                    <div>Wert</div>
+                {{/has}}
             </div>
             {{#foreach current}}
                <a href="/backend/
@@ -346,6 +352,12 @@
                             {{/get}}
                         </div>
                         <div>{{#unless (lookup this @root.setting.core.language.available.[1].locale)}}nein{{/unless}}</div>
+                    {{/has}}
+                    {{#has ../../resource_string "regex" "global"}}
+                        <div>{{{avatar first_initial=name size="s"}}}</div>
+                        <div>{{name}}</div>
+                        <div>{{code}}</div>
+                        <div>{{value}}</div>
                     {{/has}}
                 </a>
             {{/foreach}}

@@ -50,6 +50,9 @@ import fileSharedMove from "./file/shared/move.js";
 import fileSharedReplace from "./file/shared/replace.js";
 import fileSharedUpdate from "./file/shared/update.js";
 import fileThemeCreate from "./file/theme/create.js";
+import globalCreate from "./global/create.js";
+import globalDelete from "./global/delete.js";
+import globalUpdate from "./global/update.js";
 import importResourceCreate from "./import/resource/create.js";
 import importResourceValidate from "./import/resource/validate.js";
 import linkageRefresh from "./linkage/refresh.js";
@@ -175,6 +178,9 @@ export default {
     "file/shared/replace": fileSharedReplace,
     "file/shared/update": fileSharedUpdate,
     "file/theme/create": fileThemeCreate,
+    "global/create": globalCreate,
+    "global/delete": globalDelete,
+    "global/update": globalUpdate,
     "import/resource/create": importResourceCreate,
     "import/resource/validate": importResourceValidate,
     "linkage/refresh": linkageRefresh,

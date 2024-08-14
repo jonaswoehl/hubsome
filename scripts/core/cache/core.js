@@ -504,6 +504,17 @@ async function initializeDatabaseGender() {
     }
 }
 
+async function initializeDatabaseGlobal() {
+    try {
+        const global = await database.global.all.get();
+        cache.delete("global");
+        cache.set("global", global);
+        return global
+    } catch (error) {
+        throw error
+    }
+}
+
 async function initializeDatabaseLocale() {
     try {
         const locale = await database.locale.all.get();
@@ -937,8 +948,10 @@ async function initialize() {
         await initializeDatabaseExtension();
         // file
         await initializeDatabaseFile();
-        //gender
+        // gender
         await initializeDatabaseGender();
+        // global
+        await initializeDatabaseGlobal();
         // locale
         await initializeDatabaseLocale();
         // mailbox
@@ -1013,6 +1026,7 @@ export {
     initializeDatabaseField,
     initializeDatabaseFile,
     initializeDatabaseGender,
+    initializeDatabaseGlobal,
     initializeDatabaseLocale,
     initializeDatabaseMailbox,
     initializeDatabaseMember,

@@ -35,6 +35,9 @@ import fileUploadTheme from "./file/upload-theme.js";
 import fileNavigateBrowser from "./file/navigate-browser.js";
 import fileRenderInformation from "./file/render-information.js";
 import fileUpdate from "./file/update.js";
+import globalCreate from "./global/create.js";
+import globalDelete from "./global/delete.js";
+import globalUpdate from "./global/update.js";
 import localeUpdate from "./locale/update.js";
 import memberCreate from "./member/create.js";
 import memberDelete from "./member/delete.js";
@@ -149,6 +152,9 @@ export default {
     "file/navigate-browser": fileNavigateBrowser,
     "file/render-information": fileRenderInformation,
     "file/update": fileUpdate,
+    "global/create": globalCreate,
+    "global/delete": globalDelete,
+    "global/update": globalUpdate,
     "locale/update": localeUpdate,
     "member/create": memberCreate,
     "member/delete": memberDelete,
