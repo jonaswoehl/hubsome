@@ -137,7 +137,7 @@ function closeAllOverlays() {
 }
 
 const overlayClipboard = document.querySelector("#overlay-clipboard");
-const clipboardValue = overlayClipboard.querySelector(".value");
+const clipboardValue = overlayClipboard?.querySelector(".value") ?? null;
 
 const clipBoardItem = document.querySelectorAll("[data-clipboard-value");
 if (clipBoardItem) {
