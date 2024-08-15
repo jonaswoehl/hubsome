@@ -2,7 +2,7 @@
 <div class="locale-available">
     {{#foreach @root.setting.core.language.available}}
         {{#has iso_code_a2 "!==" @root.setting.core.language.available.[0].iso_code_a2}}
-            <a href="/backend/locale/edit?locale={{locale}}&resource={{instanceOf ../this}}&resource-uuid={{../uuid}}" class="locale-available">
+            <a href="/backend/locale/edit?locale={{locale}}&resource={{instanceOf ../this}}&resource-uuid={{../uuid}}" class="locale-available external">
                 <span class="locale">{{language}}</span>
                 <span>({{name}})</span>
                 {{#filter @root.locale (concat "resource:" (instanceOf ../this) ",resource_uuid:" ../uuid "," locale ":null")}}

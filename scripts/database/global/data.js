@@ -25,12 +25,14 @@ function update(globalData) {
             uuid,
             code,
             value = null,
+            name = null,
+            description = null,
             localize = false,
             updated_by
         } = globalData;
         connection.query({
-            sql: "UPDATE global SET code=?, value=?, localize=?, updated_by=? WHERE uuid=?",
-            values: [code, value, localize, updated_by, uuid]
+            sql: "UPDATE global SET code=?, value=?, name=?, description=?, localize=?, updated_by=? WHERE uuid=?",
+            values: [code, value, name, description, localize, updated_by, uuid]
         }, function (error) { 
             if (error) {
                 reject(error)
@@ -47,12 +49,14 @@ function create(globalData) {
             uuid = createUuid(),
             code,
             value = null,
+            name = null,
+            description = null,
             localize = false,
             created_by
         } = globalData;
         connection.query({
-            sql: "INSERT INTO global (uuid, code, value, localize, created_by) VALUES (?, ?, ?, ?, ?)",
-            values: [uuid, code, value, localize, created_by]
+            sql: "INSERT INTO global (uuid, code, value, name, description, localize, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            values: [uuid, code, value, name, description, localize, created_by]
         }, function (error) {
             if (error) {
                 reject(error)

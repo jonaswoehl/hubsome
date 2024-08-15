@@ -10,21 +10,26 @@
                 <div>Dateien</div>
             </nav>
             <div>
-                <div class="tile">
-                    <div class="site-editor">
-                        <details open>
-                            <summary>HTML</summary>
-                            {{> input/editor-code name="html" language="html"}}
-                        </details>
-                        <details>
-                            <summary>JS</summary>
-                            {{> input/editor-code name="js" language="js"}}
-                        </details>
-                        <details>
-                            <summary>CSS</summary>
-                            {{> input/editor-code name="css" language="css"}}
-                        </details>
-                    </div>
+                <div>
+                    <section class="tile">
+                        <div class="site-editor">
+                            <details open>
+                                <summary>HTML</summary>
+                                {{> input/editor-code name="html" language="html"}}
+                            </details>
+                            <details>
+                                <summary>JS</summary>
+                                {{> input/editor-code name="js" language="js"}}
+                            </details>
+                            <details>
+                                <summary>CSS</summary>
+                                {{> input/editor-code name="css" language="css"}}
+                            </details>
+                        </div>
+                    </section>
+                    <section>
+                        {{> locale-list}}
+                    </section>
                 </div>
                 <div>
                     <section class="tile">
@@ -46,9 +51,7 @@
                     </section>
                     <section class="tile">
                         <h2>Tags</h2>
-                        <p>
-                            {{> text/tag-description}}
-                        </p>
+                        {{> text/tag_description}}
                         <label for="tag-internal">Interne Tags</label>
                         {{#filter @root.tag "internal:true"}}
                             {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter ../tag "internal:true") name="tag_internal"}}
@@ -59,7 +62,7 @@
                         {{#filter @root.tag "internal:false"}}
                             {{> input/multi-select option=(filter @root.tag "internal:false") result=(filter ../tag "internal:false") name="tag_external"}}
                         {{else}}
-                            <p>Bisher wurden noch keine externen Tags erstellt. Erstelle deinen ersten <a href="/backend/tag">externen Tag</a>.</p>
+                            {{> text/tag_create-first}}
                         {{/filter}}
                     </section>
                 </div>
@@ -71,6 +74,7 @@
                         {{> input/toggle name="restricted" active=restricted}}
                     </section>
                     <section class="tile">
+                        {{> text/policy_description}}
                         <label for="policy">Zugriff</label>
                         {{> input/multi-select option=@root.policy result=policy name="policy"}}
                     </section>
@@ -94,10 +98,5 @@
                 </div>
             </div>
         </div>
-        <aside>
-            <section>
-                {{> locale-list}}
-            </section>
-        </aside>
     </form>
 {{/get}}

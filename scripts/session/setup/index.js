@@ -2,6 +2,7 @@ import session from "express-session";
 import MYSQLStore from "express-mysql-session";
 import connection from "../../database/setup/connection.js";
 import * as config from "../../../config.js";
+import { get } from "../../core/cache/core.js";
 
 MYSQLStore(session);
 // store the session data inside the main database
@@ -25,17 +26,18 @@ const sessionStore = new MYSQLStore({
 }, connection);
 
 export default function (app) {
+    const setting = get("setting");
     // set the session on every request
     app.use(session({
-        key: config.security.session.key,
-        secret: config.security.session.secret,
+        key: setting.core.security.session.general.key,
+        secret: setting.core.security.session.general.secret,
         store: sessionStore,
         resave: true,
         rolling: true,
         secure: true,
         saveUninitialized: true,
         cookie: {
-            maxAge: config.security.session.default_window,
+            maxAge: setting.core.security.session.general.window,
             sameSite: "none",
             secure: true
         }

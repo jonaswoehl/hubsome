@@ -4,15 +4,18 @@
     --color-primary-light: #FFFFFF;
     --color-primary-shade-1: #EDEDED;
     --color-highlight: #24365c;
+    --color-highlight-value: 36, 54, 92;
+
     --color-hyperlink: #3B5998;
     --font-primary: "Source Sans Pro";
     --font-secondary: "Source Code Pro";
     --transition-regular: 0.2s ease-in-out;
-    --layout-header-height: 4rem;
+    --layout-site-padding: 2rem;
+    --layout-header-height: 2rem;
     --layout-content-height: calc(100vh - var(--layout-header-height));
     --layout-horizontal-padding: max(10vw, 2rem);
     --box-shadow-regular: 0px 0px 5px rgba(0, 0, 0, 0.1);
-    --border-radius-regular: 0.2rem;
+    --border-radius-regular: 0.5rem;
 }
 
 @font-face {
@@ -607,9 +610,4 @@ body[data-theme="dark"] {
         --color-highlight: #ededed;
         --box-shadow-regular: 0px 0px 10px rgba(255, 255, 255, 0.1);
     }
-}
-
-body:not(.loaded) #overlay-site-loading {
-    opacity: 1;
-    pointer-events: all;
 }

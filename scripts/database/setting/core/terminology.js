@@ -20,6 +20,7 @@ class Init {
             field: "Feld",
             file: "Datei",
             gender: "Geschlecht",
+            global: "Variable",
             guest: "Gastnutzer",
             event: "Verlauf",
             locale: "Übersetzung",

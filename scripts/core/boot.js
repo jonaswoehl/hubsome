@@ -18,6 +18,7 @@ import path from "path";
 import * as config from "../../config.js";
 import { initialize as initializeLocaleCache } from "../helper/localize.js";
 import hook from "../hook/index.js";
+import { initializeDatabaseSetting } from "./cache/core.js";
 
 let maintanceMode = false;
 const maintenanceStatus = {
@@ -47,6 +48,9 @@ async function execute() {
     core.engine.initializeFrontend();
     logPerformance("engine");
     buildCache();
+    // settings are necessary e.g. for session initialization
+    await initializeDatabaseSetting();
+    logPerformance("setting");
 }
 
 async function buildCache() {

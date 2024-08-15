@@ -24,10 +24,10 @@
                 {{/with}}
             </div>
             <div class="icons">
-                <div class="icon-toggle">{{{svg "images/icons/list-select.svg"}}}</div>
-                <div class="icon-toggle" id="toggle-{{../resource_string}}-import">{{{svg "images/icons/upload.svg"}}}</div>
-                <div class="icon-toggle">{{{svg "images/icons/download.svg"}}}</div>
-                <div class="icon-toggle">{{{svg "images/icons/bin.svg"}}}</div>
+                <div class="icon-toggle">{{{svg "icons/list-select.svg" class="icon-select"}}}</div>
+                <div class="icon-toggle" id="toggle-{{../resource_string}}-import">{{{svg "icons/upload.svg" class="icon-upload"}}}</div>
+                <div class="icon-toggle">{{{svg "icons/download.svg" class="icon-download"}}}</div>
+                <div class="icon-toggle">{{{svg "icons/bin.svg" class="icon-bin"}}}</div>
             </div>
             <button id="toggle-{{../resource_string}}-create" class="toggle-resource-create">{{terminology type="resource" term=../resource_string alias=../resource_alias}} erstellen</button>
         </div>
@@ -152,6 +152,12 @@
                     <div>Resource</div>
                     <div>Alle Übersetzungen hinterlegt</div>
                 {{/has}}
+                {{#has ../resource_string "regex" "global"}}
+                    <div></div>
+                    <div>Bezeichnung</div>
+                    <div>Identifier</div>
+                    <div>Wert</div>
+                {{/has}}
             </div>
             {{#foreach current}}
                <a href="/backend/
@@ -170,7 +176,7 @@
                             </div>
                         </div>
                         <div>{{reference_number}}</div>
-                        <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                        <div class="icon">{{#if active}}{{{svg "icons/list-select.svg" class="icon-select"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "backup"}}
                         <div>{{{avatar first_initial=name size="s"}}}</div>
@@ -179,7 +185,7 @@
                             {{resource}}
                         </div>
                         <div>{{format "date" "dd.mm.yyy hh:mm" created_at}}</div>
-                        <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                        <div class="icon">{{#if active}}{{{svg "icons/list-select.svg" class="icon-select"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "cart"}}
                         <div>{{{avatar first_initial=uuid size="s"}}}</div>
@@ -199,7 +205,7 @@
                             {{name}}
                         </div>
                         <div>{{type}}</div>
-                        <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                        <div class="icon">{{#if active}}{{{svg "icons/list-select.svg" class="icon-select"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "order"}}
                         <div>{{{avatar first_initial=reference_number size="s"}}}</div>
@@ -235,7 +241,7 @@
                         </div>
                         <div>{{slug}}</div>
                         <div>{{url}}</div>
-                        <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                        <div class="icon">{{#if active}}{{{svg "icons/list-select.svg" class="icon-select"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "page|post"}}
                         <div>{{{avatar first_initial=title size="s"}}}</div>
@@ -245,8 +251,8 @@
                             </div>
                         </div>
                         <div>{{url}}</div>
-                        <div class="icon">{{#if published}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
-                        <div class="icon">{{#if restricted}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                        <div class="icon">{{#if published}}{{{svg "icons/list-select.svg" class="icon-select"}}}{{/if}}</div>
+                        <div class="icon">{{#if restricted}}{{{svg "icons/list-select.svg" class="icon-select"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "business|field|membership|tag|api|division|policy|role"}}
                         <div>{{{avatar first_initial=name size="s"}}}</div>
@@ -256,7 +262,7 @@
                             </div>
                         </div>
                         <div>{{slug}}</div>
-                        <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                        <div class="icon">{{#if active}}{{{svg "icons/list-select.svg" class="icon-select"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "resource"}}
                         <div>{{{avatar first_initial=name size="s"}}}</div>
@@ -264,7 +270,7 @@
                             {{name}}
                         </div>
                         <div>{{code}}</div>
-                        <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                        <div class="icon">{{#if active}}{{{svg "icons/list-select.svg" class="icon-select"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "shared"}}
                         {{#get @root.resource (concat "code:" _resource_alias)}}
@@ -282,7 +288,7 @@
                             {{name}}
                         </div>
                         <div></div>
-                        <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                        <div class="icon">{{#if active}}{{{svg "icons/list-select.svg" class="icon-select"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "vacancy"}}
                         <div>{{{avatar first_initial=title size="s"}}}</div>
@@ -292,7 +298,7 @@
                             </div>
                         </div>
                         <div>{{division.name}}</div>
-                        <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                        <div class="icon">{{#if active}}{{{svg "icons/list-select.svg" class="icon-select"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "advisor|member|user"}}
                         <div>{{{avatar first_initial=first_name last_initial=last_name size="s"}}}</div>
@@ -313,7 +319,7 @@
                                 <div class="description">{{#if alias}}{{alias}}{{else}}{{name}}{{/if}}</div>
                             {{/with}}
                         </div>
-                        <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                        <div class="icon">{{#if active}}{{{svg "icons/list-select.svg" class="icon-select"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "navigation"}}
                         <div>{{{avatar first_initial=name size="s"}}}</div>
@@ -323,7 +329,7 @@
                         <div>
                             {{code}}
                         </div>
-                        <div class="icon">{{#if active}}{{{svg "images/icons/list-select.svg"}}}{{/if}}</div>
+                        <div class="icon">{{#if active}}{{{svg "icons/list-select.svg" class="icon-select"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "country"}}
                         <div>{{{avatar first_initial=name}}}</div>
@@ -346,6 +352,12 @@
                             {{/get}}
                         </div>
                         <div>{{#unless (lookup this @root.setting.core.language.available.[1].locale)}}nein{{/unless}}</div>
+                    {{/has}}
+                    {{#has ../../resource_string "regex" "global"}}
+                        <div>{{{avatar first_initial=name size="s"}}}</div>
+                        <div>{{name}}</div>
+                        <div>{{code}}</div>
+                        <div>{{value}}</div>
                     {{/has}}
                 </a>
             {{/foreach}}
@@ -398,7 +410,7 @@
         const buttonResourceImport = document.querySelector("#toggle-{{resource_string}}-import");
         const overlayResourceImport = document.querySelector("#overlay-{{resource_string}}-import");
         buttonResourceImport.addEventListener("click", function() {
-            toggleOverlay(overlayResourceImport)
+            toggleOverlay(overlayResourceImport, true)
         })
     </script>
 {{/insert}}
@@ -409,57 +421,51 @@
         display: grid;
         grid-template-columns: auto 1fr repeat(3, auto);
         gap: 0 2rem;
-    }
 
-    .resource-list .avatar {
-        height: 2rem;
-    }
+        & .avatar {
+            height: 2rem;
+        }
 
-    .resource-list .collection:not(:last-child) {
-        margin-bottom: 2rem;
-    }
+        & .collection:not(:last-child) {
+            margin-bottom: 2rem;
+        }
 
-    .resource-list .list-header {
-        border-bottom: 1px solid var(--color-primary-dark);
-    }
+        & .list-header {
+            border-bottom: 1px solid var(--color-primary-dark);
+        }
 
-    .resource-list .item {
-        border-bottom: 1px solid var(--color-primary-shade-1);
-        transition: all var(--transition-regular);
-        cursor: pointer;
-        align-items: center;
-    }
+        & .item {
+            border-bottom: 1px solid var(--color-primary-shade-1);
+            transition: all var(--transition-regular);
+            cursor: pointer;
+            align-items: center;
 
-    .resource-list :is(.item, .list-header) {
-        padding: 1rem;
-    }
+            & .icon-select {
+                height: 1rem;
+            }
 
-    .resource-list .description {
-        font-weight: 200;
-        opacity: 0.8;
-        margin-top: 0.2rem;
-        font-size: 0.8rem;
-    }
+            &:hover {
+                background-color: var(--color-primary-shade-1);
+                opacity: 0.8;
+            }
+        }
 
-    .resource-list .item .icon svg {
-        display: block;
-        margin: auto;
-        height: 1rem;
-    }
+        & :is(.item, .list-header) {
+            padding: 1rem;
+        }
 
-    .resource-list .item .icon svg :is(polyline, path, circle) {
-        stroke: var(--color-primary-dark);
-    }
+        & .description {
+            font-weight: 200;
+            opacity: 0.8;
+            margin-top: 0.2rem;
+            font-size: 0.8rem;
+        }
 
-    .resource-list .item:hover {
-        background-color: var(--color-primary-shade-1);
-        opacity: 0.8;
-    }
-
-    .resource-list :is(.collection, .collection-item, .item, .list-header) {
-        display: grid;
-        grid-template-columns: subgrid;
-        grid-column: 1 / -1;
+        & :is(.collection, .collection-item, .item, .list-header) {
+            display: grid;
+            grid-template-columns: subgrid;
+            grid-column: 1 / -1;
+        }
     }
 
     .overlay-import table {
@@ -467,25 +473,25 @@
         display: block;
         max-height: 50vh;
         overflow-y: scroll;
-    }
 
-    .overlay-import table tr:has(th) {
-        position: sticky;
-        top: 0;
-        z-index: 2;
-        background-color: var(--color-primary-light);
+        & tr:has(th) {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background-color: var(--color-primary-light);
+        }
     }
 
     .resource-list-filter {
         display: flex;
         flex-direction: column;
         gap: 0.5rem;
-    }
 
-    .resource-list-filter .item {
-        display: flex;
-        flex-direction: row;
-        gap: 1rem;
+        & .item {
+            display: flex;
+            flex-direction: row;
+            gap: 1rem;
+        }
     }
 </style>
 {{/insert}}

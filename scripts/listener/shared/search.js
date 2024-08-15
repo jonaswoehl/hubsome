@@ -12,6 +12,7 @@ export default async function (target, options, utility) {
         const result = await hook["search/backend"](target.value);
         setTempValue("search_main_result", result);
         await client.refresh("#search-main-result");
+        client.execute("showSearchMainResult")
     } catch(error) {
         console.log(error)
     }

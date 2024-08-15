@@ -504,6 +504,17 @@ async function initializeDatabaseGender() {
     }
 }
 
+async function initializeDatabaseGlobal() {
+    try {
+        const global = await database.global.all.get();
+        cache.delete("global");
+        cache.set("global", global);
+        return global
+    } catch (error) {
+        throw error
+    }
+}
+
 async function initializeDatabaseLocale() {
     try {
         const locale = await database.locale.all.get();
@@ -698,6 +709,7 @@ async function initializeDatabaseSetting() {
             }
         }
         const settingCoreRouter = await database.setting.core.router.get();
+        const settingCoreSecurity = await database.setting.core.security.get();
         const settingCoreSeo = await database.setting.core.seo.get();
         const settingCoreSocial = await database.setting.core.social.get();
         const settingCoreStatus = await database.setting.core.status.get();
@@ -713,6 +725,7 @@ async function initializeDatabaseSetting() {
                 link: settingCoreLink,
                 linkage: settingCoreLinkage,
                 router: settingCoreRouter,
+                security: settingCoreSecurity,
                 seo: settingCoreSeo,
                 social: settingCoreSocial,
                 status: settingCoreStatus,
@@ -937,8 +950,10 @@ async function initialize() {
         await initializeDatabaseExtension();
         // file
         await initializeDatabaseFile();
-        //gender
+        // gender
         await initializeDatabaseGender();
+        // global
+        await initializeDatabaseGlobal();
         // locale
         await initializeDatabaseLocale();
         // mailbox
@@ -1013,6 +1028,7 @@ export {
     initializeDatabaseField,
     initializeDatabaseFile,
     initializeDatabaseGender,
+    initializeDatabaseGlobal,
     initializeDatabaseLocale,
     initializeDatabaseMailbox,
     initializeDatabaseMember,

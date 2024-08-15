@@ -22,6 +22,9 @@
                         <label for="description">Beschreibung</label>
                         {{> input/editor-code name="description" language="html" empty=(parentOverwrite "description")}}
                     </section>
+                    <section>
+                        {{> locale-list}}
+                    </section>
                 </div>
                 <div>
                     {{> field}}
@@ -117,10 +120,5 @@
                 </div>
             </div>
         </div>
-        <aside>
-            <section>
-                {{> locale-list}}
-            </section>
-        </aside>
     </form>
 {{/get}}

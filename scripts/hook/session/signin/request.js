@@ -29,7 +29,8 @@ export default async function(sessionId, targetNamespace, emailAddress, redirect
         if (recipientData.business && !recipientData.business.active) {
             throw new shared.status.Status(403, "resource business is inactive")
         }
-        const token = shared.token.create(config.security.token_length);
+        const setting = core.cache.core.get("setting");
+        const token = shared.token.create(setting.core.security.token.length);
         const tokenConfig = redirectUrl ?? null;
         await database.token.data.register(resource, uuid, token, tokenConfig, shared.token.getExpiryDate(new Date()));
         const tokenData = await database.token.data.getByToken(token);

@@ -12,30 +12,33 @@
         height: fit-content;
         width: 100%;
         padding: 1rem;
-    }
 
-    .loading-table > * {
-        --color-dark: hsl(0, 0%, 90%);
-        --color-light: hsl(0, 0%, 95%);
-        height: 0.8rem;
-        border-radius: 0.4rem;
-        z-index: 2;
-        background: linear-gradient(45deg, var(--color-dark), var(--color-light), var(--color-dark));
-        background-position: 0vw;
-        animation-name: loading-table;
-        animation-duration: 4s;
-        animation-timing-function: ease-in-out;
-        animation-iteration-count: infinite;
-    }
+        & > * {
+            --color-dark: hsl(0, 0%, 90%);
+            --color-light: hsl(0, 0%, 95%);
+            height: 0.8rem;
+            border-radius: 0.4rem;
+            z-index: 2;
+            background: linear-gradient(45deg, var(--color-dark), var(--color-light), var(--color-dark));
+            background-position: 0vw;
+            animation-name: loading-table;
+            animation-duration: 4s;
+            animation-timing-function: ease-in-out;
+            animation-iteration-count: infinite;
 
-    .loading-table > *:nth-child(2) {
-        width: 60%;
-    }
+            &:nth-child(2) {
+                width: 60%;
+            }
 
-    .loading-table > *:nth-child(3) {
-        width: 80%;
-    }
+            &:nth-child(3) {
+                width: 80%;
+            }
+        }
 
+        &.hidden {
+            display: none;
+        }
+    }
 
     @keyframes loading-table {
         from {
@@ -47,7 +50,5 @@
         }
     }
 
-    .loading-table.hidden {
-        display: none;
-    }
+    .loading-table
 </style>

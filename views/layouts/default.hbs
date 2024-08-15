@@ -15,33 +15,37 @@
     </script>
 </head>
 <body data-theme="{{session.user.config.theme}}">
-    <header>
+    <aside id="owner">
+        {{#with setting.core.brand.business}}
+            {{{avatar first_initial=name size="m"}}}
+            <div class="meta">
+                Backend für <a class="external" href="{{@root.setting.core.link.root.url}}" target="_blank">{{@root.setting.core.link.root.name}}</a>
+            </div>
+        {{/with}}
+    </aside>
+    <aside id="sidebar-main">
         <nav>
             {{#get @root.session.user.role.component "code:dashboard"}}
                 <a href="/backend">
+                    {{{svg "icons/dashboard.svg" class="icon"}}}
                     <span>Dashboard</span>
                 </a>
             {{/get}}
             {{#get @root.session.user.role.component "code:content"}}
                 <div class="group">
                     <div class="title">
+                        {{{svg "icons/content.svg" class="icon"}}}
                         <span>Inhalte</span>
                     </div>
                     <div class="items">
                         {{#get @root.session.user.role.component "code:page"}}
                             <a href="/backend/page">
                                 <div>Seiten</div>
-                                <p class="meta">
-                                    Statische Inhaltsseiten für reguläre Inhalte wie Landing-Pages, Render-Templates und sonstige Inhalte.
-                                </p>
                             </a>
                         {{/get}}
                         {{#get @root.session.user.role.component "code:post"}}
                             <a href="/backend/post">
                                 <div>Beiträge</div>
-                                <p class="meta">
-                                    Seiten für dynamische Inhalte wie Blogs, News-Beiträge und sonstigen Short-Content.
-                                </p>
                             </a>
                         {{/get}}
                         {{#get @root.session.user.role.component "code:vacancy"}}
@@ -55,23 +59,18 @@
             {{#get @root.session.user.role.component "code:profile"}}
                 <div class="group">
                     <div class="title">
+                        {{{svg "icons/account.svg" class="icon"}}}
                         <span>Profile</span>
                     </div>
                     <div class="items">
                         {{#get @root.session.user.role.component "code:business"}}
                             <a href="/backend/business">
                                 <div>{{terminology type="resource" term="business"}}</div>
-                                <p class="meta">
-                                    {{terminology type="resource" term="business"}} sind übergeordnete Einheiten, denen Personenkonten zugeordnet und in {{terminology type="resource" term="division"}} organisiert werden können.
-                                </p>
                             </a>
                         {{/get}}
                         {{#get @root.session.user.role.component "code:member"}}
                             <a href="/backend/member">
                                 <div>{{terminology type="resource" term="member"}}</div>
-                                <p class="meta">
-                                    {{terminology type="resource" term="member"}} sind Personenkonten, die sich je nach Freigabe im Frontend anmelden können.
-                                </p>
                             </a>
                         {{/get}}
                         {{#get @root.session.user.role.component "code:advisor"}}
@@ -82,9 +81,6 @@
                         {{#get @root.session.user.role.component "code:user"}}
                             <a href="/backend/user">
                                 <div>{{terminology type="resource" term="user"}}</div>
-                                <p class="meta">
-                                    {{terminology type="resource" term="user"}} sind Personenkonten, die sich je nach Freigabe im Backend anmelden können.
-                                </p>
                             </a>
                         {{/get}}
                         {{#foreach @root.resource filter="template:member"}}
@@ -98,39 +94,28 @@
             {{#get @root.session.user.role.component "code:sales"}}
                 <div class="group">
                     <div class="title">
+                        {{{svg "icons/catalog.svg" class="icon"}}}
                         <span>Katalog</span>
                     </div>
                     <div class="items">
                         {{#get @root.session.user.role.component "code:article"}}
                             <a href="/backend/article">
                                 <div>{{terminology type="resource" term="article"}}</div>
-                                <p class="meta">
-                                    {{terminology type="resource" term="article"}} können in Varianten mit vererbaren Eigenschaften organisiert und kauf- oder anfragbar sein.
-                                </p>
                             </a>
                         {{/get}}
                         {{#get @root.session.user.role.component "code:cart"}}
                             <a href="/backend/cart">
                                 <div>Warenkorb</div>
-                                <p class="meta">
-                                    Warenkörbe sind die Vorstufe von Bestellungen und können sowohl Sessions (temporär) als auch Personenkonten (permanent) zugeordnet sein.
-                                </p>
                             </a>
                         {{/get}}
                         {{#get @root.session.user.role.component "code:order"}}
                             <a href="/backend/order">
                                 <div>Bestellung</div>
-                                <p class="meta">
-                                    Bestellungen resultieren aus Warenkörben und können sowohl über die Plattform als auch über Schnittstellen platziert werden.
-                                </p>
                             </a>
                         {{/get}}
                         {{#get @root.session.user.role.component "code:promotion"}}
                             <a href="/backend/promotion">
                                 <div>Verkaufsaktionen</div>
-                                <p class="meta">
-                                    Verkaufsaktionen definieren gesonderte Bedingungen für den Erwerb von Artikeln.
-                                </p>
                             </a>
                         {{/get}}
                     </div>
@@ -138,105 +123,112 @@
             {{/get}}
             {{#get @root.session.user.role.component "code:file"}}
                 <a href="/backend/file?path=/">
+                    {{{svg "icons/file.svg" class="icon"}}}
                     <span>Dateien</span>
                 </a>
             {{/get}}
             {{#foreach @root.resource filter="template:shared"}}
                 <a href="/backend/{{code}}">
+                    {{{svg "icons/slideshow.svg" class="icon"}}}
                     <span>{{name}}</span>
                 </a>
             {{/foreach}}
             {{#get @root.session.user.role.component "code:setting"}}
-                <a class="highlight" href="/backend/setting">
+                <a href="/backend/{{code}}">
+                    {{{svg "icons/setting.svg" class="icon"}}}
                     <span>Einstellungen</span>
                 </a>
             {{/get}}
-            <a class="highlight" href="/backend/me">
-                <span>Account</span>
-            </a>
         </nav>
-        <div id="toggle-search-main">
-            {{{svg "images/icons/search.svg" class="icon icon-toggle icon-search"}}}
+        <div>
+            <a class="highlight" href="/backend/me">
+                {{#with session.user}}
+                    {{{avatar first_initial=first_name last_initial=last_name size="m"}}}
+                {{/with}}
+            </a>
         </div>
-        <div id="overlay-progress" class="hidden">
+    </aside>
+    <header>
+        <button id="nav-main-toggle">
+            <div></div>
+            <div></div>
+        </button>
+        <form id="search-main" {{on "submit" "shared/search" target="input" name="search-main"}}>
+            <div id="search-main-input">
+                <input type="text" name="query" placeholder="Suchbegriff eingeben" {{on "input" for="search-main" timeout=500}}>
+                {{{svg "icons/search.svg" class="icon icon-toggle icon-search"}}}
+            </div>
+            <dialog {{#if search_main_result}}open{{/if}} id="search-main-result">
+                {{#if search_main_result}}
+                    <p>Hier sind Deine Suchergebnisse:</p>
+                    {{#foreach search_main_result}}
+                        {{#if this}}
+                            <div class="resource">
+                                <h2>{{terminology type="resource" term=@key}} <span>{{this.length}} Ergebnisse</span></h2>
+                                {{#foreach this sort="name:ascending"}}
+                                    <a href="/backend/{{_resource}}/edit?uuid={{uuid}}">
+                                        {{#has (instanceOf this) "regex" "article"}}
+                                            <div>
+                                                <span>{{name}}</span>
+                                                {{#if version}}<span class="patch">Version</span>{{/if}}
+                                            </div>
+                                            <div class="description">
+                                                {{reference_number}}
+                                            </div>
+                                        {{/has}}
+                                        {{#has (instanceOf this) "regex" "page|post"}}
+                                            <div>
+                                                <span>{{title}}</span>
+                                            </div>
+                                            <div class="description">
+                                                <span>{{url}}</span>
+                                            </div>
+                                        {{/has}}
+                                        {{#has (instanceOf this) "regex" "business|membership|tag|api|division|role"}}
+                                            <div>
+                                                <span>{{name}}</span>
+                                            </div>
+                                            <div>{{slug}}</div>
+                                        {{/has}}
+                                        {{#has (instanceOf this) "regex" "advisor|member|user"}}
+                                            <div>
+                                                {{#if title}}<span>{{title}}</span>{{/if}}
+                                                <span>{{first_name}} {{last_name}}</span>
+                                            </div>
+                                            <div class="description">
+                                                <span>{{email}}</span>
+                                            </div>
+                                        {{/has}}
+                                    </a>
+                                {{/foreach}}
+                            </div>
+                        {{/if}}
+                    {{/foreach}}
+                {{/if}}
+            </dialog>
+        </form>
+        <div id="overlay-loading" class="loader"></div>
+        {{!-- <div id="overlay-progress" class="hidden">
             <p class="meta">Dateiupload läuft</p>
             <progress id="progress" max="100" value="0"></progress>
-        </div>
+        </div> --}}
     </header>
     <main>
         {{{view}}}
     </main>
-    <aside>
+    <aside id="overlays">
         {{#if session.signin.backend}}
-            <div id="search-main" class="overlay overlay-static hidden">
-                <h2>Wonach suchst Du?</h2>
-                <form {{on "submit" "shared/search" target="input" name="search-main"}}>
-                    <input type="text" name="query" placeholder="Suchbegriff eingeben" {{on "input" for="search-main" timeout=500}}>
-                </form>
-                <div id="search-main-result" {{#unless search_main_result}}class="hidden"{{/unless}}>
-                    {{#if search_main_result}}
-                        {{#foreach search_main_result}}
-                            {{#if this}}
-                                <div class="resource">
-                                    <h2>{{terminology type="resource" term=@key}} <span>{{this.length}} Ergebnisse</span></h2>
-                                    {{#foreach this sort="name:ascending"}}
-                                        <a href="/backend/{{_resource}}/edit?uuid={{uuid}}">
-                                            {{#has (instanceOf this) "regex" "article"}}
-                                                <div>
-                                                    <span>{{name}}</span>
-                                                    {{#if version}}<span class="patch">Version</span>{{/if}}
-                                                </div>
-                                                <div class="description">
-                                                    {{reference_number}}
-                                                </div>
-                                            {{/has}}
-                                            {{#has (instanceOf this) "regex" "page|post"}}
-                                                <div>
-                                                    <span>{{title}}</span>
-                                                </div>
-                                                <div class="description">
-                                                    <span>{{url}}</span>
-                                                </div>
-                                            {{/has}}
-                                            {{#has (instanceOf this) "regex" "business|membership|tag|api|division|role"}}
-                                                <div>
-                                                    <span>{{name}}</span>
-                                                </div>
-                                                <div>{{slug}}</div>
-                                            {{/has}}
-                                            {{#has (instanceOf this) "regex" "advisor|member|user"}}
-                                                <div>
-                                                    {{#if title}}<span>{{title}}</span>{{/if}}
-                                                    <span>{{first_name}} {{last_name}}</span>
-                                                </div>
-                                                <div class="description">
-                                                    <span>{{email}}</span>
-                                                </div>
-                                            {{/has}}
-                                        </a>
-                                    {{/foreach}}
-                                </div>
-                            {{/if}}
-                        {{/foreach}}
-                    {{/if}}
-                </div>
-            </div>
             <div id="overlay-status-success" class="overlay-status hidden">
                 <p class="meta"></p>
             </div>
             <div id="overlay-status-error" class="overlay-status hidden">
                 <p class="meta"></p>
             </div>
-            <div id="overlay-loading" class="overlay-static hidden">
-                <span class="loader"></span>
-            </div>
             <div id="overlay-clipboard" class="overlay-status hidden">
                 <span class="value"></span> erfolgreich in Zwischenablage kopiert.
             </div>
-            <div id="overlay-site-loading">
-                <div {{#with @root.setting.core.brand.business}}style="mask-image:url({{media type="avatar" size="l"}})"{{/with}}></div>
-            </div>
         {{/if}}
+        <button id="overlays-close-toggle">Schließen</button>
         {{{insert.overlay}}}
     </aside>
     <script type="text/javascript" src="/core/main.js"></script>

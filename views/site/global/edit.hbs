@@ -1,0 +1,28 @@
+{{#get @root.global (concat "uuid:" connection.request.query.uuid)}}
+    <form {{on "submit" "global/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query])"}}>
+        {{> resource-edit-header}}
+        <div class="content-slider">
+            <nav>
+                <div>Allgemein</div>
+            </nav>
+            <div>
+                <div>
+                    <section class="tile">
+                        <label for="name">Bezeichnung</label>
+                        <input type="text" name="name" value="{{name}}" placeholder="Bezeichnung">
+                        <label for="code">Identifier</label>
+                        <input type="text" name="code" value="{{code}}" placeholder="Identifier">
+                        <label for="localize">Übersetzungen erfassen</label>
+                        {{> input/toggle name="localize" active=localize}}
+                        <label for="description">Beschreibung</label>
+                        <textarea name="description">{{description}}</textarea>
+                    </section>
+                    <section class="tile">
+                        <label for="value">Wert</label>
+                        <input type="text" name="value" value="{{value}}" placeholder="Wert">
+                    </section>
+                </div>
+            </div>
+        </div>
+    </form>
+{{/get}}

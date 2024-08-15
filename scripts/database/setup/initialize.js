@@ -13,7 +13,6 @@ export default async function (tables, options) {
         connection: customConnection = null,
         internal: internalCall = false
     } = options ?? {};
-    
     if (internalCall) {
         tables = tablesCore
     }

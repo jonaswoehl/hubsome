@@ -153,9 +153,7 @@ async function getShared(context, requestTarget, options) {
             });
             context.post = postPublic;
         }
-        // ----------
-        // articles
-        // ----------
+        
         // get all articles
         context.article = core.cache.core.get("article", options?.locale)?.filter(function (articleItem) {
             return articleItem.active && !articleItem.membership && hook["policy/verify"](articleItem, null)
@@ -165,35 +163,16 @@ async function getShared(context, requestTarget, options) {
             return item.active == true
         }) ?? null;
 
-        // ----------
-        // member
-        // ----------
         context.member = core.cache.core.get("member");
-        // ----------
-        // division
-        // ----------
         context.division = core.cache.core.get("division");
-        // ----------
-        // field
-        // ----------
         context.field = core.cache.core.get("field");
-        // ----------
-        // share
-        // ----------
+        context.global = core.cache.core.get("global");
         context.share = core.cache.core.get("share");
-        // ----------
-        // advisor
-        // ----------
         context.advisor = core.cache.core.get("advisor");
-        // ----------
-        // business
-        // ----------
         context.business = core.cache.core.get("business");
         context.order = core.cache.core.get("order");
-        // ----------
-        // country
-        // ----------
         context.country = core.cache.core.get("country");
+
         const setting = core.cache.core.get("setting");
         context.site = {
             name: setting.core.link.root.name,
@@ -201,9 +180,7 @@ async function getShared(context, requestTarget, options) {
                 root: setting.core.link.root
             }
         }
-        // ----------
-        // file
-        // ----------
+        
         const file = core.cache.core.get("file");
         context.file = null;
         if (file) {

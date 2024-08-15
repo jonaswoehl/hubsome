@@ -17,12 +17,20 @@ export default {
             required: true,
             unique: true
         },
+        name: {
+            type: "VARCHAR(100)",
+            required: true
+        },
         value: {
             type: "TEXT"
         },
         localize: {
             type: "BOOLEAN",
             default: 0
+        },
+        description: {
+            type: "TEXT",
+            default: null
         },
         created_at: {
             type: "TIMESTAMP",

@@ -7,6 +7,7 @@ import * as link from "./link.js";
 import * as image from "./image.js";
 import * as linkage from "./linkage.js";
 import * as router from "./router.js";
+import * as security from "./security.js";
 import * as seo from "./seo.js";
 import * as social from "./social.js";
 import * as status from "./status.js";
@@ -22,6 +23,7 @@ export {
     image,
     linkage,
     router,
+    security,
     seo,
     social,
     status,
