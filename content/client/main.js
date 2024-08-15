@@ -316,7 +316,7 @@ class TargetData {
     constructor(element) {
         this.attributes = {};
         for (const attribute of element.attributes) {
-            this.attributes[attribute.name] = attribute.value
+            this.attributes[attribute.name] = attribute.value || null
         }
         this.tag = element.tagName.toLowerCase();
         this.type = element.type ?? null;
@@ -325,10 +325,9 @@ class TargetData {
                 this.value = element.checked;
                 break;
             default:
-                this.value = element.value ?? null;
+                this.value = element.value || null;
                 break;
         }
-        
     }
 }
 
