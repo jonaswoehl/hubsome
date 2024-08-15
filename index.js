@@ -2,7 +2,7 @@ import express from "express";
 import * as core from "./scripts/core/index.js";
 
 // --------------------------------------------------
-// App initiliazation
+// App initilization
 // Registering of view engine
 // --------------------------------------------------
 await core.boot.execute();

@@ -186,7 +186,6 @@ function initializeListener(parentElement) {
                                 return new TargetData(item)
                             }) : null
                         }
-                        console.log(eventObject)
                         listenerTarget.dispatchEvent(eventObject);
                     }
                 }
