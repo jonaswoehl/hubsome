@@ -10,21 +10,26 @@
                 <div>Dateien</div>
             </nav>
             <div>
-                <div class="tile">
-                    <div class="site-editor">
-                        <details open>
-                            <summary>HTML</summary>
-                            {{> input/editor-code name="html" language="html"}}
-                        </details>
-                        <details>
-                            <summary>JS</summary>
-                            {{> input/editor-code name="js" language="js"}}
-                        </details>
-                        <details>
-                            <summary>CSS</summary>
-                            {{> input/editor-code name="css" language="css"}}
-                        </details>
-                    </div>
+                <div>
+                    <section class="tile">
+                        <div class="site-editor">
+                            <details open>
+                                <summary>HTML</summary>
+                                {{> input/editor-code name="html" language="html"}}
+                            </details>
+                            <details>
+                                <summary>JS</summary>
+                                {{> input/editor-code name="js" language="js"}}
+                            </details>
+                            <details>
+                                <summary>CSS</summary>
+                                {{> input/editor-code name="css" language="css"}}
+                            </details>
+                        </div>
+                    </section>
+                    <section>
+                        {{> locale-list}}
+                    </section>
                 </div>
                 <div>
                     <section class="tile">
@@ -95,7 +100,6 @@
         </div>
         <aside>
             <section>
-                {{> locale-list}}
             </section>
         </aside>
     </form>

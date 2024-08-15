@@ -179,7 +179,6 @@ body {
         }
 
         & #search-main {
-            position: relative;
 
             & #search-main-input {
                 width: min(500px, 50%);
@@ -208,10 +207,6 @@ body {
                 border-radius: 1rem;
             }
 
-            & #search-main-result::backdrop {
-                background: green;
-            }
-
             & #search-main-result {
                 place-content: start;
                 grid-template-columns: 1fr auto;
@@ -223,6 +218,7 @@ body {
                 padding: 2rem;
                 height: calc(100vh - 3 * var(--layout-site-padding) - var(--layout-header-height));
                 overflow-y: scroll;
+                border-radius: var(--border-radius-regular);
 
                 &[open] {
                     display: grid;
