@@ -709,6 +709,7 @@ async function initializeDatabaseSetting() {
             }
         }
         const settingCoreRouter = await database.setting.core.router.get();
+        const settingCoreSecurity = await database.setting.core.security.get();
         const settingCoreSeo = await database.setting.core.seo.get();
         const settingCoreSocial = await database.setting.core.social.get();
         const settingCoreStatus = await database.setting.core.status.get();
@@ -724,6 +725,7 @@ async function initializeDatabaseSetting() {
                 link: settingCoreLink,
                 linkage: settingCoreLinkage,
                 router: settingCoreRouter,
+                security: settingCoreSecurity,
                 seo: settingCoreSeo,
                 social: settingCoreSocial,
                 status: settingCoreStatus,

@@ -15,10 +15,7 @@ const database = {
         }
     }
 }
-import { security } from "../../../config.js";
-const config = {
-    security
-}
+
 import { create as createToken } from "../../shared/token.js";
 import { getResourceByKey, initializeDatabaseApi, initializeDatabaseToken } from "../../core/cache/core.js";
 const shared = {
@@ -27,8 +24,12 @@ const shared = {
     }
 }
 import { rebuild } from "../../core/cache/session.js";
+import { get as cacheCoreGet } from "../../core/cache/core.js";
 const core = {
     cache: {
+        core: {
+            get: cacheCoreGet
+        },
         session: {
             rebuild
         }
@@ -42,7 +43,8 @@ export default async function (apiData) {
         } = apiData;
         const apiDataCurrent = await database.api.data.get(uuid);
         await database.token.data.remove(apiDataCurrent.token_uuid);
-        const token = shared.token.create(config.security.token_length);
+        const setting = core.cache.core.get("setting");
+        const token = shared.token.create(setting.core.security.token.length);
         await database.token.data.register("api", apiData.uuid, token, null, null);
         const { uuid: tokenUuid } = await database.token.data.getByToken(token);
         apiData.token_uuid = tokenUuid;

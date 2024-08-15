@@ -6,6 +6,7 @@ import { Init as SettingCoreLanguageInit } from "./core/language.js";
 import { Init as SettingCoreLinkInit } from "./core/link.js";
 import { Init as SettingCoreLinkageInit } from "./core/linkage.js";
 import { Init as SettingCoreRouterInit } from "./core/router.js";
+import { Init as SettingCoreSecurityInit } from "./core/security.js";
 import { Init as SettingCoreSeoInit } from "./core/seo.js";
 import { Init as SettingCoreSocialInit } from "./core/social.js";
 import { Init as SettingCoreStatusInit } from "./core/status.js";
@@ -32,6 +33,7 @@ const initMap = {
         link: new SettingCoreLinkInit(),
         linkage: new SettingCoreLinkageInit(),
         router: new SettingCoreRouterInit(),
+        security: new SettingCoreSecurityInit(),
         seo: new SettingCoreSeoInit(),
         social: new SettingCoreSocialInit(),
         status: new SettingCoreStatusInit(),

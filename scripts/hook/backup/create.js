@@ -10,7 +10,6 @@ class BackupInit {
             app: config.app,
             database: config.database,
             mail: config.email,
-            security: config.security,
             ssh: config.ssh2
         }
         this.data = data;

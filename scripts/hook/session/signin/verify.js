@@ -19,11 +19,12 @@ export default async function(sessionId, token) {
             // create a record in the event table
             await database.event.data.create(tokenData.resource, tokenData.resource_uuid, "signin");
         }
-        if (config.security.signin.token_window_offset) {
+        const setting = core.cache.core.get("setting");
+        if (setting.core.security.session.signin.token.window_offset) {
             setTimeout(function() {
                 // destroy the token after it was used successfully for signing in
                 database.token.data.destroy(tokenData.resource, token);
-            }, config.security.signin.token_window_offset)
+            }, setting.core.security.session.signin.token.window_offset)
         } else {
             // destroy the token after it was used successfully for signing in
             await database.token.data.destroy(tokenData.resource, token);

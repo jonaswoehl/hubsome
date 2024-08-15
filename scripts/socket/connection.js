@@ -154,8 +154,9 @@ export default function (server) {
  * @returns 
  */
 function getSessionIdFromSocket(socket) {
+    const setting = core.cache.core.get("setting");
     // get the session id from the header of the socket request
-    const regex = new RegExp(`.*${config.security.session.key}=s%3A|\\..*`, "g");
+    const regex = new RegExp(`.*${setting.core.security.session.general.key}=s%3A|\\..*`, "g");
     return socket.handshake.headers.cookie.replace(regex, "")
 }
 
