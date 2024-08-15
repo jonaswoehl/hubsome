@@ -72,7 +72,12 @@ function initializeContentSlider(parent) {
 
 const siteHeader = document.querySelector("body > header");
 const siteMain = document.querySelector("body > main");
-
+const overlays = document.querySelector("#overlays");
+const overlaysCloseToggle = document.querySelector("#overlays-close-toggle");
+overlaysCloseToggle.onclick = function() {
+    overlays.classList.remove("open");
+    toggleOverlay(overlays.querySelector(".overlay-static:not(.hidden)"), false)
+}
 
 function toggleOverlay(overlay, visible, skipCloseOverlays) {
     const blurElements = [
@@ -90,6 +95,7 @@ function toggleOverlay(overlay, visible, skipCloseOverlays) {
     }
     switch (visible) {
         case true:
+            overlays.classList.add("open")
             overlay.classList.remove("hidden");
             for (const item of blurElements) {
                 item.classList.add("blur")
@@ -107,12 +113,14 @@ function toggleOverlay(overlay, visible, skipCloseOverlays) {
             }
             break;
         case false:
+            overlays.classList.remove("open");
             overlay.classList.add("hidden");
             for (const item of blurElements) {
                 item.classList.remove("blur")
             }
             break;
         default:
+            overlays.classList.toggle("open");
             overlay.classList.toggle("hidden");
             for (const item of blurElements) {
                 item.classList.toggle("blur")
@@ -172,6 +180,7 @@ function displayStatusOverlay(overlay, message, visible) {
 }
 
 function toggleLoadingOverlay(visible) {
+    return
     const loadingOverlay = document.querySelector("#overlay-loading");
     toggleOverlay(loadingOverlay, visible);
     switch (visible) {
@@ -189,12 +198,17 @@ function toggleLoadingOverlay(visible) {
 
 // site main search
 const searchMain = document.querySelector("#search-main");
-const toggleSearchMain = document.querySelector("#toggle-search-main");
+const searchMainResult = document.querySelector("#search-main-result");
+function showSearchMainResult() {
+    searchMainResult.show()
+}
 document.addEventListener("keydown", function (event) {
     if ((event.metaKey || event.ctrlKey) && event.key === "f") {
         // prevent the default behaviour which would be the file save dialog
         event.preventDefault();
-        toggleSearchMain.click();
+        const input = searchMain.querySelector("input[name=query]");
+        input.focus();
+        input.select();
     }
 });
 
@@ -219,15 +233,6 @@ if (toggleResourceUpdate) {
         }
     })
 }
-
-toggleSearchMain.addEventListener("click", function() {
-    toggleOverlay(searchMain, true);
-    setTimeout(function() {
-        const input = searchMain.querySelector("input[name=query]");
-        input.focus();
-        input.select();
-    }, 100)
-})
 
 
 const multiSelect = document.querySelectorAll(".multi-select");
@@ -370,3 +375,9 @@ for (const item of placeholder) {
 socket.on("_core/client/refresh", function() {
     console.log(arguments)
 })
+
+const navMainToggle = document.querySelector("#nav-main-toggle");
+const sidebarMain = document.querySelector("#sidebar-main");
+navMainToggle.onclick = function() {
+    sidebarMain.classList.toggle("open")
+}

@@ -29,8 +29,8 @@
                         <div class="input-action-container">
                             <input type="text" name="token" value="{{token.token}}" disabled class="token">
                             <div class="action">
-                                <div data-clipboard-value="{{token.token}}" class="icon-toggle">{{{svg "images/icons/copy.svg"}}}</div>
-                                <div class="icon-toggle" {{on "click" "api/refresh-token" option-uuid=uuid}}>{{{svg "images/icons/bin.svg"}}}</div>
+                                <div data-clipboard-value="{{token.token}}" class="icon-toggle">{{{svg "icons/copy.svg"}}}</div>
+                                <div class="icon-toggle" {{on "click" "api/refresh-token" option-uuid=uuid}}>{{{svg "icons/bin.svg"}}}</div>
                             </div>
                         </div>
                     </section>

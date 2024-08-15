@@ -54,9 +54,7 @@
                     </section>
                     <section class="tile">
                         <h1>Tags</h1>
-                        <p>
-                            {{> text/tag-description}}
-                        </p>
+                        {{> text/tag_description}}
                         {{> input/multi-select name="tag_external" option=(filter @root.tag "internal:false") result=(filter tag "internal:false")}}
                     </section>
                 </div>
