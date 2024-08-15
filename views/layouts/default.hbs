@@ -85,7 +85,6 @@
                         {{/get}}
                         {{#foreach @root.resource filter="template:member"}}
                             <a href="/backend/{{code}}">
-                                {{{svg "icons/code-bracket.svg" class="icon"}}}
                                 <div>{{name}}</div>
                             </a>
                         {{/foreach}}
@@ -130,6 +129,7 @@
             {{/get}}
             {{#foreach @root.resource filter="template:shared"}}
                 <a href="/backend/{{code}}">
+                    {{{svg "icons/slideshow.svg" class="icon"}}}
                     <span>{{name}}</span>
                 </a>
             {{/foreach}}
