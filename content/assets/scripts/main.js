@@ -81,7 +81,6 @@ overlaysCloseToggle.onclick = function() {
 
 function toggleOverlay(overlay, visible, skipCloseOverlays) {
     const blurElements = [
-        document.querySelector("body > header"),
         document.querySelector("body > main")
     ];
     if (typeof overlay === "string") {
@@ -180,17 +179,19 @@ function displayStatusOverlay(overlay, message, visible) {
 }
 
 function toggleLoadingOverlay(visible) {
-    return
     const loadingOverlay = document.querySelector("#overlay-loading");
-    toggleOverlay(loadingOverlay, visible);
+    
     switch (visible) {
         case true:
+            loadingOverlay.classList.add("visible");
             document.body.classList.remove("loaded");
             break;
         case false:
+            loadingOverlay.classList.remove("visible");
             document.body.classList.add("loaded");
             break;
         default:
+            loadingOverlay.classList.toggle("visible");
             document.body.classList.toggle("loading");
             break;
     }
