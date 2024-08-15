@@ -31,7 +31,7 @@
                 <div>{{#filter @root.user (concat "uuid:" created_by)}}{{first_name}} {{last_name}}{{/filter}}</div>
                 <div>{{format "file_size" "mb" size}}</div>
             </div>
-            <div class="icon-toggle" {{on "click" "file/render-information" option-file=this option-browser-id=../id option-root=../root}}>{{{svg "icons/sidebar.svg"}}}</div>
+            <div class="icon-toggle" {{on "click" "file/render-information" option-file=this option-browser-id=../id option-root=../root}}>{{{svg "icons/sidebar.svg" class="icon-sidebar"}}}</div>
         {{/unless}}
     {{else}}
         <p>Aktuell sind hier keine Dateien vorhanden.</p>
