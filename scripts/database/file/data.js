@@ -209,11 +209,11 @@ function replace(fileData) {
             size,
             config,
             active,
-            udpated_by
+            updated_by
         } = fileData;
         connection.query({
             sql: "UPDATE file SET name=?, display_name=?, description=?, size=?, config=?, active=?, updated_by=? WHERE uuid=?",
-            values: [name, display_name, description, size, JSON.stringify(config), active, udpated_by, uuid]
+            values: [name, display_name, description, size, JSON.stringify(config), active, updated_by, uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -222,7 +222,7 @@ function replace(fileData) {
                     // a row was matched, but all data is the same (e.g. avatar replacement with exact same file sizes)
                     connection.query({
                         sql: "UPDATE file SET updated_at=NOW(), updated_by=? WHERE uuid=?",
-                        values: [userUuid, fileUuid]
+                        values: [updated_by, fileUuid]
                     }, function (error, results, fields) {
                         if (error) {
                             reject(error)
@@ -247,12 +247,12 @@ function update(fileData) {
             size = null,
             config = {},
             active = true,
-            udpated_by
+            updated_by
         } = fileData;
         const fileDataBefore = await get(uuid);
         connection.query({
             sql: "UPDATE file SET name=?, display_name=?, description=?, size=?, config=?, active=?, updated_by=? WHERE uuid=?",
-            values: [name, display_name, description, size, JSON.stringify(config), active, udpated_by, uuid]
+            values: [name, display_name, description, size, JSON.stringify(config), active, updated_by, uuid]
         }, async function (error, results, fields) {
             if (error) {
                 reject(error)
