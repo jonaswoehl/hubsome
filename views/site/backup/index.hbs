@@ -1,4 +1,59 @@
 {{> resource-list resource=backup resource_string="backup"}}
+<button id="toggle-backup-restore" class="toggle-secondary-action">Sicherung wiederherstellen</button>
+<script>
+    const toggleBackupRestore = document.querySelector("#toggle-backup-restore");
+    toggleBackupRestore.onclick = function() {
+        const overlayBackupRestore = document.querySelector("#overlay-backup-restore");
+        toggleOverlay(overlayBackupRestore, true)
+    }
+</script>
+{{#insert "overlay"}}
+    <div id="overlay-backup-restore" class="overlay overlay-static">
+        <div class="file-dropzone" {{on "init" "backup/initialize"}}>
+            <input type="file" class="hidden" {{on "input" type="transfer" name="backup_restore_initialize"}}>
+        </div>
+
+        {{#with backup_validation}}
+            <form id="backup-restore" {{on "submit" "backup/restore" target=":is(input, select)[name]" option-backup=backup}}>
+                <label for="behavior">Standverhalten für das Einfügen von Datensätzen</label>
+                <select name="behavior">
+                    <option value="overwrite">Überschreiben</option>
+                    <option value="merge">Zusammenführen</option>
+                </select>
+                <label for="clear_timestamp">Zeitstempel Überschreiben</label>
+                {{> input/toggle name="clear_timestamp" active=false}}
+                <label for="ignore_unknown_fields">Unbekannte Eigenschaften ignorieren</label>
+                {{> input/toggle name="ignore_unknown_fields" active=false}}
+                <h2>Einzulesende Resourcen</h2>
+                <button type="button" id="backup-select-all-resources">Alle auswählen</button>
+                <table>
+                    {{#foreach resource}}
+                        <tr>
+                            <td>{{this}}</td>
+                            <td>{{> input/toggle name=(concat "resource_" this) active=false}}</td>
+                        </tr>
+                    {{/foreach}}
+                </table>
+                <button type="submit">Importieren</button>
+            </form>
+            <script>
+                const buttonSelectAllResources = document.querySelector("#backup-select-all-resources");
+                const backupRestore = document.querySelector("#backup-restore");
+                buttonSelectAllResources.onclick = function() {
+                    for (const item of backupRestore.querySelectorAll(".toggle")) {
+                        item.click()
+                    }
+                }
+            </script>
+        {{/with}}
+
+        {{#with backup_restored}}
+            <p>
+                Aus den <strong>{{resources}} ausgewählten Ressourcen</strong> aus der Sicherung vom {{format "date" "dd.mm.yyyy hh:mm" backup.meta.created_at}} wurden <strong>insgesamt {{items}} Elemente</strong> erfolgreich wiederhergestellt.
+            </p>
+        {{/with}}
+    </div>
+{{/insert}}
 {{#*inline "overlay/resource-add"}}
     <label for="name">Bezeichnung</label>
     <input type="text" name="name" placeholder="Bezeichnung">
