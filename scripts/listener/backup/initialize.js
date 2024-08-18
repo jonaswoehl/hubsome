@@ -3,7 +3,7 @@ export default async function (target, options, utility) {
     try {
         client.socket.receive("backup_restore_initialize", async function(meta, buffer, data) {
             client.execute("toggleLoadingOverlay", true);
-            if (meta.progress === 0) {
+            if (meta.progress === 1) {
                 client.execute("toggleLoadingOverlay", true);
                 client.execute("toggleProgressOverlay", true);
             }

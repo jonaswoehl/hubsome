@@ -77,6 +77,11 @@ details {
     }
 }
 
+table {
+    text-align: left;
+    border-spacing: 0;
+}
+
 body {
     font-size: 16px;
     display: grid;
@@ -155,8 +160,8 @@ body {
 
     & > header {
         display: grid;
-        grid-template-columns: 1fr auto;
-        align-items: center;
+        grid-template-columns: 1fr repeat(2, auto);
+        gap: 2rem;
         position: sticky;
         top: var(--layout-site-padding);
         z-index: 10;
@@ -255,7 +260,7 @@ body {
         }
 
         & .loader:not(.visible) {
-            visibility: hidden;
+            opacity: 0;
         }
     }
 
@@ -622,19 +627,34 @@ form:has(> .resource-header) .tile:not(:last-of-type) {
 
 #overlay-progress {
     pointer-events: unset;
+    transition: all var(--transition-regular);
 
-    & .hidden {
+    &:not(.visible) {
         opacity: 0;
-        pointer-events: none;
+    }
+
+    &.visible {
+        opacity: 1;
     }
 
     & progress {
-        width: 100%;
+        width: 4rem;
         height: 0.5rem;
         appearance: none;
+        -webkit-appearance: none;
         background-color: transparent;
         border: none;
-        transition: all var(--transition-regular);
+
+        &::-webkit-progress-bar {
+            background-color: transparent;
+            border: 1px solid var(--color-primary-dark);
+            border-radius: 0.5rem;
+        }
+
+        &::-webkit-progress-value {
+            background-color: var(--color-highlight);
+            transition: all var(--transition-regular);
+        }
     }
 }
 
@@ -754,42 +774,85 @@ a.external::after {
 }
 
 .loader {
-    width: var(--loader-width);
-    height: calc(var(--loader-width) / 2);
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
     position: relative;
-    overflow: hidden;
+    animation: rotate 1s linear infinite;
+    opacity: 1;
+    transition: all var(--transition-regular);
+  }
+  .loader::before {
+    content: "";
+    box-sizing: border-box;
+    position: absolute;
+    inset: 0px;
+    border-radius: 50%;
+    border: 5px solid var(--color-highlight);
+    animation: prixClipFix 2s linear infinite ;
+  }
 
-    &::before {
-        content: "";
-        width: var(--loader-width);
-        height: var(--loader-width);
+  @keyframes rotate {
+    100%   {transform: rotate(360deg)}
+  }
+
+  @keyframes prixClipFix {
+      0%   {clip-path:polygon(50% 50%,0 0,0 0,0 0,0 0,0 0)}
+      25%  {clip-path:polygon(50% 50%,0 0,100% 0,100% 0,100% 0,100% 0)}
+      50%  {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,100% 100%,100% 100%)}
+      75%  {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%,0 100%)}
+      100% {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%,0 0)}
+  }
+
+.media-upload {
+    height: min(50vh, 20rem);
+    width: 100%;
+    position: relative;
+
+    & input[type=file] {
+        display: none;
+    }
+
+    & .preview {
         position: absolute;
-        left: 0;
         top: 0;
-        border: 5px solid var(--color-primary-light);
-        border-color: var(--color-primary-dark) var(--color-primary-dark) var(--color-primary-light) var(--color-primary-light);
-        border-radius: 50%;
-        box-sizing: border-box;
-        animation: rotate 3s ease-in-out infinite;
-        transform: rotate(-200deg);
+        left: 0;
+        height: 100%;
+        width: 100%;
+        object-fit: cover;
+    }
+
+    & .icons {
+        display: flex;
+        gap: 0.5rem;
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        padding: 0.5rem 1rem;
+        border-radius: var(--border-radius-regular);
+        background-color: var(--color-primary-light);
+        z-index: 2;
     }
 }
 
-@keyframes rotate {
-    0% {
-    border-width: 10px;
+.tip {
+    display: flex;
+    align-items: center;
+    padding: 0.25rem 1rem;
+    border: 1px solid var(--color-highlight);
+    font-size: 0.8rem;
+    border-radius: var(--border-radius-regular);
+    width: fit-content;
+
+    &::before {
+        content: url("/backend/assets/icons/information.svg");
+        filter: invert();
+        width: 1rem;
+        display: inline-block;
+        margin-right: 1rem;
     }
-    25% {
-    border-width: 3px;
-    }
-    50% {
-    transform: rotate(115deg);
-    border-width: 10px;
-    }
-    75% {
-    border-width: 3px;
-    }
-    100% {
-    border-width: 10px;
+
+    &:not(:last-of-type) {
+        margin-bottom: 0.5rem;
     }
 }
