@@ -27,9 +27,15 @@
                 <h2>Einzulesende Resourcen</h2>
                 <button type="button" id="backup-select-all-resources">Alle auswählen</button>
                 <table>
+                    <tr>
+                        <th>Resource</th>
+                        <th>Anzahl Elemente</th>
+                        <th>Wiederherstellen</th>
+                    </tr>
                     {{#foreach resource}}
                         <tr>
                             <td>{{this}}</td>
+                            <td>{{#with (lookup ../backup.data this)}}{{length}}{{else}}0{{/with}}</td>
                             <td>{{> input/toggle name=(concat "resource_" this) active=false}}</td>
                         </tr>
                     {{/foreach}}
