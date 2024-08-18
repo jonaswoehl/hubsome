@@ -25,19 +25,13 @@ const password = "test_password_123";
 
 const messageAuthSuccess = `
 ----------------------------------------
-Welcome to the SSH2 interface for
-- core url: ${config.app.url}
-- core name: ${config.app.name}
-- core version: ${config.app.version}
+Welcome to the SSH2 interface
 ----------------------------------------
 `;
 
 const messageGreeting = `
 ----------------------------------------
-Welcome to the SFTP interface for
-- core url: ${config.app.url}
-- core name: ${config.app.name}
-- core version: ${config.app.version}
+Welcome to the SFTP interface
 ----------------------------------------
 `.replace(/^\n|\n$/gm, "");
 
