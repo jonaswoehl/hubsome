@@ -4,6 +4,8 @@ import * as sharedData from "../shared/data.js";
 import * as databaseResourceAll from "../resource/all.js";
 import * as core from "../../core/index.js";
 import * as databaseResourceHasResourceAll from "../resource_has_resource/all.js";
+import { getColumns } from "../setup/initialize.js";
+
 const database = {
     field: {
         data: fieldData
@@ -182,6 +184,12 @@ function removeResourceField(fieldUuid) {
     return new Promise(async function (resolve, reject) {
         try {
             const field = await database.field.data.get(fieldUuid);
+            const resourceColumns = await getColumns(field.resource);
+            if (!resourceColumns.some(function(item) {
+                return item["Field"] === field.code
+            })) {
+                return reject("column does not exist")
+            }
             connection.query({
                 sql: "ALTER TABLE ?? DROP COLUMN ??",
                 values: [field.resource, field.code]

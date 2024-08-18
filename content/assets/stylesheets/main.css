@@ -571,6 +571,7 @@ form:has(> .resource-header) .tile:not(:last-of-type) {
     height: 100%;
     background-color: var(--color-primary-light);
     padding: 2rem;
+    overflow-y: scroll;
 
     &.hidden {
         display: none;
@@ -699,6 +700,10 @@ form:has(> .resource-header) .tile:not(:last-of-type) {
     background-color: var(--color-primary-dark);
     color: var(--color-primary-light);
     box-shadow: var(--box-shadow-regular);
+}
+
+.toggle-secondary-action {
+    background-color: var(--color-primary-light);
 }
 
 form>.header {

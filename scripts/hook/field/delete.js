@@ -28,7 +28,16 @@ export default async function (fieldUuid) {
         const {
             resource
         } = fieldData;
-        await database.field.shared.removeResourceField(fieldUuid);
+        try {
+            await database.field.shared.removeResourceField(fieldUuid);
+        } catch(error) {
+            switch (error) {
+                case "column does not exist":
+                    break;
+                default:
+                    throw error
+            }
+        }
         await database.field.data.remove(fieldUuid);
         await initializeDatabaseField();
         await initializeResource(resource);

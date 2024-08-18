@@ -17,6 +17,7 @@ import articleCreate from "./article/create.js";
 import articleDelete from "./article/delete.js";
 import articleUpdate from "./article/update.js";
 import backupCreate from "./backup/create.js";
+import backupRestore from "./backup/restore.js";
 import businessCreate from "./business/create.js";
 import businessDelete from "./business/delete.js";
 import businessUpdate from "./business/update.js";
@@ -144,6 +145,7 @@ export default {
     "article/delete": articleDelete,
     "article/update": articleUpdate,
     "backup/create": backupCreate,
+    "backup/restore": backupRestore,
     "business/create": businessCreate,
     "business/delete": businessDelete,
     "business/update": businessUpdate,
