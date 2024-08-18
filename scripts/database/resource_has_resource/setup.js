@@ -1,3 +1,16 @@
+import { uuidRoleAdmin } from "../role/setup.js";
+import { uuidSet } from "../component/setup.js";
+
+class Insert {
+    constructor(code, sourceResourceUuid, sourceResource, targetResourceUuid, targetResource) {
+        this.code = code;
+        this.source_resource_uuid = sourceResourceUuid;
+        this.source_resource = sourceResource;
+        this.target_resource_uuid = targetResourceUuid;
+        this.target_resource = targetResource;
+    }
+}
+
 export default {
     column: {
         id: {
@@ -31,5 +44,8 @@ export default {
             type: "TEXT",
             default: null
         }
-    }
+    },
+    insert: [...uuidSet].map(function(item) {
+        return new Insert("component", uuidRoleAdmin, "role", item, "component")
+    })
 }

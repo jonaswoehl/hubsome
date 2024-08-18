@@ -64,7 +64,7 @@ export default {
         }
     },
     insert: [
-        new Insert("dashboard", "Dashboard"),
+        new Insert("dashboard", "Dashboard", "site"),
         //
         new Insert("content", "Inhalte", "group"),
         //
