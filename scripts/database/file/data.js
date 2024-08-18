@@ -210,7 +210,7 @@ function replace(fileData) {
                     // a row was matched, but all data is the same (e.g. avatar replacement with exact same file sizes)
                     connection.query({
                         sql: "UPDATE file SET updated_at=NOW(), updated_by=? WHERE uuid=?",
-                        values: [updated_by, fileUuid]
+                        values: [updated_by, uuid]
                     }, function (error, results, fields) {
                         if (error) {
                             reject(error)

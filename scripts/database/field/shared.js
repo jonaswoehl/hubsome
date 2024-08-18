@@ -76,6 +76,11 @@ const typeDefault = [
         uuid: "multi_select",
         name: "Multi Select",
         sql_type: "TEXT"
+    },
+    {
+        uuid: "media",
+        name: "Bild Upload",
+        sql_type: "VARCHAR(50)"
     }
 ];
 

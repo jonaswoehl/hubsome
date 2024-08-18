@@ -88,6 +88,22 @@ export default function (options) {
                     return result
                 }
                 return [result]
+            case "first":
+                if (Array.isArray(result)) {
+                    return result.at(0)
+                }
+                return result
+            case "index":
+                if (options.hash.at === undefined) {
+                    throw "missing at property"
+                }
+                if (!Array.isArray(result)) {
+                    throw "result is no array"
+                }
+                if (typeof options.hash.at !== "number") {
+                    throw "at must be of type number"
+                }
+                return result.at(options.hash.at)
             default:
                 return result
         }
@@ -133,52 +149,6 @@ export default function (options) {
                         }
                     }
                     break;
-                case "custom":
-                    switch (options.hash.path) {
-                        case undefined:
-                            break;
-                        default:
-                            const regexPath = new RegExp(regexPatternMediaPath + "/" + options.hash.path + (options.hash.recursive ? "" : "$"), "i");
-                            result = result.filter(function(item) {
-                                return regexPath.test(item.path)
-                            })
-                            break;
-                    }
-                    switch (options.hash.name) {
-                        case undefined:
-                            break;
-                        default:
-                            result = result.filter(function(item) {
-                                return item.name.includes(options.hash.name)
-                            })
-                            break;
-                    }
-                    switch (options.hash.size) {
-                        case undefined:
-                            break;
-                        default:
-                            result = result.filter(function(item) {
-                                return options.hash.name ? item.name === `${options.hash.name}_${options.hash.size}` : new RegExp(String.raw`_${options.hash.size}$`, "i").test(item.name)
-                            })
-                            break;
-                    }
-                    switch (options.hash.format) {
-                        case undefined:
-                            if (result.some(function(item) {
-                                return item.config.resize
-                            })) {
-                                result = result.filter(function(item) {
-                                    return item.extension === "webp"
-                                })
-                            }
-                            break;
-                        default:
-                            result = result.filter(function(item) {
-                                return item.extension === options.hash.format
-                            })
-                            break;
-                    }
-                    break;
                 case "avatar":
                 case "cover":
                 case "thumbnail":
@@ -207,8 +177,58 @@ export default function (options) {
                             break;
                     }
                     break;
+                case "custom":
                 default:
-                    throw `invalid media type ${options.hash.type}`
+                    switch (options.hash.path) {
+                        case undefined:
+                            break;
+                        default:
+                            const regexPath = new RegExp(regexPatternMediaPath + "/" + options.hash.path + (options.hash.recursive ? "" : "$"), "i");
+                            result = result.filter(function(item) {
+                                return regexPath.test(item.path)
+                            })
+                            break;
+                    }
+                    switch (options.hash.name) {
+                        case undefined:
+                            break;
+                        default:
+                            result = result.filter(function(item) {
+                                return item.name.includes(options.hash.name)
+                            })
+                            break;
+                    }
+                    switch (options.hash.size) {
+                        case undefined:
+                            break;
+                        case "original":
+                            result = result.filter(function(item) {
+                                return item.name === options.hash.type
+                            })
+                            break;
+                        default:
+                            result = result.filter(function(item) {
+                                return options.hash.name ? item.name === `${options.hash.name}_${options.hash.size}` : new RegExp(String.raw`_${options.hash.size}$`, "i").test(item.name)
+                            })
+                            break;
+                    }
+                    switch (options.hash.format) {
+                        case undefined:
+                            if (result.some(function(item) {
+                                return item.config?.original
+                            })) {
+                                result = result.filter(function(item) {
+                                    return item.extension === "webp"
+                                })
+                            }
+                            break;
+                        default:
+                            result = result.filter(function(item) {
+                                return item.extension === options.hash.format
+                            })
+                            break;
+                    }
+                    break;
             }
             return result
         }
