@@ -162,7 +162,6 @@ function remove(fileUuid) {
             if (error) {
                 reject(error)
             } else {
-                await removeResourceLink(fileUuid);
                 if (fileDataBefore?.type === "directory") {
                     await removeNestedFilePath(`${fileDataBefore.path}${fileDataBefore.path === "/" ? "" : "/"}${fileDataBefore.name}`);
                 }
@@ -185,17 +184,6 @@ function removeNestedFilePath(parrentPath) {
         } else {
             resolve()
         }
-    })
-}
-
-function removeResourceLink(fileUuid) {
-    return new Promise(async function (resolve, reject) {
-        for (const item of config.resource.file.linkable) {
-            try {
-                await database[`${item}_has_resource`].file.removeFile(fileUuid);
-            } catch { };
-        }
-        resolve();
     })
 }
 

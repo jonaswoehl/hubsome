@@ -74,12 +74,6 @@ const file = {
     }
 }
 
-const resource = {
-    file: {
-        linkable: ["article", "business", "email", "page", "post"]
-    }
-}
-
 const performance = {
     minify: process.env.MINIFY || process.env.NODE_ENV === "production",
 }
@@ -98,7 +92,6 @@ export {
     app, 
     database,
     file,
-    performance, 
-    resource, 
+    performance,
     ssh2 
 }
