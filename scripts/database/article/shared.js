@@ -86,7 +86,7 @@ async function extend(articleItem, options) {
             code: "file"
         }])
         const cacheCoreSetting = core.cache.core.get("setting", false);
-        const urlRoot = cacheCoreSetting.core.link.root.url ?? config.app.url;
+        const urlRoot = cacheCoreSetting.core.link.root.url ?? "";
         for (const mediaType in articleItem.file.media) {
             if (!articleItem.file.media[mediaType]) {
                 continue
@@ -97,7 +97,9 @@ async function extend(articleItem, options) {
         }
         if (articleItem.vendor_uuid) {
             articleItem.vendor = await database.business.data.get(articleItem.vendor_uuid);
-            await database.business.shared.extend(articleItem.vendor);
+            if (articleItem.vendor) {
+                await database.business.shared.extend(articleItem.vendor);
+            }
         }
         markField("article", articleItem);
         articleItem._resource = "article";

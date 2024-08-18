@@ -13,12 +13,10 @@ const api = {
 }
 
 const app = {
-    name: process.env.APP_NAME || packageJson.default.name,
     port: {
         http: process.env.APP_PORT_HTTP || 3001,
         https: process.env.APP_PORT_HTTPS || 3000
     },
-    url: process.env.APP_URL,
     version: packageJson.default.version,
     root: __dirname,
     asset: {

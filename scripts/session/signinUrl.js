@@ -1,12 +1,8 @@
-/*
-custom modules
-*/
-import * as config from "../../config.js";
+import * as core from "../core/index.js";
 
-// returns the signin url for the user mail
 function create(token) {
-  // members are signed in into the frontend
-  return new URL("/signin/" + token, config.app.url);
-};
+  const setting = core.cache.core.get("setting");
+  return new URL(`/signin/${token}`, setting.core.link.root.url);
+}
 
-export {create};
+export { create };
