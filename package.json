@@ -9,6 +9,8 @@
     "database_recreate": "node ./scripts/database/setup/recreate.js",
     "database_sanitize": "node ./scripts/database/setup/sanitize.js",
     "database_check": "node ./scripts/database/setup/check.js",
+    "media_relink": "node ./scripts/database/setup/media-relink.js",
+    "media_initialize": "node ./scripts/database/setup/media-initialize.js",
     "heap_snapshot": "node ./scripts/core/debug/heap_snapshot.js"
   },
   "author": "Jonas Woehl",
