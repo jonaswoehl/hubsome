@@ -397,7 +397,7 @@ class Engine {
         await browser.close();
         switch (output) {
             case "pdf":
-                return buffer;
+                return Buffer.from(buffer);
             case "webp":
             case "png":
             case "jpg":
