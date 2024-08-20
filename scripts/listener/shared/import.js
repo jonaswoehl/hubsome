@@ -14,7 +14,7 @@ export default async function (target, options, utility) {
                 break;
             default:
                 client.socket.receive(`import/${resource}`, async function(meta, buffer, data) {
-                    if (meta.progress === 0) {
+                    if (meta.progress === 1) {
                         client.execute("toggleLoadingOverlay", true);
                         client.execute("toggleProgressOverlay", true);
                     }

@@ -4,6 +4,7 @@ import path from "path";
 import { initializeDatabaseFile, getResourceByKey, initializeDatabaseArticle } from "../../../core/cache/core.js";
 import { promises as fs } from "fs";
 import { data as databaseFileData } from "../../../database/file/index.js";
+import { update } from "../../../database/resource_has_resource/all.js";
 import { getSize } from "../../../database/setting/core/image.js";
 import { initializeCache as initializeMediaCache } from "../../../helper/media.js";
 import * as config from "../../../../config.js";
@@ -30,6 +31,11 @@ const core = {
 const database = {
     file: {
         data: databaseFileData
+    },
+    resource_has_resource: {
+        all: {
+            update
+        }
     }
 }
 
@@ -45,11 +51,13 @@ export default async function (buffer, mediaData, options) {
             created_by,
             resize
         } = mediaData;
-
-        if (!mediaTypeValid.some(function(item) {
-            return item === type
-        })) {
-            throw `media type ${type} is invalid`
+        
+        if (!options?.skip_type_check) {
+            if (!mediaTypeValid.some(function(item) {
+                return item === type
+            })) {
+                throw `media type ${type} is invalid`
+            }
         }
         
         const resizeUuid = [];
@@ -118,8 +126,8 @@ export default async function (buffer, mediaData, options) {
         }
 
         async function resizeMedia() {
+            const originalFileUuid = createUuid();
             const imageConvertSize = await getSize();
-            let iteration = 0;
             for (const convertExtension of config.file.media.convert) {
                 const fileNameRoot = type === "custom" ? name : type;
                 for (const size of imageConvertSize) {
@@ -142,21 +150,29 @@ export default async function (buffer, mediaData, options) {
                 const bufferConvert = await file.image.convert(buffer, extension, convertExtension);
                 await file.system.writeFile(bufferConvert, pathAbsolute);
                 const stat = await fs.stat(pathAbsolute);
+                const isOriginal = convertExtension === "png";
                 await writeToDatabase({
+                    uuid: isOriginal ? originalFileUuid : undefined,
                     name: fileNameRoot,
                     extension: convertExtension,
                     path: pathRelative,
                     stat,
                     resize: {
-                        original: iteration === 0
+                        original: isOriginal
                     }
                 })
-                iteration++;
             }
+            await database.resource_has_resource.all.update("file", originalFileUuid, "version", resizeUuid.map(function(item) {
+                return {
+                    target_resource_uuid: item,
+                    target_resource: "file"
+                }
+            }))
         }
 
         async function writeToDatabase(fileData) {
             const {
+                uuid,
                 name,
                 extension,
                 path,
@@ -178,19 +194,17 @@ export default async function (buffer, mediaData, options) {
                 await database.file.data.replace(fileDataReplacement)
             } else {
                 const config = {};
+                const insertUuid = uuid ?? createUuid();
                 if (resize) {
-                    const uuid = createUuid();
-                    resizeUuid.push(uuid);
-                    config.resize = {};
                     if (resize.original) {
-                        config.resize.original = true;
-                        config.version = resizeUuid;
+                        config.original = true;
                     } else {
-                        config.resize.version = true;
+                        resizeUuid.push(insertUuid);
                         config.hidden = true;
                     }
                 }
                 await database.file.data.create({
+                    uuid: insertUuid,
                     name,
                     kind: "media",
                     type: "file",
@@ -205,7 +219,7 @@ export default async function (buffer, mediaData, options) {
         }
 
         // allow control over caching
-        if (!options || options.rebuild_cache) {        
+        if (!options || options.rebuild_cache === undefined || options.rebuild_cache === true) {   
             await core.cache.core.initializeDatabaseFile();
             switch (resource) {
                 case "article":

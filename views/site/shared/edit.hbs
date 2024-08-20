@@ -1,21 +1,26 @@
 {{#get (lookup @root _resource.code) (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "shared/update" option-uuid=uuid option-resource_alias=../_resource.code target=":is(input, select, textarea)[name]:not([name=query])"}}>
-        <div>
-            {{> resource-edit-header}}
-            <section>
-                {{> field}}
-            </section>
-            <section>
-                <label for="slug">Slug</label>
-                <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
-                <label for="page_uuid">Render Template</label>
-                <select name="page_uuid">
-                    <option>-</option>
-                    {{#foreach @root.page}}
-                        <option value="{{uuid}}" {{#has uuid "===" ../page_uuid}}selected{{/has}}>{{title}}</option>
-                    {{/foreach}}
-                </select>
-            </section>
+        {{> resource-edit-header}}
+        <div class="content-slider">
+            <nav>
+                <div>Allgemein</div>
+            </nav>
+            <div>
+                <div>
+                    {{> field}}
+                    <section class="tile">
+                        <label for="slug">Slug</label>
+                        <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
+                        <label for="page_uuid">Render Template</label>
+                        <select name="page_uuid">
+                            <option>-</option>
+                            {{#foreach @root.page}}
+                                <option value="{{uuid}}" {{#has uuid "===" ../page_uuid}}selected{{/has}}>{{title}}</option>
+                            {{/foreach}}
+                        </select>
+                    </section>
+                </div>
+            </div>
         </div>
     </form>
 {{/get}}

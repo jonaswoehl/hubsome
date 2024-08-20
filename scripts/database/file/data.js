@@ -162,7 +162,6 @@ function remove(fileUuid) {
             if (error) {
                 reject(error)
             } else {
-                await removeResourceLink(fileUuid);
                 if (fileDataBefore?.type === "directory") {
                     await removeNestedFilePath(`${fileDataBefore.path}${fileDataBefore.path === "/" ? "" : "/"}${fileDataBefore.name}`);
                 }
@@ -185,17 +184,6 @@ function removeNestedFilePath(parrentPath) {
         } else {
             resolve()
         }
-    })
-}
-
-function removeResourceLink(fileUuid) {
-    return new Promise(async function (resolve, reject) {
-        for (const item of config.resource.file.linkable) {
-            try {
-                await database[`${item}_has_resource`].file.removeFile(fileUuid);
-            } catch { };
-        }
-        resolve();
     })
 }
 
@@ -222,7 +210,7 @@ function replace(fileData) {
                     // a row was matched, but all data is the same (e.g. avatar replacement with exact same file sizes)
                     connection.query({
                         sql: "UPDATE file SET updated_at=NOW(), updated_by=? WHERE uuid=?",
-                        values: [updated_by, fileUuid]
+                        values: [updated_by, uuid]
                     }, function (error, results, fields) {
                         if (error) {
                             reject(error)

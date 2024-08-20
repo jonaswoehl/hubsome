@@ -13,12 +13,10 @@ const api = {
 }
 
 const app = {
-    name: process.env.APP_NAME || packageJson.default.name,
     port: {
         http: process.env.APP_PORT_HTTP || 3001,
         https: process.env.APP_PORT_HTTPS || 3000
     },
-    url: process.env.APP_URL,
     version: packageJson.default.version,
     root: __dirname,
     asset: {
@@ -70,27 +68,9 @@ const database = {
     }
 }
 
-const email = {
-    connection: {
-        server: process.env.SMTP_SERVER || null,
-        user: process.env.SMTP_USER || null,
-        password: process.env.SMTP_PASSWORD || null,
-        port: process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT) : null
-    },
-    sender: {
-        signin: `${process.env.SMTP_SENDER_NAME} <${process.env.SMTP_SENDER_ADDRESS}>`
-    }
-}
-
 const file = {
     media: {
         convert: ["webp", "png"]
-    }
-}
-
-const resource = {
-    file: {
-        linkable: ["article", "business", "email", "page", "post"]
     }
 }
 
@@ -110,10 +90,8 @@ const ssh2 = {
 export { 
     api, 
     app, 
-    database, 
-    email, 
+    database,
     file,
-    performance, 
-    resource, 
+    performance,
     ssh2 
 }

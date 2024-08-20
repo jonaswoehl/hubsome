@@ -2,6 +2,7 @@ import connection from "../setup/connection.js";
 import * as database from "../index.js";
 import { getResourceByKey } from "../../core/cache/core.js";
 import { clearBySourceResourceAndUuid } from "../resource_has_resource/all.js";
+import { getColumns } from "../setup/initialize.js";
 
 function create(resourceData, resourceCode) {
     return new Promise(function (resolve, reject) {
@@ -251,6 +252,40 @@ async function extend(resourceData, resource, resourcesToExtend, skipExtend) {
     }
 }
 
+function insert(resource, insertObject, ignoreUnknownFields) {
+    return new Promise(async function(resolve, reject) {
+        if (ignoreUnknownFields) {
+            const columnsPresent = (await getColumns(resource)).map(function(item) {
+                return item["Field"]
+            });
+            for (const key in insertObject) {
+                if (columnsPresent.includes(key)) {
+                    continue
+                }
+                delete insertObject[key]
+            }
+        }
+        for (const key in insertObject) {
+            switch (key) {
+                case "created_at":
+                case "updated_at":
+                    insertObject[key] = new Date(insertObject[key])
+                    break;
+            }
+        }
+        connection.query({
+            sql: "INSERT INTO ?? SET ?",
+            values: [resource, insertObject]
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
 export {
     create,
     get,
@@ -259,5 +294,6 @@ export {
     remove,
     update,
     updateProperty,
-    extend
+    extend,
+    insert
 }

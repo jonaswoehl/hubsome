@@ -342,11 +342,26 @@ function toggle(item) {
 
 const progressOverlay = document.querySelector("#overlay-progress");
 function toggleProgressOverlay(visible) {
-    toggleOverlay(progressOverlay, visible);
+    switch(visible) {
+        case true:
+            progressOverlay.classList.add("visible");
+            break;
+        case false:
+            progressOverlay.classList.remove("visible");
+            break;
+        default:
+            progressOverlay.classList.toggle("visible");
+            break;
+    }
 }
 
 function updateProgress(progress) {
+    console.log(progress)
     const progressBar = progressOverlay.querySelector("progress");
+    if (progress === 0) {
+        delete progressBar.value
+        return
+    }
     progressBar.value = progress;
 }
 
@@ -374,11 +389,16 @@ for (const item of placeholder) {
 }
 
 socket.on("_core/client/refresh", function() {
-    console.log(arguments)
+    // console.log(arguments)
 })
 
 const navMainToggle = document.querySelector("#nav-main-toggle");
 const sidebarMain = document.querySelector("#sidebar-main");
 navMainToggle.onclick = function() {
     sidebarMain.classList.toggle("open")
+}
+
+function showFileInput(item) {
+    const mediaUpload = item.closest(".media-upload");
+    mediaUpload.querySelector("input[type=file]").click()
 }

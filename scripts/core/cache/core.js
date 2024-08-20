@@ -914,6 +914,10 @@ async function initializeDatabaseResource() {
     return resource
 }
 
+function log(resource) {
+    console.log(`sucessfully cached resource ${resource}`)
+}
+
 async function initialize() {
     try {
         await initializeListener();
@@ -924,76 +928,112 @@ async function initialize() {
 
         // field
         await initializeDatabaseField();
+        log("field")
         // advisor
         await initializeDatabaseAdvisor();
+        log("advisor")
         // article
         await initializeDatabaseArticle();
+        log("article")
         // api
         await initializeDatabaseApi();
+        log("api")
         // backup
         await initializeDatabaseBackup();
+        log("backup")
         // business
         await initializeDatabaseBusiness();
+        log("business")
         // cart
         await initializeDatabaseCart();
+        log("cart")
         // component
         await initializeDatabaseComponent();
+        log("component")
         // cookie
         await initializeDatabaseCookie();
+        log("cookie")
         // country
         await initializeDatabaseCountry();
+        log("country")
         // currency
         await initializeDatabaseCurrency();
+        log("currency")
         // division
         await initializeDatabaseDivision();
+        log("division")
         // extension
         await initializeDatabaseExtension();
+        log("extension")
         // file
         await initializeDatabaseFile();
+        log("file")
         // gender
         await initializeDatabaseGender();
+        log("gender")
         // global
         await initializeDatabaseGlobal();
+        log("globale")
         // locale
         await initializeDatabaseLocale();
+        log("locale")
         // mailbox
         await initializeDatabaseMailbox();
+        log("mailbox")
         // member
         await initializeDatabaseMember();
+        log("member")
         // membership
         await initializeDatabaseMembership();
+        log("membership")
         // navigation
         await initializeDatabaseNavigation();
+        log("navigation")
         // order
         await initializeDatabaseOrder();
+        log("order")
         // page
         await initializeDatabasePage();
+        log("page")
         // policy
         await initializeDatabasePolicy();
+        log("policy")
         // post
         await initializeDatabasePost();
+        log("post")
         // promotion
         await initializeDatabasePromotion();
+        log("promotion")
         // role
         await initializeDatabaseRole();
+        log("role")
         // script
         await initializeDatabaseScript();
+        log("script")
         // share
         await initializeDatabaseShare();
+        log("share")
         // tag
         await initializeDatabaseTag();
+        log("tag")
         // theme
         await initializeDatabaseTheme();
+        log("theme")
         // token
         await initializeDatabaseToken();
+        log("token")
         // user
         await initializeDatabaseUser();
+        log("user")
         // vacancy
         await initializeDatabaseVacancy();
+        log("vacancy")
 
         await initializeDatabaseResource();
+        log("resource")
 
         await buildLocaleCache();
+        log("locale")
 
         rebuildAliasMap();
         rebuildSiteMap();

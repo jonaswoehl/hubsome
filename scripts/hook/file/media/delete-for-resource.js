@@ -10,9 +10,9 @@ import { createMediaPathRelative, makePathAbsolute } from "../../../file/utility
  * @param {*} options 
  * @returns 
  */
-export default async function (resource, resourceUuid, options) {
+export default async function (resource, resourceUuid, mediaIdentifier, options) {
     try {
-        const filesResource = await getForResource(resource, resourceUuid);
+        const filesResource = await getForResource(resource, resourceUuid, mediaIdentifier);
         if (!filesResource) {
             return null
         }

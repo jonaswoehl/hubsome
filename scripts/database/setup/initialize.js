@@ -414,5 +414,6 @@ export {
     createTable,
     renameTable,
     deleteTable,
+    getColumns,
     tableExists
 }

@@ -1,6 +1,6 @@
 import { get, remove } from "../../../database/file/data.js";
 import { getChildren } from "../../../database/file/all.js";
-import { removeResource } from "../../../database/resource_has_resource/all.js";
+import { removeResource, getBySourceResourceAndCode } from "../../../database/resource_has_resource/all.js";
 const database = {
     file: {
         all: {
@@ -13,7 +13,8 @@ const database = {
     },
     resource_has_resource: {
         all: {
-            removeResource
+            removeResource,
+            getBySourceResourceAndCode
         }
     }
 }
@@ -45,15 +46,13 @@ export default async function (fileUuid, options) {
     try {
         const fileData = await database.file.data.get(fileUuid);
         const filesToProcess = [fileData];
-        if (fileData.config?.resize?.original) {
-            for (const uuid of fileData.config.version) {
-                try {
-                    filesToProcess.push(await database.file.data.get(uuid))
-                } catch(error) {
-                    console.log(error)
-                }
+        if (fileData.config?.original) {
+            const linkedFileUuids = await database.resource_has_resource.all.getBySourceResourceAndCode("file", fileUuid, "version");
+            for (const item of linkedFileUuids) {
+                filesToProcess.push(await database.file.data.get(item))
             }
         }
+        console.log(filesToProcess)
         for (const item of filesToProcess) {
             try {
                 const pathRelative = createPathRelative(item);
@@ -61,7 +60,7 @@ export default async function (fileUuid, options) {
                 switch (item.type) {
                     case "file":
                         await fs.rm(pathAbsolute);
-                        await deleteForResource("file", item.uuid, {
+                        await deleteForResource("file", item.uuid, null, {
                             rebuild_cache: false
                         });
                         break;

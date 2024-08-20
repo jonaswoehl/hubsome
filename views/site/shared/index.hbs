@@ -1,3 +1,6 @@
-{{> resource-list resource=(lookup @root _resource.code) resource_string="shared" resource_alias=_resource.code}}
+{{> resource-list resource=(lookup @root _resource.code) resource_string=_resource.code resource_alias=_resource.code}}
 {{#*inline "overlay/resource-add"}}
+    <p>
+        Erstelle zunächst einen Platzhalter für die Resource. Im Anschluss kannst Du die Felder befüllen.
+    </p>
 {{/inline}}

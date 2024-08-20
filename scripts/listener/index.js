@@ -11,6 +11,8 @@ import articleDelete from "./article/delete.js";
 import articleImport from "./article/import.js";
 import articleUpdate from "./article/update.js";
 import backupCreate from "./backup/create.js";
+import backupInitialize from "./backup/initialize.js";
+import backupRestore from "./backup/restore.js";
 import businessCreate from "./business/create.js";
 import businessDelete from "./business/delete.js";
 import businessUpdate from "./business/update.js";
@@ -26,6 +28,7 @@ import emailUpdate from "./email/update.js";
 import fieldCreate from "./field/create.js";
 import fieldDelete from "./field/delete.js";
 import fieldUpdate from "./field/update.js";
+import fieldMediaInitialize from "./field/media/initialize.js";
 import fileCreateFileDirectory from "./file/create-file-directory.js";
 import fileCreateMediaDirectory from "./file/create-media-directory.js";
 import fileDelete from "./file/delete.js";
@@ -90,6 +93,7 @@ import settingThemeSetActive from "./setting/theme/set-active.js";
 import setupCreateMailbox from "./setup/create-mailbox.js";
 import setupCreateUser from "./setup/create-user.js";
 import setupSetLanguage from "./setup/set-language.js";
+import setupSetLink from "./setup/set-link.js";
 import sharedCreate from "./shared/create.js";
 import sharedDelete from "./shared/delete.js";
 import sharedUpdate from "./shared/update.js";
@@ -129,6 +133,8 @@ export default {
     "article/import": articleImport,
     "article/update": articleUpdate,
     "backup/create": backupCreate,
+    "backup/initialize": backupInitialize,
+    "backup/restore": backupRestore,
     "business/create": businessCreate,
     "business/delete": businessDelete,
     "business/update": businessUpdate,
@@ -144,6 +150,7 @@ export default {
     "field/create": fieldCreate,
     "field/delete": fieldDelete,
     "field/update": fieldUpdate,
+    "field/media/initialize": fieldMediaInitialize,
     "file/upload-file": fileUploadFile,
     "file/upload-media": fileUploadMedia,
     "file/upload-theme": fileUploadTheme,
@@ -208,6 +215,7 @@ export default {
     "setup/create-mailbox": setupCreateMailbox,
     "setup/create-user": setupCreateUser,
     "setup/set-language": setupSetLanguage,
+    "setup/set-link": setupSetLink,
     "shared/create": sharedCreate,
     "shared/delete": sharedDelete,
     "shared/update": sharedUpdate,

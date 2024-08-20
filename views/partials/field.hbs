@@ -17,6 +17,20 @@
             {{#has type "==" "integer"}}<input type="number" name="{{code}}" value="{{lookup ../../this code}}">{{/has}}
             {{#has type "==" "boolean"}}{{> input/toggle active=(lookup ../../this code) name=code}}{{/has}}
             {{#has type "==" "multi_select"}}{{> input/multi-select option=(lookup @root source_resource) result=(lookup ../../this code) name=code}}{{/has}}
+            {{#has type "==" "media"}}
+                <div class="media-upload">
+                    <div class="file-dropzone" {{on "init" "field/media/initialize" option-field=this option-resource=../../this}}>
+                        <input type="file" class="hidden" {{on "input" type="transfer" name="field_media"}}>
+                    </div>
+                    <div class="icons">
+                        <div class="icon-toggle" onclick="showFileInput(this)">{{{svg "icons/upload.svg" class="icon-upload"}}}</div>
+                        {{#media type=code size="original" context=../../this}}
+                            <div class="icon-toggle" {{on "click" "file/delete" option-uuid=uuid}}>{{{svg "icons/bin.svg" class="icon-bin"}}}</div>
+                    </div>
+                        <img class="preview" src="{{url}}" alt="Vorschau für Bild der Eigenschaft {{code}}">
+                    {{/media}}
+                </div>
+            {{/has}}
             {{#has type "==" "select"}}
                 <select name="{{code}}">
                     {{debug this}}

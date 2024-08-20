@@ -7,9 +7,9 @@ import * as database from "../../database/index.js";
 class BackupInit {
     constructor(data) {
         this.meta = {
+            created_at: new Date(),
             app: config.app,
             database: config.database,
-            mail: config.email,
             ssh: config.ssh2
         }
         this.data = data;

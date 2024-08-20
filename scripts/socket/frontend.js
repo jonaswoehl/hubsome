@@ -160,43 +160,6 @@ export default async function (socket, sessionData) {
             })
         }
     })
-    socket.on("member/config/email/update/all/update", async function (data) {
-        try {
-            const member = await getSessionMember();
-            const memberConfig = await database.member.config.get(member.uuid);
-            if (data === false) {
-                for (let key in memberConfig.email.update) {
-                    memberConfig.email.update[key] = false
-                }
-            }
-            memberConfig.email.update.all = data;
-            await database.member.config.update(member.uuid, memberConfig);
-            socket.emit("member/config/email/update/all/update", {
-                status: "success"
-            })
-        } catch (error) {
-            socket.emit("member/config/email/update/all/update", {
-                status: "error",
-                error: error
-            })
-        }
-    })
-    socket.on("member/config/email/update/share/update", async function (data) {
-        try {
-            const member = await getSessionMember();
-            const memberConfig = await database.member.config.get(member.uuid);
-            memberConfig.email.update.share = data;
-            await database.member.config.update(member.uuid, memberConfig);
-            socket.emit("member/config/email/update/share/update", {
-                status: "success"
-            })
-        } catch (error) {
-            socket.emit("member/config/email/update/share/update", {
-                status: "error",
-                error: error
-            })
-        }
-    })
     
     // --------------------------------------------------
     // extensions

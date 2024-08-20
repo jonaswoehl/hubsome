@@ -9,9 +9,9 @@ const database = {
 
 import { createMediaPathRelative } from "../../../file/utility.js";
 
-export default async function (resource, resourceUuid) {
+export default async function (resource, resourceUuid, mediaIdentifier) {
     try {
-        const pathRelative = createMediaPathRelative(resource, resourceUuid ?? "", "");
+        const pathRelative = createMediaPathRelative(resource, resourceUuid ?? "", mediaIdentifier ?? "");
         const mediaAll = await database.file.all.getByPathRegex(pathRelative);
         return mediaAll?.map(function(item) {
             return item.uuid

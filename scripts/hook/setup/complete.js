@@ -1,6 +1,7 @@
 import { getAvailable } from "../../database/setting/core/language.js";
 import { get } from "../../database/user/all.js";
 import { getDefault } from "../../database/mailbox/data.js";
+import { getRoot } from "../../database/setting/core/link.js";
 import { updateSetupComplete } from "../../database/setting/core/status.js";
 const database = {
     mailbox: {
@@ -17,6 +18,9 @@ const database = {
         core: {
             language: {
                 getAvailable
+            },
+            link: {
+                getRoot
             },
             status: {
                 updateSetupComplete
@@ -48,6 +52,10 @@ export default async function() {
         const languageDefaultExists = await database.setting.core.language.getAvailable();
         if (!languageDefaultExists) {
             throw "no default language defined"
+        }
+        const linkRootDataExists = await database.setting.core.link.getRoot();
+        if (!linkRootDataExists.name || !linkRootDataExists.url) {
+            throw "invalid root data"
         }
         await database.setting.core.status.updateSetupComplete(true);
         await initializeDatabaseSetting();

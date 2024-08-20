@@ -11,7 +11,7 @@ const database = {
     }
 }
 
-import { getResourceByKey, initializeDatabaseField } from "../../core/cache/core.js";
+import { getResourceByKey, initializeDatabaseField, get } from "../../core/cache/core.js";
 import { initializeResource } from "./update.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
@@ -22,13 +22,36 @@ const core = {
     }
 }
 
+import mediaDeleteForResource from "../file/media/delete-for-resource.js";
+const hook = {
+    "file/media/delete-for-resource": mediaDeleteForResource
+}
+
 export default async function (fieldUuid) {
     try {
         const fieldData = getResourceByKey("field", "uuid", fieldUuid);
         const {
-            resource
+            code,
+            resource,
+            type
         } = fieldData;
-        await database.field.shared.removeResourceField(fieldUuid);
+        switch (type) {
+            case "media":
+                for (const { uuid: resourceUuid } of get(resource) ?? []) {
+                    await hook["file/media/delete-for-resource"](resource, resourceUuid, code)
+                }
+                break;
+        }
+        try {
+            await database.field.shared.removeResourceField(fieldUuid);
+        } catch(error) {
+            switch (error) {
+                case "column does not exist":
+                    break;
+                default:
+                    throw error
+            }
+        }
         await database.field.data.remove(fieldUuid);
         await initializeDatabaseField();
         await initializeResource(resource);

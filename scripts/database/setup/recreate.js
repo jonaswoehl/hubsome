@@ -1,4 +1,7 @@
 import connection from "./connection.js";
+import { connectionOptions } from "./connection.js";
+import mysql from "mysql";
+
 import { reconnect } from "./connection.js";
 import initialize from "./initialize.js";
 import * as config from "../../../config.js";
@@ -6,7 +9,13 @@ import * as tables from "../index.js";
 
 function createDatabase(name) {
     return new Promise(function (resolve, reject) {
-        connection.query({
+        const { host, port, user, password } = connectionOptions;
+        mysql.createConnection({
+            host,
+            port,
+            user,
+            password
+        }).query({
             sql: "CREATE DATABASE IF NOT EXISTS ??",
             values: [name]
         }, function (error, results, fields) {

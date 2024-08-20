@@ -84,6 +84,7 @@ export default {
         new Insert("core", "link", initMap.core.link),
         new Insert("core", "linkage", initMap.core.linkage),
         new Insert("core", "router", initMap.core.router),
+        new Insert("core", "security", initMap.core.security),
         new Insert("core", "seo", initMap.core.seo),
         new Insert("core", "social", initMap.core.social),
         new Insert("core", "status", initMap.core.status),
