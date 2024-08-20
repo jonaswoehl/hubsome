@@ -44,6 +44,7 @@ export default async function (resourceData) {
         for (const fieldData of resourceData.field) {
             await fieldCreate(fieldData)
         }
+        await initializeDatabaseField();
     }
     await core.cache.session.rebuild();
     return getResourceByKey("resource", "uuid", uuid)

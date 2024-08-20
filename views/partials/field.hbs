@@ -17,6 +17,18 @@
             {{#has type "==" "integer"}}<input type="number" name="{{code}}" value="{{lookup ../../this code}}">{{/has}}
             {{#has type "==" "boolean"}}{{> input/toggle active=(lookup ../../this code) name=code}}{{/has}}
             {{#has type "==" "multi_select"}}{{> input/multi-select option=(lookup @root source_resource) result=(lookup ../../this code) name=code}}{{/has}}
+            {{#has type "==" "select"}}
+                <select name="{{code}}">
+                    {{debug this}}
+                    {{#foreach (lookup @root source_resource)}}
+                        <option value="{{uuid}}" {{#with (lookup ../../this code)}}{{#has uuid "===" ../uuid}}selected{{/has}}{{/with}}>{{uuid}}</option>
+                    {{/foreach}}
+                </select>
+            {{/has}}
+            {{#has type "==" "date"}}
+                <input type="date" name="{{code}}" value="{{lookup ../../this code}}">
+            {{/has}}
+        </section>
         </section>
     {{/get}}
 {{/foreach}}

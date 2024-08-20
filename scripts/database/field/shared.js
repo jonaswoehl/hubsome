@@ -74,6 +74,11 @@ const typeDefault = [
         uuid: "multi_select",
         name: "Multi Select",
         sql_type: "TEXT"
+    },
+    {
+        uuid: "date",
+        name: "Zeitstempel",
+        sql_type: "DATETIME"
     }
 ];
 
@@ -313,6 +318,11 @@ async function extendFieldData(resourceData) {
                     extendedData.push(data)
                 }
                 resourceData[fieldItem.code] = extendedData;
+                break;
+            case "select":
+                try {
+                    resourceData[fieldItem.source_resource] = await database.shared.data.get(resourceData[fieldItem.code], fieldItem.source_resource);
+                } catch(error) {}
                 break;
         }
     }

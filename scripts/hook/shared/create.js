@@ -1,6 +1,16 @@
 import { create as createUuid } from "../../shared/uuid.js";
 import { create as createShared } from "../../database/shared/data.js";
+import { updateResourceField } from "../../database/field/shared.js";
+import { getByCode } from "../../database/field/data.js";
 const database = {
+    field: {
+        data: {
+            getByCode
+        },
+        shared: {
+            updateResourceField
+        }
+    },
     shared: {
         data: {
             create: createShared
@@ -23,6 +33,15 @@ export default async function (sharedData, resourceCode) {
         const uuid = createUuid();
         sharedData.uuid = uuid;
         await database.shared.data.create(sharedData, resourceCode);
+        if (sharedData.field?.length > 0) {
+            for (const { code, value } of sharedData.field) {
+                const fieldData = await database.field.data.getByCode(code);
+                if (!fieldData) {
+                    throw `field with code ${code} not found`
+                }
+                await database.field.shared.updateResourceField(resourceCode, uuid, value, fieldData);
+            }
+        }
         await initializeDatabaseResource();
         await core.cache.session.rebuild();
         return getResourceByKey(resourceCode, "uuid", uuid)

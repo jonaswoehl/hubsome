@@ -413,5 +413,6 @@ function deleteTable(tableName, customConnection) {
 export {
     createTable,
     renameTable,
-    deleteTable
+    deleteTable,
+    tableExists
 }
