@@ -38,6 +38,7 @@ import countryDelete from "./country/delete.js";
 import countryUpdate from "./country/update.js";
 import fieldCreate from "./field/create.js";
 import fieldDelete from "./field/delete.js";
+import fieldInitialize from "./field/initialize.js";
 import fieldUpdate from "./field/update.js";
 import fieldValidateProperty from "./field/validate-property.js";
 import fileFileCreateDirectory from "./file/file/create_directory.js";
@@ -85,6 +86,7 @@ import promotionUpdate from "./promotion/update.js";
 import renderSite from "./render/site.js";
 import resourceCreate from "./resource/create.js";
 import resourceDelete from "./resource/delete.js";
+import resourceInitialize from "./resource/initialize.js";
 import resourceUpdate from "./resource/update.js";
 import roleCreate from "./role/create.js";
 import roleDelete from "./role/delete.js";
@@ -166,6 +168,7 @@ export default {
     "country/update": countryUpdate,
     "field/create": fieldCreate,
     "field/delete": fieldDelete,
+    "field/initialize": fieldInitialize,
     "field/update": fieldUpdate,
     "field/validate-property": fieldValidateProperty,
     "file/file/create-directory": fileFileCreateDirectory,
@@ -213,6 +216,7 @@ export default {
     "render/site": renderSite,
     "resource/create": resourceCreate,
     "resource/delete": resourceDelete,
+    "resource/initialize": resourceInitialize,
     "resource/update": resourceUpdate,
     "role/create": roleCreate,
     "role/delete": roleDelete,
