@@ -79,9 +79,9 @@ function getSiteFooter(siteData, sessionId) {
     const injectScript = siteData ? ((siteData.js_minified ?? siteData.js) ?? null) : null;
     const setting = core.cache.core.get("setting");
     const script = [];
-    script.push(`<script type="text/javascript" src="${setting.core.link.root.url}/${config.app.client.alias}/socket${config.performance.minify ? ".min" : ""}.js"></script>`);
+    script.push(`<script type="text/javascript" src="${setting.core.link.root.url}/${config.app.runtime.alias}/socket${config.performance.minify ? ".min" : ""}.js"></script>`);
     script.push(`<script type="text/javascript">const socket = new SocketClient("/");</script>`);
-    script.push(`<script defer type="text/javascript" src="${setting.core.link.root.url}/${config.app.client.alias}/main${config.performance.minify ? ".min" : ""}.js"></script>`);
+    script.push(`<script defer type="text/javascript" src="${setting.core.link.root.url}/${config.app.runtime.alias}/main${config.performance.minify ? ".min" : ""}.js"></script>`);
     if (sessionId) {
         const sessionCache = core.cache.session.get(sessionId, "frontend");
         if (sessionCache.session?.script) {
