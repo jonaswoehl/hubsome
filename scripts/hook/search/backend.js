@@ -7,7 +7,7 @@ export default async function(query, options) {
             throw "no query parameter defined"
         }
         const cache = {};
-        for (const resource of ["advisor", "article", "business", "member", "membership", "page", "post", "user", "vacancy"]) {
+        for (const resource of core.cache.core.cache.keys()) {
             cache[resource] = core.cache.core.get(resource)
         }
         const result = {};
@@ -57,26 +57,16 @@ export default async function(query, options) {
  * 
  */
 function getSearchProperty(resource) {
-    const property = [];
-    switch (resource) {
-        case "advisor":
-            property.push("uuid", "first_name", "last_name", "title")
-            break;
-        case "article":
-            property.push("uuid", "name", "reference_number", "description")
-            break;
-        case "business":
-            property.push("uuid", "alias", "name", "city")
-            break;
-        case "file":
-            property.push("uuid", "name", "display_name", "description")
-            break;
-        case "page":
-            property.push("uuid", "url", "title", "html", "slug")
-            break;
-        case "post":
-            property.push("uuid", "url", "title", "html", "slug")
-            break;
+    const property = new Set();
+    for (const item of ["uuid", "reference_number", "first_name", "last_name", "name", "description", "title", "html", "slug", "url"]) {
+        property.add(item)
+    };
+    const resources = core.cache.core.get("resource");
+    for (const resource of resources) {
+        if (!resource.identifier) {
+            continue
+        }
+        property.add(resource.identifier)
     }
-    return property
+    return [...property]
 }
