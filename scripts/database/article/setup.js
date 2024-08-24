@@ -59,6 +59,10 @@ export default {
             type: "VARCHAR(36)",
             default: null
         },
+        tax_rate_uuid: {
+            type: "VARCHAR(36)",
+            default: null
+        },
         vendor_uuid: {
             type: "VARCHAR(36)",
             default: null

@@ -37,6 +37,7 @@ import * as shared from "./shared/index.js";
 import * as section from "./section/index.js";
 import * as session from "./session/index.js";
 import * as tag from "./tag/index.js";
+import * as tax_rate from "./tax_rate/index.js";
 import * as theme from "./theme/index.js";
 import * as token from "./token/index.js";
 import * as user from "./user/index.js";
@@ -83,6 +84,7 @@ export {
     share, 
     shared,
     tag, 
+    tax_rate,
     theme, 
     token, 
     user, 

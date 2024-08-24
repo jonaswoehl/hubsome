@@ -1,6 +1,8 @@
 import * as databaseFile from "../file/index.js";
 import * as databaseSetting from "../setting/index.js";
 import * as databaseBusiness from "../business/index.js";
+import * as databaseCurrency from "../currency/index.js";
+import * as databaseTaxRate from "../tax_rate/index.js";
 import * as file from "../../file/index.js";
 import * as core from "../../core/index.js"
 import * as config from "../../../config.js";
@@ -8,6 +10,8 @@ import { extend as sharedExtend, getParent as sharedGetParent, getChildren as sh
 import { markField } from "../field/shared.js";
 const database = {
     business: databaseBusiness,
+    currency: databaseCurrency,
+    tax_rate: databaseTaxRate,
     file: databaseFile,
     setting: databaseSetting
 }
@@ -102,10 +106,15 @@ async function extend(articleItem, options) {
             }
         }
         markField("article", articleItem);
+        if (articleItem.currency_uuid) {
+            articleItem.currency = await database.currency.data.get(articleItem.currency_uuid);
+        }
+        if (articleItem.tax_rate_uuid) {
+            articleItem.tax_rate = await database.tax_rate.data.get(articleItem.tax_rate_uuid);
+        }
         articleItem._resource = "article";
         return articleItem
     } catch (error) {
-        console.log(error)
         throw error
     }
 }
