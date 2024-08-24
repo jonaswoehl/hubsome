@@ -166,7 +166,7 @@
                             <div class="resource">
                                 <h2>{{terminology type="resource" term=@key}} <span>{{this.length}} Ergebnisse</span></h2>
                                 {{#foreach this sort="name:ascending"}}
-                                    <a href="/backend/{{_resource}}/edit?uuid={{uuid}}">
+                                    <a href="/backend/{{instanceOf this type="prefer_alias"}}/edit?uuid={{uuid}}">
                                         {{#has (instanceOf this) "regex" "article"}}
                                             <div>
                                                 <span>{{name}}</span>
@@ -197,6 +197,13 @@
                                             </div>
                                             <div class="description">
                                                 <span>{{email}}</span>
+                                            </div>
+                                        {{/has}}
+                                        {{#has (instanceOf this) "regex" "shared"}}
+                                            <div>
+                                                {{#get @root.resource (concat "code:" (instanceOf this type="prefer_alias"))}}
+                                                    {{lookup ../this identifier}}
+                                                {{/get}}
                                             </div>
                                         {{/has}}
                                     </a>
