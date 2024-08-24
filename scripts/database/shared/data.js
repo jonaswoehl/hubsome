@@ -237,6 +237,7 @@ async function extend(resourceData, resource, resourcesToExtend, skipExtend) {
                         });
                     }
                     switch (resource) {
+                        case "cart":
                         case "order":
                             Object.assign(data, config)
                             break;
@@ -247,9 +248,7 @@ async function extend(resourceData, resource, resourcesToExtend, skipExtend) {
             }
         }
         return resourceData
-    } catch(error) {
-        console.log(error)
-    }
+    } catch(error) {}
 }
 
 function insert(resource, insertObject, ignoreUnknownFields) {

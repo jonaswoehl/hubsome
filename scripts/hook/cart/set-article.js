@@ -21,14 +21,34 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {*} cartUuid 
+ * @param {*} articleUuidArray 
+ * @returns 
+ */
 export default async function(cartUuid, articleUuidArray) {
     try {
         const cartData = await hook["cart/get"](cartUuid);
         await database.resource_has_resource.all.update("cart", cartUuid, "article", articleUuidArray.map(function(item) {
-            return {
+            const insertObject = {
                 target_resource_uuid: item,
                 target_resource: "article"
             }
+            if (typeof item === "object") {
+                insertObject.target_resource_uuid = item.uuid;
+                for (const property of ["comment", "price_sales"]) {
+                    if (item[property]) {
+                        if (!insertObject.config) {
+                            insertObject.config = {
+                                snapshot: {}
+                            }
+                        }
+                        insertObject.config.snapshot[property] = item[property]
+                    }
+                }
+            }
+            return insertObject
         }));
         await initializeDatabaseCart();
         await updateSessionResourceCart(cartData.resource_uuid, cartData.resource);

@@ -7,6 +7,12 @@ const hook = {
     "order/create-from-cart": hookOrderCreateFromCart
 }
 
+/**
+ * 
+ * @param {*} orderData 
+ * @param {*} articleUuidArray 
+ * @returns 
+ */
 export default async function(orderData, articleUuidArray) {
     try {
         if (!articleUuidArray || !Array.isArray(articleUuidArray) || articleUuidArray.length === 0) {

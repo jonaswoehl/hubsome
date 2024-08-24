@@ -1,6 +1,7 @@
 import { get, remove } from "../../database/cart/data.js";
 import { extendResource } from "../../database/cart/shared.js";
 import { create as createOrder } from "../../database/order/data.js";
+import { getSnapshotFromArticle } from "../../database/order/shared.js";
 import { add } from "../../database/resource_has_resource/data.js";
 const database = {
     cart: {
@@ -40,6 +41,9 @@ const core = {
 }
 
 import hookCartDelete from "../cart/delete.js";
+const hook = {
+    "cart/delete": hookCartDelete
+}
 
 export default async function(cartUuid, orderData) {
     try {
@@ -55,15 +59,11 @@ export default async function(cartUuid, orderData) {
         await database.order.data.create(orderData);
         for (const article of cartData.article) {
             const config = {
-                snapshot: {
-                    amount: article.amount,
-                    price_total: article.amount * (article.price_sales ?? 0),
-                    cost_total: article.amount * (article.price_cost ?? 0)
-                }
+                snapshot: getSnapshotFromArticle(article)
             };
             await database.resource_has_resource.data.add(orderData.uuid, "order", article.uuid, "article", "article", config);
         }
-        await hookCartDelete(cartUuid, {
+        await hook["cart/delete"](cartUuid, {
             cache_rebuild: false
         });
         await initializeDatabaseOrder();

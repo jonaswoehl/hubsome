@@ -73,8 +73,8 @@ function calculateTotal(cartArticle) {
     let priceCostTotal = 0;
     if (cartArticle) {
         for (const cartArticleItem of cartArticle) {
-            priceSalesTotal += cartArticleItem.price_total;
-            priceCostTotal += cartArticleItem.price_cost;
+            priceSalesTotal += cartArticleItem.price_sales_total;
+            priceCostTotal += cartArticleItem.price_cost_total;
         }
     }
     return {
@@ -94,16 +94,18 @@ function getItemAmount(cartArticle) {
 }
 
 function sortByAmount(cartArticle) {
-    if (!cartArticle) {
+    if (!cartArticle || !Array.isArray(cartArticle) || cartArticle.length === 0) {
         return null
     }
     const articleSorted = [];
     for (const cartArticleItem of cartArticle) {
         const index = articleSorted.findIndex(function(articleSortedItem) {
-            return cartArticleItem.uuid == articleSortedItem.uuid
+            return cartArticleItem.uuid === articleSortedItem.uuid && (cartArticleItem.snapshot ? (cartArticleItem.snapshot.comment === articleSortedItem.comment && cartArticleItem.snapshot.price_sales === articleSortedItem.price_sales) : true)
         });
-        if (index == -1) {
+        if (index === -1) {
             cartArticleItem.amount = 1;
+            cartArticleItem.comment = cartArticleItem.snapshot?.comment ?? null;
+            cartArticleItem.price_sales = cartArticleItem.snapshot?.price_sales ?? cartArticleItem.price_sales;
             cartArticleItem.price_sales_total = cartArticleItem.price_sales * cartArticleItem.amount;
             cartArticleItem.price_cost_total = cartArticleItem.price_cost * cartArticleItem.amount;
             articleSorted.push(cartArticleItem)
@@ -118,6 +120,7 @@ function sortByAmount(cartArticle) {
 
 export {
     calculateTotal, 
-    getItemAmount, 
+    getItemAmount,
+    sortByAmount, 
     extendResource
 }
