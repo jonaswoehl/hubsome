@@ -38,7 +38,7 @@ export default function (app) {
 	})
 
 	// static routes
-	app.use(`/${config.app.client.alias}`, express.static(path.join(config.app.client.path, config.app.client.directory)));
+	app.use(`/${config.app.runtime.alias}`, express.static(path.join(config.app.runtime.path, config.app.runtime.directory)));
 	app.use("/:request_resource", function(req, res, next) {
 		// mark request as media request
 		switch (req.params.request_resource) {
@@ -78,7 +78,6 @@ export default function (app) {
 					break;
 			}
 		} catch(error) {
-			console.log(error)
 			return res.sendStatus(404)
 		}
 	})

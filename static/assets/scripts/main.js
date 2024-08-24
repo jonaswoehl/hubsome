@@ -146,9 +146,7 @@ if (clipBoardItem) {
                 await navigator.clipboard.writeText(item.dataset.clipboardValue);
                 clipboardValue.textContent = item.dataset.clipboardValue;
                 displayStatusOverlay(overlayClipboard)
-            } catch(error) {
-                console.log(`clipboard error: ${error}`)
-            }
+            } catch(error) {}
         })
     }
 }
@@ -356,7 +354,6 @@ function toggleProgressOverlay(visible) {
 }
 
 function updateProgress(progress) {
-    console.log(progress)
     const progressBar = progressOverlay.querySelector("progress");
     if (progress === 0) {
         delete progressBar.value
@@ -389,7 +386,6 @@ for (const item of placeholder) {
 }
 
 socket.on("_core/client/refresh", function() {
-    // console.log(arguments)
 })
 
 const navMainToggle = document.querySelector("#nav-main-toggle");

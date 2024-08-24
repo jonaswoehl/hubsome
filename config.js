@@ -20,8 +20,13 @@ const app = {
     version: packageJson.default.version,
     root: __dirname,
     asset: {
-        path: "content",
+        path: "static",
         directory: "assets"
+    },
+    runtime: {
+        path: "static",
+        directory: "runtime",
+        alias: "core"
     },
     view: {
         path: null,
@@ -50,11 +55,6 @@ const app = {
     certificate: {
         path: "content",
         directory: "certificates"
-    },
-    client: {
-        path: "content",
-        directory: "client",
-        alias: "core"
     }
 }
 

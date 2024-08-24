@@ -38,7 +38,6 @@ class SocketClient {
         };
 
         window.addEventListener("beforeunload", function () {
-            console.log("UNLOAD")
             this.registerEmit(1, null, null, true, true)
         }.bind(this))
 
@@ -141,7 +140,6 @@ class SocketClient {
     }
 
     async reconnect() {
-        console.log("reconnect")
         await this.connect.bind(this)();
         return true
     }
@@ -219,22 +217,17 @@ class SocketClient {
                     };
                     try {
                         this.executeOn(packetRoute, packetData)
-                    } catch (error) {
-                        console.log(error)
-                    }
+                    } catch (error) {}
                 }.bind(this));
     
                 this.webSocket.addEventListener("close", function (event) {
                     this.disconnect.bind(this)()
                 }.bind(this));
-            } catch (error) {
-                console.log(error)
-            }
+            } catch (error) {}
         }.bind(this))
     }
 
     disconnect() {
-        console.log("CLOSE")
         this.config.connected = false;
         this.config.handshake_complete = false;
         this.config.client_uuid = null;

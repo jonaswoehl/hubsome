@@ -88,7 +88,6 @@ socket.on("_core/client/download", function(response) {
 })
 
 socket.on("connection", function() {
-    console.log(`socket handshake done with client uuid ${socket.config.client_uuid}`);
     initializeListener();
     initializeAsync();
 })
@@ -121,6 +120,28 @@ function initializeAsync(parentElement) {
         return item.dataset.asyncUuid
     })
     socket.emit("register-async", asyncUuid.length > 0 ? asyncUuid : null);
+}
+
+class TargetData {
+    constructor(element) {
+        this.attributes = {};
+        for (const attribute of element.attributes) {
+            this.attributes[attribute.name] = attribute.value || null
+        }
+        this.tag = element.tagName.toLowerCase();
+        this.type = element.type ?? null;
+        switch (element.type) {
+            case "checkbox":
+                this.value = element.checked;
+                break;
+            case "number":
+                this.value = parseFloat(element.value);
+                break;
+            default:
+                this.value = element.value || null;
+                break;
+        }
+    }
 }
 
 function initializeListener(parentElement) {
@@ -304,29 +325,7 @@ function initializeListener(parentElement) {
                     }
                 }
             }
-        } catch(error) {
-            console.log(error)
-        }
-    }
-}
-
-
-class TargetData {
-    constructor(element) {
-        this.attributes = {};
-        for (const attribute of element.attributes) {
-            this.attributes[attribute.name] = attribute.value || null
-        }
-        this.tag = element.tagName.toLowerCase();
-        this.type = element.type ?? null;
-        switch (element.type) {
-            case "checkbox":
-                this.value = element.checked;
-                break;
-            default:
-                this.value = element.value || null;
-                break;
-        }
+        } catch(error) {}
     }
 }
 
