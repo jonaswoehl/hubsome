@@ -21,6 +21,8 @@ import backupRestore from "./backup/restore.js";
 import businessCreate from "./business/create.js";
 import businessDelete from "./business/delete.js";
 import businessUpdate from "./business/update.js";
+import cacheGetResource from "./cache/get-resource.js";
+import cacheGetResourceByKey from "./cache/get-resource-by-key.js";
 import cartAddArticle from "./cart/add-article.js";
 import cartClear from "./cart/clear.js";
 import cartCreate from "./cart/create.js";
@@ -62,6 +64,7 @@ import localeUpdate from "./locale/update.js";
 import orderCancel from "./order/cancel.js";
 import orderCreate from "./order/create.js";
 import orderCreateFromCart from "./order/create-form-cart.js";
+import orderUpdate from "./order/update.js";
 import mailboxCreate from "./mailbox/create.js";
 import memberCreate from "./member/create.js";
 import memberDelete from "./member/delete.js";
@@ -151,6 +154,8 @@ export default {
     "business/create": businessCreate,
     "business/delete": businessDelete,
     "business/update": businessUpdate,
+    "cache/get-resource": cacheGetResource,
+    "cache/get-resource-by-key": cacheGetResourceByKey,
     "cart/add-article": cartAddArticle,
     "cart/checkout": orderCreateFromCart,
     "cart/create": cartCreate,
@@ -202,6 +207,7 @@ export default {
     "order/cancel": orderCancel,
     "order/create": orderCreate,
     "order/create-from-cart": orderCreateFromCart,
+    "order/update": orderUpdate,
     "page/create": pageCreate,
     "page/delete": pageDelete,
     "page/update": pageUpdate,

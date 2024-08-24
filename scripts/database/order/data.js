@@ -85,7 +85,44 @@ function create(orderData) {
     })
 }
 
+function update(orderData) {
+    return new Promise(async function(resolve, reject) {
+        try {
+            const {
+                uuid,
+                reference_number = shared.uuid.create(),
+                resource,
+                resource_uuid,
+                shipment_street = null,
+                shipment_street_number = null,
+                shipment_city = null,
+                shipment_postal_code = null,
+                shipment_country_uuid = null,
+                invoice_street = null,
+                invoice_street_number = null,
+                invoice_city = null,
+                invoice_postal_code = null,
+                invoice_country_uuid = null,
+                status = "pending",
+                source = "core"
+            } = orderData;
+            connection.query({
+                sql: "UPDATE `order` SET reference_number=?, resource_uuid=?, resource=?, shipment_street=?, shipment_street_number=?, shipment_city=?, shipment_postal_code=?, shipment_country_uuid=?, invoice_street=?, invoice_street_number=?, invoice_city=?, invoice_postal_code=?, invoice_country_uuid=?, status=?, source=?, created_by=? WHERE uuid=?",
+                values: [reference_number, resource_uuid, resource, shipment_street, shipment_street_number, shipment_city, shipment_postal_code, shipment_country_uuid, invoice_street, invoice_street_number, invoice_city, invoice_postal_code, invoice_country_uuid, status, source, resource_uuid, uuid]
+            }, function(error, results, fields) {
+                if (error) {
+                    throw error
+                }
+                resolve()
+            })
+        } catch(error) {
+            reject(error)
+        }
+    })
+}
+
 export { 
     get, 
-    create
+    create,
+    update
 }
