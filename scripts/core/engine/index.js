@@ -162,7 +162,6 @@ class Engine {
             const renderOptions = await this.getRenderOptions(options, "view");
             const regexRoot = new RegExp(`^${path.join(config.app.root, config.app.view.path ?? "", config.app.view.directory)}/`, "gm");
             renderOptions.data.engine.view = filePath.replace(regexRoot, "");
-            // console.log(`[engine] getRenderOptions took ${performance.now() - t1} ms`);
             if (options.compile) {
                 for (const key in options.compile) {
                     const template = this.compileTemplate(options.compile[key], options);
@@ -292,14 +291,11 @@ class Engine {
                         encoding: "utf-8"
                     }), options)
                 }
-                // console.log(`[engine][${this.config.identifier}] partials compiled and cached in ${performance.now() - t0} ms`)
             }
 
             if (options.cache === undefined || options.cache === false) {
                 await compileAllPartials.bind(this)()
-            } else {
-                // console.log(`[engine][${this.config.identifier}] partials taken from cache`)
-            }
+            } else {}
             return this.cache.partial.compiled
         } catch (error) {
             throw error
@@ -346,6 +342,8 @@ class Engine {
         let {
             html,
             css,
+            header,
+            footer,
             format,
             orientation,
             width,
@@ -393,6 +391,21 @@ class Engine {
             pdfRenderOptions.orientation = orientation;
             pdfRenderOptions.preferCSSPageSize = true;
         }
+        if (header || footer) {
+            pdfRenderOptions.displayHeaderFooter = true
+        }
+        if (header) {
+            pdfRenderOptions.headerTemplate = header ? await this.renderString(header, options) : "";
+        }
+        if (footer) {
+            pdfRenderOptions.footerTemplate = footer ? await this.renderString(footer, options) : "";
+        }
+        pdfRenderOptions.margin = {
+            top: "2cm",
+            bottom: "2cm",
+            right: "2cm",
+            left: "2cm",
+          }
         const buffer = await page.pdf(pdfRenderOptions);
         await browser.close();
         switch (output) {
@@ -401,7 +414,7 @@ class Engine {
             case "webp":
             case "png":
             case "jpg":
-                return Buffer.from(await resize(buffer, "pdf", output, width)).toString("base64");
+                return Buffer.from(await resize(Buffer.from(buffer), "pdf", output, width)).toString("base64");
         }
     }
 
