@@ -1,27 +1,9 @@
 import connection from "../setup/connection.js";
-import * as fieldData from "./data.js";
-import * as sharedData from "../shared/data.js";
-import * as databaseResourceAll from "../resource/all.js";
+import * as database from "../index.js";
 import * as core from "../../core/index.js";
-import * as databaseResourceHasResourceAll from "../resource_has_resource/all.js";
 import { getColumns } from "../setup/initialize.js";
 
-const database = {
-    field: {
-        data: fieldData
-    },
-    resource: {
-        all: databaseResourceAll
-    },
-    resource_has_resource: {
-        all: databaseResourceHasResourceAll
-    },
-    shared: {
-        data: sharedData
-    }
-}
-
-const resource = ["advisor", "article", "business", "division", "member", "membership", "page", "post", "promotion", "user"];
+const resource = ["advisor", "article", "business", "division", "member", "membership", "page", "post", "promotion", "order", "user"];
 
 function getResourceValid() {
     const resources = core.cache.core.get("resource");
@@ -80,6 +62,11 @@ const typeDefault = [
     {
         uuid: "media",
         name: "Bild Upload",
+        sql_type: "VARCHAR(50)"
+    },
+    {
+        uuid: "file",
+        name: "Datei Upload",
         sql_type: "VARCHAR(50)"
     },
     {
@@ -158,8 +145,8 @@ async function setResourceHasResourceField(resource, resourceUuid, fieldValue, f
 function setResourceFieldValue(resource, resourceUuid, fieldValue, fieldData) {
     return new Promise(function(resolve, reject) {
         connection.query({
-            sql: `UPDATE ${resource} SET ${fieldData.code}=? WHERE uuid=?`,
-            values: [fieldValue, resourceUuid]
+            sql: `UPDATE ?? SET ??=? WHERE uuid=?`,
+            values: [resource, fieldData.code, fieldValue, resourceUuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -175,8 +162,8 @@ function updateResourceFieldByCode(resource, resourceUuid, fieldCode, fieldValue
         try {
             const field = await database.field.data.getByCode(fieldCode);
             connection.query({
-                sql: `UPDATE ${resource} SET ${field.code}=? WHERE uuid=?`,
-                values: [fieldValue, resourceUuid]
+                sql: `UPDATE ?? SET ??=? WHERE uuid=?`,
+                values: [resource, field.code, fieldValue, resourceUuid]
             }, function (error, results, fields) {
                 if (error) {
                     reject(error)
@@ -335,6 +322,10 @@ async function extendFieldData(resourceData) {
             case "select":
                 try {
                     resourceData[fieldItem.source_resource] = await database.shared.data.get(resourceData[fieldItem.code], fieldItem.source_resource);
+                    if (!database[fieldItem.source_resource]?.shared.extend) {
+                        break
+                    }
+                    await database[fieldItem.source_resource].shared.extend(resourceData[fieldItem.source_resource])
                 } catch(error) {}
                 break;
         }

@@ -28,6 +28,7 @@ import emailUpdate from "./email/update.js";
 import fieldCreate from "./field/create.js";
 import fieldDelete from "./field/delete.js";
 import fieldUpdate from "./field/update.js";
+import fieldFileInitialize from "./field/file/initialize.js";
 import fieldMediaInitialize from "./field/media/initialize.js";
 import fileCreateFileDirectory from "./file/create-file-directory.js";
 import fileCreateMediaDirectory from "./file/create-media-directory.js";
@@ -150,6 +151,7 @@ export default {
     "field/create": fieldCreate,
     "field/delete": fieldDelete,
     "field/update": fieldUpdate,
+    "field/file/initialize": fieldFileInitialize,
     "field/media/initialize": fieldMediaInitialize,
     "file/upload-file": fileUploadFile,
     "file/upload-media": fileUploadMedia,

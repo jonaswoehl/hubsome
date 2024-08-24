@@ -17,6 +17,16 @@
             {{#has type "==" "integer"}}<input type="number" name="{{code}}" value="{{lookup ../../this code}}">{{/has}}
             {{#has type "==" "boolean"}}{{> input/toggle active=(lookup ../../this code) name=code}}{{/has}}
             {{#has type "==" "multi_select"}}{{> input/multi-select option=(lookup @root source_resource) result=(lookup ../../this code) name=code}}{{/has}}
+            {{#has type "==" "select"}}
+                <select name="{{code}}">
+                    {{#foreach (lookup @root source_resource)}}
+                        <option value="{{uuid}}" {{#with (lookup ../../this code)}}{{#has uuid "===" ../uuid}}selected{{/has}}{{/with}}>{{lookup this (property ../source_resource)}}</option>
+                    {{/foreach}}
+                </select>
+            {{/has}}
+            {{#has type "==" "date"}}
+                <input type="date" name="{{code}}" value="{{lookup ../../this code}}">
+            {{/has}}
             {{#has type "==" "media"}}
                 <div class="media-upload">
                     <div class="file-dropzone" {{on "init" "field/media/initialize" option-field=this option-resource=../../this}}>
@@ -31,16 +41,18 @@
                     {{/media}}
                 </div>
             {{/has}}
-            {{#has type "==" "select"}}
-                <select name="{{code}}">
-                    {{debug this}}
-                    {{#foreach (lookup @root source_resource)}}
-                        <option value="{{uuid}}" {{#with (lookup ../../this code)}}{{#has uuid "===" ../uuid}}selected{{/has}}{{/with}}>{{uuid}}</option>
-                    {{/foreach}}
-                </select>
-            {{/has}}
-            {{#has type "==" "date"}}
-                <input type="date" name="{{code}}" value="{{lookup ../../this code}}">
+            {{#has type "==" "file"}}
+                <div class="media-upload">
+                    <div class="file-dropzone" {{on "init" "field/file/initialize" option-field=this option-resource=../../this}}>
+                        <input type="file" class="hidden" {{on "input" type="transfer" name="field_file"}}>
+                    </div>
+                    <div class="icons">
+                        <div class="icon-toggle" onclick="showFileInput(this)">{{{svg "icons/upload.svg" class="icon-upload"}}}</div>
+                        {{#media type=code size="original" context=../../this}}
+                            <div class="icon-toggle" {{on "click" "file/delete" option-uuid=uuid}}>{{{svg "icons/bin.svg" class="icon-bin"}}}</div>
+                        {{/media}}
+                    </div>
+                </div>
             {{/has}}
         </section>
         </section>

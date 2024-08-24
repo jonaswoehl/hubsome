@@ -4,7 +4,6 @@ export default async function (target, options, utility) {
         const { resource, field } = options;
         client.socket.receive("field_media", async function(meta, buffer, data) {
             client.execute("toggleLoadingOverlay", true);
-            console.log(meta)
             if (meta.progress === 1) {
                 client.execute("toggleProgressOverlay", true);
             }
@@ -22,7 +21,8 @@ export default async function (target, options, utility) {
                 created_by
             }
             const mediaOptions = {
-                skip_type_check: true
+                skip_type_check: true,
+                source: "field"
             }
             await hook["file/media/createFile"](buffer, mediaData, mediaOptions);
             await client.refresh();
