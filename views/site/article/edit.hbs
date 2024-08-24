@@ -104,13 +104,19 @@
                         <label for="currency_uuid">Währung</label>
                         <select name="currency_uuid">
                             {{#foreach @root.currency}}
-                                <option value="{{uuid}}">{{name}} ({{symbol}})</option>
+                                <option value="{{uuid}}" {{#has ../currency_uuid "===" uuid}}selected{{/has}}>{{name}} ({{symbol}})</option>
+                            {{/foreach}}
+                        </select>
+                        <label for="tax_rate_uuid">Umsatzsteuer</label>
+                        <select name="tax_rate_uuid">
+                            {{#foreach @root.tax_rate sort="rate:ascending"}}
+                                <option value="{{uuid}}" {{#has ../tax_rate_uuid "===" uuid}}selected{{/has}}>{{rate}} % ({{name}})</option>
                             {{/foreach}}
                         </select>
                         <label for="price_cost">Einstandspreis</label>
                         <input type="number" step="0.01" name="price_cost" {{#if price_cost}}value="{{price_cost}}"{{else}}{{#if parent}}placeholder="{{parent.price_cost}}"{{else}}value="0.00"{{/if}}{{/if}}>
                         <label for="price_sales">Verkaufspreis</label>
-                        <input type="number" step="0.01" name="price_sales" {{#if price_cost}}value="{{price_sales}}"{{else}}{{#if parent}}placeholder="{{parent.price_sales}}"{{else}}value="0.00"{{/if}}{{/if}}>
+                        <input type="number" step="0.01" name="price_sales" {{#if price_sales}}value="{{price_sales}}"{{else}}{{#if parent}}placeholder="{{parent.price_sales}}"{{else}}value="0.00"{{/if}}{{/if}}>
                     </section>
                 </div>
                 <div>

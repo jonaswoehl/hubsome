@@ -18,6 +18,7 @@ export default async function (target, options, utility) {
             price_cost: undefined,
             price_sales: undefined,
             currency_uuid: undefined,
+            tax_rate_uuid: undefined,
             vendor_uuid: undefined,
             updated_by,
             child: [],
