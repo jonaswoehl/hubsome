@@ -120,6 +120,22 @@ export default async function (buffer, mediaData, options) {
                 break;
             }
             default: {
+                if (options?.source === "field") {
+                    if (resize) {
+                        await resizeMedia();
+                        break;
+                    }
+                    const pathAbsolute = makePathAbsolute(path.join(pathRelative, `${type}.${extension}`), "media");
+                    await file.system.writeFile(buffer, pathAbsolute);
+                    const stat = await fs.stat(pathAbsolute);
+                    await writeToDatabase({
+                        name: type,
+                        extension,
+                        path: pathRelative,
+                        stat
+                    })
+                    break;
+                }
                 await resizeMedia();
                 break;
             }
