@@ -35,11 +35,6 @@ export default async function (articleData) {
         if (!articleData) {
             throw "no article data provided"
         }
-        for (const resource of ["tag", "child", "field"]) {
-            if (articleData[resource] === undefined) {
-                throw `missing ${resource}`
-            }
-        }
         const {
             uuid
         } = articleData;
@@ -74,7 +69,6 @@ export default async function (articleData) {
         linkage.server.triggerUpdate("article");
         return articleDataUpdated;
     } catch(error) {
-        console.log(error)
         throw error
     }
 }

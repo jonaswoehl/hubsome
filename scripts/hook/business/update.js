@@ -50,12 +50,12 @@ export default async function (businessData) {
         } = businessData;
         await database.business.data.update(businessData);
         for (const { resource, code } of extendableResources) {
-            await database.resource_has_resource.all.update("business", uuid, code, businessData[code].map(function(item) {
+            await database.resource_has_resource.all.update("business", uuid, code, businessData[code]?.map(function(item) {
                 return {
                     target_resource_uuid: item,
                     target_resource: resource
                 }
-            }))
+            }) ?? null)
         }
         if (businessData?.field.length > 0) {
             for (const { code, value } of businessData.field) {
