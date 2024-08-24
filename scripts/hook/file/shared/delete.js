@@ -52,7 +52,6 @@ export default async function (fileUuid, options) {
                 filesToProcess.push(await database.file.data.get(item))
             }
         }
-        console.log(filesToProcess)
         for (const item of filesToProcess) {
             try {
                 const pathRelative = createPathRelative(item);
@@ -69,7 +68,6 @@ export default async function (fileUuid, options) {
                             recursive: true
                         })
                         const children = await database.file.all.getChildren(item, true);
-                        console.log(children)
                         if (children) {
                             for (const child of children) {
                                 await database.file.data.remove(child.uuid);
@@ -82,9 +80,7 @@ export default async function (fileUuid, options) {
                 }
                 await database.file.data.remove(item.uuid);
                 await database.resource_has_resource.all.removeResource("file", item.uuid);
-            } catch(error) {
-                console.log(error)
-            }
+            } catch(error) {}
         }
         if (options && options.rebuild_cache === false) {
             return true

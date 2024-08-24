@@ -108,9 +108,7 @@ export default {
                 if (hasSameKeys) {
                     continue
                 }
-                console.log(`setting ${databaseItem.kind} ${databaseItem.type} does not have same keys as init`)
                 const merged = mergeRecursive(blueprint, JSON.parse(databaseItem.data));
-                console.log(merged)
                 insertArray.push(new Insert(kind, type, merged));
                 deleteArray.push(databaseItem)
 
@@ -122,12 +120,9 @@ export default {
                         for (const key in blueprint) {
                             // content is the same
                             if (JSON.stringify(intermediate[key]) === JSON.stringify(object[key])) {
-                                console.log(`is same at key ${key}`)
                                 continue
                             }
-                            console.log(intermediate[key], object[key])
                             if (key in object === false) {
-                                console.log(`key ${key} is not in object`)
                                 continue
                             }
                             intermediate[key] = object[key]

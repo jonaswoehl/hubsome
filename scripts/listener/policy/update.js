@@ -50,7 +50,6 @@ export default async function (target, options, utility) {
                     break;
             }
         }
-        console.log(items)
         if (Object.keys(items).length > 0) {
             for (const key in items) {
                 policyData.item.push(items[key])

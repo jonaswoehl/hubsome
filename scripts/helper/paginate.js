@@ -28,6 +28,5 @@ export default function(array, options) {
         }
         return pagination
     } catch(error) {
-        console.log(error)
     }
 }

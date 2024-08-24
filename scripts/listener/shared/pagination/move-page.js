@@ -14,7 +14,5 @@ export default async function (target, options, utility) {
         }
         client.setParam("page", page);
         await client.refresh();
-    } catch(error) {
-        console.log(error)
-    }
+    } catch(error) {}
 }

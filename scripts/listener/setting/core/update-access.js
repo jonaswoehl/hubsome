@@ -2,7 +2,6 @@ import { Init } from "../../../database/setting/core/access.js";
 
 export default async function (target, options, utility) {
     const { client, session, hook } = utility;
-    console.log(target)
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: updated_by } = session.getIssuer();

@@ -19,6 +19,5 @@ export default async function (target, options, utility) {
     } catch(error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Löschen der Variable: ${error}.`);
-        console.log(error)
     }
 }

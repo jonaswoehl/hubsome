@@ -3,7 +3,5 @@ export default async function (target, options, utility) {
     try {
         client.setParam("page", target.value);
         await client.refresh();
-    } catch(error) {
-        console.log(error)
-    }
+    } catch(error) {}
 }

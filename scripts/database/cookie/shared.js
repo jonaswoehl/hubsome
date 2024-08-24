@@ -52,7 +52,6 @@ function groupByType(cookieAll) {
             throw `expects input of type "array"`
         }
     } catch(error) {
-        console.log(`error in scripts.database.cookie.shared.groupByType: ${error}`)
         return null
     }
 }

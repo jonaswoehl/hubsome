@@ -23,11 +23,7 @@ export default async function (target, options, utility) {
         await hook["mailbox/create"](mailboxData);
         try {
             await hook["setup/complete"]();
-        } catch(error) {
-            console.log(error)
-        }
+        } catch(error) {}
         await client.refresh();
-    } catch(error) {
-        console.log(error)
-    }
+    } catch(error) {}
 }

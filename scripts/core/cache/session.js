@@ -96,13 +96,9 @@ async function rebuild(targetToRebuild, sessionIdToRebuild, options) {
                                 break;
                         }
                         set(sessionId, context, target);
-                    } catch(error) {
-                        console.log(error)
-                    }
+                    } catch(error) {}
                 }
-            } catch(error) {
-                console.log(error)
-            }
+            } catch(error) {}
         }
         return true
     } catch(error) {
@@ -206,10 +202,8 @@ function updateResourceByUuid(resource, resourceData) {
                 return item.uuid === resourceData.uuid
             })
             if (index === -1) {
-                console.log(`${resource} with uuid ${resourceData.uuid} not found in session cache of session id ${sessionId}`)
                 continue
             }
-            console.log(`${resource}${resourceData.name ? ` ${resourceData.name}` : ""} with uuid ${resourceData.uuid} updated in session cache of session id ${sessionId} at index ${index}`)
             sessionCache[resource][index] = resourceData;
         }
     }

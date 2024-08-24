@@ -37,7 +37,6 @@ export default function(identifier, method, options) {
                 if (!options.fn) {
                     return
                 }
-                console.log(`[scripts/helper/extension] ${identifier} executed method ${method} sync`);
                 const result = options.fn(
                     {
                         ...this,
@@ -53,7 +52,6 @@ export default function(identifier, method, options) {
             if (!options.fn) {
                 return
             }
-            console.log(`[scripts/helper/extension] ${identifier} executed method ${method} async in ${performance.now() - t1} ms`);
             // call the callback to send the result to the client
             callback(data);
             function callback(data) {

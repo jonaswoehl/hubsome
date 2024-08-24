@@ -14,14 +14,11 @@ let connection = null;
 
 try {
     createConnection();
-} catch(error) {
-    console.log(error)
-}
+} catch(error) {}
 
 function createConnection() {
     connection = mysql.createPool(connectionOptions);
     connection.on("error", function(error) {
-        console.log(error)
         switch (error.code) {
             case "PROTOCOL_CONNECTION_LOST":
                 createConnection();
@@ -41,7 +38,5 @@ export function reconnect() {
     try {
         connection.query("USE ??;", [config.database.connection.name]);
         return connection
-    } catch(error) {
-        console.log(error)
-    }
+    } catch(error) {}
 }

@@ -66,7 +66,6 @@ export default async function (target, options, utility) {
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-success", `Beitrag ${postData.slug} erfolgreich aktualisiert.`);
     } catch(error) {
-        console.log(error)
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler bei der Aktualisierung des Beitrags: ${error}`);
         throw error

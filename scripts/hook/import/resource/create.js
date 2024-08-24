@@ -59,7 +59,6 @@ export default async function (importUuid, userUuid) {
                 } = dataset;
                 const dataExisting = uuid ? await database[importData.resource].data.get(uuid) : await database[importData.resource].data.getByReferenceNumber(reference_number);
                 if (dataExisting) {
-                    console.log(`import of ${importData.resource} with uuid ${dataExisting.uuid} already exists`)
                     for (const insertKey in dataset) {
                         switch (insertKey) {
                             case "media":
@@ -107,10 +106,7 @@ export default async function (importUuid, userUuid) {
                         break;
                 }
                 await core.cache.session.rebuild();
-                console.log(`successfully imported ${importData.resource} with reference_number ${reference_number}`)
-            } catch(error) {
-                console.log(error)
-            }
+            } catch(error) {}
         }
         importQueue.delete(importUuid);
         return true

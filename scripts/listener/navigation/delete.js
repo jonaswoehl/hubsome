@@ -17,7 +17,6 @@ export default async function (target, options, utility) {
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-success", `Navigation ${name} erfolgreich gelöscht.`);
     } catch(error) {
-        console.log(error)
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Löschen der Navigation: ${error}.`);
     }

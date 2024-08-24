@@ -63,7 +63,5 @@ export default async function (target, options, utility) {
         navigationData.section = sections.length > 0 ? sections : null;
         await hook["navigation/update"](navigationData);
         await client.refresh();
-    } catch(error) {
-        console.log(error)
-    }
+    } catch(error) {}
 }

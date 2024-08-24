@@ -5,7 +5,5 @@ export default async function (target, options, utility) {
         clearTempValue("signin_success");
         clearTempValue("signin_error");
         await client.refresh();
-    } catch(error) {
-        console.log(error)
-    }
+    } catch(error) {}
 }

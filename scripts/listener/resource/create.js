@@ -21,7 +21,6 @@ export default async function (target, options, utility) {
         client.execute("displayStatusOverlay", "#overlay-status-success", `Resource ${resourceData.name} erfolgreich erstellt.`);
         client.execute("toggleOverlay", "#overlay-post-create", false);
     } catch(error) {
-        console.log(error)
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Erstellen der Ressource: ${error}`);
     }

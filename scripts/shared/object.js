@@ -14,7 +14,6 @@ function compareRecursive(blueprint, object) {
         }
         return true
     } catch(error) {
-        // console.log(`error checking setting ${kind} ${type}: ${error}`)
         return false
     }
 }

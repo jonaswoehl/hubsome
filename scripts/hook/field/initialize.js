@@ -26,7 +26,6 @@ const core = {
 import { create as createUuid } from "../../shared/uuid.js";
 
 export default async function (fieldData) {
-    console.log(arguments)
     try {
         const {
             resource,

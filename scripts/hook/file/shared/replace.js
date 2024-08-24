@@ -68,16 +68,13 @@ export default async function (buffer, fileData) {
                 await deleteForResource("file", fileData.uuid);
                 try {
                     await file.system.generateThumbnail(buffer, fileDataCreated)
-                } catch(error) {
-                    console.log(error)
-                }
+                } catch(error) {}
                 break;
         }
         await core.cache.core.initializeDatabaseFile();
         await core.cache.session.rebuild();
         return core.cache.core.getResourceByKey("file", "uuid", fileData.uuid, false)
     } catch(error) {
-        console.log(error)
         throw error
     }
 }

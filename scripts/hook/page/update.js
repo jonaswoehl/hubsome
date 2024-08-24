@@ -81,7 +81,6 @@ export default async function(pageData) {
         await core.cache.session.rebuild();
         return getResourceByKey("page", "uuid", uuid)
     } catch(error) {
-        console.log(error)
         throw error
     }
 }

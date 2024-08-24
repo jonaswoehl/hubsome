@@ -42,10 +42,6 @@ async function initialize(resourceToInitialize) {
             try {
                 for (const resource of resourceAvailable) {
                     const responseList = await fetch(`${item.domain}/api/${resource}/list`, getFetchOptions(item, "get", null, cookie));
-                    console.log(`[linkage] fetching ${resource} list`)
-                    if (responseList.status !== 200) {
-                        console.log(`[linkage] ${resource} list fetched with status ${responseList.status}`)
-                    }
                     const { 
                         data: resourceAvailable
                     } = await responseList.json();
@@ -56,12 +52,10 @@ async function initialize(resourceToInitialize) {
                     for (const uuid of resourceAvailable) {
                         try {
                             iteration++;
-                            console.log(`[linkage] caching ${resource} ${iteration} of ${resourceAvailable.length}`)
                             const fetchQuery = {
                                 uuid
                             }
                             const responseResourceData = await fetch(`${item.domain}/api/${resource}/get?${new URLSearchParams(fetchQuery)}`, getFetchOptions(item, "get", null, cookie));
-                            console.log(`[linkage] ${resource} with uuid ${uuid} fetched with status ${responseResourceData.status}`)
                             const { 
                                 data: resourceData 
                             } = await responseResourceData.json();
@@ -76,17 +70,11 @@ async function initialize(resourceToInitialize) {
                             resourceData._resource = resource;
                             core.cache.core.addToResource(resource, resourceData);
     
-                        } catch(error) {
-                            console.log(error)
-                        }
+                        } catch(error) {}
                     }
                 }
-            } catch(error) {
-                console.log(error)
-            }
-        } catch(error) {
-            console.log(error)
-        }
+            } catch(error) {}
+        } catch(error) {}
     }
     await core.cache.session.rebuild();
     return true

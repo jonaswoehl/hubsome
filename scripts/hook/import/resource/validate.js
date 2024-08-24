@@ -74,7 +74,6 @@ export default async function (buffer, resource) {
                                     break;
                             }
                         } catch(error) {
-                            console.log(error)
                             continue
                         }
                     }
@@ -98,8 +97,6 @@ export default async function (buffer, resource) {
                 return item.code === columnName
             })) {
                 importDataset.column.push(columnName)
-            } else {
-                console.log(`ignored column ${columnName}`)
             }
         })
         if (importDataset.column.length === 0) {

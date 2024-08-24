@@ -41,7 +41,6 @@ export default function (url, options) {
         const body = options.fn(this, options);
         return `<${tag} data-async-uuid="${uuid}">${body}</${tag}>`
     } catch(error) {
-        console.log(error)
         return ""
     }
 }

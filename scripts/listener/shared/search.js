@@ -13,7 +13,5 @@ export default async function (target, options, utility) {
         setTempValue("search_main_result", result);
         await client.refresh("#search-main-result");
         client.execute("showSearchMainResult")
-    } catch(error) {
-        console.log(error)
-    }
+    } catch(error) {}
 }

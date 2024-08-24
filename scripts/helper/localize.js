@@ -24,7 +24,6 @@ export default function (term, locale, options) {
         }
         return localeSet[locale]
     } catch(error) {
-        console.log(error)
         return ""
     }
 }
@@ -53,9 +52,7 @@ async function initialize() {
         for (const key in content) {
             cacheLocale.set(key, content[key])
         }
-    } catch(error) {
-        console.log(error)
-    }
+    } catch(error) {}
 
     return cacheLocale
 }

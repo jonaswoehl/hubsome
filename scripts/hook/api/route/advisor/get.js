@@ -22,7 +22,6 @@ export default async function (apiData, sessionId, query) {
         if (apiData) {
             filterInternalProperty(apiData, advisorData);
         }
-        console.log(`[routes/api][filterInternalProperty] done after ${performance.now() - t1} ms`)
         return advisorData
     } catch(error) {
         throw error

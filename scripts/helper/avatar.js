@@ -26,7 +26,6 @@ export default function(options) {
             </div>
         `
     } catch(error) {
-        console.log(error)
         return ""
     }
 }

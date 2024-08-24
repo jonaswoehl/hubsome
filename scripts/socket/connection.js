@@ -56,9 +56,7 @@ export default function (server) {
                 };
                 // execute the listener
                 listenerTarget[name].bind(self)(...listenerOptions);
-            } catch(error) {
-                console.log(error)
-            }
+            } catch(error) {}
         });
         socket.on("register-listener", function(listenerArray) {
             const {
@@ -104,7 +102,6 @@ export default function (server) {
             }
             for (const uuid of asyncArray) {
                 if (!sessionCallback.has(uuid)) {
-                    console.log(`async uuid ${uuid} not found for client ${client_uuid}`)
                     clientAsync.set(uuid, client_uuid)
                     continue
                 }
@@ -210,7 +207,6 @@ function addClientCallback(clientUuid, callbackUuid, callbackData, callbackRoute
                 executeClientCallback(clientUuid);
                 clearInterval(interval)
             } catch(error) {
-                console.log(`error at client callback iteration ${iteration}`);
                 iteration++;
                 if (iteration === 5) {
                     clearInterval(interval)

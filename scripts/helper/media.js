@@ -263,7 +263,6 @@ export default function (options) {
         }
 
     } catch(error) {
-        // console.log(error)
         return ""
     }
 }

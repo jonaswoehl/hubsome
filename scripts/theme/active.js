@@ -256,9 +256,7 @@ async function initializeExtensionConfig(themeData) {
                 continue
             }
             await database.extension.data.updateConfig(extensionExisting.uuid, JSON.parse(configContent));
-        } catch(error) {
-            console.log(error)
-        }
+        } catch(error) {}
     }
     return
 }
@@ -300,9 +298,7 @@ function initializeExtensionToDatabase(themeData) {
                     // try to insert the extension to the database
                     // if it already exists, an error is thrown
                     await database.extension.data.create(extensionId, config.information.name, config.information.version, config, null, true);
-                } catch(error) {
-                    console.log(error)
-                }
+                } catch(error) {}
             }
             resolve()
         } catch(error) {

@@ -13,7 +13,6 @@ export default function(array, query, options) {
                 return sortByQuery(array, query)
         }
     } catch(error) {
-        console.log(error)
         return ""
     }
 }

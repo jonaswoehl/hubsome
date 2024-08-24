@@ -53,7 +53,6 @@ export default async function(target, options, utility) {
         client.execute("toggleProgressOverlay", false);
 
     } catch(error) {
-        console.log(error)
         client.execute("toggleLoadingOverlay", false);
         client.execute("toggleProgressOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-error", error);

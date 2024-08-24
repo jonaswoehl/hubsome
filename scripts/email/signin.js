@@ -64,7 +64,6 @@ async function send(recipientData, tokenData, resource, sessionId) {
         })
         return true
     } catch (error) {
-        console.log(error)
         throw error
     }
 }

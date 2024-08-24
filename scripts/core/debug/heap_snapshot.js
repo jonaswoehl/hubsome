@@ -11,7 +11,4 @@ const fileStream = fs.createWriteStream(fileName);
 snapshotStream.pipe(fileStream);
 fileStream.on("finish", function() {
     console.log(`wrote snapshot stream to ${fileName}`)
-    console.log(process.memoryUsage())
-    console.log(v8.getHeapCodeStatistics())
-
 })

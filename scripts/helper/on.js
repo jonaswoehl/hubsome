@@ -51,7 +51,6 @@ export default function (event, listener, options) {
         }
         return new Handlebars.SafeString(listenerDataset.join(" "))
     } catch (error) {
-        console.log(error)
         return ""
     }
 }

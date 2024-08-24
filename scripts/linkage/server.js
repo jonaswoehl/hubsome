@@ -23,9 +23,7 @@ async function triggerUpdate(resource) {
             if (responseData.status !== "success") {
                 throw `error triggering linkage update for ${domain}`
             }
-        } catch(error) {
-            console.log(error)
-        }
+        } catch(error) {}
     }
     return true
 }

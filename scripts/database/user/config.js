@@ -77,7 +77,6 @@ async function resetIfInvalid(userUuid, config) {
     if (isValid) {
         return null
     }
-    console.log(`resetting config for user ${userUuid}`)
     const configReset = await reset(userUuid);
     return configReset
 }

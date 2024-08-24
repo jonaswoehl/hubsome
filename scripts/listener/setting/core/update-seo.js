@@ -28,7 +28,5 @@ export default async function (target, options, utility) {
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-success", "Einstellungen erfolgreich aktualisiert.");
-    } catch(error) {
-        console.log(error)
-    }
+    } catch(error) {}
 }

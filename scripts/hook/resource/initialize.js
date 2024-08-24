@@ -37,7 +37,6 @@ import { getResourceByKey, initializeDatabaseField, initializeDatabaseResource }
 import { create as createUuid } from "../../shared/uuid.js";
 
 export default async function (resourceData) {
-    console.log(arguments)
     const {
         default: {
             column: schema

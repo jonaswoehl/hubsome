@@ -50,7 +50,6 @@ export default async function (apiData, sessionId, query) {
 
         return articleValid.size > 0 ? [...articleValid] : null
     } catch(error) {
-        console.log(error)
         throw error
     }
 }

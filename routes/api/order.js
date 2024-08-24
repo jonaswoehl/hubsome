@@ -21,7 +21,6 @@ router.post("/create", bodyParser.json(), async function(req, res, next) {
             data: orderData
         })
     } catch(error) {
-        console.log(error)
         res.status(500)
     }
 })

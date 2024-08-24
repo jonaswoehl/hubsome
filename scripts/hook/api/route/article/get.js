@@ -43,12 +43,10 @@ export default async function (apiData, sessionId, query) {
         }
         const t2 = performance.now();
         await extendExtensionData(articleData, "article", query, sessionId);
-        console.log(`[routes/api][extendExtensionData] extending all extensions took ${performance.now() - t2} ms`)
         const t1 = performance.now();
         if (apiData) {
             filterInternalProperty(apiData, articleData);
         }
-        console.log(`[routes/api][filterInternalProperty] done after ${performance.now() - t1} ms`)
         return articleData
     } catch(error) {
         throw error

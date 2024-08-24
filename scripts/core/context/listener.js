@@ -88,11 +88,6 @@ async function get(sessionId, clientUuid, target, options) {
                             })
                             break;
                     }
-                    /*
-                    const t0 = performance.now()
-                    console.log(htmlParser.parse(data.html).querySelector(querySelector).innerHTML)
-                    console.log(`parsing html with selector ${querySelector} took ${performance.now() - t0} ms`)
-                    */
                     addClientCallback(
                         clientUuid,
                         uuid,

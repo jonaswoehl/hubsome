@@ -19,7 +19,6 @@ export default function(array, key, value, options) {
             return result
         }
     } catch(error) {
-        console.log(error)
         return ""
     }
 }

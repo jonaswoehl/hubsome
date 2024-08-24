@@ -227,14 +227,12 @@ async function cacheAllResources() {
         }
         for (const resourceItem of resourceItems) {
             if (!database[resource].shared?.extend) {
-                console.log(`no extend method found for resource ${resource}`)
                 continue
             }
             // await database[resource].shared.extend(resourceItem)
         }
         cache.set(resource, resourceItems)
     }
-    console.log(`cached all resources after ${performance.now() - t0} ms`)
     return true
 }
 
@@ -274,7 +272,6 @@ async function updateDatabaseArticle(articleUuid, single) {
         if (index === -1) {
             throw `article with uuid ${articleUuid} not found in cache`
         }
-        console.log(`update article ${articleData.name} with uuid ${articleData.uuid} at index ${index} in cache`)
         articleCached[index] = articleData;
         if (single) {
             return
@@ -357,9 +354,7 @@ async function initializeDatabaseCart() {
             for (const cartItem of cart) {
                 try {
                     await database.cart.shared.extendResource(cartItem)
-                } catch(error) {
-                    console.log(error)
-                }
+                } catch(error) {}
             }
         }
         cache.delete("cart");
@@ -421,6 +416,11 @@ async function initializeDatabaseCountry() {
 async function initializeDatabaseCurrency() {
     try {
         const currency = await database.currency.all.get();
+        if (currency) {
+            for (const item of currency) {
+                database.currency.shared.extend(item);
+            }
+        }
         cache.delete("currency");
         cache.set("currency", currency);
         return currency
@@ -791,6 +791,22 @@ async function initializeDatabaseTag() {
     }
 }
 
+async function initializeDatabaseTaxRate() {
+    try {
+        const taxRate = await database.tax_rate.all.get();
+        if (taxRate) {
+            for (const item of taxRate) {
+                database.tax_rate.shared.extend(item)
+            }
+        }
+        cache.delete("tax_rate");
+        cache.set("tax_rate", taxRate);
+        return taxRate
+    } catch (error) {
+        throw error
+    }
+}
+
 async function initializeDatabaseTheme() {
     try {
         const theme = await database.theme.all.get();
@@ -1016,6 +1032,9 @@ async function initialize() {
         // tag
         await initializeDatabaseTag();
         log("tag")
+        // tax_rate
+        await initializeDatabaseTaxRate();
+        log("tax_rate")
         // theme
         await initializeDatabaseTheme();
         log("theme")

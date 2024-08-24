@@ -51,9 +51,7 @@ export default async function (buffer, fileData) {
         const fileDataCreated = await database.file.data.get(fileData.uuid);
         try {
             await file.system.generateThumbnail(buffer, fileDataCreated)
-        } catch(error) {
-            console.log(error)
-        }
+        } catch(error) {}
         await core.cache.core.initializeDatabaseFile();
         await core.cache.session.rebuild();
         initializeMediaCache()

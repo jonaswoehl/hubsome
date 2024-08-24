@@ -13,7 +13,6 @@ export default function() {
         }
         return result
     } catch(error) {
-        console.log(error)
         return ""
     }
 }

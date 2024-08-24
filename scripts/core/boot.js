@@ -72,13 +72,13 @@ async function buildCache() {
         logPerformance("helper");
         await core.server.ssh.create();
         // client scripts
-        const clientScripts = await fs.readdir(path.join(config.app.root, config.app.client.path, config.app.client.directory));
+        const clientScripts = await fs.readdir(path.join(config.app.root, config.app.runtime.path, config.app.runtime.directory));
         const regexExtension = /(?<!\.min)\.js$/gm;
         for (const script of clientScripts) {
             if (!regexExtension.test(script)) {
                 continue
             }
-            const filePath = path.join(config.app.root, config.app.client.path, config.app.client.directory, script);
+            const filePath = path.join(config.app.root, config.app.runtime.path, config.app.runtime.directory, script);
             const scriptContent = await fs.readFile(filePath, {
                 encoding: "utf-8"
             });
@@ -103,14 +103,11 @@ async function buildCache() {
         setMaintenanceStatus("extension");
         try {
             await hook["setup/complete"]();
-        } catch(error) {
-            console.log(`switching into setup mode due to error: ${error}`)
-        }
+        } catch(error) {}
         core.cache.session.clear();
         setMaintenanceMode(false);
         return
     } catch(error) {
-        console.log(error)
         throw error
     }
 }

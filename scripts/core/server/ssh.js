@@ -41,7 +41,6 @@ async function create() {
             banner: messageGreeting,
             greeting: messageGreeting,
             hostKeys: [await fs.readFile(path.join(config.app.root, "test.key"))],
-            // debug: console.log
         }, function(client, info) {
             client.on("authentication", function(connection) {
                 let accessPermitted = true;
@@ -341,14 +340,12 @@ async function create() {
 
             })
             client.on("error", function(error) {
-                console.log(error)
+
             });
         }).listen(config.ssh2.server.port, config.ssh2.server.host, function() {
             console.log(`ssh2 server listening on port ${config.ssh2.server.port}`)
         })
-    } catch(error) {
-        console.log("Error ssh2 script: " + error)
-    }
+    } catch(error) {}
 }
 
 /**
@@ -385,7 +382,6 @@ function getRequestResourceData(path, fileListRequest) {
         if (regex.test(path)) {
             path = path.replace(regex, "")
         }
-        console.log(path)
         const [ resource, identifier, file ] = path.split("/").slice(1);
         const [ property, format ] = file ? file.split(".") : [null, null];
         let resourceData = null;

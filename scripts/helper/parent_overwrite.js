@@ -18,7 +18,6 @@ export default function(key, options) {
             throw "no resource provided"
         }
         const cacheOriginal = cacheCore.get("_original");
-        console.log(cacheOriginal)
         const resourceOriginal = cacheOriginal[resource].find(function(item) {
             return item.uuid === uuid
         })
@@ -28,7 +27,6 @@ export default function(key, options) {
             return true
         }
     } catch(error) {
-        console.log(error)
         return false
     }
 }

@@ -22,7 +22,6 @@ export default function(route, options) {
                     const [ endpoint, method ] = route.split("/");
                     result = await hook["api/route/registered"](options.data.root.session.id, endpoint, method, getDataFromHash(options.hash, "query"))
                 }
-                console.log(`[helper/api] '${route}' executed within ${performance.now() - t0} ms`)
                 addSessionCallback(options.data.root.session.id, uuid, options.fn(result), "_core/client/render-async");
             } catch(error) {
                 throw error

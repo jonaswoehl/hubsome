@@ -20,7 +20,6 @@ export default async function (target, options, utility) {
         client.execute("displayStatusOverlay", "#overlay-status-success", `Backup ${backupData.name} erfolgreich erstellt.`);
         client.execute("toggleOverlay", "#overlay-backup-create", false);
     } catch(error) {
-        console.log(error)
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Erstellen des Backups: ${error}`);
     }

@@ -85,17 +85,13 @@ async function extendExtensionData(resourceData, resource, options, sessionId, t
                                 }
                             }
                         } catch (error) {
-                            console.log(error)
                             resourceData[extendItem.id] = null;
                         }
-                        console.log(`[routes/api][extendExtensionData] executed extension ${extendItem.id} in ${performance.now() - t0} ms`)
                     }
                 } else {
                     throw "no methods available"
                 }
-            } catch (error) {
-                console.log(error)
-            }
+            } catch (error) {}
         }
         return true
     } catch (error) {

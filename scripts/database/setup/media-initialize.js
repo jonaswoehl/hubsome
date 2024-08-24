@@ -57,7 +57,7 @@ try {
             }
         }
     }
-    console.log(`media successfully initialized, ${insertArray.lenght} files processed`)
+    console.log(`media successfully initialized, ${insertArray.length} files processed`)
 } catch(error) {
     console.trace(error)
 }

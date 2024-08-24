@@ -16,7 +16,5 @@ export default async function (target, options, utility) {
         }
         await hook["navigation/create"](navigationData);
         await client.refresh();
-    } catch(error) {
-        console.log(error)
-    }
+    } catch(error) {}
 }

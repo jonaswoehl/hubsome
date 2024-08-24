@@ -43,7 +43,6 @@ export default async function (backupData, options) {
                         break;
                 }
                 if (!value || !Array.isArray(value)) {
-                    console.log(`skipping restoring of resource ${key} since it is empty or no array`)
                     continue
                 }
                 // if a resource with custom fields is restored, the user can choose between creating the missing fields or only importing the available/default properties
@@ -70,9 +69,7 @@ export default async function (backupData, options) {
                             }) ?? []) {
                                 await hook["field/create"](item)
                             }
-                        } catch(error) {
-                            console.log(error)
-                        }
+                        } catch(error) {}
                         break;
                 }
                 for (const item of value) {

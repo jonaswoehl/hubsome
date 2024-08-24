@@ -229,7 +229,6 @@ router.get("/*", async function (req, res) {
         // regular route
         // --------------------
         // database.event.data.create("page", siteData.uuid, "view");
-        console.log(`it took ${performance.now() - t0} ms from start to before render`)
         return res.render(theme.active.getRenderingSiteView(siteData), {
             layout: getRenderingSiteLayout(siteData),
             slug,

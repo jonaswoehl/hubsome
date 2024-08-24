@@ -32,12 +32,9 @@ export default async function (target, options, utility) {
         if (filterItems.length === 0) {
             return await client.refresh()
         }
-        console.log(filterItems)
         client.setParam("filter", filterItems.map(function(item) {
             return `${item.property}${item.operand}${item.value}`
         }).join(","));
         await client.refresh();
-    } catch(error) {
-        console.log(error)
-    }
+    } catch(error) {}
 }

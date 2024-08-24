@@ -48,7 +48,6 @@ function resource(resourceData, resource, targetLocale) {
             }
             const propertyRoot = localeShared.getLocalizeProperties(resource);
             const resourceLocalized = localize(propertyRoot, resourceData, resource, targetLocale, localeResource);
-            // console.log(`[scripts/locale/localize] localized ${resource} within ${performance.now() - t0} ms`)
             return resourceLocalized
         } catch(error) {
             throw error

@@ -29,7 +29,6 @@ export default async function (policyData) {
         if (!policyData) {
             throw "no policy data provided"
         }
-        console.log(policyData)
         const { uuid } = policyData;
         await database.policy.data.update(policyData);
         if (policyData.item) {
