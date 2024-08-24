@@ -28,6 +28,7 @@ import object from "./object.js";
 import on from "./on.js";
 import paginate from "./paginate.js";
 import parentOverwrite from "./parent_overwrite.js";
+import property from "./property.js";
 import set from "./set.js";
 import sort from "./sort.js";
 import string from "./string.js";
@@ -70,6 +71,7 @@ export {
     on, 
     paginate,
     parentOverwrite,
+    property,
     set, 
     sort,
     string, 
