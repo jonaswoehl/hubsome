@@ -400,12 +400,6 @@ class Engine {
         if (footer) {
             pdfRenderOptions.footerTemplate = footer ? await this.renderString(footer, options) : "";
         }
-        pdfRenderOptions.margin = {
-            top: "2cm",
-            bottom: "2cm",
-            right: "2cm",
-            left: "2cm",
-          }
         const buffer = await page.pdf(pdfRenderOptions);
         await browser.close();
         switch (output) {
