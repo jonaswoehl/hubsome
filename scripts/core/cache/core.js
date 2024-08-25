@@ -46,6 +46,7 @@ function getResourceByKey(resource, key, value, clone) {
             return item[key] === value
         });
         if (!data) {
+            console.log(arguments)
             throw "item not found in cache"
         };
         return clone ? structuredClone(data) : data

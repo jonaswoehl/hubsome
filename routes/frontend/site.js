@@ -225,10 +225,7 @@ router.get("/*", async function (req, res) {
             footer: route.inject.getSiteFooter(siteData, req.sessionID)
         }
         core.cache.session.set(req.sessionID, res.locals, "frontend");
-        // --------------------
-        // regular route
-        // --------------------
-        // database.event.data.create("page", siteData.uuid, "view");
+
         return res.render(theme.active.getRenderingSiteView(siteData), {
             layout: getRenderingSiteLayout(siteData),
             slug,
