@@ -224,28 +224,33 @@ async function extend(resourceData, resource, resourcesToExtend, skipExtend) {
         for (const { resource: item, code } of resourcesToExtend) {
             const resourceUuids = await database.resource_has_resource.all.getBySourceResourceAndCode(resource, resourceData.uuid, code, true); 
             const alreadyHasItems = resourceData[code] && Array.isArray(resourceData[code]);
-            if (resourceUuids) {
-                const extended = [];
-                for (const { target_resource_uuid: uuid, config } of resourceUuids) {
-                    const data = await database[item].data.get(uuid);
-                    if (!data) {
-                        continue
-                    }
-                    if (!skipExtend) {
-                        await database[item].shared.extend(data, {
-                            issuer: "shared_extend"
-                        });
-                    }
-                    switch (resource) {
-                        case "cart":
-                        case "order":
-                            Object.assign(data, config)
-                            break;
-                    }
-                    extended.push(data)
-                }
-                resourceData[code] = alreadyHasItems ? resourceData[code].concat(extended) : extended
+            if (!alreadyHasItems && !resourceUuids) {
+                resourceData[code] = null;
+                continue
             }
+            if (!resourceUuids) {
+                continue
+            }
+            const extended = [];
+            for (const { target_resource_uuid: uuid, config } of resourceUuids) {
+                const data = await database[item].data.get(uuid);
+                if (!data) {
+                    continue
+                }
+                if (!skipExtend) {
+                    await database[item].shared.extend(data, {
+                        issuer: "shared_extend"
+                    });
+                }
+                switch (resource) {
+                    case "cart":
+                    case "order":
+                        Object.assign(data, config)
+                        break;
+                }
+                extended.push(data)
+            }
+            resourceData[code] = alreadyHasItems ? resourceData[code].concat(extended) : extended
         }
         return resourceData
     } catch(error) {}
