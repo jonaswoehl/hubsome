@@ -61,10 +61,6 @@ export default {
             unsigned: true,
             default: null
         },
-        version: {
-            type: "VARCHAR(50)",
-            default: null
-        },
         config: {
             type: "TEXT",
             default: null
