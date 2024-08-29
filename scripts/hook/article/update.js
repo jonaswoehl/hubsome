@@ -1,8 +1,7 @@
-import { article, field, resource_has_resource } from "../../database/index.js";
+import { article, field } from "../../database/index.js";
 const database = {
     article,
-    field,
-    resource_has_resource
+    field
 }
 import { initializeDatabaseLocale, initializeDatabasePromotion, updateDatabaseArticle } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
@@ -29,6 +28,7 @@ const linkage = {
 }
 import { rebuildAliasMap } from "../../../routes/frontend/site.js";
 import { extendableResources } from "../../database/article/shared.js";
+import { updateExtendableResources } from "../../database/resource_has_resource/all.js";
 
 export default async function (articleData) {
     try {
@@ -42,14 +42,7 @@ export default async function (articleData) {
             throw "missing uuid"
         }
         await database.article.data.update(articleData);
-        for (const { resource, code } of extendableResources) {
-            await database.resource_has_resource.all.update("article", uuid, code, articleData[code]?.map(function(item) {
-                return {
-                    target_resource_uuid: item,
-                    target_resource: resource
-                }
-            }) ?? null)
-        }
+        await updateExtendableResources("article", articleData, extendableResources);
         if (articleData?.field.length > 0) {
             for (const { code, value } of articleData.field) {
                 const fieldData = await database.field.data.getByCode(code);

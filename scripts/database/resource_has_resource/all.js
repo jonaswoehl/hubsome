@@ -111,6 +111,18 @@ function update(sourceResource, sourceResourceUuid, code, dataArray) {
     })
 }
 
+async function updateExtendableResources(sourceResource, sourceResourceData, extendableResources) {
+    for (const { resource, code } of extendableResources) {
+        await update(sourceResource, sourceResourceData.uuid, code, sourceResourceData[code].map(function(item) {
+            return {
+                target_resource_uuid: item,
+                target_resource: resource
+            }
+        }))
+    }
+    return true
+}
+
 function clearBySourceResourceAndUuidAndCode(sourceResource, sourceResourceUuid, code) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -177,6 +189,7 @@ export {
     getBySourceResourceAndCode,
     getByTargetResource,
     update,
+    updateExtendableResources,
     clearBySourceResourceAndUuid,
     clearBySourceResourceAndUuidAndCode,
     clearByTargetResourceAndUuid,

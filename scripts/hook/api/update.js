@@ -1,15 +1,10 @@
 import { update } from "../../database/api/data.js";
-import { update as resourceHasResourceUpdate } from "../../database/resource_has_resource/all.js";
+import { updateExtendableResources } from "../../database/resource_has_resource/all.js";
 import { extendableResources } from "../../database/api/shared.js";
 const database = {
     api: {
         data: {
             update
-        }
-    },
-    resource_has_resource: {
-        all: {
-            update: resourceHasResourceUpdate
         }
     }
 }
@@ -29,14 +24,7 @@ export default async function (apiData) {
             uuid
         } = apiData;
         await database.api.data.update(apiData);
-        for (const { resource, code } of extendableResources) {
-            await database.resource_has_resource.all.update("api", uuid, code, apiData[code].map(function(item) {
-                return {
-                    target_resource_uuid: item,
-                    target_resource: resource
-                }
-            }))
-        }
+        await updateExtendableResources("api", apiData, extendableResources);
         await initializeDatabaseApi();
         await core.cache.session.rebuild();
         return getResourceByKey("api", "uuid", uuid)

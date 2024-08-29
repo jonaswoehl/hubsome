@@ -2,7 +2,7 @@ import { update } from "../../database/business/data.js";
 import { getByCode } from "../../database/field/data.js";
 import { updateResourceField } from "../../database/field/shared.js";
 import { extendableResources } from "../../database/business/shared.js";
-import { update as resourceHasResourceUpdate } from "../../database/resource_has_resource/all.js";
+import { updateExtendableResources } from "../../database/resource_has_resource/all.js";
 const database = {
     business: {
         data: {
@@ -15,11 +15,6 @@ const database = {
         },
         shared: {
             updateResourceField
-        }
-    },
-    resource_has_resource: {
-        all: {
-            update: resourceHasResourceUpdate
         }
     }
 }
@@ -49,14 +44,7 @@ export default async function (businessData) {
             uuid,
         } = businessData;
         await database.business.data.update(businessData);
-        for (const { resource, code } of extendableResources) {
-            await database.resource_has_resource.all.update("business", uuid, code, businessData[code]?.map(function(item) {
-                return {
-                    target_resource_uuid: item,
-                    target_resource: resource
-                }
-            }) ?? null)
-        }
+        await updateExtendableResources("business", businessData, extendableResources);
         if (businessData?.field.length > 0) {
             for (const { code, value } of businessData.field) {
                 const fieldData = await database.field.data.getByCode(code);
