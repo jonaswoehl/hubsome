@@ -103,14 +103,14 @@ function sortByAmount(cartArticle) {
             return cartArticleItem.uuid === articleSortedItem.uuid && (cartArticleItem.snapshot ? (cartArticleItem.snapshot.comment === articleSortedItem.comment && cartArticleItem.snapshot.price_sales === articleSortedItem.price_sales) : true)
         });
         if (index === -1) {
-            cartArticleItem.amount = 1;
+            cartArticleItem.amount = cartArticleItem.snapshot?.amount ?? 1;
             cartArticleItem.comment = cartArticleItem.snapshot?.comment ?? null;
             cartArticleItem.price_sales = cartArticleItem.snapshot?.price_sales ?? cartArticleItem.price_sales;
             cartArticleItem.price_sales_total = cartArticleItem.price_sales * cartArticleItem.amount;
             cartArticleItem.price_cost_total = cartArticleItem.price_cost * cartArticleItem.amount;
             articleSorted.push(cartArticleItem)
         } else {
-            articleSorted[index].amount++;
+            articleSorted[index].amount = articleSorted[index].amount + (cartArticleItem.snapshot?.amount ?? articleSorted[index].amount);
             articleSorted[index].price_sales_total = articleSorted[index].price_sales * articleSorted[index].amount;
             articleSorted[index].price_cost_total = articleSorted[index].price_cost * articleSorted[index].amount;
         }        

@@ -37,7 +37,7 @@ export default async function(cartUuid, articleUuidArray) {
             }
             if (typeof item === "object") {
                 insertObject.target_resource_uuid = item.uuid;
-                for (const property of ["comment", "price_sales"]) {
+                for (const property of ["amount", "comment", "price_sales"]) {
                     if (item[property]) {
                         if (!insertObject.config) {
                             insertObject.config = {
