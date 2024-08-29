@@ -26,6 +26,9 @@ export default {
             required: true,
             unique: true
         },
+        title: {
+            type: "VARCHAR(255)"
+        },
         created_at: {
             type: "TIMESTAMP",
             default: "CURRENT_TIMESTAMP"

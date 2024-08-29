@@ -1,14 +1,4 @@
 import connection from "../setup/connection.js";
-import * as page from "../page/index.js";
-import * as post from "../post/index.js";
-import * as navigationShared from "./shared.js";
-const database = {
-    navigation: {
-        shared: navigationShared
-    },
-    page: page,
-    post: post
-}
 import * as shared from "../../shared/index.js";
 
 function create(navigationData) {
@@ -18,11 +8,12 @@ function create(navigationData) {
             type,
             code,
             name,
+            title = null,
             created_by
         } = navigationData;
         connection.query({
-            sql: "INSERT INTO navigation (uuid, type, code, name, created_by) VALUES (?, ?, ?, ?, ?)",
-            values: [uuid, type, code, name, created_by]
+            sql: "INSERT INTO navigation (uuid, type, code, name, title, created_by) VALUES (?, ?, ?, ?, ?, ?)",
+            values: [uuid, type, code, name, title, created_by]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -93,11 +84,12 @@ function update(navigationData) {
             type,
             code,
             name,
+            title = null,
             updated_by
         } = navigationData;
         connection.query({
-            sql: "UPDATE navigation SET type=?, code=?, name=?, updated_by=? WHERE uuid=?",
-            values: [type, code, name, updated_by, uuid]
+            sql: "UPDATE navigation SET type=?, code=?, name=?, title=?, updated_by=? WHERE uuid=?",
+            values: [type, code, name, title, updated_by, uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)

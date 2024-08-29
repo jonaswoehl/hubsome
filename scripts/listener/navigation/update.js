@@ -8,6 +8,7 @@ export default async function (target, options, utility) {
             type: "frontend",
             code: undefined,
             name: undefined,
+            title: undefined,
             updated_by
         }
         const regexSection = /^section_.*?_.*?$/gm;
