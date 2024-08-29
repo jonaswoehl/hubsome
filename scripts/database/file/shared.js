@@ -16,6 +16,10 @@ const database = {
 
 const extendableResources = [
     {
+        resource: "file",
+        code: "version"
+    },
+    {
         resource: "tag",
         code: "tag"
     },

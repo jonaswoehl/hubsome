@@ -39,22 +39,22 @@ export default function (resourceData, requestResourceData, resource) {
                 switch (policyResource) {
                     case "advisor":
                     case "member":
-                        verified = policy.item[policyResource].find(function(item) {
+                        verified = policy.item[policyResource]?.find(function(item) {
                             return item.uuid === requestResourceData.uuid
                         }) ? true : false;
                         break;
                     case "business":
-                        verified = requestResourceData.business_uuid && policy.item[policyResource].find(function(item) {
+                        verified = requestResourceData.business_uuid && policy.item[policyResource]?.find(function(item) {
                             return item.uuid === requestResourceData.business_uuid
                         }) ? true : false
                         break;
                     case "division":
-                        verified = requestResourceData.division_uuid && policy.item[policyResource].find(function(item) {
+                        verified = requestResourceData.division_uuid && policy.item[policyResource]?.find(function(item) {
                             return item.uuid === requestResourceData.division_uuid
                         }) ? true : false
                         break;
                     case "membership":
-                        verified = (requestResourceData.membership_uuid || requestResourceData.business?.membership_uuid) && policy.item[policyResource].find(function(item) {
+                        verified = (requestResourceData.membership_uuid || requestResourceData.business?.membership_uuid) && policy.item[policyResource]?.find(function(item) {
                             return item.uuid === requestResourceData.membership.uuid || item.uuid === requestResourceData.business?.membership_uuid
                         }) ? true : false
                         break;

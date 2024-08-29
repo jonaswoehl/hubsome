@@ -133,13 +133,9 @@ export default function (options) {
                     if (options.hash.type === "banner") {
                         switch (options.hash.format) {
                             case undefined:
-                                if (result.some(function(item) {
-                                    return item.config.resize
-                                })) {
-                                    result = result.filter(function(item) {
-                                        return item.extension === "webp"
-                                    })
-                                }
+                                result = result.filter(function(item) {
+                                    return item.extension === "webp"
+                                })
                                 break;
                             default:
                                 result = result.filter(function(item) {
@@ -200,7 +196,6 @@ export default function (options) {
                     }
                     switch (options.hash.size) {
                         case undefined:
-                            break;
                         case "original":
                             result = result.filter(function(item) {
                                 return item.name === options.hash.type
@@ -214,13 +209,9 @@ export default function (options) {
                     }
                     switch (options.hash.format) {
                         case undefined:
-                            if (result.some(function(item) {
-                                return item.config?.original
-                            })) {
-                                result = result.filter(function(item) {
-                                    return item.extension === "webp"
-                                })
-                            }
+                            result = result.filter(function(item) {
+                                return item.extension === "webp"
+                            })
                             break;
                         default:
                             result = result.filter(function(item) {

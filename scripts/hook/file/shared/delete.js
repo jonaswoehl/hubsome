@@ -1,4 +1,5 @@
 import { get, remove } from "../../../database/file/data.js";
+import { extend } from "../../../database/file/shared.js";
 import { getChildren } from "../../../database/file/all.js";
 import { removeResource, getBySourceResourceAndCode } from "../../../database/resource_has_resource/all.js";
 const database = {
@@ -9,6 +10,9 @@ const database = {
         data: {
             get,
             remove
+        },
+        shared: {
+            extend
         }
     },
     resource_has_resource: {
@@ -45,6 +49,7 @@ const core = {
 export default async function (fileUuid, options) {
     try {
         const fileData = await database.file.data.get(fileUuid);
+        await database.file.shared.extend(fileData);
         const filesToProcess = [fileData];
         if (fileData.config?.original) {
             const linkedFileUuids = await database.resource_has_resource.all.getBySourceResourceAndCode("file", fileUuid, "version");
