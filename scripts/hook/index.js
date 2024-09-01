@@ -41,6 +41,7 @@ import countryDelete from "./country/delete.js";
 import countryUpdate from "./country/update.js";
 import fieldCreate from "./field/create.js";
 import fieldDelete from "./field/delete.js";
+import fieldExtract from "./field/extract.js";
 import fieldInitialize from "./field/initialize.js";
 import fieldUpdate from "./field/update.js";
 import fieldValidateProperty from "./field/validate-property.js";
@@ -175,6 +176,7 @@ export default {
     "country/update": countryUpdate,
     "field/create": fieldCreate,
     "field/delete": fieldDelete,
+    "field/extract": fieldExtract,
     "field/initialize": fieldInitialize,
     "field/update": fieldUpdate,
     "field/validate-property": fieldValidateProperty,
