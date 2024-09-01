@@ -19,8 +19,8 @@
                 </div>
                 <div>
                     <section class="tile">
-                        {{#if item}}
-                            {{#foreach item}}
+                        {{#foreach item}}
+                            {{#if this}}
                                 <div class="policy-item" data-uuid="{{@key}}">
                                     <div>
                                         <label for="filter_{{@key}}"></label>
@@ -41,8 +41,8 @@
                                         Löschen
                                     </div>
                                 </div>
-                            {{/foreach}}
-                        {{/if}}
+                                {{/if}}
+                        {{/foreach}}
                         <div class="policy-item placeholder" data-uuid="placeholder" {{on "load" "policy/update-filter-resource" target="select[name]" name="update-filter-resource" option-prefix="placeholder"}}>
                             <div>
                                 <label for="filter_placeholder">Filter</label>
