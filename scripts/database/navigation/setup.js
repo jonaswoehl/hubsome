@@ -27,7 +27,8 @@ export default {
             unique: true
         },
         title: {
-            type: "VARCHAR(255)"
+            type: "VARCHAR(255)",
+            localize: true
         },
         created_at: {
             type: "TIMESTAMP",
