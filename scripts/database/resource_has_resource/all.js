@@ -111,11 +111,11 @@ function update(sourceResource, sourceResourceUuid, code, dataArray) {
     })
 }
 
-async function updateExtendableResources(sourceResource, sourceResourceData, extendableResources) {
+async function updateExtendableResources(sourceResource, sourceResourceData, extendableResources, options) {
     for (const { resource, code } of extendableResources) {
         await update(sourceResource, sourceResourceData.uuid, code, sourceResourceData[code]?.map(function(item) {
             return {
-                target_resource_uuid: item,
+                target_resource_uuid: options?.selector ? item[options.selector] : item,
                 target_resource: resource
             }
         }) ?? null)

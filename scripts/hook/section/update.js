@@ -17,6 +17,6 @@ const database = {
 
 export default async function (sectionData) {
     await database.section.data.update(sectionData);
-    await updateExtendableResources("section", sectionData, extendableResources);
+    await updateExtendableResources("section", sectionData, extendableResources, { selector: "uuid" });
     return true
 }
