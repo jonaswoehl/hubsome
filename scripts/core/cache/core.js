@@ -277,11 +277,11 @@ async function updateDatabaseArticle(articleUuid, single) {
         if (single) {
             return
         }
-        const parent = await getParent(articleUuid, "article", "article");
+        const parent = await getParent(articleUuid, "article", "child");
         if (parent) {
             await updateDatabaseArticle(parent.uuid, true);
         }
-        const children = await getChildren(articleUuid, "article", "article");
+        const children = await getChildren(articleUuid, "article", "child");
         if (children) {
             for (const { uuid } of children) {
                 await updateDatabaseArticle(uuid, true);

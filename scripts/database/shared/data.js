@@ -108,7 +108,7 @@ async function getParent(resourceUuid, resource, code) {
 function getChildrenUuid(resourceUuid, resource, code) {
     return new Promise(function(resolve, reject) {
         connection.query({
-            sql: "SELECT * FROM resource_has_resource WHERE target_resource_uuid=? AND target_resource=? AND code=?",
+            sql: "SELECT * FROM resource_has_resource WHERE source_resource_uuid=? AND target_resource=? AND code=?",
             values: [resourceUuid, resource, code]
         }, function(error, results, fields) {
             if (error) {

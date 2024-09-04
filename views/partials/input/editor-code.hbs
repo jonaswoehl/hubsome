@@ -35,7 +35,7 @@
                 break;
         };
         const inputHidden = document.querySelector('input[type="hidden"][name="{{name}}"]');
-        {{#if (parentOverwrite name resource=resource)}}response.data = null;{{/if}}
+        {{#unless (parentOverwrite name resource=resource)}}response.data = null;{{/unless}}
         inputHidden.value = response.data;
         require(["vs/editor/editor.main"], function () {
             const editorContainer = document.querySelector('.editor[data-editor-id="{{name}}"]');

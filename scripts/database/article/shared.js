@@ -62,6 +62,7 @@ async function extend(articleItem, options) {
                                 for (const key in item) {
                                     switch (key) {
                                         case "child":
+                                        case "version":
                                             continue;
                                         default:
                                             if (item[key] === null || item[key] === "") {
@@ -106,6 +107,7 @@ async function extend(articleItem, options) {
             }
         }
         markField("article", articleItem);
+        await extendFieldData(articleItem);
         if (articleItem.currency_uuid) {
             articleItem.currency = await database.currency.data.get(articleItem.currency_uuid);
         }

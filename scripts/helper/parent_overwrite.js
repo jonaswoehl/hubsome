@@ -7,26 +7,21 @@ export default function(key, options) {
             context = options.hash.resource
         }
         const { 
-            uuid, 
             _resource: resource, 
             parent 
         } = context;
+        if (context.version) {
+            return true
+        }
         if (!parent) {
             throw "has no parent"
         }
         if (!resource) {
             throw "no resource provided"
         }
-        const cacheOriginal = cacheCore.get("_original");
-        const resourceOriginal = cacheOriginal[resource].find(function(item) {
-            return item.uuid === uuid
-        })
-        if (resourceOriginal[key] === context[key]) {
-            return false
-        } else {
-            return true
-        }
+        return context[key] !== parent[key]
     } catch(error) {
+        console.log(error)
         return false
     }
 }

@@ -7,7 +7,7 @@
                 </p>
             {{/with}}
             <label for="{{code}}">{{name}}</label>
-            {{#has type "==" "text"}}<input type="text" name="{{code}}" placeholder="{{#if (parentOverwrite code resource=../../this)}}{{lookup ../../this code}}{{/if}}" value="{{#unless (parentOverwrite code resource=../../this)}}{{lookup ../../this code}}{{/unless}}">{{/has}}
+            {{#has type "==" "text"}}<input type="text" name="{{code}}" placeholder="{{#unless (parentOverwrite code resource=../../this)}}{{lookup ../../this code}}{{/unless}}" value="{{#if (parentOverwrite code resource=../../this)}}{{lookup ../../this code}}{{/if}}">{{/has}}
             {{#has type "==" "variable"}}<input type="text" name="{{code}}" value="{{lookup ../../this code}}">{{/has}}
             {{#if ../../_resource_alias}}
                 {{#has type "==" "html"}}{{> input/editor-code name=code language="html" resource_overwrite=../../_resource_alias resource=../../this}}{{/has}}
