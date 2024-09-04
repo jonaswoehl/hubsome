@@ -36,6 +36,9 @@ export default function (resourceData, requestResourceData, resource) {
                 continue
             }
             for (const policyResource in policy.item) {
+                if (!policy.item[policyResource]) {
+                    continue
+                }
                 switch (policyResource) {
                     case "advisor":
                     case "member":
