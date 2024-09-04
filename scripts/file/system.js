@@ -173,22 +173,15 @@ function read(fileUuid) {
 async function remove(fileUuid) {
     try {
         const fileData = await database.file.data.get(fileUuid);
+        await database.file.shared.extend(fileData);
         // evaluate wether there are versions linked to the file that need to be removed, too
-        if (fileData.config?.version) {
-            if (fileData.config.version.length > 0) {
-                // delete all versions
-                for (const versionItemUuid of fileData.config.version) {
-                    const versionFileData = await database.file.data.get(versionItemUuid);
-                    if (!versionFileData) {
-                        continue
-                    }
-                    await removeFileItem(versionFileData)
-                }
+        if (fileData.version) {
+            for (const item of fileData.version) {
+                await removeFileItem(item)
             }
-        } else {
-            // file has no versions, so only the file itself needs to be removed
-            await removeFileItem(fileData);
+            return
         }
+        await removeFileItem(fileData);
         // shared function that removes a file from the disk and from the database
         async function removeFileItem(fileData) {
             const pathRelative = file.utility.createPathRelative(fileData);
