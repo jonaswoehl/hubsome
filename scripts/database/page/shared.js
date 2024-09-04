@@ -2,6 +2,7 @@ import * as route from "../../route/index.js";
 import { extend as sharedExtend } from "../shared/data.js";
 import { minify as minifyJS } from "terser";
 import CleanCss from "clean-css";
+import { extendFieldData, markField } from "../field/shared.js";
 
 const extendableResources = [
     {
@@ -30,6 +31,8 @@ async function extend(pageItem) {
         } catch(error) {
             pageItem.css_minified = null;
         }
+        markField("page", pageItem);
+        await extendFieldData(pageItem);
         pageItem._resource = "page";
         return pageItem
     } catch(error) {

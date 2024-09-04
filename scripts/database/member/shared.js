@@ -8,7 +8,7 @@ const database = {
     gender: gender,
     membership: membership
 }
-import { markField } from "../field/shared.js";
+import { extendFieldData, markField } from "../field/shared.js";
 import { decrypt } from "../../shared/password.js";
 
 async function extend(memberItem, options) {
@@ -28,6 +28,7 @@ async function extend(memberItem, options) {
         memberItem.event = await database.event.data.getByResource("member", memberItem.uuid);
         memberItem.gender = memberItem.gender_uuid ? await database.gender.data.get(memberItem.gender_uuid) : null;
         markField("member", memberItem);
+        await extendFieldData(memberItem);
         memberItem._resource = "member";
         return memberItem
     } catch(error) {

@@ -3,7 +3,7 @@ import * as database from "../index.js";
 import * as core from "../../core/index.js";
 import { getColumns } from "../setup/initialize.js";
 
-const resource = ["advisor", "article", "business", "division", "member", "membership", "page", "post", "promotion", "order", "user"];
+const resource = ["advisor", "article", "business", "division", "member", "membership", "order", "page", "post", "promotion", "unit", "user"];
 
 function getResourceValid() {
     const resources = core.cache.core.get("resource");
@@ -292,8 +292,17 @@ function extend(fieldItem) {
     }
 }
 
+/**
+ * extend resource fields that link to other resources (e.g. select, multi select) with the according resource data
+ * @param {object} resourceData the data of the already extended resource
+ * @param {array} resourceData.field fields must be marked beforehand
+ * @returns the resourceData object with extended fields
+ */
 async function extendFieldData(resourceData) {
     const resourceAll = await database.resource.all.get();
+    if (!resourceData.field) {
+        return resourceData
+    }
     for (const fieldItem of resourceData.field) {
         if (!fieldItem.source_resource) {
             continue
@@ -306,16 +315,25 @@ async function extendFieldData(resourceData) {
                     continue
                 }
                 for (const uuid of linkedResources) {
-                    const data = await database.shared.data.get(uuid, fieldItem.code);
-                    markField(fieldItem.code, data);
-                    const sourceResource = resourceAll.find(function(item) {
-                        return item.code === fieldItem.source_resource
-                    })
-                    if (sourceResource) {
-                        data._resource = sourceResource.template;
-                        data._resource_alias = sourceResource.code;
+                    try {
+                        if (!fieldItem.source_resource) {
+                            throw `linked uuid found but no source_resource defined for field ${fieldItem.code}`
+                        }
+                        const data = await database.shared.data.get(uuid, fieldItem.source_resource);
+                        const sourceResource = resourceAll.find(function(item) {
+                            return item.code === fieldItem.source_resource
+                        });
+                        if (sourceResource) {
+                            markField(fieldItem.code, data);
+                            data._resource = sourceResource.template;
+                            data._resource_alias = sourceResource.code;
+                        } else {
+                            await database[fieldItem.source_resource].shared.extend(data);
+                        }
+                        extendedData.push(data)
+                    } catch(error) {
+                        continue
                     }
-                    extendedData.push(data)
                 }
                 resourceData[fieldItem.code] = extendedData;
                 break;

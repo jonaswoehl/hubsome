@@ -1,6 +1,6 @@
 import * as component from "../component/index.js";
 import * as event from "../event/index.js";
-import { markField } from "../field/shared.js";
+import { extendFieldData, markField } from "../field/shared.js";
 import * as gender from "../gender/index.js";
 import * as role from "../role/index.js";
 import * as userConfig from "./config.js";
@@ -23,6 +23,7 @@ async function extend(userItem) {
             await database.role.shared.extend(userItem.role)
         }
         markField("user", userItem);
+        await extendFieldData(userItem);
         userItem._resource = "user";
         return userItem
     } catch(error) {

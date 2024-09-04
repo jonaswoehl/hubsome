@@ -1,4 +1,5 @@
 import { getResourceByKey } from "../../core/cache/core.js";
+import { extendFieldData, markField } from "../field/shared.js";
 import { extend as sharedExtend } from "../shared/data.js";
 const core = {
     cache: {
@@ -49,6 +50,8 @@ async function extend (orderItem) {
             }
         }
         orderItem.issuer = core.cache.core.getResourceByKey(orderItem.resource, "uuid", orderItem.resource_uuid);
+        markField("order", orderItem);
+        await extendFieldData(orderItem);
         orderItem._resource = "order";
     } catch(error) {
         throw error

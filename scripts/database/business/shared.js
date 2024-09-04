@@ -1,5 +1,5 @@
 import * as country from "../country/index.js";
-import { markField } from "../field/shared.js";
+import { extendFieldData, markField } from "../field/shared.js";
 import * as member from "../member/index.js";
 import * as membership from "../membership/index.js";
 import * as order from "../order/index.js";
@@ -57,6 +57,7 @@ async function extend(businessItem, options) {
             }
         }
         markField("business", businessItem);
+        await extendFieldData(businessItem);
         businessItem._resource = "business";
         return businessItem
     } catch(error) {
