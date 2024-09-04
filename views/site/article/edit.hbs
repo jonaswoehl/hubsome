@@ -3,12 +3,12 @@
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav>
-                <div>Allgemein</div>
-                <div>Felder</div>
-                <div>Kategorisierung</div>
-                <div>Sichtbarkeit</div>
-                <div>Verkauf</div>
-                <div>Dateien</div>
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Allgemein</div>
+                <div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Felder</div>
+                <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Kategorisierung</div>
+                <div {{#with "visibility"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Sichtbarkeit</div>
+                <div {{#with "sales"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Verkauf</div>
+                <div {{#with "file"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Dateien</div>
             </nav>
             <div>
                 <div>
@@ -117,6 +117,8 @@
                         <input type="number" step="0.01" name="price_cost" {{#if price_cost}}value="{{price_cost}}"{{else}}{{#if parent}}placeholder="{{parent.price_cost}}"{{else}}value="0.00"{{/if}}{{/if}}>
                         <label for="price_sales">Verkaufspreis</label>
                         <input type="number" step="0.01" name="price_sales" {{#if price_sales}}value="{{price_sales}}"{{else}}{{#if parent}}placeholder="{{parent.price_sales}}"{{else}}value="0.00"{{/if}}{{/if}}>
+                        <label for="stock">Lagerbestand</label>
+                        <input type="number" step="0.01" name="stock" value="{{stock}}">
                     </section>
                 </div>
                 <div>

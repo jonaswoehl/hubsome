@@ -4,11 +4,11 @@
         {{> text/site_tips}}
         <div class="content-slider">
             <nav>
-                <div>Inhalt</div>
-                <div>Kategorisierung</div>
-                <div>Sichtbarkeit</div>
-                <div>SEO</div>
-                <div>Dateien</div>
+                <div {{#with "content"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Inhalt</div>
+                <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Kategorisierung</div>
+                <div {{#with "visibility"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Sichtbarkeit</div>
+                <div {{#with "seo"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>SEO</div>
+                <div {{#with "file"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Dateien</div>
             </nav>
             <div>
                 <div>

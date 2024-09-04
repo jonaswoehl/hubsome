@@ -3,10 +3,10 @@
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav>
-                <div>Inhalt</div>
-                <div>Verknüpfungen</div>
-                <div>Sichtbarkeit</div>
-                <div>Dateien</div>
+                <div {{#with "content"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Inhalt</div>
+                <div {{#with "link"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Verknüpfungen</div>
+                <div {{#with "visibility"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Sichtbarkeit</div>
+                <div {{#with "file"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Dateien</div>
             </nav>
             <div>
                 <div>

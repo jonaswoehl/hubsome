@@ -1,7 +1,7 @@
 <form id="setting-backend-update-theme" class="content-slider" {{on "submit" "setting/backend/update-theme" target="select" name="update-theme"}}>
     <nav>
-        <div>Nutzereinstellungen</div>
-        <div>System Informationen</div>
+        <div {{#with "setting"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Einstellungen</div>
+        <div {{#with "system"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>System-Informationen</div>
     </nav>
     <div>
         <div>

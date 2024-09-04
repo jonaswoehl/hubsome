@@ -3,8 +3,8 @@
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav>
-                <div>Allgemein</div>
-                <div>Regeln</div>
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Allgemein</div>
+                <div {{#with "rule"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Regeln</div>
             </nav>
             <div>
                 <div>

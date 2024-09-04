@@ -47,14 +47,19 @@ function initializeContentSlider(parent) {
     for (const item of contentSlider) {
         const navigation = item.querySelector(":scope > nav");
         const navigationItem = navigation.querySelectorAll(":scope > *");
-        [...navigationItem].at(0).classList.add("active")
         const content = item.querySelector(":scope > div");
         const indicator = document.createElement("div");
         indicator.classList.add("indicator");
         navigation.appendChild(indicator);
         let iteration = 0;
+        let setActiveDefault = true;
         for (const item2 of navigationItem) {
-            item2.addEventListener("click", function() {
+            if (item2.classList.contains("active")) {
+                clickHandler.bind(iteration)()
+                setActiveDefault = false
+            }
+            item2.addEventListener("click", clickHandler.bind(iteration));
+            function clickHandler() {
                 content.style.transform = `translateX(-${this * 100}%)`;
                 indicator.style.width = `${item2.offsetWidth}px`;
                 indicator.style.left = `${item2.offsetLeft}px`;
@@ -64,8 +69,11 @@ function initializeContentSlider(parent) {
                         item.classList.add("active")
                     }
                 }
-            }.bind(iteration));
+            }
             iteration++;
+        }
+        if (setActiveDefault) {
+            [...navigationItem].at(0).classList.add("active")
         }
     }
 }

@@ -3,8 +3,8 @@
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav>
-                <div>Allgemein</div>
-                <div>Datenverarbeitung</div>
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Allgemein</div>
+                <div {{#with "processing"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Datenverarbeitung</div>
             </nav>
             <div>
                 <div>
@@ -39,9 +39,7 @@
                         <select name="source_resource">
                             <option>-</option>
                             {{#foreach @root.resource}}
-                                {{#has this "!==" ../resource}}
-                                    <option value="{{this}}" {{#has this "===" ../source_resource}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
-                                {{/has}}
+                                <option value="{{this}}" {{#has this "===" ../source_resource}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
                             {{/foreach}}
                         </select>
                     </section>
