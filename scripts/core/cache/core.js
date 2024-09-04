@@ -851,6 +851,22 @@ async function initializeDatabaseShare() {
     }
 }
 
+async function initializeDatabaseUnit() {
+    try {
+        const unit = await database.unit.all.get();
+        if (unit) {
+            for (const unitItem of unit) {
+                await database.unit.shared.extend(unitItem);
+            }
+        }
+        cache.delete("unit");
+        cache.set("unit", unit);
+        return unit
+    } catch (error) {
+        throw error
+    }
+}
+
 async function initializeDatabaseUser() {
     try {
         const user = await database.user.all.get();
@@ -1042,6 +1058,9 @@ async function initialize() {
         // token
         await initializeDatabaseToken();
         log("token")
+        // user
+        await initializeDatabaseUnit();
+        log("unit")
         // user
         await initializeDatabaseUser();
         log("user")

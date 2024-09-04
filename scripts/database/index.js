@@ -40,6 +40,7 @@ import * as tag from "./tag/index.js";
 import * as tax_rate from "./tax_rate/index.js";
 import * as theme from "./theme/index.js";
 import * as token from "./token/index.js";
+import * as unit from "./unit/index.js";
 import * as user from "./user/index.js";
 import * as vacancy from "./vacancy/index.js";
 import * as voucher from "./voucher/index.js";
@@ -87,6 +88,7 @@ export {
     tax_rate,
     theme, 
     token, 
+    unit,
     user, 
     vacancy,
     voucher

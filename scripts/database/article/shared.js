@@ -3,15 +3,17 @@ import * as databaseSetting from "../setting/index.js";
 import * as databaseBusiness from "../business/index.js";
 import * as databaseCurrency from "../currency/index.js";
 import * as databaseTaxRate from "../tax_rate/index.js";
+import * as databaseUnit from "../unit/index.js";
 import * as file from "../../file/index.js";
 import * as core from "../../core/index.js"
 import * as config from "../../../config.js";
-import { extend as sharedExtend, getParent as sharedGetParent, getChildren as sharedGetChildren } from "../shared/data.js";
-import { markField } from "../field/shared.js";
+import { extend as sharedExtend, getParent as sharedGetParent } from "../shared/data.js";
+import { extendFieldData, markField } from "../field/shared.js";
 const database = {
     business: databaseBusiness,
     currency: databaseCurrency,
     tax_rate: databaseTaxRate,
+    unit: databaseUnit,
     file: databaseFile,
     setting: databaseSetting
 }
@@ -110,6 +112,9 @@ async function extend(articleItem, options) {
         await extendFieldData(articleItem);
         if (articleItem.currency_uuid) {
             articleItem.currency = await database.currency.data.get(articleItem.currency_uuid);
+        }
+        if (articleItem.unit_uuid) {
+            articleItem.unit = await database.unit.data.get(articleItem.unit_uuid);
         }
         if (articleItem.tax_rate_uuid) {
             articleItem.tax_rate = await database.tax_rate.data.get(articleItem.tax_rate_uuid);

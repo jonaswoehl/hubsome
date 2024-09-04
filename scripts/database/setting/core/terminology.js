@@ -43,6 +43,7 @@ class Init {
             tag: "Tag",
             theme: "Theme",
             token: "Token",
+            unit: "Einheit",
             user: "Backend-Nutzer",
             voucher: "Gutschein-Code"
         };

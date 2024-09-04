@@ -1,0 +1,47 @@
+import { create } from "../../shared/uuid.js";
+
+class Insert {
+    constructor(type, name, symbol) {
+        this.uuid = create();
+        this.type = type;
+        this.name = name;
+        this.symbol = symbol;
+    }
+}
+
+export default {
+    column: {
+        id: {
+            type: "INT(4)",
+            required: true,
+            unique: true,
+            unsigned: true,
+            auto_increment: true
+        },
+        uuid: {
+            type: "VARCHAR(36)",
+            required: true,
+            unique: true
+        },
+        type: {
+            type: "VARCHAR(100)",
+            required: true,
+            localize: true
+        },
+        name: {
+            type: "VARCHAR(100)",
+            required: true,
+            localize: true
+        },
+        symbol: {
+            type: "VARCHAR(50)",
+            required: true,
+            localize: true
+        }
+    },
+    insert: [
+        new Insert("Gewicht", "Kilogramm", "kg"),
+        new Insert("Menge", "Stück", "St."),
+        new Insert("Volumen", "Liter", "l")
+    ]
+}
