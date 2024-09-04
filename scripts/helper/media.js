@@ -10,6 +10,7 @@ const core = {
 }
 import { createMediaPathRelative } from "../file/utility.js";
 import * as config from "../../config.js";
+import { filterByQuery } from "../shared/filter.js";
 
 const cacheMedia = new Map();
 
@@ -196,6 +197,7 @@ export default function (options) {
                     }
                     switch (options.hash.size) {
                         case undefined:
+                            break;
                         case "original":
                             result = result.filter(function(item) {
                                 return item.name === options.hash.type
@@ -209,9 +211,12 @@ export default function (options) {
                     }
                     switch (options.hash.format) {
                         case undefined:
-                            result = result.filter(function(item) {
-                                return item.extension === "webp"
-                            })
+                            // if automatically resized media is requested, a size property must be present and then the fallback format can be webp
+                            if (options.hash.size) {
+                                result = result.filter(function(item) {
+                                    return item.extension === "webp"
+                                })
+                            }
                             break;
                         default:
                             result = result.filter(function(item) {
@@ -219,6 +224,13 @@ export default function (options) {
                             })
                             break;
                     }
+                    break;
+            }
+            switch (options.hash.filter) {
+                case undefined:
+                    break;
+                default:
+                    result = filterByQuery(result, options.hash.filter)
                     break;
             }
             return result
