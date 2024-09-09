@@ -291,15 +291,14 @@ function initializeMultiSelect(item) {
     const input = item.querySelector('input[name="query"]');
     const inputUuid = item.querySelector('input[type="hidden"]');
     input.addEventListener("focus", showMultiSelectOptions);
-    // input.addEventListener("blur", hideMultiSelectOptions);
     for (const option of multiSelectOptionsItem) {
-        option.addEventListener("click", handleOptionClick);
+        option.querySelector(".name").addEventListener("click", handleOptionClick);
     }
     function handleOptionClick() {
         const option = event.target.closest(".item");
         selectMultiSelectOption(option);
         hideMultiSelectOptions();
-        option.removeEventListener("click", handleOptionClick)
+        option.querySelector(".name").removeEventListener("click", handleOptionClick)
     }
     function showMultiSelectOptions() {
         multiSelectOptions.classList.remove("hidden");

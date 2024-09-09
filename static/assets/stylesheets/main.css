@@ -501,7 +501,7 @@ form:has(> .resource-header) .tile:not(:last-of-type) {
 .content-slider {
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    overflow-x: hidden;
     height: 100%;
     width: 100%;
 
