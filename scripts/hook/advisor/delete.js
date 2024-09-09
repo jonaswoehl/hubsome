@@ -8,7 +8,7 @@ const database = {
     }
 }
 
-import { initializeDatabaseAdvisor, initializeDatabaseFile, initializeDatabaseDivision } from "../../core/cache/core.js";
+import { initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 import deleteForResource from "../file/media/delete-for-resource.js";
 const core = {
@@ -28,9 +28,9 @@ export default async function (uuid) {
         }
         await database.advisor.data.remove(uuid);
         await deleteForResource("advisor", uuid);
-        await initializeDatabaseAdvisor();
-        await initializeDatabaseDivision();
-        await initializeDatabaseFile();
+        for (const resource of ["advisor", "division", "file"]) {
+            await initializeResource(resource)
+        }
         await core.cache.session.rebuild();
         return true
     } catch(error) {

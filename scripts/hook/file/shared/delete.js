@@ -26,14 +26,11 @@ import { promises as fs } from "fs";
 
 import { createPathRelative, makePathAbsolute } from "../../../file/utility.js";
 import deleteForResource from "../media/delete-for-resource.js";
-import { initializeDatabaseFile } from "../../../core/cache/core.js";
+import { initializeResource } from "../../../core/cache/core.js";
 import { rebuild } from "../../../core/cache/session.js";
 import { initializeCache as initializeMediaCache } from "../../../helper/media.js";
 const core = {
     cache: {
-        core: {
-            initializeDatabaseFile
-        },
         session: {
             rebuild
         }
@@ -90,7 +87,7 @@ export default async function (fileUuid, options) {
         if (options && options.rebuild_cache === false) {
             return true
         }
-        await core.cache.core.initializeDatabaseFile();
+        await initializeResource("file");
         if (fileData.kind === "media") {
             initializeMediaCache();
         }

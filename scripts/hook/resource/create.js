@@ -25,7 +25,7 @@ const core = {
     }
 }
 
-import { getResourceByKey, initializeDatabaseResource } from "../../core/cache/core.js";
+import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
 
 import { create as createUuid } from "../../shared/uuid.js";
 
@@ -39,12 +39,12 @@ export default async function (resourceData) {
     const uuid = createUuid();
     resourceData.uuid = uuid;
     await database.resource.data.create(resourceData);
-    await initializeDatabaseResource();
+    await initializeResource("resource");
     if (resourceData?.field?.length > 0) {
         for (const fieldData of resourceData.field) {
             await fieldCreate(fieldData)
         }
-        await initializeDatabaseField();
+        await initializeResource("field");
     }
     await core.cache.session.rebuild();
     return getResourceByKey("resource", "uuid", uuid)

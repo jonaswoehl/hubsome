@@ -9,13 +9,10 @@ const database = {
         }
     }
 }
-import { initializeDatabaseSetting } from "../../../core/cache/core.js";
+import { initializeResource } from "../../../core/cache/core.js";
 import { rebuild } from "../../../core/cache/session.js";
 const core = {
     cache: {
-        core: {
-            initializeDatabaseSetting
-        },
         session: {
             rebuild
         }
@@ -25,7 +22,7 @@ const core = {
 export default async function (linkageData, updatedby) {
     await database.setting.core.linkage.updateClient(linkageData.client, updatedby);
     await database.setting.core.linkage.updateServer(linkageData.server, updatedby);
-    await core.cache.core.initializeDatabaseSetting();
+    await initializeResource("setting");
     await core.cache.session.rebuild();
     return true
 }

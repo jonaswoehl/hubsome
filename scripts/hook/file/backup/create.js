@@ -10,12 +10,11 @@ const database = {
 }
 
 import { rebuild } from "../../../core/cache/session.js";
-import { initializeDatabaseFile, getResourceByKey } from "../../../core/cache/core.js";
+import { initializeResource, getResourceByKey } from "../../../core/cache/core.js";
 const core = {
     cache: {
         core: {
-            getResourceByKey,
-            initializeDatabaseFile
+            getResourceByKey
         },
         session: {
             rebuild
@@ -46,7 +45,7 @@ export default async function (backupData, backupContent) {
             created_by: backupData.created_by
         }
         await database.file.data.create(fileData);
-        await core.cache.core.initializeDatabaseFile();
+        await initializeResource("file");
         await core.cache.session.rebuild();
         return getResourceByKey("file", "uuid", fileUuid)
     } catch(error) {

@@ -3,7 +3,7 @@ const database = {
     article,
     field
 }
-import { initializeDatabaseLocale, initializeDatabasePromotion, updateDatabaseArticle } from "../../core/cache/core.js";
+import { initializeResource, updateDatabaseArticle } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -55,8 +55,9 @@ export default async function (articleData) {
         await updateDatabaseArticle(uuid);
         const articleDataUpdated = getResourceByKey("article", "uuid", uuid);
         await locale.dictionary.indexArticle(articleDataUpdated);
-        await initializeDatabaseLocale();
-        await initializeDatabasePromotion();
+        for (const resource of ["locale", "promotion"]) {
+            await initializeResource(resource)
+        }
         await core.cache.session.rebuild();
         rebuildAliasMap();
         linkage.server.triggerUpdate("article");

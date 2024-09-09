@@ -10,11 +10,10 @@ const database = {
 }
 
 import { rebuild } from "../../../core/cache/session.js";
-import { initializeDatabaseFile, getResourceByKey, initializeDatabasePolicy } from "../../../core/cache/core.js";
+import { initializeResource, getResourceByKey } from "../../../core/cache/core.js";
 const core = {
     cache: {
         core: {
-            initializeDatabaseFile,
             getResourceByKey
         },
         session: {
@@ -43,8 +42,9 @@ export default async function (fileData, target) {
         })
         await fs.rename(pathAbsoluteOld, pathAbbsoluteNew);
         await database.file.data.updatePath(fileData.uuid, pathNew);
-        await core.cache.core.initializeDatabaseFile();
-        await initializeDatabasePolicy();
+        for (const resource of ["file", "policy"]) {
+            await initializeResource(resource)
+        }
         await core.cache.session.rebuild();
         if (fileData.kind === "media") {
             initializeMediaCache()

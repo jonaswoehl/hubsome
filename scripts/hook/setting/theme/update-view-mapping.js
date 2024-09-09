@@ -1,4 +1,4 @@
-import { initializeDatabaseSetting } from "../../../core/cache/core.js";
+import { initializeResource } from "../../../core/cache/core.js";
 import { get, update } from "../../../database/setting/theme/view.js";
 const database = {
     setting: {
@@ -34,7 +34,7 @@ export default async function (viewMappingData, type) {
         }
         viewSettingCurrent.mapping = viewMappingData;
         await database.setting.theme.view.update(viewSettingCurrent);
-        await initializeDatabaseSetting();
+        await initializeResource("setting");
         await core.cache.session.rebuild();
         return true
     } catch(error) {

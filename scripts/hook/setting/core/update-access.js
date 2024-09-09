@@ -9,13 +9,10 @@ const database = {
     }
 }
 
-import { initializeDatabaseSetting } from "../../../core/cache/core.js";
+import { initializeResource } from "../../../core/cache/core.js";
 import { rebuild } from "../../../core/cache/session.js";
 const core = {
     cache: {
-        core: {
-            initializeDatabaseSetting
-        },
         session: {
             rebuild
         }
@@ -24,7 +21,7 @@ const core = {
 
 export default async function (accessData, updatedBy) {
     await database.setting.core.access.update(accessData, updatedBy);
-    await core.cache.core.initializeDatabaseSetting();
+    await initializeResource("setting");
     await core.cache.session.rebuild();
     return true
 }

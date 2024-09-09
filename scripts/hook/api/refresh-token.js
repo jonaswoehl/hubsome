@@ -17,7 +17,7 @@ const database = {
 }
 
 import { create as createToken } from "../../shared/token.js";
-import { getResourceByKey, initializeDatabaseApi, initializeDatabaseToken } from "../../core/cache/core.js";
+import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
 const shared = {
     token: {
         create: createToken
@@ -49,8 +49,9 @@ export default async function (apiData) {
         const { uuid: tokenUuid } = await database.token.data.getByToken(token);
         apiData.token_uuid = tokenUuid;
         await database.api.data.updateToken(apiData);
-        await initializeDatabaseApi();
-        await initializeDatabaseToken();
+        for (const resource of ["api", "token"]) {
+            await initializeResource(resource)
+        }
         await core.cache.session.rebuild();
         return getResourceByKey("api", "uuid", uuid)
     } catch(error) {

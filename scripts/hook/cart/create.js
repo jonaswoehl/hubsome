@@ -1,4 +1,4 @@
-import { getResourceByKey, initializeDatabaseCart } from "../../core/cache/core.js";
+import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
 import { create } from "../../database/cart/data.js";
 const database = {
     cart: {
@@ -24,7 +24,7 @@ export default async function (cartData) {
             cartData.uuid = createUuid();
         }
         await database.cart.data.create(cartData);
-        await initializeDatabaseCart();
+        await initializeResource("cart");
         await updateSessionResourceCart(cartData.resource_uuid, cartData.resource);
         await core.cache.session.rebuild("backend");
         return getResourceByKey("cart", "uuid", cartData.uuid)

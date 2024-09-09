@@ -1,6 +1,6 @@
 import { get, remove } from "../../database/post/data.js";
 import { removeResource } from "../../database/resource_has_resource/all.js";
-import { initializeDatabaseFile, initializeDatabasePost } from "../../core/cache/core.js";
+import { initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 import deleteForResource from "../file/media/delete-for-resource.js";
 
@@ -34,9 +34,9 @@ export default async function(uuid) {
         }
         await database.post.data.remove(uuid);
         await database.resource_has_resource.all.removeResource("post", uuid);
-        await initializeDatabasePost();
+        await initializeResource("post");
         await deleteForResource("post", uuid);
-        await initializeDatabaseFile();
+        await initializeResource("file");
         await core.cache.session.rebuild();
         return true
     } catch(error) {

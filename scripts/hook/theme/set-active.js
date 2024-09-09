@@ -1,6 +1,6 @@
 import { setActive } from "../../database/theme/data.js";
 import { setActive as setAllActive } from "../../database/theme/all.js";
-import { initializeDatabaseTheme } from "../../core/cache/core.js";
+import { initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 import { initializeFrontend } from "../../core/engine/index.js";
 
@@ -17,9 +17,6 @@ const theme = {
 import { initialize } from "../../core/cache/theme.js";
 const core = {
     cache: {
-        core: {
-            initializeDatabaseTheme
-        },
         session: {
             rebuild
         },
@@ -47,7 +44,7 @@ export default async function (themeUuid) {
     try {
         await database.theme.all.setActive(false);
         await database.theme.data.setActive(themeUuid, true);
-        await core.cache.core.initializeDatabaseTheme();
+        await initializeResource("theme");
         await theme.active.initializeConfig();
         await theme.active.initializeExtensionConfig();
         await theme.active.initializeExtensionToDatabase();

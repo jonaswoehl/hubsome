@@ -29,7 +29,7 @@ const database = {
     }
 }
 
-import { initializeDatabaseSetting } from "../../core/cache/core.js";
+import { initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -58,12 +58,12 @@ export default async function() {
             throw "invalid root data"
         }
         await database.setting.core.status.updateSetupComplete(true);
-        await initializeDatabaseSetting();
+        await initializeResource("setting");
         await core.cache.session.rebuild();
         return true
     } catch(error) {
         await database.setting.core.status.updateSetupComplete(false);
-        await initializeDatabaseSetting();
+        await initializeResource("setting");
         await core.cache.session.rebuild();
         throw error
     }

@@ -8,7 +8,7 @@ const database = {
     }
 }
 
-import { initializeDatabasePolicy } from "../../core/cache/core.js";
+import { initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -26,7 +26,7 @@ export default async function (policyUuid) {
             throw `policy with uuid ${policyUuid} not found`
         }
         await database.policy.data.remove(policyUuid);
-        await initializeDatabasePolicy();
+        await initializeResource("policy");
         await core.cache.session.rebuild();
         return true
     } catch(error) {

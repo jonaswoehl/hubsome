@@ -1,7 +1,7 @@
 import { create as createUuid } from "../../../shared/uuid.js";
 import * as file from "../../../file/index.js";
 import path from "path";
-import { initializeDatabaseFile, getResourceByKey, initializeDatabaseArticle } from "../../../core/cache/core.js";
+import { initializeResource, getResourceByKey } from "../../../core/cache/core.js";
 import { promises as fs } from "fs";
 import { data as databaseFileData } from "../../../database/file/index.js";
 import { update } from "../../../database/resource_has_resource/all.js";
@@ -19,8 +19,7 @@ const mediaTypeValid = ["avatar", "cover", "custom", "favicon", "banner"];
 const core = {
     cache: {
         core: {
-            getResourceByKey,
-            initializeDatabaseFile
+            getResourceByKey
         },
         session: {
             rebuild
@@ -236,10 +235,10 @@ export default async function (buffer, mediaData, options) {
 
         // allow control over caching
         if (!options || options.rebuild_cache === undefined || options.rebuild_cache === true) {   
-            await core.cache.core.initializeDatabaseFile();
+            await initializeResource("file");
             switch (resource) {
                 case "article":
-                    await initializeDatabaseArticle();
+                    await initializeResource("article");
                     break;
             }
             await core.cache.session.rebuild();

@@ -8,7 +8,7 @@ const database = {
     }
 }
 
-import { initializeDatabaseCookie } from "../../core/cache/core.js";
+import { initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -26,7 +26,7 @@ export default async function (cookieUuid) {
             throw `cookie with uuid ${cookieUuid} not found`
         }
         await database.cookie.data.remove(cookieUuid);
-        await initializeDatabaseCookie();
+        await initializeResource("cookie");
         await core.cache.session.rebuild();
         return true
     } catch(error) {

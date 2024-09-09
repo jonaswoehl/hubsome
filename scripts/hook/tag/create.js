@@ -1,4 +1,4 @@
-import { getResourceByKey, initializeDatabaseTag } from "../../core/cache/core.js";
+import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
 import { create } from "../../database/tag/data.js";
 const database = {
     tag: {
@@ -22,7 +22,7 @@ export default async function (tagData) {
         const uuid = createUuid();
         tagData.uuid = uuid;
         await database.tag.data.create(tagData);
-        await initializeDatabaseTag();
+        await initializeResource("tag");
         await core.cache.session.rebuild();
         return getResourceByKey("tag", "uuid", uuid)
     } catch(error) {

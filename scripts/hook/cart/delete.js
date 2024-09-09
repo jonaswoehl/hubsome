@@ -1,4 +1,4 @@
-import { initializeDatabaseCart } from "../../core/cache/core.js";
+import { initializeResource } from "../../core/cache/core.js";
 import { updateSessionResourceCart } from "../../core/cache/session.js";
 import { removeResource } from "../../database/resource_has_resource/all.js";
 import { remove } from "../../database/cart/data.js";
@@ -32,7 +32,7 @@ export default async function(cartUuid, options) {
         const cartData = await hook["cart/get"](cartUuid);
         await database.resource_has_resource.all.removeResource("cart", cartUuid);
         await database.cart.data.remove(cartUuid);
-        await initializeDatabaseCart();
+        await initializeResource("cart");
         await updateSessionResourceCart(cartData.resource_uuid, cartData.resource);
         if (options && options.cache_rebuild === false) {
             return true

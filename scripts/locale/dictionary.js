@@ -1,7 +1,7 @@
 import * as database from "../database/index.js";
 import * as core from "../core/index.js";
 import * as shared from "./shared.js";
-import { initializeDatabaseLocale } from "../core/cache/core.js";
+import { initializeResource } from "../core/cache/core.js";
 const locale = {
     shared
 }
@@ -33,7 +33,7 @@ async function index(resourceToIndex) {
                 }
             }
         }
-        await initializeDatabaseLocale();
+        await initializeResource("locale");
         return
     } catch (error) {
         throw error

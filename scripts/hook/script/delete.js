@@ -14,7 +14,7 @@ const database = {
     }
 }
 
-import { initializeDatabaseCookie, initializeDatabaseScript } from "../../core/cache/core.js";
+import { initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -33,8 +33,9 @@ export default async function (scriptUuid) {
         }
         await database.script.data.remove(scriptUuid);
         await database.resource_has_resource.all.removeResource("script", scriptUuid);
-        await initializeDatabaseScript();
-        await initializeDatabaseCookie();
+        for (const resource of ["cookie", "script"]) {
+            await initializeResource(resource)
+        }
         await core.cache.session.rebuild();
         return true
     } catch(error) {

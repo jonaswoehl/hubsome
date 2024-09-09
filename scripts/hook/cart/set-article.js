@@ -1,4 +1,4 @@
-import { initializeDatabaseCart } from "../../core/cache/core.js";
+import { initializeResource } from "../../core/cache/core.js";
 import { updateSessionResourceCart } from "../../core/cache/session.js";
 import { update as resourceHasResourceUpdate } from "../../database/resource_has_resource/all.js";
 const database = {
@@ -50,7 +50,7 @@ export default async function(cartUuid, articleUuidArray) {
             }
             return insertObject
         }));
-        await initializeDatabaseCart();
+        await initializeResource("cart");
         await updateSessionResourceCart(cartData.resource_uuid, cartData.resource);
         await core.cache.session.rebuild("backend");
         return

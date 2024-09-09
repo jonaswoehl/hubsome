@@ -27,7 +27,7 @@ const core = {
         }
     }
 }
-import { getResourceByKey, initializeDatabasePromotion } from "../../core/cache/core.js";
+import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
 
 export default async function (promotionData) {
     try {
@@ -45,7 +45,7 @@ export default async function (promotionData) {
                 await database.field.shared.updateResourceField("promotion", uuid, value, fieldData);
             }
         }
-        await initializeDatabasePromotion();
+        await initializeResource("promotion");
         await core.cache.session.rebuild();
         return getResourceByKey("promotion", "uuid", uuid)
     } catch(error) {

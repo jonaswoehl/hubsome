@@ -10,13 +10,10 @@ const database = {
     }
 }
 
-import { initializeDatabaseSetting } from "../../../core/cache/core.js";
+import { initializeResource } from "../../../core/cache/core.js";
 import { rebuild } from "../../../core/cache/session.js";
 const core = {
     cache: {
-        core: {
-            initializeDatabaseSetting
-        },
         session: {
             rebuild
         }
@@ -26,7 +23,7 @@ const core = {
 export default async function (socialData) {
     try {
         await database.setting.core.social.update(socialData);
-        await core.cache.core.initializeDatabaseSetting();
+        await initializeResource("setting");
         await core.cache.session.rebuild();
         const socialDataUpdated = await database.setting.core.social.get();
         return socialDataUpdated

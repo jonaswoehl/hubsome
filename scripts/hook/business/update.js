@@ -19,13 +19,9 @@ const database = {
     }
 }
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeDatabaseBusiness, initializeDatabaseVacancy } from "../../core/cache/core.js";
+import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
 const core = {
     cache: {
-        core: {
-            initializeDatabaseBusiness,
-            initializeDatabaseVacancy
-        },
         session: {
             rebuild
         }
@@ -54,8 +50,9 @@ export default async function (businessData) {
                 await database.field.shared.updateResourceField("business", uuid, value, fieldData);
             }
         }
-        await core.cache.core.initializeDatabaseBusiness();
-        await core.cache.core.initializeDatabaseVacancy();
+        for (const resource of ["business", "vacancy"]) {
+            await initializeResource(resource)
+        }
         await core.cache.session.rebuild();
         linkage.server.triggerUpdate("business");
         return getResourceByKey("business", "uuid", uuid)

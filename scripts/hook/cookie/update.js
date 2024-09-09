@@ -7,7 +7,7 @@ const database = {
     }
 }
 
-import { getResourceByKey, initializeDatabaseCookie } from "../../core/cache/core.js";
+import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -24,7 +24,7 @@ export default async function (cookieData) {
         }
         const { uuid } = cookieData;
         await database.cookie.data.update(cookieData);
-        await initializeDatabaseCookie();
+        await initializeResource("cookie");
         await core.cache.session.rebuild();
         return getResourceByKey("cookie", "uuid", uuid)
     } catch(error) {

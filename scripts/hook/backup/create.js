@@ -16,7 +16,7 @@ class BackupInit {
     }
 }
 
-import { initializeDatabaseBackup, getResourceByKey } from "../../core/cache/core.js";
+import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -42,7 +42,7 @@ export default async function(backupData) {
     const fileData = await fileBackupCreate(backupData, backupContent);
     backupData.file_uuid = fileData.uuid;
     await database.backup.data.create(backupData);
-    await initializeDatabaseBackup();
+    await initializeResource("backup");
     await core.cache.session.rebuild("backend");
     return getResourceByKey("backup", "uuid", uuid)
 }

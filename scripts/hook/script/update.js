@@ -12,7 +12,7 @@ const database = {
         }
     }
 }
-import { initializeDatabaseScript, getResourceByKey, initializeDatabaseCookie } from "../../core/cache/core.js";
+import { initializeResource, getResourceByKey } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -27,8 +27,9 @@ export default async function (scriptData) {
         const { uuid } = scriptData;
         await database.script.data.update(scriptData);
         await updateExtendableResources("script", scriptData, extendableResources);
-        await initializeDatabaseCookie();
-        await initializeDatabaseScript();
+        for (const resource of ["cookie", "script"]) {
+            await initializeResource(resource);
+        }
         await core.cache.session.rebuild();
         return getResourceByKey("script", "uuid", uuid)
     } catch(error) {

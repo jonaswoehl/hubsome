@@ -27,7 +27,7 @@ const database = {
 
 import getForResource from "../file/media/get-for-resource.js";
 import fileSharedDelete from "../file/shared/delete.js";
-import { initializeDatabaseField, initializeDatabaseFile, initializeDatabaseResource } from "../../core/cache/core.js";
+import { initializeResource } from "../../core/cache/core.js";
 const hook = {
     "file/media/get-for-resource": getForResource,
     "file/shared/delete": fileSharedDelete
@@ -64,8 +64,9 @@ export default async function (resourceUuid) {
             }
         }
         await database.setup.initialize.deleteTable(resourceData.code);
-        await initializeDatabaseResource();
-        await initializeDatabaseField();
+        for (const resource of ["field", "resource"]) {
+            await initializeResource(resource)
+        }
         await core.cache.session.rebuild();
         return true
     } catch(error) {

@@ -20,7 +20,7 @@ const database = {
     }
 }
 import { rebuild } from "../../core/cache/session.js";
-import { initializeDatabaseApi, initializeDatabaseToken } from "../../core/cache/core.js";
+import { initializeResource } from "../../core/cache/core.js";
 const core = {
     cache: {
         session: {
@@ -35,8 +35,9 @@ export default async function (uuid) {
         await database.token.data.remove(apiData.token_uuid);
         await database.api.data.remove(uuid);
         await database.resource_has_resource.all.removeResource("api", uuid);
-        await initializeDatabaseApi();
-        await initializeDatabaseToken();
+        for (const resource of ["api", "token"]) {
+            await initializeResource(resource)
+        }
         await core.cache.session.rebuild();
         return true
     } catch (error) {

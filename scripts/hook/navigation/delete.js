@@ -21,7 +21,7 @@ const core = {
         }
     }
 }
-import { initializeDatabaseNavigation } from "../../core/cache/core.js";
+import { initializeResource } from "../../core/cache/core.js";
 import sectionDelete from "../section/delete.js";
 const hook = {
     "section/delete": sectionDelete
@@ -36,6 +36,6 @@ export default async function (navigationUuid) {
         }
     }
     await database.resource_has_resource.all.removeResource("navigation", navigationUuid);
-    await initializeDatabaseNavigation();
+    await initializeResource("navigation");
     await core.cache.session.rebuild();
 }

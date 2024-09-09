@@ -7,7 +7,7 @@ const database = {
         }
     }
 }
-import { initializeDatabaseFile, initializeDatabaseVacancy } from "../../core/cache/core.js";
+import { initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 import deleteForResource from "../file/media/delete-for-resource.js";
 const core = {
@@ -26,8 +26,9 @@ export default async function (vacancyUuid) {
         }
         await database.vacancy.data.remove(vacancyUuid);
         await deleteForResource("vacancy", vacancyUuid);
-        await initializeDatabaseVacancy();
-        await initializeDatabaseFile();
+        for (const resource of ["file", "vacancy"]) {
+            await initializeResource(resource)
+        }
         await core.cache.session.rebuild();
         return true
     } catch(error) {

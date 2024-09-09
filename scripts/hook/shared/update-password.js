@@ -7,7 +7,7 @@ const database = {
     }
 }
 
-import { initializeDatabaseResource, initializeDatabaseAdvisor, initializeDatabaseMember, initializeDatabaseUser } from "../../core/cache/core.js";
+import { initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -28,17 +28,7 @@ const session = {
 
 export default async function (resource, resourceUuid, password) {
     await database.shared.data.updateProperty(resource, resourceUuid, "password", encrypt(password));
-    switch (resource) {
-        case "advisor":
-            await initializeDatabaseAdvisor();
-            break;
-        case "member":
-            await initializeDatabaseMember();
-            break;
-        case "user":
-            await initializeDatabaseMember();
-            break;
-    }
+    await initializeResource(resource);
     const sessionIds = session.registry.getSessionIdsByResource(resourceUuid);
     for (const sessionId of sessionIds) {
         await core.cache.session.rebuild(resource === "user" ? "backend" : "frontend", sessionId)

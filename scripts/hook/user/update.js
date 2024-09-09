@@ -1,4 +1,4 @@
-import { getResourceByKey, initializeDatabaseRole, initializeDatabaseUser } from "../../core/cache/core.js";
+import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
 import { update } from "../../database/user/data.js";
 const database = {
     user: {
@@ -22,8 +22,9 @@ export default async function (userData) {
             uuid
         } = userData;
         await database.user.data.update(userData);
-        await initializeDatabaseUser();
-        await initializeDatabaseRole();
+        for (const resource of ["user", "role"]) {
+            await initializeResource(resource)
+        }
         await core.cache.session.rebuild();
         return getResourceByKey("user", "uuid", uuid);
     } catch(error) {

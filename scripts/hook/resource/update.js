@@ -1,4 +1,4 @@
-import { getResourceByKey, initializeDatabaseField, initializeDatabaseResource } from "../../core/cache/core.js";
+import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
 import { update, get } from "../../database/resource/data.js";
 import { rebuild } from "../../core/cache/session.js";
 import { renameTable } from "../../database/setup/initialize.js";
@@ -57,7 +57,7 @@ export default async function (resourceData) {
                     item.resource = resourceData.code;
                     await database.field.data.update(item, true);
                 }
-                await initializeDatabaseField();
+                await initializeResource("field");
             }
             const resourceMedia = await hook["file/media/get-for-resource"](resourceDataOriginal.code);
             if (resourceMedia) {
@@ -70,7 +70,7 @@ export default async function (resourceData) {
                 })
             }
         }
-        await initializeDatabaseResource(); 
+        await initializeResource("resource");
         await core.cache.session.rebuild();
         return getResourceByKey("resource", "uuid", resourceData.uuid)
     } catch(error) {

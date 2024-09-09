@@ -1,5 +1,5 @@
 import { get, remove } from "../../database/cart/data.js";
-import { extendResource } from "../../database/cart/shared.js";
+import { extend } from "../../database/cart/shared.js";
 import { create as createOrder } from "../../database/order/data.js";
 import { getSnapshotFromArticle } from "../../database/order/shared.js";
 import { add } from "../../database/resource_has_resource/data.js";
@@ -10,7 +10,7 @@ const database = {
             remove
         },
         shared: {
-            extendResource
+            extend
         }
     },
     order: {
@@ -24,7 +24,7 @@ const database = {
         }
     }
 }
-import { getResourceByKey, initializeDatabaseCart, initializeDatabaseOrder } from "../../core/cache/core.js";
+import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
 import { create } from "../../shared/uuid.js";
 const shared = {
     uuid: {
@@ -51,7 +51,7 @@ export default async function(cartUuid, orderData) {
             orderData.uuid = shared.uuid.create();
         }
         const cartData = await database.cart.data.get(cartUuid);
-        await database.cart.shared.extendResource(cartData);
+        await database.cart.shared.extend(cartData);
         if (!cartData.article || !Array.isArray(cartData.article) || cartData.article.length === 0) {
             throw `no articles in cart ${cartData.uuid}`
         }
@@ -66,7 +66,7 @@ export default async function(cartUuid, orderData) {
         await hook["cart/delete"](cartUuid, {
             cache_rebuild: false
         });
-        await initializeDatabaseOrder();
+        await initializeResource("order");
         await core.cache.session.rebuild();
         return getResourceByKey("order", "uuid", orderData.uuid)
     } catch(error) {

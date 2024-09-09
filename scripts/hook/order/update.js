@@ -1,4 +1,4 @@
-import { getResourceByKey, initializeDatabaseOrder } from "../../core/cache/core.js";
+import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 import { update as orderDataUpdate } from "../../database/order/data.js";
 import { getSnapshotFromArticle } from "../../database/order/shared.js";
@@ -68,7 +68,7 @@ export default async function (orderData, articleUuidArray) {
                 }
             }
         }) ?? null);
-        await initializeDatabaseOrder();
+        await initializeResource("order");
         await core.cache.session.rebuild();
         return getResourceByKey("order", "uuid", orderData.uuid)
     } catch(error) {

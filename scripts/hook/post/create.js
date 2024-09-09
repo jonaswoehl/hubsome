@@ -6,7 +6,7 @@ const database = {
 }
 import * as shared from "../../shared/index.js";
 import { validate } from "../../route/slug.js";
-import { initializeDatabasePost } from "../../core/cache/core.js";
+import { initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 import { getResourceByKey } from "../../core/cache/core.js";
 const core = {
@@ -40,7 +40,7 @@ export default async function(postData) {
         const uuid = shared.uuid.create();
         postData.uuid = uuid;
         await database.post.data.create(postData);
-        await initializeDatabasePost();
+        await initializeResource("post");
         await core.cache.session.rebuild();
         return getResourceByKey("post", "uuid", uuid)
     } catch(error) {

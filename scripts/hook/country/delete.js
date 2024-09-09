@@ -6,7 +6,7 @@ const database = {
         }
     }
 }
-import { initializeDatabaseCountry, initializeDatabaseBusiness } from "../../core/cache/core.js";
+import { initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -19,8 +19,9 @@ const core = {
 export default async function (uuid) {
     try {
         await database.country.data.remove(uuid);
-        await initializeDatabaseCountry();
-        await initializeDatabaseBusiness();
+        for (const resource of ["business", "country"]) {
+            await initializeResource(resource)
+        }
         await core.cache.session.rebuild();
         return true
     } catch (error) {

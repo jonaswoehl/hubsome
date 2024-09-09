@@ -17,14 +17,10 @@ const database = {
     }
 }
 
-import { initializeDatabaseLocale, initializeDatabaseSetting } from "../../../core/cache/core.js";
+import { initializeResource } from "../../../core/cache/core.js";
 import { rebuild } from "../../../core/cache/session.js";
 const core = {
     cache: {
-        core: {
-            initializeDatabaseLocale,
-            initializeDatabaseSetting
-        },
         session: {
             rebuild
         }
@@ -35,8 +31,9 @@ export default async function (languageData) {
     try {
         await database.setting.core.language.update(languageData);
         await database.locale.data.updateLanguageAvailable();
-        await core.cache.core.initializeDatabaseSetting();
-        await core.cache.core.initializeDatabaseLocale();
+        for (const resource of ["locale", "setting"]) {
+            await initializeResource(resource);
+        }
         const settingUpdated = await database.setting.core.language.get();
         await core.cache.session.rebuild();
         return settingUpdated

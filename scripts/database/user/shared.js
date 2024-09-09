@@ -13,6 +13,7 @@ const database = {
         config: userConfig
     }
 }
+import { resetIfInvalid } from "./config.js";
 
 async function extend(userItem) {
     try {
@@ -21,6 +22,10 @@ async function extend(userItem) {
         userItem.role = await database.role.data.get(userItem.role_uuid);
         if (userItem.role) {
             await database.role.shared.extend(userItem.role)
+        }
+        const configReset = await resetIfInvalid(userItem.uuid, userItem.config);
+        if (configReset) {
+            userItem.config = configReset
         }
         markField("user", userItem);
         await extendFieldData(userItem);

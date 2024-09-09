@@ -7,14 +7,10 @@ const database = {
         }
     }
 }
-import { initializeDatabaseArticle, initializeDatabaseFile } from "../../core/cache/core.js";
+import { initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
-        core: {
-            initializeDatabaseArticle,
-            initializeDatabaseFile
-        },
         session: {
             rebuild
         }
@@ -27,8 +23,9 @@ export default async function (articleUuid) {
         await database.article.data.remove(articleUuid);
         await sharedRemove(articleUuid, "article");
         await deleteForResource("article", articleUuid);
-        await core.cache.core.initializeDatabaseArticle();
-        await core.cache.core.initializeDatabaseFile();
+        for (const resource of ["article", "file"]) {
+            await initializeResource(resource)
+        }
         await core.cache.session.rebuild();
         return true
     } catch(error) {

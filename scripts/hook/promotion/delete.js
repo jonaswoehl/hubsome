@@ -10,7 +10,7 @@ const database = {
 }
 
 import { rebuild } from "../../core/cache/session.js";
-import { initializeDatabaseFile, initializeDatabasePromotion } from "../../core/cache/core.js";
+import { initializeResource } from "../../core/cache/core.js";
 const core = {
     cache: {
         session: {
@@ -23,8 +23,9 @@ export default async function (uuid) {
     try {
         await database.promotion.data.remove(uuid);
         await deleteForResource("promotion", uuid);
-        await initializeDatabasePromotion();
-        await initializeDatabaseFile();
+        for (const resource of ["file", "promotion"]) {
+            await initializeResource(resource)
+        }
         await core.cache.session.rebuild();
         return true
     } catch(error) {

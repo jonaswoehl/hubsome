@@ -214,7 +214,7 @@ async function updateCart(resourceUuid, resource, sessionId) {
         const cartAll = await database.cart.all.getByResource(resource, resourceUuid);
         if (cartAll) {
             for (const item of cartAll) {
-                await database.cart.shared.extendResource(item);
+                await database.cart.shared.extend(item);
             }
         }
         const cacheSession = get(sessionId, "frontend");
@@ -232,7 +232,7 @@ async function updateSessionResourceCart(resourceUuid, resource) {
         const cartAll = await database.cart.all.getByResource(resource, resourceUuid);
         if (cartAll) {
             for (const item of cartAll) {
-                await database.cart.shared.extendResource(item);
+                await database.cart.shared.extend(item);
             }
         }
         for (const item of sessionId) {

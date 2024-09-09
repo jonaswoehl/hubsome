@@ -11,8 +11,7 @@ const database = {
     }
 }
 
-import { getResourceByKey, initializeDatabaseField, get } from "../../core/cache/core.js";
-import { initializeResource } from "./update.js";
+import { getResourceByKey, initializeResource, get } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -53,7 +52,7 @@ export default async function (fieldUuid) {
             }
         }
         await database.field.data.remove(fieldUuid);
-        await initializeDatabaseField();
+        await initializeResource("field");
         await initializeResource(resource);
         await core.cache.session.rebuild();
         return true

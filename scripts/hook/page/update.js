@@ -21,14 +21,9 @@ const database = {
     }
 }
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeDatabasePage, initializeDatabaseNavigation, initializeDatabaseLocale } from "../../core/cache/core.js";
+import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
 const core = {
     cache: {
-        core: {
-            initializeDatabasePage,
-            initializeDatabaseNavigation,
-            initializeDatabaseLocale
-        },
         session: {
             rebuild
         }
@@ -63,9 +58,9 @@ export default async function(pageData) {
             }
         }
         await locale.dictionary.indexSite("page", pageData);
-        await core.cache.core.initializeDatabaseLocale();
-        await core.cache.core.initializeDatabasePage();
-        await core.cache.core.initializeDatabaseNavigation();
+        for (const resource of ["locale", "page", "navigation"]) {
+            await initializeResource(resource)
+        }
         await core.cache.session.rebuild();
         return getResourceByKey("page", "uuid", uuid)
     } catch(error) {

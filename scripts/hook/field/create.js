@@ -12,8 +12,7 @@ const database = {
 }
 
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeDatabaseField, initializeDatabaseResource } from "../../core/cache/core.js";
-import { initializeResource } from "./update.js";
+import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
 const core = {
     cache: {
         session: {
@@ -34,10 +33,10 @@ export default async function (fieldData) {
         fieldData.uuid = uuid;
         await database.field.data.create(fieldData);
         await database.field.shared.createResourceField(fieldData);
-        await initializeDatabaseField();
+        await initializeResource("field");
         await initializeResource(resource);
         if (!resourceField.includes(resource)) {
-            await initializeDatabaseResource();
+            await initializeResource("resource")
         }
         await core.cache.session.rebuild();
         return getResourceByKey("field", "uuid", uuid)

@@ -45,7 +45,7 @@ const extendableResources = [
  * @param {Object} cartItem the cart item object that should be extended with the additional information
  * @returns the extended cart object
  */
-async function extendResource(cartItem) {
+async function extend(cartItem) {
     try {
         await sharedExtend(cartItem, "cart", extendableResources);
         cartItem.article = sortByAmount(cartItem.article);
@@ -122,5 +122,5 @@ export {
     calculateTotal, 
     getItemAmount,
     sortByAmount, 
-    extendResource
+    extend
 }

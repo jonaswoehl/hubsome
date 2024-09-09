@@ -14,7 +14,7 @@ const database = {
 }
 
 import { rebuild } from "../../core/cache/session.js";
-import { initializeDatabaseComponent, initializeDatabaseRole, initializeDatabaseUser } from "../../core/cache/core.js";
+import { initializeResource } from "../../core/cache/core.js";
 const core = {
     cache: {
         session: {
@@ -27,9 +27,9 @@ export default async function (uuid) {
     try {
         await database.role.data.remove(uuid);
         await database.resource_has_resource.all.removeResource("role", uuid);
-        await initializeDatabaseRole();
-        await initializeDatabaseComponent();
-        await initializeDatabaseUser();
+        for (const resource of ["component", "role", "user"]) {
+            await initializeResource(resource)
+        }
         await core.cache.session.rebuild();
         return true
     } catch(error) {

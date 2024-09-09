@@ -7,12 +7,9 @@ const database = {
     }
 }
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeDatabaseVacancy } from "../../core/cache/core.js";
+import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
 const core = {
     cache: {
-        core: {
-            initializeDatabaseVacancy
-        },
         session: {
             rebuild
         }
@@ -32,7 +29,7 @@ export default async function (vacancyData) {
             throw "missing updated_by"
         }
         await database.vacancy.data.update(vacancyData);
-        await initializeDatabaseVacancy();
+        await initializeResource("vacancy");
         await core.cache.session.rebuild();
         return getResourceByKey("vacancy", "uuid", uuid);
     } catch(error) {

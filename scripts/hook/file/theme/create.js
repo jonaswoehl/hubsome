@@ -16,13 +16,11 @@ const database = {
 }
 
 import { rebuild } from "../../../core/cache/session.js";
-import { initializeDatabaseFile, initializeDatabaseTheme, getResourceByKey } from "../../../core/cache/core.js";
+import { initializeResource, getResourceByKey } from "../../../core/cache/core.js";
 const core = {
     cache: {
         core: {
-            getResourceByKey,
-            initializeDatabaseFile,
-            initializeDatabaseTheme
+            getResourceByKey
         },
         session: {
             rebuild
@@ -64,8 +62,9 @@ export default async function (buffer, createdBy) {
         }
         await database.file.data.create(fileData);
         await database.theme.data.create(themeData);
-        await core.cache.core.initializeDatabaseFile();
-        await core.cache.core.initializeDatabaseTheme();
+        for (const resource of ["file", "theme"]) {
+            await initializeResource(resource)
+        }
         await core.cache.session.rebuild();
         return getResourceByKey("theme", "uuid", uuid)
     } catch(error) {

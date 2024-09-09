@@ -1,6 +1,6 @@
 import { create as createUuid } from "../../../shared/uuid.js";
 import * as file from "../../../file/index.js";
-import { initializeDatabaseFile, getResourceByKey } from "../../../core/cache/core.js";
+import { initializeResource, getResourceByKey } from "../../../core/cache/core.js";
 import { promises as fs } from "fs";
 import { data as databaseFileData } from "../../../database/file/index.js";
 import { rebuild } from "../../../core/cache/session.js";
@@ -11,8 +11,7 @@ import path from "path";
 const core = {
     cache: {
         core: {
-            getResourceByKey,
-            initializeDatabaseFile
+            getResourceByKey
         },
         session: {
             rebuild
@@ -52,7 +51,7 @@ export default async function (buffer, fileData) {
         try {
             await file.system.generateThumbnail(buffer, fileDataCreated)
         } catch(error) {}
-        await core.cache.core.initializeDatabaseFile();
+        await initializeResource("file");
         await core.cache.session.rebuild();
         initializeMediaCache()
         return core.cache.core.getResourceByKey("file", "uuid", uuid, false)

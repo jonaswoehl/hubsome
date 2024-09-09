@@ -30,13 +30,9 @@ const shared = {
     }
 }
 import { rebuild } from "../../../core/cache/session.js";
-import { initializeDatabaseArticle, initializeDatabaseBusiness } from "../../../core/cache/core.js";
+import { initializeResource } from "../../../core/cache/core.js";
 const core = {
     cache: {
-        core: {
-            initializeDatabaseArticle,
-            initializeDatabaseBusiness
-        },
         session: {
             rebuild
         }
@@ -97,14 +93,7 @@ export default async function (importUuid, userUuid) {
                         await database.shared.data.updateProperty(importData.resource, insertUuid, insertKey, dataset[insertKey])
                     }
                 }
-                switch (importData.resource) {
-                    case "article":
-                        await initializeDatabaseArticle();
-                        break;
-                    case "business":
-                        await initializeDatabaseBusiness();
-                        break;
-                }
+                await initializeResource(importData.resource);
                 await core.cache.session.rebuild();
             } catch(error) {}
         }

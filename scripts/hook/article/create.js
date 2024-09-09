@@ -3,7 +3,7 @@ const database = {
     article
 }
 import * as shared from "../../shared/index.js";
-import { initializeDatabaseArticle, addDatabaseArticle } from "../../core/cache/core.js";
+import { addDatabaseArticle } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 import { getResourceByKey } from "../../core/cache/core.js";
 const core = {

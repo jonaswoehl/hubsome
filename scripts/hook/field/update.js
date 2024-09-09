@@ -1,4 +1,4 @@
-import { getResourceByKey, initializeDatabaseAdvisor, initializeDatabaseArticle, initializeDatabaseBusiness, initializeDatabaseField, initializeDatabaseMember, initializeDatabaseMembership, initializeDatabasePage, initializeDatabasePost, initializeDatabasePromotion, initializeDatabaseUser } from "../../core/cache/core.js";
+import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
 import { get, update } from "../../database/field/data.js";
 const database = {
     field: {
@@ -31,7 +31,7 @@ export default async function (fieldData) {
         } = fieldData;
         const fieldDataBefore = await database.field.data.get(uuid);
         await database.field.data.update(fieldData);
-        await initializeDatabaseField();
+        await initializeResource("field");
         if (fieldDataBefore.localize !== fieldData.localize) {
             await locale.dictionary.index(fieldData.resource);
         }
@@ -43,41 +43,4 @@ export default async function (fieldData) {
     } catch(error) {
         throw error
     }
-}
-
-async function initializeResource(resource) {
-    switch (resource) {
-        case "article":
-            await initializeDatabaseArticle();
-            break;
-        case "advisor":
-            await initializeDatabaseAdvisor();
-            break;
-        case "business":
-            await initializeDatabaseBusiness();
-            break;
-        case "member":
-            await initializeDatabaseMember();
-            break;
-        case "membership":
-            await initializeDatabaseMembership();
-            break;
-        case "page":
-            await initializeDatabasePage();
-            break;
-        case "post":
-            await initializeDatabasePost();
-            break;
-        case "promotion":
-            await initializeDatabasePromotion();
-            break;
-        case "user":
-            await initializeDatabaseUser();
-            break;
-    }
-    return true
-}
-
-export { 
-    initializeResource
 }

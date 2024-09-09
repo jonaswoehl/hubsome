@@ -25,11 +25,10 @@ import { promises as fs } from "fs";
 
 import deleteForResource from "../media/delete-for-resource.js";
 import { rebuild } from "../../../core/cache/session.js";
-import { initializeDatabaseFile, getResourceByKey } from "../../../core/cache/core.js";
+import { initializeResource, getResourceByKey } from "../../../core/cache/core.js";
 const core = {
     cache: {
         core: {
-            initializeDatabaseFile,
             getResourceByKey
         },
         session: {
@@ -71,7 +70,7 @@ export default async function (buffer, fileData) {
                 } catch(error) {}
                 break;
         }
-        await core.cache.core.initializeDatabaseFile();
+        await initializeResource("file");
         await core.cache.session.rebuild();
         return core.cache.core.getResourceByKey("file", "uuid", fileData.uuid, false)
     } catch(error) {
