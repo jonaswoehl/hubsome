@@ -28,12 +28,14 @@
                         <label for="email">E-Mail</label>
                         <input type="text" name="email" value="{{email}}" placeholder="E-Mail">
                         <label for="business">Unternehmen</label>
-                        <select name="business">
-                            <option value="" {{#unless business_uuid}}selected{{/unless}}>-</option>
-                            {{#foreach @root.business}}
-                                <option value="{{uuid}}" {{#has uuid "===" ../business_uuid}}selected{{/has}}>{{name}}</option>
-                            {{/foreach}}
-                        </select>
+                        {{#async}}
+                            <select name="business">
+                                <option value="" {{#unless business_uuid}}selected{{/unless}}>-</option>
+                                {{#foreach @root.business}}
+                                    <option value="{{uuid}}" {{#has uuid "===" ../business_uuid}}selected{{/has}}>{{name}}</option>
+                                {{/foreach}}
+                            </select>
+                        {{/async}}
                         <label for="division">Abteilung</label>
                         <select name="division">
                             <option value="" {{#unless division_uuid}}selected{{/unless}}>-</option>
