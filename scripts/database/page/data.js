@@ -61,7 +61,6 @@ function get(pageUuid, resourceCode) {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    await database.page.shared.extend(results[0])
                     resolve(results[0])
                 } else {
                     resolve(null)
@@ -81,7 +80,6 @@ function getBySlug(slug) {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    await database.page.shared.extend(results[0])
                     resolve(results[0])
                 } else {
                     resolve(null)

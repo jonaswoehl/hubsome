@@ -8,7 +8,7 @@ import * as guestData from "../guest/data.js";
 import * as memberData from "../member/data.js";
 import * as advisorData from "../advisor/data.js";
 import * as setting from "../setting/index.js";
-import { getResourceByKey } from "../../core/cache/core.js";
+import { get } from "../../core/cache/core.js";
 const database = {
     api: {
         data: apiData
@@ -52,7 +52,8 @@ async function extend(cartItem) {
         cartItem.total = calculateTotal(cartItem.article)
         cartItem.issuer = await database[cartItem.resource].data.get(cartItem.resource_uuid);
         cartItem.currency = null;
-        const coreBusinessUuid = await database.setting.core.brand.getBusiness();
+        const setting = get("setting");
+        const coreBusinessUuid = setting.core.brand.business.uuid;
         if (coreBusinessUuid) {
             const businessData = await database.business.data.get(coreBusinessUuid);
             if (businessData.country_uuid) {
