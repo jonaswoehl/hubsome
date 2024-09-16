@@ -2,12 +2,6 @@ import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 import * as file from "../../file/index.js";
 
-class InitConfig {
-    constructor() {
-        this.property = null
-    }
-}
-
 function create(articleData) {
     return new Promise(function (resolve, reject) {
         try {
@@ -17,7 +11,6 @@ function create(articleData) {
                 name = null,
                 slug = null,
                 page_uuid = null,
-                config = null,
                 version = false,
                 active = false,
                 description = null,
@@ -34,8 +27,8 @@ function create(articleData) {
                 throw "missing created_by"
             }
             connection.query({
-                sql: "INSERT INTO article (uuid, reference_number, name, price_sales, price_cost, stock, slug, page_uuid, config, version, active, description, vendor_uuid, currency_uuid, unit_uuid, tax_rate_uuid, created_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                values: [uuid, reference_number, name, price_sales, price_cost, stock, slug, page_uuid, config, version, active, description, vendor_uuid, currency_uuid, unit_uuid, tax_rate_uuid, created_by]
+                sql: "INSERT INTO article (uuid, reference_number, name, price_sales, price_cost, stock, slug, page_uuid, version, active, description, vendor_uuid, currency_uuid, unit_uuid, tax_rate_uuid, created_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                values: [uuid, reference_number, name, price_sales, price_cost, stock, slug, page_uuid, version, active, description, vendor_uuid, currency_uuid, unit_uuid, tax_rate_uuid, created_by]
             }, function (error, results, fields) {
                 if (error) {
                     throw error
@@ -58,7 +51,6 @@ function get(uuid) {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    results[0].config = JSON.parse(results[0].config);
                     resolve(results[0])
                 } else {
                     resolve(null)
@@ -93,7 +85,6 @@ function getActive(uuid) {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    results[0].config = JSON.parse(results[0].config);
                     resolve(results[0]);
                 } else {
                     resolve(null)
@@ -113,7 +104,6 @@ function getByReferenceNumber(referenceNumber) {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    results[0].config = JSON.parse(results[0].config);
                     resolve(results[0]);
                 } else {
                     resolve(null)
@@ -191,7 +181,6 @@ function migrate(fileBuffer, fileType) {
                 reference_number: item.reference_number,
                 name: item.name,
                 type: item.type,
-                config: null,
                 active: true,
                 description: null,
                 description_internal: null,
@@ -199,21 +188,6 @@ function migrate(fileBuffer, fileType) {
             })
         }
         resolve();
-    })
-}
-
-function updateConfig(uuid, config) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "UPDATE article SET config=? WHERE uuid=?",
-            values: [JSON.stringify(config), uuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
     })
 }
 
@@ -233,14 +207,12 @@ function updateProperty(uuid, property, value) {
 }
 
 export {
-    InitConfig,
     create,
     get,
     getActive,
     getByReferenceNumber,
     update,
     migrate,
-    updateConfig,
     updateProperty,
     remove
 }

@@ -9,9 +9,6 @@ function get() {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    for (const article of results) {
-                        article.config = JSON.parse(article.config)
-                    }
                     resolve(results)
                 } else {
                     resolve(null)
@@ -31,9 +28,6 @@ function getActive() {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    for (const article of results) {
-                        article.config = JSON.parse(article.config)
-                    }
                     resolve(results)
                 } else {
                     resolve(null)
@@ -53,9 +47,6 @@ function getByType(type) {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    for (const article of results) {
-                        article.config = JSON.parse(article.config)
-                    }
                     resolve(results)
                 } else {
                     resolve(null)

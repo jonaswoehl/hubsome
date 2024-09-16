@@ -30,10 +30,6 @@ export default {
             type: "VARCHAR(36)",
             default: null
         },
-        config: {
-            type: "TEXT",
-            default: null
-        },
         version: {
             type: "BOOLEAN",
             default: 0

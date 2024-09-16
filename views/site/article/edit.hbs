@@ -119,6 +119,12 @@
                         <input type="number" step="0.01" name="price_sales" {{#if price_sales}}value="{{price_sales}}"{{else}}{{#if parent}}placeholder="{{parent.price_sales}}"{{else}}value="0.00"{{/if}}{{/if}}>
                         <label for="stock">Lagerbestand</label>
                         <input type="number" step="0.01" name="stock" value="{{stock}}">
+                        <label for="unit_uuid">Einheit</label>
+                        <select name="unit_uuid">
+                            {{#foreach @root.unit}}
+                                <option value="{{uuid}}" {{#has ../unit_uuid "===" uuid}}selected{{/has}}>{{name}} ({{symbol}})</option>
+                            {{/foreach}}
+                        </select>
                     </section>
                 </div>
                 <div>
