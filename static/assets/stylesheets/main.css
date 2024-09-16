@@ -589,15 +589,16 @@ form:has(> .resource-header) .tile:not(:last-of-type) {
 
 .overlay-status {
     position: fixed;
-    bottom: -2rem;
-    left: 0;
+    bottom: 2rem;
+    --width: 10vw;
+    right: calc(-1 * (var(--width) + 2rem));
     display: flex;
     place-content: center;
     place-items: center;
-    width: 100vw;
-    height: 2rem;
-    text-align: center;
-    padding: 0 2rem;
+    max-height: 4rem;
+    max-width: var(--width);
+    border-radius: var(--border-radius-regular);
+    padding: 1rem;
     background-color: rgba(255, 255, 255, 0.5);
     color: var(--color-primary-light);
     transition: all var(--transition-regular);
@@ -609,7 +610,7 @@ form:has(> .resource-header) .tile:not(:last-of-type) {
     }
 
     &:not(.hidden) {
-        bottom: 0;
+        right: 2rem;
         pointer-events: all;
         opacity: 1;
     }

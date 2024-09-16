@@ -26,7 +26,7 @@
     {{#foreach file filter=(concat "path:" root @root.connection.request.query.path) sort="name:ascending"}}
         {{#unless config.hidden}}
             <div class="item" data-uuid="{{uuid}}" {{#has type "===" "directory"}}{{on "click" "file/navigate-browser" option-file=this option-browser_id=../id option-root=../root}}{{/has}}>
-                <div>{{name}}{{#has type "===" "file"}}.{{this.extension}}{{/has}}</div>
+                <div>{{name}}{{#has type "===" "file"}}.{{this.extension}}{{/has}}{{#if version}}<span class="patch">Versionen</span>{{/if}}</div>
                 <div>{{#has type "===" "file"}}{{format "date" "dd.mm.yyyy hh:mm" updated_at}}{{/has}}</div>
                 <div>{{#filter @root.user (concat "uuid:" created_by)}}{{first_name}} {{last_name}}{{/filter}}</div>
                 <div>{{format "file_size" "mb" size}}</div>
