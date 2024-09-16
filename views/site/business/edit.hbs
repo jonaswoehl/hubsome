@@ -75,14 +75,6 @@
                         <label for="advisor">Berater</label>
                         {{> input/multi-select name="advisor" option=(sort @root.advisor "first_name:ascending") result=advisor}}
                     </section>
-                    <section class="tile">
-                        <label for="membership">{{terminology type="resource" term="membership"}}</label>
-                        <select name="membership">
-                            {{#foreach @root.membership}}
-                                <option value="{{uuid}}" {{#has uuid "===" ../membership_uuid}}selected{{/has}}>{{name}}</option>
-                            {{/foreach}}
-                        </select>
-                    </section>
                 </div>
             </div>
         </div>

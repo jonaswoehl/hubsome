@@ -28,9 +28,8 @@ const extendableResources = [
 async function extend(businessItem, options) {
     try {
         businessItem.country = businessItem.country_uuid ? await database.country.data.get(businessItem.country_uuid) : null;
-        businessItem.membership = businessItem.membership ? await database.membership.data.get(businessItem.membership_uuid) : null;
         
-        await sharedExtend(businessItem, "business", extendableResources);
+        await sharedExtend(businessItem, "business", extendableResources, options);
 
         businessItem.order = await database.order.all.getByResource("business", businessItem.uuid);
         if (businessItem.order) {

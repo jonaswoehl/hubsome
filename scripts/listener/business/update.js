@@ -19,7 +19,6 @@ export default async function (target, options, utility) {
             country_uuid: undefined,
             reference_number: undefined,
             website: undefined,
-            membership_uuid: undefined,
             email_update: undefined,
             active: undefined,
             advisor: [],
@@ -31,9 +30,6 @@ export default async function (target, options, utility) {
             switch (item.attributes.name) {
                 case "country":
                     businessData.country_uuid = item.value;
-                    break;
-                case "membership":
-                    businessData.membership_uuid = item.value;
                     break;
                 case "tag_external":
                 case "tag_internal":
