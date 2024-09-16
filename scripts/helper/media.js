@@ -274,7 +274,7 @@ export default function (options) {
 function initializeCache() {
     try {
         cacheMedia.clear();
-        const cacheCoreFile = core.cache.core.get("file", false);
+        const cacheCoreFile = core.cache.core.get("file");
         if (!cacheCoreFile) {
             return
         }

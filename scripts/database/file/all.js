@@ -48,9 +48,6 @@ function getByKind(kind) {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    results.map(async function (resultItem) {
-                        await database.file.shared.extend(resultItem)
-                    })
                     resolve(results)
                 } else {
                     resolve(null)
@@ -70,9 +67,6 @@ function getByPath(path) {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    for (const item of results) {
-                        await database.file.shared.extend(item)
-                    }
                     resolve(results)
                 } else {
                     resolve(null)
@@ -92,10 +86,6 @@ function getByPathRegex(pathRegex) {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    for (const resultItem of results) {
-                        resultItem.path_relative = resultItem.path.replace(pathRegex, "")
-                        await database.file.shared.extend(resultItem)
-                    }
                     resolve(results)
                 } else {
                     resolve(null)

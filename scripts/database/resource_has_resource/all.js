@@ -96,7 +96,7 @@ function update(sourceResource, sourceResourceUuid, code, dataArray) {
                 target_resource,
                 config = null
             } = item;
-            insertArray.push([code, sourceResourceUuid, sourceResource, target_resource_uuid, target_resource, JSON.stringify(config)])
+            insertArray.push([code, sourceResourceUuid, sourceResource, target_resource_uuid, target_resource, config ? JSON.stringify(config) : null])
         }
         connection.query({
             sql: "INSERT INTO resource_has_resource (code, source_resource_uuid, source_resource, target_resource_uuid, target_resource, config) VALUES ?",

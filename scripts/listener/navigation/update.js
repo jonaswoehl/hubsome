@@ -1,6 +1,7 @@
 export default async function (target, options, utility) {
     const { client, session, hook } = utility;
     try {
+        client.execute("toggleLoadingOverlay", true);
         const { uuid } = options;
         const { uuid: updated_by } = session.getIssuer();
         const navigationData = {
@@ -64,5 +65,11 @@ export default async function (target, options, utility) {
         navigationData.section = sections.length > 0 ? sections : null;
         await hook["navigation/update"](navigationData);
         await client.refresh();
-    } catch(error) {}
+        client.execute("toggleLoadingOverlay", false);
+        client.execute("displayStatusOverlay", "#overlay-status-success", `Navigation ${navigationData.name} erfolgreich aktualisiert.`);
+    } catch(error) {
+        client.execute("toggleLoadingOverlay", false);
+        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Aktualisieren der Navigation: ${error}`);
+        client.execute("toggleLoadingOverlay", false);
+    }
 }

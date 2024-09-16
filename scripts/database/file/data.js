@@ -35,7 +35,7 @@ function create(fileData) {
         }
         connection.query({
             sql: "INSERT INTO file (uuid, name, display_name, description, kind, type, path, extension, size, config, active, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, name, display_name, description, kind, type, path, extension, size, JSON.stringify(config), active, created_at, created_by]
+            values: [uuid, name, display_name, description, kind, type, path, extension, size, config ? JSON.stringify(config) : null, active, created_at, created_by]
         }, async function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -159,12 +159,10 @@ function removeNestedFilePath(parrentPath) {
     return new Promise(async function (resolve, reject) {
         let nestedFile = await getByPath(parrentPath);
         if (nestedFile.length > 0) {
-            nestedFile.forEach(async function (nestedFileItem, index) {
-                await remove(nestedFileItem.uuid);
-                if (index == nestedFile.length - 1) {
-                    resolve();
-                }
-            })
+            for (const nestedFileItem of nestedFile) {
+                await remove(nestedFileItem.uuid)
+            }
+            resolve()
         } else {
             resolve()
         }
@@ -179,13 +177,13 @@ function replace(fileData) {
             display_name,
             description,
             size,
-            config,
+            config = null,
             active,
             updated_by
         } = fileData;
         connection.query({
             sql: "UPDATE file SET name=?, display_name=?, description=?, size=?, config=?, active=?, updated_by=? WHERE uuid=?",
-            values: [name, display_name, description, size, JSON.stringify(config), active, updated_by, uuid]
+            values: [name, display_name, description, size, config ? JSON.stringify(config) : null, active, updated_by, uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -224,7 +222,7 @@ function update(fileData) {
         const fileDataBefore = await get(uuid);
         connection.query({
             sql: "UPDATE file SET name=?, display_name=?, description=?, size=?, config=?, active=?, updated_by=? WHERE uuid=?",
-            values: [name, display_name, description, size, JSON.stringify(config), active, updated_by, uuid]
+            values: [name, display_name, description, size, config ? JSON.stringify(config) : null, active, updated_by, uuid]
         }, async function (error, results, fields) {
             if (error) {
                 reject(error)
