@@ -1,19 +1,4 @@
-import { get as getTag } from "../tag/data.js";
-import { extend as extendTag } from "../tag/shared.js";
-import * as policy from "../policy/index.js";
 import { extend as sharedExtend } from "../shared/data.js";
-const database = {
-    policy,
-    tag: {
-        data: {
-            get: getTag
-        },
-        shared: {
-            extend: extendTag
-        }
-    }
-}
-
 const extendableResources = [
     {
         resource: "file",
@@ -29,15 +14,23 @@ const extendableResources = [
     }
 ]
 
-async function extend(fileItem) {
+async function extend(fileItem, options) {
     try {
         try {
-            if (fileItem.config) {
+            if (fileItem.config && typeof fileItem.config === "string") {
                 fileItem.config = JSON.parse(fileItem.config)
             }
-            await sharedExtend(fileItem, "file", extendableResources);
-            fileItem._resource = "file";
-        } catch(error) {}
+        } catch(error) {
+            console.trace(error)
+        }
+        switch (options?.issuer) {
+            case "shared_extend":
+                break;
+            default:
+                await sharedExtend(fileItem, "file", extendableResources, options);
+                break;
+        }
+        fileItem._resource = "file";
         return fileItem
     } catch(error) {
         throw error

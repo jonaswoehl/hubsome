@@ -8,11 +8,7 @@ export default async function (target, options, utility) {
         const { value: nameCustom } = target.find(function(item) {
             return item.attributes.name === "name"
         })
-        const { value: version } = target.find(function(item) {
-            return item.attributes.name === "version"
-        })
         fileData.name = nameCustom ?? fileData.name;
-        fileData.version = version ?? fileData.version;
         const { uuid: updated_by } = session.getIssuer();
         fileData.updated_by = updated_by;
         fileData.field = [];
@@ -70,6 +66,7 @@ export default async function (target, options, utility) {
             client.execute("toggleProgressOverlay", false);
         }
     } catch(error) {
+        console.trace(error)
         client.execute("toggleOverlay", "#overlay-file-update", false);
         client.execute("toggleLoadingOverlay", false);
         client.execute("toggleProgressOverlay", false);

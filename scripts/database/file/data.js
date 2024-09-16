@@ -1,17 +1,4 @@
-// --------------------------------------------------
-// needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database
-// --------------------------------------------------
-import * as config from "../../../config.js"
 import connection from "../setup/connection.js";
-import * as event from "../event/index.js";
-import * as fileShared from "./shared.js";
-const database = {
-    event: event,
-    file: {
-        shared: fileShared
-    },
-}
 import * as shared from "../../shared/index.js";
 
 function create(fileData) {
@@ -26,7 +13,7 @@ function create(fileData) {
             path,
             extension = null,
             size = null,
-            config = {},
+            config = null,
             active = true,
             created_at = new Date(),
             created_by
@@ -69,7 +56,6 @@ function get(fileUuid) {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    results[0] = await database.file.shared.extend(results[0])
                     resolve(results[0])
                 } else {
                     resolve(null)
@@ -122,7 +108,6 @@ function getByNameAndPath(name, pathName) {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    results[0] = await database.file.shared.extend(results[0])
                     resolve(results[0])
                 } else {
                     resolve(null)
@@ -142,7 +127,6 @@ function getByNameExtensionAndPath(name, extension, pathName) {
                 reject(error)
             } else {
                 if (results.length > 0) {
-                    results[0] = await database.file.shared.extend(results[0])
                     resolve(results[0])
                 } else {
                     resolve(null)
@@ -233,7 +217,7 @@ function update(fileData) {
             display_name = null,
             description = null,
             size = null,
-            config = {},
+            config = null,
             active = true,
             updated_by
         } = fileData;
@@ -289,46 +273,45 @@ function updatePath(fileUuid, pathNew) {
 // ----------
 // generic function for updating the paths of all nested items of a moved directory
 // ----------
-function updateNestedFilePath(method, parrentPathOld, parrentPathNew, parrentFileName) {
-    return new Promise(async function (resolve, reject) {
-        // get all files that are directly nested under the  moved file item
-        let nestedFile = await getByPath(parrentPathOld);
-        // make sure there is at least one nested file, else resolve()
-        if (nestedFile.length > 0) {
-            // iterate over the directly nested files
-            nestedFile.forEach(async function (nestedFileItem, index) {
-                switch (method) {
-                    // ----------
-                    // paths need to be updated after a parrent was moved (name stays the same)
-                    // update the path of each nested file by recalling the parent function
-                    // ----------
-                    case "move":
-                        if (parrentPathNew == "/") {
-                            await updatePath(nestedFileItem.uuid, parrentPathNew + parrentFileName)
-                        } else {
-                            await updatePath(nestedFileItem.uuid, parrentPathNew + "/" + parrentFileName)
-                        }
-                        break;
-                    // ----------
-                    // paths need to be updated after a parrent was renamed (location stays the same)
-                    // ----------
-                    case "rename":
-                        if (parrentPathNew == "/") {
-                            await updatePath(nestedFileItem.uuid, parrentPathNew)
-                        } else {
-                            await updatePath(nestedFileItem.uuid, parrentPathNew)
-                        }
-                        break;
+async function updateNestedFilePath(method, parrentPathOld, parrentPathNew, parrentFileName) {
+    // get all files that are directly nested under the  moved file item
+    const nestedFile = await getByPath(parrentPathOld);
+    // make sure there is at least one nested file
+    if (nestedFile.length === 0) {
+        return
+    }
+    // iterate over the directly nested files
+    let index = 0;
+    for (const nestedFileItem of nestedFile) {
+        switch (method) {
+            // ----------
+            // paths need to be updated after a parrent was moved (name stays the same)
+            // update the path of each nested file by recalling the parent function
+            // ----------
+            case "move":
+                if (parrentPathNew == "/") {
+                    await updatePath(nestedFileItem.uuid, parrentPathNew + parrentFileName)
+                } else {
+                    await updatePath(nestedFileItem.uuid, parrentPathNew + "/" + parrentFileName)
                 }
-                // if all nested files where processed, resolve the child function and hence the parent function as well
-                if (index == nestedFile.length - 1) {
-                    resolve()
+                break;
+            // ----------
+            // paths need to be updated after a parrent was renamed (location stays the same)
+            // ----------
+            case "rename":
+                if (parrentPathNew == "/") {
+                    await updatePath(nestedFileItem.uuid, parrentPathNew)
+                } else {
+                    await updatePath(nestedFileItem.uuid, parrentPathNew)
                 }
-            })
-        } else {
-            resolve()
+                break;
         }
-    })
+        // if all nested files where processed, resolve the child function and hence the parent function as well
+        if (index == nestedFile.length - 1) {
+            return
+        }
+        index++;
+    }
 }
 
 export { 
