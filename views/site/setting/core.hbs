@@ -599,6 +599,22 @@
         </form>
     </section>
 
+    <section>
+        <h1>Dateisystem</h1>
+        <p>
+            Lorem ipsum dolor sit amet consectetur adipisicing elit. Aspernatur maiores ex voluptates perferendis eaque delectus aliquid rerum quaerat illo, deserunt est reprehenderit omnis autem architecto quod enim eligendi earum iusto.
+        </p>
+        <div class="tile">
+            <details>
+                <summary>
+                    <div class="title">Caching</div>
+                </summary>
+                <button type="button" {{on "click" "core/cache/initialize-resource" option-resource="file"}}>Dateien</button>
+                <button type="button" {{on "click" "core/cache/initialize-resource" option-resource="page"}}>Seiten</button>
+            </details>
+        </div>
+    </section>
+
 {{#insert "style"}}
     <style>
         main {
