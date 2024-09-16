@@ -3,19 +3,27 @@ const frontend = ["index", "share"];
 const statics = ["assets", "media"];
 const routes = ["backend", "api"];
 
-const invalidCharacter = /\s|,|_|\/|\.|[äÄöÖüÜß]/g;
+const invalidCharacter = /\s|,|_|\/|\.|[äÄöÖüÜß]/;
+import { aliasMap } from "../../routes/frontend/site.js";
 
 function validate(slug) {
     const reserved = [...functional, ...frontend, ...statics, ...routes];
-    // reserved keywords
+
     if (reserved.some(function (reservedItem) {
         return reservedItem === slug
     })) {
         throw "reserved"
     }
-    // ----------
-    // second check: invalid characters
-    // ----------
+
+    if (aliasMap.size > 0) {
+        for (const [ key, value ] of aliasMap.entries()) {
+             if (key !== slug) {
+                continue
+             }
+             throw `slug ${key} already used by resource ${value}`
+        }
+    }
+    
     if (invalidCharacter.test(slug)) {
         throw "invalid character"
     }
