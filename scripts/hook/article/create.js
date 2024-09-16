@@ -3,7 +3,7 @@ const database = {
     article
 }
 import * as shared from "../../shared/index.js";
-import { addDatabaseArticle } from "../../core/cache/core.js";
+import { addResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 import { getResourceByKey } from "../../core/cache/core.js";
 const core = {
@@ -25,7 +25,7 @@ export default async function(articleData) {
         const uuid = shared.uuid.create();
         articleData.uuid = uuid;
         await database.article.data.create(articleData);
-        await addDatabaseArticle(uuid);
+        await addResource("article", uuid);
         await core.cache.session.rebuild();
         return getResourceByKey("article", "uuid", uuid)
     } catch(error) {

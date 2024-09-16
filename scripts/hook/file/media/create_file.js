@@ -1,7 +1,7 @@
 import { create as createUuid } from "../../../shared/uuid.js";
 import * as file from "../../../file/index.js";
 import path from "path";
-import { initializeResource, getResourceByKey } from "../../../core/cache/core.js";
+import { getResourceByKey, addResource, updateResource } from "../../../core/cache/core.js";
 import { promises as fs } from "fs";
 import { data as databaseFileData } from "../../../database/file/index.js";
 import { update } from "../../../database/resource_has_resource/all.js";
@@ -59,7 +59,8 @@ export default async function (buffer, mediaData, options) {
             }
         }
         
-        const resizeUuid = [];
+        const uuidCreated = [];
+        const uuidUpdated = [];
         const mediaRootPath = createMediaPathRelative(resource ?? "", uuid ?? "", type);
         let pathRelative = new RegExp("^" + mediaRootPath, "i").test(filePath) ? filePath : path.join(mediaRootPath, filePath && filePath !== "/" ? filePath : "");
         switch (type) {
@@ -156,9 +157,7 @@ export default async function (buffer, mediaData, options) {
                         extension: convertExtension,
                         path: pathRelative,
                         stat,
-                        resize: {
-                            version: true
-                        }
+                        resize: "version"
                     })
                 }
                 const pathAbsolute = makePathAbsolute(path.join(pathRelative, `${fileNameRoot}.${convertExtension}`), "media");
@@ -172,12 +171,11 @@ export default async function (buffer, mediaData, options) {
                     extension: convertExtension,
                     path: pathRelative,
                     stat,
-                    resize: {
-                        original: isOriginal
-                    }
+                    resize: isOriginal ? "original" : "version"
                 })
             }
-            await database.resource_has_resource.all.update("file", originalFileUuid, "version", resizeUuid.map(function(item) {
+            uuidCreated.push(originalFileUuid);
+            await database.resource_has_resource.all.update("file", originalFileUuid, "version", uuidCreated.map(function(item) {
                 return {
                     target_resource_uuid: item,
                     target_resource: "file"
@@ -206,41 +204,50 @@ export default async function (buffer, mediaData, options) {
                     active: fileExisting.active,
                     updated_by: created_by
                 }
-                await database.file.data.replace(fileDataReplacement)
-            } else {
-                const config = {};
-                const insertUuid = uuid ?? createUuid();
-                if (resize) {
-                    if (resize.original) {
-                        config.original = true;
-                    } else {
-                        resizeUuid.push(insertUuid);
-                        config.hidden = true;
-                    }
-                }
-                await database.file.data.create({
-                    uuid: insertUuid,
-                    name,
-                    kind: "media",
-                    type: "file",
-                    path,
-                    size: stat.size,
-                    extension,
-                    config,
-                    created_at: stat.ctime,
-                    created_by
-                })
+                await database.file.data.replace(fileDataReplacement);
+                uuidUpdated.push(fileExisting.uuid);
+                return
             }
+            let config = {};
+            const insertUuid = uuid ?? createUuid();
+            switch (resize) {
+                case undefined:
+                    config = null;
+                    break;
+                case "original":
+                    config.original = true;
+                    break;
+                case "version":
+                    config.hidden = true;
+                    uuidCreated.push(insertUuid);
+                    break;
+            }
+            await database.file.data.create({
+                uuid: insertUuid,
+                name,
+                kind: "media",
+                type: "file",
+                path,
+                size: stat.size,
+                extension,
+                config,
+                created_at: stat.ctime,
+                created_by
+            })
         }
 
         // allow control over caching
-        if (!options || options.rebuild_cache === undefined || options.rebuild_cache === true) {   
-            await initializeResource("file");
-            switch (resource) {
-                case "article":
-                    await initializeResource("article");
-                    break;
+        if (!options || options.rebuild_cache === undefined || options.rebuild_cache === true) {  
+            if (uuidCreated.length > 0) {
+                for (const uuid of uuidCreated) {
+                    await addResource("file", uuid);
+                }
             }
+            if (uuidUpdated.length > 0) {
+                for (const uuid of uuidUpdated) {
+                    await updateResource("file", uuid);
+                }
+            } 
             await core.cache.session.rebuild();
             initializeMediaCache();
             rebuildAliasMap();

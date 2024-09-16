@@ -11,7 +11,7 @@ const database = {
 }
 
 import { rebuild } from "../../../core/cache/session.js";
-import { initializeResource, getResourceByKey } from "../../../core/cache/core.js";
+import { initializeResource, getResourceByKey, updateResource } from "../../../core/cache/core.js";
 const core = {
     cache: {
         core: {
@@ -25,7 +25,6 @@ const core = {
 
 import { rename } from "../../../file/system.js";
 import { initializeCache as initializeMediaCache } from "../../../helper/media.js";
-import { resource_has_resource } from "../../../database/index.js";
 const file = {
     system: {
         rename
@@ -40,7 +39,8 @@ export default async function (fileData) {
         }
         await database.file.data.update(fileData);
         await updateExtendableResources("file", fileData, extendableResources);
-        for (const resource of ["file", "policy"]) {
+        await updateResource("file", fileData.uuid);
+        for (const resource of ["policy"]) {
             await initializeResource(resource)
         }
         await core.cache.session.rebuild();

@@ -9,7 +9,7 @@ const database = {
 }
 import { create as createUuid } from "../../shared/uuid.js";
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
+import { getResourceByKey, addResource, initializeResource } from "../../core/cache/core.js";
 const core = {
     cache: {
         session: {
@@ -25,7 +25,7 @@ export default async function (mailboxData) {
         const uuid = createUuid();
         mailboxData.uuid = uuid;
         await database.mailbox.data.create(mailboxData);
-        await initializeResource("mailbox");
+        await addResource("mailbox", uuid);
         await core.cache.session.rebuild();
         const mailboxCreated = getResourceByKey("mailbox", "uuid", uuid);
         try {

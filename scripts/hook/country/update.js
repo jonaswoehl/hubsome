@@ -7,7 +7,7 @@ const database = {
     }
 }
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
+import { getResourceByKey, initializeResource, updateResource } from "../../core/cache/core.js";
 const core = {
     cache: {
         session: {
@@ -22,7 +22,8 @@ export default async function (countryData) {
             uuid
         } = countryData;
         await database.country.data.update(countryData);
-        for (const resource of ["business", "country"]) {
+        await updateResource("country", uuid);
+        for (const resource of ["business"]) {
             await initializeResource(resource)
         }
         await core.cache.session.rebuild();

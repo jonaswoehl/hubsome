@@ -1,6 +1,6 @@
 import { create as createUuid } from "../../../shared/uuid.js";
 import * as file from "../../../file/index.js";
-import { initializeResource, getResourceByKey } from "../../../core/cache/core.js";
+import { getResourceByKey, addResource } from "../../../core/cache/core.js";
 import { promises as fs } from "fs";
 import { data as databaseFileData } from "../../../database/file/index.js";
 import { rebuild } from "../../../core/cache/session.js";
@@ -50,10 +50,10 @@ export default async function (buffer, fileData) {
         const fileDataCreated = await database.file.data.get(fileData.uuid);
         try {
             await file.system.generateThumbnail(buffer, fileDataCreated)
-        } catch(error) {}
-        await initializeResource("file");
+        } catch(error) {};
+        await addResource("file", fileData.uuid);
         await core.cache.session.rebuild();
-        initializeMediaCache()
+        initializeMediaCache();
         return core.cache.core.getResourceByKey("file", "uuid", uuid, false)
     } catch(error) {
         throw error

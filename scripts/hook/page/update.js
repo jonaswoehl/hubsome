@@ -21,7 +21,7 @@ const database = {
     }
 }
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
+import { getResourceByKey, initializeResource, updateResource } from "../../core/cache/core.js";
 const core = {
     cache: {
         session: {
@@ -57,10 +57,11 @@ export default async function(pageData) {
                 await database.field.shared.updateResourceField("page", uuid, value, fieldData);
             }
         }
-        await locale.dictionary.indexSite("page", pageData);
-        for (const resource of ["locale", "page", "navigation"]) {
+        await updateResource("page", pageData.uuid);
+        for (const resource of ["locale", "navigation"]) {
             await initializeResource(resource)
         }
+        await locale.dictionary.indexSite("page", pageData);
         await core.cache.session.rebuild();
         return getResourceByKey("page", "uuid", uuid)
     } catch(error) {

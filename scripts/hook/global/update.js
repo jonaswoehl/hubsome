@@ -1,6 +1,6 @@
 import { update } from "../../database/global/data.js";
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
+import { getResourceByKey, updateResource } from "../../core/cache/core.js";
 
 const database = {
     global: {
@@ -24,7 +24,7 @@ export default async function (globalData, ) {
             uuid
         } = globalData;
         await database.global.data.update(globalData);
-        await initializeResource("global");
+        await updateResource("global", uuid);
         await core.cache.session.rebuild();
         return getResourceByKey("global", "uuid", uuid)
     } catch (error) {

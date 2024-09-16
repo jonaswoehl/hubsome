@@ -12,7 +12,7 @@ const database = {
         }
     }
 }
-import { initializeResource, getResourceByKey } from "../../core/cache/core.js";
+import { initializeResource, getResourceByKey, updateResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -21,13 +21,15 @@ const core = {
         }
     }
 }
+import { extendableResources } from "../../database/script/shared.js";
 
 export default async function (scriptData) {
     try {
         const { uuid } = scriptData;
         await database.script.data.update(scriptData);
         await updateExtendableResources("script", scriptData, extendableResources);
-        for (const resource of ["cookie", "script"]) {
+        await updateResource("script", uuid);
+        for (const resource of ["cookie"]) {
             await initializeResource(resource);
         }
         await core.cache.session.rebuild();

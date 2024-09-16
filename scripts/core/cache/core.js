@@ -13,6 +13,13 @@ import { getLocalizableResources } from "../../locale/shared.js";
 const cache = new Map();
 const cacheLocalized = {};
 
+/**
+ * 
+ * @param {string} key 
+ * @param {string} localeRequested e.g. de, en
+ * @param {boolean} clone 
+ * @returns 
+ */
 function get(key, localeRequested, clone) {
     try {
         if (arguments.length === 2 && typeof arguments[1] === "boolean") {
@@ -35,6 +42,14 @@ function get(key, localeRequested, clone) {
     }
 }
 
+/**
+ * 
+ * @param {string} resource 
+ * @param {string} key 
+ * @param {any} value 
+ * @param {boolean} clone 
+ * @returns
+ */
 function getResourceByKey(resource, key, value, clone) {
     try {
         const cacheCore = get(resource, false);
@@ -45,7 +60,6 @@ function getResourceByKey(resource, key, value, clone) {
             return item[key] === value
         });
         if (!data) {
-            console.log(arguments)
             throw "item not found in cache"
         };
         return clone ? structuredClone(data) : data
@@ -54,6 +68,12 @@ function getResourceByKey(resource, key, value, clone) {
     }
 }
 
+/**
+ * 
+ * @param {string} resource 
+ * @param {object} data 
+ * @returns 
+ */
 function addToResource(resource, data) {
     try {
         let cacheCore = get(resource, false);
@@ -68,6 +88,12 @@ function addToResource(resource, data) {
     }
 }
 
+/**
+ * 
+ * @param {string} resource 
+ * @param {object} data 
+ * @returns 
+ */
 function set(resource, data) {
     try {
         if (!resource) {
@@ -83,6 +109,9 @@ function set(resource, data) {
     }
 }
 
+/**
+ * 
+ */
 function clear() {
     try {
         cache.clear();
@@ -92,6 +121,10 @@ function clear() {
     }
 }
 
+/**
+ * 
+ * @returns 
+ */
 async function buildLocaleCache() {
     const resourceToLocalize = getLocalizableResources();
     for (const resource of resourceToLocalize) {
@@ -100,6 +133,11 @@ async function buildLocaleCache() {
     return true
 }
 
+/**
+ * 
+ * @param {string} resource 
+ * @returns 
+ */
 async function cacheResourceLocale(resource) {
     const localeSupported = locale.request.getSupported();
     for (const localeItem of localeSupported) {
@@ -121,67 +159,113 @@ async function cacheResourceLocale(resource) {
     return true
 }
 
-async function addDatabaseArticle(articleUuid) {
+/**
+ * 
+ * @param {*} resource 
+ * @param {*} resourceUuid 
+ * @param {object} options
+ * @param {boolean} options.skip_extend
+ * @returns 
+ */
+async function addResource(resource, resourceUuid, options) {
+    console.log(arguments)
     try {
-        let articleCached = cache.get("article");
-        if (!articleCached) {
-            cache.set("article", [])
-            articleCached = cache.get("article");
+        let resourcesInCache = cache.get(resource);
+        if (!resourcesInCache) {
+            console.log(`no ${resource} found in core cache`)
+            cache.set(resource, []);
+            resourcesInCache = cache.get(resource)
         }
-        const articleData = await getExtendedArticleData(articleUuid);
-        articleCached.push(articleData);
-        return articleData
+        const resourceData = await database[resource].data.get(resourceUuid);
+        console.log(resourceData)
+        if (!resourceData) {
+            throw `${resource} with uuid ${resourceUuid} not found in database`
+        }
+        if (database[resource].shared?.extend) {
+            await database[resource].shared.extend(resourceData, options);
+            console.log(resourceData)
+        } else {
+            throw `no extend method found for ${resource}`
+        }
+        resourcesInCache.push(resourceData);
+        return resourceData
     } catch(error) {
+        console.trace(error)
         throw error
     }
 }
 
-async function getExtendedArticleData(articleUuid) {
-    const articleData = typeof articleUuid === "string" ? await database.article.data.get(articleUuid) : articleUuid;
-    const fieldArticle = await database.field.all.getByResource("article");
-    if (!articleData) {
-        throw `article with uuid ${articleUuid} not found in database`
-    }
-    await database.article.shared.extend(articleData);
-    database.field.shared.segmentField("article", articleData, fieldArticle);
-    return articleData
-}
-
-async function updateDatabaseArticle(articleUuid, single) {
+/**
+ * 
+ * @param {string} resource 
+ * @param {string} resourceUuid 
+ * @param {object} options 
+ * @param {boolean} options.skip_relations
+ */
+async function updateResource(resource, resourceUuid, options) {
     try {
-        const articleData = await getExtendedArticleData(articleUuid);
-        const articleCached = cache.get("article");
-        const index = articleCached.findIndex(function(item) {
-            return item.uuid === articleUuid
+        const resourceData = await database[resource].data.get(resourceUuid);
+        if (database[resource].shared?.extend) {
+            await database[resource].shared.extend(resourceData)
+        }
+        const resourcesInCache = cache.get(resource);
+        const index = resourcesInCache.findIndex(function(item) {
+            return item.uuid === resourceUuid
         });
         if (index === -1) {
-            throw `article with uuid ${articleUuid} not found in cache`
-        }
-        articleCached[index] = articleData;
-        if (single) {
-            return
-        }
-        const parent = await getParent(articleUuid, "article", "child");
-        if (parent) {
-            await updateDatabaseArticle(parent.uuid, true);
-        }
-        const children = await getChildren(articleUuid, "article", "child");
-        if (children) {
-            for (const { uuid } of children) {
-                await updateDatabaseArticle(uuid, true);
+            throw `${resource} with uuid ${resourceUuid} not found in cache`
+        };
+        resourcesInCache[index] = resourceData;
+        switch (resource) {
+            case "article": {
+                if (options?.skip_relations) {
+                    break
+                }
+                const parent = await getParent(resourceUuid, resource, "child");
+                if (parent) {
+                    await updateResource(resource, parent.uuid, {
+                        skip_relations: true
+                    })
+                }
+                const children = await getChildren(resourceUuid, resource, "child");
+                if (children) {
+                    for (const { uuid } of children) {
+                        await updateResource(resource, uuid, {
+                            skip_relations: true
+                        })
+                    }
+                }
+                break;
+            }
+            case "file": {
+                if (options?.skip_relations) {
+                    break
+                }
+                const children = await getChildren(resourceUuid, resource, "version");
+                if (children) {
+                    for (const { uuid } of children) {
+                        await updateResource(resource, uuid, {
+                            skip_relations: true
+                        })
+                    }
+                }
+                break;
             }
         }
-        await cacheResourceLocale("article");
+        cacheResourceLocale(resource);
         try {
             rebuildAliasMap();
         } catch(error) {};
-        return articleData
     } catch(error) {
         throw error
     }
 }
 
-async function initializeListener(themeData) {
+/**
+ * 
+ * @returns 
+ */
+async function initializeListener() {
     try {
         const pathDirectory = path.join(config.app.root, `scripts/listener/index.js`);
         const listener = await import(pathDirectory);
@@ -196,10 +280,13 @@ async function initializeListener(themeData) {
     }
 }
 
-function log(resource) {
-    console.log(`sucessfully cached resource ${resource}`)
-}
-
+/**
+ * 
+ * @param {string} resource 
+ * @param {object} options 
+ * @param {boolean} options.prefer_cache
+ * @returns 
+ */
 async function initializeResource(resource, options) {
     const t0 = performance.now();
     let resourceData = null;
@@ -241,9 +328,13 @@ async function initializeResource(resource, options) {
         case "user":
         case "vacancy": {
             resourceData = await database[resource].all.get();
+            let increment = 1;
             if (resourceData && database[resource].shared?.extend) {
                 for (const item of resourceData) {
-                    await database[resource].shared.extend(item);
+                    const t0 = performance.now();
+                    await database[resource].shared.extend(item, options);
+                    cache.set(resource, resourceData)
+                    console.log(`extending ${resource} ${increment++} of ${resourceData.length} took ${performance.now() - t0} ms`)
                 }
             }
             break;
@@ -346,48 +437,53 @@ async function initializeResource(resource, options) {
 async function initialize() {
     try {
         await initializeListener();
-        
-        await initializeResource("setting");
-        await initializeResource("field");
 
-        await initializeResource("advisor");
-        await initializeResource("article");
-        await initializeResource("api");
-        await initializeResource("backup");
-        await initializeResource("business");
-        await initializeResource("cart");
-        await initializeResource("component");
-        await initializeResource("cookie");
-        await initializeResource("country");
-        await initializeResource("currency");
-        await initializeResource("division");
-        await initializeResource("extension");
-        await initializeResource("file");
-        await initializeResource("gender");
-        await initializeResource("global");
-        await initializeResource("locale");
-        await initializeResource("mailbox");
-        await initializeResource("member");
-        await initializeResource("membership");
-        await initializeResource("order");
-        await initializeResource("page");
-        await initializeResource("policy");
-        await initializeResource("post");
-        await initializeResource("promotion");
-        await initializeResource("role");
-        await initializeResource("script");
-        await initializeResource("share");
-        await initializeResource("tag");
-        await initializeResource("tax_rate");
-        await initializeResource("theme");
-        await initializeResource("token");
-        await initializeResource("unit");
-        await initializeResource("user");
-        await initializeResource("vacancy");
-        await initializeResource("resource");
+        for (const resource of [
+            "setting",
+            "field",
+            "advisor",
+            "article",
+            "api",
+            "backup",
+            "business",
+            "cart",
+            "component",
+            "cookie",
+            "country",
+            "currency",
+            "division",
+            "extension",
+            "file",
+            "gender",
+            "global",
+            "locale",
+            "mailbox",
+            "member",
+            "membership",
+            "navigation",
+            "order",
+            "page",
+            "policy",
+            "post",
+            "promotion",
+            "role",
+            "script",
+            "share",
+            "tag",
+            "tax_rate",
+            "theme",
+            "token",
+            "unit",
+            "user",
+            "vacancy",
+            "resource"
+        ]) {
+            await initializeResource(resource, {
+                prefer_cache: true
+            })
+        };
 
         await buildLocaleCache();
-        log("locale")
 
         rebuildAliasMap();
         rebuildSiteMap();
@@ -405,9 +501,9 @@ export {
     getResourceByKey,
     clear,
     initialize,
-    addDatabaseArticle,
-    updateDatabaseArticle,
     initializeListener,
     buildLocaleCache,
-    initializeResource
+    initializeResource,
+    addResource,
+    updateResource
 }

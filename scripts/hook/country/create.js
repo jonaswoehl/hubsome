@@ -7,7 +7,7 @@ const database = {
         }
     }
 }
-import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
+import { getResourceByKey, addResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -25,7 +25,7 @@ export default async function (countryData, options) {
         if (options?.cache_rebuild === false) {
             return
         }
-        await initializeResource("country");
+        await addResource("country", uuid);
         await core.cache.session.rebuild();
         return getResourceByKey("country", "uuid", uuid)
     } catch (error) {

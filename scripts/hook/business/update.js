@@ -19,7 +19,7 @@ const database = {
     }
 }
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
+import { getResourceByKey, initializeResource, updateResource } from "../../core/cache/core.js";
 const core = {
     cache: {
         session: {
@@ -50,7 +50,8 @@ export default async function (businessData) {
                 await database.field.shared.updateResourceField("business", uuid, value, fieldData);
             }
         }
-        for (const resource of ["business", "vacancy"]) {
+        await updateResource("business", uuid);
+        for (const resource of ["vacancy"]) {
             await initializeResource(resource)
         }
         await core.cache.session.rebuild();

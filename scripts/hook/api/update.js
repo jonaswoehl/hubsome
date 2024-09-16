@@ -9,7 +9,7 @@ const database = {
     }
 }
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
+import { getResourceByKey, updateResource } from "../../core/cache/core.js";
 const core = {
     cache: {
         session: {
@@ -25,7 +25,7 @@ export default async function (apiData) {
         } = apiData;
         await database.api.data.update(apiData);
         await updateExtendableResources("api", apiData, extendableResources);
-        await initializeResource("api");
+        await updateResource("api", apiData.uuid);
         await core.cache.session.rebuild();
         return getResourceByKey("api", "uuid", uuid)
     } catch (error) {

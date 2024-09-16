@@ -7,7 +7,7 @@ const database = {
     }
 }
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
+import { getResourceByKey, addResource } from "../../core/cache/core.js";
 const core = {
     cache: {
         session: {
@@ -22,7 +22,7 @@ export default async function (roleData) {
         const uuid = createUuid();
         roleData.uuid = uuid;
         await database.role.data.create(roleData);
-        await initializeResource("role");
+        await addResource("role", uuid);
         await core.cache.session.rebuild();
         return getResourceByKey("role", "uuid", uuid)
     } catch(error) {

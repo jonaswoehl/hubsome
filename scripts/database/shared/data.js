@@ -71,8 +71,7 @@ function getParentUuid(resourceUuid, resource, code) {
  * 
  * @param {string} resourceUuid 
  * @param {string} resource 
- * @param {string} code 
- * @param {boolean} skipExtend 
+ * @param {string} code
  * @returns 
  */
 async function getParent(resourceUuid, resource, code) {
@@ -92,7 +91,7 @@ async function getParent(resourceUuid, resource, code) {
         return data
     }
     await database[resource].shared.extend(data, {
-        recursive: false,
+        // recursive: false,
         issuer: "shared_get_parent"
     });
     return data
@@ -152,7 +151,7 @@ async function getChildren(resourceUuid, resource, code) {
     for (const uuid of childrenUuid) {
         const data = await database[resource].data.get(uuid);
         await database[resource].shared.extend(data, {
-            recursive: false,
+            // recursive: false,
             issuer: "shared_get_children"
         });
         result.push(data)
@@ -217,9 +216,12 @@ function updateProperty(resource, uuid, property, value) {
  * @param { object } resourceData 
  * @param { string } resource 
  * @param { array } resourcesToExtend 
+ * @param { object } options
+ * @param { boolean } options.skip_extend wether or not to further extend the linked resources, defaults to false
+ * @param { boolean } options.prefer_cache wether or not to to take resource data from the database or core cache, defaults to false
  * @returns the modified resourceData object
  */
-async function extend(resourceData, resource, resourcesToExtend, skipExtend) {
+async function extend(resourceData, resource, resourcesToExtend, options) {
     try {
         for (const { resource: item, code } of resourcesToExtend) {
             const resourceUuids = await database.resource_has_resource.all.getBySourceResourceAndCode(resource, resourceData.uuid, code, true); 
@@ -233,13 +235,24 @@ async function extend(resourceData, resource, resourcesToExtend, skipExtend) {
             }
             const extended = [];
             for (const { target_resource_uuid: uuid, config } of resourceUuids) {
+                if (options?.prefer_cache) {
+                    try {
+                        const data = getResourceByKey(resource, "uuid", uuid);
+                        if (data) {
+                            console.log(`getting data for ${resource} and linked ${code} with uuid ${uuid} from cache`)
+                            extended.push(data);
+                            continue
+                        }
+                    } catch(error) {};
+                }
                 const data = await database[item].data.get(uuid);
                 if (!data) {
                     continue
                 }
-                if (!skipExtend) {
+                if (!options?.skip_extend) {
                     await database[item].shared.extend(data, {
-                        issuer: "shared_extend"
+                        issuer: "shared_extend",
+                        prefer_cache: options?.prefer_cache
                     });
                 }
                 switch (resource) {
@@ -253,7 +266,9 @@ async function extend(resourceData, resource, resourcesToExtend, skipExtend) {
             resourceData[code] = alreadyHasItems ? resourceData[code].concat(extended) : extended
         }
         return resourceData
-    } catch(error) {}
+    } catch(error) {
+        console.trace(error)
+    }
 }
 
 function insert(resource, insertObject, ignoreUnknownFields) {

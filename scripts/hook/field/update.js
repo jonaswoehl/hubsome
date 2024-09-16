@@ -1,4 +1,4 @@
-import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
+import { getResourceByKey, initializeResource, updateResource } from "../../core/cache/core.js";
 import { get, update } from "../../database/field/data.js";
 const database = {
     field: {
@@ -31,7 +31,7 @@ export default async function (fieldData) {
         } = fieldData;
         const fieldDataBefore = await database.field.data.get(uuid);
         await database.field.data.update(fieldData);
-        await initializeResource("field");
+        await updateResource("field", uuid);
         if (fieldDataBefore.localize !== fieldData.localize) {
             await locale.dictionary.index(fieldData.resource);
         }

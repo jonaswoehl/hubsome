@@ -8,7 +8,7 @@ const database = {
 }
 
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
+import { getResourceByKey, updateResource } from "../../core/cache/core.js";
 const core = {
     cache: {
         session: {
@@ -23,7 +23,7 @@ export default async function (tagData) {
             uuid
         } = tagData;
         await database.tag.data.update(tagData);
-        await initializeResource("tag");
+        await updateResource("tag", uuid);
         await core.cache.session.rebuild();
         return getResourceByKey("tag", "uuid", uuid)
     } catch(error) {

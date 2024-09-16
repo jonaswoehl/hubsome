@@ -13,7 +13,7 @@ const database = {
         }
     }
 }
-import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
+import { getResourceByKey, addResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -31,7 +31,7 @@ export default async function (businessData, options) {
         if (options?.cache_rebuild === false) {
             return
         }
-        await initializeResource("business");
+        await addResource("business", uuid);
         await core.cache.session.rebuild();
         return getResourceByKey("business", "uuid", uuid)
     } catch (error) {

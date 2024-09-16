@@ -1,4 +1,4 @@
-import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
+import { getResourceByKey, updateResource, initializeResource } from "../../core/cache/core.js";
 import { update } from "../../database/role/data.js";
 import { update as resourceHasResourceUpdate, updateExtendableResources } from "../../database/resource_has_resource/all.js";
 import { extendableResources } from "../../database/role/shared.js";
@@ -31,7 +31,8 @@ export default async function (roleData) {
         } = roleData;
         await database.role.data.update(roleData);
         await updateExtendableResources("role", roleData, extendableResources);
-        for (const resource of ["component", "role", "user"]) {
+        await updateResource("role", uuid);
+        for (const resource of ["component", "user"]) {
             await initializeResource(resource)
         }
         await core.cache.session.rebuild();

@@ -1,7 +1,7 @@
 import { create as fileSystemCreate, createDirectory } from "../../../file/system.js";
 import { create as createUuid } from "../../../shared/uuid.js";
 import { create as databaseFileCreate } from "../../../database/file/data.js";
-import { initializeResource, getResourceByKey } from "../../../core/cache/core.js";
+import { getResourceByKey, addResource } from "../../../core/cache/core.js";
 import { rebuild } from "../../../core/cache/session.js";
 import { makePathAbsolute } from "../../../file/utility.js";
 
@@ -47,7 +47,7 @@ export default async function (fileData) {
         fileData.uuid = uuid;
         await createDirectory(makePathAbsolute(`${path}/${name}`, "file"));
         await database.file.data.create(fileData);
-        await initializeResource("file");
+        await addResource("file", uuid);
         await core.cache.session.rebuild();
         return core.cache.core.getResourceByKey("file", "uuid", uuid)
     } catch(error) {

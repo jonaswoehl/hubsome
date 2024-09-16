@@ -20,13 +20,13 @@ const core = {
         }
     }
 }
-import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
+import { getResourceByKey, addResource } from "../../core/cache/core.js";
 
 export default async function (navigationData) {
     const uuid = shared.uuid.create();
     navigationData.uuid = uuid;
     await database.navigation.data.create(navigationData);
-    await initializeResource("navigation");
+    await addResource("navigation", uuid);
     await core.cache.session.rebuild();
     return getResourceByKey("navigation", "uuid", uuid)
 }

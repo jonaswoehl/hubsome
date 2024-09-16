@@ -1,4 +1,4 @@
-import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
+import { getResourceByKey, updateResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 import { update } from "../../database/navigation/data.js";
 import { getBySourceResourceAndCode } from "../../database/resource_has_resource/all.js";
@@ -61,8 +61,7 @@ export default async function (navigationData) {
             await hook["section/delete"](uuidOriginal);
         }
     }
-    // await hook["navigation/set-section"](navigationData.uuid, navigationData.section);
-    await initializeResource("navigation");
+    await updateResource("navigation", navigationData.uuid);
     await core.cache.session.rebuild();
     return getResourceByKey("navigation", "uuid", navigationData.uuid)
 }

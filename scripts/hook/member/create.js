@@ -13,7 +13,7 @@ const database = {
         }
     }
 }
-import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
+import { getResourceByKey, addResource, initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -29,7 +29,7 @@ export default async function (memberData, resourceCode) {
         const uuid = createUuid();
         memberData.uuid = uuid;
         await database.member.data.create(memberData, resourceCode);
-        await initializeResource("member");
+        await addResource("member", uuid);
         if (resourceCode) {
             await initializeResource("resource");
         }

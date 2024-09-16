@@ -6,7 +6,7 @@ const database = {
         }
     }
 }
-import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
+import { getResourceByKey, addResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -27,7 +27,7 @@ export default async function (scriptData) {
         const uuid = shared.uuid.create();
         scriptData.uuid = uuid;
         await database.script.data.create(scriptData);
-        await initializeResource("script");
+        await addResource("script", uuid);
         await core.cache.session.rebuild();
         return getResourceByKey("script", "uuid", uuid)
     } catch(error) {

@@ -14,7 +14,7 @@ const database = {
     }
 }
 
-import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
+import { getResourceByKey, updateResource, initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -43,7 +43,8 @@ export default async function (policyData) {
                 }))
             }
         }
-        for (const resource of ["page", "post", "policy"]) {
+        await updateResource("policy", uuid);
+        for (const resource of ["page", "post"]) {
             await initializeResource(resource)
         }
         await core.cache.session.rebuild();

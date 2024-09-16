@@ -6,7 +6,7 @@ const database = {
         }
     }
 }
-import { initializeResource } from "../../core/cache/core.js";
+import { addResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 import { getResourceByKey } from "../../core/cache/core.js";
 const core = {
@@ -28,7 +28,7 @@ export default async function (policyData) {
         const uuid = shared.uuid.create();
         policyData.uuid = uuid;
         await database.policy.data.create(policyData);
-        await initializeResource("policy");
+        await addResource("policy", uuid);
         await core.cache.session.rebuild();
         return getResourceByKey("policy", "uuid", uuid)
     } catch(error) {

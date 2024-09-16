@@ -3,7 +3,7 @@ const database = {
     article,
     field
 }
-import { initializeResource, updateDatabaseArticle } from "../../core/cache/core.js";
+import { initializeResource, updateResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -52,7 +52,7 @@ export default async function (articleData) {
                 await database.field.shared.updateResourceField("article", uuid, value, fieldData);
             }
         }
-        await updateDatabaseArticle(uuid);
+        await updateResource("article", uuid);
         const articleDataUpdated = getResourceByKey("article", "uuid", uuid);
         await locale.dictionary.indexArticle(articleDataUpdated);
         for (const resource of ["locale", "promotion"]) {

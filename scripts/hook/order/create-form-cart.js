@@ -24,7 +24,7 @@ const database = {
         }
     }
 }
-import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
+import { getResourceByKey, addResource } from "../../core/cache/core.js";
 import { create } from "../../shared/uuid.js";
 const shared = {
     uuid: {
@@ -66,7 +66,7 @@ export default async function(cartUuid, orderData) {
         await hook["cart/delete"](cartUuid, {
             cache_rebuild: false
         });
-        await initializeResource("order");
+        await addResource("order", orderData.uuid);
         await core.cache.session.rebuild();
         return getResourceByKey("order", "uuid", orderData.uuid)
     } catch(error) {

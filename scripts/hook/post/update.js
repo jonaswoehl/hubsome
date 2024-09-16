@@ -21,7 +21,7 @@ const database = {
     }
 }
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
+import { getResourceByKey, updateResource, initializeResource } from "../../core/cache/core.js";
 const core = {
     cache: {
         session: {
@@ -59,7 +59,8 @@ export default async function(postData) {
             }
         }
         await locale.dictionary.indexSite("post", postData);
-        for (const resource of ["locale", "post"]) {
+        await updateResource("post", uuid);
+        for (const resource of ["locale"]) {
             await initializeResource(resource)
         }
         await core.cache.session.rebuild();
