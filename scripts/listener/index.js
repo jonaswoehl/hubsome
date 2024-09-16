@@ -19,6 +19,7 @@ import businessUpdate from "./business/update.js";
 import cookieCreate from "./cookie/create.js";
 import cookieDelete from "./cookie/delete.js";
 import cookieUpdate from "./cookie/update.js";
+import coreCacheInitializeResource from "./core/cache/initialize-resource.js";
 import countryCreate from "./country/create.js";
 import countryDelete from "./country/delete.js";
 import countryUpdate from "./country/update.js";
@@ -142,6 +143,7 @@ export default {
     "cookie/create": cookieCreate,
     "cookie/delete": cookieDelete,
     "cookie/update": cookieUpdate,
+    "core/cache/initialize-resource": coreCacheInitializeResource,
     "country/create": countryCreate,
     "country/delete": countryDelete,
     "country/update": countryUpdate,
