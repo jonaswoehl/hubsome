@@ -48,10 +48,13 @@ export default async function (buffer, fileData) {
         fileData.size = stat.size;
         await database.file.data.create(fileData);
         const fileDataCreated = await database.file.data.get(fileData.uuid);
-        try {
-            await file.system.generateThumbnail(buffer, fileDataCreated)
-        } catch(error) {};
         await addResource("file", fileData.uuid);
+        try {
+            const thumbNailUuids = await file.system.generateThumbnail(buffer, fileDataCreated);
+            for (const uuid of thumbNailUuids) {
+                await addResource("file", uuid)
+            }
+        } catch(error) {};
         await core.cache.session.rebuild();
         initializeMediaCache();
         return core.cache.core.getResourceByKey("file", "uuid", uuid, false)

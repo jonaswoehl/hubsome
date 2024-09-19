@@ -25,7 +25,7 @@ import { promises as fs } from "fs";
 
 import deleteForResource from "../media/delete-for-resource.js";
 import { rebuild } from "../../../core/cache/session.js";
-import { initializeResource, getResourceByKey } from "../../../core/cache/core.js";
+import { initializeResource, getResourceByKey, addResource, updateResource } from "../../../core/cache/core.js";
 const core = {
     cache: {
         core: {
@@ -66,8 +66,12 @@ export default async function (buffer, fileData) {
                 const fileDataCreated = await database.file.data.get(fileData.uuid);
                 await deleteForResource("file", fileData.uuid);
                 try {
-                    await file.system.generateThumbnail(buffer, fileDataCreated)
-                } catch(error) {}
+                    const thumbNailUuids = await file.system.generateThumbnail(buffer, fileDataCreated);
+                    for (const uuid of thumbNailUuids) {
+                        await addResource("file", uuid)
+                    }
+                } catch(error) {};
+                await updateResource("file", fileData.uuid);
                 break;
         }
         await initializeResource("file");
