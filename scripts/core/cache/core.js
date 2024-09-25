@@ -10,6 +10,8 @@ import path from "path";
 import { rebuildAliasMap, rebuildSiteMap } from "../../../routes/frontend/site.js";
 import { getLocalizableResources } from "../../locale/shared.js";
 
+import { initializeCache as initializeMediaCache } from "../../helper/media.js";
+
 const cache = new Map();
 const cacheLocalized = {};
 
@@ -168,7 +170,6 @@ async function cacheResourceLocale(resource) {
  * @returns 
  */
 async function addResource(resource, resourceUuid, options) {
-    console.log(arguments)
     try {
         let resourcesInCache = cache.get(resource);
         if (!resourcesInCache) {
@@ -188,6 +189,11 @@ async function addResource(resource, resourceUuid, options) {
             throw `no extend method found for ${resource}`
         }
         resourcesInCache.push(resourceData);
+        switch (resource) {
+            case "file":
+                initializeMediaCache();
+                break;
+        }
         return resourceData
     } catch(error) {
         console.trace(error)
@@ -256,6 +262,59 @@ async function updateResource(resource, resourceUuid, options) {
         try {
             rebuildAliasMap();
         } catch(error) {};
+    } catch(error) {
+        throw error
+    }
+}
+
+async function removeResource(resource, resourceUuid, options) {
+    try {
+        const resourcesInCache = cache.get(resource);
+        const index = resourcesInCache.findIndex(function(item) {
+            return item.uuid === resourceUuid
+        });
+        if (index === -1) {
+            throw `${resource} with uuid ${resourceUuid} not found in cache`
+        };
+        resourcesInCache.splice(index, 1);
+
+        switch (resource) {
+            case "article": {
+                if (options?.skip_relations) {
+                    break
+                }
+                const parent = await getParent(resourceUuid, resource, "child");
+                if (parent) {
+                    await updateResource(resource, parent.uuid, {
+                        skip_relations: true
+                    })
+                }
+                const children = await getChildren(resourceUuid, resource, "child");
+                if (children) {
+                    for (const { uuid } of children) {
+                        await updateResource(resource, uuid, {
+                            skip_relations: true
+                        })
+                    }
+                }
+                break;
+            }
+            case "file": {
+                if (options?.skip_relations) {
+                    break
+                }
+                const children = await getChildren(resourceUuid, resource, "version");
+                if (children) {
+                    for (const { uuid } of children) {
+                        await removeResource(resource, uuid, {
+                            skip_relations: true
+                        })
+                    }
+                }
+                break;
+            }
+        }
+        return true
     } catch(error) {
         throw error
     }
@@ -419,6 +478,11 @@ async function initializeResource(resource, options) {
             break;
         }
     }
+    switch (resource) {
+        case "file":
+            initializeMediaCache();
+            break;
+    }
     try {
         rebuildAliasMap();
     } catch(error) {};
@@ -505,5 +569,6 @@ export {
     buildLocaleCache,
     initializeResource,
     addResource,
-    updateResource
+    updateResource,
+    removeResource
 }

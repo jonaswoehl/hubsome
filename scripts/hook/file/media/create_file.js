@@ -111,12 +111,15 @@ export default async function (buffer, mediaData, options) {
                 const pathAbsolute = makePathAbsolute(path.join(pathRelative, `${name}.${extension}`), "media");
                 await file.system.writeFile(buffer, pathAbsolute);
                 const stat = await fs.stat(pathAbsolute);
+                const uuid = createUuid();
                 await writeToDatabase({
+                    uuid,
                     name,
                     extension,
                     path: pathRelative,
                     stat
-                })
+                });
+                uuidCreated.push(uuid);
                 break;
             }
             default: {
