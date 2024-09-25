@@ -31,11 +31,12 @@ export default async function (localeData) {
         if (Array.isArray(localeData)) {
             for (const item of localeData) {
                 await database.locale.data.update(item);
+                await updateResource("locale", item.uuid);
             }
         } else {
             await database.locale.data.update(localeData);
+            await updateResource("locale", localeData.uuid);
         }
-        await updateResource("locale", localeData.uuid);
         await core.cache.core.buildLocaleCache();
         await core.cache.session.rebuild();
         await helper.localize.initialize();
