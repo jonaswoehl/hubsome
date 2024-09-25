@@ -10,5 +10,6 @@ import * as v8 from "v8";
 const fileStream = fs.createWriteStream(fileName);
 snapshotStream.pipe(fileStream);
 fileStream.on("finish", function() {
+    console.log(v8.getHeapStatistics())
     console.log(`wrote snapshot stream to ${fileName}`)
 })
