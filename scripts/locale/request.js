@@ -90,8 +90,15 @@ function getCurrent(req, res) {
                 if (paramsComponents.length > 1) {
                     newUrlComponents.push(...paramsComponents.slice(1))
                 }
-                res.redirect("/" + newUrlComponents.join("/"))
-                return
+                let url = `/${newUrlComponents.join("/")}`;
+                if (req.query) {
+                    url += "?";
+                    for (const key in req.query) {
+                        url += `${key}=${req.query[key]}&`
+                    }
+                    url = url.replace(/(\&|\?)$/gm, "")
+                }
+                return res.redirect(url)
             }
             return req.session.locale
         }

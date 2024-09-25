@@ -9,6 +9,7 @@ import * as theme from "../../scripts/theme/index.js";
 import { getRenderingSiteLayout } from "../../scripts/theme/active.js";
 import hook from "../../scripts/hook/index.js";
 import { getResourceUrl } from "../../scripts/route/site.js";
+import { getDefault } from "../../scripts/locale/shared.js";
 
 const aliasMap = new Map();
 const siteMap = new Map();
@@ -113,11 +114,16 @@ router.get("/*", async function (req, res) {
         processCollection(siteData);
         // render the page to the client
         const sessionCache = core.cache.session.get(res.locals.session.id, "frontend");
-        const siteDataForIssuer = (sessionCache.session.signin?.frontend ? sessionCache.session[sessionCache.session.issuer.frontend.resource] : sessionCache)[siteData._resource].find(function(item) {
+        let siteDataForIssuer = (sessionCache.session.signin?.frontend ? sessionCache.session[sessionCache.session.issuer.frontend.resource] : sessionCache)[siteData._resource].find(function(item) {
             return item.slug === slug
         });
         if (!siteDataForIssuer) {
             throw new Status(403)
+        }
+        if ((res.locals.session.locale && res.locals.session.locale !== localeAssigned) || getDefault() !== localeAssigned) {
+            siteDataForIssuer = core.cache.core.get(siteData._resource, localeAssigned).find(function(item) {
+                return item.slug === slug
+            })
         }
         res.locals.connection.request.resource = siteDataForIssuer._resource;
         res.locals.connection.request.resource_uuid = siteDataForIssuer.uuid;
@@ -217,7 +223,6 @@ router.get("/*", async function (req, res) {
      * @returns the rendered html to the client via the view engine
      */
     async function renderSite(siteData, context) {
-        const t0 = performance.now();
         res.locals.site.current = { ...{ resource: "page" }, ...siteData };
         res.locals.site.request = siteData;
         res.locals.inject = {
