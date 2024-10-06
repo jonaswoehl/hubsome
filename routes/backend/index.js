@@ -36,6 +36,8 @@ import settingRoute from "./setting.js";
 import setupRoute from "./setup.js";
 import signinRoute from "./signin.js";
 import tagRoute from "./tag.js";
+import taxRateRoute from "./tax_rate.js";
+import unitRoute from "./unit.js";
 import userRoute from "./user.js";
 
 router.use("/*", function (req, res, next) {
@@ -159,8 +161,9 @@ router.use("/role", roleRoute);
 router.use("/script", scriptRoute);
 router.use("/signin", signinRoute);
 router.use("/tag", tagRoute);
+router.use("/tax_rate", taxRateRoute);
+router.use("/unit", unitRoute);
 router.use("/user", userRoute);
-router.use("/vacancy", vacancyRoute);
 router.use("/setting", settingRoute);
 
 router.use("/:resource/:action?", function(req, res, next) {

@@ -152,6 +152,18 @@
                     <div>Identifier</div>
                     <div>Wert</div>
                 {{/has}}
+                {{#has ../resource_string "regex" "unit"}}
+                    <div></div>
+                    <div>Bezeichnung</div>
+                    <div>Typ</div>
+                    <div>Symbol</div>
+                {{/has}}
+                {{#has ../resource_string "regex" "tax_rate"}}
+                    <div></div>
+                    <div>Bezeichnung</div>
+                    <div>Rate</div>
+                    <div></div>
+                {{/has}}
             </div>
             {{#foreach current}}
                <a href="/backend/
@@ -342,6 +354,18 @@
                         <div>{{name}}</div>
                         <div>{{code}}</div>
                         <div>{{value}}</div>
+                    {{/has}}
+                    {{#has ../../resource_string "regex" "unit"}}
+                        <div>{{{avatar first_initial=name size="s"}}}</div>
+                        <div>{{name}}</div>
+                        <div>{{type}}</div>
+                        <div>{{symbol}}</div>
+                    {{/has}}
+                    {{#has ../../resource_string "regex" "tax_rate"}}
+                        <div>{{{avatar first_initial=name size="s"}}}</div>
+                        <div>{{name}}</div>
+                        <div>{{rate}} %</div>
+                        <div></div>
                     {{/has}}
                 </a>
             {{/foreach}}

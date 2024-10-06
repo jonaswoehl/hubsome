@@ -1,0 +1,13 @@
+{{#get @root.unit (concat "uuid:" connection.request.query.uuid)}}
+    <form {{on "submit" "unit/update" option-uuid=uuid target=":is(input)[name]:not([name=query])"}}>
+        {{> resource-edit-header}}
+        <section class="tile">
+            <label for="name">Bezeichnung</label>
+            <input type="text" name="name" value="{{name}}">
+            <label for="type">Typ</label>
+            <input type="text" name="type" value="{{type}}">
+            <label for="symbol">Typ</label>
+            <input type="text" name="symbol" value="{{symbol}}">
+        </section>
+    </form>
+{{/get}}

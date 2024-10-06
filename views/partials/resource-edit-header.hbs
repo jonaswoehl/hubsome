@@ -12,7 +12,7 @@
         <form id="overlay-{{instanceOf this}}-delete" class="overlay-static overlay-confirm hidden" {{on "submit" (concat (instanceOf this) "/delete") option-uuid=uuid target="input" name=(concat (instanceOf this) "-delete")}}>
             <h2>Möchten Sie {{terminology type="resource" term=(instanceOf this) alias=resource_alias}} wirklich löschen?</h2>
             <p>Das Löschen kann im Anschluss nicht mehr rückgänig gemacht werden.</p>
-            {{#has (instanceOf this) "regex" "api|article|business|cookie|field|navigation|resource|role|script|tag"}}
+            {{#has (instanceOf this) "regex" "api|article|business|cookie|field|navigation|resource|role|script|tag|tax_rate|unit"}}
                 <input type="text" name="name" placeholder="Geben Sie zur Bestätigung '{{name}}' ein.">
             {{/has}}
             {{#has (instanceOf this) "regex" "page|post"}}
@@ -32,7 +32,7 @@
     {{#has (instanceOf this) "regex" "article|business|field|role"}}
         {{{avatar first_initial=name size="m" resource_group=_resource resource_uuid=uuid update=true}}}
     {{/has}}
-    {{#has (instanceOf this) "regex" "page|post|vacancy"}}
+    {{#has (instanceOf this) "regex" "page|post"}}
         {{{avatar first_initial=title size="m" resource_group=_resource resource_uuid=uuid}}}
     {{/has}}
     {{#has (instanceOf this) "regex" "member|user|advisor"}}
@@ -60,7 +60,7 @@
             {{#has (instanceOf this) "regex" "article|business|field"}}
                 <h2>{{name}}</h2>
             {{/has}}
-            {{#has (instanceOf this) "regex" "page|post|vacancy"}}
+            {{#has (instanceOf this) "regex" "page|post"}}
                 <h2>{{title}}</h2>
             {{/has}}
             {{#has (instanceOf this) "regex" "member|user|advisor"}}

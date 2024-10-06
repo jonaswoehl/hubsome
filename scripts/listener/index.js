@@ -112,6 +112,12 @@ import signinRequest from "./signin/request.js";
 import tagCreate from "./tag/create.js";
 import tagDelete from "./tag/delete.js";
 import tagUpdate from "./tag/update.js";
+import taxRateCreate from "./tax_rate/create.js";
+import taxRateDelete from "./tax_rate/delete.js";
+import taxRateUpdate from "./tax_rate/update.js";
+import unitCreate from "./unit/create.js";
+import unitDelete from "./unit/delete.js";
+import unitUpdate from "./unit/update.js";
 import userConigSetLayoutAsideOpen from "./user/config/set-layout-aside-open.js";
 import userConigSetLayoutNavigationOpen from "./user/config/set-layout-navigation-open.js";
 import userCreate from "./user/create.js";
@@ -233,6 +239,12 @@ export default {
     "tag/create": tagCreate,
     "tag/delete": tagDelete,
     "tag/update": tagUpdate,
+    "tax_rate/create": taxRateCreate,
+    "tax_rate/delete": taxRateDelete,
+    "tax_rate/update": taxRateUpdate,
+    "unit/create": unitCreate,
+    "unit/delete": unitDelete,
+    "unit/update": unitUpdate,
     "user/config/set-layout-aside-open": userConigSetLayoutAsideOpen,
     "user/config/set-layout-navigation-open": userConigSetLayoutNavigationOpen,
     "user/create": userCreate,
