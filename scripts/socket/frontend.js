@@ -160,34 +160,4 @@ export default async function (socket, sessionData) {
             })
         }
     })
-    
-    // --------------------------------------------------
-    // extensions
-    // --------------------------------------------------
-    socket.on("extension", async function (data, callback) {
-        try {
-            const extensionRoot = await extension.get(data.id);
-            const cacheSession = core.cache.session.get(sessionData.session_id, "frontend", true);
-            const extensionContext = await core.context.extension.get(data.id, sessionData.session_id);
-            // execute the method
-            let async = false;
-            if ("async" in data) {
-                async = data.async;
-            } else {
-                try {
-                    async = extensionRoot[data.method]() instanceof Promise;
-                } catch (error) { };
-            };
-            const extensionResponse = async ? await extensionRoot[data.method]("options" in data ? data.options : null, cacheSession, extensionContext) : extensionRoot[data.method]("options" in data ? data.options : null, cacheSession, extensionContext);
-            callback({
-                status: "success",
-                data: extensionResponse
-            })
-        } catch (error) {
-            callback({
-                status: "error",
-                error: error
-            })
-        }
-    })
 }

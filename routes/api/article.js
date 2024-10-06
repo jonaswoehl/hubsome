@@ -4,7 +4,6 @@
 import express from "express";
 const router = express.Router();
 
-import * as database from "../../scripts/database/index.js";
 import hook from "../../scripts/hook/index.js";
 
 import { getExecutionTime } from "./shared.js";

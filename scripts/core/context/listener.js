@@ -146,7 +146,7 @@ async function get(sessionId, clientUuid, target, options) {
                         clientUuid,
                         uuid,
                         {
-                            method: method,
+                            method,
                             data: parameters
                         },
                         "_core/client/execute"

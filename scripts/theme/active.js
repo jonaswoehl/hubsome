@@ -319,8 +319,8 @@ function getApiCustomEndpoint() {
                 continue
             }
             endpoint[key] = [];
-            for (const endpointMethod in item.config.setting.core.api.register[key]) {
-                endpoint[key].push(item.config.setting.core.api.register[key][endpointMethod].method)
+            for (const endpointAction in item.config.setting.core.api.register[key]) {
+                endpoint[key].push(item.config.setting.core.api.register[key][endpointAction].callback)
             }
         }
     }

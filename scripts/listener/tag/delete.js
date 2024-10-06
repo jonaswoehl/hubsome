@@ -15,7 +15,7 @@ export default async function (target, options, utility) {
         }
         await hook["tag/delete"](uuid);
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Tag ${name} erfolgreich erstellt.`);
+        client.execute("displayStatusOverlay", "#overlay-status-success", `Tag ${name} erfolgreich gelöscht.`);
         client.execute("toggleOverlay", "#overlay-post-create", false);
     } catch(error) {
         client.execute("toggleLoadingOverlay", false);
