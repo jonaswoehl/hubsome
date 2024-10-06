@@ -8,6 +8,7 @@ import * as apiShared from "./shared.js";
 import * as route from "../../scripts/route/index.js";
 import * as core from "../../scripts/core/index.js";
 import rateLimit from "express-rate-limit";
+import bodyParser from "body-parser";
 
 import routeArticle from "./article.js";
 import routeStatus from "./status.js";
@@ -15,6 +16,7 @@ import routeOrder from "./order.js";
 import routeAdvisor from "./advisor.js";
 import routeBusiness from "./business.js";
 import routeLinkage from "./linkage.js";
+import routeMedia from "./media.js";
 
 import { getApiCustomEndpoint } from "../../scripts/theme/active.js";
 
@@ -39,7 +41,7 @@ router.use(cors());
 // permissions
 // ----------
 // verify that the request is authorized
-router.use("/:endpoint/:method?", async function(req, res, next) {
+router.use("/:endpoint/:action?", async function(req, res, next) {
     // get the current timestamp for calculating the execution time
     res.locals.execution_start = performance.now();
     try {
@@ -85,7 +87,7 @@ router.use("/:endpoint/:method?", async function(req, res, next) {
                 if (!apiData.config.permission.read) {
                     // write a record to the database for statistics
                     // await database.event.data.create("api", apiData.uuid, "request_error-permission");
-                    throw "permission for method 'read' denied";
+                    throw "permission for action 'read' denied";
                 }
                 res.locals.session.api = apiData;
                 break;
@@ -115,15 +117,18 @@ router.use(function(req, res, next) {
 
 router.use("/linkage", routeLinkage);
 
+// from here on only api issuers and caching are actived
 router.use(function(req, res, next) {
     if (!req.session.issuer?.api) {
         session.registry.registerIssuer(req.session, "api", res.locals.session.api.uuid, "api")
     }
     session.registry.register(req.sessionID, "api", res.locals.session.api.uuid);
     next();
-})
+});
 
+// public endpoints
 router.use("/status", routeStatus);
+router.use("/media", routeMedia);
 
 router.get("/:resource/status", function (req, res, next) {
     const { resource } = req.params;
@@ -239,25 +244,21 @@ router.use("/article", routeArticle);
 router.use("/business", routeBusiness);
 router.use("/order", routeOrder);
 
-router.use("/:endpoint/:method", async function(req, res, next) {
+router.use("/:endpoint/:action", bodyParser.json(), async function(req, res, next) {
     try {
-        try {
-            await api.shared.registerExtensionData(req, res, next);
-        } catch(error) {
-            next()
-        }
+        await api.shared.registerExtensionData(req, res, next);
     } catch(error) {
-        res.json({
-
-        })
+        console.log(error)
+        res.locals.status = error;
+        next();
     }
 })
 
-router.use("/:endpoint/:method", function(req, res, next) {
-    res.json({
+router.use("/:endpoint/:action", function(req, res, next) {
+    return res.json({
         status: "error",
         time: api.shared.getExecutionTime(res.locals.execution_start),
-        error: "no matching endpoint found"
+        error: res.locals?.status ?? "no matching endpoint found"
     })
 })
 
