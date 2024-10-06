@@ -36,6 +36,14 @@ export default {
         identifier: {
             type: "VARCHAR(255)"
         },
+        backend_component_hidden: {
+            type: "BOOLEAN",
+            default: false
+        },
+        backend_component_type: {
+            type: "VARCHAR(50)",
+            default: null
+        },
         created_at: {
             type: "TIMESTAMP",
             default: "CURRENT_TIMESTAMP"

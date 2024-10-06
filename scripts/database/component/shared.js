@@ -1,4 +1,8 @@
-
+const typeValid = [
+    "content",
+    "profile",
+    "sales"
+]
 
 function extend (componentItem) {
     componentItem._resource = "component";
@@ -6,5 +10,6 @@ function extend (componentItem) {
 }
 
 export {
-    extend
+    extend,
+    typeValid
 }

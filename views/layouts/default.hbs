@@ -48,11 +48,11 @@
                                 <div>Beiträge</div>
                             </a>
                         {{/get}}
-                        {{#get @root.session.user.role.component "code:vacancy"}}
-                            <a href="/backend/vacancy">
-                                <span>Stellenausschreibung</span>
+                        {{#foreach @root.resource filter="template:shared,backend_component_type:content"}}
+                            <a href="/backend/{{code}}">
+                                <div>{{name}}</div>
                             </a>
-                        {{/get}}
+                        {{/foreach}}
                     </div>
                 </div>
             {{/get}}
@@ -88,6 +88,11 @@
                                 <div>{{name}}</div>
                             </a>
                         {{/foreach}}
+                        {{#foreach @root.resource filter="template:shared,backend_component_type:profile"}}
+                            <a href="/backend/{{code}}">
+                                <div>{{name}}</div>
+                            </a>
+                        {{/foreach}}
                     </div>
                 </div>
             {{/get}}
@@ -118,6 +123,11 @@
                                 <div>Verkaufsaktionen</div>
                             </a>
                         {{/get}}
+                        {{#foreach @root.resource filter="template:shared,backend_component_type:sales"}}
+                            <a href="/backend/{{code}}">
+                                <div>{{name}}</div>
+                            </a>
+                        {{/foreach}}
                     </div>
                 </div>
             {{/get}}
@@ -127,7 +137,7 @@
                     <span>Dateien</span>
                 </a>
             {{/get}}
-            {{#foreach @root.resource filter="template:shared"}}
+            {{#foreach @root.resource filter="template:shared,backend_component_hidden!:true,backend_component_type:null"}}
                 <a href="/backend/{{code}}">
                     {{{svg "icons/slideshow.svg" class="icon"}}}
                     <span>{{name}}</span>

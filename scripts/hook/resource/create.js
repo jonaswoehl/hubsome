@@ -1,6 +1,7 @@
 import { createTable } from "../../database/setup/initialize.js";
 import { create } from "../../database/resource/data.js";
 import fieldCreate from "../field/create.js";
+import { typeValid } from "../../database/component/shared.js";
 
 const database = {
     resource: {
@@ -35,6 +36,9 @@ export default async function (resourceData) {
             column: schema
         }
     } = await import(`../../database/${resourceData.template}/setup.js`);
+    if (resourceData.backend_component_type && !typeValid.includes(resourceData.backend_component_type)) {
+        throw `invalid navigation group ${resourceData.backend_component_type}; valid groups are ${typeValid.join(", ")}`
+    }
     await database.setup.initialize.createTable(resourceData.code, schema);
     const uuid = createUuid();
     resourceData.uuid = uuid;

@@ -1,15 +1,40 @@
 import { create } from "../../shared/uuid.js";
 const uuidSet = new Set();
+import { typeValid } from "./shared.js";
 
 class Insert {
-    constructor(code, name, kind, type) {
+    constructor(code, name, kind) {
+        let type = null;
+        if (kind === "site") {
+            switch (code) {
+                case "user":
+                case "member":
+                case "advisor":
+                case "business":
+                    type = "profile";
+                    break;
+                case "page":
+                case "post":
+                    type = "content";
+                    break;
+                case "article":
+                case "order":
+                case "cart":
+                case "promotion":
+                    type = "sales";
+                    break;
+            }
+            if (type && !typeValid.includes(type)) {
+                throw `invalid component type ${type}`
+            }
+        }
         const uuid = create();
         uuidSet.add(uuid);
         this.uuid = uuid;
         this.code = code;
         this.name = name;
         this.kind = kind;
-        this.type = type ?? null;
+        this.type = type;
         this.created_by = "setup";
     }
 }
@@ -68,24 +93,23 @@ export default {
         //
         new Insert("content", "Inhalte", "group"),
         //
-        new Insert("profile", "Profile", "group"),
-        new Insert("user", "Benutzer", "site", "profile"),
-        new Insert("member", "Mitglieder", "site", "profile"),
-        new Insert("advisor", "Mitarbeiter", "site", "profile"),
-        new Insert("business", "Unternehmen", "site", "profile"),
+        new Insert("profile", "group"),
+        new Insert("user", "Benutzer", "site"),
+        new Insert("member", "Mitglieder", "site"),
+        new Insert("advisor", "Mitarbeiter", "site"),
+        new Insert("business", "Unternehmen", "site"),
         //
         new Insert("content", "Seiten", "group"),
-        new Insert("page", "Seiten", "site", "content"),
-        new Insert("post", "Beiträge", "site", "content"),
+        new Insert("page", "Seiten", "site"),
+        new Insert("post", "Beiträge", "site"),
         //
         new Insert("communication", "Kommunikation", "group"),
-        new Insert("vacancy", "Stellenausschreibungen", "site", "communication"),
         //
         new Insert("sales", "Verkauf", "group"),
-        new Insert("article", "Artikel", "site", "sales"),
-        new Insert("order", "Bestellungen", "site", "sales"),
-        new Insert("cart", "Warenkörbe", "site", "sales"),
-        new Insert("promotion", "Verkaufsaktion", "site", "sales"),
+        new Insert("article", "Artikel", "site"),
+        new Insert("order", "Bestellungen", "site"),
+        new Insert("cart", "Warenkörbe", "site"),
+        new Insert("promotion", "Verkaufsaktion", "site"),
         //
         new Insert("file", "Dateien", "site"),
         //

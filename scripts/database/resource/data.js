@@ -1,5 +1,6 @@
 import connection from "../setup/connection.js";
 import { create as createUuid } from "../../shared/uuid.js";
+import { typeValid } from "../component/shared.js";
 
 function get(resourceUuid) {
     return new Promise(function(resolve, reject) {
@@ -28,11 +29,16 @@ function update(resourceData) {
             description,
             template,
             identifier = null,
+            backend_component_hidden = false,
+            backend_component_type = null,
             updated_by
         } = resourceData;
+        if (backend_component_type && !typeValid.includes(backend_component_type)) {
+            throw `invalid backend component type, valid types are ${typeValid.join(", ")}`
+        }
         connection.query({
-            sql: "UPDATE resource SET code=?, name=?, description=?, template=?, identifier=?, updated_by=? WHERE uuid=?",
-            values: [code, name, description, template, identifier, updated_by, uuid]
+            sql: "UPDATE resource SET code=?, name=?, description=?, template=?, identifier=?, backend_component_hidden=?, backend_component_type=?, updated_by=? WHERE uuid=?",
+            values: [code, name, description, template, identifier, backend_component_hidden, backend_component_type, updated_by, uuid]
         }, function (error) { 
             if (error) {
                 reject(error)
@@ -52,11 +58,16 @@ function create(resourceData) {
             description,
             template,
             identifier = null,
+            backend_component_hidden = false,
+            backend_component_type = null,
             created_by
         } = resourceData;
+        if (backend_component_type && !typeValid.includes(backend_component_type)) {
+            throw `invalid backend component type, valid types are ${typeValid.join(", ")}`
+        }
         connection.query({
-            sql: "INSERT INTO resource (uuid, code, name, description, template, identifier, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, code, name, description, template, identifier, created_by]
+            sql: "INSERT INTO resource (uuid, code, name, description, template, identifier, backend_component_hidden, backend_component_type, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [uuid, code, name, description, template, identifier, backend_component_hidden, backend_component_type, created_by]
         }, function (error) {
             if (error) {
                 reject(error)
