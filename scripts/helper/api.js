@@ -19,8 +19,8 @@ export default function(route, options) {
                 if (hookRoute in hook) {
                     result = await hook[hookRoute](options.data.root.session.id, getDataFromHash(options.hash, "query"));
                 } else {
-                    const [ endpoint, method ] = route.split("/");
-                    result = await hook["api/route/registered"](options.data.root.session.id, endpoint, method, getDataFromHash(options.hash, "query"))
+                    const [ endpoint, action ] = route.split("/");
+                    result = await hook["api/route/registered"](options.data.root.session.id, endpoint, action, getDataFromHash(options.hash, "query"), options.hash.method, false);
                 }
                 addSessionCallback(options.data.root.session.id, uuid, options.fn(result), "_core/client/render-async");
             } catch(error) {

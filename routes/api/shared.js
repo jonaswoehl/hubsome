@@ -66,30 +66,28 @@ async function extendExtensionData(resourceData, resource, options, sessionId, t
         const cacheExtension = core.cache.core.get("extension");
         for (const extensionItem of cacheExtension) {
             try {
-                if (extensionItem.config.setting?.core?.api?.extend?.[resource]) {
-                    const extensionObject = await extension.get(extensionItem.code);
-                    const contextExtension = await core.context.extension.get(extensionItem.code, sessionId);
-                    for (const extendItem of extensionItem.config.setting.core.api.extend[resource]) {
-                        const t0 = performance.now()
-                        try {
-                            if (extendItem.async) {
-                                resourceData[extendItem.id] = await extensionObject[extendItem.method](options, core.cache.session.get(sessionId, target ?? "frontend"), contextExtension);
-                            } else {
-                                resourceData[extendItem.id] = extensionObject[extendItem.method](options, core.cache.session.get(sessionId, target ?? "frontend"), contextExtension);
-                            }
-                            if (extendItem.property?.exclude && Array.isArray(extendItem.property.exclude)) {
-                                for (const excludeItem of extendItem.property.exclude) {
-                                    if (excludeItem in resourceData[extendItem.id]) {
-                                        delete resourceData[extendItem.id][excludeItem]
-                                    }
+                if (!extensionItem.config.setting?.core?.api?.extend?.[resource]) {
+                    throw "no methods available"
+                }
+                const extensionObject = await extension.get(extensionItem.code);
+                const contextExtension = await core.context.extension.get(extensionItem.code, sessionId);
+                for (const extendItem of extensionItem.config.setting.core.api.extend[resource]) {
+                    try {
+                        if (extendItem.async) {
+                            resourceData[extendItem.id] = await extensionObject[extendItem.callback](options, core.cache.session.get(sessionId, target ?? "frontend"), contextExtension);
+                        } else {
+                            resourceData[extendItem.id] = extensionObject[extendItem.callback](options, core.cache.session.get(sessionId, target ?? "frontend"), contextExtension);
+                        }
+                        if (extendItem.property?.exclude && Array.isArray(extendItem.property.exclude)) {
+                            for (const excludeItem of extendItem.property.exclude) {
+                                if (excludeItem in resourceData[extendItem.id]) {
+                                    delete resourceData[extendItem.id][excludeItem]
                                 }
                             }
-                        } catch (error) {
-                            resourceData[extendItem.id] = null;
                         }
+                    } catch (error) {
+                        resourceData[extendItem.id] = null;
                     }
-                } else {
-                    throw "no methods available"
                 }
             } catch (error) {}
         }
@@ -103,9 +101,10 @@ async function registerExtensionData(req, res, next) {
     try {
         const { 
             endpoint, 
-            method: identifier 
+            action 
         } = req.params;
-        const result = await hook["api/route/registered"](res.locals.session.api.uuid, endpoint, identifier, req.query, true);
+        const options = req.method === "POST" ? req.body : req.query;
+        const result = await hook["api/route/registered"](res.locals.session.api.uuid, endpoint, action, options, req.method, true);
         return res.json({
             status: "success",
             data: result
@@ -113,8 +112,8 @@ async function registerExtensionData(req, res, next) {
     } catch(error) {
         res.json({
             status: "error",
-            time: res.locals.session.api.shared.getExecutionTime(res.locals.execution_start),
-            error: error
+            time: getExecutionTime(res.locals.execution_start),
+            error
         })
     }
 }
