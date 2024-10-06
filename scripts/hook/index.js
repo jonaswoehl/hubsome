@@ -49,6 +49,7 @@ import fileFileCreateDirectory from "./file/file/create_directory.js";
 import fileFileCreateFile from "./file/file/create_file.js";
 import fileMediaCreateDirectory from "./file/media/create-directory.js";
 import fileMediaCreateFile from "./file/media/create_file.js";
+import fileMediaGet from "./file/media/get.js";
 import fileMediaGetForResource from "./file/media/get-for-resource.js";
 import fileSharedDelete from "./file/shared/delete.js";
 import fileSharedMove from "./file/shared/move.js";
@@ -123,13 +124,16 @@ import sharedUpdatePassword from "./shared/update-password.js";
 import tagCreate from "./tag/create.js";
 import tagDelete from "./tag/delete.js";
 import tagUpdate from "./tag/update.js";
+import taxRateCreate from "./tax_rate/create.js";
+import taxRateDelete from "./tax_rate/delete.js";
+import taxRateUpdate from "./tax_rate/update.js";
+import unitCreate from "./unit/create.js";
+import unitDelete from "./unit/delete.js";
+import unitUpdate from "./unit/update.js";
 import themeSetActive from "./theme/set-active.js";
 import userCreate from "./user/create.js";
 import userDelete from "./user/delete.js";
 import userUpdate from "./user/update.js";
-import vacancyCreate from "./vacancy/create.js";
-import vacancyDelete from "./vacancy/delete.js";
-import vacancyUpdate from "./vacancy/update.js";
 
 export default {
     "advisor/create": advisorCreate,
@@ -184,6 +188,7 @@ export default {
     "file/file/createFile": fileFileCreateFile,
     "file/media/create-directory": fileMediaCreateDirectory,
     "file/media/createFile": fileMediaCreateFile,
+    "file/media/get": fileMediaGet,
     "file/media/get-for-resource": fileMediaGetForResource,
     "file/shared/delete": fileSharedDelete,
     "file/shared/move": fileSharedMove,
@@ -258,11 +263,14 @@ export default {
     "tag/create": tagCreate,
     "tag/delete": tagDelete,
     "tag/update": tagUpdate,
+    "tax_rate/create": taxRateCreate,
+    "tax_rate/delete": taxRateDelete,
+    "tax_rate/update": taxRateUpdate,
+    "unit/create": unitCreate,
+    "unit/delete": unitDelete,
+    "unit/update": unitUpdate,
     "theme/set-active": themeSetActive,
     "user/create": userCreate,
     "user/delete": userDelete,
     "user/update": userUpdate,
-    "vacancy/create": vacancyCreate,
-    "vacancy/delete": vacancyDelete,
-    "vacancy/update": vacancyUpdate
 }

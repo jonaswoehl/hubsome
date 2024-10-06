@@ -28,7 +28,7 @@ import { createPathRelative, makePathAbsolute } from "../../../file/utility.js";
 import deleteForResource from "../media/delete-for-resource.js";
 import { initializeResource } from "../../../core/cache/core.js";
 import { rebuild } from "../../../core/cache/session.js";
-import { initializeCache as initializeMediaCache } from "../../../helper/media.js";
+import { initializeCache as initializeMediaCache } from "../../../core/cache/media.js";
 const core = {
     cache: {
         session: {

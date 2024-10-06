@@ -21,7 +21,7 @@ const core = {
         }
     }
 }
-import { initializeCache as initializeMediaCache } from "../../../helper/media.js";
+import { initializeCache as initializeMediaCache } from "../../../core/cache/media.js";
 import { makePathAbsolute } from "../../../file/utility.js";
 
 /**

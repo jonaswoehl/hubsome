@@ -6,7 +6,7 @@ import { promises as fs } from "fs";
 import { data as databaseFileData } from "../../../database/file/index.js";
 import { update } from "../../../database/resource_has_resource/all.js";
 import { getSize } from "../../../database/setting/core/image.js";
-import { initializeCache as initializeMediaCache } from "../../../helper/media.js";
+import { initializeCache as initializeMediaCache } from "../../../core/cache/media.js";
 import * as config from "../../../../config.js";
 
 import { createMediaPathRelative, makePathAbsolute } from "../../../file/utility.js";

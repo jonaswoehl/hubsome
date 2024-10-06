@@ -4,7 +4,7 @@ import { getResourceByKey, addResource } from "../../../core/cache/core.js";
 import { promises as fs } from "fs";
 import { data as databaseFileData } from "../../../database/file/index.js";
 import { rebuild } from "../../../core/cache/session.js";
-import { initializeCache as initializeMediaCache } from "../../../helper/media.js";
+import { initializeCache as initializeMediaCache } from "../../../core/cache/media.js";
 
 import path from "path";
 

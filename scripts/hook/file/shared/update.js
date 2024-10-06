@@ -24,7 +24,7 @@ const core = {
 }
 
 import { rename } from "../../../file/system.js";
-import { initializeCache as initializeMediaCache } from "../../../helper/media.js";
+import { initializeCache as initializeMediaCache } from "../../../core/cache/media.js";
 const file = {
     system: {
         rename

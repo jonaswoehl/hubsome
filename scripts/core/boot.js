@@ -11,7 +11,7 @@ const core = {
 import * as linkage from "../linkage/index.js";
 import * as locale from "../locale/index.js";
 import * as theme from "../theme/index.js";
-import { initializeCache as initializeMediaCache } from "../helper/media.js";
+import { initializeCache as initializeMediaCache } from "./cache/media.js";
 import { minify } from "terser";
 import { promises as fs } from "fs";
 import path from "path";

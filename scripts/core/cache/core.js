@@ -10,7 +10,7 @@ import path from "path";
 import { rebuildAliasMap, rebuildSiteMap } from "../../../routes/frontend/site.js";
 import { getLocalizableResources } from "../../locale/shared.js";
 
-import { initializeCache as initializeMediaCache } from "../../helper/media.js";
+import { initializeCache as initializeMediaCache } from "./media.js";
 
 const cache = new Map();
 const cacheLocalized = {};
@@ -538,7 +538,6 @@ async function initialize() {
             "token",
             "unit",
             "user",
-            "vacancy",
             "resource"
         ]) {
             await initializeResource(resource, {
