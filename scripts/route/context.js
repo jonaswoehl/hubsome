@@ -207,12 +207,6 @@ async function getShared(context, requestTarget, options) {
         // locale
         // ----------
         context.locale = core.cache.core.get("locale");
-        // ----------
-        // vacancy
-        // ----------
-        context.vacancy = core.cache.core.get("vacancy")?.filter(function (item) {
-            return item.active
-        }) ?? null;
         
         if (context.session.guest) {
             context.session.guest.cart = core.cache.core.get("cart")?.filter(function (cartItem) {

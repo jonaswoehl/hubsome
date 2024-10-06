@@ -124,11 +124,6 @@ async function create() {
                                         longname: getFileLongname("post", "directory"),
                                         attrs: getFileAttributes("", "directory")
                                     })
-                                    directoryEntry.push({
-                                        filename: "vacancy",
-                                        longname: getFileLongname("vacancy", "directory"),
-                                        attrs: getFileAttributes("", "directory")
-                                    })
                                     break;
                                 case "/page":
                                     const pageAll = core.cache.core.get("page");
@@ -166,18 +161,6 @@ async function create() {
                                         }
                                     }
                                     break;
-                                case "/vacancy":
-                                    const vacancyAll = core.cache.core.get("vacancy");
-                                    if (vacancyAll) {
-                                        for (const vacancy of vacancyAll) {
-                                            directoryEntry.push({
-                                                filename: vacancy.title,
-                                                longname: getFileLongname(vacancy.title, "directory"),
-                                                attrs: getFileAttributes("", "directory")
-                                            })
-                                        }
-                                    }
-                                    break;
                                 default:
                                     const requestResourceData = getRequestResourceData(handle.toString(), true);
                                     if (!requestResourceData) {
@@ -194,25 +177,6 @@ async function create() {
                                             }
                                             for (const field of core.cache.core.get("field")) {
                                                 if (field.resource !== "article" || !["html", "text"].includes(field.type)) {
-                                                    continue
-                                                }
-                                                directoryEntry.push({
-                                                    filename: `${field.code}.md`,
-                                                    longname: getFileLongname(`${field.code}.md`, "file"),
-                                                    attrs: getFileAttributes(requestResourceData.resource_data[field.code])
-                                                })
-                                            }
-                                            break;
-                                        case "vacancy":
-                                            for (const property of ["description", "assignment", "qualification", "benefit"]) {
-                                                directoryEntry.push({
-                                                    filename: `${property}.md`,
-                                                    longname: getFileLongname(`${property}.md`, "file"),
-                                                    attrs: getFileAttributes(requestResourceData.resource_data[property])
-                                                })
-                                            }
-                                            for (const field of core.cache.core.get("field")) {
-                                                if (field.resource !== "vacancy" || !["html", "text"].includes(field.type)) {
                                                     continue
                                                 }
                                                 directoryEntry.push({
@@ -427,18 +391,6 @@ function getRequestResourceData(path, fileListRequest) {
                 })
                 if (!resourceData) {
                     throw `article ${identifier} not found`
-                }
-                if (fileListRequest) {
-                    break;
-                }
-                fileContent = resourceData[property] ? htmlToMarkdown(resourceData[property]) : ""
-                break;
-            case "vacancy":
-                resourceData = core.cache.core.get("vacancy").find(function(item) {
-                    return item.title === identifier
-                })
-                if (!resourceData) {
-                    throw `vacancy ${identifier} not found`
                 }
                 if (fileListRequest) {
                     break;

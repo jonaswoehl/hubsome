@@ -384,8 +384,7 @@ async function initializeResource(resource, options) {
         case "theme":
         case "token":
         case "unit":
-        case "user":
-        case "vacancy": {
+        case "user": {
             resourceData = await database[resource].all.get();
             let increment = 1;
             if (resourceData && database[resource].shared?.extend) {

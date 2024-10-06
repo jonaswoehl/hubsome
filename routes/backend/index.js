@@ -37,7 +37,6 @@ import setupRoute from "./setup.js";
 import signinRoute from "./signin.js";
 import tagRoute from "./tag.js";
 import userRoute from "./user.js";
-import vacancyRoute from "./vacancy.js";
 
 router.use("/*", function (req, res, next) {
     // initialize the connection object for further access

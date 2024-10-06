@@ -51,9 +51,6 @@ export default async function (businessData) {
             }
         }
         await updateResource("business", uuid);
-        for (const resource of ["vacancy"]) {
-            await initializeResource(resource)
-        }
         await core.cache.session.rebuild();
         linkage.server.triggerUpdate("business");
         return getResourceByKey("business", "uuid", uuid)

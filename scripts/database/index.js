@@ -42,7 +42,6 @@ import * as theme from "./theme/index.js";
 import * as token from "./token/index.js";
 import * as unit from "./unit/index.js";
 import * as user from "./user/index.js";
-import * as vacancy from "./vacancy/index.js";
 import * as voucher from "./voucher/index.js";
 
 export {
@@ -90,6 +89,5 @@ export {
     token, 
     unit,
     user, 
-    vacancy,
     voucher
 }

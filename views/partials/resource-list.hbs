@@ -122,12 +122,6 @@
                     <div></div>
                     <div>Aktiv</div>
                 {{/has}}
-                {{#has ../resource_string "regex" "vacancy"}}
-                    <div></div>
-                    <div>Bezeichnung</div>
-                    <div>Abteilung</div>
-                    <div>Aktiv</div>
-                {{/has}}
                 {{#has ../resource_string "regex" "advisor|member|user"}}
                     <div></div>
                     <div>Name</div>
@@ -288,16 +282,6 @@
                             {{name}}
                         </div>
                         <div></div>
-                        <div class="icon">{{#if active}}{{{svg "icons/list-select.svg" class="icon-select"}}}{{/if}}</div>
-                    {{/has}}
-                    {{#has (instanceOf this) "regex" "vacancy"}}
-                        <div>{{{avatar first_initial=title size="s"}}}</div>
-                        <div>
-                            <div>
-                                <span>{{title}}</span>
-                            </div>
-                        </div>
-                        <div>{{division.name}}</div>
                         <div class="icon">{{#if active}}{{{svg "icons/list-select.svg" class="icon-select"}}}{{/if}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "advisor|member|user"}}

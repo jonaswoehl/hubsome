@@ -117,9 +117,6 @@ import userConigSetLayoutNavigationOpen from "./user/config/set-layout-navigatio
 import userCreate from "./user/create.js";
 import userDelete from "./user/delete.js";
 import userUpdate from "./user/update.js";
-import vacancyCreate from "./vacancy/create.js";
-import vacancyDelete from "./vacancy/delete.js";
-import vacancyUpdate from "./vacancy/update.js";
 
 export default {
     "advisor/create": advisorCreate,
@@ -240,8 +237,5 @@ export default {
     "user/config/set-layout-navigation-open": userConigSetLayoutNavigationOpen,
     "user/create": userCreate,
     "user/delete": userDelete,
-    "user/update": userUpdate,
-    "vacancy/create": vacancyCreate,
-    "vacancy/delete": vacancyDelete,
-    "vacancy/update": vacancyUpdate
+    "user/update": userUpdate
 }
