@@ -182,7 +182,7 @@ router.get("/*", async function (req, res) {
         if (req.originalUrl !== `/${localeAssigned}/signin`) {
             let redirectString = `/${localeAssigned}/signin`;
             if (req.originalUrl !== `/${localeAssigned}`) {
-                redirectString += `?redirect=${req.originalUrl}`
+                redirectString += `?redirect=${encodeURIComponent(req.originalUrl)}`
             }
             return res.redirect(redirectString);
         }

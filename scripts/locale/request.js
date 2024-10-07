@@ -90,15 +90,7 @@ function getCurrent(req, res) {
                 if (paramsComponents.length > 1) {
                     newUrlComponents.push(...paramsComponents.slice(1))
                 }
-                let url = `/${newUrlComponents.join("/")}`;
-                if (req.query) {
-                    url += "?";
-                    for (const key in req.query) {
-                        url += `${key}=${req.query[key]}&`
-                    }
-                    url = url.replace(/(\&|\?)$/gm, "")
-                }
-                return res.redirect(url)
+                return res.redirect(getRedirectUrl(newUrlComponents, req))
             }
             return req.session.locale
         }
@@ -127,14 +119,25 @@ function getCurrent(req, res) {
                 if ((requestLocaleIsValid && paramsComponents.length > 1) || (!requestLocaleIsValid && paramsComponents.length > 0)) {
                     redirectUrlComponents.push(...paramsComponents)
                 }
-                res.redirect("/" + redirectUrlComponents.join("/"));
-                return 
+                return res.redirect(getRedirectUrl(redirectUrlComponents, req));
             }
         }
         return localeAssigned
     } catch (error) {
         throw error
     }
+}
+
+function getRedirectUrl(urlComponents, req) {
+    let url = `/${urlComponents.join("/")}`;
+    if (req.query) {
+        url += "?";
+        for (const key in req.query) {
+            url += `${key}=${req.query[key]}&`
+        }
+        url = url.replace(/(\&|\?)$/gm, "")
+    }
+    return url
 }
 
 export { 
