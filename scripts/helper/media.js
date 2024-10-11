@@ -22,16 +22,12 @@ export default function (options) {
         }
         hookArguments.push(hookOptions)
         const result = hook["file/media/get"](...hookArguments);
-        switch (result.length) {
-            case 0:
-                if (options.inverse) {
-                    return options.inverse(this);
-                }
-            default:
-                return result
+        if (options.fn) {
+            return result ? options.fn(result) : options.inverse(this)
         }
+        return result
     } catch(error) {
-        return ""
+        return options.inverse ? options.inverse(this) : ""
     }
 }
 
