@@ -1,5 +1,6 @@
 const cache = new Map();
 import * as theme from "../../theme/index.js";
+let active;
 
 function get(key) {
     try {
@@ -28,6 +29,7 @@ async function initialize() {
         // get the theme data
         const themeActive = await theme.active.get();
         cache.set("data", themeActive);
+        active = themeActive;
         // get all view files in the theme
         const view = await theme.active.getView(themeActive);
         cache.set("view", view);
@@ -50,5 +52,6 @@ export {
     cache, 
     get, 
     clear, 
-    initialize
+    initialize,
+    active
 }

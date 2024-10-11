@@ -26,8 +26,7 @@ const mediaDirectory = `/${config.app.media.directory}`;
 export default function (app) {
 	// Set the file extension of views to look up to .hbs
 	app.set("view engine", ".hbs");
-	const themeActive = core.cache.theme.get("data");
-	app.use("/assets", express.static(`content/themes/${themeActive.file.name}/assets`));	
+	app.use("/assets", express.static(`content/themes/${core.cache.theme.active.file.name}/assets`));	
 
 	app.set("views", path.join(config.app.root, "views"));
 	app.set("trust proxy", 1);
@@ -113,7 +112,7 @@ export default function (app) {
 	// needs to be at the end, otherwise all requests are caught by the "/" route
 	app.use("/", function (req, res, next) {
 		// set the default views path to the /views directory inside the currently active theme folder
-		app.set("views", path.join(config.app.root, config.app.theme.path, config.app.theme.directory, themeActive.file.name, "views"));
+		app.set("views", path.join(config.app.root, config.app.theme.path, config.app.theme.directory, core.cache.theme.active.file.name, "views"));
 		// create an express handlebars instance dedicated to the frontend
 		app.engine(".hbs", core.engine.frontend.engine);
 		// proceed to the next middleware which does the actual routing
