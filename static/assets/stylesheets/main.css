@@ -223,7 +223,13 @@ body {
                 padding: 2rem;
                 height: calc(100vh - 3 * var(--layout-site-padding) - var(--layout-header-height));
                 overflow-y: scroll;
+                scrollbar-width: none;
                 border-radius: var(--border-radius-regular);
+
+
+                &::-webkit-scrollbar {
+                    width: 0;
+                }
 
                 &[open] {
                     display: grid;
@@ -267,6 +273,11 @@ body {
     & > main {
         max-height: 100%;
         overflow-y: scroll;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            width: 0;
+        }
 
         &:has(> .resource-list) {
             display: grid;
@@ -275,6 +286,11 @@ body {
     
             & .resource-list {
                 overflow-y: scroll;
+                scrollbar-width: none;
+
+                &::-webkit-scrollbar {
+                    width: 0;
+                }
             }
         }
     
@@ -577,6 +593,11 @@ form:has(> .resource-header) .tile:not(:last-of-type) {
     background-color: var(--color-primary-light);
     padding: 2rem;
     overflow-y: scroll;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        width: 0;
+    }
 
     &.hidden {
         display: none;
