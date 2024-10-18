@@ -31,6 +31,7 @@ function create(pageData, resourceCode) {
             published = false,
             search_exclude = false,
             sitemap_exclude = false,
+            param_allow = false,
             created_by
         } = pageData;
         for (const key of ["slug", "created_by"]) {
@@ -39,8 +40,8 @@ function create(pageData, resourceCode) {
             }
         }
         connection.query({
-            sql: "INSERT INTO ?? (uuid, slug, title, html, css, js, meta_title, meta_description, restricted, published, search_exclude, sitemap_exclude, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [resourceCode ?? "page", uuid, slug, title, html, css, js, meta_title, meta_description, restricted, published, search_exclude, sitemap_exclude, created_by]
+            sql: "INSERT INTO ?? (uuid, slug, title, html, css, js, meta_title, meta_description, restricted, published, search_exclude, sitemap_exclude, param_allow, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [resourceCode ?? "page", uuid, slug, title, html, css, js, meta_title, meta_description, restricted, published, search_exclude, sitemap_exclude, param_allow, created_by]
         }, async function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -105,11 +106,12 @@ function update(pageData, resourceCode) {
             published = false,
             search_exclude = false,
             sitemap_exclude = false,
+            param_allow = false,
             updated_by
         } = pageData;
         connection.query({
-            sql: "UPDATE ?? SET slug=?, title=?, description=?, html=?, css=?, js=?, meta_title=?, meta_description=?, restricted=?, published=?, search_exclude=?, sitemap_exclude=?, updated_by=? WHERE uuid=?",
-            values: [resourceCode ?? "page", slug, title, description, html, css, js, meta_title, meta_description, restricted, published, search_exclude, sitemap_exclude, updated_by, uuid]
+            sql: "UPDATE ?? SET slug=?, title=?, description=?, html=?, css=?, js=?, meta_title=?, meta_description=?, restricted=?, published=?, search_exclude=?, sitemap_exclude=?, param_allow=?, updated_by=? WHERE uuid=?",
+            values: [resourceCode ?? "page", slug, title, description, html, css, js, meta_title, meta_description, restricted, published, search_exclude, sitemap_exclude, param_allow, updated_by, uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)

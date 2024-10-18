@@ -78,7 +78,8 @@ function getPrivateRenderingOptions() {
 router.get("/*", async function (req, res) {
     const localeAssigned = res.locals.connection.request.locale;
     const routeItem = route.slug.getRouteItem(req.params["0"], localeAssigned);
-    let slug = route.slug.extractFromRouteItem(routeItem);
+    let { slug, param } = route.slug.extractFromRouteItem(routeItem);
+    res.locals.connection.request.param = param;
     let isAliasCall = false;
     switch (slug) {
         case "index":
@@ -258,5 +259,6 @@ export default router;
 export {
     rebuildAliasMap,
     aliasMap,
-    rebuildSiteMap
+    rebuildSiteMap,
+    siteMap
 }

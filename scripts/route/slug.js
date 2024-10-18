@@ -2,6 +2,7 @@ const functional = ["download", "signin", "signout"];
 const frontend = ["index", "share"];
 const statics = ["assets", "media"];
 const routes = ["backend", "api"];
+import { siteMap } from "../../routes/frontend/site.js";
 
 const invalidCharacter = /\s|,|_|\/|\.|[äÄöÖüÜß]/;
 import { aliasMap } from "../../routes/frontend/site.js";
@@ -39,10 +40,41 @@ function getRouteItem(requestPath, localeAssigned) {
 }
 
 function extractFromRouteItem(routeItem) {
+    let slug;
+    let param;
     if (!routeItem) {
-        return null
+        slug = null
+        return {
+            slug,
+            param
+        }
     }
-    return routeItem[routeItem.length - 1]
+    const isDirectSiteCall = siteMap.has(routeItem.at(-1));
+    if (isDirectSiteCall) {
+        slug = routeItem.at(-1);
+        return {
+            slug,
+            param
+        }
+    }
+    let index = routeItem.length - 1;
+    while (index >= 0) {
+        const siteToFind = siteMap.get(routeItem.at(index))
+        if (siteToFind && siteToFind.param_allow) {
+            slug = routeItem.at(index)
+            param = routeItem.slice(index + 1)
+            break
+        }
+        index--
+    }
+    return {
+        slug,
+        param
+    }
 }
 
-export { validate, extractFromRouteItem, getRouteItem }
+export { 
+    validate, 
+    extractFromRouteItem, 
+    getRouteItem 
+}

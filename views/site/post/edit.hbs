@@ -80,6 +80,9 @@
                     <section class="tile">
                         <label for="search_exclude">Aus Suche ausschließen</label>
                         {{> input/toggle name="search_exclude" active=search_exclude}}
+                        {{> text/param_allow_description}}
+                        <label for="param_allow">Anfrage-Parameter beachten</label>
+                        {{> input/toggle name="param_allow" active=param_allow}}
                     </section>
                 </div>
                 <div>

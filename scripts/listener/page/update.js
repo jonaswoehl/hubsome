@@ -23,6 +23,7 @@ export default async function (target, options, utility) {
             restricted: undefined,
             search_exclude: undefined,
             sitemap_exclude: undefined,
+            param_allow: undefined,
             division: [],
             role: [],
             tag: [],

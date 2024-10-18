@@ -24,6 +24,7 @@ export default async function (target, options, utility) {
             featured: undefined,
             search_exclude: undefined,
             sitemap_exclude: undefined,
+            param_allow: undefined,
             published_at: undefined,
             updated_by,
             author: [],

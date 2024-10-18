@@ -18,11 +18,11 @@
                                 <summary>HTML</summary>
                                 {{> input/editor-code name="html" language="html"}}
                             </details>
-                            <details>
+                            <details {{#has @root.connection.request.query.editor-css-open "===" "true"}}open{{/has}}>
                                 <summary>JS</summary>
                                 {{> input/editor-code name="js" language="js"}}
                             </details>
-                            <details>
+                            <details {{#has @root.connection.request.query.editor-css-open "===" "true"}}open{{/has}}>
                                 <summary>CSS</summary>
                                 {{> input/editor-code name="css" language="css"}}
                             </details>
@@ -82,6 +82,9 @@
                     <section class="tile">
                         <label for="search_exclude">Aus Suche ausschließen</label>
                         {{> input/toggle name="search_exclude" active=search_exclude}}
+                        {{> text/param_allow_description}}
+                        <label for="param_allow">Anfrage-Parameter beachten</label>
+                        {{> input/toggle name="param_allow" active=param_allow}}
                     </section>
                 </div>
                 <div class="tile">

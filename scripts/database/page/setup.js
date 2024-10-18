@@ -87,6 +87,10 @@ export default {
             type: "BOOLEAN",
             default: 0
         },
+        param_allow: {
+            type: "BOOLEAN",
+            default: 0
+        },
         config: {
             type: "TEXT",
             default: null
