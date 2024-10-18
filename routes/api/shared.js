@@ -103,7 +103,10 @@ async function registerExtensionData(req, res, next) {
             endpoint, 
             action 
         } = req.params;
-        const options = req.method === "POST" ? req.body : req.query;
+        const options = req.method === "POST" ? {
+            ...req.body,
+            ...req.query
+        } : req.query;
         const result = await hook["api/route/registered"](res.locals.session.api.uuid, endpoint, action, options, req.method, true);
         return res.json({
             status: "success",

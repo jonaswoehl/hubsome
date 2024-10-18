@@ -244,7 +244,7 @@ router.use("/article", routeArticle);
 router.use("/business", routeBusiness);
 router.use("/order", routeOrder);
 
-router.use("/:endpoint/:action", bodyParser.json(), async function(req, res, next) {
+router.use("/:endpoint/:action", bodyParser.json({ limit: "50mb" }), async function(req, res, next) {
     try {
         await api.shared.registerExtensionData(req, res, next);
     } catch(error) {
