@@ -261,9 +261,27 @@ function initializeListener(parentElement) {
                     // necessary in case a child element of the listener target triggers the event
                     const target = event.target.dataset.listenerUuid ? event.target : event.target.closest("[data-listener-uuid]")
                     const targetDefault = new TargetData(target);
-                    const targetCustom = listenerTarget ? [...target.querySelectorAll(listenerTarget)].map(function(item) {
-                        return new TargetData(item)
-                    }) : null;
+                    let targetCustom = null;
+                    if (listenerTarget) {
+                        targetCustom = [];
+                        for (const item of [...target.querySelectorAll(listenerTarget)]) {
+                            const data = new TargetData(item);
+                            switch (item.type) {
+                                case "file":
+                                    try {
+                                        const { name, type, size } = item.files[0];
+                                        data.value = {
+                                            buffer: await readFile(item),
+                                            name,
+                                            size,
+                                            type
+                                        }
+                                    } catch(error) {};
+                                    break;
+                            }
+                            targetCustom.push(data)
+                        }
+                    }
                     const { listenerType } = target.dataset;
                     emitSocket();
                     switch (listenerType) {
@@ -307,18 +325,7 @@ function initializeListener(parentElement) {
                             size,
                             type
                         };
-                        function readFile() {
-                            return new Promise(function(resolve, reject) {
-                                const reader = new FileReader();
-                                reader.addEventListener("loadend", function(event) {
-                                    if (event.target.readyState === FileReader.DONE) {
-                                        resolve(reader.result)
-                                    }
-                                }, false);
-                                reader.readAsArrayBuffer(item.files[0]);
-                            })
-                        }
-                        const buffer = await readFile();
+                        const buffer = await readFile(item);
                         setTimeout(function() {
                             socket.transfer(receiveName, buffer, transferOptions)
                         }, 500);
@@ -327,6 +334,18 @@ function initializeListener(parentElement) {
             }
         } catch(error) {}
     }
+}
+
+function readFile(item) {
+    return new Promise(function(resolve, reject) {
+        const reader = new FileReader();
+        reader.addEventListener("loadend", function(event) {
+            if (event.target.readyState === FileReader.DONE) {
+                resolve(reader.result)
+            }
+        }, false);
+        reader.readAsArrayBuffer(item.files[0]);
+    })
 }
 
 function updateSiteFragment(html, css, js, url, selector) {

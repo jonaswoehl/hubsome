@@ -358,7 +358,44 @@ class Server {
                             break;
                         case 4:
                             this.route = packetHeader.replace(regexType, "");
-                            this.data = packetContent ? JSON.parse(packetContent) : null;
+                            this.data = parsePacket(packetContent);
+
+                            function parsePacket(packetString) {
+                                if (!packetString) {
+                                    return null
+                                }
+                                const packetData = JSON.parse(packetString);
+                                if (/{"type":"Buffer","data":\[.*?\]/gm.test(packetString)) {
+                                    for (const item of packetData) {
+                                        checkItemForBuffer(item, function (object, key, value) {
+                                            object[key] = Buffer.from(new Uint8Array(value.data))
+                                        })
+                                    }
+                                    function checkItemForBuffer(item, callback) {
+                                        if (!item) {
+                                            return
+                                        }
+                                        if (Array.isArray(item)) {
+                                            for (const arrayItem of item) {
+                                                checkItemForBuffer(arrayItem, callback)
+                                            }
+                                            return
+                                        }
+                                        if (typeof item !== "object") {
+                                            return
+                                        }
+                                        for (const key in item) {
+                                            if (item[key] && typeof item[key] === "object" && Object.keys(item[key]).length === 2 && item[key].type && item[key].type === "Buffer" && item[key].data) {
+                                                callback.apply(this, [item, key, item[key]]);
+                                            }
+                                            if (item[key] !== null && typeof (item[key]) == "object") {
+                                                checkItemForBuffer(item[key], callback);
+                                            }
+                                        }
+                                    }
+                                }
+                                return packetData;
+                            }
                             break;
                         case 7:
                             this.route = packetHeader.replace(/^\d+,\d+/gm, "");
