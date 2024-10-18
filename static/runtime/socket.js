@@ -177,12 +177,13 @@ class SocketClient {
     
                     // trigger the onAny client listener
                     for (const callback of this.onAnyQueue.values()) {
-                        if (packetData) {
-                            callback(...packetData)
-                        } else {
-                            callback()
-                        }
-    
+                        setTimeout(function() {
+                            if (packetData) {
+                                callback(...packetData)
+                            } else {
+                                callback()
+                            }
+                        }, 0);
                     };
                     // catch all incoming packets that are not events
                     if (packetType !== 4) {
@@ -314,7 +315,15 @@ class SocketClient {
             result += `${emitPacket.route}`
         }
         if (emitPacket.data) {
-            result += `${JSON.stringify(emitPacket.data)}`;
+            result += `${JSON.stringify(emitPacket.data, function(key, value) {
+                if (value instanceof ArrayBuffer) {
+                    return {
+                        type: "Buffer",
+                        data: [...new Uint8Array(value)]
+                    }
+                }
+                return value
+            })}`;
         }
         return result
     }
