@@ -38,6 +38,15 @@ const database = {
     }
 }
 
+/**
+ * 
+ * @param {*} buffer 
+ * @param {*} mediaData 
+ * @param {object} options 
+ * @param {boolean} options.skip_type_check 
+ * @param {string} options.source 
+ * @returns 
+ */
 export default async function (buffer, mediaData, options) {
     try {
         let {

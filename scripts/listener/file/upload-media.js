@@ -33,7 +33,7 @@ export default async function (target, options, utility) {
                     fileData.resize = resize;
                     break;
             }
-            await hook["file/media/createFile"](buffer, fileData);
+            await hook["file/media/create-file"](buffer, fileData);
             await client.refresh();
             client.execute("toggleOverlay", "#overlay-file-create", false);
             client.execute("toggleLoadingOverlay", false);

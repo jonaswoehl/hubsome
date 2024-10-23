@@ -24,7 +24,7 @@ export default async function (target, options, utility) {
                 skip_type_check: true,
                 source: "field"
             }
-            await hook["file/media/createFile"](buffer, mediaData, mediaOptions);
+            await hook["file/media/create-file"](buffer, mediaData, mediaOptions);
             await client.refresh();
             client.execute("toggleLoadingOverlay", false);
             client.execute("toggleProgressOverlay", false);

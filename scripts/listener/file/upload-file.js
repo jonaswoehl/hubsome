@@ -23,7 +23,7 @@ export default async function (target, options, utility) {
                 path: connection.request.query.path,
                 created_by
             };
-            const fileCreated = await hook["file/file/createFile"](buffer, fileData);
+            const fileCreated = await hook["file/file/create-file"](buffer, fileData);
             await refreshBrowser(client, setTempValue, ".file-browser", tracePath(fileCreated), fileData.path);
             client.execute("toggleOverlay", "#overlay-file-create", false);
             client.execute("toggleLoadingOverlay", false);
