@@ -49,7 +49,7 @@ function extractFromRouteItem(routeItem) {
             param
         }
     }
-    const isDirectSiteCall = siteMap.has(routeItem.at(-1));
+    const isDirectSiteCall = siteMap.has(routeItem.at(-1)) || aliasMap.has(routeItem.at(-1));
     if (isDirectSiteCall) {
         slug = routeItem.at(-1);
         return {
@@ -59,7 +59,7 @@ function extractFromRouteItem(routeItem) {
     }
     let index = routeItem.length - 1;
     while (index >= 0) {
-        const siteToFind = siteMap.get(routeItem.at(index))
+        const siteToFind = siteMap.get(routeItem.at(index));
         if (siteToFind && siteToFind.param_allow) {
             slug = routeItem.at(index)
             param = routeItem.slice(index + 1)
