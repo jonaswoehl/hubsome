@@ -40,6 +40,40 @@ export default async function (sessionId, endpoint, action, options, httpMethod,
             httpMethod = "GET"
         }
         httpMethod = httpMethod.toLowerCase();
+        if (httpMethod === "post" && options) {
+            if (typeof options !== "object" || Array.isArray(options)) {
+                throw "request body must be of type object"
+            }
+            if (/{"type":"Buffer","data":\[.*?\]/gm.test(JSON.stringify(options))) {
+                for (const item of Object.values(options)) {
+                    checkItemForBuffer(item, function (object, key, value) {
+                        object[key] = Buffer.from(new Uint8Array(value.data))
+                    })
+                }
+                function checkItemForBuffer(item, callback) {
+                    if (!item) {
+                        return
+                    }
+                    if (Array.isArray(item)) {
+                        for (const arrayItem of item) {
+                            checkItemForBuffer(arrayItem, callback)
+                        }
+                        return
+                    }
+                    if (typeof item !== "object") {
+                        return
+                    }
+                    for (const key in item) {
+                        if (item[key] && typeof item[key] === "object" && Object.keys(item[key]).length === 2 && item[key].type && item[key].type === "Buffer" && item[key].data) {
+                            callback.apply(this, [item, key, item[key]]);
+                        }
+                        if (item[key] !== null && typeof (item[key]) == "object") {
+                            checkItemForBuffer(item[key], callback);
+                        }
+                    }
+                }
+            }
+        }
         const cacheExtension = core.cache.core.get("extension");
         let result = null;
         for (const extensionItem of cacheExtension) {
