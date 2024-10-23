@@ -181,11 +181,13 @@ function update(resourceData, resourceCode) {
     return new Promise(function (resolve, reject) {
         const {
             uuid,
+            slug,
+            page_uuid,
             updated_by
         } = resourceData;
         connection.query({
-            sql: "UPDATE ?? SET updated_by=? WHERE uuid=?",
-            values: [resourceCode, updated_by, uuid]
+            sql: "UPDATE ?? SET updated_by=?, slug=?, page_uuid=? WHERE uuid=?",
+            values: [resourceCode, updated_by, slug, page_uuid, uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)
