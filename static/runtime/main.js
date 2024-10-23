@@ -268,6 +268,9 @@ function initializeListener(parentElement) {
                             const data = new TargetData(item);
                             switch (item.type) {
                                 case "file":
+                                    if (item.dataset.listenerType === "transfer") {
+                                        continue
+                                    }
                                     try {
                                         const { name, type, size } = item.files[0];
                                         data.value = {
