@@ -174,6 +174,7 @@ async function getShared(context, requestTarget, options) {
         context.country = core.cache.core.get("country");
         context.currency = core.cache.core.get("currency");
         context.tax_rate = core.cache.core.get("tax_rate");
+        context.gender = core.cache.core.get("gender");
 
         const setting = core.cache.core.get("setting");
         context.site = {
