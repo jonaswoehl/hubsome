@@ -339,11 +339,11 @@ async function extendFieldData(resourceData) {
                 break;
             case "select":
                 try {
-                    resourceData[fieldItem.source_resource] = await database.shared.data.get(resourceData[fieldItem.code], fieldItem.source_resource);
+                    resourceData[fieldItem.code] = await database.shared.data.get(resourceData[fieldItem.code], fieldItem.source_resource);
                     if (!database[fieldItem.source_resource]?.shared.extend) {
                         break
                     }
-                    await database[fieldItem.source_resource].shared.extend(resourceData[fieldItem.source_resource])
+                    await database[fieldItem.source_resource].shared.extend(resourceData[fieldItem.code])
                 } catch(error) {}
                 break;
         }
