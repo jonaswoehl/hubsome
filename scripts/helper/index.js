@@ -36,6 +36,7 @@ import stringReplace from "./string_replace.js";
 import stringSlice from "./string_slice.js";
 import stringSplit from "./string_split.js";
 import terminology from "./terminology.js";
+import ternary from "./ternary.js";
 import svg from "./svg.js";
 import thumbnail from "./thumbnail.js";
 import typeOf from "./type_of.js";
@@ -79,6 +80,7 @@ export {
     stringSlice, 
     stringSplit, 
     terminology, 
+    ternary,
     svg, 
     thumbnail, 
     typeOf
