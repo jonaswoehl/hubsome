@@ -68,7 +68,10 @@ export default async function (fileUuid, options) {
                     case "directory":
                         await fs.rm(pathAbsolute, {
                             recursive: true
-                        })
+                        });
+                        await deleteForResource("file", item.uuid, null, {
+                            rebuild_cache: false
+                        });
                         const children = await database.file.all.getChildren(item, true);
                         if (children) {
                             for (const child of children) {

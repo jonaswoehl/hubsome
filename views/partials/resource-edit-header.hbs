@@ -42,10 +42,6 @@
         <form id="overlay-avatar-upload" class="overlay overlay-static hidden" {{on "submit" "file/upload-media" target="input" name="upload-file" option-resource=(instanceOf this) option-resource_alias=(instanceOf this type="alias") option-uuid=uuid option-type="avatar"}}>
             <div class="file-dropzone">
                 <input type="file" class="hidden" {{on "submit" of="upload-file" type="transfer" name="media"}}>
-                {{#media type="avatar" size="m"}}
-                    <img src="{{url}}">
-                {{else}}
-                {{/media}}
                 {{#media type="avatar" format="png"}}
                     <button {{on "click" "file/delete" option-uuid=uuid}}>Löschen</button>
                     <img src="{{url}}">
