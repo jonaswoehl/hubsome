@@ -249,6 +249,19 @@ if (multiSelect) {
     }
 }
 
+const checkbox = document.querySelectorAll(".checkbox");
+if (checkbox) {
+    for (const item of checkbox) {
+        initializeCheckbox(item)
+    }
+}
+
+function initializeCheckbox(item) {
+    item.addEventListener("click", function() {
+        item.dataset.active = item.dataset.active === "false" ? true : false
+    })
+}
+
 function initializeMultiSelect(item) {
     if (typeof item === "string") {
         item = document.querySelectorAll(item)
@@ -262,17 +275,48 @@ function initializeMultiSelect(item) {
     }
     const inputQuery = item.querySelector('input[name="query"]');
     const multiSelectOptions = item.querySelector(".options");
-    const multiSelectOptionsItem = multiSelectOptions.querySelectorAll(".item");
-    inputQuery.addEventListener("input", function() {
-        for (const item of multiSelectOptionsItem) {
-            if (!item.querySelector("span").textContent.toLowerCase().includes(inputQuery.value.toLowerCase())) {
-                item.classList.add("hidden")
-            } else {
-                item.classList.remove("hidden")
-            }
-        }
-    })
     const multiSelectResults = item.querySelector(".results");
+    const multiSelectOptionsItem = multiSelectOptions.querySelectorAll(".item:not(.option-preview)");
+    switch (item.dataset.type) {
+        case "editable":
+            const optionPreview = item.querySelector(".option-preview");
+            const optionPreviewValue = optionPreview.querySelector(".value");
+            inputQuery.oninput = function() {
+                optionPreviewValue.textContent = inputQuery.value;
+            }
+            optionPreview.onclick = function() {
+                const insertElement = document.createElement("div");
+                const spanTextContent = document.createElement("span");
+                const spanRemoveToggle = document.createElement("span");
+                spanRemoveToggle.classList.add("remove");
+                spanRemoveToggle.classList.add("icon-toggle");
+                spanRemoveToggle.textContent = "x";
+                spanRemoveToggle.onclick = function() {
+                    event.target.closest(".item").remove();
+                    updateUuid();
+                }
+                insertElement.dataset.uuid = optionPreviewValue.textContent;
+                spanTextContent.textContent = optionPreviewValue.textContent;
+                insertElement.classList.add("item");
+                insertElement.appendChild(spanTextContent);
+                insertElement.appendChild(spanRemoveToggle);
+                multiSelectResults.insertAdjacentElement("beforeend", insertElement);
+                inputQuery.value = "";
+                updateUuid();
+            }
+            break;
+        default:
+            inputQuery.oninput = function() {
+                for (const item of multiSelectOptionsItem) {
+                    if (!item.querySelector("span").textContent.toLowerCase().includes(inputQuery.value.toLowerCase())) {
+                        item.classList.add("hidden")
+                    } else {
+                        item.classList.remove("hidden")
+                    }
+                }
+            };
+            break;
+    }
     const multiSelectItemRemove = multiSelectResults.querySelectorAll(".item .remove");
     for (const item of multiSelectItemRemove) {
         item.addEventListener("click", removeMultiSelectOption);
@@ -393,6 +437,7 @@ for (const item of placeholder) {
 }
 
 socket.on("_core/client/refresh", function() {
+    console.log("REFRESHED")
 })
 
 const navMainToggle = document.querySelector("#nav-main-toggle");

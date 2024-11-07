@@ -15,6 +15,7 @@ export default async function (target, options, utility) {
             suffix: undefined,
             type: undefined,
             source_resource: undefined,
+            source_option: undefined,
             localize: undefined,
             description: undefined,
             updated_by
@@ -24,7 +25,14 @@ export default async function (target, options, utility) {
             if (item.attributes.name in fieldData === false) {
                 continue
             }
-            fieldData[item.attributes.name] = item.value
+            switch (item.attributes.name) {
+                case "source_option":
+                    fieldData[item.attributes.name] = item.value.split(",")
+                    break;
+                default:
+                    fieldData[item.attributes.name] = item.value
+                    break;
+            }
         }
         await hook["field/update"](fieldData);
         client.execute("toggleLoadingOverlay", false);

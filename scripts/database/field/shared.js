@@ -55,6 +55,11 @@ const typeDefault = [
         sql_type: "VARCHAR(255)"
     },
     {
+        uuid: "select_custom",
+        name: "Select (Individuell)",
+        sql_type: "VARCHAR(255)"
+    },
+    {
         uuid: "multi_select",
         name: "Multi Select",
         sql_type: "TEXT"
@@ -285,6 +290,9 @@ function segmentField(resource, resourceItem, field) {
 
 function extend(fieldItem) {
     try {
+        if (fieldItem.source_option) {
+            fieldItem.source_option = JSON.parse(fieldItem.source_option)
+        }
         fieldItem._resource = "field";
         return fieldItem
     } catch (error) {

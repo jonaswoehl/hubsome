@@ -26,6 +26,14 @@
                     {{/foreach}}
                 </select>
             {{/has}}
+            {{#has type "==" "select_custom"}}
+                <select name="{{code}}">
+                    <option value="" {{#unless (lookup ../../this code)}}selected{{/unless}}>-</option>
+                    {{#foreach source_option}}
+                        <option value="{{this}}" {{#has this "===" (lookup ../../../this ../code)}}selected{{/has}}>{{this}}</option>
+                    {{/foreach}}
+                </select>
+            {{/has}}
             {{#has type "==" "date"}}
                 <input type="date" name="{{code}}" value="{{lookup ../../this code}}">
             {{/has}}

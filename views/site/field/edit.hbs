@@ -35,6 +35,7 @@
                                 <option value="{{uuid}}" {{#has uuid "===" ../type}}selected{{/has}}>{{name}}</option>
                             {{/foreach}}
                         </select>
+                        {{> text/field_source_resource}}
                         <label for="type">Datenquelle Resource</label>
                         <select name="source_resource">
                             <option>-</option>
@@ -42,6 +43,9 @@
                                 <option value="{{this}}" {{#has this "===" ../source_resource}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
                             {{/foreach}}
                         </select>
+                        {{> text/field_source_option}}
+                        <label for="source_option">Auswahl-Optionen</label>
+                        {{> input/multi-select name="source_option" type="editable" result=source_option}}
                     </section>
                     <section class="tile">
                         <label for="prefix">Prefix</label>

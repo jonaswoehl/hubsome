@@ -28,6 +28,10 @@ export default {
             type: "VARCHAR(50)",
             default: null
         },
+        source_option: {
+            type: "TEXT",
+            default: null
+        },
         name: {
             type: "VARCHAR(255)",
             required: true
