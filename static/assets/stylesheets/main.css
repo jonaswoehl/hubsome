@@ -589,6 +589,9 @@ form:has(> .resource-header) .tile:not(:last-of-type) {
 
 
 .overlay-static {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
     height: 100%;
     background-color: var(--color-primary-light);
     padding: 2rem;
@@ -732,6 +735,12 @@ form:has(> .resource-header) .tile:not(:last-of-type) {
 
     &[data-active="true"] .indicator {
         left: 50%;
+    }
+}
+
+.checkbox {
+    &[data-active=false] polyline {
+        opacity: 0;
     }
 }
 

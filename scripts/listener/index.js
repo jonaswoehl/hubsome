@@ -100,6 +100,7 @@ import sharedCreate from "./shared/create.js";
 import sharedDelete from "./shared/delete.js";
 import sharedUpdate from "./shared/update.js";
 import sharedImport from "./shared/import.js";
+import sharedExport from "./shared/export.js";
 import sharedSearch from "./shared/search.js";
 import sharedPaginationMovePage from "./shared/pagination/move-page.js";
 import sharedPaginationSetFilter from "./shared/pagination/set-filter.js";
@@ -227,6 +228,7 @@ export default {
     "shared/delete": sharedDelete,
     "shared/update": sharedUpdate,
     "shared/import": sharedImport,
+    "shared/export": sharedExport,
     "shared/search": sharedSearch,
     "shared/set": sharedSet,
     "shared/pagination/move-page": sharedPaginationMovePage,

@@ -1,4 +1,4 @@
-<div class="multi-select">
+<div class="multi-select" {{#with type}}data-type="{{this}}"{{/with}}>
     <div class="input">
         <div class="results">
             {{#foreach result}}
@@ -12,11 +12,14 @@
                                 {{lookup ../this identifier}}
                             {{/get}}
                         {{/has}}
+                        {{#has ../type "===" "editable"}}{{this}}{{/has}}
                     </span>
-                    <div>
-                        <span class="resource">{{terminology type="resource" term=(instanceOf this type="prefer_alias")}}</span>
-                        <a class="external" href="/backend/{{instanceOf this}}/edit?uuid={{uuid}}" target="_blank"></a>
-                    </div>
+                    {{#has ../type "!==" "editable"}}
+                        <div>
+                            <span class="resource">{{terminology type="resource" term=(instanceOf this type="prefer_alias")}}</span>
+                            <a class="external" href="/backend/{{instanceOf this}}/edit?uuid={{uuid}}" target="_blank"></a>
+                        </div>
+                    {{/has}}
                     <span class="remove icon-toggle">x</span>
                 </div>
             {{/foreach}}
@@ -24,6 +27,12 @@
         <input type="text" name="query">
     </div>
     <div class="options hidden">
+        {{#has type "===" "editable"}}
+            <div class="item option-preview">
+                <span class="value"></span>
+                <span>hinzufügen</span>
+            </div>
+        {{/has}}
         {{#foreach option}}
             <div class="item{{#if (array "some" ../result key="uuid" match=uuid)}} hidden{{/if}}" data-uuid="{{uuid}}" {{#if ../track_resource}}data-resource="{{instanceOf this}}"{{/if}}>
                 <span class="name">

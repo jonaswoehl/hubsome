@@ -39,6 +39,7 @@ import cookieUpdate from "./cookie/update.js";
 import countryCreate from "./country/create.js";
 import countryDelete from "./country/delete.js";
 import countryUpdate from "./country/update.js";
+import exportResourceCreate from "./export/resource/create.js";
 import fieldCreate from "./field/create.js";
 import fieldDelete from "./field/delete.js";
 import fieldExtract from "./field/extract.js";
@@ -178,6 +179,7 @@ export default {
     "country/create": countryCreate,
     "country/delete": countryDelete,
     "country/update": countryUpdate,
+    "export/resource/create": exportResourceCreate,
     "field/create": fieldCreate,
     "field/delete": fieldDelete,
     "field/extract": fieldExtract,

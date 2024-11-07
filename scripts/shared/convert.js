@@ -1,6 +1,7 @@
 import TurndownService from "turndown";
 import { marked } from "marked";
 import prettier from "prettier";
+import { convert } from "html-to-text";
 
 function htmlToMarkdown(html) {
     try {
@@ -37,6 +38,14 @@ function markdownToHtml(markdown) {
     }
 }
 
+function htmlToPlain(html) {
+    try {
+        return convert(html)
+    } catch(error) {
+        throw error
+    }
+}
+
 function prettify(input, format) {
     const options = {};
     switch (format) {
@@ -51,5 +60,6 @@ function prettify(input, format) {
 export {
     htmlToMarkdown,
     markdownToHtml,
+    htmlToPlain,
     prettify
 }

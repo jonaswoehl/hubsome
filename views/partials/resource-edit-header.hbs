@@ -3,8 +3,6 @@
         Zurück zur <strong><a href="/backend/{{instanceOf this type="prefer_alias"}}">{{terminology type="resource" term=(instanceOf this type="prefer_alias")}}-Übersicht</a></strong>.
     </div>
     <div class="icons">
-        <div class="icon-toggle icon-download">{{{svg "icons/download.svg"}}}</div>
-        <div class="icon-toggle icon-upload">{{{svg "icons/upload.svg"}}}</div>
         {{#unless default}}<div class="icon-toggle icon-bin" data-action="delete">{{{svg "icons/bin.svg"}}}</div>{{/unless}}
     </div>
     <button type="submit" class="toggle-resource-update">Änderungen speichern</button>
@@ -50,6 +48,15 @@
             </div>
             <button type="submit">Hochladen</button>
         </form>
+        <form id="overlay-{{instanceOf this}}-export" class="overlay-static hidden">
+            <select name="format">
+                <option value="csv">CSV</option>
+                <option value="xlsx">XLSX</option>
+                <option value="pdf">PDF</option>
+                <option value="json">JSON</option>
+            </select>
+            <button type="submit">Herunterladen</button>
+        </form>
     {{/insert}}
     <div>
         <div class="name">
@@ -88,13 +95,21 @@
         }
 
         const toggleAvatarUpload = document.querySelectorAll(".resource-header .avatar[data-update=true]");
-                    const overlayAvatarUpload = document.querySelector("#overlay-avatar-upload");
+        const overlayAvatarUpload = document.querySelector("#overlay-avatar-upload");
         if (toggleAvatarUpload) {
             for (const item of toggleAvatarUpload) {
                 item.addEventListener("click", function() {
                     toggleOverlay(overlayAvatarUpload, true)
                 })
             }
+        }
+
+        const toggleExport = document.querySelectorAll('.icon-toggle[data-action="export"]');
+        const overlayExport = document.querySelector("#overlay-{{instanceOf this}}-export");
+        if (toggleExport) {
+            toggleExport.addEventListener("click", function() {
+                toggleOverlay(overlayExport, true);
+            })
         }
     </script>
 {{/insert}}
