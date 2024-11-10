@@ -91,6 +91,8 @@ import promotionCreate from "./promotion/create.js";
 import promotionDelete from "./promotion/delete.js";
 import promotionUpdate from "./promotion/update.js";
 import renderSite from "./render/site.js";
+import renderBarcode from "./render/barcode.js";
+import renderQrCode from "./render/qr_code.js";
 import resourceCreate from "./resource/create.js";
 import resourceDelete from "./resource/delete.js";
 import resourceInitialize from "./resource/initialize.js";
@@ -231,6 +233,8 @@ export default {
     "promotion/delete": promotionDelete,
     "promotion/update": promotionUpdate,
     "render/site": renderSite,
+    "render/barcode": renderBarcode,
+    "render/qr-code": renderQrCode,
     "resource/create": resourceCreate,
     "resource/delete": resourceDelete,
     "resource/initialize": resourceInitialize,
