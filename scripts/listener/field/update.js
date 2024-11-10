@@ -27,7 +27,7 @@ export default async function (target, options, utility) {
             }
             switch (item.attributes.name) {
                 case "source_option":
-                    fieldData[item.attributes.name] = item.value.split(",")
+                    fieldData[item.attributes.name] = item.value?.split(",") ?? null
                     break;
                 default:
                     fieldData[item.attributes.name] = item.value
