@@ -40,12 +40,13 @@ const database = {
 
 /**
  * 
- * @param {*} buffer 
- * @param {*} mediaData 
+ * @param {Buffer} buffer 
+ * @param {object} mediaData 
  * @param {object} options 
- * @param {boolean} options.skip_type_check 
- * @param {string} options.source 
- * @returns 
+ * @param {boolean} [options.skip_type_check] 
+ * @param {boolean} [options.rebuild_cache] 
+ * @param {string} [options.source] 
+ * @returns {Promise<boolean>}
  */
 export default async function (buffer, mediaData, options) {
     try {
@@ -140,12 +141,15 @@ export default async function (buffer, mediaData, options) {
                     const pathAbsolute = makePathAbsolute(path.join(pathRelative, `${type}.${extension}`), "media");
                     await file.system.writeFile(buffer, pathAbsolute);
                     const stat = await fs.stat(pathAbsolute);
+                    const uuid = createUuid();
                     await writeToDatabase({
+                        uuid,
                         name: type,
                         extension,
                         path: pathRelative,
                         stat
                     })
+                    uuidCreated.push(uuid);
                     break;
                 }
                 await resizeMedia();
