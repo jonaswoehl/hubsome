@@ -1,0 +1,30 @@
+export default async function(target, options, context, utility) {
+    const { hook, session, setTempValue, client } = utility;
+    try {
+        setTempValue("signin_loading", true);
+        await client.refresh();
+        const { value: email } = target.find(function(item) {
+            return item.attributes.name === "email"
+        })
+        switch (options.method) {
+            case "email":
+                const { issuer } = await hook["session/signin/request"](session.id, "frontend", email);
+                setTempValue("signin_success", true);
+                setTempValue("signin_issuer", issuer);
+                setTempValue("signin_loading", false);
+                await client.refresh();
+                break;
+            case "password":
+                const { value: password } = target.find(function(item) {
+                    return item.attributes.name === "password"
+                })
+                const issuerData = hook["session/signin/validate"](email, password);
+                await hook["session/signin/execute"](session.id, issuerData.uuid, issuerData._resource);
+                client.redirect("index")
+                break;
+        }
+    } catch(error) {
+        setTempValue("signin_loading", false);
+        setTempValue("signin_error", error)
+    }
+}

@@ -3,6 +3,8 @@ import * as config from "../../config.js";
 import * as core from "../core/index.js";
 import { promises as fs } from "fs";
 import path from "path";
+import listenerDefault from "./listener/index.js";
+import * as helperDefault from "./helper/index.js";
 
 async function get() {
     try {
@@ -159,7 +161,10 @@ async function getHelper(themeData) {
     try {
         const themeActive = themeData ?? await get();
         const pathDirectory = path.join(config.app.root, `content/themes/${themeActive.file.name}/helpers/index.js`);
-        const helper = await import(pathDirectory);
+        const helper = {
+            ...helperDefault,
+            ...await import(pathDirectory)
+        };
         return helper
     } catch(error) {
         throw error
@@ -185,8 +190,13 @@ async function getListener(themeData) {
         if (!listener.default) {
             throw "listener index.js is missing default export"
         }
+        const listenerDefaultPrefixed = {};
+        for (const [ key, value ] of Object.entries(listenerDefault)) {
+            listenerDefaultPrefixed[`core/${key}`] = value
+        }
         const listenerObject = {
-            ...listener.default
+            ...listener.default,
+            ...listenerDefaultPrefixed
         };
         const extension = await getExtension(themeActive);
         if (extension) {
