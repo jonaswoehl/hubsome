@@ -17,6 +17,10 @@ const extendableResources = [
     {
         resource: "cart",
         code: "cart"
+    },
+    {
+        resource: "payment",
+        code: "payment"
     }
 ];
 
@@ -26,22 +30,27 @@ async function extend (orderItem) {
         if (orderItem.article) {
             const taxMap = {};
             orderItem.total = {
-                net: 0,
-                gross: 0,
+                net: {
+                    price_sales: 0
+                },
+                gross: {
+                    price_sales: 0
+                },
                 tax: [],
                 amount: 0
             }
-            orderItem.amount = 0;
             for (const item of orderItem.article) {
-                orderItem.total.net += item.snapshot.price_sales_total;
-                const tax = item.snapshot.price_sales_total * (item.snapshot.tax_rate / 100);
-                orderItem.total.gross += (item.snapshot.price_sales_total + tax);
+                orderItem.total.net.price_sales += item.snapshot.total.net.price_sales;
+                const tax = item.snapshot.total.net.price_sales * (item.snapshot.tax_rate / 100);
+                orderItem.total.gross.price_sales += (item.snapshot.total.net.price_sales + tax);
                 if (!taxMap[item.snapshot.tax_rate]) {
                     taxMap[item.snapshot.tax_rate] = 0
                 }
                 taxMap[item.snapshot.tax_rate] += tax;
                 orderItem.total.amount += item.snapshot.amount;
             }
+            orderItem.total.net.price_sales = parseFloat(orderItem.total.net.price_sales.toFixed(2));
+            orderItem.total.gross.price_sales = parseFloat(orderItem.total.gross.price_sales.toFixed(2));
             for (const [ key, value ] of Object.entries(taxMap)) {
                 orderItem.total.tax.push({
                     rate: key,
@@ -49,7 +58,10 @@ async function extend (orderItem) {
                 })
             }
         }
-        orderItem.issuer = core.cache.core.getResourceByKey(orderItem.resource, "uuid", orderItem.resource_uuid);
+        try {
+            // may fail if it is a guest order
+            orderItem.issuer = core.cache.core.getResourceByKey(orderItem.resource, "uuid", orderItem.resource_uuid);
+        } catch(error) {};
         markField("order", orderItem);
         await extendFieldData(orderItem);
         orderItem._resource = "order";
@@ -63,8 +75,12 @@ function getSnapshotFromArticle(article) {
         amount: article.amount,
         price_sales: article.price_sales,
         price_cost: article.price_cost,
-        price_sales_total: article.amount * (article.price_sales ?? 0),
-        price_cost_total: article.amount * (article.price_cost ?? 0),
+        total: {
+            net: {
+                price_sales: article.amount * (article.price_sales ?? 0),
+                price_cost: article.amount * (article.price_cost ?? 0)
+            }
+        },
         tax_rate: article.tax_rate.rate,
         currency: article.currency.iso_code,
         name: article.name,

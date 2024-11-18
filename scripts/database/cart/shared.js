@@ -70,19 +70,26 @@ async function extend(cartItem) {
 }
 
 function calculateTotal(cartArticle) {
-    let priceSalesTotal = 0;
-    let priceCostTotal = 0;
+    let priceNetSalesTotal = 0;
+    let priceNetCostTotal = 0;
+    let priceGrossSalesTotal = 0;
     if (cartArticle) {
         for (const cartArticleItem of cartArticle) {
-            priceSalesTotal += cartArticleItem.price_sales_total;
-            priceCostTotal += cartArticleItem.price_cost_total;
+            priceNetSalesTotal += cartArticleItem.total.net.price_sales;
+            priceNetCostTotal += cartArticleItem.total.net.price_cost;
+            priceGrossSalesTotal += cartArticleItem.total.net.price_sales * (1 + cartArticleItem.tax_rate.rate / 100)
         }
     }
     return {
-        price_sales: priceSalesTotal,
-        price_cost: priceCostTotal,
-        marge: priceSalesTotal && priceCostTotal ? (priceSalesTotal / priceCostTotal) - 1 : 0,
-        amount: cartArticle ? getItemAmount(cartArticle) : 0
+        amount: cartArticle ? getItemAmount(cartArticle) : 0,
+        net: {
+            price_sales: priceNetSalesTotal,
+            price_cost: priceNetCostTotal,
+            marge: priceNetSalesTotal && priceNetCostTotal ? (priceNetSalesTotal / priceNetCostTotal) - 1 : 0
+        },
+        gross: {
+            price_sales: parseFloat(priceGrossSalesTotal.toFixed(2))
+        }
     }
 }
 
@@ -107,13 +114,27 @@ function sortByAmount(cartArticle) {
             cartArticleItem.amount = cartArticleItem.snapshot?.amount ?? 1;
             cartArticleItem.comment = cartArticleItem.snapshot?.comment ?? null;
             cartArticleItem.price_sales = cartArticleItem.snapshot?.price_sales ?? cartArticleItem.price_sales;
-            cartArticleItem.price_sales_total = cartArticleItem.price_sales * cartArticleItem.amount;
-            cartArticleItem.price_cost_total = cartArticleItem.price_cost * cartArticleItem.amount;
+            // cartArticleItem.price_sales_total = cartArticleItem.price_sales * cartArticleItem.amount;
+            // cartArticleItem.price_cost_total = cartArticleItem.price_cost * cartArticleItem.amount;
+            cartArticleItem.total = {
+                net: {
+                    price_sales: cartArticleItem.price_sales * cartArticleItem.amount,
+                    price_cost: cartArticleItem.price_cost * cartArticleItem.amount,
+                    marge: (cartArticleItem.price_sales - cartArticleItem.price_cost) * cartArticleItem.amount
+                },
+                gross: {
+                    price_sales: parseFloat((cartArticleItem.price_sales * (1 + cartArticleItem.tax_rate.rate / 100)).toFixed(2))
+                }
+            }
             articleSorted.push(cartArticleItem)
         } else {
-            articleSorted[index].amount = articleSorted[index].amount + (cartArticleItem.snapshot?.amount ?? articleSorted[index].amount);
-            articleSorted[index].price_sales_total = articleSorted[index].price_sales * articleSorted[index].amount;
-            articleSorted[index].price_cost_total = articleSorted[index].price_cost * articleSorted[index].amount;
+            articleSorted[index].amount = articleSorted[index].amount + (cartArticleItem.snapshot?.amount ?? 1);
+            // articleSorted[index].price_sales_total = articleSorted[index].price_sales * articleSorted[index].amount;
+            // articleSorted[index].price_cost_total = articleSorted[index].price_cost * articleSorted[index].amount;
+            articleSorted[index].total.net.price_sales = articleSorted[index].price_sales * articleSorted[index].amount;
+            articleSorted[index].total.net.price_cost = articleSorted[index].price_cost * articleSorted[index].amount;
+            articleSorted[index].total.net.marge = (articleSorted[index].price_sales - articleSorted[index].price_cost) * articleSorted[index].amount;
+            articleSorted[index].total.gross.price_sales = parseFloat((articleSorted[index].total.net.price_sales * (1 + articleSorted[index].tax_rate.rate / 100)).toFixed(2));
         }        
     }
     return articleSorted

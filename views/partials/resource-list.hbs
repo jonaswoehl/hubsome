@@ -89,8 +89,8 @@
                     <div></div>
                     <div>Bestellnummer</div>
                     <div>Besteller</div>
+                    <div>Betrag</div>
                     <div>Datum</div>
-                    <div>Status</div>
                 {{/has}}
                 {{#has ../resource_string "regex" "page|post"}}
                     <div></div>
@@ -171,6 +171,12 @@
                     <div>Typ</div>
                     <div>Aktiv</div>
                 {{/has}}
+                {{#has ../resource_string "regex" "payment"}}
+                    <div></div>
+                    <div>Zahlungsmethode</div>
+                    <div>Betrag</div>
+                    <div></div>
+                {{/has}}
             </div>
             {{#foreach current}}
                <a href="/backend/
@@ -227,6 +233,7 @@
                             <div>
                                 <span>{{reference_number}}</span>
                                 {{#has resource "===" "api"}}<span class="patch">API</span>{{/has}}
+                                <span class="patch patch-status {{status}}">{{status}}</span>
                             </div>
                         </div>
                         <div>
@@ -243,8 +250,8 @@
                                 {{/get}}
                             {{/has}}
                         </div>
+                        <div>{{format "currency" "eur" total.net.price_sales}}</div>
                         <div>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</div>
-                        <div>{{status}}</div>
                     {{/has}}
                     {{#has (instanceOf this) "regex" "promotion"}}
                         <div>{{{avatar first_initial=title size="s"}}}</div>
@@ -380,6 +387,12 @@
                         <div>{{name}}</div>
                         <div>{{type}}</div>
                         <div class="icon">{{#if active}}{{{svg "icons/list-select.svg" class="icon-select"}}}{{/if}}</div>
+                    {{/has}}
+                    {{#has ../../resource_string "regex" "payment"}}
+                        <div></div>
+                        <div>{{payment_method.name}}</div>
+                        <div>{{format "currency" "eur" amount}}</div>
+                        <div class="icon"></div>
                     {{/has}}
                 </a>
             {{/foreach}}

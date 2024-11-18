@@ -1,42 +1,96 @@
 {{#get @root.order (concat "uuid:" connection.request.query.uuid)}}
     <form>
-        <div>
-            {{> resource-edit-header}}
-            <section>
-                <h1>Besteller</h1>
-                {{#with issuer}}
-                    {{{avatar first_initial=first_name last_initial=last_name size="m"}}}
-                    <div>{{first_name}}</div>
-                    <div>{{last_name}}</div>
-                    <div>{{terminology type="resource" term=_resource}}</div>
-                {{/with}}
-            </section>
-            <section>
-                <h1>Positionen</h1>
-                {{#with article}}
-                    <table class="cart">
-                        <tr>
-                            <th>Artikelnummer</th>
-                            <th>Bezeichnung</th>
-                            <th>Menge</th>
-                            <th>Einzelpreis</th>
-                            <th>Gesamtpreis</th>
-                        </tr>
-                        {{#foreach this}}
+        {{> resource-edit-header}}
+        <div class="content-slider">
+            <nav>
+                <div>Zusammenfassung</div>
+                <div>Zahlungen</div>
+                <div>Historie</div>
+            </nav>
+            <div>
+                <div>
+                    <section class="tile">
+                        <h2>Positionen</h2>
+                        <table class="cart">
                             <tr>
-                                <td>{{reference_number}}</td>
-                                <td><a href="/backend/article/edit?uuid={{uuid}}">{{name}}</a></td>
-                                <td>{{amount}}</td>
-                                <td></td>
-                                <td>{{format "currency" "eur" price_total}}</td>
+                                <th>Bezeichnung</th>
+                                <th>Menge</th>
+                                <th>Einzelpreis</th>
+                                <th>Gesamtpreis</th>
                             </tr>
-                        {{/foreach}}
-                    </table>
-                {{/with}}
-            </section>
-        </div>
-        <aside>
+                            {{#foreach article}}
+                                <tr>
+                                    {{#with snapshot}}
+                                        <td>{{name}}</td>
+                                        <td>{{amount}}</td>
+                                        <td>{{format "currency" "eur" price_sales}}</td>
+                                        <td>{{format "currency" "eur" total.net.price_sales}}</td>
+                                    {{/with}}
+                                </tr>
+                            {{/foreach}}
+                            {{#with total}}
+                                <tr class="total">
+                                    <td>Gesamt</td>
+                                    <td>{{amount}}</td>
+                                    <td></td>
+                                    <td>
+                                        <div>{{format "currency" "eur" net.price_sales}}</div>
+                                        {{#foreach tax}}
+                                            <div>zzgl. {{rate}} % Steuern i.H.v. {{format "currency" "eur" total}}</div>
+                                        {{/foreach}}
+                                    </td>
+                                </tr>
+                                <tr class="total">
+                                    <td colspan="3"></td>
+                                    <td>
+                                        <div>{{format "currency" "eur" gross.price_sales}}</div>
+                                    </td>
+                                </tr>
+                            {{/with}}
+                        </table>
+                    </section>
+                    <section class="tile">
+                        <h2>Status</h2>
+                    </section>
+                </div>
+                <div>
+                    <section>
+                        <p>
+                            Die Bestellung wurde durch {{payment.length}} Zahlung{{#has payment.length ">" 1}}en{{/has}} via {{#foreach payment}}{{payment_method.name}}{{#unless @last}}, {{/unless}}{{/foreach}} bezahlt.
+                        </p>
+                    </section>
+                    <section>
+                        <table>
+                            <tr>
+                                <th>Zahlungsmethode</th>
+                                <th>Betrag</th>
+                            </tr>
+                            {{#foreach payment}}
+                                <tr>
+                                    <td>
+                                        {{#with payment_method}}
+                                            <div>{{name}}</div>
+                                            <div>
+                                                {{#has type "===" "paypal"}}
+                                                    {{#with ../config}}
+                                                        <div>Bestellung ID: {{order_id}}</div>
+                                                        <div>Account ID: {{payer_id}}</div>
+                                                        <div>Transaktion ID: {{payment_id}}</div>
+                                                    {{/with}}
+                                                {{/has}}
+                                            </div>
+                                        {{/with}}
+                                    </td>
+                                    <td>{{format "currency" "eur" amount}}</td>
+                                </tr>
+                            {{/foreach}}
+                        </table>
+                    </section>
+                </div>
+                <div>
 
-        </aside>
+                </div>
+            </div>
+        </div>
     </form>
 {{/get}}

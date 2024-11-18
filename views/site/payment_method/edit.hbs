@@ -1,0 +1,84 @@
+{{#get @root.payment_method (concat "uuid:" connection.request.query.uuid)}}
+    <form {{on "submit" "payment_method/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
+        {{> resource-edit-header}}
+        <section class="tile">
+            <label for="code">ID</label>
+            <input type="text" name="code" value="{{code}}">
+            <label for="name">Bezeichnung</label>
+            <input type="text" name="name" value="{{name}}">
+            <label for="type">Typ</label>
+            <select name="type">
+                {{#foreach @root.type_valid}}
+                    <option value="{{id}}" {{#has id "===" ../type}}selected{{/has}}>{{name}}</option>
+                {{/foreach}}
+            </select>
+            <label for="description">Beschreibung</label>
+            <textarea name="description" rows="2">{{description}}</textarea>
+        </section>
+        {{#has type "===" "paypal"}}
+            <section class="tile">
+                <label for="client_id">Client ID</label>
+                <input type="text" name="client_id" value="{{config.client_id}}">
+                <label for="client_secret">Client Secret</label>
+                <input type="text" name="client_secret" value="{{config.client_secret}}">
+                <label for="sandbox">Sandbox-Modus</label>
+                {{> input/toggle name="sandbox" active=config.sandbox}}
+            </section>
+            <section class="tile">
+                <label for="layout">Button Layout</label>
+                <select name="layout">
+                    {{#foreach (array "from" "horizontal" "vertical")}}
+                        <option value="{{this}}" {{#has ../config.button.layout "===" this}}selected{{/has}}>
+                            {{#has this "===" "horizontal"}}Horizontal (Standard){{/has}}
+                            {{#has this "===" "vertical"}}Vertikal{{/has}}
+                        </option>
+                    {{/foreach}}
+                </select>
+                <label for="color">Farbe</label>
+                <select name="color">
+                    {{#foreach (array "from" "gold" "blue" "silver" "white" "black")}}
+                        <option value="{{this}}" {{#has ../config.button.color "===" this}}selected{{/has}}>
+                            {{#has this "===" "gold"}}Gelb (Standard){{/has}}
+                            {{#has this "===" "blue"}}Blau{{/has}}
+                            {{#has this "===" "silver"}}Silber{{/has}}
+                            {{#has this "===" "white"}}Weiß{{/has}}
+                            {{#has this "===" "black"}}Schwarz{{/has}}
+                        </option>
+                    {{/foreach}}
+                </select>
+                <label for="shape">Form</label>
+                <select name="shape">
+                    {{#foreach (array "from" "rect" "pill")}}
+                        <option value="{{this}}" {{#has ../config.button.shape "===" this}}selected{{/has}}>
+                            {{#has this "===" "rect"}}Rechteckig (Standard){{/has}}
+                            {{#has this "===" "pill"}}Abgerundet{{/has}}
+                        </option>
+                    {{/foreach}}
+                </select>
+                <label for="label">Typ</label>
+                <select name="label">
+                    {{#foreach (array "from" "paypal" "checkout" "buynow" "pay")}}
+                        <option value="{{this}}" {{#has ../config.button.label "===" this}}selected{{/has}}>
+                            {{#has this "===" "paypal"}}PayPal (Standard){{/has}}
+                            {{#has this "===" "checkout"}}PayPal Checkout{{/has}}
+                            {{#has this "===" "buynow"}}PayPal Jetzt kaufen{{/has}}
+                            {{#has this "===" "pay"}}PayPal Bezahlen{{/has}}
+                        </option>
+                    {{/foreach}}
+                </select>
+            </section>
+        {{/has}}
+        {{#has type "===" "pre_payment"}}
+            <section class="tile">
+            </section>
+        {{/has}}
+        {{#has type "===" "invoice"}}
+            <section class="tile">
+            </section>
+        {{/has}}
+        <section class="tile">
+            <label for="active">Aktiv</label>
+            {{> input/toggle name="active" active=active}}
+        </section>
+    </form>
+{{/get}}

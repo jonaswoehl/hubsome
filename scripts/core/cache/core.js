@@ -373,6 +373,8 @@ async function initializeResource(resource, options) {
         case "navigation":
         case "order":
         case "page":
+        case "payment":
+        case "payment_method":
         case "policy":
         case "post":
         case "promotion":
@@ -526,6 +528,8 @@ async function initialize() {
             "navigation",
             "order",
             "page",
+            "payment",
+            "payment_method",
             "policy",
             "post",
             "promotion",

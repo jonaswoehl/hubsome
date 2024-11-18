@@ -27,6 +27,7 @@ import cartAddArticle from "./cart/add-article.js";
 import cartClear from "./cart/clear.js";
 import cartCreate from "./cart/create.js";
 import cartDelete from "./cart/delete.js";
+import cartDeleteByOwner from "./cart/delete-by-owner.js";
 import cartDeleteArticle from "./cart/delete-article.js";
 import cartGetByOwner from "./cart/get-by-owner.js";
 import cartGet from "./cart/get.js";
@@ -56,6 +57,7 @@ import fileSharedDelete from "./file/shared/delete.js";
 import fileSharedMove from "./file/shared/move.js";
 import fileSharedReplace from "./file/shared/replace.js";
 import fileSharedUpdate from "./file/shared/update.js";
+import fileSharedGetRecurring from "./file/shared/get-recurring.js";
 import fileThemeCreate from "./file/theme/create.js";
 import globalCreate from "./global/create.js";
 import globalDelete from "./global/delete.js";
@@ -80,6 +82,18 @@ import navigationSetSection from "./navigation/set-section.js";
 import pageCreate from "./page/create.js";
 import pageDelete from "./page/delete.js";
 import pageUpdate from "./page/update.js";
+import paymentCreate from "./payment/create.js";
+import paymentUpdate from "./payment/update.js";
+import paymentDelete from "./payment/delete.js";
+import paymentMethodCreate from "./payment_method/create.js";
+import paymentMethodUpdate from "./payment_method/update.js";
+import paymentMethodDelete from "./payment_method/delete.js";
+import paymentMethodPayPalGetAccessToken from "./payment_method/paypal/get-access-token.js";
+import paymentMethodPayPalCreateOrder from "./payment_method/paypal/create-order.js";
+import paymentMethodPayPalGetScriptTag from "./payment_method/paypal/get-script-tag.js";
+import paymentMethodPayPalGetArticleScriptTag from "./payment_method/paypal/get-article-script-tag.js";
+import paymentMethodPayPalGetCartScriptTag from "./payment_method/paypal/get-cart-script-tag.js";
+import paymentMethodPayPalGetOrderConfirmation from "./payment_method/paypal/get-order-confirmation.js";
 import policyCreate from "./policy/create.js";
 import policyDelete from "./policy/delete.js";
 import policyUpdate from "./policy/update.js";
@@ -169,6 +183,7 @@ export default {
     "cart/create": cartCreate,
     "cart/clear": cartClear,
     "cart/delete": cartDelete,
+    "cart/delete-by-owner": cartDeleteByOwner,
     "cart/delete-article": cartDeleteArticle,
     "cart/get": cartGet,
     "cart/get-by-owner": cartGetByOwner,
@@ -198,6 +213,7 @@ export default {
     "file/shared/move": fileSharedMove,
     "file/shared/replace": fileSharedReplace,
     "file/shared/update": fileSharedUpdate,
+    "file/shared/get-recurring": fileSharedGetRecurring,
     "file/theme/create": fileThemeCreate,
     "global/create": globalCreate,
     "global/delete": globalDelete,
@@ -222,6 +238,18 @@ export default {
     "page/create": pageCreate,
     "page/delete": pageDelete,
     "page/update": pageUpdate,
+    "payment/create": paymentCreate,
+    "payment/update": paymentUpdate,
+    "payment/delete": paymentDelete,
+    "payment_method/create": paymentMethodCreate,
+    "payment_method/update": paymentMethodUpdate,
+    "payment_method/delete": paymentMethodDelete,
+    "payment_method/paypal/get-access-token": paymentMethodPayPalGetAccessToken,
+    "payment_method/paypal/create-order": paymentMethodPayPalCreateOrder,
+    "payment_method/paypal/get-script-tag": paymentMethodPayPalGetScriptTag,
+    "payment_method/paypal/get-article-script-tag": paymentMethodPayPalGetArticleScriptTag,
+    "payment_method/paypal/get-cart-script-tag": paymentMethodPayPalGetCartScriptTag,
+    "payment_method/paypal/get-order-confirmation": paymentMethodPayPalGetOrderConfirmation,
     "policy/create": policyCreate,
     "policy/delete": policyDelete,
     "policy/update": policyUpdate,

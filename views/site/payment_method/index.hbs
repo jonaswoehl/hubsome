@@ -1,0 +1,13 @@
+{{> resource-list resource=payment_method resource_string="payment_method"}}
+{{#*inline "overlay/resource-add"}}
+    <label for="code">ID</label>
+    <input type="text" name="code" placeholder="z.B. paypal_default">
+    <label for="name">Titel</label>
+    <input type="text" name="name" placeholder="Bezeichnung">
+    <label for="type">Typ</label>
+    <select name="type">
+        {{#foreach type_valid}}
+            <option value="{{id}}">{{name}}</option>
+        {{/foreach}}
+    </select>
+{{/inline}}

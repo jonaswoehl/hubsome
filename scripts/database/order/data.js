@@ -30,7 +30,7 @@ const sourceValid = ["core", "api", "extension"];
 function get(orderUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({
-            sql: "SELECT * FROM order WHERE uuid=?",
+            sql: "SELECT * FROM `order` WHERE uuid=?",
             values: [orderUuid]
         }, function(error, results, fields) {
             if (error) {

@@ -238,6 +238,7 @@ async function updateSessionResourceCart(resourceUuid, resource) {
         for (const item of sessionId) {
             const cacheSession = get(resource === "api" ? resourceUuid : item, resource === "api" ? "api" : "frontend");
             cacheSession.session[resource].cart = cartAll;
+            cacheSession.session.issuer.frontend.cart = cartAll;
             set(item, cacheSession, "frontend");
         }
         return true

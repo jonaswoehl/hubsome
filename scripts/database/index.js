@@ -23,6 +23,8 @@ import * as membership from "./membership/index.js";
 import * as navigation from "./navigation/index.js";
 import * as order from "./order/index.js";
 import * as page from "./page/index.js";
+import * as payment from "./payment/index.js";
+import * as payment_method from "./payment_method/index.js";
 import * as policy from "./policy/index.js";
 import * as post from "./post/index.js";
 import * as promotion from "./promotion/index.js";
@@ -70,6 +72,8 @@ export {
     navigation, 
     order, 
     page, 
+    payment,
+    payment_method,
     policy,
     post, 
     promotion,  

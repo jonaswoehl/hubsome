@@ -10,6 +10,7 @@ const core = {
         }
     }
 }
+import hook from "../hook/index.js";
 
 // --------------------
 // checks every minute for expired tokens and deletes them from the database
@@ -70,7 +71,8 @@ const sessionExpiryCheck = new CronJob("* * * * *", async function() {
             if (!sessionAll.some(function(sessionItem) {
                 return sessionItem.session_id === guestItem.session_id
             })) {
-                await database.guest.data.clearBySessionId(guestItem.session_id)
+                await database.guest.data.clearBySessionId(guestItem.session_id);
+                await hook["cart/delete-by-owner"]("guest", guestItem.uuid)
             }
         }
     }

@@ -59,6 +59,9 @@ import orderUpdate from "./order/update.js";
 import pageCreate from "./page/create.js";
 import pageDelete from "./page/delete.js";
 import pageUpdate from "./page/update.js";
+import paymentMethodCreate from "./payment_method/create.js";
+import paymentMethodUpdate from "./payment_method/update.js";
+import paymentMethodDelete from "./payment_method/delete.js";
 import policyCreate from "./policy/create.js";
 import policyDelete from "./policy/delete.js";
 import policyUpdate from "./policy/update.js";
@@ -187,6 +190,9 @@ export default {
     "page/create": pageCreate,
     "page/delete": pageDelete,
     "page/update": pageUpdate,
+    "payment_method/create": paymentMethodCreate,
+    "payment_method/update": paymentMethodUpdate,
+    "payment_method/delete": paymentMethodDelete,
     "policy/create": policyCreate,
     "policy/delete": policyDelete,
     "policy/update": policyUpdate,
