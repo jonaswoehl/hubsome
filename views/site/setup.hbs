@@ -37,7 +37,7 @@
                 <label for="name">App Name</label>
                 <input type="text" name="name" placeholder="Der Name der App">
                 <label for="url">Root URL</label>
-                <input type="text" name="url" placeholder="https://example.com">
+                <input type="url" name="url" pattern="https://.*" placeholder="https://example.com">
                 <button type="submit">Speichern</button>
             </form>
         {{/if}}

@@ -46,7 +46,7 @@
                     <label for="root_name">Seiten-Name</label>
                     <input type="text" name="root_name" value="{{setting.core.link.root.name}}" placeholder="Root Name">
                     <label for="root_url">Stamm-URL</label>
-                    <input type="text" name="root_url" value="{{setting.core.link.root.url}}" placeholder="Root URL">
+                    <input type="url" name="root_url" pattern="https://.*" value="{{setting.core.link.root.url}}" placeholder="Root URL">
                 </section>
                 <section>
                     <h2>Collections</h2>

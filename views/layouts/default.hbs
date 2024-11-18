@@ -165,7 +165,7 @@
         </button>
         <form id="search-main" {{on "submit" "shared/search" target="input" name="search-main"}}>
             <div id="search-main-input">
-                <input type="text" name="query" placeholder="Suchbegriff eingeben" {{on "input" for="search-main" timeout=500}}>
+                <input type="search" name="query" placeholder="Suchbegriff eingeben" {{on "input" for="search-main" timeout=500}}>
                 {{{svg "icons/search.svg" class="icon icon-toggle icon-search"}}}
             </div>
             <dialog {{#if search_main_result}}open{{/if}} id="search-main-result">

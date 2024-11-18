@@ -567,11 +567,17 @@ form:has(> .resource-header) .tile:not(:last-of-type) {
 }
 
 #overlays {
+    display: grid;
+    grid-template-rows: subgrid;
     height: 100%;
     grid-column: 3;
     grid-row: 1 / -1;
     width: min(20vw, 300px);
     position: relative;
+
+    & > :is(.overlay-static, #overlays-close-toggle) {
+        grid-column: 1 / -1;
+    }
 
     &:not(.open) {
         width: 0;
@@ -582,7 +588,6 @@ form:has(> .resource-header) .tile:not(:last-of-type) {
         width: fit-content;
         padding: unset;
         margin-bottom: 1rem;
-        grid-column: 3;
         grid-row: 1;
     }
 }
@@ -884,4 +889,8 @@ a.external::after {
     &:not(:last-of-type) {
         margin-bottom: 0.5rem;
     }
+}
+
+.cart {
+    width: 100%;
 }
