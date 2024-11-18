@@ -20,7 +20,7 @@ export default async function (target, options, utility) {
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-success", `Steuersatz ${taxRateData.name} erfolgreich erstellt.`);
-        client.execute("toggleOverlay", "#overlay-post-create", false);
+        client.execute("toggleOverlay", "#overlay-tax_rate-create", false);
     } catch(error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Erstellen des Steuersatzes: ${error}`);
