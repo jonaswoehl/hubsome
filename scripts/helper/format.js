@@ -1,6 +1,14 @@
 import * as date from "../shared/date.js";
 import hook from "../hook/index.js";
 
+/**
+ * 
+ * @param {string} method 
+ * @param {string} format 
+ * @param {string|number} value 
+ * @param {object} options 
+ * @returns 
+ */
 export default function (method, format, value, options) {
     try {
         let result;
@@ -79,14 +87,13 @@ export default function (method, format, value, options) {
                 }
                 break;
             case "barcode":
-                result = hook["render/barcode"]({...options.hash, type: format, value});
+                result = hook["render/barcode"](format, value, options.hash);
                 break;
             default:
                 throw `unsupported method ${method}`
             }
             return result
         } catch (error) {
-            console.log(error)
             return ""
         }
     }

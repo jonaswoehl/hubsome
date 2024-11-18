@@ -3,36 +3,50 @@ import JsBarcode from "jsbarcode";
 
 /**
  * 
- * @param {object} barcodeOptions 
- * @param {string} barcodeOptions.type
- * @param {string} barcodeOptions.value
- * @param {string} barcodeOptions.format
- * @param {string} barcodeOptions.output
- * @param {boolean} barcodeOptions.display_value
+ * @param {string} type
+ * @param {string|number} value
+ * @param {object} options
+ * @param {string} [options.format]
+ * @param {string} [options.output]
+ * @param {number} [options.height]
+ * @param {number} [options.width]
+ * @param {string} [options.color]
+ * @param {string} [options.background]
+ * @param {boolean} [options.display_value]
  * @returns a buffer
  */
-export default function(barcodeOptions) {
+export default function(type, value, options) {
     try {
-        // input validation
-        if (!barcodeOptions.format) {
-            barcodeOptions.format = "pdf"
-        }
-        if (typeof barcodeOptions.value !== "string") {
-            barcodeOptions.value = barcodeOptions.value.toString()
-        }
-        if (!barcodeOptions.type) {
+        if (!type) {
             throw "missing barcode type"
         }
-        barcodeOptions.type = barcodeOptions.type.toUpperCase();
-        if (!barcodeOptions.output) {
-            barcodeOptions.output = "buffer"
+        if (!value) {
+            throw "missing value"
         }
-        if (barcodeOptions.display_value === undefined) {
-            barcodeOptions.display_value = true
+        if (typeof value !== "string") {
+            value = value.toString()
+        }
+        type = type.toUpperCase();
+
+        // default values
+        if (!options.format) {
+            options.format = "pdf"
+        }
+        if (!options.output) {
+            options.output = "buffer"
+        }
+        if (options.display_value === undefined) {
+            options.display_value = true
+        }
+        if (!options.width) {
+            options.width = 2
+        }
+        if (!options.height) {
+            options.height = 100
         }
 
         let mimeType;
-        switch (barcodeOptions.format) {
+        switch (options.format) {
             case "pdf":
                 mimeType = "application/pdf";
                 break;
@@ -47,17 +61,24 @@ export default function(barcodeOptions) {
                 mimeType = "image/jpeg";
                 break;
             default:
-                throw `unsupported output format ${barcodeOptions.format}`
+                throw `unsupported output format ${options.format}`
         }
-        const canvas = ["pdf", "svg"].includes(barcodeOptions.format) ? createCanvas(100, 200, barcodeOptions.format) : createCanvas();
-        JsBarcode(canvas, barcodeOptions.value, {
-            format: barcodeOptions.type,
-            displayValue: barcodeOptions.display_value
+        // @ts-ignore
+        const canvas = ["pdf", "svg"].includes(options.format) ? createCanvas(100, 200, options.format) : createCanvas(100, 200);
+        JsBarcode(canvas, value, {
+            format: type,
+            displayValue: options.display_value,
+            width: options.width,
+            height: options.height,
+            lineColor: options.color,
+            background: options.background
         });
-        switch (barcodeOptions.output) {
+        switch (options.output) {
             case "buffer":
+                // @ts-ignore
                 return canvas.toBuffer(mimeType);
             case "base64":
+                // @ts-ignore
                 return canvas.toDataURL(mimeType)
         }
     } catch(error) {
