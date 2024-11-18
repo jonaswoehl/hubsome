@@ -339,6 +339,14 @@ class Engine {
             const regexPath = /^\//gm;
             return regexPath.test(item)
         }
+        for (const key of ["html", "css", "header", "footer"]) {
+            if (!pdfOptions[key] || !isPath(pdfOptions[key])) {
+                continue
+            }
+            pdfOptions[key] = await fs.readFile(pdfOptions[key], {
+                encoding: "utf-8"
+            })
+        }
         let {
             html,
             css,
@@ -350,16 +358,6 @@ class Engine {
             height,
             compile_css
         } = pdfOptions;
-        if (isPath(html)) {
-            html = await fs.readFile(html, {
-                encoding: "utf-8"
-            })
-        }
-        if (isPath(css)) {
-            css = await fs.readFile(css, {
-                encoding: "utf-8"
-            })
-        }
         const browser = await puppeteer.launch({
             args: [
                 "--font-render-hinting=none", 
