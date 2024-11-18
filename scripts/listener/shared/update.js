@@ -10,22 +10,10 @@ export default async function (target, options, utility) {
             uuid,
             slug: undefined,
             page_uuid: undefined,
-            field: [],
             updated_by
         }
         for (const item of target) {
-            switch (item.attributes.name) {
-                default:
-                    if (item.attributes.name in sharedData) {
-                        sharedData[item.attributes.name] = item.value;
-                        continue
-                    }
-                    sharedData.field.push({
-                        code: item.attributes.name,
-                        value: item.value
-                    })
-                    break;
-            }
+            sharedData[item.attributes.name] = item.value;
         }
         await hook["shared/update"](sharedData, resource_alias);
         client.execute("toggleLoadingOverlay", false);
