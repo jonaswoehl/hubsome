@@ -13,12 +13,15 @@ import * as database from "../../../database/index.js";
  */
 export default async function(uuidArray, resource, properties, options) {
     try {
-        console.log(options)
         if (!uuidArray) {
             throw "missing resource data"
         }
         if (!Array.isArray(uuidArray)) {
             throw "resource uuid input must be of type array"
+        }
+        const validFormats = ["xlsx", "csv", "json"];
+        if (!validFormats.includes(options.format)) {
+            throw `invalid format ${options.format}; valid export formats are ${validFormats.join(", ")}`
         }
         let resourceData = [];
         switch (options.data_format) {
@@ -40,10 +43,6 @@ export default async function(uuidArray, resource, properties, options) {
                     resourceData.push(item)
                 }
                 break;
-        }
-        const validFormats = ["xlsx", "csv", "json"];
-        if (!validFormats.includes(options.format)) {
-            throw `invalid format ${options.format}; valid export formats are ${validFormats.join(", ")}`
         }
         switch (options.text_format) {
             case "markdown":
