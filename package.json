@@ -1,8 +1,15 @@
 {
-  "name": "core",
+  "name": "hubsome",
+  "homepage": "https://hubsome.dev",
   "version": "0.0.1",
+  "description": "An extendable and linkable platform for building modern and complex websites.",
+  "author": "Jonas Wöhl",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://gitlab.jonaswoehl.de/jonas.woehl/hubsome.git"
+  },
   "type": "module",
-  "description": "A content management system for implementing modern websites.",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
@@ -13,8 +20,6 @@
     "media_initialize": "node ./scripts/database/setup/media-initialize.js",
     "heap_snapshot": "node ./scripts/core/debug/heap_snapshot.js"
   },
-  "author": "Jonas Woehl",
-  "license": "MIT",
   "dependencies": {
     "adm-zip": "^0.5.9",
     "body-parser": "^1.20.2",
