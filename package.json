@@ -30,6 +30,7 @@
     "cron": "^2.0.0",
     "docx": "^7.4.1",
     "dotenv": "^16.0.3",
+    "escape-html": "^1.0.3",
     "exceljs": "^4.3.0",
     "express": "^4.17.2",
     "express-mysql-session": "^3.0.3",
@@ -57,6 +58,7 @@
     "turndown": "^7.1.2",
     "ws": "^8.13.0",
     "xml": "^1.0.1"
+  },
   "devDependencies": {
     "@types/adm-zip": "^0.5.7",
     "@types/express": "^5.0.0",
