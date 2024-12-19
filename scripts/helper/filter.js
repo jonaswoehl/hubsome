@@ -16,7 +16,7 @@ export default function (item, query, options) {
                 throw "empty result"
             }
         } catch(error) {
-            if (options.fn && options.inverse && (!filtered || filtered.length === 0)) {
+            if (options.inverse && (!filtered || filtered.length === 0)) {
                 return options.inverse(this)
             } else {
                 throw error

@@ -15,9 +15,9 @@ differentiating between frontend and backend is not necessary since member or us
 usage in html forms:
   <form action="/signout" method="post"></form>
 */
-router.get("/", function(req, res) {
+router.get("/", async function(req, res) {
   // destroy the session of the member
-  session.registry.deregister(req);
+  await session.registry.deregister(req);
   // redirect to the landing page for logging in again
   res.redirect("/");
 });
