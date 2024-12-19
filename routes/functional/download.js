@@ -40,10 +40,7 @@ router.get("/:uuid", async function (req, res) {
                     // creates an archive
                     case "directory":
                         pathAbsolute = path.join(config.app.root, `content/temporary/${fileData.name}.zip`)
-                        let zipBuffer = await file.archive.create([{
-                            uuid: fileData.uuid,
-                            type: fileData.type
-                        }], "buffer");
+                        let zipBuffer = await file.archive.create([fileData.uuid], "buffer");
                         await file.system.writeFile(zipBuffer, pathAbsolute);
                         deleteAfterDownload = true;
                         break;
