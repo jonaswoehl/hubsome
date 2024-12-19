@@ -4,9 +4,9 @@ import connection from "../../database/setup/connection.js";
 import * as config from "../../../config.js";
 import { get } from "../../core/cache/core.js";
 
-MYSQLStore(session);
+const MySQLStore = MYSQLStore(session);
 // store the session data inside the main database
-const sessionStore = new MYSQLStore({
+const sessionStore = new MySQLStore({
     host: config.database.connection.host,
     port: config.database.connection.port,
     user: config.database.connection.user,
