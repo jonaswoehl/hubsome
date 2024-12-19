@@ -14,7 +14,6 @@ import fetch from "./fetch.js";
 import foreach from "./foreach.js";
 import format from "./format.js";
 import filter from "./filter.js";
-import fileSize from "./file_size.js";
 import get from "./get.js";
 import has from "./has.js";
 import insert from "./insert.js";
@@ -32,13 +31,9 @@ import property from "./property.js";
 import set from "./set.js";
 import sort from "./sort.js";
 import string from "./string.js";
-import stringReplace from "./string_replace.js";
-import stringSlice from "./string_slice.js";
-import stringSplit from "./string_split.js";
 import terminology from "./terminology.js";
 import ternary from "./ternary.js";
 import svg from "./svg.js";
-import thumbnail from "./thumbnail.js";
 import typeOf from "./type_of.js";
 
 export {
@@ -58,7 +53,6 @@ export {
     foreach, 
     format, 
     filter,
-    fileSize, 
     get, 
     has, 
     insert, 
@@ -76,12 +70,8 @@ export {
     set, 
     sort,
     string, 
-    stringReplace, 
-    stringSlice, 
-    stringSplit, 
     terminology, 
     ternary,
     svg, 
-    thumbnail, 
     typeOf
 };
