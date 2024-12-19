@@ -1,6 +1,8 @@
 import * as config from "../../../config.js";
-import fileBackupCreate from "../file/backup/create.js";
 import { create as createUuid } from "../../shared/uuid.js";
+
+import { promises as fs } from "fs";
+import { makePathAbsolute } from "../../file/utility.js";
 
 import * as database from "../../database/index.js";
 
@@ -16,7 +18,7 @@ class BackupInit {
     }
 }
 
-import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
+import { getResourceByKey, initializeResource, addResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -44,8 +46,32 @@ export default async function(backupData) {
         data[table] = await database[resourceAlias?.template ?? table].all.get(resourceAlias?.code ?? undefined);
     }
     const backupContent = new BackupInit(data);
-    const fileData = await fileBackupCreate(backupData, backupContent);
-    backupData.file_uuid = fileData.uuid;
+
+    // const fileData = await fileBackupCreate(backupData, backupContent);
+    // backupData.file_uuid = fileData.uuid;
+    const fileUuid = createUuid();
+    backupData.file_uuid = fileUuid;
+    if (!backupData.name) {
+        backupData.name = (new Date()).toISOString()
+    }
+    const pathAbsolute = makePathAbsolute(`${backupData.name}.json`, "backup");
+    await fs.writeFile(pathAbsolute, JSON.stringify(backupContent, null, 4), {
+        encoding: "utf-8"
+    });
+    const stat = await fs.stat(pathAbsolute);
+    const fileData = {
+        uuid: fileUuid,
+        name: backupData.name,
+        kind: "backup",
+        type: "file",
+        extension: "json",
+        path: "/",
+        size: stat.size,
+        created_by: backupData.created_by
+    }
+    await database.file.data.create(fileData);
+    await addResource("file", fileUuid);
+
     await database.backup.data.create(backupData);
     await initializeResource("backup");
     await core.cache.session.rebuild("backend");
