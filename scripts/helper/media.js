@@ -1,4 +1,6 @@
 import hook from "../hook/index.js";
+import { cacheMedia } from "../core/cache/media.js";
+import * as core from "../core/index.js";
 
 /**
  * 
