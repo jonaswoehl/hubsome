@@ -250,7 +250,7 @@ export default function (socket, sessionData) {
                     // get the data of the requested directory
                     let fileData = await database.file.data.get(data.file_uuid);
                     // create the zip
-                    let buffer = await file.archive.create([{ uuid: fileData.uuid, type: fileData.type }], "buffer");
+                    let buffer = await file.archive.create([fileData.uuid], "buffer");
                     socket.emit("backend/file/download", {
                         status: "success",
                         buffer: buffer,
