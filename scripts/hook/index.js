@@ -77,8 +77,6 @@ import memberUpdate from "./member/update.js";
 import navigationCreate from "./navigation/create.js";
 import navigationDelete from "./navigation/delete.js";
 import navigationUpdate from "./navigation/update.js";
-import navigationAddSection from "./navigation/add-section.js";
-import navigationSetSection from "./navigation/set-section.js";
 import pageCreate from "./page/create.js";
 import pageDelete from "./page/delete.js";
 import pageUpdate from "./page/update.js";
@@ -229,8 +227,6 @@ export default {
     "navigation/create": navigationCreate,
     "navigation/delete": navigationDelete,
     "navigation/update": navigationUpdate,
-    "navigation/add-section": navigationAddSection,
-    "navigation/set-section": navigationSetSection,
     "order/cancel": orderCancel,
     "order/create": orderCreate,
     "order/create-from-cart": orderCreateFromCart,
