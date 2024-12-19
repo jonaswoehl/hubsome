@@ -26,9 +26,9 @@ import { makePathAbsolute } from "../../../file/utility.js";
 
 /**
  * 
- * @param {*} fileData 
- * @param {*} target 
- * @returns 
+ * @param {import("@hubsome/types").File} fileData 
+ * @param {string | import("@hubsome/types").File} target 
+ * @returns {Promise<import("@hubsome/types").File>} the updated file dataset of the moved file
  */
 export default async function (fileData, target) {
     try {

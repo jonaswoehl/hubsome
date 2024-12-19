@@ -22,10 +22,10 @@ const core = {
 }
 
 /**
- * 
- * @param {*} cartUuid 
- * @param {*} articleUuidArray 
- * @returns 
+ * overwrites the items in the requested cart
+ * @param {import("@hubsome/types").ResourceUUID} cartUuid 
+ * @param {import("@hubsome/types").ResourceUUID[]} articleUuidArray 
+ * @returns {Promise<void>}
  */
 export default async function(cartUuid, articleUuidArray) {
     try {
@@ -53,7 +53,6 @@ export default async function(cartUuid, articleUuidArray) {
         await updateResource("cart", cartUuid);
         await updateSessionResourceCart(cartData.resource_uuid, cartData.resource);
         await core.cache.session.rebuild("backend");
-        return
     } catch(error) {
         throw error
     }

@@ -1,5 +1,11 @@
 import * as cache from "../core/cache/index.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Slug} slug 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns {string}
+ */
 export default function(slug, options) {
     try {
         const pageCached = cache.core.get("page");

@@ -12,9 +12,9 @@ const core = {
 }
 import hook from "../hook/index.js";
 
-// --------------------
-// checks every minute for expired tokens and deletes them from the database
-// --------------------
+/**
+ * checks every minute for expired tokens and deletes them from the database
+ */
 const tokenExpiryCheck = new CronJob("* * * * *", async function() {
     await database.token.all.clearExpired();
 })
@@ -78,12 +78,12 @@ const sessionExpiryCheck = new CronJob("* * * * *", async function() {
     }
 })
 
-// --------------------
-// default jobs that are registered on app startup
-// --------------------
+/**
+ * default jobs that are registered on app startup
+ */
 function executeDefault() {
     tokenExpiryCheck.start();
     sessionExpiryCheck.start();
 }
 
-export {executeDefault}
+export { executeDefault }

@@ -6,6 +6,13 @@ const core = {
 }
 import * as locale from "../locale/index.js";
 
+/**
+ * gets the url including collection params for a given site
+ * @param {import("@hubsome/types").Site} resourceData 
+ * @param {string} localeRequest 
+ * @param {"page" | "post"} [type] 
+ * @returns {string} the final url
+ */
 function getUrl(resourceData, localeRequest, type) {
 	try {
 		// input validation
@@ -47,6 +54,12 @@ function getUrl(resourceData, localeRequest, type) {
 	}
 }
 
+/**
+ * gets the url including collection params for a given resource
+ * @param {object} resourceData 
+ * @param {string} locale 
+ * @returns {string} the final url
+ */
 function getResourceUrl(resourceData, locale) {
 	try {
 		if (!resourceData.slug) {

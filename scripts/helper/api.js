@@ -3,8 +3,13 @@ import { getDataFromHash, getAsyncTag } from "./shared.js";
 import * as shared from "../shared/index.js"
 import Handlebars from "handlebars";
 import hook from "../hook/index.js";
-import * as core from "../core/index.js";
 
+/**
+ * 
+ * @param {string} route 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns {string}
+ */
 export default function(route, options) {
     try {
         const uuid = shared.uuid.create();

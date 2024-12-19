@@ -31,6 +31,13 @@ const extendableResources = [
     }
 ]
 
+/**
+ * 
+ * @param {import("@hubsome/types").ArticleRaw} articleItem 
+ * @param {object} [options] 
+ * @param {string} [options.issuer]
+ * @returns {Promise<import("@hubsome/types").Article>}
+ */
 async function extend(articleItem, options) {
     try {
         articleItem.parent = null;

@@ -1,5 +1,12 @@
 import { Status } from "../shared/status.js"
 
+/**
+ * 
+ * @param {number} code 
+ * @param {string | undefined} message
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @throws {Status}
+ */
 export default function (code, message, options) {
     switch (arguments.length) {
         case 1:

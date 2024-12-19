@@ -1,8 +1,8 @@
 import { getResourceByKey } from "../../core/cache/core.js";
-import hook from "../../hook/index.js";
 
+/** @type {import("@hubsome/types").ListenerBackend} */
 export default async function (target, options, utility) {
-    const { client } = utility;
+    const { client, hook } = utility;
     const { resource_alias } = options;
     try {
         client.execute("toggleLoadingOverlay", true);

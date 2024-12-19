@@ -22,6 +22,11 @@ const shared = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Script} scriptData 
+ * @returns {Promise<import("@hubsome/types").Script>}
+ */
 export default async function (scriptData) {
     try {
         const uuid = shared.uuid.create();

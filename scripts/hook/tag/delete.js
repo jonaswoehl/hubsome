@@ -17,12 +17,16 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} uuid 
+ * @returns {Promise<void>}
+ */
 export default async function (uuid) {
     try {
         await database.tag.data.remove(uuid);
         await initializeResource("tag");
         await core.cache.session.rebuild();
-        return true
     } catch(error) {
         throw error
     }

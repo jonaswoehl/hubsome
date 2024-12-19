@@ -1,4 +1,3 @@
-
 import express from "express";
 const router = express.Router();
 
@@ -11,9 +10,14 @@ import hook from "../../scripts/hook/index.js";
 import { getResourceUrl } from "../../scripts/route/site.js";
 import { getDefault } from "../../scripts/locale/shared.js";
 
+/** assigns custom slugs to their according resource/alias */
 const aliasMap = new Map();
+/** collection of all slugs of pages and posts and the according resource data */
 const siteMap = new Map();
 
+/**
+ * initializes the alias map object and extends all applicable resource datasets with an url property
+ */
 function rebuildAliasMap() {
     aliasMap.clear();
     const resourcesToProcess = ["article", "business", "member"];
@@ -39,20 +43,26 @@ function rebuildAliasMap() {
             } catch(error) {}
         }
     }
-    return true
 }
 
+/**
+ * intializes the sitemap map object
+ */
 function rebuildSiteMap() {
     siteMap.clear();
-    for (const page of core.cache.core.get("page") ?? []) {
-        siteMap.set(page.slug, page);
+    for (const resource of ["page", "post"]) {
+        for (const resourceData of core.cache.core.get(resource) ?? []) {
+            siteMap.set(resourceData.slug, resourceData);
+        }
     }
-    for (const post of core.cache.core.get("post") ?? []) {
-        siteMap.set(post.slug, post);
-    }
-    return true
 }
 
+/**
+ * checks if the frontend was set to private mode via the backend
+ * @param {object} req 
+ * @param {object} res 
+ * @returns {boolean} wether or not the private access is active
+ */
 function accessIsPrivate(req, res) {
     const setting = core.cache.core.get("setting");
     if (!setting.core.access.private.active || res.locals.session.signin?.private) {
@@ -68,6 +78,12 @@ function accessIsPrivate(req, res) {
     return true
 }
 
+/**
+ * @typedef {object} PrivateRenderingOptions
+ * @property {"private" | "default"} layout
+ * @property {string} title
+ * @returns {PrivateRenderingOptions}
+ */
 function getPrivateRenderingOptions() {
     return {
         layout: core.cache.theme.get("layout")?.includes("private") ? "private" : "default",
@@ -147,9 +163,9 @@ router.get("/*", async function (req, res) {
     }
 
     /**
-     * 
-     * @param { object } siteData 
-     * @returns 
+     * checks with a given page or post dataset, if within the scope of the current request the requester has permission to access the site
+     * @param {import("@hubsome/types").Site} siteData 
+     * @returns a redirect if neccessary
      */
     function processPermission(siteData) {
         if (!siteData.published) {
@@ -191,7 +207,7 @@ router.get("/*", async function (req, res) {
 
     /**
      * shared function for redirecting to the appropriate collection, if applicable
-     * @param { object } siteData 
+     * @param {object} siteData 
      * @returns a redirect, if applicable
      */
     function processCollection(siteData) {
@@ -220,7 +236,8 @@ router.get("/*", async function (req, res) {
 
     /**
      * shared function for rendering a page using the data from the database
-     * @param { object } siteData 
+     * @param {import("@hubsome/types").Site} siteData
+     * @param {object} [context]
      * @returns the rendered html to the client via the view engine
      */
     async function renderSite(siteData, context) {

@@ -2,8 +2,13 @@ import * as core from "../../../core/index.js";
 import * as database from "../../../database/index.js";
 import * as session from "../../../session/index.js";
 import * as shared from "../../../shared/index.js";
-import * as config from "../../../../config.js";
 
+/**
+ * validates if the token for a signin via email link is valid and updates the session store
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @param {string} token 
+ * @returns {Promise<{issuer:object,resource:import("@hubsome/types").ResourceIdentifier,token:import("@hubsome/types").Token}>}
+ */
 export default async function(sessionId, token) {
     try {
         // verify the token

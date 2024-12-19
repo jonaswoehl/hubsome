@@ -1,18 +1,9 @@
-import { getResourceByKey } from "../../core/cache/core.js";
-const core = {
-    cache: {
-        core: {
-            getResourceByKey
-        }
-    }
-}
-
 /**
- * 
+ * checks wether a requesting resource has access to a requested resource by checking for active policies and if they apply to this request
  * @param {object} resourceData data object of the resource that is requested, e.g. page, post, article
  * @param {object} requestResourceData data object of the requesting resource, e.g. advisor or member
- * @param {string} resource string representation of the resource that is requesting, e.g. "member", "guest"
- * @returns 
+ * @param {import("@hubsome/types").ResourceIdentifier} [resource] string representation of the resource that is requesting, e.g. "member", "guest"
+ * @returns {boolean} wether or not access is granted
  */
 export default function (resourceData, requestResourceData, resource) {
     try {

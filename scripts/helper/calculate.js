@@ -1,3 +1,7 @@
+/**
+ * @param {...(string | number)} calculationComponents
+ * @returns {number | null} the calulcation result
+ */
 export default function() {
     try {
         const options = arguments[arguments.length -1];
@@ -13,6 +17,6 @@ export default function() {
         }
         return result
     } catch(error) {
-        return ""
+        return null
     }
 }

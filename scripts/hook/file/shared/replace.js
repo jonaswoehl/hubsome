@@ -42,6 +42,12 @@ const hook = {
     "file/media/create-file": mediaCreateFile
 }
 
+/**
+ * 
+ * @param {Buffer} buffer 
+ * @param {import("@hubsome/types").File} fileData 
+ * @returns {Promise<import("@hubsome/types").File>} the updated file dataset
+ */
 export default async function (buffer, fileData) {
     try {
         await file.system.remove(fileData.uuid);
@@ -67,7 +73,7 @@ export default async function (buffer, fileData) {
                 await deleteForResource("file", fileData.uuid);
                 try {
                     const thumbNailUuids = await file.system.generateThumbnail(buffer, fileDataCreated);
-                    for (const uuid of thumbNailUuids) {
+                    for (const uuid of thumbNailUuids ?? []) {
                         await addResource("file", uuid)
                     }
                 } catch(error) {};

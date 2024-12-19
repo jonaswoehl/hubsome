@@ -17,6 +17,12 @@ const core = {
     }
 }
 
+/**
+ * updates the consent cookies for a requested session
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @param {import("@hubsome/types").ResourceUUID[]} cookieArray 
+ * @returns {Promise<void>}
+ */
 export default async function (sessionId, cookieArray) {
     try {
         await database.session.data.updateCookieConsent(sessionId, cookieArray);
@@ -25,7 +31,6 @@ export default async function (sessionId, cookieArray) {
         const cacheSession = core.cache.session.get(sessionId, "frontend");
         cacheSession.session.cookie = sessionDatabase.cookie;
         cacheSession.session.cookie_consent = sessionDatabase.cookie_consent;
-        return true
     } catch(error) {
         throw error
     }

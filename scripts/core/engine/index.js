@@ -20,7 +20,30 @@ const configDefault = {
 
 const regexExtension = /.hbs$/gm;
 
+/**
+ * @typedef {object} RenderOptions
+ * @property {object} data
+ * @property {object} data.engine
+ * @property {string} data.engine.identifier
+ * @property {string} data.engine.view
+ * @property {object} helpers
+ * @property {object} partials
+ * @property {string} layout
+ * @property {object} cache
+ */
+
 class Engine {
+    /**
+     * @param {object} config
+     * @property {[]} config.helpers
+     * @property {string} config.partial_directory
+     * @property {string} config.layout_directory
+     * @property {string} config.layout_default
+     * @property {string} config.view_default
+     * @property {boolean} config.cache
+     * @property {string} config.identifier
+     * @property {object} config.data
+     */
     constructor(config) {
         if (typeof config !== "object") {
             config = {}
@@ -53,9 +76,9 @@ class Engine {
 
     /**
      * 
-     * @param {*} string 
+     * @param {string} string 
      * @param {*} options 
-     * @returns 
+     * @returns {function}
      */
     compileTemplate(string, options) {
         return this.handlebars.compile(string, options)
@@ -63,6 +86,9 @@ class Engine {
 
     /**
      * 
+     * @param {string} string 
+     * @param {*} options 
+     * @returns {object}
      */
     precompileTemplate(string, options) {
         return this.handlebars.precompile(string, options)
@@ -70,10 +96,10 @@ class Engine {
 
     /**
      * 
-     * @param {*} template 
-     * @param {*} context 
+     * @param {function} template 
+     * @param {object} context 
      * @param {*} options 
-     * @returns 
+     * @returns {string}
      */
     renderTemplate(template, context, options) {
         return template(context, options)
@@ -82,11 +108,13 @@ class Engine {
     /**
      * 
      * @param {*} options 
-     * @param {*} type 
-     * @returns 
+     * @param {"view" | "string"} type 
+     * @returns {Promise<RenderOptions>}
      */
     async getRenderOptions(options, type) {
         const cache = options?.cache ? options.cache : this.config.cache;
+
+        /** @type {RenderOptions} */
         const renderOptions = {
             data: {
                 engine: {
@@ -100,15 +128,12 @@ class Engine {
             partials: await this.getPartials({
                 cache
             }),
-            cache
+            cache,
+            layout: options?.layout === true ? this.config.layout_default : null
         };
         if (options) {
             renderOptions.data = Object.assign(renderOptions.data, options.data);
             renderOptions.helpers = Object.assign(renderOptions.helpers, options.helpers);
-            // if value of options.layout is a boolean
-            if (options.layout && typeof options.layout === "boolean") {
-                renderOptions.layout = options.layout ? this.config.layout_default : null;
-            };
             // if no layout was found yet, check if a template type was provided
             if (!renderOptions.layout && type) {
                 switch (type) {
@@ -124,6 +149,13 @@ class Engine {
         return renderOptions
     }
 
+    /**
+     * 
+     * @param {string} filePath 
+     * @param {*} options 
+     * @param {function(null,?string): string} callback 
+     * @returns {Promise<string>}
+     */
     async expressRenderView(filePath, options, callback) {
         try {
             if (typeof options === "function") {
@@ -133,25 +165,30 @@ class Engine {
             const html = await this.renderViewFromFile(filePath, options);
             return callback(null, html)
         } catch(error) {
-            callback(error)
+            callback(error, null)
         }
     }
 
     /**
      * 
+     * @param {string} string 
+     * @param {object} context 
+     * @param {*} [options] 
+     * @returns {Promise<string>}
      */
     async renderString(string, context, options) {
         const renderOptions = await this.getRenderOptions(options, "string");
         const template = this.compileTemplate(string, renderOptions)
         let html = this.renderTemplate(template, context, renderOptions);
-        html = this.extendWithLayout(html, context, options, renderOptions);
+        html = await this.extendWithLayout(html, context, options, renderOptions);
         return html
     }
 
     /**
      * 
-     * @param {*} filePath 
+     * @param {string} filePath 
      * @param {*} options 
+     * @returns {Promise<string>}
      */
     async renderViewFromFile(filePath, options) {
         try {
@@ -185,6 +222,14 @@ class Engine {
         }
     }
 
+    /**
+     * 
+     * @param {string} html 
+     * @param {object} context 
+     * @param {*} options 
+     * @param {*} renderOptions 
+     * @returns {Promise<string>}
+     */
     async extendWithLayout(html, context, options, renderOptions) {
         try {
             if (!renderOptions.layout) {
@@ -194,7 +239,7 @@ class Engine {
             const templateLayout = await this.getTemplateFromFile(layoutPath, {
                 cache: options.cache
             }, "layout");
-            const htmlExtended = await this.renderTemplate(templateLayout, {
+            const htmlExtended = this.renderTemplate(templateLayout, {
                 ...context,
                 view: html
             }, renderOptions);
@@ -206,8 +251,8 @@ class Engine {
 
     /**
      * 
-     * @param {*} pathLayout 
-     * @returns 
+     * @param {string} pathLayout 
+     * @returns {string}
      */
     resolveLayoutPath (pathLayout) {
         if (!pathLayout) {
@@ -221,6 +266,10 @@ class Engine {
 
     /**
      * 
+     * @param {string} filePath 
+     * @param {*} options 
+     * @param {"view" | "layout" | "partial"} type 
+     * @returns {Promise<function>}
      */
     async getTemplateFromFile (filePath, options, type) {
         try {
@@ -249,7 +298,8 @@ class Engine {
 
     /**
      * 
-     * @returns { Object } object containing all partials for the engine instance where the key is the namespace and the value the compiled template
+     * @param {*} options 
+     * @returns {Promise<object>}
      */
     async getPartials(options) {
         try {
@@ -281,22 +331,21 @@ class Engine {
                 await compileAllPartials.bind(this)()
             }
 
+            if (!options.cache) {
+                await compileAllPartials.bind(this)()
+            } else {}
+            return this.cache.partial.compiled
+
             /**
-             * 
+             * @returns {Promise<void>}
              */
             async function compileAllPartials() {
-                const t0 = performance.now();
                 for (const [key, value] of this.cache.partial.file) {
                     this.cache.partial.compiled[key] = this.compileTemplate(await fs.readFile(value, {
                         encoding: "utf-8"
                     }), options)
                 }
             }
-
-            if (options.cache === undefined || options.cache === false) {
-                await compileAllPartials.bind(this)()
-            } else {}
-            return this.cache.partial.compiled
         } catch (error) {
             throw error
         }
@@ -304,6 +353,7 @@ class Engine {
 
     /**
      * 
+     * @returns {Promise<object>}
      */
     async getLayoutsCompiled() {
         try {
@@ -314,7 +364,7 @@ class Engine {
             const directory = await fs.readdir(this.config.layout_directory);
             for (const layout of directory) {
                 const pathCurrent = path.join(this.config.layout_directory, layout);
-                if (await fs.stat(pathCurrent).isDirectory()) {
+                if ((await fs.stat(pathCurrent)).isDirectory()) {
                     continue
                 }
                 layouts[layout.replace(regexExtension, "")] = await fs.readFile(pathCurrent, {
@@ -332,18 +382,30 @@ class Engine {
 
     /**
      * 
-     * @param {*} pdfOptions 
+     * @param {"pdf" | "webp" | "png" | "jpg"} output 
+     * @param {object} options 
+     * @param {object} fileOptions 
+     * @param {string} fileOptions.html
+     * @param {string} [fileOptions.css]
+     * @param {string} [fileOptions.header]
+     * @param {string} [fileOptions.footer]
+     * @param {import("puppeteer").PaperFormat} [fileOptions.format]
+     * @param {"portrait" | "landscape"} [fileOptions.orientation]
+     * @param {number} [fileOptions.width]
+     * @param {number} [fileOptions.height]
+     * @param {boolean} [fileOptions.compile_css]
+     * @returns 
      */
-    async renderToFile(output, options, pdfOptions) {
+    async renderToFile(output, options, fileOptions) {
         function isPath(item) {
             const regexPath = /^\//gm;
             return regexPath.test(item)
         }
         for (const key of ["html", "css", "header", "footer"]) {
-            if (!pdfOptions[key] || !isPath(pdfOptions[key])) {
+            if (!fileOptions[key] || !isPath(fileOptions[key])) {
                 continue
             }
-            pdfOptions[key] = await fs.readFile(pdfOptions[key], {
+            fileOptions[key] = await fs.readFile(fileOptions[key], {
                 encoding: "utf-8"
             })
         }
@@ -357,7 +419,7 @@ class Engine {
             width,
             height,
             compile_css
-        } = pdfOptions;
+        } = fileOptions;
         const browser = await puppeteer.launch({
             args: [
                 "--font-render-hinting=none", 
@@ -371,7 +433,7 @@ class Engine {
         await page.setContent(await this.renderString(html, options), {
             waitUntil: "domcontentloaded"
         });
-        if (compile_css) {
+        if (css && compile_css) {
             css = await this.renderString(css, options)
         }
         await page.addStyleTag({
@@ -410,6 +472,11 @@ class Engine {
         }
     }
 
+    /**
+     * registers a listener for engine events
+     * @param {string} listener 
+     * @param {function} callback 
+     */
     on(listener, callback) {
         try {
             switch (listener) {
@@ -428,8 +495,6 @@ class Engine {
     }
 
 }
-
-
 
 const backend = new Engine({
     layout_directory: path.join(config.app.root, "views/layouts"),
@@ -453,8 +518,14 @@ import * as coreCache from "../cache/index.js";
 const core = {
     cache: coreCache
 }
+/** @type {Engine} */
+// @ts-ignore
 let frontend = null;
 let helperFrontend = null;
+
+/**
+ * intializes or overwrites the global frontend engine variable
+ */
 function initializeFrontend() {
     try {
         const themeActive = core.cache.theme.get("data");

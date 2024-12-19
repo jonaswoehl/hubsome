@@ -1,6 +1,15 @@
 import * as core from "../../core/index.js";
 import * as shared from "../../shared/index.js";
 
+/**
+ * 
+ * @param {string} query 
+ * @param {object} [options] 
+ * @param {import("@hubsome/types").ResourceIdentifier[]} [options.resource] an array of all resource identifiers that should be searched in
+ * @param {number} [options.limit_resource] limit the result length per resource, if options.resource is provided
+ * @param {string[]} [options.property] an array containing all properties that should be searched in
+ * @returns {Promise<object>}
+ */
 export default async function(query, options) {
     try {
         if (!query) {
@@ -18,7 +27,7 @@ export default async function(query, options) {
             if (Array.isArray(cache[parentKey]) === false) {
                 continue
             }
-            if (options?.resource && options?.resource.includes(parentKey) === false) {
+            if (options?.resource && !options.resource.includes(parentKey)) {
                 continue
             }
             // initialize the set inside the results object
@@ -42,9 +51,9 @@ export default async function(query, options) {
             }
             result[parentKey] = [...result[parentKey]]
         }
-        if (options?.limit_resource) {
+        if (options?.limit_resource && options?.resource) {
             for (const resource of options.resource) {
-                result[resource].length = parseInt(options.limit_resource)
+                result[resource].length = options.limit_resource
             }
         }
         return result

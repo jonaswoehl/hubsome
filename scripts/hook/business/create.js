@@ -23,6 +23,13 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Business} businessData 
+ * @param {object} [options] 
+ * @param {boolean} [options.cache_rebuild] skip rebuilding the core cache, can be helpful for performance improvements when batch creating
+ * @returns {Promise<import("@hubsome/types").Business | undefined>}
+ */
 export default async function (businessData, options) {
     try {
         const uuid = createUuid();

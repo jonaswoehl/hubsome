@@ -26,6 +26,11 @@ const database = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} uuid 
+ * @returns {Promise<void>}
+ */
 export default async function(uuid) {
     try {
         const postData = await database.post.data.get(uuid);
@@ -38,7 +43,6 @@ export default async function(uuid) {
         await deleteForResource("post", uuid);
         await initializeResource("file");
         await core.cache.session.rebuild();
-        return true
     } catch(error) {
         throw error
     }

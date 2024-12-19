@@ -1,5 +1,10 @@
 import * as core from "../core/index.js";
 
+/**
+ * 
+ * @param {string} extensionId 
+ * @returns {Promise<import("@hubsome/types").Extension>}
+ */
 function get(extensionId) {
     return new Promise(async function(resolve, reject) {
         try {
@@ -18,8 +23,6 @@ function get(extensionId) {
 
     })
 }
-
-
 
 export { 
     get 

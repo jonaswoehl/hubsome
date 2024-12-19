@@ -8,6 +8,13 @@ import path from "path";
 
 const cacheLocale = new Map();
 
+/**
+ * 
+ * @param {string} term 
+ * @param {string} locale 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns 
+ */
 export default function (term, locale, options) {
     try {
         if (!cacheLocale.has(term)) {

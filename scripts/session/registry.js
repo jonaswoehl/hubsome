@@ -1,4 +1,6 @@
 import { clearBySession as clearCacheSession } from "../core/cache/session.js";
+
+/** @type {Map<import("@hubsome/types").SessionId, ResourceRegistryDataset>} */
 const resourceRegistry = new Map();
 import { clearBySessionId } from "../database/guest/data.js";
 const database = {
@@ -10,21 +12,36 @@ const database = {
 }
 
 /**
+ * @typedef {object} ResourceRegistryTargetDataset
+ * @property {import("@hubsome/types").ResourceIdentifier} resource
+ * @property {import("@hubsome/types").ResourceUUID} uuid
+ */
+
+/**
+ * @typedef {object} ResourceRegistryDataset
+ * @property {ResourceRegistryTargetDataset | null} frontend
+ * @property {ResourceRegistryTargetDataset | null} backend
+ * @property {ResourceRegistryTargetDataset | null} api
+ */
+
+/**
  * 
- * @param { string } sessionId 
- * @param { string } resource 
- * @param { string } resourceUuid
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @returns {ResourceRegistryDataset}
  */
 function register(sessionId, resource, resourceUuid) {
     try {
-        if (!resourceRegistry.has(sessionId)) {
-            resourceRegistry.set(sessionId, {
+        let dataset = resourceRegistry.get(sessionId);
+        if (!dataset) {
+            dataset = {
                 frontend: null,
                 backend: null,
                 api: null
-            })
+            }
+            resourceRegistry.set(sessionId, dataset)
         }
-        const dataset = resourceRegistry.get(sessionId);
         switch (resource) {
             case "advisor":
             case "member":
@@ -54,12 +71,18 @@ function register(sessionId, resource, resourceUuid) {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @param {import("@hubsome/types").Environment} target 
+ * @returns {ResourceRegistryTargetDataset | null}
+ */
 function getIssuer(sessionId, target) {
     try {
-        if (!resourceRegistry.has(sessionId)) {
+        const dataset = resourceRegistry.get(sessionId);
+        if (!dataset) {
             return null
         }
-        const dataset = resourceRegistry.get(sessionId);
         if (target) {
             return dataset[target]
         }
@@ -71,10 +94,11 @@ function getIssuer(sessionId, target) {
 
 /**
  * 
- * @param { object } sessionObject the object that stores all relevant session information, e.g. req.session or sessionCache.session 
- * @param { string } resource 
- * @param { string } resourceUuid
- * @param { string } target frontend or backend
+ * @param {import("@hubsome/types").SessionData} sessionObject 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @param {import("@hubsome/types").Environment} target 
+ * @returns {Promise<import("@hubsome/types").SessionData>} the modified session data object
  */
 async function registerIssuer(sessionObject, resource, resourceUuid, target) {
     try {
@@ -99,8 +123,9 @@ async function registerIssuer(sessionObject, resource, resourceUuid, target) {
 
 /**
  * 
- * @param { object } req 
- * @param { string } resource 
+ * @param {import("@hubsome/types").SessionData} sessionObject 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @returns {Promise<import("@hubsome/types").SessionData>}
  */
 async function registerSignin(sessionObject, resource) {
     try {
@@ -116,8 +141,10 @@ async function registerSignin(sessionObject, resource) {
             case "api":
                 target = "api";
                 break;
+            default:
+                throw `invalid resource ${resource} provided`
         }
-        if ("signin" in sessionObject === false) {
+        if (!sessionObject.signin) {
             sessionObject.signin = {}
         };
         sessionObject.signin[target] = true;
@@ -132,39 +159,53 @@ async function registerSignin(sessionObject, resource) {
 }
 
 /**
- * 
- * @param { object } req
+ * removes a session from the session registry and destroys the session object
+ * @param {import("@hubsome/types").HTTPRequest} req 
+ * @returns {Promise<void>}
  */
-function deregister(req) {
-    try {
-        if ("signin" in req.session === false) {
-            throw "no signed in resource in session"
+async function deregister(req) {
+    return new Promise(function(resolve, reject) {
+        try {
+            if (!req.session.signin) {
+                throw "no signed in resource in session"
+            }
+            if (!req.session.issuer) {
+                throw "can not detect session issuer"
+            }
+            const regexBackend = /\/backend/gm;
+            const target = req.headers.referer && regexBackend.test(req.headers.referer) === true ? "backend" : "frontend";
+            delete req.session.signin[target];
+            delete req.session.issuer[target];
+            const registryData = resourceRegistry.get(req.sessionID);
+            if (!registryData) {
+                throw `session id ${req.sessionID} not found in the session registry`
+            }
+            registryData[target] = null;
+            resourceRegistry.set(req.sessionID, registryData);
+            switch (target) {
+                case "frontend":
+                    clearCacheSession(req.sessionID);
+                    break;
+            };
+            if (Object.keys(req.session.signin).length === 0) {
+                resourceRegistry.delete(req.sessionID);
+                req.session.destroy(function(error) {
+                    if (error) {
+                        throw error
+                    }
+                    resolve()
+                });
+            }
+        } catch (error) {
+            reject(error)
         }
-        const regexBackend = /\/backend/gm;
-        const target = regexBackend.test(req.headers.referer) === true ? "backend" : "frontend";
-        delete req.session.signin[target];
-        delete req.session.issuer[target];
-        const registryData = resourceRegistry.get(req.sessionID);
-        registryData[target] = null;
-        resourceRegistry.set(req.sessionID, registryData);
-        switch (target) {
-            case "frontend":
-                clearCacheSession(req.sessionID);
-                break;
-        };
-        if (Object.keys(req.session.signin).length === 0) {
-            resourceRegistry.delete(req.sessionID);
-            req.session.destroy();
-        }
-    } catch (error) {
-        throw error
-    }
+    })
 }
 
 /**
- * 
- * @param { string } resourceUuid 
- * @returns an array containing all session ids where the resource is signed in
+ * gets an array containing all session ids where the resource is signed in
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @returns {import("@hubsome/types").SessionId[]}
  */
 function getSessionIdsByResource(resourceUuid) {
     try {
@@ -176,10 +217,10 @@ function getSessionIdsByResource(resourceUuid) {
                 }
             }
         }
-        if (sessionIds.length > 0) {
-            return sessionIds
+        if (sessionIds.length === 0) {
+            throw `no session id for resource uuid ${resourceUuid} found`
         }
-        throw `no session id for resource uuid ${resourceUuid} found`
+        return sessionIds
     } catch(error) {
         throw error
     }
@@ -187,15 +228,16 @@ function getSessionIdsByResource(resourceUuid) {
 
 /**
  * 
- * @param { string } sessionId 
- * @returns an object containing the resoruce and its uuid
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @returns {ResourceRegistryDataset}
  */
 function getResourceBySessionId(sessionId) {
     try {
-        if (resourceRegistry.has(sessionId) === false) {
+        const registryData = resourceRegistry.get(sessionId);
+        if (!registryData) {
             throw `sessionId ${sessionId} not found`
         }
-        return resourceRegistry.get(sessionId)
+        return registryData
     } catch(error) {
         throw error
     }

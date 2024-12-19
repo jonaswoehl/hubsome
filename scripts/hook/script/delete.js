@@ -24,7 +24,11 @@ const core = {
     }
 }
 
-
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} scriptUuid 
+ * @returns {Promise<void>}
+ */
 export default async function (scriptUuid) {
     try {
         const scriptData = await database.script.data.get(scriptUuid);
@@ -37,7 +41,6 @@ export default async function (scriptUuid) {
             await initializeResource(resource)
         }
         await core.cache.session.rebuild();
-        return true
     } catch(error) {
         throw error
     }

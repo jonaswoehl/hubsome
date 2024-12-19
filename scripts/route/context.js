@@ -6,9 +6,12 @@ import * as core from "../core/index.js";
 import * as config from "../../config.js";
 import hook from "../hook/index.js";
 
-// --------------------
-//  @context is the object that will be extended with the member specific data (typically res.locals)
-// --------------------
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} memberUuid 
+ * @param {object} context the object that will be extended with the member specific data (typically res.locals)
+ * @returns {Promise<object>} the extended context object
+ */
 async function getMember(memberUuid, context) {
     try {
         // ----------
@@ -68,6 +71,12 @@ async function getMember(memberUuid, context) {
     }
 }
 
+/**
+ * 
+ * @param {object} context the object that will be extended with the member specific data (typically res.locals)
+ * @param {import("@hubsome/types").HTTPRequest} [req] 
+ * @returns the extended context object
+ */
 function getUser(context, req) {
     for (const resource of core.cache.core.cache.keys()) {
         try {
@@ -86,10 +95,13 @@ function getUser(context, req) {
     return context
 }
 
-// --------------------
-//  @context is the object that will be extended with the member specific data (typically res.locals)
-// --------------------
-async function getAdvisor(advisorUuid, context, options) {
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} advisorUuid 
+ * @param {object} context the object that will be extended with the member specific data (typically res.locals)
+ * @returns {Promise<object>} the extended context object
+ */
+async function getAdvisor(advisorUuid, context) {
     try {
         context.session.advisor = core.cache.core.get("advisor")?.find(function (item) {
             return item.uuid === advisorUuid
@@ -118,7 +130,12 @@ async function getAdvisor(advisorUuid, context, options) {
     }
 }
 
-async function getApi(context, locale) {
+/**
+ * 
+ * @param {object} context the object that will be extended with the member specific data (typically res.locals)
+ * @returns {Promise<object>} the extended context object
+ */
+async function getApi(context) {
     try {
         context.session.api.cart = core.cache.core.get("cart")?.filter(function (cartItem) {
             return cartItem.resource === "api" && cartItem.resource_uuid === context.session.api.uuid
@@ -131,9 +148,11 @@ async function getApi(context, locale) {
 
 /**
  * get the shared context for non-backend routes (api, frontend)
- * @param {*} context the context object that will be extended
- * @param {string} requestTarget "frontend" is implicit, "api" needs to be provided
- * @returns 
+ * @param {object} context the object that will be extended with the member specific data (typically res.locals)
+ * @param {import("@hubsome/types").Environment} requestTarget 
+ * @param {object} [options]
+ * @param {string} [options.locale]
+ * @returns {Promise<object>} the extended context object
  */
 async function getShared(context, requestTarget, options) {
     try {
@@ -226,9 +245,13 @@ async function getShared(context, requestTarget, options) {
     }
 }
 
-// --------------------
-//  @context is the object that will be extended with the member specific data (typically res.locals)
-// --------------------
+/**
+ * 
+ * @param {object} context the object that will be extended with the member specific data (typically res.locals)
+ * @param {object} [options]
+ * @param {string} [options.locale]
+ * @returns {Promise<object>} the extended context object
+ */
 async function getFrontendPublic(context, options) {
     try {
         const setting = core.cache.core.get("setting");
@@ -315,6 +338,12 @@ class ContextRequestInformationConnectionInit {
     }
 }
 
+/**
+ * 
+ * @param {object} context 
+ * @param {import("@hubsome/types").HTTPRequest} req 
+ * @returns {object} the updated context object
+ */
 function updateSessionData(context, req) {
     context.session = {
         ...req.session,
@@ -326,6 +355,13 @@ function updateSessionData(context, req) {
     return context
 }
 
+/**
+ * 
+ * @param {object} context 
+ * @param {import("@hubsome/types").HTTPRequest} req 
+ * @param {import("express").Response} res 
+ * @returns {Promise<object>} the extended context object
+ */
 async function getRequestInformation(context, req, res) {
     try {
         updateSessionData(context, req);

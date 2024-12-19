@@ -28,6 +28,12 @@ class ResourcePagination {
     }
 }
 
+/**
+ * sorts an array of objects alphabetically by a provided object key
+ * @param {object[]} array 
+ * @param {string} key 
+ * @returns {object[]} the sorted array
+ */
 function orderAlphabetically(array, key) {
     return array.sort(function (a, b) {
         const itemA = a[key].toUpperCase();
@@ -42,8 +48,15 @@ function orderAlphabetically(array, key) {
     })
 }
 
+/**
+ * cuts a section out of an array
+ * @param {any[]} array 
+ * @param {number} limit 
+ * @param {number} [offset] 
+ * @returns {any[]} the trimmed array
+ */
 function trimArray(array, limit, offset) {
-    if (typeof offset == "undefined") {
+    if (typeof offset === "undefined") {
         offset = 0
     }
     const start = 0 + offset;

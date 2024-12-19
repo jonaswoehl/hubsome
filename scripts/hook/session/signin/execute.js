@@ -2,6 +2,13 @@ import * as core from "../../../core/index.js";
 import * as database from "../../../database/index.js";
 import * as session from "../../../session/index.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @param {import("@hubsome/types").ResourceUUID} issuerUuid 
+ * @param {import("@hubsome/types").ResourceIdentifier} issuerResource 
+ * @returns {Promise<void>}
+ */
 export default async function (sessionId, issuerUuid, issuerResource) {
     const issuerData = core.cache.core.getResourceByKey(issuerResource, "uuid", issuerUuid);
     const sessionData = await database.session.data.getBySessionId(sessionId);
@@ -13,5 +20,4 @@ export default async function (sessionId, issuerUuid, issuerResource) {
     cacheOriginal.session = sessionDataUpdated;
     await core.cache.session.rebuild("frontend", sessionId)
     const cache = core.cache.session.get(sessionId, "frontend");
-    return true
 }

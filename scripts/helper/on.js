@@ -4,14 +4,21 @@ import { addSessionListener } from "../socket/connection.js";
 import { getDataFromHash } from "./shared.js";
 import Handlebars from "handlebars";
 
+/**
+ * 
+ * @param {import("@hubsome/types").ListenerEvent} event 
+ * @param {string} listener 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns 
+ */
 export default function (event, listener, options) {
     try {
-        if (arguments.length === 2) {
-            event = arguments[0];
-            listener = null;
-            options = arguments[1];
-        }
-        const listenerTheme = options.data.engine.identifier === "frontend" ? core.cache.theme.get("listener", false) : core.cache.core.get("listener", false);
+        // if (arguments.length === 2) {
+        //     event = arguments[0];
+        //     listener = null;
+        //     options = arguments[1];
+        // }
+        const listenerTheme = options.data.engine.identifier === "frontend" ? core.cache.theme.get("listener") : core.cache.core.get("listener");
         if (!listenerTheme) {
             throw "no listeners found in theme"
         }

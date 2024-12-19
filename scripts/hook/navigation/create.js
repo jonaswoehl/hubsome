@@ -22,6 +22,11 @@ const core = {
 }
 import { getResourceByKey, addResource } from "../../core/cache/core.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Navigation} navigationData 
+ * @returns {Promise<import("@hubsome/types").Navigation>}
+ */
 export default async function (navigationData) {
     const uuid = shared.uuid.create();
     navigationData.uuid = uuid;

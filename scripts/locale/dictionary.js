@@ -8,7 +8,8 @@ const locale = {
 
 /**
  * 
- * @returns 
+ * @param {import("@hubsome/types").ResourceIdentifier} resourceToIndex 
+ * @returns {Promise<void>}
  */
 async function index(resourceToIndex) {
     try {
@@ -34,7 +35,6 @@ async function index(resourceToIndex) {
             }
         }
         await initializeResource("locale");
-        return
     } catch (error) {
         throw error
     }
@@ -42,10 +42,11 @@ async function index(resourceToIndex) {
 
 /**
  * 
- * @param {array} fieldAll 
- * @param {string} resource 
+ * @param {import("@hubsome/types").Field[]} fieldAll 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
  * @param {object} resourceData 
- * @param {map} localeExistingMap 
+ * @param {Set<string>} localeExistingMap 
+ * @returns {Promise<void>}
  */
 async function localizeFields(fieldAll, resource, resourceData, localeExistingMap) {
     const localizeFields = locale.shared.getLocalizeFields(fieldAll, resource);
@@ -71,8 +72,8 @@ async function localizeFields(fieldAll, resource, resourceData, localeExistingMa
 
 /**
  * 
- * @param {string} html 
- * @returns an array containing all localizable segments of the html string
+ * @param {string} string 
+ * @returns {string[]}
  */
 function extractTermsFromString(string) {
     const regexHtml = /<.*?>|{{.*?}}/gm;
@@ -94,9 +95,9 @@ function extractTermsFromString(string) {
 
 /**
  * 
- * @param {string} resource 
- * @param {object} item 
- * @returns 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {import("@hubsome/types").Site} item 
+ * @returns {Promise<void>}
  */
 async function indexSite(resource, item) {
     // html
@@ -113,7 +114,7 @@ async function indexSite(resource, item) {
                     const exists = localeExistingMap ? [...localeExistingMap.values()].find(function(item) {
                         return item[localeDefault] === term
                     }) : false;
-                    if (exists) {
+                    if (exists && localeExistingMap) {
                         localeExistingMap.delete(exists)
                         continue
                     }
@@ -122,7 +123,7 @@ async function indexSite(resource, item) {
             }
         }
     }
-    if (!fieldAll) {
+    if (!fieldAll || !localeExistingMap) {
         return
     }
     await localizeFields(fieldAll, resource, item, localeExistingMap);
@@ -131,8 +132,8 @@ async function indexSite(resource, item) {
 
 /**
  * 
- * @param {object} articleData 
- * @returns 
+ * @param {import("@hubsome/types").Article} articleData 
+ * @returns {Promise<void>}
  */
 async function indexArticle(articleData) {
     if (articleData.parent) {
@@ -151,7 +152,7 @@ async function indexArticle(articleData) {
                     const exists = localeExistingMap ? [...localeExistingMap.values()].find(function(item) {
                         return item[localeDefault] === term
                     }) : false;
-                    if (exists) {
+                    if (exists && localeExistingMap) {
                         localeExistingMap.delete(exists)
                         continue
                     }
@@ -160,7 +161,7 @@ async function indexArticle(articleData) {
             }
         }
     }
-    if (!fieldAll) {
+    if (!fieldAll || !localeExistingMap) {
         return
     }
     await localizeFields(fieldAll, "article", articleData, localeExistingMap);
@@ -169,9 +170,9 @@ async function indexArticle(articleData) {
 
 /**
  * 
- * @param {string} resource 
- * @param {string} resourceUuid 
- * @returns a map with the default locale term as key and the locale object as value
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @returns {Promise<Set<string>|null>}
  */
 async function getLocaleExistingMap(resource, resourceUuid) {
     const localeExisting = await database.locale.all.getByResource(resourceUuid, resource);
@@ -181,8 +182,8 @@ async function getLocaleExistingMap(resource, resourceUuid) {
 
 /**
  * 
- * @param {map} localeExistingMap 
- * @returns 
+ * @param {Set<string>} localeExistingMap 
+ * @returns {Promise<void>}
  */
 async function cleanUp(localeExistingMap) {
     if (!localeExistingMap || localeExistingMap.size === 0) {

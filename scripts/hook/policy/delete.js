@@ -18,7 +18,10 @@ const core = {
     }
 }
 
-
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} policyUuid 
+ */
 export default async function (policyUuid) {
     try {
         const policyData = await database.policy.data.get(policyUuid);
@@ -28,7 +31,6 @@ export default async function (policyUuid) {
         await database.policy.data.remove(policyUuid);
         await initializeResource("policy");
         await core.cache.session.rebuild();
-        return true
     } catch(error) {
         throw error
     }

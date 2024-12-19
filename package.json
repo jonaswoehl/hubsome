@@ -21,6 +21,7 @@
     "heap_snapshot": "node ./scripts/core/debug/heap_snapshot.js"
   },
   "dependencies": {
+    "@hubsome/types": "file:types",
     "adm-zip": "^0.5.9",
     "body-parser": "^1.20.2",
     "canvas": "^2.9.3",
@@ -56,5 +57,9 @@
     "turndown": "^7.1.2",
     "ws": "^8.13.0",
     "xml": "^1.0.1"
+  "devDependencies": {
+    "@types/adm-zip": "^0.5.7",
+    "@types/express": "^5.0.0",
+    "@types/express-session": "^1.18.1"
   }
 }

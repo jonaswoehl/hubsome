@@ -6,6 +6,13 @@ import Handlebars from "handlebars";
 import { addSessionCallback } from "../socket/connection.js";
 import { getAsyncTag } from "./shared.js";
 
+/**
+ * 
+ * @param {string} identifier 
+ * @param {string} method 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns {string}
+ */
 export default function(identifier, method, options) {
     try {
         const uuid = crypto.randomUUID();

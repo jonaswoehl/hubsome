@@ -1,3 +1,11 @@
+/**
+ * 
+ * @param {*} data 
+ * @param {string} query 
+ * @param {object} [options] 
+ * @param {string} [options.query_separator] 
+ * @returns 
+ */
 function filterByQuery(data, query, options) {
     try {
         if (!data) {
@@ -22,22 +30,32 @@ function filterByQuery(data, query, options) {
             // only filter once
             filterContext(data, query)
         }
-        // shared function that applies the detected filter
+        
+        /**
+         * shared function that applies the detected filter
+         * @param {any[]} contextModified 
+         * @param {string} filterQuery 
+         */
         function filterContext(contextModified, filterQuery) {
             // get each key and value of the individual filter query
             let method;
             const regexMethod = /^(?!TYPE_)[A-Z].*?(?=\()/gm;
             if (regexMethod.test(filterQuery)) {
-                method = filterQuery.match(regexMethod)[0].toLowerCase();
+                method = filterQuery.match(regexMethod)?.[0].toLowerCase();
                 filterQuery = filterQuery.replace(regexMethod, "").replace(/^\(|\)$/gm, "");
             }
-            let operand;
+            /** @type {string | null} */
+            let operand = null;
             for (const item of [":REGEX:", "<:", "<", ">:", ">", "!::", "!:", "::", ":"]) {
                 if (filterQuery.includes(item)) {
                     operand = item;
                     break;
                 }
             }
+            if (!operand) {
+                throw `no operand found in filter query ${filterQuery}`
+            }
+            
             let [key, value] = filterQuery.split(operand);
             switch (value) {
                 case "true":
@@ -53,14 +71,14 @@ function filterByQuery(data, query, options) {
             const itemType = [];
             const regexType = /(?<=TYPE_).*?(?=\()/gm;
             if (regexType.test(key)) {
-                itemType.push(key.match(regexType)[0].toLowerCase().replace(/^\(|\)$/gm, ""));
-                key = key.match(/(?<=\().*?(?=\))/gm)[0]
+                itemType.push(key.match(regexType)?.[0].toLowerCase().replace(/^\(|\)$/gm, ""));
+                key = key.match(/(?<=\().*?(?=\))/gm)?.[0] ?? ""
             } else {
                 itemType.push(null)
             }
             if (regexType.test(value)) {
-                itemType.push(value.match(regexType)[0].toLowerCase().replace(/^\(|\)$/gm, ""));
-                value = value.match(/(?<=\().*?(?=\))/gm)[0]
+                itemType.push(value.match(regexType)?.[0].toLowerCase().replace(/^\(|\)$/gm, ""));
+                value = value.match(/(?<=\().*?(?=\))/gm)?.[0] ?? ""
 
             } else {
                 itemType.push(null)
@@ -74,6 +92,11 @@ function filterByQuery(data, query, options) {
                 applyFilter(contextModified, key)
             }
 
+            /**
+             * 
+             * @param {any[]} contextModified 
+             * @param {string[] | string} key 
+             */
             function applyFilter(contextModified, key) {
                 // filtering
                 data = contextModified.filter(function (item) {
@@ -116,6 +139,12 @@ function filterByQuery(data, query, options) {
                         return processResult(item[key], value)
                     }
 
+                    /**
+                     * 
+                     * @param {*} item 
+                     * @param {*} [value] 
+                     * @returns {boolean} returns the result of the operand operation
+                     */
                     function processResult(item, value) {
                         if (value === undefined) {
                             return true

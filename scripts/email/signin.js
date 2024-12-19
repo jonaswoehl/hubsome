@@ -5,6 +5,14 @@ import * as core from "../core/index.js";
 import inlineCss from "inline-css";
 import path from "path";
 
+/**
+ * 
+ * @param {import("@hubsome/types").User | import("@hubsome/types").MemberTemplate} recipientData 
+ * @param {import("@hubsome/types").Token} tokenData 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @returns 
+ */
 async function send(recipientData, tokenData, resource, sessionId) {
     try {
         const cacheThemeView = core.cache.theme.get("view");
@@ -13,14 +21,14 @@ async function send(recipientData, tokenData, resource, sessionId) {
         const mailboxDefault = core.cache.core.get("mailbox").find(function(item) {
             return item.default == true
         })
-        // ----------
+        
         // default behaviour
-        // ----------
         // default view path from core
         let viewPath = "views/email/signin.hbs";
-        // default rendering engine
         let renderEngine = core.engine.backend;
+        /** @type {string | boolean} */
         let layout = "email";
+
         // ----------
         // custom template
         // ----------

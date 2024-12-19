@@ -23,6 +23,11 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} uuid 
+ * @returns {Promise<void>}
+ */
 export default async function (uuid) {
     try {
         await database.role.data.remove(uuid);
@@ -31,7 +36,6 @@ export default async function (uuid) {
             await initializeResource(resource)
         }
         await core.cache.session.rebuild();
-        return true
     } catch(error) {
         throw error
     }

@@ -2,6 +2,17 @@ import * as core from "../../core/index.js";
 import * as database from "../../database/index.js";
 import * as shared from "../../shared/index.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @param {string} query 
+ * @param {object} [options] 
+ * @param {boolean} [options.core] wether to search in the core cache, defaults to the session cache
+ * @param {import("@hubsome/types").ResourceIdentifier[]} [options.resource] an array of all resource identifiers that should be searched in
+ * @param {number} [options.limit_resource] limit the result length per resource, if options.resource is provided
+ * @param {string[]} [options.property] an array containing all properties that should be searched in
+ * @returns {Promise<object>}
+ */
 export default async function(sessionId, query, options) {
     try {
         if (!query) {
@@ -42,9 +53,9 @@ export default async function(sessionId, query, options) {
             }
             result[parentKey] = [...result[parentKey]]
         }
-        if (options?.limit_resource) {
+        if (options?.resource && options?.limit_resource) {
             for (const resource of options.resource) {
-                result[resource].length = parseInt(options.limit_resource)
+                result[resource].length = options.limit_resource
             }
         }
         return result
@@ -55,6 +66,8 @@ export default async function(sessionId, query, options) {
 
 /**
  * 
+ * @param {string} resource 
+ * @returns {string[]}
  */
 function getSearchProperty(resource) {
     const property = [];

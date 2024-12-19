@@ -5,15 +5,15 @@ import JsBarcode from "jsbarcode";
  * 
  * @param {string} type
  * @param {string|number} value
- * @param {object} options
- * @param {string} [options.format]
- * @param {string} [options.output]
- * @param {number} [options.height]
- * @param {number} [options.width]
+ * @param {object} [options]
+ * @param {"pdf" | "svg" | "png" | "jpg" | "jpeg"} [options.format] defaults to pdf
+ * @param {"buffer" | "base64"} [options.output] defaults to buffer
+ * @param {number} [options.height] defaults to 100
+ * @param {number} [options.width] defaults to 2
  * @param {string} [options.color]
  * @param {string} [options.background]
- * @param {boolean} [options.display_value]
- * @returns a buffer
+ * @param {boolean} [options.display_value] wether to display the numbers or only the bars; defaults to true
+ * @returns {Buffer|string} a buffer or data url representation of the file; depends on the output option
  */
 export default function(type, value, options) {
     try {
@@ -29,6 +29,9 @@ export default function(type, value, options) {
         type = type.toUpperCase();
 
         // default values
+        if (!options) {
+            options = {}
+        }
         if (!options.format) {
             options.format = "pdf"
         }

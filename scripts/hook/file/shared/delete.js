@@ -39,9 +39,10 @@ const core = {
 
 /**
  * 
- * @param {*} fileUuid 
- * @param {*} options 
- * @returns 
+ * @param {import("@hubsome/types").ResourceUUID} fileUuid 
+ * @param {object} [options] 
+ * @param {boolean} [options.cache_rebuild] skip rebuilding the core cache, can be helpful for performance improvements when batch deleting
+ * @returns {Promise<void>}
  */
 export default async function (fileUuid, options) {
     try {
@@ -76,7 +77,7 @@ export default async function (fileUuid, options) {
                         if (children) {
                             for (const child of children) {
                                 await database.file.data.remove(child.uuid);
-                                await deleteForResource("file", child.uuid, { 
+                                await deleteForResource("file", child.uuid, null, { 
                                     rebuild_cache: false
                                 });
                             }
@@ -87,15 +88,14 @@ export default async function (fileUuid, options) {
                 await database.resource_has_resource.all.removeResource("file", item.uuid);
             } catch(error) {}
         }
-        if (options && options.rebuild_cache === false) {
-            return true
+        if (options?.cache_rebuild === false) {
+            return
         }
         await initializeResource("file");
         if (fileData.kind === "media") {
             initializeMediaCache();
         }
         await core.cache.session.rebuild();
-        return true
     } catch (error) {
         throw error
     }

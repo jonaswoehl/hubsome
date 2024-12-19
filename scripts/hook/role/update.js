@@ -24,6 +24,11 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Role} roleData 
+ * @returns {Promise<import("@hubsome/types").Role>}
+ */
 export default async function (roleData) {
     try {
         const {

@@ -1,6 +1,6 @@
 import { PayPalConfigInit } from "../../database/payment_method/shared.js";
-import { compareRecursive } from "../../shared/object.js";
 
+/** @type {import("@hubsome/types").ListenerBackend} */
 export default async function (target, options, utility) {
     const { client, hook, session } = utility;
     try {

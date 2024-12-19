@@ -26,6 +26,11 @@ const database = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").FileMedia} fileData 
+ * @returns {Promise<void>}
+ */
 export default async function (fileData) {
     try {
         const {

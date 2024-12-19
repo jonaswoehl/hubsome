@@ -19,7 +19,11 @@ const core = {
     }
 }
 
-
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} uuid 
+ * @returns {Promise<void>}
+ */
 export default async function (uuid) {
     try {
         const sharedData = await database.shared.data.get(uuid);
@@ -32,7 +36,6 @@ export default async function (uuid) {
             await initializeResource(resource)
         }
         await core.cache.session.rebuild();
-        return true
     } catch(error) {
         throw error
     }

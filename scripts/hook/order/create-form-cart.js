@@ -45,6 +45,12 @@ const hook = {
     "cart/delete": hookCartDelete
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} cartUuid 
+ * @param {import("@hubsome/types").Order} orderData 
+ * @returns {Promise<import("@hubsome/types").Order>}
+ */
 export default async function(cartUuid, orderData) {
     try {
         if (!orderData.uuid) {

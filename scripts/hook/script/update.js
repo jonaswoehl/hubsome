@@ -23,6 +23,11 @@ const core = {
 }
 import { extendableResources } from "../../database/script/shared.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Script} scriptData 
+ * @returns {Promise<import("@hubsome/types").Script>}
+ */
 export default async function (scriptData) {
     try {
         const { uuid } = scriptData;

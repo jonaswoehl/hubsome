@@ -1,6 +1,12 @@
 import * as core from "../core/index.js";
 import * as database from "../database/index.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Field[] | null} fieldAll 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @returns {import("@hubsome/types").Field[] | null}
+ */
 function getLocalizeFields(fieldAll, resource) {
     if (!fieldAll) {
         fieldAll = core.cache.core.get("field");
@@ -17,6 +23,11 @@ function getLocalizeFields(fieldAll, resource) {
     return fieldLocalize.length > 0 ? fieldLocalize : null
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @returns {string[] | null}
+ */
 function getLocalizeProperties(resource) {
     if (!database[resource]) {
         const resourceData = core.cache.core.get("resource")?.find(function(item) {
@@ -45,6 +56,10 @@ function getLocalizeProperties(resource) {
     return property
 }
 
+/**
+ * 
+ * @returns {string[]}
+ */
 function getLocalizableResources() {
     const resources = [];
     for (const resource in database) {
@@ -67,6 +82,10 @@ function getLocalizableResources() {
     return resources
 }
 
+/**
+ * 
+ * @returns {string}
+ */
 function getDefault() {
     const setting = core.cache.core.get("setting");
     return setting.core.language.available.at(0).locale;

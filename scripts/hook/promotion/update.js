@@ -29,6 +29,11 @@ const core = {
 }
 import { getResourceByKey, updateResource } from "../../core/cache/core.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Promotion} promotionData 
+ * @returns {Promise<import("@hubsome/types").Promotion>}
+ */
 export default async function (promotionData) {
     try {
         const {

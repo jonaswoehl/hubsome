@@ -16,6 +16,11 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Country} countryData 
+ * @returns {Promise<import("@hubsome/types").Country>}
+ */
 export default async function (countryData) {
     try {
         const {

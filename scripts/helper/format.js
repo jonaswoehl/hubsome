@@ -5,7 +5,7 @@ import hook from "../hook/index.js";
  * 
  * @param {string} method 
  * @param {string} format 
- * @param {string|number} value 
+ * @param {string | number} value 
  * @param {object} options 
  * @returns 
  */
@@ -40,6 +40,9 @@ export default function (method, format, value, options) {
                         return value.toLocaleString("de-DE", localeStringOptions);
                 }
             case "file_size":
+                if (typeof value !== "number") {
+                    value = parseFloat(value)
+                }
                 const megaByte = value / (1024 * 1024);
                 // default
                 let fileSizeConverted = megaByte;
@@ -68,21 +71,27 @@ export default function (method, format, value, options) {
                 return fileSizeConverted.toFixed(2) + " " + unit;
             case "date":
                 // convert to date object
-                result = date.format(value, format, options.hash)
+                for (const item of ["month", "year"]) {
+                    if (typeof options.hash[item] === "number") {
+                        continue
+                    } 
+                    options.hash[item] = parseInt(options.hash[item])
+                }
+                result = date.format(new Date(value), format, options.hash)
                 break;
             case "uri":
                 switch (format) {
                     case "encode":
-                        result = encodeURI(value);
+                        result = encodeURI(value.toString());
                         break;
                     case "decode":
-                        result = decodeURI(value);
+                        result = decodeURI(value.toString());
                         break;
                     case "encode_component":
                         result = encodeURIComponent(value);
                         break;
                     case "decode_component":
-                        result = decodeURIComponent(value);
+                        result = decodeURIComponent(value.toString());
                         break;
                 }
                 break;

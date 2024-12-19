@@ -17,6 +17,11 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Tag} tagData 
+ * @returns {Promise<import("@hubsome/types").Tag>}
+ */
 export default async function (tagData) {
     try {
         const uuid = createUuid();

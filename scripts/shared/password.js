@@ -3,7 +3,11 @@ const algorithm = "aes-256-cbc";
 const iv = crypto.randomBytes(16);
 const key = ("Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.").slice(0, 32);
 
-// encrypt a password in a way that it can be converted to plain text again
+/**
+ * encrypt a password in a way that it can be converted to plain text again
+ * @param {string} password 
+ * @returns {string} the encrypted password
+ */
 function encrypt(password) {
     const cipher = crypto.createCipheriv(algorithm, Buffer.from(key), iv);
     let encrypted = cipher.update(password);
@@ -12,6 +16,11 @@ function encrypt(password) {
     return iv.toString("hex") + ":" + encrypted.toString("hex");
 }
 
+/**
+ * decrypts an encrypted password 
+ * @param {string} password the encrypted password
+ * @returns {string} the decrypted password
+ */
 function decrypt(password) {
     // split the database string into the initialization vector and the encrypted password
     const split = password.split(":");
@@ -27,32 +36,6 @@ function decrypt(password) {
     decrypted = Buffer.concat([decrypted, decipher.final()]);
     // return the plain password string
     return decrypted.toString();
-}
-
-function hashPassword(password) {
-    return new Promise(function (resolve, reject) {
-        const salt = crypto.randomBytes(8).toString("hex");
-        crypto.scrypt(password, salt, 64, function (error, derivedKey) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(salt + ":" + derivedKey.toString("hex"))
-            }
-        })
-    })
-}
-
-function verifyPassword(password, hash) {
-    return new Promise(function (resolve, reject) {
-        const [salt, key] = hash.split(":");
-        crypto.scrypt(password, salt, 64, function (error, derivedKey) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(key == derivedKey.toString("hex"))
-            }
-        })
-    })
 }
 
 export {

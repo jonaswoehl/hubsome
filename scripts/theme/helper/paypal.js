@@ -1,5 +1,11 @@
 import hook from "../../hook/index.js";
 
+/**
+ * 
+ * @param {"script" | "button_article" | "button_cart"} identifier 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns 
+ */
 export default function(identifier, options) {
     try {
         switch (identifier) {

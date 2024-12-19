@@ -1,7 +1,8 @@
 /**
  * 
- * @param { object } hash 
- * @returns 
+ * @param {object} hash 
+ * @param {string} selector 
+ * @returns {object | null}
  */
 function getDataFromHash(hash, selector) {
     // check if any hashes where provided via the view
@@ -22,6 +23,11 @@ function getDataFromHash(hash, selector) {
     return null
 }
 
+/**
+ * 
+ * @param {object} hash 
+ * @returns {string} the html element tag name to use for the container
+ */
 function getAsyncTag(hash) {
     return hash.loading && hash.loading === true ? "div" : "template";
 }

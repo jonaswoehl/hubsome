@@ -15,9 +15,9 @@ class BackupInit {
 }
 
 /**
- * 
- * @param {String} userUuid 
- * @returns {Buffer} a buffer representing the created .json backup file
+ * creates a backup of the whole database
+ * @param {string} [userUuid] the uuid of the user requesting the backup
+ * @returns {Promise<Buffer>} a buffer representing the created .json backup file
  */
 function create(userUuid) {
     return new Promise(async function(resolve, reject) {

@@ -2,6 +2,12 @@ import getAccessToken from "./get-access-token.js";
 import { getApiURL } from "./get-access-token.js";
 import { getResourceByKey } from "../../../core/cache/core.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} cartUuid 
+ * @param {import("@hubsome/types").ResourceUUID} paymentMethodUuid 
+ * @returns {Promise<string>} the paypal order id
+ */
 export default async function(cartUuid, paymentMethodUuid) {
     const accessToken = await getAccessToken(paymentMethodUuid);
     const cartData = getResourceByKey("cart", "uuid", cartUuid);
@@ -50,6 +56,5 @@ export default async function(cartUuid, paymentMethodUuid) {
         })
     })
     const data = await response.json();
-    console.log(data)
     return data.id
 }

@@ -1,6 +1,7 @@
 import path from "path";
 import { core as cacheCore } from "../../core/cache/index.js";
 
+/** @type {import("@hubsome/types").ListenerBackend} */
 export default async function (target, options, utility) {
     try {
         const { client, setTempValue } = utility;

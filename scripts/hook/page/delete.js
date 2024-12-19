@@ -24,6 +24,11 @@ const database = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} uuid 
+ * @returns {Promise<void>}
+ */
 export default async function(uuid) {
     try {
         const pageData = await database.page.data.get(uuid);
@@ -40,7 +45,6 @@ export default async function(uuid) {
             await initializeResource(resource)
         }
         await core.cache.session.rebuild();
-        return true
     } catch(error) {
         throw error
     }

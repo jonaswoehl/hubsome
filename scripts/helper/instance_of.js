@@ -1,7 +1,14 @@
+/**
+ * 
+ * @param {object} item 
+ * @param {import("@hubsome/types").ResourceIdentifier | undefined} resource 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns 
+ */
 export default function (item, resource, options) {
     try {
         if (arguments.length === 2) {
-            resource = null;
+            resource = undefined;
             options = arguments[1]
         }
         switch (arguments.length) {

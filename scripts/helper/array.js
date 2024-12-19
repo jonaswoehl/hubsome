@@ -1,3 +1,10 @@
+/**
+ * 
+ * @param {"new" | "length" | "some" | "filter" | "findIndex" | "includes" | "from" | "concat" | "join" | "sum"} method 
+ * @param {any[]} array 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns {*}
+ */
 export default function (method, array, options) {
     try {
         if (!Array.isArray(array) && !["concat", "from", "new"].includes(method)) {

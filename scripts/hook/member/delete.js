@@ -19,7 +19,12 @@ const core = {
     }
 }
 
-
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} uuid 
+ * @param {import("@hubsome/types").ResourceIdentifier} resourceAlias in case a custom resource based on the member template should be deleted
+ * @returns {Promise<void>}
+ */
 export default async function (uuid, resourceAlias) {
     try {
         const memberData = await database.member.data.get(uuid);
@@ -32,7 +37,6 @@ export default async function (uuid, resourceAlias) {
             await initializeResource(resource)
         }
         await core.cache.session.rebuild();
-        return true
     } catch(error) {
         throw error
     }

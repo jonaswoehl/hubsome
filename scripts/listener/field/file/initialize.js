@@ -1,3 +1,4 @@
+/** @type {import("@hubsome/types").ListenerBackend} */
 export default async function (target, options, utility) {
     const { client, hook, session, setTempValue, clearTempValue } = utility;
     try {

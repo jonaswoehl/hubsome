@@ -26,6 +26,11 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Locale} localeData 
+ * @returns {Promise<void>}
+ */
 export default async function (localeData) {
     try {
         if (Array.isArray(localeData)) {
@@ -40,7 +45,6 @@ export default async function (localeData) {
         await core.cache.core.buildLocaleCache();
         await core.cache.session.rebuild();
         await helper.localize.initialize();
-        return true
     } catch(error) {
         throw error
     }

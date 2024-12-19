@@ -7,6 +7,11 @@ const database = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} cartUuid 
+ * @returns {Promise<import("@hubsome/types").Cart>}
+ */
 export default async function(cartUuid) {
     try {
         const cartData = await database.cart.data.get(cartUuid);

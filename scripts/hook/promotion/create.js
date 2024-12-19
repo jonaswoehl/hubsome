@@ -17,6 +17,11 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Promotion} promotionData 
+ * @returns {Promise<import("@hubsome/types").Promotion>}
+ */
 export default async function (promotionData) {
     try {
         const uuid = createUuid();

@@ -18,7 +18,11 @@ const core = {
     }
 }
 
-
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} cookieUuid 
+ * @returns {Promise<void>}
+ */
 export default async function (cookieUuid) {
     try {
         const cookieData = await database.cookie.data.get(cookieUuid);
@@ -28,7 +32,6 @@ export default async function (cookieUuid) {
         await database.cookie.data.remove(cookieUuid);
         await initializeResource("cookie");
         await core.cache.session.rebuild();
-        return true
     } catch(error) {
         throw error
     }

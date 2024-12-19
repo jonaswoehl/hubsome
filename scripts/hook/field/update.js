@@ -23,6 +23,11 @@ const locale = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Field} fieldData 
+ * @returns {Promise<import("@hubsome/types").Field>}
+ */
 export default async function (fieldData) {
     try {
         const {

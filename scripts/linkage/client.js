@@ -1,12 +1,13 @@
 import * as core from "../core/index.js";
+import { Server } from "../database/setting/core/linkage.js";
 import { getFetchOptions } from "./shared.js";
 
 let cookie = null;
 
 /**
  * 
- * @param {string} resourceToInitialize optional string to define which resource should be initialized only 
- * @returns 
+ * @param {import("@hubsome/types").ResourceIdentifier} [resourceToInitialize] define which resource should be initialized only 
+ * @returns {Promise<void>}
  */
 async function initialize(resourceToInitialize) {
     const setting = core.cache.core.get("setting");
@@ -24,7 +25,7 @@ async function initialize(resourceToInitialize) {
                     continue
                 }
                 // filter out all items that where loaded via the linkage
-                const cleared = core.cache.core.get(resource, false)?.filter(function(cacheItem) {
+                const cleared = core.cache.core.get(resource)?.filter(function(cacheItem) {
                     if (!cacheItem._source) {
                         return true
                     }
@@ -77,9 +78,13 @@ async function initialize(resourceToInitialize) {
         } catch(error) {}
     }
     await core.cache.session.rebuild();
-    return true
 }
 
+/**
+ * 
+ * @param {Server} serverItem 
+ * @returns {Promise<import("@hubsome/types").ResourceIdentifier[]>
+ */
 async function getResourceAvailable(serverItem) {
     const response = await fetch(`${serverItem.domain}/api/status`, getFetchOptions(serverItem, "get", null, cookie));
     cookie = response.headers.getSetCookie().at(0);

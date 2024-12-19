@@ -215,12 +215,12 @@ function updateProperty(resource, uuid, property, value) {
 
 /**
  * 
- * @param { object } resourceData 
- * @param { string } resource 
- * @param { array } resourcesToExtend 
- * @param { object } options
- * @param { boolean } options.skip_extend wether or not to further extend the linked resources, defaults to false
- * @param { boolean } options.prefer_cache wether or not to to take resource data from the database or core cache, defaults to false
+ * @param {object} resourceData 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {{resource:import("@hubsome/types").ResourceIdentifier,code:string}[]} resourcesToExtend 
+ * @param {object} [options]
+ * @param {boolean} [options.skip_extend] wether or not to further extend the linked resources, defaults to false
+ * @param {boolean} [options.prefer_cache] wether or not to to take resource data from the database or core cache, defaults to false
  * @returns the modified resourceData object
  */
 async function extend(resourceData, resource, resourcesToExtend, options) {

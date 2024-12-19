@@ -1,39 +1,81 @@
+/**
+ * @typedef {object} GroupInput
+ * @property {string} created_at
+ * @property {Object.<string,any>} [additionalProperties]
+ */
+
+/**
+ * 
+ * @param {object[]} results a collection of resource datasets
+ * @param {"day"} groupBy 
+ * @returns 
+ */
 function group(results, groupBy) {
     switch (groupBy) {
         case "day":
             // initialize the necessary variables
             const dayObject = {};
+
+            /**
+             * gets the amount of days in a given year and month
+             * @param {number} year 
+             * @param {number} month 
+             * @returns {number} the amount of days
+             */
             function getDaysInMonth(year, month) {
                 return new Date(year, month, 0).getDate();
             }
             // extract the first entry of the results and set it as the basis for the sorting
-            let rootDate = new Date(results[0].created_at);
-            let rootYear = rootDate.getFullYear();
-            let rootMonth = rootDate.getMonth() + 1;
-            let rootMonthDayCount = getDaysInMonth(rootYear, rootMonth);
+            const rootDate = new Date(results[0].created_at);
+            const rootYear = rootDate.getFullYear();
+            const rootMonth = rootDate.getMonth() + 1;
+            const rootMonthDayCount = getDaysInMonth(rootYear, rootMonth);
             // write all days of the current month into the object and initialize the array that will hold the events of each day
             for (let i = 0; i < rootMonthDayCount; i++) {
                 dayObject[format(rootYear + "-" + rootMonth + "-" + (i + 1), "yyyy-mm-dd")] = [];
             }
-            results.forEach(function (resultItem, resultIndex) {
+            for (const resultItem of results) {
                 // construct the string that will be the name of the date
                 let dateString = format(resultItem.created_at, "yyyy-mm-dd");
                 if (dayObject[dateString]) {
                     // push the current event item to the object
                     dayObject[dateString].push(resultItem);
                 }
-            })
+            }
             return dayObject;
             break;
     }
 }
 
+/**
+ * @typedef {object} SortToDateInput
+ * @property {number} [total]
+ * @property {number} [value]
+ * @property {string} created_at
+ * @property {Object.<string,any>} [additionalProperties]
+ */
+
+/**
+ * @typedef {object} SortToDateDataset
+ * @property {Date} date
+ * @property {number} value
+ * @property {number} value_average
+ * @property {number} amount
+ */
+
+/**
+ * calculates sums and averages of the resource dataset input per date of the given date list
+ * @param {SortToDateInput[]} results 
+ * @param {(Date|string)[]} dateArray 
+ * @returns {SortToDateDataset[]}
+ */
 function sortToDate(results, dateArray) {
     const result = [];
     for (const date of dateArray) {
         const resultItem = {
             date: date,
             value: 0,
+            value_average: 0,
             amount: 0
         }
         for (const item of results) {
@@ -48,10 +90,15 @@ function sortToDate(results, dateArray) {
         result.push(resultItem)
     }
     for (const resultItem of result) {
-        resultItem.value = resultItem.value.toFixed(2),
-        resultItem.value_average = (resultItem.value / resultItem.amount).toFixed(2)
+        resultItem.value = parseFloat(resultItem.value.toFixed(2)),
+        resultItem.value_average = parseFloat((resultItem.value / resultItem.amount).toFixed(2))
     }
     sortAscending(result);
+
+    /**
+     * 
+     * @param {SortToDateDataset[]} result 
+     */
     function sortAscending(result) {
         // sort by date ascending
         result.sort(function(a, b) {
@@ -65,13 +112,26 @@ function sortToDate(results, dateArray) {
     return result
 }
 
+/**
+ * gets all dates between a start and end date by the defined granularity
+ * @param {Date|string} dateStart 
+ * @param {Date|string} dateEnd 
+ * @param {"day"} [granularity] defaults to day
+ * @returns {Date[]}
+ */
 function getDateSteps(dateStart, dateEnd, granularity) {
     const label = [];
     switch (granularity) {
         case "day":
+        default:
             getDays(new Date(dateStart), new Date(dateEnd));
+
+            /**
+             * iterates one step for every day between the start and end date and fills the label array
+             * @param {Date|string} dateStart 
+             * @param {Date|string} dateEnd 
+             */
             function getDays(dateStart, dateEnd) {
-                // const date = [];
                 let currentDate = dateStart;
                 while (currentDate <= dateEnd) {
                     label.push(currentDate);
@@ -84,6 +144,16 @@ function getDateSteps(dateStart, dateEnd, granularity) {
     return label
 }
 
+/**
+ * 
+ * @param {Date | string} value 
+ * @param {"dd" | "mm" | "yyyy" | "dd.mm." | "dd.mm.yyyy" | "dd.mm.yyyy hh:mm" | "yyyy-mm-dd" | "yy-mm-dd_hh-mm-ss" | "yyyy-mm-dd hh:mm:ss" | "hh-mm-ss" | "hh:mm:ss" | "hh-mm" | "hh:mm" | "day_name" | "original"} [format] 
+ * @param {object} [options]
+ * @param {number} [options.year]
+ * @param {number} [options.month]
+ * @param {"word"} [options.output]
+ * @returns 
+ */
 function format(value, format, options) {
     let result;
     let date;
@@ -94,7 +164,13 @@ function format(value, format, options) {
                     date = new Date();
                     break;
                 case "month":
-                    const monthDate = new Date(options.year, parseInt(options.month) - 1, "01");
+                    if (!options?.year) {
+                        throw "missing year option"
+                    }
+                    if (!options?.month) {
+                        throw "missing month option"
+                    }
+                    const monthDate = new Date(options.year, options.month - 1, 1);
                     const monthCurrentDayCount = new Date(monthDate.getFullYear(), monthDate.getMonth() - 1, 0).getDate();
                     const resultArray = [];
                     let i = 1;
@@ -111,8 +187,8 @@ function format(value, format, options) {
         case "object":
             date = new Date(value);
             break;
-        case "undefined":
-            throw "invalid input"
+        default:
+            throw `invalid input format ${typeof value}`
     }
     // extract the individual information
     const year = date.getFullYear();

@@ -28,6 +28,12 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {Buffer} buffer 
+ * @param {import("@hubsome/types").ResourceUUID} createdBy 
+ * @returns {Promise<import("@hubsome/types").Theme>}
+ */
 export default async function (buffer, createdBy) {
     try {
         const bufferSanitized = await sanitize(buffer)

@@ -44,6 +44,11 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").API} apiData 
+ * @returns {Promise<API>} the created dataset taken from the core cache
+ */
 export default async function (apiData) {
     try {
         const uuid = shared.uuid.create();

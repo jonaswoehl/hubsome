@@ -3,8 +3,8 @@ import * as extension from "../../scripts/extension/index.js";
 import hook from "../../scripts/hook/index.js";
 
 /**
- * 
- * @returns a string representing the execution time in ms with an accuracy of two digits
+ * gets a string representing the execution time in ms with an accuracy of two digits
+ * @returns {string} the time string
  */
 function getExecutionTime(referenceTimestamp) {
     return `${(performance.now() - referenceTimestamp).toFixed(2)} ms`
@@ -12,9 +12,8 @@ function getExecutionTime(referenceTimestamp) {
 
 /**
  * 
- * @param {*} apiData 
- * @param {*} resourceData 
- * @returns 
+ * @param {import("@hubsome/types").API} apiData 
+ * @param {object} resourceData
  */
 function filterInternalProperty(apiData, resourceData) {
     if (!resourceData) {
@@ -29,9 +28,15 @@ function filterInternalProperty(apiData, resourceData) {
         delete resourceData[property]
     }
     if (!apiData.config.property.exclude) {
-        return true
+        return
     }
     filterKeys(resourceData);
+
+    /**
+     * 
+     * @param {object} item 
+     * @returns 
+     */
     function filterKeys(item) {
         if (typeof item !== "object") {
             return
@@ -55,11 +60,12 @@ function filterInternalProperty(apiData, resourceData) {
 
 /**
  * 
- * @param {*} resourceData 
- * @param {*} resource 
- * @param {*} options 
- * @param {*} sessionId 
- * @returns 
+ * @param {object} resourceData 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {object} options 
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @param {import("@hubsome/types").Environment} target 
+ * @returns {Promise<object>} the extended resource dataset
  */
 async function extendExtensionData(resourceData, resource, options, sessionId, target) {
     try {
@@ -97,7 +103,12 @@ async function extendExtensionData(resourceData, resource, options, sessionId, t
     }
 }
 
-async function registerExtensionData(req, res, next) {
+/**
+ * 
+ * @param {import("@hubsome/types").HTTPRequest} req 
+ * @param {import("express").Response} res
+ */
+async function registerExtensionData(req, res) {
     try {
         const { 
             endpoint, 
@@ -107,7 +118,7 @@ async function registerExtensionData(req, res, next) {
             ...req.body,
             ...req.query
         } : req.query;
-        const result = await hook["api/route/registered"](res.locals.session.api.uuid, endpoint, action, options, req.method, true);
+        const result = await hook["api/route/registered"](res.locals.session.api.uuid, endpoint, action, options, req.method.toLowerCase(), true);
         return res.json({
             status: "success",
             data: result

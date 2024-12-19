@@ -6,6 +6,10 @@ import path from "path";
 import listenerDefault from "./listener/index.js";
 import * as helperDefault from "./helper/index.js";
 
+/**
+ * gets the theme data set and extends it with file information
+ * @returns {Promise<import("@hubsome/types").Theme & {file:{path_absolute:string}}>} the theme data extended with the absolute file path
+ */
 async function get() {
     try {
         let themeActive = await database.theme.data.getActive();
@@ -34,6 +38,11 @@ async function get() {
     }
 }
 
+/**
+ * gets the absolute file path of the theme directory
+ * @param {import("@hubsome/types").Theme} [themeData] 
+ * @returns {Promise<string>} the file path
+ */
 async function getDirectory(themeData) {
     try {
         if (!themeData) {
@@ -51,34 +60,42 @@ async function getDirectory(themeData) {
     }
 }
 
-function getView(themeData) {
-    return new Promise(async function(resolve, reject) {
-        try {
-            if (!themeData) {
-                themeData = await get();
-            }
-            const themeDirectory = await getDirectory(themeData);
-            const themeViewDirectory = path.join(themeDirectory, "views");
-            try {
-                await fs.access(themeViewDirectory)
-            } catch(error) {
-                throw `can not access path ${themeViewDirectory}`
-            }
-            const themeDirectoryContent = await fs.readdir(themeViewDirectory);
-            const view = [];
-            const regex = /\.hbs$/gm;
-            for (const fileItem of themeDirectoryContent) {
-                if (regex.test(fileItem)) {
-                    view.push(fileItem.replace(regex, ""))
-                }
-            }
-            resolve(view)
-        } catch(error) {
-            reject(error)
+/**
+ * gets a list of views for the active theme
+ * @param {import("@hubsome/types").Theme} [themeData] 
+ * @returns {Promise<string[]>} an array of views in the theme
+ */
+async function getView(themeData) {
+    try {
+        if (!themeData) {
+            themeData = await get();
         }
-    })
+        const themeDirectory = await getDirectory(themeData);
+        const themeViewDirectory = path.join(themeDirectory, "views");
+        try {
+            await fs.access(themeViewDirectory)
+        } catch(error) {
+            throw `can not access path ${themeViewDirectory}`
+        }
+        const themeDirectoryContent = await fs.readdir(themeViewDirectory);
+        const view = [];
+        const regex = /\.hbs$/gm;
+        for (const fileItem of themeDirectoryContent) {
+            if (regex.test(fileItem)) {
+                view.push(fileItem.replace(regex, ""))
+            }
+        }
+        return view
+    } catch(error) {
+        throw error
+    }
 }
 
+/**
+ * gets the matching status view name for rendering a status site
+ * @param {number} statusCode 
+ * @returns {string} the view name
+ */
 function getStatusRenderingView(statusCode) {
     const themeView = core.cache.theme.get("view");
     if (statusCode && themeView.includes(`status_${statusCode}`)) {
@@ -90,6 +107,11 @@ function getStatusRenderingView(statusCode) {
     return "default"
 }
 
+/**
+ * gets the matching view name for rendering a requested site
+ * @param {import("@hubsome/types").Site} siteData 
+ * @returns {string} the view name
+ */
 function getRenderingSiteView(siteData) {
     const themeView = core.cache.theme.get("view");
     const coreSetting = core.cache.core.get("setting");
@@ -115,6 +137,11 @@ function getRenderingSiteView(siteData) {
     return "default"
 }
 
+/**
+ * gets the matching layout name for rendering a requested site
+ * @param {import("@hubsome/types").Site} siteData 
+ * @returns {string} the layout name
+ */
 function getRenderingSiteLayout(siteData) {
     const coreSetting = core.cache.core.get("setting");
     if (coreSetting.theme.view.mapping) {
@@ -132,31 +159,39 @@ function getRenderingSiteLayout(siteData) {
     return "default"
 }
 
-function getLayout(themeData) {
-    return new Promise(async function(resolve, reject) {
+/**
+ * gets a list of all available layout names
+ * @param {import("@hubsome/types").Theme} [themeData] 
+ * @returns {Promise<string[]>}
+ */
+async function getLayout(themeData) {
+    try {
+        const themeDirectory = await getDirectory(themeData);
+        const themeLayoutDirectory = path.join(themeDirectory, "views/layouts");
         try {
-            const themeDirectory = await getDirectory(themeData);
-            const themeLayoutDirectory = path.join(themeDirectory, "views/layouts");
-            try {
-                await fs.access(themeLayoutDirectory)
-            } catch(error) {
-                throw `can not access path ${themeLayoutDirectory}`
-            }
-            const themeDirectoryContent = await fs.readdir(themeLayoutDirectory);
-            const layout = [];
-            const regex = /\.hbs$/gm;
-            for (const fileItem of themeDirectoryContent) {
-                if (regex.test(fileItem)) {
-                    layout.push(fileItem.replace(regex, ""))
-                }
-            }
-            resolve(layout)
+            await fs.access(themeLayoutDirectory)
         } catch(error) {
-            reject(error)
+            throw `can not access path ${themeLayoutDirectory}`
         }
-    })
+        const themeDirectoryContent = await fs.readdir(themeLayoutDirectory);
+        const layout = [];
+        const regex = /\.hbs$/gm;
+        for (const fileItem of themeDirectoryContent) {
+            if (regex.test(fileItem)) {
+                layout.push(fileItem.replace(regex, ""))
+            }
+        }
+        return layout
+    } catch(error) {
+        throw error
+    }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Theme} [themeData] 
+ * @returns {Promise<Object.<string,function>>}
+ */
 async function getHelper(themeData) {
     try {
         const themeActive = themeData ?? await get();
@@ -171,6 +206,11 @@ async function getHelper(themeData) {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Theme} [themeData] 
+ * @returns {Promise<Object.<string,import("@hubsome/types").ExtensionArguments>>}
+ */
 async function getExtension(themeData) {
     try {
         const themeActive = themeData ?? await get();
@@ -182,6 +222,11 @@ async function getExtension(themeData) {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Theme} [themeData] 
+ * @returns {Promise<Object.<string,import("@hubsome/types").ListenerFrontend>>}
+ */
 async function getListener(themeData) {
     try {
         const themeActive = themeData ?? await get();
@@ -192,7 +237,7 @@ async function getListener(themeData) {
         }
         const listenerDefaultPrefixed = {};
         for (const [ key, value ] of Object.entries(listenerDefault)) {
-            listenerDefaultPrefixed[`core/${key}`] = value
+            listenerDefaultPrefixed[`hubsome/${key}`] = value
         }
         const listenerObject = {
             ...listener.default,
@@ -215,6 +260,11 @@ async function getListener(themeData) {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Theme} [themeData] 
+ * @returns {Promise<void>}
+ */
 async function initializeConfig(themeData) {
     try {
         const themeActive = themeData ?? await get();
@@ -232,12 +282,15 @@ async function initializeConfig(themeData) {
             return
         }
         await database.theme.data.updateConfig(themeActive.uuid, configUpdated, "setup");
-        return true
     } catch(error) {
         throw error
     }
 }
 
+/**
+ * @param {import("@hubsome/types").Theme} [themeData]
+ * @returns {Promise<void>}
+ */
 async function initializeExtensionConfig(themeData) {
     const themeActive = themeData ?? await get();
     const themePathRoot = path.join(config.app.root, `content/themes/${themeActive.file.name}`);
@@ -254,14 +307,16 @@ async function initializeExtensionConfig(themeData) {
                 encoding: "utf8"
             });
             const regexImportName = new RegExp(`^.*${extensionItem}.*`, "gm");
-            const extensionId = indexContent.match(regexImportName)[0].match(/(?<=as\s).*?(?=\sfrom)/g)[0];
+            const extensionId = indexContent.match(regexImportName)?.[0].match(/(?<=as\s).*?(?=\sfrom)/g)?.[0];
             const extensionExisting = await database.extension.data.getByCode(extensionId);
             if (!extensionExisting) {
                 return
             }
             const configPath = path.join(pathDirectory, extensionItem, "config.json");
             await fs.access(configPath);
-            const configContent = await fs.readFile(configPath);
+            const configContent = await fs.readFile(configPath, {
+                encoding: "utf-8"
+            });
             if (configContent === JSON.stringify(extensionExisting.config)) {
                 continue
             }
@@ -271,54 +326,60 @@ async function initializeExtensionConfig(themeData) {
     return
 }
 
-function initializeExtensionToDatabase(themeData) {
-    return new Promise(async function(resolve, reject) {
-        try {
-            const themeActive = themeData ?? await get();
-            const themePathRoot = path.join(config.app.root, `content/themes/${themeActive.file.name}`);
-            const pathDirectory = path.join(themePathRoot, "extensions");
-            // get the extensions in the directory
-            const extensionDirectory = await fs.readdir(pathDirectory);
-            // iterate over the extensions
-            for (const extensionItem of extensionDirectory) {
-                try {
-                    const stat = await fs.lstat(path.join(pathDirectory, extensionItem));
-                    if (stat.isDirectory() === false) {
-                        continue
-                    };
-                    const indexContent = await fs.readFile(path.join(pathDirectory, "index.js"), {
-                        encoding: "utf8"
-                    });
-                    const regexImportName = new RegExp(`^.*${extensionItem}.*`, "gm");
-                    const extensionId = indexContent.match(regexImportName)[0].match(/(?<=as\s).*?(?=\sfrom)/g)[0];
-                    const extensionExisting = await database.extension.data.getByCode(extensionId);
-                    // if extension already exists in the database, continue with the next one
-                    if (extensionExisting) {
-                        continue
-                    }
-                    // construct the path of the expected config.json
-                    const configPath = path.join(pathDirectory, extensionItem, "config.json");
-                    // check if the file exists
-                    // if not, an error is thrown
-                    await fs.access(configPath);
-                    // read the content of the config.json
-                    const configContent = await fs.readFile(configPath);
-                    // parse the content to json
-                    const config = JSON.parse(configContent);
-                    // try to insert the extension to the database
-                    // if it already exists, an error is thrown
-                    await database.extension.data.create(extensionId, config.information.name, config.information.version, config, null, true);
-                } catch(error) {}
-            }
-            resolve()
-        } catch(error) {
-            reject(error)
+/**
+ * 
+ * @param {import("@hubsome/types").Theme} [themeData]
+ * @returns {Promise<void>}
+ */
+async function initializeExtensionToDatabase(themeData) {
+    try {
+        const themeActive = themeData ?? await get();
+        const themePathRoot = path.join(config.app.root, `content/themes/${themeActive.file.name}`);
+        const pathDirectory = path.join(themePathRoot, "extensions");
+        // get the extensions in the directory
+        const extensionDirectory = await fs.readdir(pathDirectory);
+        // iterate over the extensions
+        for (const extensionItem of extensionDirectory) {
+            try {
+                const stat = await fs.lstat(path.join(pathDirectory, extensionItem));
+                if (stat.isDirectory() === false) {
+                    continue
+                };
+                const indexContent = await fs.readFile(path.join(pathDirectory, "index.js"), {
+                    encoding: "utf8"
+                });
+                const regexImportName = new RegExp(`^.*${extensionItem}.*`, "gm");
+                const extensionId = indexContent.match(regexImportName)?.[0].match(/(?<=as\s).*?(?=\sfrom)/g)?.[0];
+                const extensionExisting = await database.extension.data.getByCode(extensionId);
+                // if extension already exists in the database, continue with the next one
+                if (extensionExisting) {
+                    continue
+                }
+                // construct the path of the expected config.json
+                const configPath = path.join(pathDirectory, extensionItem, "config.json");
+                // check if the file exists
+                await fs.access(configPath);
+                const configContent = await fs.readFile(configPath, { 
+                    encoding: "utf-8"
+                });
+                const config = JSON.parse(configContent);
+                // try to insert the extension to the database
+                // if it already exists, an error is thrown
+                await database.extension.data.create(extensionId, config.information.name, config.information.version, config, null, true);
+            } catch(error) {}
         }
-    })
+    } catch(error) {
+        throw error
+    }
 }
 
+/**
+ * gets a list of all custom defined API endpoints by extensions
+ * @returns {Object.<string, string[]> | null}
+ */
 function getApiCustomEndpoint() {
     const extension = core.cache.core.get("extension");
+    /** @type {Object.<string, string[]>} */
     const endpoint = {};
     for (const item of extension) {
         if (!item.config.setting?.core?.api?.register) {

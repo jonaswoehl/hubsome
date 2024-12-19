@@ -1,6 +1,10 @@
 import nodemailer from "nodemailer";
-import * as config from "../../config.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Mailbox} mailboxData 
+ * @returns {object}
+ */
 function fromMailbox(mailboxData) {
     return nodemailer.createTransport({
         host: mailboxData.server,
@@ -16,6 +20,11 @@ function fromMailbox(mailboxData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Mailbox} mailboxData 
+ * @returns {Promise<void>}
+ */
 function verify(mailboxData) {
     return new Promise(function(resolve, reject) {
         fromMailbox(mailboxData).verify(function(error, success) {

@@ -1,6 +1,7 @@
 import { initializeResource } from "../../../core/cache/core.js";
 import { rebuild } from "../../../core/cache/session.js";
 
+/** @type {import("@hubsome/types").ListenerBackend} */
 export default async function (target, options, utility) {
     const { client } = utility;
     try {

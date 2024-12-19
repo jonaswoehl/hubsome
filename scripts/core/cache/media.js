@@ -7,8 +7,12 @@ const core = {
     }
 }
 
+/** maps a relative media url path to the according file item */
 const cacheMedia = new Map();
 
+/**
+ * rebuilds the media cache from the files available in the core cache
+ */
 function initializeCache() {
     try {
         cacheMedia.clear();
@@ -21,7 +25,6 @@ function initializeCache() {
                 cacheMedia.set(`/media${fileItem.path}/${fileItem.name}.${fileItem.extension}`, fileItem)
             }
         }
-        return true
     } catch (error) {
         throw error
     }

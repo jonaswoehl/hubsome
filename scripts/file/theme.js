@@ -1,5 +1,10 @@
 import AdmZip from "adm-zip";
 
+/**
+ * 
+ * @param {Buffer} buffer 
+ * @returns {import("@hubsome/types").ThemeConfig}
+ */
 function getConfig(buffer) {
     return new Promise(function (resolve, reject) {
         try {

@@ -1,6 +1,12 @@
 import { ResourcePagination } from "../route/pagination.js";
 import { sortByQuery } from "../shared/sort.js";
 
+/**
+ * 
+ * @param {any[]} array 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns 
+ */
 export default function(array, options) {
     try {
         let { limit, page, sort } = options.hash;

@@ -1,5 +1,12 @@
 import { sortByDate, sortByQuery } from "../shared/sort.js";
 
+/**
+ * 
+ * @param {any[]} array 
+ * @param {"by_day" | "full_month_by_day" | "past_days_by_day" | string} query 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns 
+ */
 export default function(array, query, options) {
     try {
         switch (query) {

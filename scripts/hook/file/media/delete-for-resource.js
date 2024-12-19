@@ -5,9 +5,10 @@ import { createMediaPathRelative, makePathAbsolute } from "../../../file/utility
 
 /**
  * 
- * @param {*} resource 
- * @param {*} resourceUuid 
- * @param {*} options 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @param {string | null} [mediaIdentifier] 
+ * @param {object} [options] 
  * @returns 
  */
 export default async function (resource, resourceUuid, mediaIdentifier, options) {

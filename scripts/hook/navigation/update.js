@@ -23,19 +23,22 @@ const core = {
     }
 }
 
-import setSection from "./set-section.js";
 import sectionExists from "../section/exists.js";
 import sectionUpdate from "../section/update.js";
 import sectionCreate from "../section/create.js";
 import sectionDelete from "../section/delete.js";
 const hook = {
-    "navigation/set-section": setSection,
     "section/create": sectionCreate,
     "section/delete": sectionDelete,
     "section/exists": sectionExists,
     "section/update": sectionUpdate
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Navigation} navigationData 
+ * @returns {Promise<import("@hubsome/types").Navigation>}
+ */
 export default async function (navigationData) {
     await database.navigation.data.update(navigationData);
     const sectionUuidOriginal = await database.resource_has_resource.all.getBySourceResourceAndCode("navigation", navigationData.uuid, "section");

@@ -26,6 +26,15 @@ const hook = {
     "field/delete": hookFieldDelete
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Backup} backupData 
+ * @param {object} [options] 
+ * @param {boolean} [options.ignore_unknown_fields] if properties are present in the backup that originate from fields, these fields are not created, which leads to loss of information; defaults to false
+ * @param {"overwrite" | "merge"} [options.behavior] how existing datasets of each resource are handled; defaults to merge 
+ * @param {boolean} [options.clear_timestamp] wether or not the timestampts created_at and updated_at are set to the date of restoring the backup; defaults to false
+ * @returns {Promise<void>}
+ */
 export default async function (backupData, options) {
     for (const [ key, value ] of Object.entries(backupData.data)) {
         switch (key) {
@@ -54,7 +63,7 @@ export default async function (backupData, options) {
                         try {
                             switch (options?.behavior) {
                                 case "overwrite":
-                                    // delete unused fields when resource is gets reset
+                                    // delete unused fields when resource gets reset
                                     const fieldAll = await database.field.all.getByResource(key);
                                     if (!fieldAll) {
                                         break
@@ -62,6 +71,9 @@ export default async function (backupData, options) {
                                     for (const { uuid } of fieldAll) {
                                         await hook["field/delete"](uuid)
                                     }
+                                    break;
+                                case "merge":
+                                default:
                                     break;
                             }
                             for (const item of backupData.data.field?.filter(function(item) {
@@ -94,6 +106,5 @@ export default async function (backupData, options) {
         }
     }
     await initialize();
-    await rebuild();
-    return true
+    await rebuild()
 }

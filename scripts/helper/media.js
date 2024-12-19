@@ -1,5 +1,10 @@
 import hook from "../hook/index.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns 
+ */
 export default function (options) {
     try {
         const hookOptions = {

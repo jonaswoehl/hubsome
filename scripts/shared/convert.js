@@ -3,6 +3,11 @@ import { marked } from "marked";
 import prettier from "prettier";
 import { convert } from "html-to-text";
 
+/**
+ * conerts an html string into markdownn
+ * @param {string} html the html string
+ * @returns {string} the markdown string
+ */
 function htmlToMarkdown(html) {
     try {
         if (!html) {
@@ -21,6 +26,11 @@ function htmlToMarkdown(html) {
     }
 }
 
+/**
+ * converts a markdown string into html
+ * @param {string} markdown the markdown string
+ * @returns {string} the html string
+ */
 function markdownToHtml(markdown) {
     try {
         if (!markdown) {
@@ -38,6 +48,11 @@ function markdownToHtml(markdown) {
     }
 }
 
+/**
+ * converts an html string to plain text
+ * @param {string} html the html string
+ * @returns {string} the plain text string
+ */
 function htmlToPlain(html) {
     try {
         return convert(html)
@@ -46,6 +61,12 @@ function htmlToPlain(html) {
     }
 }
 
+/**
+ * prettifies an unformated string
+ * @param {string} input the unformatted string
+ * @param {"html"} format 
+ * @returns {string} the prettified string
+ */
 function prettify(input, format) {
     const options = {};
     switch (format) {

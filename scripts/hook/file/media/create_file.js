@@ -41,8 +41,8 @@ const database = {
 /**
  * 
  * @param {Buffer} buffer 
- * @param {object} mediaData 
- * @param {object} options 
+ * @param {import("@hubsome/types").FileMedia} mediaData 
+ * @param {object} [options] 
  * @param {boolean} [options.skip_type_check] 
  * @param {boolean} [options.rebuild_cache] 
  * @param {string} [options.source] 
@@ -199,6 +199,11 @@ export default async function (buffer, mediaData, options) {
             }))
         }
 
+        /**
+         * 
+         * @param {object} fileData 
+         * @returns {Promise<void>}
+         */
         async function writeToDatabase(fileData) {
             const {
                 uuid,
@@ -224,6 +229,7 @@ export default async function (buffer, mediaData, options) {
                 uuidUpdated.push(fileExisting.uuid);
                 return
             }
+            /** @type {object | null} */
             let config = {};
             const insertUuid = uuid ?? createUuid();
             switch (resize) {

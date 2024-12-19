@@ -1,5 +1,11 @@
-// Usage: {{#has invoice_status_data.id "===" 2}} ... {{else}} ... {{/has}}
-
+/**
+ * 
+ * @param {*} condition1 
+ * @param {"==" | "===" | "!=" | "!==" | "<" | "<=" | ">" | ">=" | "&&" | "||" | "regex"} operator 
+ * @param {*} condition2 
+ * @param {import("@hubsome/types").HelperOptions} options
+ * @returns {string | boolean}
+ */
 export default function (condition1, operator, condition2, options) {
     let passes = false;
     switch (operator) {

@@ -9,9 +9,9 @@ const hook = {
 
 /**
  * 
- * @param {*} orderData 
- * @param {*} articleUuidArray 
- * @returns 
+ * @param {import("@hubsome/types").Order} orderData 
+ * @param {import("@hubsome/types").ResourceUUID[]} articleUuidArray 
+ * @returns {Promise<import("@hubsome/types").Order>}
  */
 export default async function(orderData, articleUuidArray) {
     try {

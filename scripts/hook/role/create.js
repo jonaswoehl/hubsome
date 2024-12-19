@@ -17,6 +17,11 @@ const core = {
 }
 import { create as createUuid } from "../../shared/uuid.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Role} roleData 
+ * @returns {Promise<import("@hubsome/types").Role>}
+ */
 export default async function (roleData) {
     try {
         const uuid = createUuid();

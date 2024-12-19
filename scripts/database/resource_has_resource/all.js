@@ -34,7 +34,7 @@ function getBySourceResource(sourceResource, sourceResourceUuid) {
  * @param {string} sourceResource 
  * @param {string} sourceResourceUuid 
  * @param {string} code 
- * @param {boolean} fullDataset
+ * @param {boolean} [fullDataset]
  * @returns either null or an array of uuids of the requested resource
  */
 function getBySourceResourceAndCode(sourceResource, sourceResourceUuid, code, fullDataset) {
@@ -52,9 +52,9 @@ function getBySourceResourceAndCode(sourceResource, sourceResourceUuid, code, fu
                     }
                     item.config = JSON.parse(item.config)
                 }
-                resolve(results.length > 0 ? fullDataset ? results : results.map(function(item) {
+                resolve(results.length > 0 ? (fullDataset ? results : results.map(function(item) {
                     return item.target_resource_uuid
-                }) : null)
+                })) : null)
             }
         })
     })

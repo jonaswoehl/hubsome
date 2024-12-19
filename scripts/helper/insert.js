@@ -1,3 +1,9 @@
+/**
+ * 
+ * @param {string} target 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns {void}
+ */
 export default function (target, options) {
     const { overwrite } = options.hash;
     if (!options.data.root.insert) {
@@ -8,5 +14,4 @@ export default function (target, options) {
     } else {
         options.data.root.insert[target] = options.fn(this);
     }
-    return null;
 }

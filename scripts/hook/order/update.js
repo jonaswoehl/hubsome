@@ -35,6 +35,12 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Order} orderData 
+ * @param {(import("@hubsome/types").ResourceUUID | import("@hubsome/types").Order)[]} articleUuidArray 
+ * @returns {Promise<import("@hubsome/types").Order>}
+ */
 export default async function (orderData, articleUuidArray) {
     try {
         // check if an array of uuid strings or extended data was provided 

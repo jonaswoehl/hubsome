@@ -1,6 +1,16 @@
 import * as core from "../../core/index.js";
 import { getIssuer } from "../../session/registry.js";
 
+/**
+ * renders a site if it is available for the provided session id
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {import("@hubsome/types").Slug} slug 
+ * @param {object} [context] 
+ * @param {object} [options] 
+ * @param {import("@hubsome/types").Environment} [target] 
+ * @returns {Promise<{html:string,css:string|null,js:string|null,url:string}>}
+ */
 export default async function (sessionId, resource, slug, context, options, target) {
     try {
         if (!target) {

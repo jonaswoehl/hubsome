@@ -3,12 +3,20 @@ const hook = {
     "order/create": hookOrderCreate
 }
 
-export default async function (apiData, sessionId, body, query) {
+/**
+ * 
+ * @param {import("@hubsome/types").API} apiData 
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @param {object} body 
+ * @param {string[]} body.article
+ * @returns {Promise<import("@hubsome/types").Order>}
+ */
+export default async function (apiData, sessionId, body) {
     try {
         if (arguments.length === 2) {
             apiData = null;
             sessionId = arguments[0];
-            query = arguments[1];
+            body = arguments[1];
         }
         const orderData = {
             resource: "api",

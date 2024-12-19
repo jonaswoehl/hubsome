@@ -1,8 +1,8 @@
 import { refreshBrowser, tracePath } from "./navigate-browser.js";
-import hook from "../../hook/index.js";
 
+/** @type {import("@hubsome/types").ListenerBackend} */
 export default async function(target, options, utitlity) {
-    const { client, setTempValue, getValue, session } = utitlity;
+    const { client, setTempValue, getValue, session, hook } = utitlity;
     try {
         client.execute("toggleLoadingOverlay", true);
         client.execute("toggleProgressOverlay", true);

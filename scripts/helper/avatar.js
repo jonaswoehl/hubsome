@@ -1,5 +1,10 @@
 import media from "./media.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns {string}
+ */
 export default function(options) {
     try {
         let { 

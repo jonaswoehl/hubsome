@@ -1,6 +1,10 @@
 import AdmZip from "adm-zip";
 const regexMacOSSystemFiles = /^__MACOSX\//gm;
 
+/**
+ * checks if a theme buffer is valid and contains the mandatory contents
+ * @param {Buffer} buffer 
+ */
 function validate(buffer) {
     let zip;
     try {
@@ -35,12 +39,16 @@ function validate(buffer) {
         })) {
             throw "no layouts directory found";
         }
-        return true
     } catch (error) {
         throw error
     }
 }
 
+/**
+ * extracts the themes config.json content from a theme buffer
+ * @param {Buffer} buffer the theme buffer
+ * @returns {import("@hubsome/types").ThemeConfig} the theme config
+ */
 function getConfig(buffer) {
     try {
         let zip;
@@ -67,6 +75,11 @@ function getConfig(buffer) {
     }
 }
 
+/**
+ * sanitizes a theme buffer with e.g. hidden directories inside; necessary e.g. for archives created on mac os
+ * @param {Buffer} buffer 
+ * @returns {Promise<Buffer>} the sanitized theme buffer
+ */
 function sanitize(buffer) {
     return new Promise(function(resolve, reject) {
         const zipUpdated = new AdmZip();
@@ -81,7 +94,10 @@ function sanitize(buffer) {
         }
         if (isMacOSFile) {
             for (const item of zip.getEntries()) {
-                const fileContent = zip.readAsText(item.entryName);
+                const fileContent = zip.readFile(item.entryName);
+                if (!fileContent) {
+                    throw `can not read file content for entry ${item.entryName}`
+                }
                 const fileNameUpdated = item.entryName.replace(/^.*?\//gm, "");
                 zipUpdated.addFile(fileNameUpdated, fileContent)
             }

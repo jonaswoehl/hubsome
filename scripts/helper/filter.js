@@ -1,5 +1,12 @@
 import { filterByQuery } from "../shared/filter.js";
 
+/**
+ * 
+ * @param {*} item 
+ * @param {string} query 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns {string}
+ */
 export default function (item, query, options) {
     try {
         let filtered;

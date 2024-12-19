@@ -17,6 +17,11 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Article} articleData 
+ * @returns {Promise<import("@hubsome/types").Article>} the created dataset taken from the core cache
+ */
 export default async function(articleData) {
     try {
         if (!articleData) {

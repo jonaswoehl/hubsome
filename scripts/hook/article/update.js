@@ -30,6 +30,11 @@ import { rebuildAliasMap } from "../../../routes/frontend/site.js";
 import { extendableResources } from "../../database/article/shared.js";
 import { updateExtendableResources } from "../../database/resource_has_resource/all.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Article} articleData 
+ * @returns {Promise<import("@hubsome/types").Article>}
+ */
 export default async function (articleData) {
     try {
         if (!articleData) {
@@ -43,7 +48,7 @@ export default async function (articleData) {
         }
         await database.article.data.update(articleData);
         await updateExtendableResources("article", articleData, extendableResources);
-        if (articleData?.field.length > 0) {
+        if (articleData.field && articleData?.field?.length > 0) {
             for (const { code, value } of articleData.field) {
                 const fieldData = await database.field.data.getByCode(code);
                 if (!fieldData) {

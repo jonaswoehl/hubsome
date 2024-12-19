@@ -18,8 +18,8 @@ const cacheLocalized = {};
 /**
  * 
  * @param {string} key 
- * @param {string} localeRequested e.g. de, en
- * @param {boolean} clone 
+ * @param {string | null} [localeRequested] e.g. de, en
+ * @param {boolean} [clone] wether the found data should be cloned, otherwise a reference to the cache object is returned
  * @returns 
  */
 function get(key, localeRequested, clone) {
@@ -46,15 +46,15 @@ function get(key, localeRequested, clone) {
 
 /**
  * 
- * @param {string} resource 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
  * @param {string} key 
  * @param {any} value 
- * @param {boolean} clone 
- * @returns
+ * @param {boolean} [clone] 
+ * @returns {object}
  */
 function getResourceByKey(resource, key, value, clone) {
     try {
-        const cacheCore = get(resource, false);
+        const cacheCore = get(resource);
         if (cacheCore === null) {
             throw "cache is null"
         }
@@ -72,13 +72,13 @@ function getResourceByKey(resource, key, value, clone) {
 
 /**
  * 
- * @param {string} resource 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
  * @param {object} data 
  * @returns 
  */
 function addToResource(resource, data) {
     try {
-        let cacheCore = get(resource, false);
+        let cacheCore = get(resource);
         if (!cacheCore) {
             cacheCore = [];
         }
@@ -92,7 +92,7 @@ function addToResource(resource, data) {
 
 /**
  * 
- * @param {string} resource 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
  * @param {object} data 
  * @returns 
  */
@@ -112,7 +112,7 @@ function set(resource, data) {
 }
 
 /**
- * 
+ * fully empties the core cache
  */
 function clear() {
     try {
@@ -124,21 +124,20 @@ function clear() {
 }
 
 /**
- * 
- * @returns 
+ * rebuilds all cached locales
+ * @returns {Promise<void>}
  */
 async function buildLocaleCache() {
     const resourceToLocalize = getLocalizableResources();
     for (const resource of resourceToLocalize) {
         await cacheResourceLocale(resource)
     }
-    return true
 }
 
 /**
- * 
- * @param {string} resource 
- * @returns 
+ * rebuilds the locale cache for a given resource
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @returns {Promise<void>}
  */
 async function cacheResourceLocale(resource) {
     const localeSupported = locale.request.getSupported();
@@ -158,16 +157,15 @@ async function cacheResourceLocale(resource) {
         }
         cacheLocalized[localeItem].set(resource, resourceData)
     }
-    return true
 }
 
 /**
- * 
- * @param {*} resource 
- * @param {*} resourceUuid 
- * @param {object} options
- * @param {boolean} options.skip_extend
- * @returns 
+ * adds a recently created resource data object to the core cache
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @param {object} [options]
+ * @param {boolean} [options.skip_extend]
+ * @returns {Promise<object>} the resource data object that was added to the cache
  */
 async function addResource(resource, resourceUuid, options) {
     try {
@@ -202,24 +200,30 @@ async function addResource(resource, resourceUuid, options) {
 }
 
 /**
- * 
- * @param {string} resource 
- * @param {string} resourceUuid 
- * @param {object} options 
- * @param {boolean} options.skip_relations
+ * updates a recently updated resource data object in the core cache
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @param {object} [options] 
+ * @param {boolean} [options.skip_relations]
+ * @param {string} [options.resource_alias]
+ * @returns {Promise<void>}
  */
 async function updateResource(resource, resourceUuid, options) {
     try {
-        const resourceData = await database[resource].data.get(resourceUuid);
+        const resourceToSearch = options?.resource_alias ?? resource;
+        const resourceData = await database[resource].data.get(resourceUuid, options?.resource_alias);
+        if (!resourceData) {
+            throw `${resourceToSearch} with uuid ${resourceUuid} not found in database`
+        }
         if (database[resource].shared?.extend) {
             await database[resource].shared.extend(resourceData)
         }
-        const resourcesInCache = cache.get(resource);
+        const resourcesInCache = cache.get(resourceToSearch);
         const index = resourcesInCache.findIndex(function(item) {
             return item.uuid === resourceUuid
         });
         if (index === -1) {
-            throw `${resource} with uuid ${resourceUuid} not found in cache`
+            throw `${resourceToSearch} with uuid ${resourceUuid} not found in cache`
         };
         resourcesInCache[index] = resourceData;
         switch (resource) {
@@ -267,6 +271,14 @@ async function updateResource(resource, resourceUuid, options) {
     }
 }
 
+/**
+ * removes a resource data object from the core cache
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @param {object} [options] 
+ * @param {boolean} [options.skip_relations] 
+ * @returns {Promise<void>}
+ */
 async function removeResource(resource, resourceUuid, options) {
     try {
         const resourcesInCache = cache.get(resource);
@@ -314,15 +326,14 @@ async function removeResource(resource, resourceUuid, options) {
                 break;
             }
         }
-        return true
     } catch(error) {
         throw error
     }
 }
 
 /**
- * 
- * @returns 
+ * initializes all app listeners and writes them to the core cache
+ * @returns {Promise<void>}
  */
 async function initializeListener() {
     try {
@@ -333,18 +344,17 @@ async function initializeListener() {
         }
         cache.delete("listener");
         cache.set("listener", listener.default);
-        return listener.default
     } catch(error) {
         throw error
     }
 }
 
 /**
- * 
+ * initializes a given resource to the core cache
  * @param {string} resource 
- * @param {object} options 
- * @param {boolean} options.prefer_cache
- * @returns 
+ * @param {object} [options] 
+ * @param {boolean} [options.prefer_cache]
+ * @returns {Promise<object | object[]>} if the settings are to be initialized, the settings object is returned, else an array of resource datasets
  */
 async function initializeResource(resource, options) {
     const t0 = performance.now();
@@ -499,6 +509,10 @@ async function initializeResource(resource, options) {
     return resourceData
 }
 
+/**
+ * initializes the whole core cache
+ * @returns {Promise<void>}
+ */
 async function initialize() {
     try {
         await initializeListener();
@@ -553,7 +567,6 @@ async function initialize() {
 
         rebuildAliasMap();
         rebuildSiteMap();
-        return
     } catch (error) {
         throw error
     }
@@ -567,7 +580,6 @@ export {
     getResourceByKey,
     clear,
     initialize,
-    initializeListener,
     buildLocaleCache,
     initializeResource,
     addResource,

@@ -15,8 +15,12 @@ const database = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Section} sectionData 
+ * @returns {Promise<void>}
+ */
 export default async function (sectionData) {
     await database.section.data.update(sectionData);
     await updateExtendableResources("section", sectionData, extendableResources, { selector: "uuid" });
-    return true
 }

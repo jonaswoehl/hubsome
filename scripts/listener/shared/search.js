@@ -1,6 +1,6 @@
-import hook from "../../hook/index.js";
-
+/** @type {import("@hubsome/types").ListenerBackend} */
 export default async function (target, options, utility) {
+    const { hook } = utility;
     try {
         target = target[0];
         const { client, setTempValue } = utility;

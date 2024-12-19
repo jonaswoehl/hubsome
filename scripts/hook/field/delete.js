@@ -26,6 +26,11 @@ const hook = {
     "file/media/delete-for-resource": mediaDeleteForResource
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} fieldUuid 
+ * @returns {Promise<void>}
+ */
 export default async function (fieldUuid) {
     try {
         const fieldData = getResourceByKey("field", "uuid", fieldUuid);
@@ -55,7 +60,6 @@ export default async function (fieldUuid) {
         await initializeResource("field");
         await initializeResource(resource);
         await core.cache.session.rebuild();
-        return true
     } catch(error) {
         throw error
     }

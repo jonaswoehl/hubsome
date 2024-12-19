@@ -18,6 +18,11 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Cart} cartData 
+ * @returns {Promise<import("@hubsome/types").Cart>}
+ */
 export default async function (cartData) {
     try {
         if (!cartData.uuid) {

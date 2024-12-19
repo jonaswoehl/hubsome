@@ -1,24 +1,18 @@
-// --------------------------------------------------
-// Extracts and returns the SVG code of an SVG in the asset folder so it can be manipulated via CSS styles
-// Usage:
-//  {{{svg "[subpath inside assets directory]"}}}
-// --------------------------------------------------
-
-// --------------------------------------------------
-// built in modules
-// --------------------------------------------------
 import fs from "fs";
 import path from "path";
-// --------------------------------------------------
-// custom modules
-// --------------------------------------------------
+
 import * as config from "../../config.js";
 import * as file from "../../scripts/file/index.js";
 const cacheHelperSvgFrontend = new Map();
 const cacheHelperSvgBackend = new Map();
 let target = "frontend";
 
-
+/**
+ * 
+ * @param {string} subpath 
+ * @param {import("@hubsome/types").HelperOptions} options
+ * @returns {string | null}
+ */
 export default function (subpath, options) {
     // regex to evaluate, wether the helper was called from the backend or the frontend
     const regexPathAbsolute = new RegExp("^" + config.app.root, "gm");

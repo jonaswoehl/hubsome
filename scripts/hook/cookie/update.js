@@ -17,6 +17,11 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Cookie} cookieData 
+ * @returns {Promise<import("@hubsome/types").Cookie>}
+ */
 export default async function (cookieData) {
     try {
         if (!cookieData) {

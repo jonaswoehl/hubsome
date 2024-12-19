@@ -9,6 +9,13 @@ const database = {
 
 import { createMediaPathRelative } from "../../../file/utility.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {import("@hubsome/types").ResourceUUID} [resourceUuid] 
+ * @param {import("@hubsome/types").MediaType} [mediaIdentifier] 
+ * @returns {Promise<string[]>} an array of file uuids
+ */
 export default async function (resource, resourceUuid, mediaIdentifier) {
     try {
         const pathRelative = createMediaPathRelative(resource, resourceUuid ?? "", mediaIdentifier ?? "");

@@ -1,6 +1,13 @@
 import * as core from "../../../../core/index.js";
 import { filterInternalProperty, extendExtensionData } from "../../../../../routes/api/shared.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").API} apiData 
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @param {object} query 
+ * @returns {Promise<import("@hubsome/types").Business | null>}
+ */
 export default async function (apiData, sessionId, query) {
     try {
         if (arguments.length === 2) {

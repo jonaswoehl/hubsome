@@ -1,8 +1,8 @@
-import hook from "../../hook/index.js";
 import { getResourceByKey } from "../../core/cache/core.js";
 
+/** @type {import("@hubsome/types").ListenerBackend} */
 export default async function (target, options, utility) {
-    const { client } = utility;
+    const { client, hook } = utility;
     client.execute("toggleLoadingOverlay", true);
     try {
         const { value: slugValidation } = target.find(function(item) {

@@ -23,7 +23,12 @@ const core = {
     }
 }
 
-
+/**
+ * 
+ * @param {import("@hubsome/types").Member | import("@hubsome/types").MemberTemplate} memberData 
+ * @param {import("@hubsome/types").ResourceIdentifier} [resourceCode] in case a custom resource based on the member template should be created
+ * @returns {Promise<import("@hubsome/types").Member | import("@hubsome/types").MemberTemplate>}
+ */
 export default async function (memberData, resourceCode) {
     try {
         const uuid = createUuid();

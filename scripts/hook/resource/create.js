@@ -30,6 +30,11 @@ import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
 
 import { create as createUuid } from "../../shared/uuid.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Resource} resourceData 
+ * @returns {Promise<import("@hubsome/types").Resource>}
+ */
 export default async function (resourceData) {
     const {
         default: {

@@ -1,8 +1,8 @@
 import * as core from "../core/index.js";
 
 /**
- * 
- * @returns an array containing all languages set by the user as available for the app in the backend
+ * gets an array containing all languages set by the user as available for the app in the backend
+ * @returns {string[]}
  */
 function getSupported() {
     try {
@@ -19,6 +19,10 @@ function getSupported() {
     }
 }
 
+/**
+ * gets the default locale set for the apps resources and routing
+ * @returns {string} the default locale
+ */
 function getDefault() {
     try {
         const localeSupported = getSupported();
@@ -29,8 +33,8 @@ function getDefault() {
 }
 
 /**
- * 
- * @returns all languages generally supported by the cms
+ * gets all locales generally supported by the cms
+ * @returns {string[]} an array of locales
  */
 function getValid() {
     try {
@@ -44,9 +48,9 @@ function getValid() {
 }
 
 /**
- * 
- * @param {String} locale string representation of the locale to be checked for validity (e.g. "de")
- * @returns a boolean
+ * checks wether the supplied locale is valid or not
+ * @param {string} locale string representation of the locale to be checked for validity (e.g. "de")
+ * @returns {boolean} the locale validity
  */
 function isLocaleValid(locale) {
     const localeValid = getValid();
@@ -56,9 +60,9 @@ function isLocaleValid(locale) {
 }
 
 /**
- * 
- * @param {String} locale string representation of the locale to be checked for the support by the app (set by the user via the backend)
- * @returns a boolean
+ * checks wether a locale is supported within the app
+ * @param {string} locale string representation of the locale to be checked for the support by the app (set by the user via the backend)
+ * @returns {boolean} if the locale is supported
  */
 function isLocaleSupported(locale) {
     const localeSupported = getSupported();
@@ -70,9 +74,9 @@ function isLocaleSupported(locale) {
 
 /**
  * 
- * @param {Object} req the req object of the express route request
- * @param {Object} res the res object of the express route request
- * @returns 
+ * @param {import("@hubsome/types").HTTPRequest} req the req object of the express route request
+ * @param {import("express").Response} res the res object of the express route request
+ * @returns {string | undefined} either redirects to the proper locale route or returns the requested locale
  */
 function getCurrent(req, res) {
     try {
@@ -128,6 +132,12 @@ function getCurrent(req, res) {
     }
 }
 
+/**
+ * 
+ * @param {string[]} urlComponents 
+ * @param {import("express").Request} req 
+ * @returns 
+ */
 function getRedirectUrl(urlComponents, req) {
     let url = `/${urlComponents.join("/")}`;
     if (req.query) {

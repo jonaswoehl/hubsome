@@ -18,6 +18,11 @@ const core = {
 }
 import deleteForResource from "../file/media/delete-for-resource.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} articleUuid 
+ * @returns {Promise<void>}
+ */
 export default async function (articleUuid) {
     try {
         await database.article.data.remove(articleUuid);
@@ -27,7 +32,6 @@ export default async function (articleUuid) {
             await initializeResource(resource)
         }
         await core.cache.session.rebuild();
-        return true
     } catch(error) {
         throw error
     }

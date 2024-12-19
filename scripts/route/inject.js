@@ -7,6 +7,10 @@ const helper = {
     media
 }
 
+/**
+ * 
+ * @returns {string} a string consisting of various \<meta\> tags
+ */
 function getMetaSeo() {
     try {
         const metaTag = `
@@ -19,6 +23,10 @@ function getMetaSeo() {
     }
 }
 
+/**
+ * 
+ * @returns {string} a string with the author \<meta\> tag
+ */
 function getMetaAuthor() {
     try {
         let metaTag = "";
@@ -32,6 +40,12 @@ function getMetaAuthor() {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Site} [siteData] 
+ * @param {"post"} [type] 
+ * @returns {string} a string consisting of various \<meta\> and \<style\> tags
+ */
 function getSiteHeader(siteData, type) {
     let injectStyle = null;
     const head = [];
@@ -75,6 +89,12 @@ function getSiteHeader(siteData, type) {
     return head.join("\r\n")
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Site} siteData 
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @returns {string} a string consisting of various \<script\> tags
+ */
 function getSiteFooter(siteData, sessionId) {
     const injectScript = siteData ? ((siteData.js_minified ?? siteData.js) ?? null) : null;
     const setting = core.cache.core.get("setting");

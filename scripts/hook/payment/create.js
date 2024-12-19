@@ -23,6 +23,12 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} orderUuid 
+ * @param {import("@hubsome/types").Payment} paymentData 
+ * @returns {Promise<import("@hubsome/types").Payment>}
+ */
 export default async function(orderUuid, paymentData) {
     try {
         if (!paymentData.uuid) {

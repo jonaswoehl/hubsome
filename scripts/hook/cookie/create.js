@@ -23,6 +23,11 @@ const shared = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Cookie} cookieData 
+ * @returns {Promise<import("@hubsome/types").Cookie>}
+ */
 export default async function (cookieData) {
     try {
         const uuid = shared.uuid.create();

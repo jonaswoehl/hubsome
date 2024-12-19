@@ -18,8 +18,13 @@ const core = {
     }
 }
 
-import { fromMailbox, verify } from "../../email/connection.js";
+import { verify } from "../../email/connection.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Mailbox} mailboxData 
+ * @returns {Promise<import("@hubsome/types").Mailbox>} the created mailbox dataset taken from the core cache
+ */
 export default async function (mailboxData) {
     try {
         const uuid = createUuid();

@@ -1,5 +1,9 @@
-import { core as cacheCore } from "../core/cache/index.js"
-
+/**
+ * 
+ * @param {string} key 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns 
+ */
 export default function(key, options) {
     try {
         let context = this;

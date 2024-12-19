@@ -17,6 +17,11 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").TaxRate} taxRateData 
+ * @returns {Promise<import("@hubsome/types").TaxRate>}
+ */
 export default async function (taxRateData) {
     try {
         const {

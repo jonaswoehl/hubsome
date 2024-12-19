@@ -11,11 +11,14 @@ const core = {
     }
 }
 
+/**
+ * clears all items in a cart but keeps the cart itself
+ * @param {import("@hubsome/types").ResourceUUID} cartUuid 
+ */
 export default async function (cartUuid) {
     try {
         await hook["cart/set-article"](cartUuid, null);
         await core.cache.session.rebuild("backend");
-        return true
     } catch(error) {
         throw error
     }

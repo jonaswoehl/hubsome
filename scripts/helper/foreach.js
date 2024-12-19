@@ -2,6 +2,12 @@ import Handlebars from "handlebars";
 import { filterByQuery } from "../shared/filter.js";
 import { sortByQuery } from "../shared/sort.js";
 
+/**
+ * 
+ * @param {*} context 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns {string}
+ */
 export default function (context, options) {
 	try {
 		let result = "";
@@ -43,7 +49,7 @@ export default function (context, options) {
 				if (iteration == context.length - 1) {
 					data.last = true;
 				}
-				if (isObject) {
+				if (isObject && objectKeys) {
 					data.key = objectKeys[iteration]
 				}
 				result += options.fn(context[iteration], {

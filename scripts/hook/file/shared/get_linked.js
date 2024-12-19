@@ -11,6 +11,11 @@ const database = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} fileUuid 
+ * @returns {Promise<File[]>}
+ */
 export default async function (fileUuid) {
     try {
         const fileData = await database.file.data.get(fileUuid);

@@ -29,7 +29,12 @@ const core = {
 
 import extract from "../field/extract.js";
 
-
+/**
+ * 
+ * @param {import("@hubsome/types").SharedTemplate} sharedData 
+ * @param {import("@hubsome/types").ResourceIdentifier} resourceCode 
+ * @returns {Promise<object>}
+ */
 export default async function (sharedData, resourceCode) {
     try {
         const uuid = createUuid();

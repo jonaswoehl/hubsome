@@ -3,6 +3,12 @@ import * as config from "../../config.js";
 import fs from "fs";
 import * as core from "../core/index.js";
 
+/**
+ * 
+ * @param {string} subpath 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns {string}
+ */
 export default function(subpath, options) {
     const prefix = options.data.engine.identifier === "backend" ? "backend" : "";
     const setting = core.cache.core.get("setting")

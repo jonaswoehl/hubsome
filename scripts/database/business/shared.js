@@ -25,6 +25,12 @@ const extendableResources = [
     }
 ]
 
+/**
+ * 
+ * @param {import("@hubsome/types").Business} businessItem 
+ * @param {object} [options] 
+ * @returns {Promise<import("@hubsome/types").Business>}
+ */
 async function extend(businessItem, options) {
     try {
         businessItem.country = businessItem.country_uuid ? await database.country.data.get(businessItem.country_uuid) : null;

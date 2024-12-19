@@ -19,7 +19,7 @@ const database = {
     }
 }
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeResource, updateResource } from "../../core/cache/core.js";
+import { getResourceByKey, updateResource } from "../../core/cache/core.js";
 const core = {
     cache: {
         session: {
@@ -34,6 +34,11 @@ const linkage = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Business} businessData 
+ * @returns {Promise<import("@hubsome/types").Business>}
+ */
 export default async function (businessData) {
     try {
         const {
@@ -41,7 +46,7 @@ export default async function (businessData) {
         } = businessData;
         await database.business.data.update(businessData);
         await updateExtendableResources("business", businessData, extendableResources);
-        if (businessData?.field.length > 0) {
+        if (businessData.field && businessData?.field.length > 0) {
             for (const { code, value } of businessData.field) {
                 const fieldData = await database.field.data.getByCode(code);
                 if (!fieldData) {

@@ -24,6 +24,11 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Policy} policyData 
+ * @returns {Promise<import("@hubsome/types").Policy>}
+ */
 export default async function (policyData) {
     try {
         if (!policyData) {

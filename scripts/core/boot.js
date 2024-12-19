@@ -30,10 +30,14 @@ const maintenanceStatus = {
         locale: false,
         extension: false
     },
-    started_at: null,
-    updated_at: null
+    started_at: new Date(),
+    updated_at: new Date()
 }
 
+/**
+ * executes the boot sequence of the whole app
+ * @returns {Promise<void>}
+ */
 async function execute() {
     referenceTime = performance.now();
     setMaintenanceMode(true);
@@ -53,6 +57,10 @@ async function execute() {
     logPerformance("setting");
 }
 
+/**
+ * (re)builds the core cache, spins up all necessary servers and resets the system status
+ * @returns {Promise<void>}
+ */
 async function buildCache() {
     try {
         // ----------
@@ -83,6 +91,9 @@ async function buildCache() {
                 encoding: "utf-8"
             });
             const { code } = await minify(scriptContent);
+            if (!code) {
+                continue
+            }
             await fs.writeFile(filePath.replace(regexExtension, ".min.js"), code, {
                 encoding: "utf-8"
             })
@@ -106,18 +117,24 @@ async function buildCache() {
         } catch(error) {}
         core.cache.session.clear();
         setMaintenanceMode(false);
-        return
     } catch(error) {
         throw error
     }
 }
 
+/**
+ * 
+ * @param {boolean} active
+ */
 function setMaintenanceMode(active) {
     maintanceMode = active;
     console.log(`[scripts/core/boot] set maintenance mode to ${active}`);
-    return true
 }
 
+/**
+ * 
+ * @param {"theme" | "cache" | "locale" | "extension"} [processCompleted] 
+ */
 function setMaintenanceStatus(processCompleted) {
     if (processCompleted && processCompleted in maintenanceStatus.processed) {
         maintenanceStatus.processed[processCompleted] = true;
@@ -138,6 +155,11 @@ function setMaintenanceStatus(processCompleted) {
 }
 
 let referenceTime;
+/**
+ * 
+ * @param {string} resource 
+ * @param {string} [action] 
+ */
 function logPerformance(resource, action) {
     const executionTime = performance.now() - referenceTime;
     console.log(`[scripts/core/boot] ${resource} ${action ?? "cached"} within ${executionTime.toFixed(2)} ms`);

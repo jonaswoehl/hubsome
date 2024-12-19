@@ -5,6 +5,11 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns {string | null}
+ */
 export default function(options) {
     try {
         const setting = core.cache.core.get("setting");
@@ -22,8 +27,10 @@ export default function(options) {
                     return resourceAliasData.name
                 }
                 return setting.core.terminology.resource[options.hash.term]
+            default:
+                throw "invalid type"
         }
     } catch(error) {
-        return ""
+        return null
     }
 }

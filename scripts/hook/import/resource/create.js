@@ -39,6 +39,11 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} importUuid 
+ * @param {import("@hubsome/types").ResourceUUID} userUuid 
+ */
 export default async function (importUuid, userUuid) {
     try {
         if (!importQueue.has(importUuid)) {
@@ -98,7 +103,6 @@ export default async function (importUuid, userUuid) {
             } catch(error) {}
         }
         importQueue.delete(importUuid);
-        return true
     } catch(error) {
         throw error
     }

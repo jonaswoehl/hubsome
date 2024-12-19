@@ -9,6 +9,12 @@ const core = {
 import { getBySessionId, updateData } from "../../../database/session/data.js";
 import { encrypt, decrypt } from "../../../shared/password.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @param {string} password 
+ * @returns {Promise<boolean>} resolves to true if the private access is granted
+ */
 export default async function (sessionId, password) {
     const setting = core.cache.core.get("setting");
     const { data: sessionData } = await getBySessionId(sessionId);

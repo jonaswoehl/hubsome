@@ -1,12 +1,22 @@
 import crypto from "crypto";
 import * as core from "../core/index.js";
 
+/**
+ * creats a random token with a specified length
+ * @param {number} length the character length of the token
+ * @returns {string} the token
+ */
 function create(length) {
   // the token needs to be converted to hex to be readable appropriately
-  let token = crypto.randomBytes(length).toString("hex");
-  return token;
+  return crypto.randomBytes(length).toString("hex");
 }
 
+/**
+ * calculates the expirey date for a token by its creation or last update date
+ * @param {Date | string} date the creation or last updated date
+ * @param {number} [minutes] overwrite the core settings signin token window
+ * @returns {Date} the expiration date
+ */
 function getExpiryDate(date, minutes) {
   const setting = core.cache.core.get("setting");
   const duration = minutes ? minutes * 60 * 1000 : setting.core.security.session.signin.token.window;

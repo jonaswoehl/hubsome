@@ -81,6 +81,11 @@ const typeDefault = [
     }
 ];
 
+/**
+ * 
+ * @param {object} fieldData 
+ * @returns 
+ */
 async function createResourceField(fieldData) {
     try {
         const {
@@ -106,6 +111,13 @@ async function createResourceField(fieldData) {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {string} columnName 
+ * @param {string} dataType 
+ * @returns 
+ */
 function insertColumn(resource, columnName, dataType) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -121,7 +133,14 @@ function insertColumn(resource, columnName, dataType) {
     })
 }
 
-
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @param {*} fieldValue 
+ * @param {object} fieldData 
+ * @returns 
+ */
 async function updateResourceField(resource, resourceUuid, fieldValue, fieldData) {
     switch (fieldData.type) {
         case "multi_select":
@@ -133,6 +152,14 @@ async function updateResourceField(resource, resourceUuid, fieldValue, fieldData
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @param {*} fieldValue 
+ * @param {object} fieldData 
+ * @returns 
+ */
 async function setResourceHasResourceField(resource, resourceUuid, fieldValue, fieldData) {
     const dataArray = [];
     if (fieldValue) {
@@ -147,6 +174,14 @@ async function setResourceHasResourceField(resource, resourceUuid, fieldValue, f
     return true
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @param {*} fieldValue 
+ * @param {object} fieldData 
+ * @returns 
+ */
 function setResourceFieldValue(resource, resourceUuid, fieldValue, fieldData) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -162,6 +197,14 @@ function setResourceFieldValue(resource, resourceUuid, fieldValue, fieldData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @param {string} fieldCode 
+ * @param {*} fieldValue 
+ * @returns 
+ */
 function updateResourceFieldByCode(resource, resourceUuid, fieldCode, fieldValue) {
     return new Promise(async function (resolve, reject) {
         try {
@@ -182,6 +225,11 @@ function updateResourceFieldByCode(resource, resourceUuid, fieldCode, fieldValue
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} fieldUuid 
+ * @returns 
+ */
 function removeResourceField(fieldUuid) {
     return new Promise(async function (resolve, reject) {
         try {
@@ -208,6 +256,13 @@ function removeResourceField(fieldUuid) {
     })
 }
 
+/**
+ * 
+ * @param {*} fieldValue 
+ * @param {string} fieldCode 
+ * @param {array} [field] 
+ * @returns 
+ */
 function composeField(fieldValue, fieldCode, field) {
     const coreCacheField = field !== undefined ? field : core.cache.core.get("field");
     if (coreCacheField !== null) {
@@ -244,6 +299,13 @@ function composeField(fieldValue, fieldCode, field) {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {object} resourceItem 
+ * @param {any[]} [field] 
+ * @returns 
+ */
 function markField(resource, resourceItem, field) {
     if (field !== undefined) {
         resourceItem.field = field;
@@ -259,6 +321,12 @@ function markField(resource, resourceItem, field) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {object} resourceItem 
+ * @param {array} field 
+ */
 function segmentField(resource, resourceItem, field) {
     let fieldResource = null;
     if (typeof field === undefined) {
@@ -288,6 +356,11 @@ function segmentField(resource, resourceItem, field) {
     }
 }
 
+/**
+ * 
+ * @param {object} fieldItem 
+ * @returns 
+ */
 function extend(fieldItem) {
     try {
         if (fieldItem.source_option) {

@@ -27,6 +27,12 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} cartUuid 
+ * @param {object} [options] 
+ * @param {boolean} [options.cache_rebuild] skip rebuilding the core cache, can be helpful for performance improvements when batch creating
+ */
 export default async function(cartUuid, options) {
     try {
         const cartData = await hook["cart/get"](cartUuid);
@@ -38,7 +44,6 @@ export default async function(cartUuid, options) {
             return true
         }
         await core.cache.session.rebuild();
-        return true
     } catch(error) {
         throw error
     }

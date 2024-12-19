@@ -18,7 +18,12 @@ const core = {
     }
 }
 
-export default async function (globalData, ) {
+/**
+ * 
+ * @param {import("@hubsome/types").Global} globalData 
+ * @returns {Promise<import("@hubsome/types").Global>} the updated global dataset
+ */
+export default async function (globalData) {
     try {
         const {
             uuid

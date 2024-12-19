@@ -1,4 +1,9 @@
 class Status {
+    /**
+     * 
+     * @param {number} code 
+     * @param {string} [mesage] 
+     */
     constructor(code, mesage) {
       this.code = code;
       switch (code) {

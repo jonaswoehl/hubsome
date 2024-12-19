@@ -20,6 +20,11 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Page} pageData 
+ * @returns {Promise<import("@hubsome/types").Page>} 
+ */
 export default async function(pageData) {
     try {
         const {

@@ -3,8 +3,8 @@ import { getFetchOptions } from "./shared.js";
 
 /**
  * 
- * @param {string} resource 
- * @returns 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @returns {Promise<void>}
  */
 async function triggerUpdate(resource) {
     const setting = core.cache.core.get("setting");
@@ -25,7 +25,6 @@ async function triggerUpdate(resource) {
             }
         } catch(error) {}
     }
-    return true
 }
 
 export {

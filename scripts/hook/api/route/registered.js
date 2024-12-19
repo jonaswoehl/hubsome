@@ -25,52 +25,56 @@ const extension = {
 }
 
 /**
- * 
- * @param {string} sessionId 
- * @param {string} endpoint 
- * @param {string} action 
- * @param {object} options 
- * @param {string} httpMethod 
- * @param {boolean} externalCall 
- * @returns 
+ * allows the execution of externally registered api routes
+ * @param {import("@hubsome/types").SessionId | null} sessionId 
+ * @param {string} endpoint the first parameter after the /api namespace: https://{{app_url}}/api/{{endpoint}}/{{action}}
+ * @param {string} action the second parameter after the /api namespace: https://{{app_url}}/api/{{endpoint}}/{{action}}
+ * @param {object | null} options the query paramters for get requests or the body for post requests
+ * @param {import("@hubsome/types").HTTPMethod} httpMethod 
+ * @param {boolean} externalCall wether the route was called via an http request or internally via hook or helper
+ * @returns {Promise<object | null>} the result of the external script
  */
 export default async function (sessionId, endpoint, action, options, httpMethod, externalCall) {
     try {
         if (!httpMethod) {
-            httpMethod = "GET"
+            httpMethod = "get"
         }
-        httpMethod = httpMethod.toLowerCase();
         if (httpMethod === "post" && options) {
             if (typeof options !== "object" || Array.isArray(options)) {
                 throw "request body must be of type object"
             }
             if (/{"type":"Buffer","data":\[.*?\]/gm.test(JSON.stringify(options))) {
                 for (const item of Object.values(options)) {
+                    /**
+                     * recursively checks an element if it is a converted buffer to re-convert it
+                     * @param {*} item 
+                     * @param {function} callback
+                     */
+                    function checkItemForBuffer(item, callback) {
+                        if (!item) {
+                            return
+                        }
+                        if (Array.isArray(item)) {
+                            for (const arrayItem of item) {
+                                checkItemForBuffer(arrayItem, callback)
+                            }
+                            return
+                        }
+                        if (typeof item !== "object") {
+                            return
+                        }
+                        for (const key in item) {
+                            if (item[key] && typeof item[key] === "object" && Object.keys(item[key]).length === 2 && item[key].type && item[key].type === "Buffer" && item[key].data) {
+                                callback.apply(this, [item, key, item[key]]);
+                            }
+                            if (item[key] !== null && typeof (item[key]) == "object") {
+                                checkItemForBuffer(item[key], callback);
+                            }
+                        }
+                    }
                     checkItemForBuffer(item, function (object, key, value) {
                         object[key] = Buffer.from(new Uint8Array(value.data))
                     })
-                }
-                function checkItemForBuffer(item, callback) {
-                    if (!item) {
-                        return
-                    }
-                    if (Array.isArray(item)) {
-                        for (const arrayItem of item) {
-                            checkItemForBuffer(arrayItem, callback)
-                        }
-                        return
-                    }
-                    if (typeof item !== "object") {
-                        return
-                    }
-                    for (const key in item) {
-                        if (item[key] && typeof item[key] === "object" && Object.keys(item[key]).length === 2 && item[key].type && item[key].type === "Buffer" && item[key].data) {
-                            callback.apply(this, [item, key, item[key]]);
-                        }
-                        if (item[key] !== null && typeof (item[key]) == "object") {
-                            checkItemForBuffer(item[key], callback);
-                        }
-                    }
                 }
             }
         }

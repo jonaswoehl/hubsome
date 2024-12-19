@@ -2,6 +2,11 @@ const cache = new Map();
 import * as theme from "../../theme/index.js";
 let active;
 
+/**
+ * 
+ * @param {"data" | "view" | "layout" | "helper" | "listener"} key the requested data identifier
+ * @returns {object | any[]}
+ */
 function get(key) {
     try {
         const cacheTheme = cache.get(key);
@@ -14,15 +19,21 @@ function get(key) {
     }
 }
 
+/**
+ * clears the theme cache
+ */
 function clear() {
     try {
             cache.clear();
-            return true
         } catch(error) {
             throw error
         }
 }
 
+/**
+ * rebuilds the theme cache
+ * @returns {Promise<void>}
+ */
 async function initialize() {
     try {
         cache.clear();
@@ -42,7 +53,6 @@ async function initialize() {
         // get all listener functions
         const listener = await theme.active.getListener(themeActive);
         cache.set("listener", listener);
-        return true
     } catch(error) {
         throw `[core/cache] initializeTheme() error: ${error}`
     }

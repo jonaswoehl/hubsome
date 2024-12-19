@@ -5,11 +5,14 @@ import * as database from "../../../database/index.js";
 
 /**
  * 
- * @param {Array} uuidArray contains all uuids to be exported
- * @param {string} resource the resource identifier
- * @param {Array} properties array of objects with keys "id" and "name"
- * @param {object} options export options
- * @returns 
+ * @param {import("@hubsome/types").ResourceUUID[]} uuidArray 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {*} properties 
+ * @param {object} options
+ * @param {"xlsx" | "csv" | "json"} options.format
+ * @param {"raw" | "default"} [options.data_format]
+ * @param {"markdown" | "html" | "plain"} [options.text_format]
+ * @returns {Promise<Buffer>}
  */
 export default async function(uuidArray, resource, properties, options) {
     try {

@@ -1,7 +1,6 @@
-import hook from "../../hook/index.js";
-
+/** @type {import("@hubsome/types").ListenerBackend} */
 export default async function (target, options, utility) {
-    const { client, session } = utility;
+    const { client, session, hook } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         client.execute("toggleProgressOverlay", true);

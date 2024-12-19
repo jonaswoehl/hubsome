@@ -7,10 +7,10 @@ import * as session from "../../session/index.js";
 import * as core from "../../core/index.js";
 
 /**
- * 
- * @param {string} sessionId 
- * @param {string} target can be either frontend or backend
- * @returns 
+ * sets a permanent (even after server restart) session value directly in the session database object
+ * @param {import("@hubsome/types").SessionId | null} sessionId 
+ * @param {import("@hubsome/types").Environment} target
+ * @returns {Promise<import("@hubsome/types").ContextShared>}
  */
 async function get(sessionId, target) {
     try {
@@ -28,26 +28,19 @@ async function get(sessionId, target) {
                     return apiContext[route](sessionId, query)
                 }
                 const [ endpoint, action ] = route.split("/");
-                return hook["api/route/registered"](sessionId, endpoint, action, query, method, false);
+                return hook["api/route/registered"](sessionId, endpoint, action, query, method.toLowerCase(), false);
             },
             core: config,
             database: {
                 initialize: database.setup.initialize
             },
             email: {
-                send: async function(emailData, recipientData, mailboxData) {
-                    await email.send(emailData, recipientData, mailboxData)
-                    return true
-                }
+                send: email.send
             },
             engine: engine[target],
             locale: {
-                localize: async function(resourceData, resource, targetLocale) {
-                    return await locale.localize.resource(resourceData, resource, targetLocale);
-                },
-                isSupported: function(targetLocale) {
-                    return locale.request.isLocaleSupported(targetLocale)
-                }
+                localize: locale.localize.resource,
+                isSupported: locale.request.isLocaleSupported
             },
             hook,
             session: sessionId ? {
@@ -89,7 +82,6 @@ async function get(sessionId, target) {
                             break;
                         }
                     }
-                    return true
                 },
                 resetIssuerConfig: async function() {
                     const issuer = session.registry.getIssuer(sessionId, target);
@@ -98,7 +90,6 @@ async function get(sessionId, target) {
                     const configUpdated = await database[issuer.resource].config.get(issuer.uuid);
                     cacheSession.session[issuer.resource].config = configUpdated;
                     cacheSession.session.issuer[target].config = configUpdated;
-                    return true
                 },
                 setLocale: async function(localeRequested) {
                     if (locale.request.isLocaleSupported(localeRequested) === false) {

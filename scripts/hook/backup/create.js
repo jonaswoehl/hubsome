@@ -26,6 +26,11 @@ const core = {
     }
 }
 
+/**
+ * creates a database backup
+ * @param {import("@hubsome/types").Backup} backupData 
+ * @returns {Promise<import("@hubsome/types").Backup>}
+ */
 export default async function(backupData) {
     const uuid = createUuid();
     backupData.uuid = uuid;

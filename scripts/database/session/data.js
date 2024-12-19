@@ -20,6 +20,11 @@ function getBySessionId(sessionId) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @param {import("@hubsome/types").ResourceUUID[]} consent
+ */
 async function updateCookieConsent(sessionId, consent) {
     try {
         if (consent !== null && !Array.isArray(consent)) {
@@ -37,6 +42,11 @@ async function updateCookieConsent(sessionId, consent) {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @param {object} data
+ */
 function updateData(sessionId, data) {
     return new Promise(function (resolve, reject) {
         connection.query({

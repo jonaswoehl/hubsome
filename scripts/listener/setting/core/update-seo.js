@@ -1,5 +1,6 @@
 import { Init, RobotsRule } from "../../../database/setting/core/seo.js";
 
+/** @type {import("@hubsome/types").ListenerBackend} */
 export default async function (target, options, utility) {
     const { client, session, hook } = utility;
     try {

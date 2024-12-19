@@ -18,6 +18,11 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").API} apiData 
+ * @returns {Promise<import("@hubsome/types").API>} the updated api dataset taken from the core cache
+ */
 export default async function (apiData) {
     try {
         const {

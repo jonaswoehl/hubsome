@@ -22,6 +22,12 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} cartUuid 
+ * @param {import("@hubsome/types").ResourceUUID} articleUuid 
+ * @returns 
+ */
 export default async function(cartUuid, articleUuid) {
     try {
         const cartData = await hook["cart/get"](cartUuid);
@@ -29,7 +35,6 @@ export default async function(cartUuid, articleUuid) {
         await updateResource("cart", cartUuid);
         await updateSessionResourceCart(cartData.resource_uuid, cartData.resource);
         await core.cache.session.rebuild("backend");
-        return true
     } catch(error) {
         throw error
     }

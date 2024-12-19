@@ -1,5 +1,10 @@
-
-
+/**
+ * 
+ * @param {"keys"} method 
+ * @param {object} object 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns {*}
+ */
 export default function(method, object, options) {
     try {
         if (!object) {
@@ -17,6 +22,8 @@ export default function(method, object, options) {
                     }
                 }
                 return Object.keys(object)
+            default:
+                throw "unsupported method"
         }
 
     } catch(error) {

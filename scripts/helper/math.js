@@ -1,6 +1,12 @@
+/**
+ * 
+ * @param {string} method 
+ * @param {number | string} input 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns {number}
+ */
 export default function(method, input, options) {
     try {
-        let result;
         switch (method) {
             case "round":
                 if ("decimal" in options.hash === false) {
@@ -9,10 +15,10 @@ export default function(method, input, options) {
                 if (typeof input === "string") {
                     input = parseInt(input)
                 }
-                result = input.toFixed(options.hash.decimal)
-                break;
+                return parseFloat(input.toFixed(options.hash.decimal))
+            default:
+                throw "unsupported method"
         }
-        return result
     } catch(error) {
         return error
     }

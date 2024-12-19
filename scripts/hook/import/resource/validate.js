@@ -25,12 +25,29 @@ const shared = {
 }
 
 const importQueue = new Map();
+
+/**
+ * a dataset holding resource data to import
+ * @typedef {object} ImportDataset
+ * @property {import("@hubsome/types").ResourceUUID} uuid
+ * @property {import("@hubsome/types").ResourceIdentifier} resource
+ * @property {string[]} column an array of property/field codes
+ * @property {object[]} data an array of objects where the key matches a property/field code defined in the column array and the value is the corresponding data
+ */
+
+/**
+ * creates an import dataset from a xlsx input, validates it and pushes it to the import queue, if valid
+ * @param {Buffer} buffer a xlsx buffer
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @returns {Promise<ImportDataset>} the parsed import dataset ready for importing, containing an import uuid to reference
+ */
 export default async function (buffer, resource) {
     try {
         const workbook = new ExcelJS.Workbook();
         const loaded = await workbook.xlsx.load(buffer);
         const worksheet = loaded.worksheets[0];
         const uuid = shared.uuid.create();
+        /** @type {ImportDataset} */
         const importDataset = {
             uuid,
             resource,
@@ -86,7 +103,10 @@ export default async function (buffer, resource) {
             const { 
                 name: columnName, 
                 format: columnFormat
-            } = getColumnData(column.values[1]);
+            } = getColumnData(column.values?.[1]);
+            if (!columnName) {
+                throw "can not detect column name"
+            }
             columnRegistry.set(columnName, {
                 name: columnName,
                 format: columnFormat

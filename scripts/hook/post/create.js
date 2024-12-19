@@ -20,6 +20,11 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Post} postData 
+ * @returns {Promise<import("@hubsome/types").Post>}
+ */
 export default async function(postData) {
     try {
         const {

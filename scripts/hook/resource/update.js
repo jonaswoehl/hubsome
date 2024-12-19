@@ -45,6 +45,11 @@ const hook = {
     "file/shared/move": move
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Resource} resourceData 
+ * @returns {Promise<import("@hubsome/types").Resource>}
+ */
 export default async function (resourceData) {
     try {
         const resourceDataOriginal = await database.resource.data.get(resourceData.uuid);

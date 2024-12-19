@@ -1,12 +1,17 @@
 const functional = ["download", "signin", "signout"];
 const frontend = ["index", "share"];
 const statics = ["assets", "media"];
-const routes = ["backend", "api"];
+const routes = ["backend", "api", "hubsome"];
 import { siteMap } from "../../routes/frontend/site.js";
 
 const invalidCharacter = /\s|,|_|\/|\.|[äÄöÖüÜß]/;
 import { aliasMap } from "../../routes/frontend/site.js";
 
+/**
+ * checks if a given slug is free to use or already taken or invalid
+ * @param {import("@hubsome/types").Slug} slug 
+ * @returns {boolean} if the requested slug is valid and can be assigned
+ */
 function validate(slug) {
     const reserved = [...functional, ...frontend, ...statics, ...routes];
 
@@ -31,6 +36,12 @@ function validate(slug) {
     return true
 }
 
+/**
+ * separates the locale information part of the url from the actual params
+ * @param {string} requestPath 
+ * @param {string} localeAssigned 
+ * @returns {string[] | null} an array of the url params
+ */
 function getRouteItem(requestPath, localeAssigned) {
     // get the requested path with possibly containg locale, collection and slug
     const regex = new RegExp(`^${localeAssigned}${/\//g.test(requestPath) ? "\/" : ""}`, "g");
@@ -39,11 +50,16 @@ function getRouteItem(requestPath, localeAssigned) {
     return routeItem.length === 1 && routeItem[0] === "" ? null : routeItem
 }
 
+/**
+ * gets the slug and optional params from an url
+ * @param {string[] | null} routeItem 
+ * @returns {{slug:import("@hubsome/types").Slug|null,param:string[]|null}}
+ */
 function extractFromRouteItem(routeItem) {
-    let slug;
-    let param;
+    /** @type {string | null} */
+    let slug = null;
+    let param = null;
     if (!routeItem) {
-        slug = null
         return {
             slug,
             param
@@ -51,7 +67,7 @@ function extractFromRouteItem(routeItem) {
     }
     const isDirectSiteCall = siteMap.has(routeItem.at(-1)) || aliasMap.has(routeItem.at(-1));
     if (isDirectSiteCall) {
-        slug = routeItem.at(-1);
+        slug = routeItem.at(-1) ?? null;
         return {
             slug,
             param
@@ -61,7 +77,7 @@ function extractFromRouteItem(routeItem) {
     while (index >= 0) {
         const siteToFind = siteMap.get(routeItem.at(index));
         if (siteToFind && siteToFind.param_allow) {
-            slug = routeItem.at(index)
+            slug = routeItem.at(index) ?? null;
             param = routeItem.slice(index + 1)
             break
         }

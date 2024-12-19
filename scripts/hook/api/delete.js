@@ -29,6 +29,11 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} uuid 
+ * @returns {Promise<void>}
+ */
 export default async function (uuid) {
     try {
         const apiData = await database.api.data.get(uuid);
@@ -38,8 +43,7 @@ export default async function (uuid) {
         for (const resource of ["api", "token"]) {
             await initializeResource(resource)
         }
-        await core.cache.session.rebuild();
-        return true
+        await core.cache.session.rebuild()
     } catch (error) {
         throw error
     }

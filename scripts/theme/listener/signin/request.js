@@ -1,3 +1,4 @@
+/** @type {import("@hubsome/types").ListenerFrontend} */
 export default async function(target, options, context, utility) {
     const { hook, session, setTempValue, client } = utility;
     try {

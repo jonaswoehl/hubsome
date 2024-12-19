@@ -1,5 +1,6 @@
 import { Init, Server, Client } from "../../../database/setting/core/linkage.js";
 
+/** @type {import("@hubsome/types").ListenerBackend} */
 export default async function (target, options, utility) {
     const { client, session, hook } = utility;
     try {

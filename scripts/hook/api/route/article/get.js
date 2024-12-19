@@ -4,6 +4,13 @@ import { filterInternalProperty, extendExtensionData } from "../../../../../rout
 import { filterByQuery } from "../../../../shared/filter.js";
 import listArticle from "./list.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").API} apiData 
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @param {object} query 
+ * @returns {Promise<import("@hubsome/types").Article | null>}
+ */
 export default async function (apiData, sessionId, query) {
     try {
         if (arguments.length === 2) {
@@ -33,6 +40,9 @@ export default async function (apiData, sessionId, query) {
         const identifier = query[identifierType];
         const articleData = core.cache.core.getResourceByKey("article", identifierType, identifier, true);
         const articleAvailable = await listArticle(apiData, sessionId, query);
+        if (!articleAvailable) {
+            throw "no articles available this api"
+        }
         if (!articleAvailable.includes(articleData.uuid)) {
             throw `access to article with ${identifierType} ${identifier} denied`
         }

@@ -40,6 +40,11 @@ const database = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} themeUuid 
+ * @returns {Promise<void>}
+ */
 export default async function (themeUuid) {
     try {
         await database.theme.all.setActive(false);
@@ -51,7 +56,6 @@ export default async function (themeUuid) {
         await core.cache.theme.initialize();
         core.engine.initializeFrontend();
         await core.cache.session.rebuild();
-        return true
     } catch(error) {
         throw error
     }

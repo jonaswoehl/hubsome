@@ -1,6 +1,12 @@
 import { create } from "../../../shared/uuid.js";
 import { getPaymentMethodData } from "./get-access-token.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} cartUuid 
+ * @param {string} buttonQuerySelector 
+ * @returns {string} the HTML \<script\> tag to embed in the frontend
+ */
 export default function(cartUuid, buttonQuerySelector) {
     if (!buttonQuerySelector) {
         const uuid = create();

@@ -1,3 +1,11 @@
+/**
+ * 
+ * @param {any[]} array 
+ * @param {string} key 
+ * @param {*} value 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns 
+ */
 export default function(array, key, value, options) {
     try {
         if (!Array.isArray(array)) {

@@ -1,14 +1,25 @@
 import Handlebars from "handlebars";
 
+/**
+ * 
+ * @param {"substring" | "replace" | "split" | "encode" | "slice" | "uppercase" | "lowercase"} method 
+ * @param {string} string 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns {string | string[] | import("handlebars/runtime").SafeString}
+ */
 export default function(method, string, options) {
     try {
-        let result = "";
         if (!method) {
             throw "no method provided"
         }
+
+        /** @type {string | string[]} */
+        let result = "";
+
         if (!string || string === "") {
             return result
         }
+
         switch (method) {
             case "substring":
                 if ("start" in options.hash === false) {
@@ -53,7 +64,7 @@ export default function(method, string, options) {
                 result = string.toLowerCase();
                 break;
         }
-        return options.hash.safe_string ? new Handlebars.SafeString(result) : result;
+        return typeof string === "string" && options.hash.safe_string ? new Handlebars.SafeString(result) : result;
     } catch(error) {
         return error
     }

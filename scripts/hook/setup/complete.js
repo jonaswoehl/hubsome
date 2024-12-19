@@ -39,6 +39,10 @@ const core = {
     }
 }
 
+/**
+ * checks if all required app setup steps are completed
+ * @returns {Promise<boolean>} wether or not the whole setup process is completed
+ */
 export default async function() {
     try {
         const userExists = await database.user.all.get();

@@ -24,6 +24,11 @@ import { create as createUuid } from "../../shared/uuid.js";
 
 import { resource as resourceField } from "../../database/field/shared.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Field} fieldData 
+ * @returns {Promise<import("@hubsome/types").Field>}
+ */
 export default async function (fieldData) {
     try {
         const {

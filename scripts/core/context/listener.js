@@ -20,7 +20,14 @@ const core = {
     }
 }
 
-async function get(sessionId, clientUuid, target, options) {
+/**
+ * creates a context object for listeners call by a given session and client
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @param {import("@hubsome/types").ClientUUID} clientUuid 
+ * @param {import("@hubsome/types").Environment} target 
+ * @returns {Promise<import("@hubsome/types").ContextListener>}
+ */
+async function get(sessionId, clientUuid, target) {
     try {
         const contextShared = await core.context.shared.get(sessionId, target);
         const context = {

@@ -1,3 +1,7 @@
+/**
+ * @param {...(string | number)} components
+ * @returns {string} the compiled string
+ */
 export default function () {
     const string = Array.from(arguments);
     let result = "";

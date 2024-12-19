@@ -1,3 +1,9 @@
+/**
+ * recursively compares an object with a blueprint to determine, if they match
+ * @param {object} blueprint 
+ * @param {object} object 
+ * @returns {boolean} wether the blueprint and object match 
+ */
 function compareRecursive(blueprint, object) {
     try {
         if (typeof blueprint !== "object") {

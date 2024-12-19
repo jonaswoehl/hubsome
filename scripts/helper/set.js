@@ -1,3 +1,10 @@
+/**
+ * 
+ * @param {string} variable 
+ * @param {*} value 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns 
+ */
 export default function(variable, value, options) {
     if (arguments.length === 2) {
         if (!options.fn) {
@@ -17,6 +24,9 @@ export default function(variable, value, options) {
         }
         const updated = setProperty(context, variable, value)
         const keyFirst = variable.split(".").shift();
+        if (!keyFirst) {
+            throw "cant find first key of nested selector"
+        }
         context[keyFirst] = {
             ...updated[keyFirst]
         }

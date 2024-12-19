@@ -18,12 +18,15 @@ const core = {
     }
 }
 
-export default async function (uuid, ) {
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} uuid 
+ */
+export default async function (uuid) {
     try {
         await database.global.data.remove(uuid);
         await initializeResource("global");
         await core.cache.session.rebuild();
-        return true
     } catch (error) {
         throw error
     }

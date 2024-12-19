@@ -1,8 +1,8 @@
 import { verify } from "../../shared/uuid.js";
-import hook from "../../hook/index.js";
 
+/** @type {import("@hubsome/types").ListenerBackend} */
 export default async function (target, options, utility) {
-    const { client } = utility;
+    const { client, hook } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const {

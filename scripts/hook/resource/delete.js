@@ -1,3 +1,5 @@
+import { promises as fs } from "fs";
+
 import { remove, get } from "../../database/resource/data.js";
 import { deleteTable } from "../../database/setup/initialize.js";
 import { getByResource } from "../../database/field/all.js";
@@ -28,6 +30,7 @@ const database = {
 import getForResource from "../file/media/get-for-resource.js";
 import fileSharedDelete from "../file/shared/delete.js";
 import { initializeResource } from "../../core/cache/core.js";
+import { makePathAbsolute } from "../../file/utility.js";
 const hook = {
     "file/media/get-for-resource": getForResource,
     "file/shared/delete": fileSharedDelete
@@ -43,7 +46,11 @@ const core = {
     }
 }
 
-
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @returns {Promise<void>}
+ */
 export default async function (resourceUuid) {
     try {
         const resourceData = await database.resource.data.get(resourceUuid);
@@ -68,7 +75,6 @@ export default async function (resourceUuid) {
             await initializeResource(resource)
         }
         await core.cache.session.rebuild();
-        return true
     } catch(error) {
         throw error
     }

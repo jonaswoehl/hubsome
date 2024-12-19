@@ -2,8 +2,15 @@ import * as core from "../../../core/index.js";
 import * as database from "../../../database/index.js";
 import * as shared from "../../../shared/index.js";
 import * as email from "../../../email/index.js";
-import * as config from "../../../../config.js";
 
+/**
+ * requests the signin via email link
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @param {import("@hubsome/types").Environment} targetNamespace 
+ * @param {string} emailAddress 
+ * @param {string} [redirectUrl] 
+ * @returns {Promise<{issuer:object,resource:import("@hubsome/types").ResourceIdentifier,target:import("@hubsome/types").Environment,token:import("@hubsome/types").Token}>}
+ */
 export default async function(sessionId, targetNamespace, emailAddress, redirectUrl) {
     try {
         const target = targetNamespace ?? "frontend";

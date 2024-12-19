@@ -10,10 +10,15 @@ const file = {
     utility
 }
 
-async function compile(fileData) {
+/**
+ * converts file datasets into an array of file system paths
+ * @param {import("@hubsome/types").ResourceUUID[]} fileUuid 
+ * @returns {Promise<{type:string,name:string,path:string}[]>}
+ */
+async function compile(fileUuid) {
     const filePath = [];
-    for (const fileItem of fileData) {
-        const fileItemData = await database.file.data.get(fileItem.uuid);
+    for (const uuid of fileUuid) {
+        const fileItemData = await database.file.data.get(uuid);
         let { type, name, extension } = fileItemData;
         const pathRelative = type === "directory" ? path.join(fileItemData.path, name) : path.join(fileItemData.path, `${name}.${extension}`);
         if (extension) {
@@ -28,10 +33,15 @@ async function compile(fileData) {
     return filePath
 }
 
-async function create(fileData, dataType) {
+/**
+ * creates a zip buffer by given file datasets
+ * @param {import("@hubsome/types").ResourceUUID[]} fileUuid 
+ * @param {"buffer"} dataType 
+ * @returns {Promise<Buffer>}
+ */
+async function create(fileUuid, dataType) {
     const zip = new AdmZip();
-    // get the absolute paths of all uuids inside the fileData array
-    const pathAbsolute = await compile(fileData);
+    const pathAbsolute = await compile(fileUuid);
     switch (dataType) {
         case "buffer":
             for (const pathItem of pathAbsolute) {
@@ -43,15 +53,19 @@ async function create(fileData, dataType) {
             }
             return zip.toBuffer();
         default:
-            break;
+            throw `invalid data type ${dataType}`
     }
 }
 
+/**
+ * unpacks a zip archive to a given filepath
+ * @param {Buffer} buffer 
+ * @param {string} targetPath
+ */
 function extract(buffer, targetPath) {
     try {
-        const zip = new AdmZip(buffer);
-        zip.extractAllTo(targetPath, false);
-        return true
+        const zip = new AdmZip(buffer)
+        zip.extractAllTo(targetPath, false)
     } catch (error) {
         throw error
     }

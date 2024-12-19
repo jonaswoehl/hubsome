@@ -1,3 +1,4 @@
+/** @type {Object.<import("@hubsome/types").Environment, Map.<string,any>>} */
 const cache = {
     frontend: new Map(),
     backend: new Map(),
@@ -8,6 +9,13 @@ import { getSessionIdsByResource } from "../../session/registry.js";
 
 import { getAdvisor, getApi, getFrontendPublic, getMember, getShared, getUser } from "../../route/context.js";
 
+/**
+ * gets the currently cached session context for a requested session
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @param {import("@hubsome/types").Environment} target 
+ * @param {boolean} [clone] 
+ * @returns {object} the cached context object
+ */
 function get(sessionId, target, clone) {
     try {
         if (!cache[target].has(sessionId)) {
@@ -19,15 +27,26 @@ function get(sessionId, target, clone) {
     }
 }
 
+/**
+ * overwrite the session cache of the requested session and environment
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @param {object} data 
+ * @param {import("@hubsome/types").Environment} target 
+ */
 function set(sessionId, data, target) {
     try {
         cache[target].set(sessionId, data);
-        return true
     } catch(error) {
         throw error
     }
 }
 
+/**
+ * check if a session cache has already cached an environment
+ * @param {import("@hubsome/types").Environment} target 
+ * @param {import("@hubsome/types").Environment} key 
+ * @returns {boolean}
+ */
 function has(target, key) {
     try {
         return cache[target].has(key)
@@ -42,6 +61,13 @@ class RebuildOptionsInit {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Environment} [targetToRebuild] 
+ * @param {import("@hubsome/types").SessionId} [sessionIdToRebuild] 
+ * @param {object} [options] 
+ * @returns 
+ */
 async function rebuild(targetToRebuild, sessionIdToRebuild, options) {
     try {
         for (const target in cache) {
@@ -107,7 +133,7 @@ async function rebuild(targetToRebuild, sessionIdToRebuild, options) {
 }
 
 function buildForUser(context) {
-    getUser(context, null);
+    getUser(context);
     return context
 }
 
@@ -120,14 +146,14 @@ async function buildForGuest(context, options) {
 async function buildForMember(memberUuid, context, options) {
     await getFrontendPublic(context, options);
     await getShared(context, "frontend", options);
-    await getMember(memberUuid, context, options);
+    await getMember(memberUuid, context);
     return context
 }
 
 async function buildForAdvisor(advisorUuid, context, options) {
     await getFrontendPublic(context, options);
     await getShared(context, "frontend", options);
-    await getAdvisor(advisorUuid, context, options);
+    await getAdvisor(advisorUuid, context);
     return context
 }
 
@@ -269,21 +295,6 @@ function clearSessionResourceCart(resource, sessionId) {
     }
 }
 
-async function updateSessionResourceChat(resourceUuid, resource, sessionId) {
-    try {
-        const chatData = await database.chat.data.getByResource(resourceUuid, resource);
-        if (chatData !== null) {
-            await database.chat.shared.extend(chatData)            
-        }
-        const cacheSession = get(sessionId, "frontend");
-        cacheSession.session[resource].chat = chatData;
-        set(sessionId, cacheSession, "frontend");
-        return true
-    } catch(error) {
-        throw error
-    }
-}
-
 export {
     cache, 
     get, 
@@ -297,7 +308,6 @@ export {
     clearSessionResourceCart, 
     updateCart, 
     updateSessionResourceCart, 
-    updateSessionResourceChat,
     updateResourceByUuid,
     rebuild,
     buildForAdvisor,

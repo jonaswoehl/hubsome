@@ -1,5 +1,12 @@
 import { filterByQuery } from "../shared/filter.js";
 
+/**
+ * 
+ * @param {string | object} context 
+ * @param {string} query 
+ * @param {import("@hubsome/types").HelperOptions} options 
+ * @returns {string | object | null}
+ */
 export default function (context, query, options) {
     try {
         if (typeof context === "string") {
@@ -15,12 +22,12 @@ export default function (context, query, options) {
                 if (typeof result !== "object") {
                     throw `result is not of type object but of type ${typeof result}`
                 }
-                return result[options.hash.key] ?? ""
+                return result[options.hash.key] ?? null
             }
-            return result ?? ""
+            return result ?? null
         }
         return result ? options.fn(result) : options.inverse(this)
     } catch(error) {
-        return ""
+        return null
     }
 }

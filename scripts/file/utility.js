@@ -1,12 +1,23 @@
 import * as config from "../../config.js";
+import fs from "fs";
 import path from "path";
 
-let filePathName = path.join(config.app.root, config.app.file.path, config.app.file.directory);
-
-function createMediaPathRelative(resourceGroup, resourceUuid, mediaResourceGroup) {
-    return "/" + path.join(resourceGroup, resourceUuid, mediaResourceGroup)
+/**
+ * constructs the relative media path by the given resource and media information
+ * @param {import("@hubsome/types").Resource} resource 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @param {import("@hubsome/types").MediaType} mediaType 
+ * @returns {string}
+ */
+function createMediaPathRelative(resource, resourceUuid, mediaType) {
+    return "/" + path.join(resource, resourceUuid, mediaType)
 }
 
+/**
+ * constructs the relative media path for a given file object
+ * @param {import("@hubsome/types").File} fileData 
+ * @returns {string} the path relative to the media directory set in the app config
+ */
 function createPathRelative(fileData) {
     let pathRelative;
     switch (fileData.path) {
@@ -25,13 +36,18 @@ function createPathRelative(fileData) {
     return pathRelative;
 }
 
-// create an overview of all items (files and directorys) of a given path
+/**
+ * create an overview of all items (files and directorys) of a given path
+ * @param {string} pathName 
+ * @returns {object}
+ */
 function createPathTree(pathName) {
-    let stat = fs.statSync(pathName);
-    let pathTree = {};
+    const stat = fs.statSync(pathName);
+    const pathTree = {};
     let relativePathName = "/";
+    const filePathName = path.join(config.app.root, config.app.file.path, config.app.file.directory);
     // cut the root path from the path name so only the relative path is resolved
-    if (pathName != filePathName) {
+    if (pathName !== filePathName) {
         relativePathName = pathName.replace(filePathName, "");
     }
     // evaluate if the path is a directory
@@ -58,8 +74,12 @@ function createPathTree(pathName) {
     return pathTree
 }
 
-// convert a relative file path into an absolut one
-// necessary for fs operations
+/**
+ * convert a relative file path into an absolut one, e.g. for fs operations
+ * @param {string} pathRelative 
+ * @param {"asset" | "file" | "media" | "theme" | "backup"} resourceGroup 
+ * @returns {string}
+ */
 function makePathAbsolute(pathRelative, resourceGroup) {
     switch (resourceGroup) {
         case "asset":
@@ -77,6 +97,11 @@ function makePathAbsolute(pathRelative, resourceGroup) {
     }
 }
 
+/**
+ * 
+ * @param {string} path 
+ * @returns {object}
+ */
 function getResourceDataFromPath(path) {
     const pathComponents = path.split("/");
     return {

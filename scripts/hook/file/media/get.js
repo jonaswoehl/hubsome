@@ -17,19 +17,26 @@ import { cacheMedia } from "../../../core/cache/media.js";
 const regexPatternMediaPath = "^/.*?/.*?/custom";
 
 /**
- * @param {array} fileArray
+ * @param {object[]} fileArray
  * @param {object} options 
- * @param {object} options.context
- * @param {string} options.type
- * @param {string} options.format
- * @param {string} options.name
- * @param {string} options.as
- * @param {string} options.output
+ * @param {object} [options.context]
+ * @param {"avatar" | "banner" | "cover" | "favicon" | "thumbnail" | "custom"} [options.type]
+ * @param {string} [options.format]
+ * @param {string} [options.name]
+ * @param {"uuid" | "exists" | "base64" | "object" | "url"} [options.as]
+ * @param {number} [options.at]
+ * @param {string} [options.filter]
+ * @param {function} [options.fn]
+ * @param {"array" | "first" | "index"} [options.output]
+ * @param {string} [options.path]
+ * @param {boolean} [options.recursive]
+ * @param {import("@hubsome/types").ResourceIdentifier} [options.resource]
+ * @param {import("@hubsome/types").ResourceUUID} [options.resource_uuid]
+ * @param {string} [options.size]
  * @returns 
  */
 export default function(fileArray, options) {
-
-    let result;
+    let result = [];
     const setting = core.cache.core.get("setting");
     switch (arguments.length) {
         case 1:
@@ -125,8 +132,8 @@ export default function(fileArray, options) {
 
     /**
      * 
-     * @param {array} result 
-     * @returns 
+     * @param {object[]} result 
+     * @returns {object[]} the filtered array of objects
      */
     function filterResults(result) {
         switch (options.type) {
@@ -195,6 +202,9 @@ export default function(fileArray, options) {
                 break;
             case "custom":
             default:
+                if (options.type !== "custom") {
+                    options.type = "custom"
+                }
                 switch (options.path) {
                     case undefined:
                         break;

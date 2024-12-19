@@ -1,5 +1,11 @@
 import { format } from "../helper/index.js";
 
+/**
+ * 
+ * @param {object} item 
+ * @param {string} selector 
+ * @returns 
+ */
 function getSortProperty(item, selector) {
     if (!item) {
         return 0
@@ -15,6 +21,12 @@ function getSortProperty(item, selector) {
     return item[selector]
 }
 
+/**
+ * 
+ * @param {any[]} array 
+ * @param {string} query 
+ * @returns {any[]} the sorted input array
+ */
 function sortByQuery(array, query) {
     try {
         if (/:/gm.test(query)) {
@@ -67,6 +79,13 @@ function sortByQuery(array, query) {
     }
 }
 
+/**
+ * 
+ * @param {any[]} array 
+ * @param {"by_day" | "past_days_by_day" | "full_month_by_day"} method 
+ * @param {string} key e.g. created_at or updated_at
+ * @returns {any[] | object} the sorted input
+ */
 function sortByDate(array, method, key) {
     try {
         switch (method) {

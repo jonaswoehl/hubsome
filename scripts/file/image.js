@@ -1,6 +1,12 @@
 import sharp from "sharp";
 import { pdfToPng } from "pdf-to-png-converter";
 
+/**
+ * 
+ * @param {Buffer} buffer 
+ * @param {number} targetDimension 
+ * @returns {Promise<Buffer>}
+ */
 async function createFavicon(buffer, targetDimension) {
     const image = sharp(buffer).resize(targetDimension, targetDimension, {
         fit: sharp.fit.cover,
@@ -8,6 +14,13 @@ async function createFavicon(buffer, targetDimension) {
     return await image.toFormat("png").toBuffer()
 }
 
+/**
+ * 
+ * @param {Buffer} buffer 
+ * @param {string} sourceFileType 
+ * @param {string} targetFileType 
+ * @returns {Promise<Buffer>}
+ */
 async function convert (buffer, sourceFileType, targetFileType) {
     try {
         switch (sourceFileType) {
@@ -19,6 +32,14 @@ async function convert (buffer, sourceFileType, targetFileType) {
     }
 }
 
+/**
+ * 
+ * @param {Buffer} buffer 
+ * @param {string} sourceFileType 
+ * @param {string} targetFileType 
+ * @param {number} targetWidth 
+ * @returns {Promise<Buffer>}
+ */
 async function resize(buffer, sourceFileType, targetFileType, targetWidth) {
     try {
         let image;

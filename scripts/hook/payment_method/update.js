@@ -18,6 +18,11 @@ const core = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").PaymentMethod} paymentMethodData 
+ * @returns {Promise<import("@hubsome/types").PaymentMethod>}
+ */
 export default async function (paymentMethodData) {
     try {
         console.log(paymentMethodData)

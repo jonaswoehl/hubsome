@@ -31,6 +31,11 @@ const file = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").File} fileData 
+ * @returns {Promise<import("@hubsome/types").File>} the updated file dataset
+ */
 export default async function (fileData) {
     try {
         const fileDataCurrent = await database.file.data.get(fileData.uuid);

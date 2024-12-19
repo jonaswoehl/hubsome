@@ -24,6 +24,11 @@ const core = {
 }
 import { create as createUuid } from "../../shared/uuid.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Field} fieldData 
+ * @returns {Promise<import("@hubsome/types").Field>}
+ */
 export default async function (fieldData) {
     try {
         const {

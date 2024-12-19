@@ -1,5 +1,10 @@
 import { getResourceByKey, get } from "../../../core/cache/core.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} paymentMethodUuid 
+ * @returns {Promise<string>} the paypal access token
+ */
 export default async function(paymentMethodUuid) {
     try {
         const paymentMethodData = getPaymentMethodData(paymentMethodUuid);
@@ -23,6 +28,11 @@ export default async function(paymentMethodUuid) {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} [paymentMethodUuid] defaults to the first payment method of type paypal, that could be found
+ * @returns {import("@hubsome/types").PaymentMethod}
+ */
 function getPaymentMethodData(paymentMethodUuid) {
     if (!paymentMethodUuid) {
         const paymentMethods = get("payment_method");
@@ -37,10 +47,14 @@ function getPaymentMethodData(paymentMethodUuid) {
         }
         paymentMethodUuid = defaultPayPal.uuid
     }
-    const paymentMethodData = getResourceByKey("payment_method", "uuid", paymentMethodUuid);
-    return paymentMethodData
+    return getResourceByKey("payment_method", "uuid", paymentMethodUuid)
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} paymentMethodUuid 
+ * @returns {string} the paypal api endpoint matching the paypal account details
+ */
 function getApiURL(paymentMethodUuid) {
     const paymentMethodData = getPaymentMethodData(paymentMethodUuid);
     return `https://api-m${paymentMethodData.config.sandbox ? ".sandbox" : ""}.paypal.com`

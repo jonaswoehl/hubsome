@@ -26,6 +26,13 @@ const session = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @param {string} password 
+ * @returns {Promise<void>}
+ */
 export default async function (resource, resourceUuid, password) {
     await database.shared.data.updateProperty(resource, resourceUuid, "password", encrypt(password));
     await initializeResource(resource);
@@ -33,5 +40,4 @@ export default async function (resource, resourceUuid, password) {
     for (const sessionId of sessionIds) {
         await core.cache.session.rebuild(resource === "user" ? "backend" : "frontend", sessionId)
     }
-    return true
 }

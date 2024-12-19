@@ -27,6 +27,11 @@ const hook = {
     "section/delete": sectionDelete
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} navigationUuid 
+ * @returns {Promise<void>}
+ */
 export default async function (navigationUuid) {
     await database.navigation.data.remove(navigationUuid);
     const sectionUuid = await database.resource_has_resource.all.getBySourceResourceAndCode("navigation", navigationUuid, "section");

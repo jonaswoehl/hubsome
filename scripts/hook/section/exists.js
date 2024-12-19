@@ -7,6 +7,11 @@ const database = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} sectionUuid 
+ * @returns {Promise<boolean>}
+ */
 export default async function (sectionUuid) {
     const sectionData = await database.section.data.get(sectionUuid);
     return sectionData ? true : false
