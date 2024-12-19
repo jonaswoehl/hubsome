@@ -1,4 +1,26 @@
-socket.on("_core/client/refresh", function (response) {
+class TargetData {
+    constructor(element) {
+        this.attributes = {};
+        for (const attribute of element.attributes) {
+            this.attributes[attribute.name] = attribute.value || null
+        }
+        this.tag = element.tagName.toLowerCase();
+        this.type = element.type ?? null;
+        switch (element.type) {
+            case "checkbox":
+                this.value = element.checked;
+                break;
+            case "number":
+                this.value = parseFloat(element.value);
+                break;
+            default:
+                this.value = element.value || null;
+                break;
+        }
+    }
+}
+
+socket.on("@hubsome/client/refresh", function (response) {
     const { 
         html, 
         css, 
@@ -9,7 +31,7 @@ socket.on("_core/client/refresh", function (response) {
     updateSiteFragment(html, css, js, url, query_selector);
 });
 
-socket.on("_core/client/redirect", function (response) {
+socket.on("@hubsome/client/redirect", function (response) {
     const { url, query } = response.data;
     const urlNew = new URL(url);
     if (query) {
@@ -20,11 +42,11 @@ socket.on("_core/client/redirect", function (response) {
     window.location.href = urlNew;
 })
 
-socket.on("_core/client/reload", function() {
+socket.on("@hubsome/client/reload", function() {
     window.location.reload()
 })
 
-socket.on("_core/client/focus", function(response) {
+socket.on("@hubsome/client/focus", function(response) {
     if (response.data.focus) {
         document.querySelector(response.data.query_selector).focus()
     } else {
@@ -32,17 +54,17 @@ socket.on("_core/client/focus", function(response) {
     }
 });
 
-socket.on("_core/client/value", function(response) {
+socket.on("@hubsome/client/value", function(response) {
     document.querySelector(response.data.query_selector).value = response.data.value;
 });
 
-socket.on("_core/client/delete-param", function(response) {
+socket.on("@hubsome/client/delete-param", function(response) {
     const urlCurrent = new URL(window.location);
     urlCurrent.searchParams.delete(response.data.key);
     window.history.pushState({}, "", urlCurrent);
 })
 
-socket.on("_core/client/clear-params", function() {
+socket.on("@hubsome/client/clear-params", function() {
     const urlCurrent = new URL(window.location);
     const deleteKey = [];
     for (const key of urlCurrent.searchParams.keys()) {
@@ -54,13 +76,13 @@ socket.on("_core/client/clear-params", function() {
     window.history.pushState({}, "", urlCurrent);
 })
 
-socket.on("_core/client/set-param", function(response) {
+socket.on("@hubsome/client/set-param", function(response) {
     const urlCurrent = new URL(window.location);
     urlCurrent.searchParams.set(response.data.key, response.data.value);
     window.history.pushState({}, "", urlCurrent);
 })
 
-socket.on("_core/client/render-async", function (response) {
+socket.on("@hubsome/client/render-async", function (response) {
     const target = document.querySelector(`[data-async-uuid="${response.uuid}"]`);
     if (!target) {
         return
@@ -71,7 +93,7 @@ socket.on("_core/client/render-async", function (response) {
     target.replaceWith(htmlRange);
 });
 
-socket.on("_core/client/execute", function(response) {
+socket.on("@hubsome/client/execute", function(response) {
     if (response.status !== "success") {
         return
     }
@@ -80,7 +102,7 @@ socket.on("_core/client/execute", function(response) {
     } catch(error) {}
 });
 
-socket.on("_core/client/download", function(response) {
+socket.on("@hubsome/client/download", function(response) {
     switch (response.status) {
         case "success":
             return downloadBuffer(response.data.buffer, response.data.name);
@@ -110,6 +132,11 @@ function downloadBuffer(buffer, fileName) {
     tempLink.remove();
 }
 
+/**
+ * 
+ * @param {string|Element} parentElement 
+ * @returns 
+ */
 function initializeAsync(parentElement) {
     const target = parentElement ?? document;
     const templateElements = target.querySelectorAll("[data-async-uuid]");
@@ -122,28 +149,11 @@ function initializeAsync(parentElement) {
     socket.emit("register-async", asyncUuid.length > 0 ? asyncUuid : null);
 }
 
-class TargetData {
-    constructor(element) {
-        this.attributes = {};
-        for (const attribute of element.attributes) {
-            this.attributes[attribute.name] = attribute.value || null
-        }
-        this.tag = element.tagName.toLowerCase();
-        this.type = element.type ?? null;
-        switch (element.type) {
-            case "checkbox":
-                this.value = element.checked;
-                break;
-            case "number":
-                this.value = parseFloat(element.value);
-                break;
-            default:
-                this.value = element.value || null;
-                break;
-        }
-    }
-}
-
+/**
+ * 
+ * @param {string|Element} parentElement 
+ * @returns 
+ */
 function initializeListener(parentElement) {
     const target = parentElement ?? document;
     const listenerElements = target.querySelectorAll(":scope[data-listener-event], [data-listener-event]");
@@ -183,6 +193,11 @@ function initializeListener(parentElement) {
                 listener.removeEventListener(listenerEvent, executeForListener);
                 listener.addEventListener(listenerEvent, executeForListener);
                 const timeout = [];
+
+                /**
+                 * 
+                 * @param {Event} event 
+                 */
                 function executeForListener(event) {
                     event.preventDefault();
                     if (listenerTimeout) {
@@ -197,6 +212,10 @@ function initializeListener(parentElement) {
                     } else {
                         executeDispatch();
                     }
+
+                    /**
+                     * 
+                     */
                     function executeDispatch() {
                         const eventObject = new Event(listenerTargetEvent, {
                             cancelable: true
@@ -212,6 +231,12 @@ function initializeListener(parentElement) {
                 }
                 continue
             }
+
+            /**
+             * 
+             * @param {*} target 
+             * @returns 
+             */
             function getListenerForOptions(target) {
                 return {
                     preventDefault: function() {
@@ -243,6 +268,11 @@ function initializeListener(parentElement) {
             listener.removeEventListener(listenerEvent, executeListener);
             listener.addEventListener(listenerEvent, executeListener);
             const timeout = [];
+
+            /**
+             * 
+             * @param {Event} event 
+             */
             function executeListener(event) {
                 event.preventDefault();
                 if (listenerTimeout) {
@@ -257,6 +287,11 @@ function initializeListener(parentElement) {
                 } else {
                     executeSocket();
                 }
+
+                /**
+                 * 
+                 * @returns 
+                 */
                 async function executeSocket() {
                     // necessary in case a child element of the listener target triggers the event
                     const target = event.target.dataset.listenerUuid ? event.target : event.target.closest("[data-listener-uuid]")
@@ -292,6 +327,11 @@ function initializeListener(parentElement) {
                             transferTarget(target, listenerName);
                             return;
                     }
+
+                    /**
+                     * 
+                     * @param {*} trigger 
+                     */
                     function emitSocket(trigger) {
                         socket.emit("listener", {
                             uuid: listenerUuid,
@@ -318,6 +358,12 @@ function initializeListener(parentElement) {
                         }
                     }
     
+                    /**
+                     * 
+                     * @param {Element} item 
+                     * @param {string} receiveName 
+                     * @returns 
+                     */
                     async function transferTarget(item, receiveName) {
                         if (!(item.tagName === "INPUT" && item.type === "file")) {
                             return
@@ -339,6 +385,11 @@ function initializeListener(parentElement) {
     }
 }
 
+/**
+ * 
+ * @param {Element} item 
+ * @returns 
+ */
 function readFile(item) {
     return new Promise(function(resolve, reject) {
         const reader = new FileReader();
@@ -351,6 +402,14 @@ function readFile(item) {
     })
 }
 
+/**
+ * 
+ * @param {string} html 
+ * @param {string} css 
+ * @param {string} js 
+ * @param {string} url 
+ * @param {string} selector 
+ */
 function updateSiteFragment(html, css, js, url, selector) {
     const htmlRange = document.createRange().createContextualFragment(html);
     const regex = /\,\s/gm;
@@ -361,10 +420,15 @@ function updateSiteFragment(html, css, js, url, selector) {
     } else {
         replace(selector)
     }
+
+    /**
+     * 
+     * @param {string} selector 
+     */
     function replace(selector) {
         const replacement = htmlRange.querySelector(selector);
         // replacement.appendChild(script)
-        document.querySelector(selector).replaceWith(replacement);
+        document.querySelector(selector)?.replaceWith(replacement);
         // document.querySelector('script[data-core-type="inject"]').innerHTML = js;
         eval(js)
         // document.querySelector('style[data-core-type="inject"]').innerHTML = css;

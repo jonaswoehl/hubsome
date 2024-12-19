@@ -17,7 +17,7 @@ export default function(identifier, method, options) {
     try {
         const uuid = crypto.randomUUID();
         (async function() {
-            const cacheCoreExtension = core.cache.core.get("extension", false);
+            const cacheCoreExtension = core.cache.core.get("extension");
             if (cacheCoreExtension === null) {
                 return
             }
@@ -50,7 +50,7 @@ export default function(identifier, method, options) {
                         ...data
                     }
                 );
-                addSessionCallback(options.data.root.session.id, uuid, result, "_core/client/render-async")
+                addSessionCallback(options.data.root.session.id, uuid, result, "@hubsome/client/render-async")
                 return
             }
             // method was called asynchronously
@@ -68,7 +68,7 @@ export default function(identifier, method, options) {
                         ...data
                     }
                 );
-                addSessionCallback(options.data.root.session.id, uuid, result, "_core/client/render-async");
+                addSessionCallback(options.data.root.session.id, uuid, result, "@hubsome/client/render-async");
             }
         })();
         if (options.data) {

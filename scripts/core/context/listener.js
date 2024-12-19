@@ -99,9 +99,8 @@ async function get(sessionId, clientUuid, target) {
                         clientUuid,
                         uuid,
                         data,
-                        "_core/client/refresh"
+                        "@hubsome/client/refresh"
                     )
-                    return true
                 },
                 //
                 reload: function() {
@@ -111,7 +110,7 @@ async function get(sessionId, clientUuid, target) {
                         clientUuid,
                         shared.uuid.create(),
                         null,
-                        "_core/client/reload"
+                        "@hubsome/client/reload"
                     )
                     return true
                 },
@@ -128,7 +127,7 @@ async function get(sessionId, clientUuid, target) {
                             url: `${setting.core.link.root.url}${siteData.url}`,
                             query: cacheSession.connection.request.query
                         },
-                        "_core/client/redirect"
+                        "@hubsome/client/redirect"
                     )
                     return true
                 },
@@ -142,7 +141,7 @@ async function get(sessionId, clientUuid, target) {
                             buffer: fileBuffer, 
                             name: fileName
                         },
-                        "_core/client/download"
+                        "@hubsome/client/download"
                     )
                     return true
                 },
@@ -156,7 +155,7 @@ async function get(sessionId, clientUuid, target) {
                             method,
                             data: parameters
                         },
-                        "_core/client/execute"
+                        "@hubsome/client/execute"
                     )
                     return true
                 },
@@ -170,7 +169,7 @@ async function get(sessionId, clientUuid, target) {
                             query_selector: querySelector,
                             focus: focus ? focus : true
                         },
-                        "_core/client/focus"
+                        "@hubsome/client/focus"
                     )
                     return true
 
@@ -185,7 +184,7 @@ async function get(sessionId, clientUuid, target) {
                             query_selector: querySelector,
                             value: value ? value : ""
                         },
-                        "_core/client/value"
+                        "@hubsome/client/value"
                     )
                     return true
                 },
@@ -201,7 +200,7 @@ async function get(sessionId, clientUuid, target) {
                             key: key,
                             value: value
                         },
-                        "_core/client/set-param"
+                        "@hubsome/client/set-param"
                     )
                     return true
                 },
@@ -214,7 +213,7 @@ async function get(sessionId, clientUuid, target) {
                         clientUuid,
                         uuid,
                         null,
-                        "_core/client/clear-params"
+                        "@hubsome/client/clear-params"
                     )
                     return true
                 },
@@ -229,7 +228,7 @@ async function get(sessionId, clientUuid, target) {
                         {
                             key: key
                         },
-                        "_core/client/delete-param"
+                        "@hubsome/client/delete-param"
                     )
                     return true
                 },
@@ -242,7 +241,7 @@ async function get(sessionId, clientUuid, target) {
                             query_selector: querySelector,
                             class: className
                         },
-                        "_core/client/add-class"
+                        "@hubsome/client/add-class"
                     )
                     return true
                 },
@@ -255,7 +254,7 @@ async function get(sessionId, clientUuid, target) {
                             query_selector: querySelector,
                             class: className
                         },
-                        "_core/client/remove-class"
+                        "@hubsome/client/remove-class"
                     )
                     return true
                 },
@@ -269,7 +268,7 @@ async function get(sessionId, clientUuid, target) {
                             name: attributeName,
                             value: attributeValue
                         },
-                        "_core/client/add-data-attribute"
+                        "@hubsome/client/add-data-attribute"
                     )
                     return true
                 },

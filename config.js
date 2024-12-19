@@ -28,7 +28,7 @@ const app = {
     runtime: {
         path: "static",
         directory: "runtime",
-        alias: "hubsome"
+        alias: "@hubsome"
     },
     view: {
         path: null,

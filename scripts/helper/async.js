@@ -12,7 +12,7 @@ export default function(options) {
     try {
         const uuid = shared.uuid.create();
         try {
-            addSessionCallback(options.data.root.session.id, uuid, options.fn(this), "_core/client/render-async");
+            addSessionCallback(options.data.root.session.id, uuid, options.fn(this), "@hubsome/client/render-async");
         } catch(error) {
             throw error
         }

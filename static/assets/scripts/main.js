@@ -436,7 +436,7 @@ for (const item of placeholder) {
     })
 }
 
-socket.on("_core/client/refresh", function() {
+socket.on("@hubsome/client/refresh", function() {
     console.log("REFRESHED")
 })
 

@@ -1,4 +1,4 @@
-import { addClientCallback, addSessionCallback, sessionClient } from "../socket/connection.js";
+import { addSessionCallback } from "../socket/connection.js";
 import { getDataFromHash, getAsyncTag } from "./shared.js";
 import * as shared from "../shared/index.js"
 import Handlebars from "handlebars";
@@ -27,7 +27,7 @@ export default function(route, options) {
                     const [ endpoint, action ] = route.split("/");
                     result = await hook["api/route/registered"](options.data.root.session.id, endpoint, action, getDataFromHash(options.hash, "query"), options.hash.method, false);
                 }
-                addSessionCallback(options.data.root.session.id, uuid, options.fn(result), "_core/client/render-async");
+                addSessionCallback(options.data.root.session.id, uuid, options.fn(result), "@hubsome/client/render-async");
             } catch(error) {
                 throw error
             }

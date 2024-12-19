@@ -26,19 +26,19 @@ export default function (url, options) {
                     }
                 }
                 const response = await fetch(urlObject.toString(), {
-                    method: options.method ?? "get",
+                    method: options.hash.method ?? "get",
                     headers: getDataFromHash(options.hash, "header") ?? undefined
                 })
                 const result = await response.json();
                 data.loading = false;
                 data.raw = JSON.stringify(result, null, 2);
                 options.data = data;
-                addSessionCallback(options.data.root.session.id, uuid, options.fn(result, options), "_core/client/render-async")
+                addSessionCallback(options.data.root.session.id, uuid, options.fn(result, options), "@hubsome/client/render-async")
             } catch(error) {
                 data.loading = false;
                 data.error = error;
                 options.data = data;
-                addSessionCallback(options.data.root.session.id, uuid, options.fn(this, options), "_core/client/render-async")
+                addSessionCallback(options.data.root.session.id, uuid, options.fn(this, options), "@hubsome/client/render-async")
             }
         }).bind(this)();
         data.loading = true;
