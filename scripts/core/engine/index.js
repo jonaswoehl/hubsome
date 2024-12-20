@@ -562,9 +562,10 @@ function initializeFrontend() {
 }
 
 export { 
+    Engine,
     backend, 
     frontend, 
     helperBackend, 
     helperFrontend, 
-    initializeFrontend 
+    initializeFrontend
 }

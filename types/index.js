@@ -201,7 +201,6 @@
 /**
  * 
  * @callback ExtensionArguments
- * @param {object | object[]} target
  * @param {object | null} options
  * @param {object} context
  * @param {Context} utility
@@ -310,7 +309,7 @@
  * @property {function} database.initialize
  * @property {object} email
  * @property {function} email.send
- * @property {object} engine
+ * @property {import("../scripts/core/engine/index.js").Engine} engine
  * @property {object} locale
  * @property {function} locale.localize
  * @property {function} locale.isSupported

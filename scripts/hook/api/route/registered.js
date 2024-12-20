@@ -30,8 +30,8 @@ const extension = {
  * @param {string} endpoint the first parameter after the /api namespace: https://{{app_url}}/api/{{endpoint}}/{{action}}
  * @param {string} action the second parameter after the /api namespace: https://{{app_url}}/api/{{endpoint}}/{{action}}
  * @param {object | null} options the query paramters for get requests or the body for post requests
- * @param {import("@hubsome/types").HTTPMethod} httpMethod 
- * @param {boolean} externalCall wether the route was called via an http request or internally via hook or helper
+ * @param {import("@hubsome/types").HTTPMethod} [httpMethod] 
+ * @param {boolean} [externalCall] wether the route was called via an http request or internally via hook or helper
  * @returns {Promise<object | null>} the result of the external script
  */
 export default async function (sessionId, endpoint, action, options, httpMethod, externalCall) {

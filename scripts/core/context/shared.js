@@ -23,12 +23,19 @@ async function get(sessionId, target) {
         }
         const engine = await import("../engine/index.js");
         return {
+            /**
+             * 
+             * @param {string} route 
+             * @param {object} query 
+             * @param {import("@hubsome/types").HTTPMethod} [method] 
+             * @returns 
+             */
             api: function(route, query, method) {
                 if (route in apiContext) {
                     return apiContext[route](sessionId, query)
                 }
                 const [ endpoint, action ] = route.split("/");
-                return hook["api/route/registered"](sessionId, endpoint, action, query, method.toLowerCase(), false);
+                return hook["api/route/registered"](sessionId, endpoint, action, query, method?.toLowerCase(), false);
             },
             core: config,
             database: {
