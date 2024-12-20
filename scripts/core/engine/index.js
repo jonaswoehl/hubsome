@@ -394,7 +394,7 @@ class Engine {
      * @param {number} [fileOptions.width]
      * @param {number} [fileOptions.height]
      * @param {boolean} [fileOptions.compile_css]
-     * @returns 
+     * @returns {Promise<Buffer | string>}
      */
     async renderToFile(output, options, fileOptions) {
         function isPath(item) {

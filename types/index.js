@@ -353,8 +353,7 @@
 /**
  * @typedef {object} ContextExtension
  * @property {Extension} extension
- * @property {object} socket
- * @property {SocketEmit} socket.emit
+ * @property {SocketClient} socket
  * @property {object} store
  * @property {StoreGet} store.get
  * @property {StoreUpdate} store.update
@@ -371,8 +370,13 @@
  * @property {SessionData} session
  */
 
+/**
+ * @typedef {import("../scripts/core/server/websocket.js").Server} SocketServer
+ */
 
-
+/**
+ * @typedef {SocketServer["SocketClient"]["prototype"]} SocketClient
+ */
 
 /**
  * @typedef {string} ResourceUUID a slug
