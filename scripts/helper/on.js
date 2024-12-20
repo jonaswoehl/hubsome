@@ -7,17 +7,17 @@ import Handlebars from "handlebars";
 /**
  * 
  * @param {import("@hubsome/types").ListenerEvent} event 
- * @param {string} listener 
+ * @param {string | null} listener 
  * @param {import("@hubsome/types").HelperOptions} options 
- * @returns 
+ * @returns {string} the data attributes needed for the client listener functionality
  */
 export default function (event, listener, options) {
     try {
-        // if (arguments.length === 2) {
-        //     event = arguments[0];
-        //     listener = null;
-        //     options = arguments[1];
-        // }
+        if (arguments.length === 2) {
+            event = arguments[0];
+            listener = null;
+            options = arguments[1];
+        }
         const listenerTheme = options.data.engine.identifier === "frontend" ? core.cache.theme.get("listener") : core.cache.core.get("listener");
         if (!listenerTheme) {
             throw "no listeners found in theme"
@@ -32,7 +32,7 @@ export default function (event, listener, options) {
         const uuid = create();
         const listenerOptions = {
             timeout: options.hash.timeout && typeof options.hash.timeout === "number" ? options.hash.timeout : false,
-            once: options.hash.once && options.hash.once === true ? true : false
+            once: options.hash.once ?? false
         };
         addSessionListener(options.data.root.session.id, options.data.engine.identifier, uuid, listener, event, getDataFromHash(options.hash, "option"), listenerOptions);
         const listenerDataset = [];
