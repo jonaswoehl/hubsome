@@ -1,7 +1,7 @@
 const functional = ["download", "signin", "signout"];
 const frontend = ["index", "share"];
 const statics = ["assets", "media"];
-const routes = ["backend", "api", "hubsome"];
+const routes = ["backend", "api", "@hubsome"];
 import { siteMap } from "../../routes/frontend/site.js";
 
 const invalidCharacter = /\s|,|_|\/|\.|[äÄöÖüÜß]/;

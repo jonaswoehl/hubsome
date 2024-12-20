@@ -237,7 +237,7 @@ async function getListener(themeData) {
         }
         const listenerDefaultPrefixed = {};
         for (const [ key, value ] of Object.entries(listenerDefault)) {
-            listenerDefaultPrefixed[`hubsome/${key}`] = value
+            listenerDefaultPrefixed[`@hubsome/${key}`] = value
         }
         const listenerObject = {
             ...listener.default,
