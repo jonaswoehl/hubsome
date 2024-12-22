@@ -1,5 +1,9 @@
 import connection from "../setup/connection.js";
 
+/**
+ * 
+ * @returns {Promise<object[] | null>}
+ */
 function get() {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -14,6 +18,12 @@ function get() {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} sourceResource 
+ * @param {import("@hubsome/types").ResourceUUID} sourceResourceUuid 
+ * @returns {Promise<object[] | null>}
+ */
 function getBySourceResource(sourceResource, sourceResourceUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -31,11 +41,11 @@ function getBySourceResource(sourceResource, sourceResourceUuid) {
 
 /**
  * 
- * @param {string} sourceResource 
- * @param {string} sourceResourceUuid 
+ * @param {import("@hubsome/types").ResourceIdentifier} sourceResource 
+ * @param {import("@hubsome/types").ResourceUUID} sourceResourceUuid 
  * @param {string} code 
- * @param {boolean} [fullDataset]
- * @returns either null or an array of uuids of the requested resource
+ * @param {boolean} [fullDataset] if `true`, object representations of the full inserts are returned, else only the target resource uuid; defaults to `false`
+ * @returns {Promise<import("@hubsome/types").ResourceUUID[] | object[] | null>}
  */
 function getBySourceResourceAndCode(sourceResource, sourceResourceUuid, code, fullDataset) {
     return new Promise(function (resolve, reject) {
@@ -60,6 +70,12 @@ function getBySourceResourceAndCode(sourceResource, sourceResourceUuid, code, fu
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} targetResource 
+ * @param {import("@hubsome/types").ResourceUUID} targetResourceUuid 
+ * @returns {Promise<object[] | null>}
+ */
 function getByTargetResource(targetResource, targetResourceUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -77,11 +93,11 @@ function getByTargetResource(targetResource, targetResourceUuid) {
 
 /**
  * 
- * @param {*} sourceResource 
- * @param {*} sourceResourceUuid 
- * @param {*} code 
- * @param {*} dataArray 
- * @returns 
+ * @param {import("@hubsome/types").ResourceIdentifier} sourceResource 
+ * @param {import("@hubsome/types").ResourceUUID} sourceResourceUuid 
+ * @param {string} code 
+ * @param {{target_resource_uuid:import("@hubsome/types").ResourceUUID,target_resource:import("@hubsome/types").ResourceIdentifier,config:object|null}[]} dataArray 
+ * @returns {Promise<void>}
  */
 function update(sourceResource, sourceResourceUuid, code, dataArray) {
     return new Promise(async function (resolve, reject) {
@@ -111,6 +127,15 @@ function update(sourceResource, sourceResourceUuid, code, dataArray) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} sourceResource 
+ * @param {*} sourceResourceData 
+ * @param {{resource:import("@hubsome/types").ResourceIdentifier,code:string}[]} extendableResources 
+ * @param {object} [options] 
+ * @param {string} [options.selector]
+ * @returns {Promise<void>}
+ */
 async function updateExtendableResources(sourceResource, sourceResourceData, extendableResources, options) {
     for (const { resource, code } of extendableResources) {
         await update(sourceResource, sourceResourceData.uuid, code, sourceResourceData[code]?.map(function(item) {
@@ -120,9 +145,15 @@ async function updateExtendableResources(sourceResource, sourceResourceData, ext
             }
         }) ?? null)
     }
-    return true
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} sourceResource 
+ * @param {import("@hubsome/types").ResourceUUID} sourceResourceUuid 
+ * @param {string} code 
+ * @returns {Promise<void>}
+ */
 function clearBySourceResourceAndUuidAndCode(sourceResource, sourceResourceUuid, code) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -138,6 +169,12 @@ function clearBySourceResourceAndUuidAndCode(sourceResource, sourceResourceUuid,
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} sourceResource 
+ * @param {import("@hubsome/types").ResourceUUID} sourceResourceUuid 
+ * @returns {Promise<void>}
+ */
 function clearBySourceResourceAndUuid(sourceResource, sourceResourceUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -153,6 +190,12 @@ function clearBySourceResourceAndUuid(sourceResource, sourceResourceUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} targetResource 
+ * @param {import("@hubsome/types").ResourceUUID} targetResourceUuid 
+ * @returns {Promise<void>}
+ */
 function clearByTargetResourceAndUuid(targetResource, targetResourceUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -168,6 +211,12 @@ function clearByTargetResourceAndUuid(targetResource, targetResourceUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid
+ * @returns {Promise<void>} 
+ */
 function removeResource(resource, resourceUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({

@@ -716,4 +716,40 @@
  * @typedef {import("express").Request & HTTPRequestAddition} HTTPRequest
  */
 
+/**
+ * @typedef {object} DatabaseConnectionOptions
+ * @property {number} connectionLimit
+ * @property {string} host
+ * @property {string} database
+ * @property {number | string} port
+ * @property {string} user
+ * @property {string} password
+ */
+
+/**
+ * @typedef {object} DatabaseTableDefinition
+ * @property {Object.<string,DatabaseColumnDefinition>} column
+ * @property {object} insert
+ * @property {function} defaultInsertCheck
+ * @property {function} deleteColumnCheck
+ */
+
+/**
+ * @typedef {object} DatabaseColumnDefinition
+ * @property {string} type
+ * @property {string} [name]
+ * @property {boolean} [required]
+ * @property {boolean} [unique]
+ * @property {boolean} [unsigned]
+ * @property {boolean} [auto_increment]
+ * @property {boolean} [localize]
+ * @property {any} [default]
+ * @property {string} [on_update]
+ */
+
+/**
+ * @typedef {object} DatabaseCoreTableDefinition
+ * @property {DatabaseTableDefinition} setup
+ */
+
 export {}

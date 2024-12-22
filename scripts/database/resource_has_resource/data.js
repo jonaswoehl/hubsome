@@ -1,5 +1,15 @@
 import connection from "../setup/connection.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} sourceResourceUuid 
+ * @param {import("@hubsome/types").ResourceIdentifier} sourceResource 
+ * @param {import("@hubsome/types").ResourceUUID} targetResourceUuid 
+ * @param {import("@hubsome/types").ResourceIdentifier} targetResource 
+ * @param {string} code 
+ * @param {object | null} config 
+ * @returns {Promise<void>}
+ */
 function add(sourceResourceUuid, sourceResource, targetResourceUuid, targetResource, code, config) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -15,6 +25,16 @@ function add(sourceResourceUuid, sourceResource, targetResourceUuid, targetResou
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} sourceResourceUuid 
+ * @param {import("@hubsome/types").ResourceIdentifier} sourceResource 
+ * @param {import("@hubsome/types").ResourceUUID} targetResourceUuid 
+ * @param {import("@hubsome/types").ResourceIdentifier} targetResource 
+ * @param {string} code 
+ * @param {number} [limit] 
+ * @returns {Promise<void>}
+ */
 function remove(sourceResourceUuid, sourceResource, targetResourceUuid, targetResource, code, limit) {
     return new Promise(function(resolve, reject) {
         connection.query({

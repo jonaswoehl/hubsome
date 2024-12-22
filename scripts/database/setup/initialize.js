@@ -1,11 +1,17 @@
 import connection from "./connection.js";
 import mysql from "mysql";
+/** @type {Object.<string,import("@hubsome/types").DatabaseCoreTableDefinition>} */
 import * as tablesCore from "../index.js";
+import Connection from "mysql/lib/Connection.js";
 
 /**
  * 
- * @param {object} tables 
- * @param {object} options 
+ * @param {import("@hubsome/types").DatabaseTableDefinition | null} [tables] 
+ * @param {object} [options] 
+ * @param {boolean} [options.simulate] if true, actions are only logged to the console but no changes are made to the database
+ * @param {import("@hubsome/types").DatabaseConnectionOptions} [options.connection] connection options to a database other than the core one can be passed in alongside the custom tables object
+ * @param {boolean} [options.internal] indicates, wether the core database should be initialized, thus no tables input required in this case
+ * @returns {Promise<void>}
  */
 export default async function (tables, options) {
     let {
@@ -19,6 +25,7 @@ export default async function (tables, options) {
 
     if (customConnection) {
         const { database: database_name } = customConnection;
+        /** @type {Connection} */
         customConnection = mysql.createConnection({
             ...customConnection,
             database: undefined
@@ -105,6 +112,12 @@ export default async function (tables, options) {
     }
 }
 
+/**
+ * 
+ * @param {string} tableName 
+ * @param {Connection} [customConnection] 
+ * @returns 
+ */
 function tableExists(tableName, customConnection) {
     return new Promise(function (resolve, reject) {
         (customConnection ?? connection).query({
@@ -129,6 +142,12 @@ function tableExists(tableName, customConnection) {
     })
 }
 
+/**
+ * 
+ * @param {string} name 
+ * @param {Connection} customConnection
+ * @returns {Promise<void>}
+ */
 function createDatabase(name, customConnection) {
     return new Promise(function(resolve, reject) {
         customConnection.query({
@@ -144,6 +163,12 @@ function createDatabase(name, customConnection) {
     })
 }
 
+/**
+ * 
+ * @param {string} name 
+ * @param {Connection} customConnection
+ * @returns {Promise<void>}
+ */
 function useDatabase(name, customConnection) {
     return new Promise(function(resolve, reject) {
         customConnection.query({
@@ -159,6 +184,13 @@ function useDatabase(name, customConnection) {
     })
 }
 
+/**
+ * 
+ * @param {string} tableName 
+ * @param {Object.<string,import("@hubsome/types").DatabaseColumnDefinition>} columns 
+ * @param {Connection} [customConnection] 
+ * @returns 
+ */
 function createTable(tableName, columns, customConnection) {
     return new Promise(function (resolve, reject) {
         const primaryKey = [];
@@ -212,6 +244,11 @@ function createTable(tableName, columns, customConnection) {
     })
 }
 
+/**
+ * 
+ * @param {string} query 
+ * @returns {string} the sanitized query
+ */
 function sanitizeQuery(query) {
     const querySanitized = query.replaceAll(/(?<=^|\s)(default|code)(?=\s)/gm, function(match) {
         return `\`${match}\``
@@ -220,6 +257,13 @@ function sanitizeQuery(query) {
 
 }
 
+/**
+ * 
+ * @param {string} table 
+ * @param {object} insertObject 
+ * @param {Connection} [customConnection] 
+ * @returns 
+ */
 function createDefaultInsert(table, insertObject, customConnection) {
     return new Promise(function (resolve, reject) {
         (customConnection ?? connection).query({
@@ -235,6 +279,13 @@ function createDefaultInsert(table, insertObject, customConnection) {
     })
 }
 
+/**
+ * 
+ * @param {string} tableName 
+ * @param {import("@hubsome/types").DatabaseColumnDefinition} columnData 
+ * @param {Connection} [customConnection] 
+ * @returns {Promise<void>}
+ */
 function createColumn(tableName, columnData, customConnection) {
     return new Promise(function (resolve, reject) {
         let queryString = `ALTER TABLE ?? ADD COLUMN ${columnData.name} ${columnData.type}`;
@@ -264,6 +315,12 @@ function createColumn(tableName, columnData, customConnection) {
     })
 }
 
+/**
+ * 
+ * @param {string} tableName 
+ * @param {Connection} [customConnection] 
+ * @returns {Promise<object[]>}
+ */
 function getColumns(tableName, customConnection) {
     return new Promise(function (resolve, reject) {
         (customConnection ?? connection).query({
@@ -286,6 +343,13 @@ function getColumns(tableName, customConnection) {
     })
 }
 
+/**
+ * 
+ * @param {string} tableName 
+ * @param {string} columnName 
+ * @param {Connection} [customConnection] 
+ * @returns {Promise<void>}
+ */
 function deleteColumn(tableName, columnName, customConnection) {
     return new Promise(async function (resolve, reject) {
         try {
@@ -304,6 +368,14 @@ function deleteColumn(tableName, columnName, customConnection) {
     })
 }
 
+/**
+ * 
+ * @param {string} tableName 
+ * @param {string} columnIdentifier 
+ * @param {any} valueIdentifier 
+ * @param {Connection} [customConnection] 
+ * @returns {Promise<void>}
+ */
 function deleteDefaultInsert(tableName, columnIdentifier, valueIdentifier, customConnection) {
     return new Promise(function(resolve, reject) {
         (customConnection ?? connection).query({
@@ -319,6 +391,13 @@ function deleteDefaultInsert(tableName, columnIdentifier, valueIdentifier, custo
     })
 }
 
+/**
+ * 
+ * @param {string} tableName 
+ * @param {string} columnName 
+ * @param {Connection} [customConnection] 
+ * @returns {Promise<void>}
+ */
 function dropIndex(tableName, columnName, customConnection) {
     return new Promise(function(resolve, reject) {
         (customConnection ?? connection).query({
@@ -334,6 +413,13 @@ function dropIndex(tableName, columnName, customConnection) {
     })
 }
 
+/**
+ * 
+ * @param {string} tableName 
+ * @param {object} columnData 
+ * @param {Connection} [customConnection] 
+ * @returns {Promise<boolean>}
+ */
 function columnExists(tableName, columnData, customConnection) {
     return new Promise(function (resolve, reject) {
         (customConnection ?? connection).query({
@@ -358,6 +444,11 @@ function columnExists(tableName, columnData, customConnection) {
     })
 }
 
+/**
+ * @param {string} tableName
+ * @param {Connection} [customConnection]
+ * @returns {Promise<[[], []] | null>}
+ */
 function getAllRecords(tableName, customConnection) {
     return new Promise(function(resolve, reject) {
         (customConnection ?? connection).query({
@@ -380,6 +471,13 @@ function getAllRecords(tableName, customConnection) {
     })
 }
 
+/**
+ * 
+ * @param {string} nameOld 
+ * @param {string} nameNew 
+ * @param {Connection} [customConnection] 
+ * @returns {Promise<void>}
+ */
 function renameTable(nameOld, nameNew, customConnection) {
     return new Promise(function(resolve, reject) {
         (customConnection ?? connection).query({
@@ -395,6 +493,12 @@ function renameTable(nameOld, nameNew, customConnection) {
     })
 }
 
+/**
+ * 
+ * @param {string} tableName 
+ * @param {Connection} [customConnection] 
+ * @returns {Promise<void>}
+ */
 function deleteTable(tableName, customConnection) {
     return new Promise(function(resolve, reject) {
         (customConnection ?? connection).query({

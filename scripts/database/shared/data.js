@@ -3,7 +3,14 @@ import * as database from "../index.js";
 import { getResourceByKey } from "../../core/cache/core.js";
 import { clearBySourceResourceAndUuid } from "../resource_has_resource/all.js";
 import { getColumns } from "../setup/initialize.js";
+import { create as createUuid } from "../../shared/uuid.js";
 
+/**
+ * 
+ * @param {{uuid:import("@hubsome/types").ResourceUUID,created_by:import("@hubsome/types").ResourceUUID}} resourceData 
+ * @param {import("@hubsome/types").ResourceIdentifier} resourceCode 
+ * @returns {Promise<void>}
+ */
 function create(resourceData, resourceCode) {
     return new Promise(function (resolve, reject) {
         const {
@@ -23,6 +30,12 @@ function create(resourceData, resourceCode) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @param {import("@hubsome/types").ResourceIdentifier} resourceCode 
+ * @returns {Promise<object | null>}
+ */
 function get(resourceUuid, resourceCode) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -44,9 +57,10 @@ function get(resourceUuid, resourceCode) {
 
 /**
  * 
- * @param {*} resourceUuid 
- * @param {*} resource 
- * @returns 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {string} code
+ * @returns {Promise<import("@hubsome/types").ResourceUUID | null>}
  */
 function getParentUuid(resourceUuid, resource, code) {
     return new Promise(function(resolve, reject) {
@@ -69,10 +83,10 @@ function getParentUuid(resourceUuid, resource, code) {
 
 /**
  * 
- * @param {string} resourceUuid 
- * @param {string} resource 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
  * @param {string} code
- * @returns 
+ * @returns {Promise<object | null>}
  */
 async function getParent(resourceUuid, resource, code) {
     const parentUuid = await getParentUuid(resourceUuid, resource, code);
@@ -88,7 +102,7 @@ async function getParent(resourceUuid, resource, code) {
     // } catch(error) {};
     const data = await database[resource].data.get(parentUuid);
     if (!data) {
-        return data
+        return null
     }
     await database[resource].shared.extend(data, {
         // recursive: false,
@@ -99,10 +113,10 @@ async function getParent(resourceUuid, resource, code) {
 
 /**
  * 
- * @param {*} resourceUuid 
- * @param {*} resource 
- * @param {*} code 
- * @returns 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {string} code 
+ * @returns {Promise<import("@hubsome/types").ResourceUUID[] | null>}
  */
 function getChildrenUuid(resourceUuid, resource, code) {
     return new Promise(function(resolve, reject) {
@@ -127,10 +141,10 @@ function getChildrenUuid(resourceUuid, resource, code) {
 
 /**
  * 
- * @param {*} resourceUuid 
- * @param {*} resource 
- * @param {*} code 
- * @returns 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {string} code 
+ * @returns {Promise<object[] | null>}
  */
 async function getChildren(resourceUuid, resource, code) {
     const childrenUuid = await getChildrenUuid(resourceUuid, resource, code);
@@ -160,7 +174,12 @@ async function getChildren(resourceUuid, resource, code) {
 }
 
 
-
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @param {import("@hubsome/types").ResourceIdentifier} resourceCode 
+ * @returns {Promise<void>}
+ */
 function remove(resourceUuid, resourceCode) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -177,6 +196,12 @@ function remove(resourceUuid, resourceCode) {
     })
 }
 
+/**
+ * 
+ * @param {object} resourceData 
+ * @param {import("@hubsome/types").ResourceIdentifier} resourceCode 
+ * @returns {Promise<void>}
+ */
 function update(resourceData, resourceCode) {
     return new Promise(function (resolve, reject) {
         const {
@@ -198,6 +223,14 @@ function update(resourceData, resourceCode) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {import("@hubsome/types").ResourceUUID} uuid 
+ * @param {string} property 
+ * @param {*} value 
+ * @returns {Promise<void>}
+ */
 function updateProperty(resource, uuid, property, value) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -273,6 +306,13 @@ async function extend(resourceData, resource, resourcesToExtend, options) {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {object} insertObject 
+ * @param {boolean} ignoreUnknownFields 
+ * @returns {Promise<void>}
+ */
 function insert(resource, insertObject, ignoreUnknownFields) {
     return new Promise(async function(resolve, reject) {
         if (ignoreUnknownFields) {

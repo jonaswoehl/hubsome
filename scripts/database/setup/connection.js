@@ -1,6 +1,7 @@
 import mysql from "mysql";
 import * as config from "../../../config.js";
 
+/** @type {import("@hubsome/types").DatabaseConnectionOptions} */
 const connectionOptions = {
     connectionLimit: 5,
     host: config.database.connection.host,

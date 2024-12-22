@@ -36,7 +36,7 @@ try {
 
 /**
  * 
- * @returns an array of all media files that where previously initialized via media-initalize
+ * @returns {Promise<import("@hubsome/types").File[]>} an array of all media files that where previously initialized via media-initalize
  */
 function getMedia() {
     return new Promise(function(resolve, reject) {

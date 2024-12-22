@@ -1,5 +1,9 @@
 import connection from "./connection.js";
 
+/**
+ * 
+ * @returns {Promise<string[]>}
+ */
 function getTableAll() {
     return new Promise(function (resolve, reject) {
         connection.query({

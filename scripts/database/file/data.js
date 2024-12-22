@@ -1,6 +1,11 @@
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").File} fileData 
+ * @returns {Promise<void>}
+ */
 function create(fileData) {
     return new Promise(function (resolve, reject) {
         const {
@@ -46,6 +51,11 @@ function create(fileData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} fileUuid 
+ * @returns {Promise<File | null>}
+ */
 function get(fileUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -65,24 +75,36 @@ function get(fileUuid) {
     })
 }
 
-function getPathLevel(pathName, pathPrefix) {
-    return new Promise(async function (resolve, reject) {
-        // get all individual items of the path
-        let pathLevel = pathName.split("/");
-        // cut off the first element since it is always ""
-        pathLevel.shift();
-        let result = [];
-        let index = 0;
-        for (const pathLevelItem of pathLevel) {
-            let pathLevelItemPath = pathLevel.slice(0, index);
-            let pathLevelItemData = await getByNameAndPath(pathLevelItem, `${typeof pathPrefix !== "undefined" ? pathPrefix : "/"}${pathLevelItemPath.join("/")}`);
-            result.push(pathLevelItemData);
-            index++;
-        }
-        resolve(result)
-    })
+/**
+ * 
+ * @param {string} pathName 
+ * @param {string} [pathPrefix] 
+ * @returns {Promise<File[] | null>}
+ */
+async function getPathLevel(pathName, pathPrefix) {
+    // get all individual items of the path
+    const pathLevel = pathName.split("/");
+    // cut off the first element since it is always ""
+    pathLevel.shift();
+    const result = [];
+    let index = 0;
+    for (const pathLevelItem of pathLevel) {
+        let pathLevelItemPath = pathLevel.slice(0, index);
+        let pathLevelItemData = await getByNameAndPath(pathLevelItem, `${typeof pathPrefix !== "undefined" ? pathPrefix : "/"}${pathLevelItemPath.join("/")}`);
+        result.push(pathLevelItemData);
+        index++;
+    }
+    if (result.length === 0) {
+        return null
+    }
+    return result
 }
 
+/**
+ * 
+ * @param {string} pathName 
+ * @returns {Promise<File[] | null>}
+ */
 function getByPath(pathName) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -92,12 +114,18 @@ function getByPath(pathName) {
             if (error) {
                 reject(error)
             } else {
-                resolve(results)
+                resolve(results.length > 0 ? results : null)
             }
         })
     })
 }
 
+/**
+ * 
+ * @param {string} name 
+ * @param {string} pathName 
+ * @returns {Promise<File[] | null>}
+ */
 function getByNameAndPath(name, pathName) {
     return new Promise(function (resolve, reject) {
         connection.query({
