@@ -1,5 +1,9 @@
 import connection from "../setup/connection.js";
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").Mailbox[] | null}
+ */
 function get() {
     return new Promise(function (resolve, reject) {
         connection.query({

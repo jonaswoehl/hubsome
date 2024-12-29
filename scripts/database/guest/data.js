@@ -1,90 +1,144 @@
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
-function create(genderUuid, firstName, lastName, email, config, sessionId, guestUuid) {
-    return new Promise(function(resolve, reject) {
-        if (guestUuid === undefined) {
-            guestUuid = shared.uuid.create();
-        }
-        connection.query({
-            sql: "INSERT INTO guest (uuid, gender_uuid, first_name, last_name, email, config, session_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            values: [guestUuid, genderUuid, firstName, lastName, email, JSON.stringify(config), sessionId]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
+/**
+ *
+ * @param {import("@hubsome/types").Guest} guestData
+ * @returns {Promise<void>}
+ */
+function create(guestData) {
+    return new Promise(function (resolve, reject) {
+        const {
+            uuid,
+            gender_uuid,
+            first_name,
+            last_name,
+            email,
+            config,
+            session_id,
+        } = guestData;
+        connection.query(
+            {
+                sql: "INSERT INTO guest (uuid, gender_uuid, first_name, last_name, email, config, session_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                values: [
+                    uuid ?? shared.uuid.create(),
+                    gender_uuid,
+                    first_name,
+                    last_name,
+                    email,
+                    JSON.stringify(config),
+                    session_id,
+                ],
+            },
+            function (error, results, fields) {
+                if (error) {
+                    reject(error);
+                } else {
+                    resolve();
+                }
             }
-        })
-    })
+        );
+    });
 }
 
+/**
+ *
+ * @param {import("@hubsome/types").ResourceUUID} guestUuid
+ * @returns {Promise<import("@hubsome/types").Guest | null>}
+ */
 function get(guestUuid) {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM guest WHERE uuid=?",
-            values: [guestUuid]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results)
+    return new Promise(function (resolve, reject) {
+        connection.query(
+            {
+                sql: "SELECT * FROM guest WHERE uuid=?",
+                values: [guestUuid],
+            },
+            function (error, results, fields) {
+                if (error) {
+                    reject(error);
                 } else {
-                    resolve(null)
+                    if (results.length > 0) {
+                        resolve(results.at(0));
+                    } else {
+                        resolve(null);
+                    }
                 }
             }
-        })
-    })
+        );
+    });
 }
 
+/**
+ *
+ * @param {import("@hubsome/types").SessionId} sessionId
+ * @returns {Promise<import("@hubsome/types").Guest | null>}
+ */
 function getBySessionId(sessionId) {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM guest WHERE session_id=?",
-            values: [sessionId]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results[0])
+    return new Promise(function (resolve, reject) {
+        connection.query(
+            {
+                sql: "SELECT * FROM guest WHERE session_id=?",
+                values: [sessionId],
+            },
+            function (error, results, fields) {
+                if (error) {
+                    reject(error);
                 } else {
-                    resolve(null)
+                    if (results.length > 0) {
+                        resolve(results[0]);
+                    } else {
+                        resolve(null);
+                    }
                 }
             }
-        })
-    })
+        );
+    });
 }
 
+/**
+ *
+ * @param {import("@hubsome/types").ResourceUUID} guestUuid
+ * @returns {Promise<void>}
+ */
 function clear(guestUuid) {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "DELETE FROM guest WHERE uuid=?",
-            values: [guestUuid]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
+    return new Promise(function (resolve, reject) {
+        connection.query(
+            {
+                sql: "DELETE FROM guest WHERE uuid=?",
+                values: [guestUuid],
+            },
+            function (error, results, fields) {
+                if (error) {
+                    reject(error);
+                } else {
+                    resolve();
+                }
             }
-        })
-    })
+        );
+    });
 }
 
+/**
+ *
+ * @param {import("@hubsome/types").SessionId} sessionId
+ * @returns {Promise<void>}
+ */
 function clearBySessionId(sessionId) {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "DELETE FROM guest WHERE session_id=?",
-            values: [sessionId]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
+    return new Promise(function (resolve, reject) {
+        connection.query(
+            {
+                sql: "DELETE FROM guest WHERE session_id=?",
+                values: [sessionId],
+            },
+            function (error, results, fields) {
+                if (error) {
+                    reject(error);
+                } else {
+                    resolve();
+                }
             }
-        })
-    })
+        );
+    });
 }
 
-export {create, get, getBySessionId, clear, clearBySessionId}
+export { create, get, getBySessionId, clear, clearBySessionId }

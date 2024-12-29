@@ -11,6 +11,10 @@ class Init {
     }
 }
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").SettingCoreStatus>}
+ */
 function get() {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -30,6 +34,11 @@ function get() {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").SettingCoreStatus} data 
+ * @returns {Promise<void>}
+ */
 function update(data) {
     return new Promise(async function (resolve, reject) {
         try {
@@ -49,11 +58,15 @@ function update(data) {
     })
 }
 
+/**
+ * 
+ * @param {boolean} complete 
+ * @returns {Promise<void>}
+ */
 async function updateSetupComplete(complete) {
     const data = await get();
     data.setup.complete = complete;
     await update(data);
-    return data
 }
 
 export {

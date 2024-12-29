@@ -1,6 +1,11 @@
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Tag} tagData 
+ * @returns {Promise<void>}
+ */
 function create(tagData) {
     return new Promise(function (resolve, reject) {
         const {
@@ -39,6 +44,11 @@ function create(tagData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} tagUuid 
+ * @returns {Promise<import("@hubsome/types").Tag | null>}
+ */
 function get(tagUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -58,6 +68,11 @@ function get(tagUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Slug} slug 
+ * @returns {Promise<import("@hubsome/types").Tag | null>}
+ */
 function getBySlug(slug) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -73,6 +88,11 @@ function getBySlug(slug) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} tagUuid 
+ * @returns {Promise<number>}
+ */
 function getPageCount(tagUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -88,6 +108,11 @@ function getPageCount(tagUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} tagUuid 
+ * @returns {Promise<number>}
+ */
 function getPostCount(tagUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -103,6 +128,11 @@ function getPostCount(tagUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Tag} tagData 
+ * @returns {Promise<void>}
+ */
 function update(tagData) {
     return new Promise(function (resolve, reject) {
         const {
@@ -127,6 +157,11 @@ function update(tagData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} uuid 
+ * @returns {Promise<void>}
+ */
 function remove (uuid) {
     return new Promise (function (resolve, reject) {
         connection.query({

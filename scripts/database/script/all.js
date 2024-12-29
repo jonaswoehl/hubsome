@@ -1,5 +1,9 @@
 import connection from "../setup/connection.js";
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").Script[] | null>}
+ */
 function get() {
     return new Promise(function (resolve, reject) {
         connection.query({

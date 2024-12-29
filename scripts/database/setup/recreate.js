@@ -7,6 +7,11 @@ import initialize from "./initialize.js";
 import * as config from "../../../config.js";
 import * as tables from "../index.js";
 
+/**
+ * 
+ * @param {string} name 
+ * @returns {Promise<void>}
+ */
 function createDatabase(name) {
     return new Promise(function (resolve, reject) {
         const { host, port, user, password } = connectionOptions;
@@ -28,6 +33,11 @@ function createDatabase(name) {
     })
 }
 
+/**
+ * 
+ * @param {string} name 
+ * @returns {Promise<void>}
+ */
 function removeDatabase(name) {
     return new Promise(function (resolve, reject) {
         connection.query({

@@ -1,6 +1,11 @@
 import connection from "../setup/connection.js";
 import { create as createUuid } from "../../shared/uuid.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} promotionUuid 
+ * @returns {Promise<import("@hubsome/types").Promotion | null>}
+ */
 function get(promotionUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -19,6 +24,11 @@ function get(promotionUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Promotion} promotionData 
+ * @returns {Promise<void>}
+ */
 function update(promotionData) {
     return new Promise(function(resolve, reject) {
         const {
@@ -50,6 +60,11 @@ function update(promotionData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Promotion} promotionData 
+ * @returns {Promise<void>}
+ */
 function create(promotionData) {
     return new Promise(function(resolve, reject) {
         const {
@@ -81,6 +96,11 @@ function create(promotionData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} promotionUuid 
+ * @returns {Promise<void>}
+ */
 function remove (promotionUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({

@@ -11,6 +11,11 @@ const continentValid = [
     "Antarktika"
 ]
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} countryUuid 
+ * @returns {Promise<import("@hubsome/types").Country>}
+ */
 function get(countryUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -26,6 +31,11 @@ function get(countryUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Country} countryData 
+ * @returns {Promise<void>}
+ */
 function create(countryData) {
     return new Promise(function(resolve, reject) {
         const {
@@ -54,6 +64,11 @@ function create(countryData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Country} countryData 
+ * @returns {Promise<void>}
+ */
 function update(countryData) {
     return new Promise(function(resolve, reject) {
         const {
@@ -82,6 +97,11 @@ function update(countryData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} countryUuid 
+ * @returns {Promise<void>}
+ */
 function remove(countryUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({

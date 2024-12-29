@@ -1,6 +1,11 @@
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} cartUuid 
+ * @returns {Promise<import("@hubsome/types").Cart>}
+ */
 function get(cartUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -20,6 +25,13 @@ function get(cartUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid
+ * @param {string} identifier 
+ * @returns {Promise<import("@hubsome/types").Cart>}
+ */
 function getByResource(resource, resourceUuid, identifier) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -39,6 +51,11 @@ function getByResource(resource, resourceUuid, identifier) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Cart} cartData 
+ * @returns {Promise<void>}
+ */
 function create(cartData) {
     return new Promise(function(resolve, reject) {
         const {
@@ -60,6 +77,11 @@ function create(cartData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} uuid 
+ * @returns {Promise<void>}
+ */
 function updateTimestamp(uuid) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -75,6 +97,11 @@ function updateTimestamp(uuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} cartUuid 
+ * @returns {Promise<void>}
+ */
 function remove(cartUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({

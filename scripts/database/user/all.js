@@ -1,5 +1,9 @@
 import connection from "../setup/connection.js";
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").User[] | null>}
+ */
 function get() {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -14,6 +18,11 @@ function get() {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} roleUuid 
+ * @returns {Promise<import("@hubsome/types").User[] | null>}
+ */
 function getByRole(roleUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({

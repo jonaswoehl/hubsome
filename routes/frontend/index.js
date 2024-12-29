@@ -43,7 +43,9 @@ router.use(async function (req, res, next) {
         const guestData = await database.guest.data.getBySessionId(req.sessionID);
         const guestUuid = guestData?.uuid ?? shared.uuid.create();
         if (!guestData) {
-            await database.guest.data.create(null, null, null, null, null, req.sessionID, guestUuid);
+            await database.guest.data.create({
+                session_id: req.sessionID
+            })
         };
         session.registry.registerIssuer(req.session, "guest", guestUuid, "frontend");
     };

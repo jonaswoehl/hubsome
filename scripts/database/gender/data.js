@@ -1,6 +1,10 @@
 import connection from "../setup/connection.js";
-import * as shared from "../../shared/index.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} genderUuid 
+ * @returns {Promise<import("@hubsome/types").Gender>}
+ */
 function get(genderUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({

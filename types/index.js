@@ -423,7 +423,6 @@
  * @typedef {"input" | "click" | "hover" | "mouseover" | "mousein" | "mouseout" | "intersect" | "dragenter" | "drop" | "submit" | "load" | "init" | "mutation"} ListenerEvent
  */
 
-
 /**
  * @typedef {object} ArticleRaw
  * @property {ID} id
@@ -528,6 +527,7 @@
  * @property {ResourceUUID} [updated_by]
  * @property {array} [field]
  * @property {ResourceIdentifier} _resource
+ * @property {File[] | null} [content]
  */
 
 /**
@@ -549,10 +549,62 @@
 
 /**
  * @typedef {object} Page
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {Slug} slug
+ * @property {string} title
+ * @property {string} description
+ * @property {string} html
+ * @property {string} css
+ * @property {string} js
+ * @property {string} meta_title
+ * @property {string} meta_description
+ * @property {boolean} published
+ * @property {boolean} restricted
+ * @property {boolean} default
+ * @property {boolean} search_exclude
+ * @property {boolean} sitemap_exclude
+ * @property {boolean} param_allow
+ * @property {string | object} config
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {string} url
+ * @property {string} js_minified
+ * @property {string} css_minified
+ * @property {"page"} _resource
+ * @property {Field[]} field
  */
 
 /**
  * @typedef {object} Post
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {Slug} slug
+ * @property {string} title
+ * @property {string} excerpt
+ * @property {string} html
+ * @property {string} css
+ * @property {string} js
+ * @property {string} meta_title
+ * @property {string} meta_description
+ * @property {boolean} published
+ * @property {boolean} restricted
+ * @property {boolean} featured
+ * @property {boolean} search_exclude
+ * @property {boolean} sitemap_exclude
+ * @property {boolean} param_allow
+ * @property {string | object} config
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {string} url
+ * @property {string} js_minified
+ * @property {string} css_minified
+ * @property {"post"} _resource
+ * @property {Field[]} field
  */
 
 /**
@@ -561,94 +613,446 @@
 
 /**
  * @typedef {object} Mailbox
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {string} title
+ * @property {string} description
+ * @property {string} name
+ * @property {string} email
+ * @property {string} server
+ * @property {string} user
+ * @property {string} password
+ * @property {boolean} secure
+ * @property {number} port
+ * @property {boolean} default
+ * @property {boolean} active
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"mailbox"} _resource
  */
 
 /**
  * @typedef {object} Token
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {ResourceIdentifier} resource
+ * @property {ResourceUUID} resource_uuid
+ * @property {string} token
+ * @property {string | object} config
+ * @property {string} created_at
+ * @property {string} expires_at
  */
 
 /**
  * @typedef {object} MemberTemplate
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {ResourceUUID} business_uuid
+ * @property {Business} business
+ * @property {ResourceUUID} gender_uuid
+ * @property {Gender} gender
+ * @property {string} first_name
+ * @property {string} last_name
+ * @property {string} email
+ * @property {string} password
+ * @property {boolean} active
+ * @property {Slug} slug
+ * @property {ResourceUUID} page_uuid
+ * @property {string | object} config
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {Event[]} event
+ * @property {"member"} _resource
+*/
+
+/**
+ * @typedef {MemberTemplate} Member
  */
 
 /**
- * @typedef {object} Member
+ * @typedef {object} Membership
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {string} name
+ * @property {string} description
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"membership"} _resource
  */
 
 /**
  * @typedef {object} User
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {ResourceUUID} business_uuid
+ * @property {ResourceUUID} role_uuid
+ * @property {ResourceUUID} gender_uuid
+ * @property {string} first_name
+ * @property {string} last_name
+ * @property {string} email
+ * @property {boolean} active
+ * @property {string | object} config
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"user"} _resource
+ * @property {Business} business
+ * @property {Gender} gender
+ * @property {Role} role
  */
 
 /**
  * @typedef {object} API
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {ResourceUUID} token_uuid
+ * @property {ResourceIdentifier} resource
+ * @property {ResourceUUID} resource_uuid
+ * @property {string} name
+ * @property {string} description
+ * @property {number} rate_limit
+ * @property {string | object} config
+ * @property {boolean} active
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"api"} _resource
+ * @property {Article[]} article
+ * @property {Business[]} business
+ * @property {File[]} file
+ * @property {Member[]} member
+ * @property {Membership[]} membership
+ * @property {Page[]} page
+ * @property {Post[]} post
+ * @property {Role[]} role
+ * @property {User[]} user
+ * @property {Token} token
  */
 
 /**
  * @typedef {object} Order
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {string} reference_number
+ * @property {ResourceUUID} resource_uuid
+ * @property {ResourceIdentifier} resource
+ * @property {string} shipment_street
+ * @property {string} shipment_street_number
+ * @property {string} shipment_city
+ * @property {string} shipment_postal_code
+ * @property {ResourceUUID} shipment_country_uuid
+ * @property {string} invoice_street
+ * @property {string} invoice_street_number
+ * @property {string} invoice_city
+ * @property {string} invoice_postal_code
+ * @property {ResourceUUID} invoice_country_uuid
+ * @property {"pending" | "cancelled" | "confirmed" | "processing" | "shipped" | "delivered" | "closed"} status
+ * @property {"core" | "api" | "extension"} source
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"order"} _resource
+ * @property {CartArticle[]} article
+ * @property {Cart} cart
+ * @property {Payment[]} payment
+ * @property {object} issuer
  */
 
 /**
  * @typedef {object} Backup
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {ResourceUUID} file_uuid
+ * @property {string} name
+ * @property {ResourceIdentifier} resource
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"backup"} _resource
  */
 
 /**
  * @typedef {object} Cookie
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {string} code
+ * @property {string} name
+ * @property {"essential" | "functional" | "performance" | "marketing"} type
+ * @property {string} description
+ * @property {ResourceUUID} business_uuid
+ * @property {boolean} necessary
+ * @property {boolean} active
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"cookie"} _resource
  */
 
 /**
  * @typedef {object} Country
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {string} name
+ * @property {string} language
+ * @property {"Europa" | "Asien" | "Nordamerika" | "Südamerika" | "USA" | "Australien"} continent
+ * @property {string} locale
+ * @property {string} iso_code_a2
+ * @property {string} iso_code_a3
+ * @property {ResourceUUID} currency_uuid
+ * @property {"country"} _resource
+ * @property {Currency} currency
+ * @property {string} locale_region
  */
 
 /**
  * @typedef {object} Field
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {string} code
+ * @property {ResourceIdentifier} resource
+ * @property {"text" | "html" | "variable" | "decimal" | "integer" | "boolean" | "select" | "select_custom" | "multi_select" | "media" | "file" | "date"} type
+ * @property {ResourceIdentifier} source_resource
+ * @property {string[]} source_option
+ * @property {string} name
+ * @property {string} description
+ * @property {string} prefix
+ * @property {string} suffix
+ * @property {boolean} localize
+ * @property {boolean} api_exclude
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"field"} _resource
  */
 
 /**
  * @typedef {object} Theme
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {ResourceUUID} file_uuid
+ * @property {string} name
+ * @property {string} version
+ * @property {string} description
+ * @property {string} author
+ * @property {string} license
+ * @property {string | object} config
+ * @property {boolean} active
+ * @property {boolean} default
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"theme"} _resource
  */
 
 /**
  * @typedef {object} Global
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {string} code
+ * @property {string} name
+ * @property {string} value
+ * @property {boolean} localize
+ * @property {string} description
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"global"} _resource
  */
 
 /**
  * @typedef {object} Locale
+ * @property {ID} id
+ * @property {ResourceUUID} uuid
+ * @property {ResourceIdentifier} resource
+ * @property {ResourceUUID} resource_uuid
+ * @property {string} resource_property
+ * @property {Date | string} updated_at
+ * @property {ResourceUUID} updated_by
  */
 
 /**
  * @typedef {object} Navigation
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {string} code
+ * @property {"backend" | "frontend"} type
+ * @property {string} name
+ * @property {string} title
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"navigation"} _resource
+ * @property {Section[]} section
  */
 
 /**
  * @typedef {object} Section
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {string} title
+ * @property {boolean} subdivided
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"section"} _resource
+ * @property {Site[]} item
  */
 
 /**
  * @typedef {object} Payment
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {ResourceUUID} payment_method_uuid
+ * @property {number} amount
+ * @property {string | object} config
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"payment"} _resource
+ * @property {PaymentMethod} payment_method
  */
 
 /**
  * @typedef {object} PaymentMethod
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {"invoice" | "pre_payment" | "cash" | "paypal"} type
+ * @property {string} code
+ * @property {string} name
+ * @property {string} description
+ * @property {string} business_uuid
+ * @property {string | object} config
+ * @property {boolean} active
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"payment_method"} _resource
+ * @property {Business} business
  */
 
 /**
  * @typedef {object} Policy
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {string} code
+ * @property {string} name
+ * @property {boolean} active
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"policy"} _resource
+ * @property {Business[]} business
+ * @property {Member[]} member
+ * @property {Membership[]} membership
  */
 
 /**
  * @typedef {object} Promotion
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {string} title
+ * @property {string} description
+ * @property {string} disclaimer
+ * @property {string | Date} start_at
+ * @property {string | Date} end_at
+ * @property {string | Date} published_at
+ * @property {boolean} active
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"promotion"} _resource
+ * @property {Article[]} article
+ * @property {Voucher[]} voucher
+ */
+
+/**
+ * @typedef {"content" | "profile" | "sales"} ComponentType
  */
 
 /**
  * @typedef {object} Resource
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {string} code
+ * @property {string} name
+ * @property {string} description
+ * @property {"article" | "business" | "member" | "membership" | "page" | "post" | "shared"} [template]
+ * @property {string} identifier
+ * @property {boolean} backend_component_hidden
+ * @property {ComponentType} backend_component_type
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"resource"} _resource
  */
 
 /**
  * @typedef {object} Role
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {string} code
+ * @property {string} name
+ * @property {string} description
+ * @property {boolean} default
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"role"} _resource
+ * @property {User[]} user
+ * @property {Component[]} component
+ */
+
+/**
+ * @typedef {object} Component
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {"site"} kind
+ * @property {ComponentType} type
+ * @property {string} code
+ * @property {string} name
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"component"} _resource
  */
 
 /**
  * @typedef {object} Script
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {string} name
+ * @property {string} description
+ * @property {string} js
+ * @property {boolean} active
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"script"} _resource
+ * @property {Cookie[]} cookie
  */
 
 /**
@@ -657,14 +1061,112 @@
 
 /**
  * @typedef {object} Tag
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {Slug} slug
+ * @property {string} name
+ * @property {string} description
+ * @property {boolean} internal
+ * @property {boolean} active
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"tag"} _resource
  */
 
 /**
  * @typedef {object} TaxRate
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {string} name
+ * @property {number} rate
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"tax_rate"} _resource
  */
 
 /**
  * @typedef {object} Unit
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {"Gewicht" | "Menge" | "Volumen"} type
+ * @property {string} name
+ * @property {string} symbol
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"unit"} _resource
+ */
+
+/**
+ * @typedef {object} Currency
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {string} name
+ * @property {string} iso_code
+ * @property {string} symbol
+ * @property {"currency"} _resource
+ */
+
+/**
+ * @typedef {object} Gender
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {string} code
+ * @property {string} name
+ * @property {string} salutation_formal
+ * @property {string} salutation_informal
+ * @property {"gender"} _resource
+ */
+
+/**
+ * @typedef {object} Share
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {string} name
+ * @property {ResourceIdentifier} resource
+ * @property {ResourceUUID} resource_uuid
+ * @property {string} message
+ * @property {ResourceUUID} token_uuid
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {string | Date} expires_at
+ * @property {"share"} _resource
+ */
+
+/**
+ * @typedef {object} Event
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {ResourceIdentifier} resource
+ * @property {ResourceUUID} resource_uuid
+ * @property {"create" | "signin" | "update" | "delete"} event
+ * @property {string} [created_at]
+ */
+
+
+/**
+ * @typedef {object} Guest
+ * @property {ID} id
+ * @property {ResourceUUID} uuid
+ * @property {ResourceUUID} [gender_uuid]
+ * @property {string} [first_name]
+ * @property {string} [last_name]
+ * @property {string} [email]
+ * @property {SessionId} session_id
+ * @property {GuestConfig} config
+ * @property {"guest"} [_resource]
+ */
+
+/**
+ * @typedef {object} GuestConfig
+ * @property {object} custom
  */
 
 /**
@@ -673,7 +1175,54 @@
  * @property {UUID} uuid
  * @property {ResourceIdentifier} resource
  * @property {ResourceUUID} resource_uuid
- * @property {ResourceIdentifier} _resource
+ * @property {"cart"} _resource
+ */
+
+/**
+ * @typedef {object} ResourceHasResource
+ * @property {ID} id
+ * @property {ResourceUUID} uuid
+ * @property {ResourceUUID} source_resource_uuid
+ * @property {ResourceIdentifier} source_resource
+ * @property {ResourceUUID} target_resource_uuid
+ * @property {ResourceIdentifier} target_resource
+ * @property {string | object} config
+ */
+
+/**
+ * @typedef {object} Voucher
+ * @property {ID} id
+ * @property {ResourceUUID} uuid
+ * @property {string} code
+ * @property {string} type
+ * @property {number} value
+ * @property {string} description
+ * @property {boolean} active
+ * @property {string | object} config
+ * @property {string | Date} start_at
+ * @property {string | Date} end_at
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"voucher"} _resource
+ */
+
+/**
+ * @typedef {object} CartArticleExtendingData
+ * @property {number} amount
+ * @property {string} comment
+ * @property {object} total
+ * @property {object} total.net
+ * @property {number} total.net.price_sales
+ * @property {number} total.net.price_cost
+ * @property {number} total.net.marge
+ * @property {object} total.gross
+ * @property {number} total.gross.price_sales
+ */
+
+/**
+ * @typedef {Article & CartArticleExtendingData} CartArticle
  */
 
 /**
@@ -687,6 +1236,11 @@
  * @typedef {object} HTTPRequestAddition
  * @property {SessionId} sessionID
  * @property {SessionData} session
+ */
+
+/**
+ * @typedef {object} Session
+ * @property {SessionData} data
  */
 
 /**
@@ -729,9 +1283,10 @@
 /**
  * @typedef {object} DatabaseTableDefinition
  * @property {Object.<string,DatabaseColumnDefinition>} column
- * @property {object} insert
- * @property {function} defaultInsertCheck
- * @property {function} deleteColumnCheck
+ * @property {object[]} [insert]
+ * @property {string[]} [check]
+ * @property {function} [defaultInsertCheck]
+ * @property {function} [deleteColumnCheck]
  */
 
 /**
@@ -750,6 +1305,222 @@
 /**
  * @typedef {object} DatabaseCoreTableDefinition
  * @property {DatabaseTableDefinition} setup
+ */
+
+/**
+ * @typedef {object} ExtendableResourcesDataset
+ * @property {ResourceIdentifier} resource
+ * @property {string} code
+ */
+
+/**
+ * @typedef {ExtendableResourcesDataset[]} ExtendableResources
+ */
+
+/**
+ * @typedef {object} Setting
+ * @property {object} core
+ * @property {SettingCoreAccess} core.access
+ * @property {SettingCoreArticle} core.article
+ * @property {SettingCoreLanguage} core.language
+ * @property {SettingCoreLink} core.link
+ * @property {SettingCoreLinkage} core.linkage
+ * @property {SettingCoreRouter} core.router
+ * @property {SettingCoreSecurity} core.security
+ * @property {SettingCoreSEO} core.seo
+ * @property {SettingCoreSocial} core.social
+ * @property {SettingCoreStatus} core.status
+ */
+
+/**
+ * @typedef {object} SettingCoreAccess
+ * @property {object} frontend
+ * @property {object} frontend.advisor
+ * @property {boolean} frontend.advisor.active
+ * @property {string} frontend.advisor.filter
+ * @property {object} frontend.member
+ * @property {boolean} frontend.member.active
+ * @property {string} frontend.member.filter
+ * @property {object} backend
+ * @property {object} backend.user
+ * @property {boolean} backend.user.active
+ * @property {string} backend.user.filter
+ * @property {object} private
+ * @property {boolean} private.active
+ * @property {string[]} private.password
+ */
+
+/**
+ * @typedef {object} SettingCoreArticle
+ * @property {object} relationship
+ * @property {object} relationship.parent
+ * @property {boolean} relationship.parent.inherit
+ * @property {boolean} relationship.parent.overwrite
+ */
+
+/**
+ * @typedef {object} SettingCoreBrand
+ * @property {object} business
+ * @property {ResourceUUID} business.uuid
+ */
+
+/**
+ * @typedef {object} SettingCoreLanguage
+ * @property {ResourceUUID[]} available
+ * @property {"parameter" | "query" | "session"} method
+ */
+
+/**
+ * @typedef {object} CollectionDataset
+ * @property {"page" | "post"} type
+ * @property {ResourceUUID} [tag_uuid]
+ * @property {string} slug
+ * @property {boolean} default
+ */
+
+/**
+ * @typedef {object} SettingCoreLink
+ * @property {object} root
+ * @property {string} root.name
+ * @property {string} root.url
+ * @property {CollectionDataset[]} collection
+ */
+
+/**
+ * @typedef {object} LinkageClient
+ * @property {string} domain
+ * @property {ResourceUUID} api_uuid
+ * @property {boolean} active
+ */
+
+/**
+ * @typedef {object} LinkageServer
+ * @property {string} domain
+ * @property {string} token
+ * @property {boolean} overwrite
+ * @property {boolean} active
+ */
+
+/**
+ * @typedef {object} SettingCoreLinkage
+ * @property {LinkageServer[]} server
+ * @property {LinkageClient[]} client
+ */
+
+/**
+ * @typedef {object} RouterRoute
+ * @property {string} url_source
+ * @property {string} url_target
+ * @property {string} http_status
+ * @property {boolean} active
+ */
+
+/**
+ * @typedef {object} SettingCoreRouter
+ * @property {RouterRoute[]} routes
+ * @property {boolean} active
+ */
+
+/**
+ * @typedef {object} SettingCoreSecurity
+ * @property {object} session
+ * @property {object} session.general
+ * @property {string} session.general.secret
+ * @property {string} session.general.key
+ * @property {number} session.general.window
+ * @property {object} session.api
+ * @property {number} session.api.window
+ * @property {object} session.signin
+ * @property {object} session.signin.token
+ * @property {number} session.signin.token.window
+ * @property {number} session.signin.token.window_offset
+ * @property {object} token
+ * @property {number} token.length
+ */
+
+/**
+ * @typedef {object} RobotRule
+ * @property {string} user_agent
+ * @property {string[] | null} allow
+ * @property {string[] | null} disallow
+ */
+
+/**
+ * @typedef {object} SettingCoreSEO
+ * @property {object} robots
+ * @property {RobotRule[]} robots.rules
+ */
+
+/**
+ * @typedef {object} SettingCoreSocial
+ * @property {object} facebook
+ * @property {string} facebook.url
+ * @property {object} linkedin
+ * @property {string} linkedin.url
+ * @property {object} youtuube
+ * @property {string} youtube.url
+ * @property {object} website
+ * @property {string} website.url
+ */
+
+/**
+ * @typedef {object} SettingCoreStatus
+ * @property {object} maintenance
+ * @property {boolean} maintenance.active
+ * @property {object} setup
+ * @property {boolean} setup.complete
+ */
+
+/**
+ * @typedef {string} TerminologyResourceDataset
+ */
+
+/**
+ * @typedef {object} SettingCoreTerminology
+ * @property {object} resource
+ * @property {TerminologyResourceDataset} resource.api
+ * @property {TerminologyResourceDataset} resource.article
+ * @property {TerminologyResourceDataset} resource.backup
+ * @property {TerminologyResourceDataset} resource.business
+ * @property {TerminologyResourceDataset} resource.cart
+ * @property {TerminologyResourceDataset} resource.cookie
+ * @property {TerminologyResourceDataset} resource.component
+ * @property {TerminologyResourceDataset} resource.country
+ * @property {TerminologyResourceDataset} resource.currency
+ * @property {TerminologyResourceDataset} resource.email
+ * @property {TerminologyResourceDataset} resource.event
+ * @property {TerminologyResourceDataset} resource.extension
+ * @property {TerminologyResourceDataset} resource.field
+ * @property {TerminologyResourceDataset} resource.file
+ * @property {TerminologyResourceDataset} resource.gender
+ * @property {TerminologyResourceDataset} resource.global
+ * @property {TerminologyResourceDataset} resource.guest
+ * @property {TerminologyResourceDataset} resource.event
+ * @property {TerminologyResourceDataset} resource.locale
+ * @property {TerminologyResourceDataset} resource.mailbox
+ * @property {TerminologyResourceDataset} resource.member
+ * @property {TerminologyResourceDataset} resource.membership
+ * @property {TerminologyResourceDataset} resource.navigation
+ * @property {TerminologyResourceDataset} resource.order
+ * @property {TerminologyResourceDataset} resource.page
+ * @property {TerminologyResourceDataset} resource.policy
+ * @property {TerminologyResourceDataset} resource.post
+ * @property {TerminologyResourceDataset} resource.promotion
+ * @property {TerminologyResourceDataset} resource.resource
+ * @property {TerminologyResourceDataset} resource.role
+ * @property {TerminologyResourceDataset} resource.script
+ * @property {TerminologyResourceDataset} resource.session
+ * @property {TerminologyResourceDataset} resource.share
+ * @property {TerminologyResourceDataset} resource.tag
+ * @property {TerminologyResourceDataset} resource.tax_rate
+ * @property {TerminologyResourceDataset} resource.theme
+ * @property {TerminologyResourceDataset} resource.token
+ * @property {TerminologyResourceDataset} resource.unit
+ * @property {TerminologyResourceDataset} resource.user
+ * @property {TerminologyResourceDataset} resource.voucher
+ * @property {object} action
+ * @property {string} action.add
+ * @property {string} action.delete
  */
 
 export {}

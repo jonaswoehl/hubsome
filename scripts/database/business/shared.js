@@ -14,6 +14,7 @@ const database = {
     order,
 }
 
+/** @type {import("@hubsome/types").ExtendableResources} */
 const extendableResources = [
     {
         resource: "advisor",

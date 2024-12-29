@@ -1,5 +1,9 @@
 import connection from "../setup/connection.js";
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").Navigation[] | null>}
+ */
 function get() {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -14,6 +18,11 @@ function get() {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Navigation["type"]} type 
+ * @returns {Promise<import("@hubsome/types").Navigation[] | null>}
+ */
 function getByType(type) {
     return new Promise(function (resolve, reject) {
         connection.query({

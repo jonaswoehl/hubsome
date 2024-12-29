@@ -1,16 +1,18 @@
-// --------------------------------------------------
-// needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database
-// --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as theme from "../../theme/index.js";
 
+/** @type {import("@hubsome/types").GuestConfig} */
 class Init {
 	constructor() {
 		this.custom = {}
 	}
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} guestUuid 
+ * @returns {Promise<import("@hubsome/types").GuestConfig | null>}
+ */
 function get(guestUuid) {
 	return new Promise(function (resolve, reject) {
 		connection.query({
@@ -22,14 +24,18 @@ function get(guestUuid) {
 				return
 			}
 			if (!results[0]?.config) {
-				resolve(null)
-				return
+				return resolve(null)
 			}
 			resolve(JSON.parse(results[0].config))
 		})
 	})
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} guestUuid 
+ * @returns {Promise<import("@hubsome/types").GuestConfig["custom"] | null>}
+ */
 function getCustom(guestUuid) {
 	return new Promise(function (resolve, reject) {
 		connection.query({
@@ -59,6 +65,12 @@ function getCustom(guestUuid) {
 	})
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").GuestConfig["custom"]} configCustom 
+ * @param {import("@hubsome/types").ResourceUUID} guestUuid 
+ * @returns {Promise<void>}
+ */
 function updateCustom(configCustom, guestUuid) {
 	return new Promise(async function (resolve, reject) {
 		let config = await get(guestUuid);
@@ -79,11 +91,15 @@ function updateCustom(configCustom, guestUuid) {
 	})
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} guestUuid 
+ * @returns {Promise<void>}
+ */
 async function resetCustom(guestUuid) {
 	const themeActive = await theme.active.get();
 	const themeConfigInit = themeActive.config.setting?.guest?.config?.init ?? null;
 	await updateCustom(themeConfigInit, guestUuid);
-	return
 }
 
 export { 

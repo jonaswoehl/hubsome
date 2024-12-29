@@ -42,8 +42,8 @@ const extendableResources = [
 
 /**
  * 
- * @param {Object} cartItem the cart item object that should be extended with the additional information
- * @returns the extended cart object
+ * @param {import("@hubsome/types").Cart} cartItem 
+ * @returns {Promise<import("@hubsome/types").Cart>}
  */
 async function extend(cartItem) {
     try {
@@ -69,6 +69,11 @@ async function extend(cartItem) {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").CartArticle[]} cartArticle 
+ * @returns 
+ */
 function calculateTotal(cartArticle) {
     let priceNetSalesTotal = 0;
     let priceNetCostTotal = 0;
@@ -93,6 +98,11 @@ function calculateTotal(cartArticle) {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").CartArticle[]} cartArticle 
+ * @returns {number}
+ */
 function getItemAmount(cartArticle) {
     let itemAmount = 0;
     for (const cartArticleItem of cartArticle) {
@@ -101,6 +111,11 @@ function getItemAmount(cartArticle) {
     return itemAmount;
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Article} cartArticle 
+ * @returns {import("@hubsome/types").CartArticle[]}
+ */
 function sortByAmount(cartArticle) {
     if (!cartArticle || !Array.isArray(cartArticle) || cartArticle.length === 0) {
         return null

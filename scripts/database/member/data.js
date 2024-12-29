@@ -1,17 +1,14 @@
 import connection from "../setup/connection.js";
-import * as event from "../event/index.js";
-import * as memberShared from "./shared.js";
-const database = {
-    member: {
-        shared: memberShared
-    },
-    event: event
-}
 import * as shared from "../../shared/index.js";
 import { Init as ConfigInit } from "./config.js";
 import { encrypt } from "../../shared/password.js";
 
-
+/**
+ * 
+ * @param {import("@hubsome/types").Member | import("@hubsome/types").MemberTemplate} memberData 
+ * @param {import("@hubsome/types").ResourceIdentifier} [resourceCode] 
+ * @returns {Promise<void>}
+ */
 function create(memberData, resourceCode) {
     return new Promise(function (resolve, reject) {
         const {
@@ -47,6 +44,12 @@ function create(memberData, resourceCode) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} memberUuid 
+ * @param {import("@hubsome/types").ResourceIdentifier} [resourceCode] 
+ * @returns {Promise<import("@hubsome/types").Member | import("@hubsome/types").MemberTemplate | null>}
+ */
 function get(memberUuid, resourceCode) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -66,6 +69,11 @@ function get(memberUuid, resourceCode) {
     })
 }
 
+/**
+ * 
+ * @param {string} memberEmail 
+ * @returns {Promise<import("@hubsome/types").ResourceUUID>}
+ */
 function getUuid(memberEmail) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -81,6 +89,12 @@ function getUuid(memberEmail) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} memberUuid 
+ * @param {import("@hubsome/types").ResourceIdentifier} [resourceCode] 
+ * @returns {Promise<void>}
+ */
 function remove(memberUuid, resourceCode) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -96,6 +110,12 @@ function remove(memberUuid, resourceCode) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Member | import("@hubsome/types").MemberTemplate} memberData 
+ * @param {import("@hubsome/types").ResourceIdentifier} [resourceCode] 
+ * @returns {Promise<void>}
+ */
 function update(memberData, resourceCode) {
     return new Promise(async function (resolve, reject) {
         const {
@@ -133,6 +153,11 @@ function update(memberData, resourceCode) {
     })
 }
 
+/**
+ * 
+ * @param {string} email 
+ * @returns {Promise<boolean>}
+ */
 function verifyEmail(email) {
     return new Promise(function (resolve, reject) {
         connection.query({

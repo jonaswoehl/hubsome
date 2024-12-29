@@ -1,5 +1,9 @@
 import connection from "../setup/connection.js";
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").Tag[] | null>}
+ */
 function get() {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -14,6 +18,10 @@ function get() {
     })
 }
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").Tag[] | null>}
+ */
 function getExternal() {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -29,6 +37,10 @@ function getExternal() {
     })
 }
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").Tag[] | null>}
+ */
 function getInternal() {
     return new Promise(function (resolve, reject) {
         connection.query({

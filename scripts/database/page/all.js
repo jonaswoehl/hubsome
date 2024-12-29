@@ -1,5 +1,10 @@
 import connection from "../setup/connection.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} resourceCode 
+ * @returns {Promise<import("@hubsome/types").Page[] | null>}
+ */
 function get(resourceCode) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -15,6 +20,10 @@ function get(resourceCode) {
     })
 }
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").Page[] | null>}
+ */
 function getPublic() {
     return new Promise(function (resolve, reject) {
         connection.query({

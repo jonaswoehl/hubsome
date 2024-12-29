@@ -1,4 +1,3 @@
-import * as shared from "../../shared/index.js";
 import connection from "./connection.js";
 import * as config from "../../../config.js";
 

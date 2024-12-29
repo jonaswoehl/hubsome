@@ -2,6 +2,11 @@ import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 import * as file from "../../file/index.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Article} articleData 
+ * @returns {Promise<void>}
+ */
 function create(articleData) {
     return new Promise(function (resolve, reject) {
         try {
@@ -41,6 +46,11 @@ function create(articleData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} uuid 
+ * @returns {Promise<import("@hubsome/types").Article | null>}
+ */
 function get(uuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -60,6 +70,11 @@ function get(uuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} uuid 
+ * @returns {Promise<void>}
+ */
 function remove(uuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -75,6 +90,11 @@ function remove(uuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} uuid 
+ * @returns {Promise<import("@hubsome/types").Article[] | null>}
+ */
 function getActive(uuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -94,6 +114,11 @@ function getActive(uuid) {
     })
 }
 
+/**
+ * 
+ * @param {string | number} referenceNumber 
+ * @returns {Promise<import("@hubsome/types").Article | null>}
+ */
 function getByReferenceNumber(referenceNumber) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -113,6 +138,11 @@ function getByReferenceNumber(referenceNumber) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Article} articleData 
+ * @returns {Promise<void>}
+ */
 function update(articleData) {
     return new Promise(async function (resolve, reject) {
         try {
@@ -155,42 +185,13 @@ function update(articleData) {
     })
 }
 
-function migrate(fileBuffer, fileType) {
-    return new Promise(async function (resolve, reject) {
-        let workbook = await file.table.read(fileBuffer, fileType);
-        let worksheet = workbook.worksheets[0];
-        let insertData = [];
-        let columnData = [];
-        // get all columns
-        for (var i = 0; i < worksheet.columnCount; i++) {
-            let column = worksheet.getColumn(i + 1);
-            columnData.push(column.values[1])
-        };
-        worksheet.eachRow(function (row, rowNumber) {
-            if (rowNumber !== 1) {
-                let rowData = {};
-                row.eachCell({ includeEmpty: true }, function (cell, cellNumber) {
-                    let columnIndex = cellNumber - 1;
-                    rowData[columnData[columnIndex]] = cell.value;
-                })
-                insertData.push(rowData);
-            }
-        })
-        for (const item of insertData) {
-            await create({
-                reference_number: item.reference_number,
-                name: item.name,
-                type: item.type,
-                active: true,
-                description: null,
-                description_internal: null,
-                user_uuid: "import"
-            })
-        }
-        resolve();
-    })
-}
-
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} uuid 
+ * @param {string} property 
+ * @param {*} value 
+ * @returns {Promise<void>}
+ */
 function updateProperty(uuid, property, value) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -212,7 +213,6 @@ export {
     getActive,
     getByReferenceNumber,
     update,
-    migrate,
     updateProperty,
     remove
 }

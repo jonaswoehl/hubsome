@@ -10,6 +10,11 @@ const database = {
     payment_method
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Payment} paymentItem 
+ * @returns {Promise<import("@hubsome/types").Payment>}
+ */
 async function extend(paymentItem) {
     if (paymentItem.config) {
         paymentItem.config = JSON.parse(paymentItem.config)

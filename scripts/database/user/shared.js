@@ -15,6 +15,11 @@ const database = {
 }
 import { resetIfInvalid } from "./config.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").User} userItem 
+ * @returns {Promise<import("@hubsome/types").User>}
+ */
 async function extend(userItem) {
     try {
         userItem.gender = userItem.gender_uuid !== null ? await database.gender.data.get(userItem.gender_uuid) : null;

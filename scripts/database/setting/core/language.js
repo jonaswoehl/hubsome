@@ -6,8 +6,6 @@ const database = {
 
 import { uuidLocaleDefault } from "../../country/setup.js";
 
-const methodSupported = ["parameter", "query", "session"];
-
 class Init {
     constructor() {
         this.available = [uuidLocaleDefault];
@@ -15,6 +13,10 @@ class Init {
     }
 }
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").SettingCoreLanguage>}
+ */
 function get() {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -30,6 +32,10 @@ function get() {
     })
 }
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").Country[] | null>}
+ */
 async function getAvailable() {
     try {
         const languageData = await get();
@@ -49,6 +55,11 @@ async function getAvailable() {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").SettingCoreLanguage} languageData 
+ * @returns {Promise<void>}
+ */
 function update(languageData) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -64,17 +75,15 @@ function update(languageData) {
     })
 }
 
-function updateAvailable(availableData) {
-    return new Promise(async function (resolve, reject) {
-        try {
-            const languageData = await get();
-            languageData.available = availableData;
-            await update(languageData);
-            resolve();
-        } catch (error) {
-            reject(error)
-        }
-    })
+/**
+ * 
+ * @param {import("@hubsome/types").SettingCoreLanguage["available"]} availableData 
+ * @returns {Promise<void>}
+ */
+async function updateAvailable(availableData) {
+    const languageData = await get();
+    languageData.available = availableData;
+    await update(languageData);
 }
 
 export {

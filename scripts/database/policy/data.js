@@ -1,6 +1,11 @@
 import connection from "../setup/connection.js";
 import { create as createUuid } from "../../shared/uuid.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Policy} policyData 
+ * @returns {Promise<void>}
+ */
 function create(policyData) {
     return new Promise(function (resolve, reject) {
         const {
@@ -28,6 +33,11 @@ function create(policyData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} policyUuid 
+ * @returns {Promise<import("@hubsome/types").Policy | null>}
+ */
 function get(policyUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -47,6 +57,11 @@ function get(policyUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} policyUuid 
+ * @returns {Promise<void>}
+ */
 function remove(policyUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -62,6 +77,11 @@ function remove(policyUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Policy} policyData 
+ * @returns {Promise<void>}
+ */
 function update(policyData) {
     return new Promise(function (resolve, reject) {
         const {

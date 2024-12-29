@@ -27,6 +27,11 @@ const statusValid = [
 
 const sourceValid = ["core", "api", "extension"];
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} orderUuid 
+ * @returns {Promise<import("@hubsome/types").Order | null>}
+ */
 function get(orderUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -46,6 +51,11 @@ function get(orderUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Order} orderData 
+ * @returns {Promise<void>}
+ */
 function create(orderData) {
     return new Promise(async function(resolve, reject) {
         try {
@@ -85,6 +95,11 @@ function create(orderData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Order} orderData 
+ * @returns {Promise<void>}
+ */
 function update(orderData) {
     return new Promise(async function(resolve, reject) {
         try {

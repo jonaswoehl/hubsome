@@ -1,5 +1,6 @@
 import { getAvailable } from "../setting/core/language.js";
 
+/** @type {import("@hubsome/types").DatabaseTableDefinition} */
 export default {
     column: {
         id: {

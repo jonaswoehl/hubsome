@@ -3,7 +3,6 @@ import connection from "../../setup/connection.js";
 class Init {
     constructor() {
         this.resource = {
-            advisor: "Mitarbeiter",
             api: "Schnittstelle",
             article: "Artikel",
             backup: "Sicherung",
@@ -13,7 +12,6 @@ class Init {
             component: "Modul",
             country: "Land",
             currency: "Währung",
-            division: "Abteilung",
             email: "E-Mail",
             event: "Ereignis",
             extension: "Erweiterung",
@@ -39,63 +37,75 @@ class Init {
             script: "Skript",
             session: "Sitzung",
             share: "Freigabe",
-            survey: "Umfrage",
             tag: "Tag",
             theme: "Theme",
             token: "Token",
             unit: "Einheit",
             user: "Backend-Nutzer",
-            voucher: "Gutschein-Code"
+            voucher: "Gutschein-Code",
         };
         this.action = {
             add: "Hinzufügen",
-            delete: "Löschen"
-        }
+            delete: "Löschen",
+        };
     }
 }
 
+/**
+ *
+ * @returns {Promise<import("@hubsome/types").SettingCoreTerminology>}
+ */
 function get() {
     return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM setting WHERE kind=? AND type=?",
-            values: ["core", "terminology"]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                let terminology = JSON.parse(results[0].data);
-                resolve(terminology);
+        connection.query(
+            {
+                sql: "SELECT * FROM setting WHERE kind=? AND type=?",
+                values: ["core", "terminology"],
+            },
+            function (error, results, fields) {
+                if (error) {
+                    reject(error);
+                } else {
+                    let terminology = JSON.parse(results[0].data);
+                    resolve(terminology);
+                }
             }
-        })
-    })
+        );
+    });
 }
 
-function updateResource(resourceData) {
-    return new Promise(async function (resolve, reject) {
-        try {
-            let terminologyData = await get();
-            terminologyData.resource = resourceData;
-            await update(terminologyData);
-            resolve()
-        } catch (error) {
-            reject(error)
-        }
-    })
+/**
+ *
+ * @param {import("@hubsome/types").SettingCoreTerminology["resource"]} resourceData
+ * @returns {Promise<void>}
+ */
+async function updateResource(resourceData) {
+    const terminologyData = await get();
+    terminologyData.resource = resourceData;
+    await update(terminologyData);
 }
 
+/**
+ *
+ * @param {import("@hubsome/types").SettingCoreTerminology} data
+ * @returns {Promise<void>}
+ */
 function update(data) {
     return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "UPDATE setting SET data=? WHERE kind=? AND type=?",
-            values: [JSON.stringify(data), "core", "terminology"]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
+        connection.query(
+            {
+                sql: "UPDATE setting SET data=? WHERE kind=? AND type=?",
+                values: [JSON.stringify(data), "core", "terminology"],
+            },
+            function (error, results, fields) {
+                if (error) {
+                    reject(error);
+                } else {
+                    resolve();
+                }
             }
-        })
-    })
+        );
+    });
 }
 
 export { Init, get, updateResource };

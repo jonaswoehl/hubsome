@@ -4,6 +4,7 @@ import { minify as minifyJS } from "terser";
 import CleanCss from "clean-css";
 import { extendFieldData, markField } from "../field/shared.js";
 
+/** @type {import("@hubsome/types").ExtendableResources} */
 const extendableResources = [
     {
         resource: "advisor",
@@ -19,6 +20,11 @@ const extendableResources = [
     }
 ];
 
+/**
+ * 
+ * @param {import("@hubsome/types").Post} postItem 
+ * @returns {Promise<import("@hubsome/types").Post>}
+ */
 async function extend(postItem) {
     try {
         await sharedExtend(postItem, "post", extendableResources)

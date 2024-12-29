@@ -1,14 +1,11 @@
-// --------------------------------------------------
-// needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database
-// --------------------------------------------------
 import connection from "../setup/connection.js";
-import * as event from "../event/index.js";
-const database = {
-    event: event
-}
 import * as shared from "../../shared/index.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Post} postData 
+ * @returns {Promise<void>}
+ */
 function create(postData) {
     return new Promise(function (resolve, reject) {
         const {
@@ -43,6 +40,11 @@ function create(postData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} postUuid 
+ * @returns {Promise<import("@hubsome/types").Post | null>}
+ */
 function get(postUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -58,6 +60,11 @@ function get(postUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Slug} slug 
+ * @returns {Promise<import("@hubsome/types").Post | null>}
+ */
 function getBySlug(slug) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -73,6 +80,11 @@ function getBySlug(slug) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Post} postData 
+ * @returns {Promise<void>}
+ */
 function update(postData) {
     return new Promise(function (resolve, reject) {
         const {
@@ -107,6 +119,12 @@ function update(postData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} postUuid 
+ * @param {string} html 
+ * @returns {Promise<void>}
+ */
 function updateHtml(postUuid, html) {
     return new Promise(function (resolve, reject) {
         if (html === "") {
@@ -125,6 +143,12 @@ function updateHtml(postUuid, html) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} postUuid 
+ * @param {string} css 
+ * @returns {Promise<void>}
+ */
 function updateCss(postUuid, css) {
     return new Promise(function (resolve, reject) {
         if (css === "") {
@@ -143,6 +167,12 @@ function updateCss(postUuid, css) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} postUuid 
+ * @param {string} js 
+ * @returns {Promise<void>}
+ */
 function updateJs(postUuid, js) {
     return new Promise(function (resolve, reject) {
         if (js === "") {
@@ -161,6 +191,13 @@ function updateJs(postUuid, js) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} uuid 
+ * @param {string} property 
+ * @param {*} value 
+ * @returns {Promise<void>}
+ */
 function updateProperty(uuid, property, value) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -176,6 +213,11 @@ function updateProperty(uuid, property, value) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} postUuid 
+ * @returns {Promise<void>}
+ */
 function remove(postUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({

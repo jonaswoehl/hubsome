@@ -1,6 +1,11 @@
 import connection from "../setup/connection.js";
 import { create as createUuid } from "../../shared/uuid.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Backup} backupData 
+ * @returns {Promise<void>}
+ */
 function create(backupData) {
     return new Promise(function(resolve, reject) {
         const {
@@ -23,6 +28,11 @@ function create(backupData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} backupUuid 
+ * @returns {Promise<import("@hubsome/types").Backup | null>}
+ */
 function get(backupUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({

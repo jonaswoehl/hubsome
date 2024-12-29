@@ -119,6 +119,11 @@ class InitConfig {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} apiUuid 
+ * @returns {Promise<import("@hubsome/types").API | null>}
+ */
 function get(apiUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -134,6 +139,11 @@ function get(apiUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").API} apiData 
+ * @returns {Promise<void>}
+ */
 function create(apiData) {
     return new Promise(async function (resolve, reject) {
         const {
@@ -165,6 +175,11 @@ function create(apiData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").API} apiData 
+ * @returns {Promise<void>}
+ */
 function update(apiData) {
     return new Promise(function (resolve, reject) {
         const {
@@ -194,6 +209,11 @@ function update(apiData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").API} apiData 
+ * @returns {Promise<void>}
+ */
 function updateToken(apiData) {
     return new Promise(function (resolve, reject) {
         const {
@@ -214,6 +234,11 @@ function updateToken(apiData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} apiUuid 
+ * @returns {Promise<void>}
+ */
 function remove(apiUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({

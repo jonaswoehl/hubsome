@@ -1,16 +1,9 @@
-// --------------------------------------------------
-// needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. setup.connection
-// --------------------------------------------------
 import connection from "../setup/connection.js";
-import * as membership from "../membership/index.js";
-import * as setup from "../setup/index.js";
-const database = {
-    membership: membership,
-    setup: setup
-}
-import * as file from "../../file/index.js";
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").Business[] | null>}
+ */
 function get() {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -25,6 +18,10 @@ function get() {
     })
 }
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").Business[] | null>}
+ */
 function getActive() {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -44,6 +41,11 @@ function getActive() {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} membershipUuid 
+ * @returns {Promise<import("@hubsome/types").Business[] | null>}
+ */
 function getByMembership(membershipUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({

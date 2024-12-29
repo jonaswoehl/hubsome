@@ -3,6 +3,11 @@ import * as shared from "../../shared/index.js";
 
 import { typeValid } from "./shared.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} cookieUuid 
+ * @returns {Promise<import("@hubsome/types").Cookie>}
+ */
 function get(cookieUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -22,6 +27,11 @@ function get(cookieUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Cookie} cookieData 
+ * @returns {Promise<void>}
+ */
 function create(cookieData) {
     return new Promise(function(resolve, reject) {
         const {
@@ -53,6 +63,11 @@ function create(cookieData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Cookie} cookieData 
+ * @returns {Promise<void>}
+ */
 function update(cookieData) {
     return new Promise(function(resolve, reject) {
         const {
@@ -84,6 +99,11 @@ function update(cookieData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} cookieUuid 
+ * @returns {Promise<void>}
+ */
 function remove (cookieUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({

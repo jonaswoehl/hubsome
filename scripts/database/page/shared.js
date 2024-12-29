@@ -4,6 +4,7 @@ import { minify as minifyJS } from "terser";
 import CleanCss from "clean-css";
 import { extendFieldData, markField } from "../field/shared.js";
 
+/** @type {import("@hubsome/types").ExtendableResources} */
 const extendableResources = [
     {
         resource: "tag",
@@ -15,6 +16,11 @@ const extendableResources = [
     }
 ];
 
+/**
+ * 
+ * @param {import("@hubsome/types").Page} pageItem 
+ * @returns {Promise<import("@hubsome/types").Page>}
+ */
 async function extend(pageItem) {
     try {
         await sharedExtend(pageItem, "page", extendableResources);

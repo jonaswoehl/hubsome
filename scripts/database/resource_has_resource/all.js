@@ -2,7 +2,7 @@ import connection from "../setup/connection.js";
 
 /**
  * 
- * @returns {Promise<object[] | null>}
+ * @returns {Promise<import("@hubsome/types").ResourceHasResource[] | null>}
  */
 function get() {
     return new Promise(function (resolve, reject) {
@@ -22,7 +22,7 @@ function get() {
  * 
  * @param {import("@hubsome/types").ResourceIdentifier} sourceResource 
  * @param {import("@hubsome/types").ResourceUUID} sourceResourceUuid 
- * @returns {Promise<object[] | null>}
+ * @returns {Promise<import("@hubsome/types").ResourceHasResource[] | null>}
  */
 function getBySourceResource(sourceResource, sourceResourceUuid) {
     return new Promise(function (resolve, reject) {
@@ -74,7 +74,7 @@ function getBySourceResourceAndCode(sourceResource, sourceResourceUuid, code, fu
  * 
  * @param {import("@hubsome/types").ResourceIdentifier} targetResource 
  * @param {import("@hubsome/types").ResourceUUID} targetResourceUuid 
- * @returns {Promise<object[] | null>}
+ * @returns {Promise<import("@hubsome/types").ResourceHasResource[] | null>}
  */
 function getByTargetResource(targetResource, targetResourceUuid) {
     return new Promise(function (resolve, reject) {

@@ -1,5 +1,9 @@
 import connection from "../setup/connection.js";
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").Order[] | null>}
+ */
 function get() {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -14,6 +18,12 @@ function get() {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @returns {Promise<import("@hubsome/types").Order[] | null>}
+ */
 function getByResource(resource, resourceUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({

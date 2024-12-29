@@ -1,6 +1,11 @@
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Role} roleData 
+ * @returns {Promise<void>}
+ */
 function create(roleData) {
     return new Promise(function (resolve, reject) {
         const {
@@ -27,6 +32,11 @@ function create(roleData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} roleUuid 
+ * @returns {Promise<import("@hubsome/types").Role>}
+ */
 function get(roleUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -42,6 +52,11 @@ function get(roleUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} roleUuid 
+ * @returns {Promise<import("@hubsome/types").User[] | null>}
+ */
 function getUser(roleUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -51,12 +66,17 @@ function getUser(roleUuid) {
             if (error) {
                 reject(error)
             } else {
-                resolve(results)
+                resolve(results.length > 0 ? results : null)
             }
         })
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} roleUuid 
+ * @returns {Promise<number>}
+ */
 function getUserCount(roleUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -72,6 +92,11 @@ function getUserCount(roleUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Role} roleData 
+ * @returns {Promise<void>}
+ */
 function update(roleData) {
     return new Promise(function (resolve, reject) {
         const {
@@ -98,6 +123,11 @@ function update(roleData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} uuid 
+ * @returns {Promise<void>}
+ */
 function remove (uuid) {
     return new Promise(function (resolve, reject) {
         connection.query({

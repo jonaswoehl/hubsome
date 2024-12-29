@@ -1,6 +1,11 @@
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Navigation} navigationData 
+ * @returns {Promise<void>}
+ */
 function create(navigationData) {
     return new Promise(function (resolve, reject) {
         const {
@@ -24,6 +29,11 @@ function create(navigationData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} navigationUuid 
+ * @returns {Promise<import("@hubsome/types").Navigation | null>}
+ */
 function get(navigationUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -43,6 +53,11 @@ function get(navigationUuid) {
     })
 }
 
+/**
+ * 
+ * @param {string} code 
+ * @returns {Promise<import("@hubsome/types").Navigation | null>}
+ */
 function getByCode(code) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -62,6 +77,11 @@ function getByCode(code) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} navigationUuid 
+ * @returns {Promise<void>}
+ */
 function remove(navigationUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -77,6 +97,11 @@ function remove(navigationUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Navigation} navigationData 
+ * @returns {Promise<void>}
+ */
 function update(navigationData) {
     return new Promise(async function (resolve, reject) {
         const {

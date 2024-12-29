@@ -64,7 +64,11 @@ async function localizeFields(fieldAll, resource, resourceData, localeExistingMa
                     localeExistingMap.delete(exists)
                     continue
                 }
-                await database.locale.data.create(null, resource, resourceData.uuid, field.code, localeDefault, term)
+                await database.locale.data.create({
+                    resource,
+                    resource_uuid: resourceData.uuid,
+                    resource_property: field.code
+                }, localeDefault, term);
             }
         }
     }
@@ -119,7 +123,11 @@ async function indexSite(resource, item) {
                         continue
                     }
                 }
-                await database.locale.data.create(null, resource, item.uuid, property, localeDefault, term)
+                await database.locale.data.create({
+                    resource,
+                    resource_uuid: item.uuid,
+                    resource_property: property
+                }, localeDefault, term);
             }
         }
     }
@@ -157,7 +165,11 @@ async function indexArticle(articleData) {
                         continue
                     }
                 }
-                await database.locale.data.create(null, "article", articleData.uuid, property, localeDefault, term)
+                await database.locale.data.create({
+                    resource: "article",
+                    resource_uuid: articleData.uuid,
+                    resource_property: property
+                }, localeDefault, term);
             }
         }
     }

@@ -1,6 +1,11 @@
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} uuid 
+ * @returns {Promise<import("@hubsome/types").Mailbox[] | null>}
+ */
 function get(uuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -26,6 +31,11 @@ function get(uuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Mailbox} mailboxData 
+ * @returns {Promise<void>}
+ */
 function create(mailboxData) {
     return new Promise(async function (resolve, reject) {
         const {
@@ -56,6 +66,11 @@ function create(mailboxData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Mailbox} mailboxData 
+ * @returns {Promise<void>}
+ */
 function update(mailboxData) {
     return new Promise(async function (resolve, reject) {
         const {
@@ -86,6 +101,11 @@ function update(mailboxData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} mailboxUuid 
+ * @returns {Promise<void>}
+ */
 function remove(mailboxUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -101,6 +121,10 @@ function remove(mailboxUuid) {
     })
 }
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").Mailbox | null>}
+ */
 function getDefault() {
     return new Promise(function(resolve, reject) {
         connection.query({

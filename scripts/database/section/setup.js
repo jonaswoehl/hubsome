@@ -1,3 +1,4 @@
+/** @type {import("@hubsome/types").DatabaseTableDefinition} */
 export default {
     column: {
         id: {
@@ -28,10 +29,6 @@ export default {
         created_by: {
             type: "VARCHAR(36)",
             required: true
-        },
-        published_at: {
-            type: "TIMESTAMP",
-            default: null
         },
         updated_at: {
             type: "DATETIME",

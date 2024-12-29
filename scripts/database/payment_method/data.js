@@ -3,6 +3,11 @@ import * as shared from "../../shared/index.js";
 import { InvoiceConfigInit, PayPalConfigInit } from "./shared.js";
 import { encrypt } from "../../shared/password.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").PaymentMethod} paymentMethodData 
+ * @returns {Promise<void>}
+ */
 function create(paymentMethodData) {
     return new Promise(function (resolve, reject) {
         const {
@@ -42,6 +47,11 @@ function create(paymentMethodData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} paymentMethodUuid 
+ * @returns {Promise<import("@hubsome/types").PaymentMethod | null>}
+ */
 function get(paymentMethodUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -57,6 +67,11 @@ function get(paymentMethodUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").PaymentMethod} paymentMethodData 
+ * @returns {Promise<void>}
+ */
 function update(paymentMethodData) {
     return new Promise(function(resolve, reject) {
         const {

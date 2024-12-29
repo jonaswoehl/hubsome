@@ -44,6 +44,7 @@ const initMap = {
     }
 }
 
+/** @type {import("@hubsome/types").DatabaseTableDefinition} */
 export default {
     column: {
         id: {

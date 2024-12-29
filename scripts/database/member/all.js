@@ -1,5 +1,10 @@
 import connection from "../setup/connection.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} [resourceCode] 
+ * @returns {Promise<(import("@hubsome/types").Member | import("@hubsome/types").MemberTemplate)[] | null>}
+ */
 function get(resourceCode) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -15,6 +20,10 @@ function get(resourceCode) {
     })
 }
 
+/**
+ * 
+ * @returns {Promise<(import("@hubsome/types").Member | import("@hubsome/types").MemberTemplate)[] | null>}
+ */
 function getActive() {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -34,6 +43,11 @@ function getActive() {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} businessUuid 
+ * @returns {Promise<(import("@hubsome/types").Member | import("@hubsome/types").MemberTemplate)[] | null>}
+ */
 function getByBusiness(businessUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -43,7 +57,7 @@ function getByBusiness(businessUuid) {
             if (error) {
                 reject(error)
             } else {
-                resolve(results)
+                resolve(results.length > 0 ? results : null)
             }
         })
     })

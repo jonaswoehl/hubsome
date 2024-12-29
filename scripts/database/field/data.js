@@ -2,6 +2,11 @@ import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 import { getResourceValid } from "./shared.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} fieldUuid 
+ * @returns {Promise<import("@hubsome/types").Field | null>}
+ */
 function get(fieldUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -21,6 +26,11 @@ function get(fieldUuid) {
     })
 }
 
+/**
+ * 
+ * @param {string} fieldCode 
+ * @returns {Promise<import("@hubsome/types").Field>}
+ */
 function getByCode(fieldCode) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -40,6 +50,11 @@ function getByCode(fieldCode) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Field} fieldData 
+ * @returns {Promise<void>}
+ */
 function create(fieldData) {
     return new Promise(function(resolve, reject) {
         const {
@@ -73,6 +88,12 @@ function create(fieldData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Field} fieldData 
+ * @param {boolean} skipResourceValidation 
+ * @returns {Promise<void>}
+ */
 function update(fieldData, skipResourceValidation) {
     return new Promise(function(resolve, reject) {
         const {
@@ -113,6 +134,11 @@ function update(fieldData, skipResourceValidation) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} fieldUuid 
+ * @returns {Promise<void>}
+ */
 function remove(fieldUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({

@@ -145,6 +145,13 @@ function getByNameAndPath(name, pathName) {
     })
 }
 
+/**
+ * 
+ * @param {string} name 
+ * @param {string} extension 
+ * @param {string} pathName 
+ * @returns {Promise<import("@hubsome/types").File>}
+ */
 function getByNameExtensionAndPath(name, extension, pathName) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -164,6 +171,11 @@ function getByNameExtensionAndPath(name, extension, pathName) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} fileUuid 
+ * @returns {Promise<void>}
+ */
 function remove(fileUuid) {
     return new Promise(async function (resolve, reject) {
         let fileDataBefore = await get(fileUuid);
@@ -183,6 +195,11 @@ function remove(fileUuid) {
     })
 }
 
+/**
+ * 
+ * @param {string} parrentPath 
+ * @returns {Promise<void>}
+ */
 function removeNestedFilePath(parrentPath) {
     return new Promise(async function (resolve, reject) {
         let nestedFile = await getByPath(parrentPath);
@@ -197,6 +214,11 @@ function removeNestedFilePath(parrentPath) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").File} fileData 
+ * @returns {Promise<void>}
+ */
 function replace(fileData) {
     return new Promise(function (resolve, reject) {
         const {
@@ -235,6 +257,11 @@ function replace(fileData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").File} fileData 
+ * @returns {Promise<void>}
+ */
 function update(fileData) {
     return new Promise(async function (resolve, reject) {
         const {
@@ -268,6 +295,12 @@ function update(fileData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} fileUuid 
+ * @param {string} pathNew 
+ * @returns {Promise<void>}
+ */
 function updatePath(fileUuid, pathNew) {
     return new Promise(async function (resolve, reject) {
         let fileDataBefore = await get(fileUuid);
@@ -296,9 +329,14 @@ function updatePath(fileUuid, pathNew) {
     })
 }
 
-// ----------
-// generic function for updating the paths of all nested items of a moved directory
-// ----------
+/**
+ * generic function for updating the paths of all nested items of a moved directory
+ * @param {"move" | "rename"} method 
+ * @param {string} parrentPathOld 
+ * @param {string} parrentPathNew 
+ * @param {string} parrentFileName 
+ * @returns {Promise<void>}
+ */
 async function updateNestedFilePath(method, parrentPathOld, parrentPathNew, parrentFileName) {
     // get all files that are directly nested under the  moved file item
     const nestedFile = await getByPath(parrentPathOld);

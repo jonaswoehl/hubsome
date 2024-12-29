@@ -1,5 +1,6 @@
 import fieldValidateProperty from "../../hook/field/validate-property.js";
 
+/** @type {import("@hubsome/types").DatabaseTableDefinition} */
 export default {
     column: {
         id: {

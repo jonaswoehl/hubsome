@@ -9,6 +9,7 @@ const core = {
     }
 }
 
+/** @type {import("@hubsome/types").ExtendableResources} */
 const extendableResources = [
     {
         resource: "article",
@@ -24,6 +25,11 @@ const extendableResources = [
     }
 ];
 
+/**
+ * 
+ * @param {import("@hubsome/types").Order} orderItem 
+ * @returns {Promise<import("@hubsome/types").Order>}
+ */
 async function extend (orderItem) {
     try {
         await sharedExtend(orderItem, "order", extendableResources);
@@ -65,11 +71,33 @@ async function extend (orderItem) {
         markField("order", orderItem);
         await extendFieldData(orderItem);
         orderItem._resource = "order";
+        return orderItem
     } catch(error) {
         throw error
     }
 }
 
+/**
+ * @typedef {object} OrderArticleSnapshot
+ * @property {number} amount
+ * @property {number} price_sales
+ * @property {number} price_cost
+ * @property {object} total
+ * @property {object} total.net
+ * @property {number} total.net.price_sales
+ * @property {number} total.net.price_cost
+ * @property {number} tax_rate
+ * @property {string} currency
+ * @property {string} name
+ * @property {number | string} reference_number
+ * @property {string} comment
+ */
+
+/**
+ * 
+ * @param {import("@hubsome/types").Article & import("@hubsome/types").CartArticleExtendingData} article 
+ * @returns {OrderArticleSnapshot}
+ */
 function getSnapshotFromArticle(article) {
     return {
         amount: article.amount,

@@ -7,6 +7,7 @@ const database = {
     user
 }
 
+/** @type {import("@hubsome/types").ExtendableResources} */
 const extendableResources = [
     {
         resource: "component",
@@ -14,6 +15,11 @@ const extendableResources = [
     }
 ]
 
+/**
+ * 
+ * @param {import("@hubsome/types").Role} roleItem 
+ * @returns {Promise<import("@hubsome/types").Role>}
+ */
 async function extend(roleItem) {
     try {
         roleItem.user = await database.user.all.getByRole(roleItem.uuid);

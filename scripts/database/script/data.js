@@ -7,6 +7,11 @@ const shared = {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} scriptUuid 
+ * @returns {Promise<import("@hubsome/types").Script | null>}
+ */
 function get(scriptUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -26,6 +31,11 @@ function get(scriptUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Script} scriptData 
+ * @returns {Promise<void>}
+ */
 function create(scriptData) {
     return new Promise(function(resolve, reject) {
         const {
@@ -49,6 +59,11 @@ function create(scriptData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Script} scriptData 
+ * @returns {Promise<void>}
+ */
 function update(scriptData) {
     return new Promise(function(resolve, reject) {
         const {
@@ -72,6 +87,11 @@ function update(scriptData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} scriptUuid 
+ * @returns {Promise<void>}
+ */
 function remove (scriptUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({

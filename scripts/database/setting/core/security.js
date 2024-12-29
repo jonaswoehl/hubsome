@@ -24,6 +24,10 @@ class Init {
     }
 }
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").SettingCoreSecurity>}
+ */
 function get() {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -43,22 +47,24 @@ function get() {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").SettingCoreSecurity} data 
+ * @param {import("@hubsome/types").ResourceUUID} userUuid 
+ * @returns {Promise<void>}
+ */
 function update(data, userUuid) {
     return new Promise(async function (resolve, reject) {
-        try {
-            connection.query({
-                sql: "UPDATE setting SET data=?, updated_by=? WHERE kind=? AND type=?",
-                values: [JSON.stringify(data), userUuid, "core", "security"]
-            }, function (error, results, fields) {
-                if (error) {
-                    throw error
-                } else {
-                    resolve()
-                }
-            })
-        } catch (error) {
-            reject(error)
-        }
+        connection.query({
+            sql: "UPDATE setting SET data=?, updated_by=? WHERE kind=? AND type=?",
+            values: [JSON.stringify(data), userUuid, "core", "security"]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
     })
 }
 

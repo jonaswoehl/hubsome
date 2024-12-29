@@ -10,6 +10,7 @@ class Insert {
     }
 }
 
+/** @type {import("@hubsome/types").DatabaseTableDefinition} */
 export default {
     column: {
         id: {

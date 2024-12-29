@@ -9,7 +9,7 @@ import * as locale from "../locale/index.js";
 /**
  * gets the url including collection params for a given site
  * @param {import("@hubsome/types").Site} resourceData 
- * @param {string} localeRequest 
+ * @param {string} [localeRequest] 
  * @param {"page" | "post"} [type] 
  * @returns {string} the final url
  */

@@ -1,6 +1,7 @@
 import connection from "../../setup/connection.js";
 import { decrypt, encrypt } from "../../../shared/password.js";
 
+/** @type {import("@hubsome/types").SettingCoreAccess} */
 class Init {
     constructor() {
         this.frontend = {
@@ -26,6 +27,10 @@ class Init {
     }
 }
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").SettingCoreAccess>}
+ */
 function get() {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -53,6 +58,12 @@ function get() {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").SettingCoreAccess} data 
+ * @param {import("@hubsome/types").ResourceUUID} userUuid 
+ * @returns {Promise<void>}
+ */
 function update(data, userUuid) {
     return new Promise(async function (resolve, reject) {
         try {

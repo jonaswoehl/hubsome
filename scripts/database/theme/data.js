@@ -1,6 +1,11 @@
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Theme} themeData 
+ * @returns {Promise<void>}
+ */
 function create(themeData) {
     return new Promise(function (resolve, reject) {
         const {
@@ -28,6 +33,10 @@ function create(themeData) {
     })
 }
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").Theme | null>}
+ */
 function getActive() {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -47,6 +56,10 @@ function getActive() {
     })
 }
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").Theme | null>}
+ */
 function getDefault() {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -66,6 +79,11 @@ function getDefault() {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} themeUuid 
+ * @returns {Promise<object>}
+ */
 function getConfig(themeUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -81,6 +99,11 @@ function getConfig(themeUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} themeUuid 
+ * @returns {Promise<object | null>}
+ */
 function getConfigCustom(themeUuid) {
     return new Promise(async function (resolve, reject) {
         try {
@@ -111,6 +134,13 @@ function getConfigCustom(themeUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} themeUuid 
+ * @param {object} config 
+ * @param {import("@hubsome/types").ResourceUUID} userUuid 
+ * @returns {Promise<void>}
+ */
 function updateConfig(themeUuid, config, userUuid) {
     return new Promise(async function (resolve, reject) {
         connection.query({
@@ -126,6 +156,11 @@ function updateConfig(themeUuid, config, userUuid) {
     })
 }
 
+/**
+ * 
+ * @param {object} data 
+ * @returns {Promise<void>}
+ */
 function updateConfigCustom(data) {
     return new Promise(async function (resolve, reject) {
         try {
@@ -157,6 +192,12 @@ function updateConfigCustom(data) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} themeUuid 
+ * @param {boolean} active 
+ * @returns {Promise<void>}
+ */
 function setActive(themeUuid, active) {
     return new Promise(async function (resolve, reject) {
         connection.query({

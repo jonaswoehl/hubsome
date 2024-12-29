@@ -33,6 +33,15 @@ class PayPalConfigInit {
         }
     }
 
+    /**
+     * @typedef {"layout" | "color" | "shape" | "label" | "tagline"} StyleOption
+     */
+
+    /**
+     * 
+     * @param {StyleOption} styleOption 
+     * @returns {(string | boolean)[]}
+     */
     getValidValues(styleOption) {
         switch (styleOption) {
             case "layout":
@@ -48,8 +57,13 @@ class PayPalConfigInit {
         }
     }
 
+    /**
+     * 
+     * @param {StyleOption} styleOption 
+     * @param {string | boolean} value 
+     * @returns {boolean}
+     */
     validateValue(styleOption, value) {
-        console.log(arguments)
         return this.getValidValues(styleOption).includes(value)
     }
 }
@@ -62,7 +76,12 @@ class InvoiceConfigInit {
     }
 }
 
-function extend(paymentMethodItem) {
+/**
+ * 
+ * @param {import("@hubsome/types").PaymentMethod} paymentMethodItem 
+ * @returns {Promise<import("@hubsome/types").PaymentMethod>}
+ */
+async function extend(paymentMethodItem) {
     if (paymentMethodItem.config) {
         paymentMethodItem.config = JSON.parse(paymentMethodItem.config)
     }

@@ -14,6 +14,13 @@ const extendableResources = [
     }
 ]
 
+/**
+ * 
+ * @param {import("@hubsome/types").File} fileItem 
+ * @param {object} [options] 
+ * @param {"shared_extend"} [options.issuer] 
+ * @returns {Promise<import("@hubsome/types").File>}
+ */
 async function extend(fileItem, options) {
     try {
         try {

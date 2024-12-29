@@ -2,6 +2,11 @@ import connection from "../setup/connection.js";
 import { create as createUuid } from "../../shared/uuid.js";
 import { typeValid } from "../component/shared.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @returns {Promise<import("@hubsome/types").Resource | null>}
+ */
 function get(resourceUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -20,6 +25,11 @@ function get(resourceUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Resource} resourceData 
+ * @returns {Promise<void>}
+ */
 function update(resourceData) {
     return new Promise(function(resolve, reject) {
         const {
@@ -49,6 +59,11 @@ function update(resourceData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Resource} resourceData 
+ * @returns {Promise<void>}
+ */
 function create(resourceData) {
     return new Promise(function(resolve, reject) {
         const {
@@ -78,6 +93,11 @@ function create(resourceData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @returns {Promise<void>}
+ */
 function remove (resourceUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({

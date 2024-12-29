@@ -2,6 +2,11 @@ import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 import { Init as ConfigInit } from "./config.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").User} userData 
+ * @returns {Promise<void>}
+ */
 function create(userData) {
     return new Promise(function (resolve, reject) {
         const {
@@ -34,11 +39,11 @@ function create(userData) {
     })
 }
 
-/*
-gets all data from a user record
-Usage:
-  user.data.get([user_uuid])
-*/
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} userUuid 
+ * @returns {Promise<import("@hubsome/types").User | null>}
+ */
 function get(userUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -58,11 +63,11 @@ function get(userUuid) {
     })
 }
 
-/*
-gets the uuid of a user by its email email address
-Usage:
-  user.data.getUuid([user_email])
-*/
+/**
+ * 
+ * @param {string} userEmail 
+ * @returns {Promise<import("@hubsome/types").User | null>}
+ */
 function getUuid(userEmail) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -82,6 +87,11 @@ function getUuid(userEmail) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} userUuid 
+ * @returns {Promise<void>}
+ */
 function remove(userUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -97,11 +107,11 @@ function remove(userUuid) {
     })
 }
 
-/*
-updates the user data by a given user uuid
-usage:
-  user.data.update([data])
-*/
+/**
+ * 
+ * @param {import("@hubsome/types").User} userData 
+ * @returns {Promise<void>}
+ */
 function update(userData) {
     return new Promise(function (resolve, reject) {
         const {
@@ -134,6 +144,11 @@ function update(userData) {
     })
 }
 
+/**
+ * 
+ * @param {string} userEmail 
+ * @returns {Promise<boolean>}
+ */
 function verifyEmail(userEmail) {
     return new Promise(function (resolve, reject) {
         connection.query({

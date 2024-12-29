@@ -1,5 +1,9 @@
 import connection from "../setup/connection.js";
 
+/**
+ * 
+ * @returns {Promise<>}
+ */
 function get() {
     return new Promise(function (resolve, reject) {
         connection.query({

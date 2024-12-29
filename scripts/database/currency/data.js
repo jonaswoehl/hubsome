@@ -1,9 +1,10 @@
-// --------------------------------------------------
-// needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database
-// --------------------------------------------------
 import connection from "../setup/connection.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} currencyUuid 
+ * @returns {Promise<import("@hubsome/types").Currency>}
+ */
 function get(currencyUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({

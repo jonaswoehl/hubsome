@@ -1,7 +1,6 @@
 import * as access from "./access.js";
 import * as article from "./article.js";
 import * as brand from "./brand.js";
-import * as email from "./email.js";
 import * as language from "./language.js";
 import * as link from "./link.js";
 import * as image from "./image.js";
@@ -17,7 +16,6 @@ export {
     access,
     article,
     brand,
-    email,
     language,
     link,
     image,

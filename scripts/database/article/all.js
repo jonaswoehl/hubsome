@@ -1,5 +1,9 @@
 import connection from "../setup/connection.js";
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").Article[] | null>}
+ */
 function get() {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -18,6 +22,10 @@ function get() {
     })
 }
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").Article[] | null>}
+ */
 function getActive() {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -37,27 +45,7 @@ function getActive() {
     })
 }
 
-function getByType(type) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM article WHERE type=?",
-            values: [type]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results)
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
-}
-
 export { 
     get, 
-    getActive, 
-    getByType 
+    getActive
 }

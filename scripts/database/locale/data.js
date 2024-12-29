@@ -6,14 +6,24 @@ const database = {
     setting: setting
 }
 
-function create(localeUuid, resource, resourceUuid, resourceProperty, locale, term) {
+/**
+ * 
+ * @param {import("@hubsome/types").Locale} localeData 
+ * @param {string} locale 
+ * @param {string} term 
+ * @returns {Promise<void>}
+ */
+function create(localeData, locale, term) {
     return new Promise(function (resolve, reject) {
-        if (!localeUuid) {
-            localeUuid = shared.uuid.create()
-        }
+        const {
+            uuid = shared.uuid.create(),
+            resource,
+            resource_uuid,
+            resource_property
+        } = localeData;
         connection.query({
             sql: "INSERT INTO locale (uuid, resource, resource_uuid, resource_property, ??) VALUES (?, ?, ?, ?, ?)",
-            values: [locale, localeUuid, resource, resourceUuid, resourceProperty, term]
+            values: [locale, uuid, resource, resource_uuid, resource_property, term]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -24,6 +34,11 @@ function create(localeUuid, resource, resourceUuid, resourceProperty, locale, te
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} localeUuid 
+ * @returns {Promise<import("@hubsome/types").Locale | null>}
+ */
 function get(localeUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -43,6 +58,15 @@ function get(localeUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @param {string} resourceProperty 
+ * @param {string} locale 
+ * @param {string} term 
+ * @returns {Promise<import("@hubsome/types").Locale | null>}
+ */
 function getByResourceAndLocale(resource, resourceUuid, resourceProperty, locale, term) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -62,6 +86,10 @@ function getByResourceAndLocale(resource, resourceUuid, resourceProperty, locale
     })
 }
 
+/**
+ * 
+ * @returns {Promise<void>}
+ */
 async function updateLanguageAvailable() {
     // get all languages that should be localized
     const languageAvailable = await database.setting.core.language.getAvailable();
@@ -78,9 +106,13 @@ async function updateLanguageAvailable() {
     for (const locale of missingLocaleLanguage) {
         await addLocaleColumn(locale.locale)
     }
-    return
 }
 
+/**
+ * 
+ * @param {string} locale 
+ * @returns {Promise<void>}
+ */
 function addLocaleColumn(locale) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -96,6 +128,10 @@ function addLocaleColumn(locale) {
     })
 }
 
+/**
+ * 
+ * @returns {Promise<string[]>}
+ */
 function getColumn() {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -110,6 +146,14 @@ function getColumn() {
     })
 }
 
+/**
+ * 
+ * @param {object} localeData 
+ * @param {import("@hubsome/types").ResourceUUID} localeData.uuid
+ * @param {string} localeData.locale
+ * @param {string} localeData.value
+ * @returns {Promise<void>}
+ */
 function update(localeData) {
     return new Promise(function (resolve, reject) {
         const {
@@ -130,6 +174,12 @@ function update(localeData) {
     })
 }
 
+/**
+ * 
+ * @param {object} localeData 
+ * @param {import("@hubsome/types").ResourceUUID} localeData.uuid
+ * @returns {Promise<void>}
+ */
 function remove(localeData) {
     return new Promise(function(resolve, reject) {
         const {

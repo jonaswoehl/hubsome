@@ -1,6 +1,9 @@
 import connection from "../setup/connection.js";
 
-
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").Token[] | null>}
+ */
 function get() {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -15,6 +18,10 @@ function get() {
     })
 }
 
+/**
+ * 
+ * @returns {Promise<void>}
+ */
 function clearExpired() {
     return new Promise(function (resolve, reject) {
         connection.query({

@@ -1,11 +1,10 @@
 import connection from "../setup/connection.js";
-import { create as createUuid } from "../../shared/uuid.js";
-const shared = {
-    uuid: {
-        create: createUuid
-    }
-}
 
+/**
+ * 
+ * @param {import("@hubsome/types").Section} sectionData 
+ * @returns {Promise<void>}
+ */
 function create(sectionData) {
     return new Promise(function(resolve, reject) {
         const {
@@ -27,6 +26,11 @@ function create(sectionData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} sectionUuid 
+ * @returns {Promise<import("@hubsome/types").Section | null>}
+ */
 function get(sectionUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -46,6 +50,11 @@ function get(sectionUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Section} sectionData 
+ * @returns {Promise<void>}
+ */
 function update(sectionData) {
     return new Promise(function(resolve, reject) {
         const {
@@ -67,6 +76,11 @@ function update(sectionData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} sectionUuid 
+ * @returns {Promise<void>}
+ */
 function remove(sectionUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({

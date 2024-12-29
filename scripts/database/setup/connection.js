@@ -17,6 +17,9 @@ try {
     createConnection();
 } catch(error) {}
 
+/**
+ * 
+ */
 function createConnection() {
     connection = mysql.createPool(connectionOptions);
     connection.on("error", function(error) {

@@ -55,6 +55,11 @@ const extendableResources = [
     }
 ]
 
+/**
+ * 
+ * @param {import("@hubsome/types").API} apiItem 
+ * @returns {Promise<import("@hubsome/types").API>}
+ */
 async function extend(apiItem) {
     try {
         apiItem.config = apiItem.config && apiItem.config !== "" ? JSON.parse(apiItem.config) : null;

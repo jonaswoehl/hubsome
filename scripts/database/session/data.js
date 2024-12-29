@@ -1,5 +1,10 @@
 import connection from "../setup/connection.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @returns {Promise<import("@hubsome/types").Session | null>}
+ */
 function getBySessionId(sessionId) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -24,6 +29,7 @@ function getBySessionId(sessionId) {
  * 
  * @param {import("@hubsome/types").SessionId} sessionId 
  * @param {import("@hubsome/types").ResourceUUID[]} consent
+ * @returns {Promise<void>}
  */
 async function updateCookieConsent(sessionId, consent) {
     try {
@@ -46,6 +52,7 @@ async function updateCookieConsent(sessionId, consent) {
  * 
  * @param {import("@hubsome/types").SessionId} sessionId 
  * @param {object} data
+ * @returns {Promise<void>}
  */
 function updateData(sessionId, data) {
     return new Promise(function (resolve, reject) {
@@ -62,6 +69,11 @@ function updateData(sessionId, data) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @returns {Promise<void>}
+ */
 function remove(sessionId) {
     return new Promise(function(resolve, reject) {
         connection.query({

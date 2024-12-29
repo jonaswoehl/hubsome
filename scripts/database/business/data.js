@@ -2,6 +2,11 @@ import connection from "../setup/connection.js";
 import * as file from "../../file/index.js";
 import * as shared from "../../shared/index.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Business} businessData 
+ * @returns {Promise<void>}
+ */
 function create(businessData) {
 	return new Promise(function (resolve, reject) {
 		const {
@@ -39,11 +44,11 @@ function create(businessData) {
 	})
 }
 
-/*
-returns all data from a business entry in the database
-usage:
-  busines.data.get([businessUuid])
-*/
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} businessUuid 
+ * @returns {Promise<import("@hubsome/types").Business | null>}
+ */
 function get(businessUuid) {
 	return new Promise(function (resolve, reject) {
 		connection.query({
@@ -63,7 +68,11 @@ function get(businessUuid) {
 	})
 }
 
-
+/**
+ * 
+ * @param {string | number} referenceNumber 
+ * @returns {Promise<import("@hubsome/types").Business | null>}
+ */
 function getByReferenceNumber(referenceNumber) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -83,11 +92,11 @@ function getByReferenceNumber(referenceNumber) {
     })
 }
 
-/*
-returns an array of all members associated to the given business
-usage:
-  business.data.getMember([businessUuid])
-*/
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} businessUuid 
+ * @returns {Promise<import("@hubsome/types").Member | null>}
+ */
 function getMember(businessUuid) {
 	return new Promise(function (resolve, reject) {
 		connection.query({
@@ -103,11 +112,11 @@ function getMember(businessUuid) {
 	})
 }
 
-/*
-returns the count of members linked with a given business
-usage:
-  business.data.getMemberCount([businessUuid]);
-*/
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} businessUuid 
+ * @returns {Promise<number>}
+ */
 function getMemberCount(businessUuid) {
 	return new Promise(function (resolve, reject) {
 		connection.query({
@@ -123,34 +132,11 @@ function getMemberCount(businessUuid) {
 	})
 }
 
-function migrate(fileBuffer, fileType) {
-	return new Promise(async function (resolve, reject) {
-		let workbook = await file.table.read(fileBuffer, fileType);
-		let worksheet = workbook.worksheets[0];
-		let insertData = [];
-		let columnData = [];
-		// get all columns
-		for (var i = 0; i < worksheet.columnCount; i++) {
-			let column = worksheet.getColumn(i + 1);
-			columnData.push(column.values[1])
-		};
-		worksheet.eachRow(function (row, rowNumber) {
-			if (rowNumber !== 1) {
-				let rowData = {};
-				row.eachCell({ includeEmpty: true }, function (cell, cellNumber) {
-					let columnIndex = cellNumber - 1;
-					rowData[columnData[columnIndex]] = cell.value;
-				})
-				insertData.push(rowData);
-			}
-		})
-		insertData.forEach(async function (item) {
-			await create(item.name, item.street, item.street_number, item.postal_code, item.city, item.country_uuid, item.reference_number, item.membership_uuid, item.active, item.email_update, item.created_by)
-		})
-		resolve();
-	})
-}
-
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} businessUuid 
+ * @returns {Promise<void>}
+ */
 function remove(businessUuid) {
 	return new Promise(function (resolve, reject) {
 		connection.query({
@@ -166,9 +152,11 @@ function remove(businessUuid) {
 	})
 }
 
-/*
-update the record of a business
-*/
+/**
+ * 
+ * @param {import("@hubsome/types").Business} businessData 
+ * @returns {Promise<void>}
+ */
 function update(businessData) {
 	return new Promise(function (resolve, reject) {
 		const {
@@ -213,7 +201,6 @@ export {
 	getByReferenceNumber,
 	getMemberCount, 
 	getMember, 
-	migrate, 
 	remove, 
 	update 
 };

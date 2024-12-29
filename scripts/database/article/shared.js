@@ -33,7 +33,7 @@ const extendableResources = [
 
 /**
  * 
- * @param {import("@hubsome/types").ArticleRaw} articleItem 
+ * @param {import("@hubsome/types").Article} articleItem 
  * @param {object} [options] 
  * @param {string} [options.issuer]
  * @returns {Promise<import("@hubsome/types").Article>}

@@ -11,6 +11,13 @@ const database = {
 import { extendFieldData, markField } from "../field/shared.js";
 import { decrypt } from "../../shared/password.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Member | import("@hubsome/types").MemberTemplate} memberItem 
+ * @param {object} [options] 
+ * @param {import("@hubsome/types").Business} [options.business]
+ * @returns {Promise<import("@hubsome/types").Member | import("@hubsome/types").MemberTemplate>}
+ */
 async function extend(memberItem, options) {
     try {
         if (memberItem.password) {

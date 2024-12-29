@@ -1,21 +1,12 @@
-// --------------------------------------------------
-// needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database
-// --------------------------------------------------
 import connection from "../setup/connection.js";
-import * as event from "../event/index.js";
-import * as pageShared from "./shared.js";
-import * as setting from "../setting/index.js";
-import { shared } from "./index.js";
 import { create as createUuid } from "../../shared/uuid.js";
-const database = {
-    event: event,
-    page: {
-        shared: pageShared
-    },
-    setting: setting
-}
 
+/**
+ * 
+ * @param {import("@hubsome/types").Page} pageData 
+ * @param {import("@hubsome/types").ResourceIdentifier} [resourceCode] 
+ * @returns {Promise<void>}
+ */
 function create(pageData, resourceCode) {
     return new Promise(function (resolve, reject) {
         const {
@@ -52,6 +43,12 @@ function create(pageData, resourceCode) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} pageUuid 
+ * @param {import("@hubsome/types").ResourceIdentifier} [resourceCode] 
+ * @returns {Promise<import("@hubsome/types").Page | null>}
+ */
 function get(pageUuid, resourceCode) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -71,6 +68,11 @@ function get(pageUuid, resourceCode) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Slug} slug 
+ * @returns {Promise<import("@hubsome/types").Page | null>}
+ */
 function getBySlug(slug) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -90,6 +92,12 @@ function getBySlug(slug) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Page} pageData 
+ * @param {import("@hubsome/types").ResourceIdentifier} resourceCode 
+ * @returns {Promise<void>}
+ */
 function update(pageData, resourceCode) {
     return new Promise(function (resolve, reject) {
         const {
@@ -122,14 +130,20 @@ function update(pageData, resourceCode) {
     })
 }
 
-function updateHtml(postUuid, html) {
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} pageUuid 
+ * @param {string | null} html 
+ * @returns {Promise<void>}
+ */
+function updateHtml(pageUuid, html) {
     return new Promise(function (resolve, reject) {
         if (html === "") {
             html = null
         }
         connection.query({
             sql: "UPDATE page SET html=? WHERE uuid=?",
-            values: [html, postUuid]
+            values: [html, pageUuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -140,14 +154,20 @@ function updateHtml(postUuid, html) {
     })
 }
 
-function updateCss(postUuid, css) {
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} pageUuid 
+ * @param {string | null} css 
+ * @returns {Promise<void>}
+ */
+function updateCss(pageUuid, css) {
     return new Promise(function (resolve, reject) {
         if (css === "") {
             css = null
         }
         connection.query({
             sql: "UPDATE page SET css=? WHERE uuid=?",
-            values: [css, postUuid]
+            values: [css, pageUuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -158,14 +178,20 @@ function updateCss(postUuid, css) {
     })
 }
 
-function updateJs(postUuid, js) {
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} pageUuid 
+ * @param {string} js 
+ * @returns {Promise<void>}
+ */
+function updateJs(pageUuid, js) {
     return new Promise(function (resolve, reject) {
         if (js === "") {
             js = null
         }
         connection.query({
             sql: "UPDATE page SET js=? WHERE uuid=?",
-            values: [js, postUuid]
+            values: [js, pageUuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -176,6 +202,13 @@ function updateJs(postUuid, js) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} uuid 
+ * @param {string} property 
+ * @param {*} value 
+ * @returns {Promise<void>}
+ */
 function updateProperty(uuid, property, value) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -191,6 +224,12 @@ function updateProperty(uuid, property, value) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} pageUuid 
+ * @param {import("@hubsome/types").ResourceIdentifier} resourceCode 
+ * @returns {Promise<void>}
+ */
 function remove(pageUuid, resourceCode) {
     return new Promise(function (resolve, reject) {
         connection.query({

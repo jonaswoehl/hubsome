@@ -20,6 +20,11 @@ class Init {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} userUuid 
+ * @returns {Promise<import("@hubsome/types").User>}
+ */
 function get(userUuid) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -41,6 +46,12 @@ function get(userUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} userUuid 
+ * @param {Init} config 
+ * @returns {Promise<void>}
+ */
 function update(userUuid, config) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -56,6 +67,11 @@ function update(userUuid, config) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} userUuid 
+ * @returns {Promise<Init>}
+ */
 function reset(userUuid) {
     return new Promise(function(resolve, reject) {
         const init = new Init();
@@ -72,10 +88,16 @@ function reset(userUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} userUuid 
+ * @param {object} config 
+ * @returns {Promise<Init | undefined>}
+ */
 async function resetIfInvalid(userUuid, config) {
     const isValid = compareRecursive(new Init(), config);
     if (isValid) {
-        return null
+        return
     }
     const configReset = await reset(userUuid);
     return configReset

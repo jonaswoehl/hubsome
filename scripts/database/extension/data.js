@@ -8,6 +8,16 @@ const database = {
     }
 }
 
+/**
+ * 
+ * @param {string} code 
+ * @param {string} name 
+ * @param {string} version 
+ * @param {object} config 
+ * @param {*} data 
+ * @param {boolean} active 
+ * @returns {Promise<void>}
+ */
 function create(code, name, version, config, data, active) {
     return new Promise(function(resolve, reject) {
         const uuid = shared.uuid.create();
@@ -24,6 +34,11 @@ function create(code, name, version, config, data, active) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} extensionUuid 
+ * @returns {Promise<import("@hubsome/types").Extension>}
+ */
 function get(extensionUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -44,6 +59,11 @@ function get(extensionUuid) {
     })
 }
 
+/**
+ * 
+ * @param {string} code 
+ * @returns {Promise<import("@hubsome/types").Extension>}
+ */
 function getByCode(code) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -64,6 +84,12 @@ function getByCode(code) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} extensionUuid 
+ * @param {*} data 
+ * @returns {Promise<void>}
+ */
 function updateData(extensionUuid, data) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -79,6 +105,11 @@ function updateData(extensionUuid, data) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} extensionUuid 
+ * @returns {Promise<object>}
+ */
 function getConfig(extensionUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -97,6 +128,12 @@ function getConfig(extensionUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} extensionUuid 
+ * @param {object} config 
+ * @returns {Promise<void>}
+ */
 function updateConfig(extensionUuid, config) {
     return new Promise(function(resolve, reject) {
         connection.query({

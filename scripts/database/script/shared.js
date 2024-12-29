@@ -1,5 +1,6 @@
 import { extend as sharedExtend } from "../shared/data.js";
 
+/** @type {import("@hubsome/types").ExtendableResources} */
 const extendableResources = [
     {
         resource: "cookie",
@@ -7,6 +8,11 @@ const extendableResources = [
     }
 ]
 
+/**
+ * 
+ * @param {import("@hubsome/types").Script} scriptItem 
+ * @returns {Promise<import("@hubsome/types").Script>}
+ */
 async function extend (scriptItem) {
     try {
         await sharedExtend(scriptItem, "script", extendableResources);

@@ -5,6 +5,10 @@ import { getColumns } from "../setup/initialize.js";
 
 const resource = ["advisor", "article", "business", "division", "member", "membership", "order", "page", "post", "promotion", "unit", "user"];
 
+/**
+ * 
+ * @returns {import("@hubsome/types").ResourceIdentifier[]}
+ */
 function getResourceValid() {
     const resources = core.cache.core.get("resource");
     if (!resources) {
@@ -83,8 +87,8 @@ const typeDefault = [
 
 /**
  * 
- * @param {object} fieldData 
- * @returns 
+ * @param {import("@hubsome/types").Field} fieldData 
+ * @returns {Promise<void>}
  */
 async function createResourceField(fieldData) {
     try {
@@ -105,7 +109,6 @@ async function createResourceField(fieldData) {
             throw "field type not found"
         }
         await insertColumn(resource, code, fieldType.sql_type);
-        return true
     } catch (error) {
         throw error
     }
@@ -116,7 +119,7 @@ async function createResourceField(fieldData) {
  * @param {import("@hubsome/types").ResourceIdentifier} resource 
  * @param {string} columnName 
  * @param {string} dataType 
- * @returns 
+ * @returns {Promise<void>}
  */
 function insertColumn(resource, columnName, dataType) {
     return new Promise(function (resolve, reject) {
@@ -138,17 +141,17 @@ function insertColumn(resource, columnName, dataType) {
  * @param {import("@hubsome/types").ResourceIdentifier} resource 
  * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
  * @param {*} fieldValue 
- * @param {object} fieldData 
- * @returns 
+ * @param {import("@hubsome/types").Field} fieldData 
+ * @returns {Promise<void>}
  */
 async function updateResourceField(resource, resourceUuid, fieldValue, fieldData) {
     switch (fieldData.type) {
         case "multi_select":
             await setResourceHasResourceField(resource, resourceUuid, fieldValue, fieldData);
-            return true
+            return
         default:
             await setResourceFieldValue(resource, resourceUuid, fieldValue, fieldData);
-            return true
+            return
     }
 }
 
@@ -157,8 +160,8 @@ async function updateResourceField(resource, resourceUuid, fieldValue, fieldData
  * @param {import("@hubsome/types").ResourceIdentifier} resource 
  * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
  * @param {*} fieldValue 
- * @param {object} fieldData 
- * @returns 
+ * @param {import("@hubsome/types").Field} fieldData 
+ * @returns {Promise<void>}
  */
 async function setResourceHasResourceField(resource, resourceUuid, fieldValue, fieldData) {
     const dataArray = [];
@@ -171,7 +174,6 @@ async function setResourceHasResourceField(resource, resourceUuid, fieldValue, f
         }
     }
     await database.resource_has_resource.all.update(resource, resourceUuid, fieldData.code, dataArray.length > 0 ? dataArray : null)
-    return true
 }
 
 /**
@@ -179,8 +181,8 @@ async function setResourceHasResourceField(resource, resourceUuid, fieldValue, f
  * @param {import("@hubsome/types").ResourceIdentifier} resource 
  * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
  * @param {*} fieldValue 
- * @param {object} fieldData 
- * @returns 
+ * @param {import("@hubsome/types").Field} fieldData 
+ * @returns {Promise<void>}
  */
 function setResourceFieldValue(resource, resourceUuid, fieldValue, fieldData) {
     return new Promise(function(resolve, reject) {
@@ -203,7 +205,7 @@ function setResourceFieldValue(resource, resourceUuid, fieldValue, fieldData) {
  * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
  * @param {string} fieldCode 
  * @param {*} fieldValue 
- * @returns 
+ * @returns {Promise<void>}
  */
 function updateResourceFieldByCode(resource, resourceUuid, fieldCode, fieldValue) {
     return new Promise(async function (resolve, reject) {
@@ -228,7 +230,7 @@ function updateResourceFieldByCode(resource, resourceUuid, fieldCode, fieldValue
 /**
  * 
  * @param {import("@hubsome/types").ResourceUUID} fieldUuid 
- * @returns 
+ * @returns {Promise<void>}
  */
 function removeResourceField(fieldUuid) {
     return new Promise(async function (resolve, reject) {
@@ -260,8 +262,8 @@ function removeResourceField(fieldUuid) {
  * 
  * @param {*} fieldValue 
  * @param {string} fieldCode 
- * @param {array} [field] 
- * @returns 
+ * @param {import("@hubsome/types").Field[]} [field] 
+ * @returns {string}
  */
 function composeField(fieldValue, fieldCode, field) {
     const coreCacheField = field !== undefined ? field : core.cache.core.get("field");
@@ -303,7 +305,7 @@ function composeField(fieldValue, fieldCode, field) {
  * 
  * @param {import("@hubsome/types").ResourceIdentifier} resource 
  * @param {object} resourceItem 
- * @param {any[]} [field] 
+ * @param {import("@hubsome/types").Field[]} [field] 
  * @returns 
  */
 function markField(resource, resourceItem, field) {
@@ -325,7 +327,7 @@ function markField(resource, resourceItem, field) {
  * 
  * @param {import("@hubsome/types").ResourceIdentifier} resource 
  * @param {object} resourceItem 
- * @param {array} field 
+ * @param {import("@hubsome/types").Field[]} field 
  */
 function segmentField(resource, resourceItem, field) {
     let fieldResource = null;
@@ -359,7 +361,7 @@ function segmentField(resource, resourceItem, field) {
 /**
  * 
  * @param {object} fieldItem 
- * @returns 
+ * @returns {import("@hubsome/types").Field}
  */
 function extend(fieldItem) {
     try {
@@ -376,8 +378,8 @@ function extend(fieldItem) {
 /**
  * extend resource fields that link to other resources (e.g. select, multi select) with the according resource data
  * @param {object} resourceData the data of the already extended resource
- * @param {array} resourceData.field fields must be marked beforehand
- * @returns the resourceData object with extended fields
+ * @param {import("@hubsome/types").Field[]} resourceData.field fields must be marked beforehand
+ * @returns {Promise<object>} the resourceData object with extended fields
  */
 async function extendFieldData(resourceData) {
     const resourceAll = await database.resource.all.get();

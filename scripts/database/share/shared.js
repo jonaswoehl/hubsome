@@ -6,29 +6,27 @@ const database = {
     token: token
 }
 
-
-function extend(shareItem) {
-    return new Promise(async function(resolve, reject) {
-        try {
-            shareItem.token = await database.token.data.get(shareItem.token_uuid);
-            switch (shareItem.resource) {
-                case "file":
-                    const fileData = await database.file.data.get(shareItem.resource_uuid);
-                    await database.file.shared.extend(fileData);
-                    fileData.content = await database.file.all.getByPathRegex(fileData.path + fileData.name);
-                    if (fileData.content !== null) {
-                        for (const fileContentItem of fileData.content) {
-                            await database.file.shared.extend(fileContentItem)
-                        }
-                    }
-                    shareItem.file = fileData;
-                    break;
+/**
+ * 
+ * @param {import("@hubsome/types").Share} shareItem 
+ * @returns {Promise<import("@hubsome/types").Share>}
+ */
+async function extend(shareItem) {
+    shareItem.token = await database.token.data.get(shareItem.token_uuid);
+    switch (shareItem.resource) {
+        case "file":
+            const fileData = await database.file.data.get(shareItem.resource_uuid);
+            await database.file.shared.extend(fileData);
+            fileData.content = await database.file.all.getByPathRegex(fileData.path + fileData.name);
+            if (fileData.content !== null) {
+                for (const fileContentItem of fileData.content) {
+                    await database.file.shared.extend(fileContentItem)
+                }
             }
-            resolve(shareItem);
-        } catch(error) {
-            reject(error)
-        }
-    })
+            shareItem.file = fileData;
+            break;
+    }
+    return shareItem
 }
 
 export {extend}

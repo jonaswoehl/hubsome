@@ -1,5 +1,9 @@
 import connection from "../setup/connection.js";
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").Cookie[] | null>}
+ */
 function get() {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -14,6 +18,10 @@ function get() {
     })
 }
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").Cookie[] | null>}
+ */
 function getByType(type) {
     return new Promise(function(resolve, reject) {
         connection.query({

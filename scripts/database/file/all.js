@@ -8,22 +8,10 @@ const database = {
         shared: fileShared
     }
 }
-
-function clearByResourceGroup(resourceGroup) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "DELETE FROM file WHERE resource_group=?",
-            values: [resourceGroup]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
-}
-
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").File[] | null>}
+ */
 function get() {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -38,6 +26,11 @@ function get() {
     })
 }
 
+/**
+ * 
+ * @param {string} kind 
+ * @returns {Promise<import("@hubsome/types").File[] | null>}
+ */
 function getByKind(kind) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -57,6 +50,11 @@ function getByKind(kind) {
     })
 }
 
+/**
+ * 
+ * @param {string} path 
+ * @returns {Promise<import("@hubsome/types").File[] | null>}
+ */
 function getByPath(path) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -76,6 +74,11 @@ function getByPath(path) {
     })
 }
 
+/**
+ * 
+ * @param {string} pathRegex 
+ * @returns {Promise<import("@hubsome/types").File[] | null>}
+ */
 function getByPathRegex(pathRegex) {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -95,17 +98,21 @@ function getByPathRegex(pathRegex) {
     })
 }
 
-function getRecurring(fileUuid) {
-    return new Promise(async function (resolve, reject) {
-        try {
-            const rootData = await database.file.data.get(fileUuid);
-            resolve(await extendRecurring(rootData));
-        } catch (error) {
-            reject(error);
-        }
-    })
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} fileUuid 
+ * @returns {Promise<>}
+ */
+async function getRecurring(fileUuid) {
+    const rootData = await database.file.data.get(fileUuid);
+    return await extendRecurring(rootData);
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").File} rootData 
+ * @returns {Promise<import("@hubsome/types").File>}
+ */
 async function extendRecurring(rootData) {
     rootData.content = await getChildren(rootData, true);
     return rootData
@@ -113,9 +120,9 @@ async function extendRecurring(rootData) {
 
 /**
  * 
- * @param {*} fileItem 
- * @param {*} recursive defaults to true
- * @returns 
+ * @param {import("@hubsome/types").File} fileItem 
+ * @param {boolean} recursive defaults to true
+ * @returns {Promise<File[] | null>}
  */
 async function getChildren(fileItem, recursive) {
     let siblings = [];
@@ -136,7 +143,6 @@ async function getChildren(fileItem, recursive) {
 }
 
 export { 
-    clearByResourceGroup, 
     get, 
     getByKind, 
     getByPath, 

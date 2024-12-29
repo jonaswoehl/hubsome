@@ -1,6 +1,11 @@
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
+/**
+ * 
+ * @param {import("@hubsome/types").Payment} paymentData 
+ * @returns {Promise<void>}
+ */
 function create(paymentData) {
     return new Promise(function (resolve, reject) {
         const {
@@ -26,6 +31,11 @@ function create(paymentData) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceUUID} paymentUuid 
+ * @returns {Promise<import("@hubsome/types").Payment | null>}
+ */
 function get(paymentUuid) {
     return new Promise(function(resolve, reject) {
         connection.query({
@@ -41,6 +51,11 @@ function get(paymentUuid) {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Payment} paymentData 
+ * @returns {Promise<void>}
+ */
 function update(paymentData) {
     return new Promise(function(resolve, reject) {
         const {

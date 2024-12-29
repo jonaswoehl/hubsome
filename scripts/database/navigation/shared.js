@@ -1,5 +1,6 @@
 import { extend as sharedExtend } from "../shared/data.js";
 
+/** @type {import("@hubsome/types").ExtendableResources} */
 const extendableResources = [
     {
         resource: "section",
@@ -7,6 +8,11 @@ const extendableResources = [
     }
 ]
 
+/**
+ * 
+ * @param {import("@hubsome/types").Navigation} navigationItem 
+ * @returns {Promise<import("@hubsome/types").Navigation>}
+ */
 async function extend(navigationItem) {
     try {
         await sharedExtend(navigationItem, "navigation", extendableResources);

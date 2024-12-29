@@ -10,6 +10,10 @@ const database = {
     user: user
 }
 
+/**
+ * 
+ * @returns {Promise<import("@hubsome/types").Session[] | null>}
+ */
 function get() {
     return new Promise(function (resolve, reject) {
         connection.query({
@@ -31,6 +35,11 @@ function get() {
     })
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @returns {Promise<object[]>}
+ */
 async function getResource(resource) {
     try {
         // get all registered sessions

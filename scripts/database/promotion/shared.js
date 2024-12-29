@@ -1,6 +1,7 @@
 import { extendFieldData, markField } from "../field/shared.js";
 import { extend as sharedExtend } from "../shared/data.js";
 
+/** @type {import("@hubsome/types").ExtendableResources} */
 const extendableResources = [
     {
         resource: "article",
@@ -12,6 +13,11 @@ const extendableResources = [
     }
 ]
 
+/**
+ * 
+ * @param {import("@hubsome/types").Promotion} promotionItem 
+ * @returns {Promise<import("@hubsome/types").Promotion>}
+ */
 async function extend (promotionItem) {
     try {
         await sharedExtend(promotionItem, "promotion", extendableResources);
