@@ -72,7 +72,7 @@ export default function (method, format, value, options) {
             case "date":
                 // convert to date object
                 for (const item of ["month", "year"]) {
-                    if (typeof options.hash[item] === "number") {
+                    if (!options.hash?.[item] || typeof options.hash[item] === "number") {
                         continue
                     } 
                     options.hash[item] = parseInt(options.hash[item])
