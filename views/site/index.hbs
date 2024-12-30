@@ -74,7 +74,7 @@
                     type: "line",
                     options: chartOptions,
                     data: {
-                        labels: [{{#foreach (sort (filter event (concat "resource:advisor,event:signin,TYPE_DATE(created_at)>:TYPE_DATE(" (date "new" "last_month") ")")) "past_days_by_day")}}"{{@key}}"{{#unless @last}},{{/unless}}{{/foreach}}],
+                        labels: [{{#foreach (sort (filter event (concat "resource:user,event:signin,TYPE_DATE(created_at)>:TYPE_DATE(" (date "new" "last_month") ")")) "past_days_by_day")}}"{{@key}}"{{#unless @last}},{{/unless}}{{/foreach}}],
                         datasets: [
                             {
                                 label: "Login {{terminology type="resource" term="advisor"}}",
@@ -108,7 +108,7 @@
         {{> resource resource="advisor"}}
         {{> resource resource="user"}}
         {{#*inline "resource"}}
-            {{#filter session_active (concat "data." resource)}}
+            {{#filter session_active (concat "data." resource "!:null")}}
                 <details>
                     <summary>
                         <h3>{{terminology type="resource" term=../resource}}</h3>
