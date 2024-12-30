@@ -88,6 +88,9 @@ function sortByQuery(array, query) {
  */
 function sortByDate(array, method, key) {
     try {
+        if (!Array.isArray(array)) {
+            throw "input must be of type array"
+        }
         switch (method) {
             case "by_day": {
                 const dayObject = {};
