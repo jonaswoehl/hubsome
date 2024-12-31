@@ -47,7 +47,7 @@ export default async function (memberData, resourceCode) {
                 await database.field.shared.updateResourceField(resourceCode ?? "member", uuid, value, fieldData);
             }
         }
-        await updateResource("member", uuid);
+        await updateResource("member", uuid, resourceCode ? { resource_alias: resourceCode } : null);
         if (resourceCode) {
             await initializeResource("resource")
         }
