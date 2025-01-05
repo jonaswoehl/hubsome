@@ -19,7 +19,7 @@ const core = {
  * @param {{filename:string,content:Buffer}[]} [emailData.attachemnts]
  * @param {object} recipientData 
  * @param {string} recipientData.email
- * @param {import("@hubsome/types").Mailbox} mailboxData 
+ * @param {import("@hubsome/types").Mailbox} [mailboxData] 
  * @returns {Promise<void>}
  */
 export default async function (emailData, recipientData, mailboxData) {
