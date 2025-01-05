@@ -165,6 +165,7 @@ async function cacheResourceLocale(resource) {
  * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
  * @param {object} [options]
  * @param {boolean} [options.skip_extend]
+ * @param {string} [options.resource_alias]
  * @returns {Promise<object>} the resource data object that was added to the cache
  */
 async function addResource(resource, resourceUuid, options) {
@@ -175,8 +176,7 @@ async function addResource(resource, resourceUuid, options) {
             cache.set(resource, []);
             resourcesInCache = cache.get(resource)
         }
-        const resourceData = await database[resource].data.get(resourceUuid);
-        console.log(resourceData)
+        const resourceData = await database[resource].data.get(resourceUuid, options.resource_alias ?? undefined);
         if (!resourceData) {
             throw `${resource} with uuid ${resourceUuid} not found in database`
         }
@@ -394,6 +394,7 @@ async function initializeResource(resource, options) {
         case "tag":
         case "tax_rate":
         case "theme":
+        case "template":
         case "token":
         case "unit":
         case "user": {
@@ -553,6 +554,7 @@ async function initialize() {
             "tag",
             "tax_rate",
             "theme",
+            "template",
             "token",
             "unit",
             "user",
