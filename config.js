@@ -3,7 +3,7 @@ import * as dotenv from "dotenv";
 dotenv.config();
 import * as url from 'url';
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
-import * as packageJson from "./package.json" assert { type: "json" };
+import * as packageJson from "./package.json" with { type: "json" };
 
 /** @type {import("@hubsome/types").APIConfig} */
 const api = {
