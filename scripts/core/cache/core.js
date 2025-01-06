@@ -176,7 +176,7 @@ async function addResource(resource, resourceUuid, options) {
             cache.set(resource, []);
             resourcesInCache = cache.get(resource)
         }
-        const resourceData = await database[resource].data.get(resourceUuid, options.resource_alias ?? undefined);
+        const resourceData = await database[resource].data.get(resourceUuid, options?.resource_alias ?? undefined);
         if (!resourceData) {
             throw `${resource} with uuid ${resourceUuid} not found in database`
         }
@@ -394,7 +394,7 @@ async function initializeResource(resource, options) {
         case "tag":
         case "tax_rate":
         case "theme":
-        case "template":
+        // case "template":
         case "token":
         case "unit":
         case "user": {
@@ -419,6 +419,9 @@ async function initializeResource(resource, options) {
                     const resources = await database[item.template].all.get(item.code);
                     if (resources) {
                         for (const resourceItem of resources) {
+                            try {
+                                await database[item.template].shared.extend(resourceItem)
+                            } catch(error) {};
                             markField(item.code, resourceItem);
                             await extendFieldData(resourceItem);
                             try {
