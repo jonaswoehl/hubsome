@@ -9,22 +9,6 @@ const helper = {
 
 /**
  * 
- * @returns {string} a string consisting of various \<meta\> tags
- */
-function getMetaSeo() {
-    try {
-        const metaTag = `
-            <meta name="robots" content="noindex">
-            <meta name="revisit-after" content="10 days">
-        `
-        return metaTag
-    } catch(error) {
-        throw error
-    }
-}
-
-/**
- * 
  * @returns {string} a string with the author \<meta\> tag
  */
 function getMetaAuthor() {
@@ -51,6 +35,10 @@ function getSiteHeader(siteData, type) {
     const head = [];
     head.push(getMetaAuthor());
     if (siteData) {
+        if (siteData.sitemap_exclude) {
+            head.push(`<meta name="robots" content="noindex">`);
+            head.push(`<meta name="revisit-after" content="10 days">`);
+        }
         const setting = core.cache.core.get("setting");
         head.push(`<meta name="description" content="${siteData.meta_description ?? ""}">`);
         for (const item of setting.core.language.available) {
@@ -82,7 +70,7 @@ function getSiteHeader(siteData, type) {
         head.push(`<meta property="og:title" content="${siteData.meta_title ?? siteData.title}"/>`);
         head.push(`<meta property="og:description" content="${siteData.meta_description ?? (siteData.excerpt ?? "")}">`);
     }
-    head.push(`<meta property="og:type" content="${typeof type !== "undefined" && type == "post" ? "article": "website"}">`);
+    head.push(`<meta property="og:type" content="${typeof type !== "undefined" && type === "post" ? "article": "website"}">`);
     if (injectStyle) {
         head.push(`<style data-core-type="inject">${injectStyle}</style>`)
     }
