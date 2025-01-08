@@ -1,10 +1,20 @@
 import { create as createUuid } from "../../shared/uuid.js";
 import { create as createMember } from "../../database/member/data.js";
 import { create as createEvent } from "../../database/event/data.js";
+import { getByCode } from "../../database/field/data.js";
+import { updateResourceField } from "../../database/field/shared.js";
 const database = {
     event: {
         data: {
             create: createEvent
+        }
+    },
+    field: {
+        data: {
+            getByCode
+        },
+        shared: {
+            updateResourceField
         }
     },
     member: {
@@ -13,6 +23,7 @@ const database = {
         }
     }
 }
+import extract from "../field/extract.js";
 import { getResourceByKey, addResource, initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
@@ -34,7 +45,15 @@ export default async function (memberData, resourceCode) {
         const uuid = createUuid();
         memberData.uuid = uuid;
         await database.member.data.create(memberData, resourceCode);
-        await addResource("member", uuid);
+        const fieldsExtracted = await extract(resourceCode ?? "member", memberData);
+        for (const { code, value } of fieldsExtracted ?? []) {
+            const fieldData = await database.field.data.getByCode(code);
+            if (!fieldData) {
+                throw `field with code ${code} not found`
+            }
+            await database.field.shared.updateResourceField(resourceCode, uuid, value, fieldData);
+        }
+        await addResource("member", uuid, resourceCode ? { resource_alias: resourceCode } : undefined);
         if (resourceCode) {
             await initializeResource("resource");
         }
