@@ -207,6 +207,22 @@
  */
 
 /**
+ * @callback EmailSend
+ * sends an email either with a given or the default mailbox
+ * @param {object} emailData 
+ * @param {string} emailData.subject
+ * @param {string} emailData.html 
+ * @param {string} [emailData.text]
+ * @param {string} [emailData.replyTo]
+ * @param {"high" | "normal" | "low"} [emailData.priority]
+ * @param {{filename:string,content:Buffer}[]} [emailData.attachemnts]
+ * @param {object} recipientData 
+ * @param {string | string[]} recipientData.email
+ * @param {import("@hubsome/types").Mailbox} [mailboxData] 
+ * @returns {Promise<void>}
+ */
+
+/**
  * 
  * @typedef {import("handlebars").HelperOptions} HelperOptions
  * @property {string} options
@@ -308,7 +324,7 @@
  * @property {object} database
  * @property {function} database.initialize
  * @property {object} email
- * @property {function} email.send
+ * @property {EmailSend} email.send
  * @property {import("../scripts/core/engine/index.js").Engine} engine
  * @property {object} locale
  * @property {function} locale.localize
@@ -1229,6 +1245,22 @@
  * @typedef {object} Extension an extension dataset
  * @property {ID} id
  * @property {ResourceIdentifier} _resource
+ */
+
+/**
+ * @typedef {object} Template
+ * @property {ID} id
+ * @property {ResourceUUID} uuid
+ * @property {"email" | "page" | "post"} type
+ * @property {string} code
+ * @property {string} name
+ * @property {string} html
+ * @property {string} css
+ * @property {string} js
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
  */
 
 
