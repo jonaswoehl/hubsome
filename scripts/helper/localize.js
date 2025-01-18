@@ -36,7 +36,8 @@ export default function (term, locale, options) {
 }
 
 async function initialize() {
-    const localeDatabase = core.cache.core.get("locale", false);
+    /** @type {import("@hubsome/types").Locale[]} */
+    const localeDatabase = core.cache.core.get("locale");
     if (!localeDatabase) {
         return
     }
@@ -45,6 +46,14 @@ async function initialize() {
     for (const item of localeDatabase) {
         const cacheItem = {};
         for (const locale of localeSupported) {
+            if (!item[locale]) {
+                const cachedAlready = cacheLocale.get(cacheItem[localeDefault])
+                if (cachedAlready?.[locale]) {
+                    // need to directly write to the temp cacheItem and continue the for loop here, otherwise the original item in the core cache will be modified
+                    cacheItem[locale] = cachedAlready[locale]
+                    continue
+                }
+            }
             cacheItem[locale] = item[locale]
         }
         cacheLocale.set(cacheItem[localeDefault], cacheItem)
