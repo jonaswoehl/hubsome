@@ -20,9 +20,9 @@
             {{#has type "==" "multi_select"}}{{> input/multi-select option=(lookup @root source_resource) result=(lookup ../../this code) name=code}}{{/has}}
             {{#has type "==" "select"}}
                 <select name="{{code}}">
-                    <option value="" {{#unless (lookup ../this code)}}selected{{/unless}}>-</option>
+                    <option value="" {{#unless (lookup ../../this code)}}selected{{/unless}}>-</option>
                     {{#foreach (lookup @root source_resource)}}
-                        <option value="{{uuid}}" {{#with (lookup ../../this code)}}{{#has uuid "===" ../uuid}}selected{{/has}}{{/with}}>{{lookup this (property ../source_resource)}}</option>
+                        <option value="{{uuid}}" {{#with (lookup ../../../this ../code)}}{{#has uuid "===" ../uuid}}selected{{/has}}{{/with}}>{{lookup this (property ../source_resource)}}</option>
                     {{/foreach}}
                 </select>
             {{/has}}
