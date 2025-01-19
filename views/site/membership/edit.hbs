@@ -68,7 +68,7 @@
           <div class="form_section-item-toggle-header">[Module Name]</div>
           <div class="form_section-item-toggle-description">[Module Beschreibung]</div>
         </div>
-        {{> input/toggle attribute="active" targetGroup=member.data resource="member"}}
+        <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
       </div>
     </section>
   </form>

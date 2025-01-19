@@ -596,7 +596,6 @@ form:has(> .resource-header) .tile:not(:last-of-type) {
 .overlay-static {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
     height: 100%;
     background-color: var(--color-primary-light);
     padding: 2rem;
@@ -704,8 +703,10 @@ form:has(> .resource-header) .tile:not(:last-of-type) {
     font-size: 0.8rem;
 }
 
-
-.toggle {
+input[type=checkbox] {
+    appearance: none;
+    padding: unset;
+    width: fit-content;
     position: relative;
     height: 1.5rem;
     aspect-ratio: 2 / 1;
@@ -713,33 +714,32 @@ form:has(> .resource-header) .tile:not(:last-of-type) {
     border: 1px solid var(--color-primary-shade-1);
     overflow: hidden;
     cursor: pointer;
-
-    &:hover {
-        opacity: 0.5;
-    }
-
-    &:is([data-active="true"], :has(input[type="checkbox"]:checked)) {
-        background-color: var(--color-highlight);
-    }
-
-    & input[type="checkbox"] {
-        display: none;
-    }
-
-    & .indicator {
+    background-color: var(--color-grey-light);
+    
+    &::after {
+        content: "";
+        display: block;
         height: 100%;
         aspect-ratio: 1;
-        border-radius: 100%;
         background-color: var(--color-primary-light);
+        border-radius: 50%;
         position: absolute;
-        left: 0;
         top: 0;
+        left: 0;
         transition: all var(--transition-regular);
         box-shadow: var(--box-shadow-regular);
     }
 
-    &[data-active="true"] .indicator {
-        left: 50%;
+    &:hover {
+        opacity: 0.8;
+    }
+
+    &:checked {
+        background-color: var(--color-hyperlink);
+
+        &::after {
+            left: 50%;
+        }
     }
 }
 

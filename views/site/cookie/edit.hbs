@@ -31,9 +31,9 @@
         <aside>
             <section>
                 <label for="active">Aktiv</label>
-                {{> input/toggle name="active" active=active}}
+                <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
                 <label for="necessary">Erforderlich</label>
-                {{> input/toggle name="necessary" active=necessary}}
+                <input type="checkbox" name="necessary" {{#if necessary}}checked{{/if}}>
             </section>
         </aside>
     </form>

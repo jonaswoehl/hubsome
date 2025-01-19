@@ -13,7 +13,7 @@
                         <label for="code">Identifier</label>
                         <input type="text" name="code" value="{{code}}" placeholder="Identifier">
                         <label for="localize">Übersetzungen erfassen</label>
-                        {{> input/toggle name="localize" active=localize}}
+                        <input type="checkbox" name="localize" {{#if localize}}checked{{/if}}>
                         <label for="description">Beschreibung</label>
                         <textarea name="description">{{description}}</textarea>
                     </section>

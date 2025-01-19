@@ -28,7 +28,7 @@
             <label for="section_placeholder_title">Titel</label>
             <input type="text" name="section_placeholder_title" {{#unless subdivided}}disabled{{/unless}} placeholder="Abschnittstitel">
             <label for="section_placeholder_subdivided">Hat Unterabschnitte</label>
-            {{> input/toggle active=section.subdivided name="section_placeholder_subdivided"}}
+            <input type="checkbox" name="section_placeholder_subdivided" {{#if section.subdivided}}checked{{/if}}>
             <label for="section_placeholder_page">Seiten</label>
             {{> input/multi-select option=(array "concat" @root.page @root.navigation) name="section_placeholder_page" track_resource=true}}
             <div class="button" data-action="add">Hinzufügen</div>
@@ -36,7 +36,7 @@
             <label for="section_{{uuid}}_title">Titel</label>
             <input type="text" name="section_{{uuid}}_title" {{#unless subdivided}}disabled{{/unless}} placeholder="Abschnittstitel" value="{{title}}">
             <label for="section_{{uuid}}_subdivided">Hat Unterabschnitte</label>
-            {{> input/toggle active=section.subdivided name=(concat "section_" uuid "_subdivided")}}
+            <input type="checkbox" name="{{concat "section_" uuid "_subdivided"}}" {{#if section.subdivided}}checked{{/if}}>
             <label for="section_{{uuid}}_page">Seiten</label>
             {{> input/multi-select option=(array "concat" @root.page @root.navigation) result=section.item name=(concat "section_" uuid "_page") track_resource=true}}
             <div class="button" data-action="delete">Löschen</div>
@@ -45,7 +45,7 @@
 {{/inline}}
 
 <script>
-    const toggleSubdivided = document.querySelectorAll(".section .toggle");
+    const toggleSubdivided = document.querySelectorAll(".section input[type=checkbox]");
     for (const item of toggleSubdivided) {
         item.addEventListener("click", function() {
             const target = item.parentNode.querySelector("input[name=title]");

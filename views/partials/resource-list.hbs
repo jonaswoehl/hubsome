@@ -460,7 +460,7 @@
                 <section class="properties">
                     {{#foreach (object "keys" resource.[0])}}
                         <div>{{this}}</div>
-                        {{> input/toggle name=(concat "field_" this) active=true}}
+                        <input type="checkbox" name="{{concat "field_" this}}" checked>
                     {{/foreach}}
                 </section>
             </details>
@@ -477,7 +477,7 @@
                 <option value="plain">Reiner Text</option>
             </select>
             <label for="raw">als Rohdaten</label>
-            {{> input/toggle name="raw" active=false}}
+            <input type="checkbox" name="raw">
         </section>
         <input type="hidden" name="resource-list-select">
         <button type="submit">Herunterladen</button>
@@ -501,7 +501,7 @@
         buttonResourceExport.addEventListener("click", function() {
             toggleOverlay(overlayResourceExport, true)
         });
-        const propertyToggle = overlayResourceExport.querySelectorAll(".toggle");
+        const propertyToggle = overlayResourceExport.querySelectorAll("input[type=checkbox]");
         const buttonExportInvertProperties = overlayResourceExport.querySelector("button[data-action=invert]");
         buttonExportInvertProperties.onclick = function() {
             for (const item of propertyToggle) {

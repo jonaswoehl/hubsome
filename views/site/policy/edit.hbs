@@ -14,7 +14,7 @@
                         <label for="code">ID</label>
                         <input type="text" name="code" value="{{code}}" placeholder="ID">
                         <label for="active">Aktiv</label>
-                        {{> input/toggle name="active" active=active}}
+                        <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
                     </section>
                 </div>
                 <div>
@@ -35,7 +35,7 @@
                                     </div>
                                     <div>
                                         <label for="inverse_{{@key}}">Umkehren</label>
-                                        {{> input/toggle name=(concat "inverse_" @key) active=inverse}}
+                                        <input type="checkbox" name="{{concat "inverse_" @key}}"{{#if inverse}}active{{/if}}>
                                     </div>
                                     <div class="button" data-action="delete">
                                         Löschen
@@ -57,7 +57,7 @@
                             </div>
                             <div>
                                 <label for="inverse_placeholder">Umkehren</label>
-                                {{> input/toggle name="inverse_placeholder" active=false}}
+                                <input type="checkbox" name="inverse_placeholder">
                             </div>
                             <div class="button" data-action="add">
                                 Hinzufügen

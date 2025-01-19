@@ -22,7 +22,7 @@
                 <div>
                     <section class="tile">
                         <label for="active">Aktiv</label>
-                        {{> input/toggle name="active" active=active}}
+                        <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
                     </section>
                     <section class="tile">
                         <label for="token">Token</label>
@@ -41,11 +41,11 @@
                     <section class="tile">
                         <h2>Global</h2>
                         <label for="permission_write">Schreiben</label>
-                        {{> input/toggle name="permission_write" active=config.permission.write}}
+                        <input type="checkbox" name="permission_write" {{#if config.permission.write}}checked{{/if}}>
                         <label for="permission_read">Lesen</label>
-                        {{> input/toggle name="permission_read" active=config.permission.read}}
+                        <input type="checkbox" name="permission_read" {{#if config.permission.read}}checked{{/if}}>
                         <label for="permission_edit">Bearbeiten</label>
-                        {{> input/toggle name="permission_edit" active=config.permission.edit}}
+                        <input type="checkbox" name="permission_edit" {{#if config.permission.edit}}checked{{/if}}>
                     </section>
                 </div>
                 {{!-- Ressourcen --}}
@@ -69,7 +69,7 @@
                                 {{> nav-item resource="user"}}
                                 {{#*inline "nav-item"}}
                                     <div class="item icon-toggle">{{terminology type="resource" term=resource}}</div>
-                                    {{> input/toggle active=(lookup (lookup config.resource resource) "active") name=(concat "active_" resource)}}
+                                    <input type="checkbox" name="{{concat "active_" resource}}" {{#if (lookup (lookup config.resource resource) "active")}}checked{{/if}}>
                                 {{/inline}}
                             </nav>
                             <div>
@@ -99,11 +99,11 @@
                                                 <input type="text" name={{concat "filter_query_" resource}} value="{{#with (lookup config.resource resource)}}{{filter.query}}{{/with}}">
                                                 {{#with (lookup config.resource resource)}}
                                                     <label for="{{concat "resource_permission_edit_" resource}}">Bearbeiten</label>
-                                                    {{> input/toggle name=(concat "resource_permission_edit_" ../resource) active=permission.edit}}
+                                                    <input type="checkbox" name="{{concat "resource_permission_edit_" ../resource}}"{{#if permission.edit}}checked{{/if}}>
                                                     <label for="{{concat "resource_permission_read_" resource}}">Lesen</label>
-                                                    {{> input/toggle name=(concat "resource_permission_read_" ../resource) active=permission.read}}
+                                                    <input type="checkbox" name="{{concat "resource_permission_read_" ../resource}}" {{#if permission.read}}checked{{/if}}>
                                                     <label for="{{concat "resource_permission_write_" resource}}">Schreiben</label>
-                                                    {{> input/toggle name=(concat "resource_permission_write_" ../resource) active=permission.write}}
+                                                    <input type="checkbox" name="{{concat "resource_permission_write_" ../resource}}" {{#if permission.write}}checked{{/if}}>
                                                 {{/with}}
                                             </div>
                                         {{/if}}

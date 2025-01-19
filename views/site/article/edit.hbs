@@ -37,7 +37,7 @@
                         {{else}}
                             <div>
                                 <label for="version">Artikel hat Varianten</label>
-                                {{> input/toggle active=version name="version"}}
+                                <input type="checkbox" name="version" {{#if version}}checked{{/if}}>
                                 <div id="article-select-container" class="{{#unless version}}disabled{{/unless}}">
                                     <label for="child">Varianten</label>
                                     {{> input/multi-select name="child" option=(sort @root.article "name:ascending") result=child}}
@@ -47,11 +47,11 @@
                         {{#insert "script"}}
                             <script>
                                 const formArticleUpdate = document.querySelector("#article-update");
-                                const toggleArticleVersion = formArticleUpdate.querySelector(".toggle[data-name=version]");
+                                const toggleArticleVersion = formArticleUpdate.querySelector("input[type=checkbox][name=version]");
                                 const articleSelectContainer = formArticleUpdate.querySelector("#article-select-container");
                                 if (toggleArticleVersion) {
-                                    toggleArticleVersion.addEventListener("click", function(item) {
-                                        if (toggleArticleVersion.dataset.active === "true") {
+                                    toggleArticleVersion.addEventListener("input", function(item) {
+                                        if (toggleArticleVersion.checked) {
                                             articleSelectContainer.classList.remove("disabled");
                                         } else {
                                             articleSelectContainer.classList.add("disabled");
@@ -96,7 +96,7 @@
                     </section>
                     <section class="tile">
                         <label for="version">Aktiv</label>
-                        {{> input/toggle active=active name="active"}}
+                        <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
                     </section>
                 </div>
                 <div>

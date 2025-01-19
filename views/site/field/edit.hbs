@@ -16,7 +16,7 @@
                     </section>
                     <section class="tile">
                         <label for="localize">Übersetzungen erfassen</label>
-                        {{> input/toggle name="localize" active=localize}}
+                        <input type="checkbox" name="localize" {{#if localize}}checked{{/if}}>
                     </section>
                 </div>
                 <div>

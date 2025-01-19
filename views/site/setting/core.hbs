@@ -166,7 +166,7 @@
                                 </div>
                                 <div>
                                     <label for="server_active">Aktiviert</label>
-                                    {{> input/toggle active=active name="server_active"}}
+                                    <input type="checkbox" name="server_active" {{#if active}}checked{{/if}}>
                                 </div>
                                 <div data-action="delete">
                                     Löschen
@@ -184,7 +184,7 @@
                             </div>
                             <div>
                                 <label for="server_active">Aktiviert</label>
-                                {{> input/toggle active=active name="server_active"}}
+                                <input type="checkbox" name="server_active" {{#if active}}checked{{/if}}>
                             </div>
                             <div class="button" data-action="add">
                                 Hinzufügen
@@ -212,7 +212,7 @@
                                 </div>
                                 <div>
                                     <label for="client_active">Aktiviert</label>
-                                    {{> input/toggle active=active name="client_active"}}
+                                    <input type="checkbox" name="client_active" {{#if active}}checked{{/if}}>
                                 </div>
                                 <div data-action="delete">
                                     Löschen
@@ -234,7 +234,7 @@
                             </div>
                             <div>
                                 <label for="client_active">Aktiviert</label>
-                                {{> input/toggle active=active name="client_active"}}
+                                <input type="checkbox" name="client_active" {{#if active}}checked{{/if}}>
                             </div>
                             <div class="button" data-action="add">
                                 Hinzufügen
@@ -255,16 +255,16 @@
                     <section>
                         <h2>Login-Berechtigungen</h2>
                         <label for="frontend_advisor">{{terminology type="resource" term="advisor"}}</label>
-                        {{> input/toggle name="frontend_advisor" active=frontend.advisor.active}}
+                        <input type="checkbox" name="frontend_advisor" {{#if frontend.advisor.active}}checked{{/if}}>
                         <label for="frontend_member">{{terminology type="resource" term="member"}}</label>
-                        {{> input/toggle name="frontend_member" active=frontend.member.active}}
+                        <input type="checkbox" name="frontend_member" {{#if frontend.member.active}}checked{{/if}}>
                         <label for="backend_user">{{terminology type="resource" term="user"}}</label>
-                        {{> input/toggle name="backend_user" active=backend.user.active}}
+                        <input type="checkbox" name="backend_user" {{#if backend.user.active}}checked{{/if}}>
                     </section>
                     <section>
                         <h2>Privater Zugriff</h2>
                         <label for="private_active">Aktiviert</label>
-                        {{> input/toggle name="private_active" active=private.active}}
+                        <input type="checkbox" name="private_active" {{#if private.active}}checked{{/if}}>
                         <div class="private-password-list">
                             {{#foreach private.password}}
                                 <div class="private-password">
@@ -506,11 +506,11 @@
                                     <div class="mailbox">
                                         <div>
                                             <label for="title">Aktiv</label>
-                                            {{> input/toggle active=active}}
+                                            <input type="checkbox" {{#if active}}checked{{/if}}>
                                         </div>
                                         <div>
                                             <label for="title">Standard</label>
-                                            {{> input/toggle active=default}}
+                                            <input type="checkbox" {{#if default}}checked{{/if}}>
                                         </div>                            
                                         <div>
                                             <label for="title">Bezeichnung</label>
@@ -554,11 +554,11 @@
                                 <div class="mailbox">
                                     <div>
                                         <label for="title">Aktiv</label>
-                                        {{> input/toggle active=active}}
+                                        <input type="checkbox" {{#if active}}checked{{/if}}>
                                     </div>
                                     <div>
                                         <label for="title">Standard</label>
-                                        {{> input/toggle active=default}}
+                                        <input type="checkbox" {{#if default}}checked{{/if}}>
                                     </div>     
                                     <div>
                                         <label for="title">Bezeichnung</label>

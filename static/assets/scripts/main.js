@@ -373,22 +373,6 @@ function initializeMultiSelect(item) {
     }
 }
 
-function toggle(item) {
-    const checkbox = item.querySelector('input[type="checkbox"]');
-    switch (item.dataset.active) {
-        case "true":
-            item.dataset.active = "false";
-            checkbox.checked = false;
-            break;
-        case "false":
-            item.dataset.active = "true";
-            checkbox.checked = true;
-            break;
-    }
-}
-
-
-
 const progressOverlay = document.querySelector("#overlay-progress");
 function toggleProgressOverlay(visible) {
     switch(visible) {

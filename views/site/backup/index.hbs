@@ -21,9 +21,9 @@
                     <option value="merge">Zusammenführen</option>
                 </select>
                 <label for="clear_timestamp">Zeitstempel Überschreiben</label>
-                {{> input/toggle name="clear_timestamp" active=false}}
+                <input type="checkbox" name="clear_timestamp">
                 <label for="ignore_unknown_fields">Unbekannte Eigenschaften ignorieren</label>
-                {{> input/toggle name="ignore_unknown_fields" active=false}}
+                <input type="checkbox" name="ignore_unknown_fields">
                 <h2>Einzulesende Resourcen</h2>
                 <button type="button" id="backup-select-all-resources">Alle auswählen</button>
                 <table>
@@ -36,7 +36,7 @@
                         <tr>
                             <td>{{this}}</td>
                             <td>{{#with (lookup ../backup.data this)}}{{length}}{{else}}0{{/with}}</td>
-                            <td>{{> input/toggle name=(concat "resource_" this) active=false}}</td>
+                            <td><input type="checkbox" name="{{concat "resource_" this}}"></td>
                         </tr>
                     {{/foreach}}
                 </table>
@@ -46,7 +46,7 @@
                 const buttonSelectAllResources = document.querySelector("#backup-select-all-resources");
                 const backupRestore = document.querySelector("#backup-restore");
                 buttonSelectAllResources.onclick = function() {
-                    for (const item of backupRestore.querySelectorAll(".toggle")) {
+                    for (const item of backupRestore.querySelectorAll("input[type=checkbox]")) {
                         item.click()
                     }
                 }

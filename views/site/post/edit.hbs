@@ -56,7 +56,7 @@
                         <label for="author">Autoren</label>
                         {{> input/multi-select name="author" option=@root.advisor result=author}}
                         <label for="featured">Hervorgehoben</label>
-                        {{> input/toggle name="featured" active=featured}}
+                        <input type="checkbox" name="featured" {{#if featured}}checked{{/if}}>
                     </section>
                     <section class="tile">
                         <h1>Tags</h1>
@@ -67,9 +67,9 @@
                 <div>
                     <section class="tile">
                         <label for="published">Veröffentlicht</label>
-                        {{> input/toggle name="published" active=published}}
+                        <input type="checkbox" name="published" {{#if published}}checked{{/if}}>
                         <label for="restricted">Eingeschränkter Zugriff</label>
-                        {{> input/toggle name="restricted" active=restricted}}
+                        <input type="checkbox" name="restricted" {{#if restricted}}checked{{/if}}>
                     </section>
                     {{!--
                     <section class="tile">
@@ -79,10 +79,10 @@
                     --}}
                     <section class="tile">
                         <label for="search_exclude">Aus Suche ausschließen</label>
-                        {{> input/toggle name="search_exclude" active=search_exclude}}
+                        <input type="checkbox" name="search_exclude" {{#if search_exclude}}checked{{/if}}>
                         {{> text/param_allow_description}}
                         <label for="param_allow">Anfrage-Parameter beachten</label>
-                        {{> input/toggle name="param_allow" active=param_allow}}
+                        <input type="checkbox" name="param_allow" {{#if param_allow}}checked{{/if}}>
                     </section>
                 </div>
                 <div>
@@ -92,7 +92,7 @@
                         <label for="meta_description">Meta-Beschreibung</label>
                         <textarea name="meta_description" rows="10">{{meta_description}}</textarea>
                         <label for="sitemap_exclude">Aus Sitemap ausschließen</label>
-                        {{> input/toggle name="sitemap_exclude" active=sitemap_exclude}}
+                        <input type="checkbox" name="sitemap_exclude" {{#if sitemap_exclude}}checked{{/if}}>
                     </section>
                 </div>
                 <div>

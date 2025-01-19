@@ -43,7 +43,7 @@
                         </section>
                         <section class="tile">
                             <label for="active">Aktiv</label>
-                            {{> input/toggle name="active" active=active}}
+                            <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
                         </section>
                     </div>
                     <div>

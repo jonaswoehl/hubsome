@@ -7,7 +7,7 @@
             <label for="slug">Slug</label>
             <input type="text" name="slug" value="{{slug}}">
             <label for="internal">Interner Tag</label>
-            {{> input/toggle name="internal" active=internal}}
+            <input type="checkbox" name="internal" {{#if internal}}checked{{/if}}>
         </section>
         <section class="tile">
             <label for="description">Beschreibung</label>
@@ -15,7 +15,7 @@
         </section>
         <section class="tile">
             <label for="active">Aktiv</label>
-            {{> input/toggle name="active" active=active}}
+            <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
         </section>
     </form>
 {{/get}}

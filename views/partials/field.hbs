@@ -7,18 +7,18 @@
                 </p>
             {{/with}}
             <label for="{{code}}">{{name}}</label>
-            {{#has type "==" "text"}}<input type="text" name="{{code}}" placeholder="{{#unless (parentOverwrite code resource=../../this)}}{{lookup ../../this code}}{{/unless}}" value="{{#if (parentOverwrite code resource=../../this)}}{{lookup ../../this code}}{{/if}}">{{/has}}
-            {{#has type "==" "variable"}}<input type="text" name="{{code}}" value="{{lookup ../../this code}}">{{/has}}
+            {{#has type "===" "text"}}<input type="text" name="{{code}}" placeholder="{{#unless (parentOverwrite code resource=../../this)}}{{lookup ../../this code}}{{/unless}}" value="{{#if (parentOverwrite code resource=../../this)}}{{lookup ../../this code}}{{/if}}">{{/has}}
+            {{#has type "===" "variable"}}<input type="text" name="{{code}}" value="{{lookup ../../this code}}">{{/has}}
             {{#if ../../_resource_alias}}
-                {{#has type "==" "html"}}{{> input/editor-code name=code language="html" resource_overwrite=../../_resource_alias resource=../../this check_overwrite=true}}{{/has}}
+                {{#has type "===" "html"}}{{> input/editor-code name=code language="html" resource_overwrite=../../_resource_alias resource=../../this check_overwrite=true}}{{/has}}
             {{else}}
-                {{#has type "==" "html"}}{{> input/editor-code name=code language="html" resource=../../this check_overwrite=true}}{{/has}}
+                {{#has type "===" "html"}}{{> input/editor-code name=code language="html" resource=../../this check_overwrite=true}}{{/has}}
             {{/if}}
-            {{#has type "==" "integer"}}<input type="number" name="{{code}}" value="{{lookup ../../this code}}">{{/has}}
-            {{#has type "==" "decimal"}}<input type="number" name="{{code}}" step="0.01" value="{{lookup ../../this code}}">{{/has}}
-            {{#has type "==" "boolean"}}{{> input/toggle active=(lookup ../../this code) name=code}}{{/has}}
-            {{#has type "==" "multi_select"}}{{> input/multi-select option=(lookup @root source_resource) result=(lookup ../../this code) name=code}}{{/has}}
-            {{#has type "==" "select"}}
+            {{#has type "===" "integer"}}<input type="number" name="{{code}}" value="{{lookup ../../this code}}">{{/has}}
+            {{#has type "===" "decimal"}}<input type="number" name="{{code}}" step="0.01" value="{{lookup ../../this code}}">{{/has}}
+            {{#has type "===" "boolean"}}<input type="checkbox" name="{{code}}" {{#if (lookup ../../this code)}}checked{{/if}}>{{/has}}
+            {{#has type "===" "multi_select"}}{{> input/multi-select option=(lookup @root source_resource) result=(lookup ../../this code) name=code}}{{/has}}
+            {{#has type "===" "select"}}
                 <select name="{{code}}">
                     <option value="" {{#unless (lookup ../../this code)}}selected{{/unless}}>-</option>
                     {{#foreach (lookup @root source_resource)}}
@@ -26,7 +26,7 @@
                     {{/foreach}}
                 </select>
             {{/has}}
-            {{#has type "==" "select_custom"}}
+            {{#has type "===" "select_custom"}}
                 <select name="{{code}}">
                     <option value="" {{#unless (lookup ../../this code)}}selected{{/unless}}>-</option>
                     {{#foreach source_option}}
@@ -34,10 +34,10 @@
                     {{/foreach}}
                 </select>
             {{/has}}
-            {{#has type "==" "date"}}
+            {{#has type "===" "date"}}
                 <input type="date" name="{{code}}" value="{{lookup ../../this code}}">
             {{/has}}
-            {{#has type "==" "media"}}
+            {{#has type "===" "media"}}
                 <div class="media-upload">
                     <div class="file-dropzone" {{on "init" "field/media/initialize" option-field=this option-resource=../../this}}>
                         <input type="file" class="hidden" {{on "input" type="transfer" name="field_media"}}>
@@ -51,7 +51,7 @@
                     {{/media}}
                 </div>
             {{/has}}
-            {{#has type "==" "file"}}
+            {{#has type "===" "file"}}
                 <div class="media-upload">
                     <div class="file-dropzone" {{on "init" "field/file/initialize" option-field=this option-resource=../../this}}>
                         <input type="file" class="hidden" {{on "input" type="transfer" name="field_file"}}>

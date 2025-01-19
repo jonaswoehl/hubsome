@@ -41,11 +41,11 @@
                     </section>
                     <section class="tile">
                         <label for="active">Aktiv</label>
-                        {{> input/toggle name="active" active=active}}
+                        <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
                     </section>
                     <section class="tile">
                         <label for="email_update">E-Mail-Updates erhalten</label>
-                        {{> input/toggle name="email_update" active=email_update}}
+                        <input type="checkbox" name="email_update" {{#if email_update}}checked{{/if}}>
                     </section>
                 </div>
                 <div>

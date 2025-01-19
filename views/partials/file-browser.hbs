@@ -52,7 +52,7 @@
         <label for="name">Alternativer Dateiname</label>
         <input type="text" name="name" placeholder="Dateiname">
         <label for="resize">Automatische Varianten anlegen</label>
-        {{> input/toggle name="resize" active=false}}
+        <input type="checkbox" name="resize">
         <input type="hidden" name="path" value="{{@root.connection.request.query.path}}">
         <input type="hidden" name="created_by" value="{{@root.session.user.uuid}}">
         <button type="submit">Hochladen</button>
