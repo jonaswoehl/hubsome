@@ -3,14 +3,13 @@ import { getResourceByKey } from "../../core/cache/core.js";
 /** @type {import("@hubsome/types").ListenerBackend} */
 export default async function (target, options, utility) {
     const { client, hook } = utility;
-    const { resource_alias } = options;
     try {
         client.execute("toggleLoadingOverlay", true);
-        const { uuid } = options;
+        const { resource_alias, uuid } = options;
         const { value: fullNameValidation } = target.find(function(item) {
             return item.attributes.name === "full_name"
         });
-        const { first_name, last_name } = getResourceByKey("member", "uuid", uuid);
+        const { first_name, last_name } = getResourceByKey(resource_alias ?? "member", "uuid", uuid);
         if (fullNameValidation !== `${first_name} ${last_name}`) {
             throw `full name validation input ${fullNameValidation} not matching full name ${first_name} ${last_name}}`
         }

@@ -7,7 +7,7 @@
     </div>
     <button type="submit" class="toggle-resource-update">Änderungen speichern</button>
     {{#insert "overlay"}}
-        <form id="overlay-{{instanceOf this}}-delete" class="overlay-static overlay-confirm hidden" {{on "submit" (concat (instanceOf this) "/delete") option-uuid=uuid target="input" name=(concat (instanceOf this) "-delete")}}>
+        <form id="overlay-{{instanceOf this}}-delete" class="overlay-static overlay-confirm hidden" {{on "submit" (concat (instanceOf this) "/delete") option-uuid=uuid option-resource_alias=(instanceOf this type="prefer_alias") target="input" name=(concat (instanceOf this) "-delete")}}>
             <h2>Möchten Sie {{terminology type="resource" term=(instanceOf this) alias=resource_alias}} wirklich löschen?</h2>
             <p>Das Löschen kann im Anschluss nicht mehr rückgänig gemacht werden.</p>
             {{#has (instanceOf this) "regex" "api|article|business|cookie|field|navigation|resource|role|script|tag|tax_rate|unit"}}
