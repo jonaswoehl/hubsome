@@ -286,6 +286,13 @@
  * @property {string} connection.name
  * @property {string} connection.user
  * @property {string} connection.password
+ * @property {DatabaseFormat} format
+ */
+
+/**
+ * @typedef {object} DatabaseFormat
+ * @property {string} character_set
+ * @property {string} collation
  */
 
 /**

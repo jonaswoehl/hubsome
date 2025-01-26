@@ -21,8 +21,8 @@ function createDatabase(name) {
             user,
             password
         }).query({
-            sql: "CREATE DATABASE IF NOT EXISTS ??",
-            values: [name]
+            sql: "CREATE DATABASE IF NOT EXISTS ?? CHARACTER SET ?? COLLATE ??",
+            values: [name, config.database.format.character_set, config.database.format.collation]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)

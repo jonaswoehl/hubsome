@@ -1,4 +1,6 @@
 import connection from "./connection.js";
+import { connectionOptions } from "./connection.js";
+import * as config from "../../../config.js";
 import mysql from "mysql";
 /** @type {Object.<string,import("@hubsome/types").DatabaseCoreTableDefinition>} */
 import * as tablesCore from "../index.js";
@@ -32,6 +34,18 @@ export default async function (tables, options) {
         });
         await createDatabase(database_name, customConnection);
         await useDatabase(database_name, customConnection);
+    }
+
+    if (simulate) {
+        const { character_set, collation } = await getDatabaseFormat(customConnection?.database ?? connectionOptions.database, customConnection);
+        if (character_set !== config.database.format.character_set) {
+            console.log(`would update character set (${character_set} not matching required character set ${config.database.format.character_set})`)
+        }        
+        if (collation !== config.database.format.collation) {
+            console.log(`would update collation (${collation} not matching required collation ${config.database.format.collation})`)
+        }
+    } else {
+        await updateDatabaseFormat(customConnection?.database ?? connectionOptions.database, customConnection)
     }
 
     for (const table in tables) {
@@ -151,7 +165,7 @@ function tableExists(tableName, customConnection) {
 function createDatabase(name, customConnection) {
     return new Promise(function(resolve, reject) {
         customConnection.query({
-            sql: "CREATE DATABASE IF NOT EXISTS ??",
+            sql: "CREATE DATABASE IF NOT EXISTS ?? CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci",
             values: [name]
         }, function(error, results, fields) {
             if (error) {
@@ -174,6 +188,62 @@ function useDatabase(name, customConnection) {
         customConnection.query({
             sql: "USE ??",
             values: [name]
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve()
+            }
+        })
+    })
+}
+
+/**
+ * 
+ * @param {string} name 
+ * @param {Connection} customConnection 
+ * @returns {Promise<import("@hubsome/types").DatabaseFormat>}
+ */
+function getDatabaseFormat(name, customConnection) {
+    return new Promise(function(resolve, reject) {
+        (customConnection ?? connection).query({
+            sql: "SELECT * FROM INFORMATION_SCHEMA.SCHEMATA"
+        }, function(error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                const schemaInformationDataset = results.find(function(item) {
+                    return item.SCHEMA_NAME === name
+                })
+                if (!schemaInformationDataset) {
+                    return reject(`no schema information found for ${name}`)
+                }
+                const schemaInformation = {
+                    character_set: schemaInformationDataset.DEFAULT_CHARACTER_SET_NAME,
+                    collation: schemaInformationDataset.DEFAULT_COLLATION_NAME
+                }
+                resolve(schemaInformation)
+            }
+        })
+    })
+}
+
+/**
+ * 
+ * @param {string} name 
+ * @param {Connection} customConnection 
+ * @returns 
+ */
+function updateDatabaseFormat(name, customConnection) {
+    return new Promise(async function(resolve, reject) {
+        const { character_set, collation } = await getDatabaseFormat(name, customConnection);
+        if (character_set === config.database.format.character_set && collation === config.database.format.collation) {
+            console.log("character set and collation are up to date")
+            return resolve()
+        }
+        (customConnection ?? connection).query({
+            sql: "ALTER DATABASE ?? CHARACTER SET ?? COLLATE ??",
+            values: [name, config.database.format.character_set, config.database.format.collation]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)

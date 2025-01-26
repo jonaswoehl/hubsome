@@ -68,6 +68,10 @@ const database = {
         name: process.env.DATABASE_NAME || "hubsome",
         user: process.env.DATABASE_USER || "root",
         password: process.env.DATABASE_PASSWORD || ""
+    },
+    format: {
+        character_set: "utf8mb4",
+        collation: "utf8mb4_unicode_ci"
     }
 }
 
