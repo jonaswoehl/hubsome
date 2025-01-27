@@ -19,6 +19,7 @@ export default function (term, locale, options) {
         if (!cacheLocale.has(term)) {
             // make sure that the term is not currently added to the cache, which would result in a duplicate
             if (!registerQueue.has(term)) {
+                registerQueue.add(term)
                 register(term, locale, options.hash.default ?? null)
             }
             return options.hash.default ?? ""
@@ -73,7 +74,6 @@ const registerQueue = new Set();
  */
 async function register(key, locale, defaultValue) {
     const localeDefault = getDefault();
-    registerQueue.add(key)
     const uuidCreated = await database.locale.data.create({}, localeDefault, key);
     if (defaultValue) {
         await database.locale.data.update({
@@ -82,6 +82,8 @@ async function register(key, locale, defaultValue) {
             value: defaultValue
         })
     }
+    await core.cache.core.initializeResource("locale");
+    await core.cache.session.rebuild();
     await initialize();
     registerQueue.delete(key);
 }
