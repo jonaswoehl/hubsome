@@ -181,7 +181,7 @@
             {{#foreach current}}
                <a href="/backend/
                     {{~#has ../../resource_string "regex" "locale"}}
-                        {{~#with this}}locale/edit?locale=en&resource={{resource}}&resource-uuid={{resource_uuid}}{{/with}}
+                        {{~#with this}}locale/edit?locale=en&resource={{#with resource}}{{this}}{{else}}null{{/with}}{{#with resource_uuid}}&resource-uuid={{this}}{{/with}}{{/with}}
                     {{else}}
                         {{~#with ../../resource_alias}}{{this}}{{else}}{{../../resource_string}}{{/with}}/edit?uuid={{uuid}}
                     {{~/has}}"

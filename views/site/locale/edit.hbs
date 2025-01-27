@@ -2,7 +2,7 @@
 <form {{on "submit" "locale/update" target=":is(input)[name]" option-locale=@root.connection.request.query.locale}}>
         {{> resource-edit-header}}
         <div class="locale-list">
-            {{#foreach @root.locale filter=(concat "resource:" @root.connection.request.query.resource ",resource_uuid:" @root.connection.request.query.resource-uuid)}}  
+            {{#foreach @root.locale filter=(concat "resource:" @root.connection.request.query.resource ",resource_uuid:" (ternary @root.connection.request.query.resource-uuid @root.connection.request.query.resource-uuid "null"))}}  
                 <div>
                     <span>{{lookup this @root.setting.core.language.available.[0].locale}}</span>
                     <span data-clipboard-value="{{lookup this @root.setting.core.language.available.[0].locale}}" class="icon-toggle">{{{svg "icons/copy.svg" class="icon-clipboard"}}}</span>
