@@ -24,13 +24,13 @@ const core = {
  * @param {import("@hubsome/types").ResourceUUID} uuid 
  * @returns {Promise<void>}
  */
-export default async function (uuid) {
+export default async function (uuid, resourceCode) {
     try {
-        const sharedData = await database.shared.data.get(uuid);
+        const sharedData = await database.shared.data.get(uuid, resourceCode);
         if (!sharedData) {
             throw `shared with uuid ${uuid} not found`
         }
-        await database.shared.data.remove(uuid);
+        await database.shared.data.remove(uuid, resourceCode);
         await deleteForResource("member", uuid);
         for (const resource of ["file", "resource"]) {
             await initializeResource(resource)
