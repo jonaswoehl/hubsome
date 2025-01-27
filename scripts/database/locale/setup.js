@@ -16,16 +16,13 @@ export default {
             unique: true
         },
         resource: {
-            type: "VARCHAR(50)",
-            required: true
+            type: "VARCHAR(50)"
         },
         resource_uuid: {
-            type: "VARCHAR(36)",
-            required: true
+            type: "VARCHAR(36)"
         },
         resource_property: {
-            type: "VARCHAR(50)",
-            required: true
+            type: "VARCHAR(50)"
         },
         updated_at: {
             type: "DATETIME",

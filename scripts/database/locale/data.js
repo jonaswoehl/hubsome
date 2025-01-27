@@ -11,15 +11,15 @@ const database = {
  * @param {import("@hubsome/types").Locale} localeData 
  * @param {string} locale 
  * @param {string} term 
- * @returns {Promise<void>}
+ * @returns {Promise<import("@hubsome/types").ResourceUUID>}
  */
 function create(localeData, locale, term) {
     return new Promise(function (resolve, reject) {
         const {
             uuid = shared.uuid.create(),
-            resource,
-            resource_uuid,
-            resource_property
+            resource = null,
+            resource_uuid = null,
+            resource_property = null
         } = localeData;
         connection.query({
             sql: "INSERT INTO locale (uuid, resource, resource_uuid, resource_property, ??) VALUES (?, ?, ?, ?, ?)",
@@ -28,7 +28,7 @@ function create(localeData, locale, term) {
             if (error) {
                 reject(error)
             } else {
-                resolve()
+                resolve(localeData.uuid)
             }
         })
     })

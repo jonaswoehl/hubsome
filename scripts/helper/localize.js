@@ -2,9 +2,8 @@ import * as cache from "../core/cache/index.js";
 const core = {
     cache
 }
-import { promises as fs } from "fs";
 import { getDefault, getSupported } from "../locale/request.js";
-import path from "path";
+import * as database from "../database/index.js";
 
 const cacheLocale = new Map();
 
@@ -13,16 +12,15 @@ const cacheLocale = new Map();
  * @param {string} term 
  * @param {string} locale 
  * @param {import("@hubsome/types").HelperOptions} options 
- * @returns 
+ * @returns {string} the localized string
  */
 export default function (term, locale, options) {
     try {
         if (!cacheLocale.has(term)) {
-            const localeSetDefault = {};
-            if (options.hash.default) {
-                localeSetDefault[locale] = options.hash.default
+            // make sure that the term is not currently added to the cache, which would result in a duplicate
+            if (!registerQueue.has(term)) {
+                register(term, locale, options.hash.default ?? null)
             }
-            register(term, options.hash.default ? localeSetDefault : null)
             return options.hash.default ?? ""
         }
         const localeSet = cacheLocale.get(term);
@@ -35,6 +33,10 @@ export default function (term, locale, options) {
     }
 }
 
+/**
+ * builds the locale cache from the database
+ * @returns {Promise<Map<string,Object<string,string>>>}
+ */
 async function initialize() {
     /** @type {import("@hubsome/types").Locale[]} */
     const localeDatabase = core.cache.core.get("locale");
@@ -58,78 +60,30 @@ async function initialize() {
         }
         cacheLocale.set(cacheItem[localeDefault], cacheItem)
     }
-    try {
-        const pathLocaleCustom = getLocalePath();
-        await fs.access(pathLocaleCustom);
-
-        const content = JSON.parse(await fs.readFile(pathLocaleCustom, {
-            encoding: "utf-8"
-        }));
-        for (const key in content) {
-            cacheLocale.set(key, content[key])
-        }
-    } catch(error) {}
-
     return cacheLocale
 }
 
-/**
- * 
- * @returns absolute path of locale file for currently active theme
- */
-function getLocalePath() {
-    const themeActive = core.cache.theme.get("data");
-    const pathLocaleCustom = path.join(themeActive.file.path_absolute, "locale.json");
-    return pathLocaleCustom
-}
+const registerQueue = new Set();
 
-const registerQueue = new Map();
-async function runRegister() {
-    for (const [ key, localeSet ] of registerQueue.entries()) {
-        await register(key, localeSet, true);
-        registerQueue.delete(key)
-    }
-}
 /**
- * 
+ * registers a term in the default app locale to the database
  * @param {string} key 
- * @param {object} localeSet 
- * @returns 
+ * @param {string} [locale] 
+ * @param {string} [defaultValue] 
  */
-async function register(key, localeSet, internalCall) {
-    if (!internalCall) {
-        registerQueue.set(key, localeSet);
-        runRegister();
-        return
-    }
-    const pathLocaleCustom = getLocalePath();
-    try {
-        await fs.access(pathLocaleCustom)
-    } catch(error) {
-        await fs.writeFile(pathLocaleCustom, "{}", {
-            encoding: "utf-8"
+async function register(key, locale, defaultValue) {
+    const localeDefault = getDefault();
+    registerQueue.add(key)
+    const uuidCreated = await database.locale.data.create({}, localeDefault, key);
+    if (defaultValue) {
+        await database.locale.data.update({
+            uuid: uuidCreated,
+            locale,
+            value: defaultValue
         })
     }
-    const content = JSON.parse(await fs.readFile(pathLocaleCustom, {
-        encoding: "utf-8"
-    }));
-    const localeSetSanitized = {};
-    const localeSupported = await getSupported();
-    for (const locale of localeSupported) {
-        localeSetSanitized[locale] = key
-    }
-    for (const locale in localeSet) {
-        if (!localeSetSanitized[locale]) {
-            continue
-        }
-        localeSetSanitized[locale] = localeSet[locale]
-    }
-    content[key] = localeSetSanitized;
-    await fs.writeFile(pathLocaleCustom, JSON.stringify(content, null, 4), {
-        encoding: "utf-8"
-    })
     await initialize();
-    return localeSetSanitized
+    registerQueue.delete(key);
 }
 
 export { 
