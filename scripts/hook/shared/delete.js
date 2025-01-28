@@ -31,7 +31,7 @@ export default async function (uuid, resourceCode) {
             throw `shared with uuid ${uuid} not found`
         }
         await database.shared.data.remove(uuid, resourceCode);
-        await deleteForResource("member", uuid);
+        await deleteForResource(resourceCode, uuid);
         for (const resource of ["file", "resource"]) {
             await initializeResource(resource)
         }
