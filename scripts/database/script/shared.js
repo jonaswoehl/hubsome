@@ -5,6 +5,10 @@ const extendableResources = [
     {
         resource: "cookie",
         code: "cookie"
+    },
+    {
+        resource: "page",
+        code: "page"
     }
 ]
 

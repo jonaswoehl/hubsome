@@ -34,7 +34,7 @@ export default async function (scriptData) {
         await database.script.data.update(scriptData);
         await updateExtendableResources("script", scriptData, extendableResources);
         await updateResource("script", uuid);
-        for (const resource of ["cookie"]) {
+        for (const resource of ["cookie", "page"]) {
             await initializeResource(resource);
         }
         await core.cache.session.rebuild();

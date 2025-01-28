@@ -6,6 +6,7 @@ export default async function (target, options, utility) {
         const { uuid: created_by } = session.getIssuer();
         const scriptData = {
             name: undefined,
+            code: undefined,
             created_by
         }
         for (const item of target) {

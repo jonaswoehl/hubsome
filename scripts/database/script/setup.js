@@ -18,9 +18,26 @@ export default {
             required: true,
             unique: true
         },
+        code: {
+            type: "VARCHAR(255)",
+            required: true,
+            unique: true
+        },
         description: {
             type: "TEXT",
             default: null
+        },
+        source: {
+            type: "TEXT",
+            default: null
+        },
+        defer: {
+            type: "BOOLEAN",
+            default: 0
+        },
+        async: {
+            type: "BOOLEAN",
+            default: 0
         },
         js: {
             type: "TEXT",

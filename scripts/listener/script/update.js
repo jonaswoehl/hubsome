@@ -8,19 +8,25 @@ export default async function (target, options, utility) {
         const scriptData = {
             uuid,
             name: undefined,
+            code: undefined,
             description: undefined,
+            source: undefined,
+            async: undefined,
+            defer: undefined,
             js: undefined,
             active: undefined,
+            page: [],
             cookie: [],
             field: [],
             updated_by
         }
         for (const item of target) {
             switch (item.attributes.name) {
+                case "page":
                 case "cookie":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
-                            scriptData.cookie.push(uuid)
+                            scriptData[item.attributes.name].push(uuid)
                         }
                     }
                     break;

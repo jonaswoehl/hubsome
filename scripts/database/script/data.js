@@ -41,14 +41,18 @@ function create(scriptData) {
         const {
             uuid = shared.uuid.create(),
             name,
+            code,
             description = null,
+            source = null,
+            defer = false,
+            async = false,
             js = null,
             active = false,
             created_by
         } = scriptData;
         connection.query({
-            sql: "INSERT INTO script (uuid, name, description, js, active, created_by) VALUES (?, ?, ?, ?, ?, ?)",
-            values: [uuid, name, description, js, active, created_by]
+            sql: "INSERT INTO script (uuid, name, code, description, source, defer, async, js, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            values: [uuid, name, code, description, source, defer, async, js, active, created_by]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)
@@ -69,14 +73,18 @@ function update(scriptData) {
         const {
             uuid,
             name,
+            code,
             description = null,
+            source = null,
+            defer = false,
+            async = false,
             js = null,
             active = false,
             updated_by
         } = scriptData;
         connection.query({
-            sql: "UPDATE script SET name=?, description=?, js=?, active=?, updated_by=? WHERE uuid=?",
-            values: [name, description, js, active, updated_by, uuid]
+            sql: "UPDATE script SET name=?, code=?, description=?, source=?, defer=?, async=?, js=?, active=?, updated_by=? WHERE uuid=?",
+            values: [name, code, description, source, defer, async, js, active, updated_by, uuid]
         }, function(error, results, fields) {
             if (error) {
                 reject(error)

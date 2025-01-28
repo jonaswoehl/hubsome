@@ -1,25 +1,46 @@
 {{#get @root.script (concat "uuid:" connection.request.query.uuid)}}
     <form {{on "submit" "script/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
-        <div>
-            {{> resource-edit-header}}
-            <section>
-                <label for="name">Bezeichnung</label>
-                <input type="text" name="name" value="{{name}}" placeholder="Bezeichnung">
-            </section>
-            <section>
-                <label for="js">Script</label>
-                {{> input/editor-code name="js" language="js"}}
-            </section>
-            <section>
-                <label for="js">Erforderliche Cookies</label>
-                {{> input/multi-select option=@root.cookie result=cookie name="cookie"}}
-            </section>
+        {{> resource-edit-header}}
+        <div class="content-slider">
+            <nav>
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Allgemein</div>
+            </nav>
+            <div>
+                <div>
+                    <section class="tile">
+                        <label for="name">Bezeichnung</label>
+                        <input type="text" name="name" value="{{name}}" placeholder="Bezeichnung">
+                        <label for="code">Bezeichnung</label>
+                        <input type="text" name="code" value="{{code}}" placeholder="id_of_the_script">
+                    </section>
+                    <section class="tile">
+                        <label for="defer">Defer</label>
+                        <input type="checkbox" name="defer" {{#if defer}}checked{{/if}}>
+                        <label for="async">Async</label>
+                        <input type="checkbox" name="async" {{#if this.async}}checked{{/if}}>
+                    </section>
+                    <section class="tile">
+                        <label for="source">Quelle</label>
+                        <input type="text" name="source" value="{{source}}" placeholder="https://www.google.com/recaptcha/enterprise.js?render=\{{token\}}">
+                    </section>
+                    <section class="tile">
+                        <label for="js">Script</label>
+                        {{> input/editor-code name="js" language="js"}}
+                    </section>
+                    <section class="tile">
+                        <label for="js">Erforderliche Cookies</label>
+                        {{> input/multi-select option=@root.cookie result=cookie name="cookie"}}
+                    </section>
+                    <section class="tile">
+                        <label for="page">Auf Seiten beschränken</label>
+                        {{> input/multi-select option=@root.page result=page name="page"}}
+                    </section>
+                    <section class="tile">
+                        <label for="active">Aktiv</label>
+                        <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
+                    </section>
+                </div>
+            </div>
         </div>
-        <aside>
-            <section>
-                <label for="active">Aktiv</label>
-                <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
-            </section>
-        </aside>
     </form>
 {{/get}}

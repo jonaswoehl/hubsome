@@ -418,6 +418,9 @@ async function getRequestInformation(context, req, res) {
         context.session.script = null;
         if (scriptCache) {
             context.session.script = [...scriptCache].filter(function (scriptItem) {
+                if (!scriptItem.active) {
+                    return false
+                }
                 try {
                     if (scriptItem.cookie) {
                         for (const cookieItem of scriptItem.cookie) {
@@ -431,6 +434,9 @@ async function getRequestInformation(context, req, res) {
                     return false
                 }
             });
+            if (context.session.script.length === 0) {
+                context.session.script = null
+            }
         }
         return context
     } catch (error) {
