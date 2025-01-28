@@ -1067,7 +1067,11 @@
  * @property {ID} id
  * @property {UUID} uuid
  * @property {string} name
+ * @property {string} code
  * @property {string} description
+ * @property {string} source
+ * @property {boolean} defer
+ * @property {boolean} async
  * @property {string} js
  * @property {boolean} active
  * @property {string} [created_at]
@@ -1076,6 +1080,7 @@
  * @property {ResourceUUID} [updated_by]
  * @property {"script"} _resource
  * @property {Cookie[]} cookie
+ * @property {Page[]} page
  */
 
 /**
@@ -1258,8 +1263,9 @@
  * @typedef {object} Template
  * @property {ID} id
  * @property {ResourceUUID} uuid
- * @property {"email" | "page" | "post"} type
- * @property {string} code
+ * @property {"email" | "page" | "post"} kind
+ * @property {"view" | "layout"} type
+ * @property {"signin" | "signup" | "password_reset" | "password_expired" | "order_created" | "order_updated" | "order_cancelled" | string} code
  * @property {string} name
  * @property {string} html
  * @property {string} css
