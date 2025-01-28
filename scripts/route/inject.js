@@ -94,10 +94,19 @@ function getSiteFooter(siteData, sessionId) {
         const sessionCache = core.cache.session.get(sessionId, "frontend");
         if (sessionCache.session?.script) {
             for (const item of sessionCache.session.script) {
+                if (item.page && !item.page.some(function(pageItem) {
+                    return pageItem.uuid === siteData.uuid
+                })) {
+                    continue
+                }
+                if (item.source) {
+                    script.push(`<script type="text/javascript" src="${item.source}"${item.async ? " async" : ""}${item.defer ? " defer" : ""}></script>`);
+                    continue
+                }
                 if (!item.js) {
                     continue
                 }
-                script.push(`<script type="text/javascript">${item.js}</script>`)
+                script.push(`<script type="text/javascript"${item.async ? " async" : ""}${item.defer ? " defer" : ""}>${item.js}</script>`)
             }
         }
     }
