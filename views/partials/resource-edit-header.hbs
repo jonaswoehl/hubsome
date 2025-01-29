@@ -22,6 +22,9 @@
             {{#has (instanceOf this) "regex" "member|user|advisor"}}
                 <input type="text" name="full_name" placeholder="Geben Sie zur Bestätigung '{{first_name}} {{last_name}}' ein.">
             {{/has}}
+            {{#has (instanceOf this) "regex" "mailbox"}}
+                <input type="text" name="email" placeholder="Geben Sie zur Bestätigung '{{email}}' ein.">
+            {{/has}}
             <button class="delete" type="submit" {{on "click" for=(concat (instanceOf this) "-delete")}}>{{terminology type="resource" term=(instanceOf this) alias=resource_alias}} löschen</button>
         </form>
     {{/insert}}

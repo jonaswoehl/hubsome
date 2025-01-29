@@ -71,6 +71,8 @@ import orderCreate from "./order/create.js";
 import orderCreateFromCart from "./order/create-form-cart.js";
 import orderUpdate from "./order/update.js";
 import mailboxCreate from "./mailbox/create.js";
+import mailboxUpdate from "./mailbox/update.js";
+import mailboxDelete from "./mailbox/delete.js";
 import memberCreate from "./member/create.js";
 import memberDelete from "./member/delete.js";
 import memberUpdate from "./member/update.js";
@@ -221,6 +223,8 @@ export default {
     "linkage/refresh": linkageRefresh,
     "locale/update": localeUpdate,
     "mailbox/create": mailboxCreate,
+    "mailbox/update": mailboxUpdate,
+    "mailbox/delete": mailboxDelete,
     "member/create": memberCreate,
     "member/delete": memberDelete,
     "member/update": memberUpdate,

@@ -485,121 +485,6 @@
     </section>
 
     <section>
-        <h1>E-Mail</h1>
-        <p>
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Aspernatur maiores ex voluptates perferendis eaque delectus aliquid rerum quaerat illo, deserunt est reprehenderit omnis autem architecto quod enim eligendi earum iusto.
-        </p>
-        <form class="tile">
-            <details>
-                <summary>
-                    <div class="title">Postfächer</div>
-                    <p>Verwaltung verschiedener hinterlegter E-Mail-Accounts.</p>
-                </summary>
-                <section>
-                    <div class="mailbox-list">
-                        {{#foreach mailbox}}
-                            <details>
-                                <summary>
-                                    <div>{{title}}</div>
-                                    <p>{{address}}</p>
-                                </summary>
-                                    <div class="mailbox">
-                                        <div>
-                                            <label for="title">Aktiv</label>
-                                            <input type="checkbox" {{#if active}}checked{{/if}}>
-                                        </div>
-                                        <div>
-                                            <label for="title">Standard</label>
-                                            <input type="checkbox" {{#if default}}checked{{/if}}>
-                                        </div>                            
-                                        <div>
-                                            <label for="title">Bezeichnung</label>
-                                            <input type="text" name="title" value="{{title}}">
-                                        </div>
-                                        <div>
-                                            <label for="description">Beschreibung</label>
-                                            <textarea name="description" rows="3">{{description}}</textarea>
-                                        </div>
-                                        <h3>Absender</h3>
-                                        <div>
-                                            <label for="name">Name</label>
-                                            <input type="text" name="name" value="{{name}}">
-                                        </div>
-                                        <div>
-                                            <label for="address">Adresse</label>
-                                            <input type="text" name="address" value="{{address}}">
-                                        </div>
-                                        <h3>Verbindung</h3>
-                                        <div>
-                                            <label for="server">Server</label>
-                                            <input type="text" name="server" value="{{server}}">
-                                        </div>
-                                        <div>
-                                            <label for="user">Benutzer</label>
-                                            <input type="text" name="user" value="{{user}}">
-                                        </div>
-                                        <div>
-                                            <label for="password">Passwort</label>
-                                            <input type="password" name="password" value="{{password}}">
-                                        </div>
-                                    </div>
-                            </details>
-                        {{/foreach}}
-                        <div class="placeholder">
-                            <details>
-                                <summary>
-                                    <div>Name</div>
-                                    <p>Beschreibung</p>
-                                </summary>
-                                <div class="mailbox">
-                                    <div>
-                                        <label for="title">Aktiv</label>
-                                        <input type="checkbox" {{#if active}}checked{{/if}}>
-                                    </div>
-                                    <div>
-                                        <label for="title">Standard</label>
-                                        <input type="checkbox" {{#if default}}checked{{/if}}>
-                                    </div>     
-                                    <div>
-                                        <label for="title">Bezeichnung</label>
-                                        <input type="text" name="title">
-                                    </div>
-                                    <div>
-                                        <label for="description">Beschreibung</label>
-                                        <textarea name="description" rows="3"></textarea>
-                                    </div>
-                                    <h3>Absender</h3>
-                                    <div>
-                                        <label for="name">Name</label>
-                                        <input type="text" name="name">
-                                    </div>
-                                    <div>
-                                        <label for="address">Adresse</label>
-                                        <input type="text" name="address">
-                                    </div>
-                                    <h3>Verbindung</h3>
-                                    <div>
-                                        <label for="server">Server</label>
-                                        <input type="text" name="server">
-                                    </div>
-                                    <div>
-                                        <label for="user">Benutzer</label>
-                                        <input type="text" name="user">
-                                    </div>
-                                    <div>
-                                        <label for="password">Passwort</label>
-                                        <input type="password" name="password">
-                                    </div>
-                                </div>
-                            </details>
-                        </div>
-                    </div>
-                </section>
-            </details>
-        </form>
-    </section>
-
-    <section>
         <h1>Dateisystem</h1>
         <p>
             Lorem ipsum dolor sit amet consectetur adipisicing elit. Aspernatur maiores ex voluptates perferendis eaque delectus aliquid rerum quaerat illo, deserunt est reprehenderit omnis autem architecto quod enim eligendi earum iusto.
@@ -708,16 +593,6 @@
 
         .resource:not(:last-of-type) {
             margin-bottom: 2rem;
-        }
-
-        .mailbox-list h3 {
-            grid-column: 1 / -1;
-        }
-
-        .mailbox-list .mailbox {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 0 2rem;
         }
 
         .robots-list {

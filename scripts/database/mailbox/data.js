@@ -42,11 +42,11 @@ function create(mailboxData) {
             uuid = shared.uuid.create(),
             title,
             description = null,
-            name,
-            email,
-            server,
-            user,
-            password,
+            name = null,
+            email = null,
+            server = null,
+            user = null,
+            password = null,
             secure = true,
             port = 465,
             default: isDefault = false,
@@ -55,7 +55,7 @@ function create(mailboxData) {
         } = mailboxData;
         connection.query({
             sql: "INSERT INTO mailbox (uuid, title, description, name, email, server, user, password, secure, port, `default`, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, title, description, name, email, server, user, shared.password.encrypt(password), secure, port, isDefault, active, created_by]
+            values: [uuid, title, description, name, email, server, user, password ? shared.password.encrypt(password) : null, secure, port, isDefault, active, created_by]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -75,13 +75,13 @@ function update(mailboxData) {
     return new Promise(async function (resolve, reject) {
         const {
             uuid = shared.uuid.create(),
-            title,
+            title = null,
             description = null,
-            name,
-            email,
-            server,
-            user,
-            password,
+            name = null,
+            email = null,
+            server = null,
+            user = null,
+            password = null,
             secure = true,
             port = 465,
             default: isDefault,
@@ -90,7 +90,7 @@ function update(mailboxData) {
         } = mailboxData;
         connection.query({
             sql: "UPDATE mailbox SET title=?, description=?, name=?, email=?, server=?, user=?, password=?, secure=?, port=?, `default`=?, active=?, updated_by=? WHERE uuid=?",
-            values: [title, description, name, email, server, user, password, secure, port, isDefault, active, updated_by, uuid]
+            values: [title, description, name, email, server, user, password ? shared.password.encrypt(password) : null, secure, port, isDefault, active, updated_by, uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -142,7 +142,7 @@ function getDefault() {
                         resolve(results.at(0));
                         break;
                     default:
-                        reject("multiple resutls found");
+                        reject("multiple default mailboxes found");
                         break;
                 }
             }

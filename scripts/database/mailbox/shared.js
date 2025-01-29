@@ -6,7 +6,9 @@ import { decrypt } from "../../shared/password.js";
  * @returns {import("@hubsome/types").Mailbox}
  */
 function extend(mailboxItem) {
-    mailboxItem.password = decrypt(mailboxItem.password);
+    if (mailboxItem.password) {
+        mailboxItem.password = decrypt(mailboxItem.password);
+    }
     mailboxItem._resource = "mailbox";
     return mailboxItem
 }

@@ -1,3 +1,5 @@
+import { verify } from "../../email/connection.js";
+
 /** @type {import("@hubsome/types").ListenerBackend} */
 export default async function (target, options, utility) {
     const { client, hook } = utility;
@@ -20,6 +22,12 @@ export default async function (target, options, utility) {
             mailboxData[item.attributes.name] = item.value;
         }
         await hook["mailbox/create"](mailboxData);
+        try {
+            await verify(mailboxData)
+        } catch(error) {
+            await hook["mailbox/delete"](mailboxData.uuid);
+            throw "connection invalid"
+        }
         try {
             await hook["setup/complete"]();
         } catch(error) {}

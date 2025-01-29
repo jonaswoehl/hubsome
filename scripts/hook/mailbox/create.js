@@ -18,8 +18,6 @@ const core = {
     }
 }
 
-import { verify } from "../../email/connection.js";
-
 /**
  * 
  * @param {import("@hubsome/types").Mailbox} mailboxData 
@@ -33,14 +31,6 @@ export default async function (mailboxData) {
         await addResource("mailbox", uuid);
         await core.cache.session.rebuild();
         const mailboxCreated = getResourceByKey("mailbox", "uuid", uuid);
-        try {
-            await verify(mailboxCreated);
-        } catch(error) {
-            await database.mailbox.data.remove(uuid);
-            await initializeResource("mailbox");
-            await core.cache.session.rebuild();
-            throw error
-        }
         return mailboxCreated
     } catch(error) {
         throw error

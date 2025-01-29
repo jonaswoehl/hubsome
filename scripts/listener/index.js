@@ -44,6 +44,9 @@ import globalCreate from "./global/create.js";
 import globalDelete from "./global/delete.js";
 import globalUpdate from "./global/update.js";
 import localeUpdate from "./locale/update.js";
+import mailboxCreate from "./mailbox/create.js";
+import mailboxDelete from "./mailbox/delete.js";
+import mailboxUpdate from "./mailbox/update.js";
 import memberCreate from "./member/create.js";
 import memberDelete from "./member/delete.js";
 import memberUpdate from "./member/update.js";
@@ -175,6 +178,9 @@ export default {
     "global/delete": globalDelete,
     "global/update": globalUpdate,
     "locale/update": localeUpdate,
+    "mailbox/create": mailboxCreate,
+    "mailbox/delete": mailboxDelete,
+    "mailbox/update": mailboxUpdate,
     "member/create": memberCreate,
     "member/delete": memberDelete,
     "member/update": memberUpdate,

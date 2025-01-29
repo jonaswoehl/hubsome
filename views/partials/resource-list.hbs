@@ -177,6 +177,12 @@
                     <div>Betrag</div>
                     <div></div>
                 {{/has}}
+                {{#has ../resource_string "regex" "mailbox"}}
+                    <div></div>
+                    <div>Bezeichnung</div>
+                    <div>E-Mail</div>
+                    <div>Standard</div>
+                {{/has}}
             </div>
             {{#foreach current}}
                <a href="/backend/
@@ -393,6 +399,12 @@
                         <div>{{payment_method.name}}</div>
                         <div>{{format "currency" "eur" amount}}</div>
                         <div class="icon"></div>
+                    {{/has}}
+                    {{#has ../../resource_string "regex" "mailbox"}}
+                        <div></div>
+                        <div>{{title}}</div>
+                        <div>{{email}}</div>
+                        <div class="icon">{{#if default}}{{{svg "icons/list-select.svg" class="icon-select"}}}{{/if}}</div>
                     {{/has}}
                 </a>
             {{/foreach}}
