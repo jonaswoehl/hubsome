@@ -36,10 +36,9 @@ export default async function (target, options, utility) {
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-success", `Tag ${tagData.name} erfolgreich aktualisiert.`);
-        client.execute("toggleOverlay", "#overlay-post-create", false);
     } catch(error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Erstellen des Tags: ${error}`);
+        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Aktualisieren des Tags: ${error}`);
         throw error
     }
 }
