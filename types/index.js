@@ -1297,6 +1297,7 @@
  * @property {object} [signin]
  * @property {boolean} [signin.frontend]
  * @property {boolean} [signin.backend]
+ * @property {boolean} [signin.private]
  * @property {object} [guest]
  * @property {object} [member]
  * @property {object} [user]
@@ -1378,6 +1379,12 @@
  */
 
 /**
+ * @typedef {object} SettingCoreAccessPrivatePasswordDataset
+ * @property {string} value
+ * @property {string} [description]
+ */
+
+/**
  * @typedef {object} SettingCoreAccess
  * @property {object} frontend
  * @property {object} frontend.advisor
@@ -1392,7 +1399,7 @@
  * @property {string} backend.user.filter
  * @property {object} private
  * @property {boolean} private.active
- * @property {string[]} private.password
+ * @property {SettingCoreAccessPrivatePasswordDataset[]} private.password
  */
 
 /**

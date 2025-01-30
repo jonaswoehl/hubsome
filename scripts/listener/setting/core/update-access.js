@@ -7,6 +7,13 @@ export default async function (target, options, utility) {
         client.execute("toggleLoadingOverlay", true);
         const { uuid: updated_by } = session.getIssuer();
         const accessData = new Init();
+        class PrivatePasswordDataset {
+            constructor() {
+                this.value = null;
+                this.description = null;
+            }
+        }
+        let tmpPasswordDataset = new PrivatePasswordDataset();
         accessData.private.password = [];
         for (const item of target) {
             switch (item.attributes.name) {
@@ -22,11 +29,16 @@ export default async function (target, options, utility) {
                 case "private_active":
                     accessData.private.active = item.value;
                     break;
-                case "private_password":
+                case "private_password_value":
                     if (!item.value) {
                         break;
                     }
-                    accessData.private.password.push(item.value);
+                    tmpPasswordDataset.value = item.value;
+                    break;
+                case "private_password_description":
+                    tmpPasswordDataset.description = item.value;
+                    accessData.private.password.push(tmpPasswordDataset);
+                    tmpPasswordDataset = new PrivatePasswordDataset();
                     break;
                 
             }

@@ -41,13 +41,12 @@ function get() {
                 reject(error)
             } else {
                 try {
+                    /** @type {import("@hubsome/types").SettingCoreAccess} */
                     const data = JSON.parse(results[0].data)
                     if (data.private.password && Array.isArray(data.private.password)) {
-                        const decrypted = [];
                         for (const item of data.private.password) {
-                            decrypted.push(decrypt(item))
+                            item.value = decrypt(item.value)
                         }
-                        data.private.password = decrypted;
                     }
                     resolve(data)
                 } catch (error) {
@@ -68,11 +67,9 @@ function update(data, userUuid) {
     return new Promise(async function (resolve, reject) {
         try {
             if (data.private.password && Array.isArray(data.private.password)) {
-                const encrypted = [];
                 for (const item of data.private.password) {
-                    encrypted.push(encrypt(item))
+                    item.value = encrypt(item.value)
                 }
-                data.private.password = encrypted;
             }
             connection.query({
                 sql: "UPDATE setting SET data=?, updated_by=? WHERE kind=? AND type=?",

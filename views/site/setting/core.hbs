@@ -244,7 +244,7 @@
                 </section>
             </details>
         </form>
-        <form id="access" class="tile" {{on "submit" "setting/core/update-access" target="#access :not(.placeholder) :is(input, select)[name]"}}>
+        <form id="access" class="tile" {{on "submit" "setting/core/update-access" target="#access :is(input[type=checkbox], .private-password:not(.placeholder) :is(input, select))[name]"}}>
             {{> setting-form-header}}
             <details>
                 <summary>
@@ -268,14 +268,28 @@
                         <div class="private-password-list">
                             {{#foreach private.password}}
                                 <div class="private-password">
-                                    <input type="password" name="private_password" value="{{this}}">
-                                </div>
-                                <div class="button" data-action="delete">
-                                    Löschen
+                                    <div>
+                                        <label for="private_password_value">Wert</label>
+                                        <input type="password" name="private_password_value" value="{{value}}">
+                                    </div>
+                                    <div>
+                                        <label for="private_password_description">Beschreibung</label>
+                                        <input type="text" name="private_password_description" value="{{description}}">
+                                    </div>
+                                    <div class="button" data-action="delete">
+                                        Löschen
+                                    </div>
                                 </div>
                             {{/foreach}}
                             <div class="private-password placeholder">
-                                <input type="password" name="private_password" placeholder="Passwort">
+                                <div>
+                                    <label for="private_password_value">Wert</label>
+                                    <input type="password" name="private_password_value" placeholder="Passwort">
+                                </div>
+                                <div>
+                                    <label for="private_password_description">Beschreibung</label>
+                                    <input type="text" name="private_password_description" placeholder="Beschreibung">
+                                </div>
                                 <div class="button" data-action="add">
                                     Hinzufügen
                                 </div>
@@ -599,6 +613,18 @@
             display: grid;
             grid-template-columns: repeat(3, 1fr) auto;
             gap: 0 2rem;
+        }
+
+        .private-password-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+
+            & .private-password {
+                display: grid;
+                grid-template-columns: subgrid;
+                grid-column: 1 / -1;
+            }
         }
 
     </style>
