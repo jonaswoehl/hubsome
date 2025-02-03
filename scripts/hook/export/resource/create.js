@@ -1,7 +1,7 @@
 import { create } from "../../../file/table.js";
 import { htmlToMarkdown, markdownToHtml, htmlToPlain } from "../../../shared/convert.js";
 import { get } from "../../../core/cache/core.js";
-import * as database from "../../../database/index.js";
+import { getResourceByKey } from "../../../core/cache/core.js";
 
 /**
  * 
@@ -30,7 +30,7 @@ export default async function(uuidArray, resource, properties, options) {
         switch (options.data_format) {
             case "raw":
                 for (const uuid of uuidArray) {
-                    resourceData.push(await database[resource].data.get(uuid));
+                    resourceData.push(getResourceByKey(resource, "uuid", uuid));
                 }
                 properties = properties.filter(function(item) {
                     return item.id in resourceData.at(0)

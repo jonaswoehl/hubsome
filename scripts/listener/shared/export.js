@@ -37,7 +37,7 @@ export default async function (target, options, utility) {
                     break;
             }
         }
-        const buffer = await hook["export/resource/create"](uuidRequested, options.resource, properties, exportOptions);
+        const buffer = await hook["export/resource/create"](uuidRequested, options.resource_alias ?? options.resource, properties, exportOptions);
         client.execute("toggleLoadingOverlay", false);
         client.download(buffer, `export.${exportOptions.format}`);
     } catch(error) {

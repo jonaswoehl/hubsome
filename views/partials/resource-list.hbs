@@ -445,7 +445,7 @@
             <button type="submit">{{terminology type="resource" term=resource_string}} importieren</button>
         {{/with}}
     </form>
-    <form id="overlay-{{resource_string}}-export" class="overlay-static overlay-export hidden" {{on "submit" "shared/export" target=":is(input, select)[name]" name="shared-export" option-resource=resource_string}}>
+    <form id="overlay-{{resource_string}}-export" class="overlay-static overlay-export hidden" {{on "submit" "shared/export" target=":is(input, select)[name]" name="shared-export" option-resource=resource_string option-resource_alias=resource_alias}}>
         <section>
             <p>
                 Es sind <span id="export-amount">0</span> Element(e) zum Export ausgewählt.
