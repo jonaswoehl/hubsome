@@ -98,11 +98,12 @@ function getCurrent(req, res) {
             }
             return req.session.locale
         }
+        const localePreferredByBrowser = getAcceptLanguageHeader(req.headers["accept-language"], true);
         // define the supported locales
         const localeSupported = getSupported();
-        const localeFallback = localeSupported.at(0);
+        const localeFallback = localePreferredByBrowser && isLocaleValid(localePreferredByBrowser.locale) ? localePreferredByBrowser.locale : localeSupported.at(0);
         // check if a locale is in the requested url and if it matches one of the supported ones
-        if (res && requestLocale === null) {
+        if (res && !requestLocale) {
             res.redirect(`/${localeFallback}`)
             return
         }
@@ -117,7 +118,7 @@ function getCurrent(req, res) {
         // construct the regex to distinguish the locale from the collection and slug part of the url
         const regex = new RegExp(`^${localeAssigned}${/\//g.test(params) ? "\/" : ""}`, "g");
         // if the requested locale was not valid, redirect to the assigned locale
-        if (res && requestLocaleIsSupported === false) {
+        if (res && !requestLocaleIsSupported) {
             if (!regex.test(params)) {
                 const redirectUrlComponents = [localeAssigned];
                 if ((requestLocaleIsValid && paramsComponents.length > 1) || (!requestLocaleIsValid && paramsComponents.length > 0)) {
@@ -130,6 +131,50 @@ function getCurrent(req, res) {
     } catch (error) {
         throw error
     }
+}
+
+/**
+ * 
+ * @param {string} acceptLanguageHeader 
+ * @param {boolean} [preferred]
+ * @returns {import("@hubsome/types").AcceptLanguageHeaderDefinition | import("@hubsome/types").AcceptLanguageHeaderDefinition[]}
+ */
+function getAcceptLanguageHeader(acceptLanguageHeader, preferred) {
+    if (typeof acceptLanguageHeader !== "string") {
+        throw "invalid header, must be of type string"
+    }
+    if (!acceptLanguageHeader) {
+        return null
+    }
+    const acceptLanguageHeaderItems = [];
+    const regexSplit = /(?<=[0-9]),/g;
+    for (const item of acceptLanguageHeader.split(regexSplit)) {
+        const [ localeDefinition, qualityDefinition ] = item.split(";");
+        const localeComponents = localeDefinition.split(",");
+        let language = null;
+        let locale = null;
+        if (localeComponents.length === 2) {
+            language = localeComponents.at(0);
+            locale = localeComponents.at(1);
+        } else {
+            if (localeComponents.at(0).includes("-")) {
+                language = localeComponents.at(0)
+                locale = localeComponents.at(0).split("-").at(0)
+            } else {
+                locale = localeComponents.at(0)
+            }
+        }
+        /** @type {import("@hubsome/types").AcceptLanguageHeaderDefinition} */
+        const acceptLanguageDefinition = {
+            language,
+            locale,
+            quality: parseFloat(qualityDefinition.replace("q=", ""))
+        };
+        acceptLanguageHeaderItems.push(acceptLanguageDefinition)
+    }
+    return preferred ? acceptLanguageHeaderItems.sort(function(a, b) {
+        return a.quality > b.quality
+    }).at(0) : acceptLanguageHeaderItems
 }
 
 /**

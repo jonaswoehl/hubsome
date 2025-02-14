@@ -1575,4 +1575,11 @@
  * @property {string} action.delete
  */
 
+/**
+ * @typedef {object} AcceptLanguageHeaderDefinition
+ * @property {string} language
+ * @property {string} locale
+ * @property {number} quality
+ */
+
 export {}
