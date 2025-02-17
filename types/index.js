@@ -1582,4 +1582,36 @@
  * @property {number} quality
  */
 
+/**
+ * @typedef {object} CoreStatusConnection
+ * @property {boolean} authorized
+ * @property {Date | string} updated_at
+ * @property {Object<ResourceIdentifier,APIConfigResource} permission
+ * @property {API["rate_limit"]} rate_limit
+ * @property {ResourceIdentifier[]} resource
+ */
+
+/**
+ * @typedef {object} CoreStatusSystem
+ * @property {object} cpu
+ * @property {number} cpu.user
+ * @property {number} cpu.system
+ * @property {object} host
+ * @property {string} host.architecture
+ * @property {string} host.platform
+ * @property {string | number} host.uptime
+ * @property {object} host.node
+ * @property {string} host.node.version
+ * @property {object} memory
+ * @property {string | number} memory.free
+ * @property {string | number} memory.total
+ * @property {string | number} memory.rss
+ * @property {object} memory.heap
+ * @property {string | number} memory.heap.total
+ * @property {string | number} memory.heap.used
+ * @property {string | number} memory.external
+ * @property {string | number} memory.array_buffers
+ * @property {string | number} uptime
+ */
+
 export {}

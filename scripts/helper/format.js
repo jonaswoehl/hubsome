@@ -79,6 +79,22 @@ export default function (method, format, value, options) {
                 }
                 result = date.format(new Date(value), format, options.hash)
                 break;
+            case "time":
+                switch (format) {
+                    case "ms":
+                        result = value;
+                        break;
+                    case "s":
+                        result = `${parseFloat((parseInt(value) / 1000).toFixed(2))} s`
+                        break;
+                    case "min":
+                        result = `${parseFloat((parseInt(value) / (1000 * 60)).toFixed(2))} min`
+                        break;
+                    case "h":
+                        result = `${parseFloat((parseInt(value) / (1000 * 60 * 60)).toFixed(2))} h`
+                        break;
+                }
+                break;
             case "uri":
                 switch (format) {
                     case "encode":
