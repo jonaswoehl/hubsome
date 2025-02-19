@@ -66,7 +66,9 @@ class RebuildOptionsInit {
  * @param {import("@hubsome/types").Environment} [targetToRebuild] 
  * @param {import("@hubsome/types").SessionId} [sessionIdToRebuild] 
  * @param {object} [options] 
- * @returns 
+ * @param {string} [options.locale]
+ * @param {boolean} [options.reissue_session]
+ * @returns {Promise<void>}
  */
 async function rebuild(targetToRebuild, sessionIdToRebuild, options) {
     try {
@@ -126,7 +128,6 @@ async function rebuild(targetToRebuild, sessionIdToRebuild, options) {
                 }
             } catch(error) {}
         }
-        return true
     } catch(error) {
         throw error
     }
@@ -192,27 +193,36 @@ function clearOnRefresh() {
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").Environment} target 
+ * @returns 
+ */
 function clearByTarget(target) {
     try {
         if (!cache[target]) {
             throw `invalid cache target ${target}`
         }
         cache[target].clear();
-        return true
     } catch(error) {
         throw error
     }
 }
 
+/**
+ * 
+ * @param {import("@hubsome/types").SessionId} sessionId 
+ * @param {import("@hubsome/types").Environment} [target] 
+ * @returns 
+ */
 function clearBySession(sessionId, target) {
     try {
         if (!target) {
             cache.frontend.delete(sessionId);
             cache.backend.delete(sessionId);
-            return true
+            return
         }
         cache[target].delete(sessionId);
-        return true
     } catch(error) {
         throw error
     }

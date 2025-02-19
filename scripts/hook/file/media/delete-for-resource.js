@@ -7,7 +7,7 @@ import { createMediaPathRelative, makePathAbsolute } from "../../../file/utility
  * 
  * @param {import("@hubsome/types").ResourceIdentifier} resource 
  * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
- * @param {string | null} [mediaIdentifier] 
+ * @param {import("@hubsome/types").MediaType} [mediaIdentifier] 
  * @param {object} [options] 
  * @returns 
  */

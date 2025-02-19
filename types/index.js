@@ -543,6 +543,10 @@
  * @property {string} [extension]
  * @property {number} [size]
  * @property {object} [config]
+ * @property {boolean} [config.hidden]
+ * @property {boolean} [config.resize]
+ * @property {number} [config.width]
+ * @property {number} [config.height]
  * @property {boolean} active
  * @property {string} created_at
  * @property {ResourceUUID} created_by
@@ -732,6 +736,21 @@
  */
 
 /**
+ * @typedef {object} APIConfigPermission
+ * @property {boolean} edit
+ * @property {boolean} read
+ * @property {boolean} write
+ */
+
+/**
+ * @typedef {object} APIConfigResource
+ * @property {boolean} active
+ * @property {object} filter
+ * @property {string} [filter.query]
+ * @property {APIConfigPermission} permission
+ */
+
+/**
  * @typedef {object} API
  * @property {ID} id
  * @property {UUID} uuid
@@ -742,6 +761,10 @@
  * @property {string} description
  * @property {number} rate_limit
  * @property {string | object} config
+ * @property {APIConfigPermission} config.permission
+ * @property {object} config.property
+ * @property {string[]} [config.property.exclude]
+ * @property {Object<ResourceIdentifier,APIConfigResource>} config.resource
  * @property {boolean} active
  * @property {string} [created_at]
  * @property {ResourceUUID} [created_by]

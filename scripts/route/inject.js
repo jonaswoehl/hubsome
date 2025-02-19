@@ -79,7 +79,7 @@ function getSiteHeader(siteData, type) {
 
 /**
  * 
- * @param {import("@hubsome/types").Site} siteData 
+ * @param {import("@hubsome/types").Site | null} siteData 
  * @param {import("@hubsome/types").SessionId} sessionId 
  * @returns {string} a string consisting of various \<script\> tags
  */

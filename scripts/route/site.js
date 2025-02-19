@@ -57,7 +57,7 @@ function getUrl(resourceData, localeRequest, type) {
 /**
  * gets the url including collection params for a given resource
  * @param {object} resourceData 
- * @param {string} locale 
+ * @param {string} [locale] 
  * @returns {string} the final url
  */
 function getResourceUrl(resourceData, locale) {

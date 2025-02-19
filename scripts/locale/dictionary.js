@@ -8,7 +8,7 @@ const locale = {
 
 /**
  * 
- * @param {import("@hubsome/types").ResourceIdentifier} resourceToIndex 
+ * @param {import("@hubsome/types").ResourceIdentifier} [resourceToIndex] only index the locales of the given resource
  * @returns {Promise<void>}
  */
 async function index(resourceToIndex) {
