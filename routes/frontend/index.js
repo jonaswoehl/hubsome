@@ -47,7 +47,7 @@ router.use(async function (req, res, next) {
                 session_id: req.sessionID
             })
         };
-        session.registry.registerIssuer(req.session, "guest", guestUuid, "frontend");
+        await session.registry.registerIssuer(req.session, "guest", guestUuid, "frontend");
     };
     next();
 });

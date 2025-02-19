@@ -64,19 +64,18 @@ user: https://[domain]/signin/[token]
 router.get("/:token", async function(req, res) {
     try {
         const { issuer, resource, token } = await hook["session/signin/verify"](req.sessionID, req.params.token);
-        if ("guest" in req.session) {
+        const target = resource === "user" ? "backend" : "frontend";
+        if (target === "frontend" && "guest" in req.session) {
             await database.guest.data.clearBySessionId(req.sessionID);
             delete req.session.guest;
         };
-        // check if the token contains a redirect url
-        const targetUrlFrontend = token.config !== null && "redirect" in token.config ? token.config.redirect : "/";
-        session.registry.registerIssuer(req.session, resource, issuer.uuid, resource === "user" ? "backend" : "frontend");
+        await session.registry.registerIssuer(req.session, resource, issuer.uuid, target);
         // redirect to appropriate landingpage
         switch (resource) {
             case "user":
                 return res.redirect("/backend");
             default:
-                return res.redirect(targetUrlFrontend);
+                return res.redirect(token.config?.redirect ?? "/");
         }
     } catch(error) {
         return res.render(theme.active.getStatusRenderingView(error.code), {

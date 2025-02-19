@@ -118,9 +118,9 @@ router.use(function(req, res, next) {
 router.use("/linkage", routeLinkage);
 
 // from here on only api issuers and caching are actived
-router.use(function(req, res, next) {
+router.use(async function(req, res, next) {
     if (!req.session.issuer?.api) {
-        session.registry.registerIssuer(req.session, "api", res.locals.session.api.uuid, "api")
+        await session.registry.registerIssuer(req.session, "api", res.locals.session.api.uuid, "api")
     }
     session.registry.register(req.sessionID, "api", res.locals.session.api.uuid);
     next();
