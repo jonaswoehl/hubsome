@@ -1,8 +1,14 @@
 import { get } from "../../../core/cache/core.js";
+import { rebuild, set, get as get2 } from "../../../core/cache/session.js";
 const core = {
     cache: {
         core: {
             get
+        },
+        session: {
+            rebuild,
+            set,
+            get: get2
         }
     }
 }
@@ -33,5 +39,11 @@ export default async function (sessionId, password) {
     }
     sessionData.signin.private = true;
     await updateData(sessionId, sessionData);
+    const sessionCached = core.cache.session.get(sessionId, "frontend");
+    console.log("session cached issuer")
+    console.log(sessionCached.session.issuer)
+    sessionCached.session.signin = sessionData.signin;
+    core.cache.session.set(sessionId, sessionCached, "frontend");
+    await core.cache.session.rebuild("frontend", sessionId)
     return true
 }

@@ -122,7 +122,7 @@ import scriptUpdate from "./script/update.js";
 import searchBackend from "./search/backend.js";
 import searchFrontend from "./search/frontend.js";
 import sectionCreate from "./section/create.js";
-import sessionPrivateRequest from "./session/private/request.js";
+import sessionPrivateValidate from "./session/private/validate.js";
 import sessionSigninExecute from "./session/signin/execute.js";
 import sessionSigninRequest from "./session/signin/request.js";
 import sessionSigninValidate from "./session/signin/validate.js";
@@ -280,7 +280,7 @@ export default {
     "search/backend": searchBackend,
     "search/frontend": searchFrontend,
     "section/create": sectionCreate,
-    "session/private/request": sessionPrivateRequest,
+    "session/private/validate": sessionPrivateValidate,
     "session/signin/execute": sessionSigninExecute,
     "session/signin/request": sessionSigninRequest,
     "session/signin/validate": sessionSigninValidate,
