@@ -109,7 +109,7 @@ router.use(async function (req, res, next) {
         await route.context.getRequestInformation(res.locals, req, res);
         if (req.session.issuer.frontend) {
             res.locals.session.issuer.frontend = {
-                ...res.locals.session.issuer.frontend,
+                ...req.session.issuer.frontend,
                 ...res.locals.session[req.session.issuer.frontend.resource]
             }
         }
