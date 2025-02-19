@@ -367,20 +367,10 @@ async function getRequestInformation(context, req, res) {
         updateSessionData(context, req);
         // context.session.id = req.sessionID;
         context.connection.request.locale = res?.locals.connection.request.locale ?? null;
-
         context.site.url.path = req.path;
         context.site.url.base = req.baseUrl;
 
         const resource = ["advisor", "member"];
-        let sessionResource = null;
-        for (const resourceItem of resource) {
-            if (resourceItem in req.session && "session" in context && resourceItem in context.session) {
-                sessionResource = {
-                    resource: resourceItem,
-                    uuid: req.session[resourceItem].uuid
-                }
-            }
-        };
         // ----------
         // resource config
         // ----------
