@@ -148,7 +148,7 @@ async function registerSignin(sessionObject, resource) {
             sessionObject.signin = {}
         };
         sessionObject.signin[target] = true;
-        if ("guest" in sessionObject) {
+        if (target === "frontend" && "guest" in sessionObject) {
             await database.guest.data.clearBySessionId(sessionObject.id);
             delete sessionObject.guest;
         };
