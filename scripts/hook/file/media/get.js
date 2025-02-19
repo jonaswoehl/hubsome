@@ -23,19 +23,21 @@ const regexPatternMediaPath = "^/.*?/.*?/custom";
  * @param {"avatar" | "banner" | "cover" | "favicon" | "thumbnail" | "custom"} [options.type]
  * @param {string} [options.format]
  * @param {string} [options.name]
- * @param {"uuid" | "exists" | "base64" | "object" | "url"} [options.as]
+ * @param {"uuid" | "exists" | "base64" | "object" | "url" | "picture_tag"} [options.as]
  * @param {number} [options.at]
  * @param {string} [options.filter]
  * @param {function} [options.fn]
  * @param {"array" | "first" | "index"} [options.output]
  * @param {string} [options.path]
  * @param {boolean} [options.recursive]
+ * @param {"height" | "width"} [options.media_breakpoint]
  * @param {import("@hubsome/types").ResourceIdentifier} [options.resource]
  * @param {import("@hubsome/types").ResourceUUID} [options.resource_uuid]
  * @param {string} [options.size]
  * @returns 
  */
 export default function(fileArray, options) {
+    /** @type {import("@hubsome/types").File[]} */
     let result = [];
     const setting = core.cache.core.get("setting");
     switch (arguments.length) {
@@ -96,8 +98,28 @@ export default function(fileArray, options) {
             break;
         default:
             const resultArray = [];
-            for (const item of result) {
-                resultArray.push(processResultItem(item))
+            switch (options.as) {
+                case "picture_tag":
+                    const sourceString = ["<picture>"];
+                    let index = -1;
+                    for (const item of result) {
+                        const mediaUrl = processResultItem(item);
+                        if (!item.config.width || !item.config.height) {
+                            sourceString.push(`<img src="${mediaUrl}">`)
+                        } else {
+                            const mediaBreakpoint = options.media_breakpoint ?? "width";
+                            sourceString.push(`<source srcset="${mediaUrl}" media="(max-${mediaBreakpoint}: ${item.config[mediaBreakpoint]}px)">`)
+                        }
+                        index++;
+                    }
+                    sourceString.push("</picture>")
+                    resultArray.push(sourceString.join(""))
+                    break;
+                default:
+                    for (const item of result) {
+                        resultArray.push(processResultItem(item))
+                    }
+                    break;
             }
             result = resultArray;
             break;

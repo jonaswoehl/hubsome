@@ -99,12 +99,15 @@ export default async function (buffer, mediaData, options) {
                     const pathRelative = "/core/favicon";
                     const pathAbsolute = makePathAbsolute(`${pathRelative}/${fileName}.png`, "media")
                     await file.system.writeFile(bufferFavicon, pathAbsolute);
+                    const { width, height } = await file.image.getDimensions(bufferFavicon);
                     const stat = await fs.stat(pathAbsolute);
                     await writeToDatabase({
                         name: fileName,
                         extension: "png",
                         path: pathRelative,
-                        stat
+                        stat,
+                        width,
+                        height
                     })
                 }
                 break;
@@ -168,12 +171,15 @@ export default async function (buffer, mediaData, options) {
                     const bufferResize = await file.image.resize(buffer, extension, convertExtension, size.width);
                     await file.system.writeFile(bufferResize, pathAbsolute);
                     const stat = await fs.stat(pathAbsolute);
+                    const { width, height } = await file.image.getDimensions(bufferResize);
                     await writeToDatabase({
                         name: fileName,
                         extension: convertExtension,
                         path: pathRelative,
                         stat,
-                        resize: "version"
+                        resize: "version",
+                        width,
+                        height
                     })
                 }
                 const pathAbsolute = makePathAbsolute(path.join(pathRelative, `${fileNameRoot}.${convertExtension}`), "media");
@@ -211,7 +217,9 @@ export default async function (buffer, mediaData, options) {
                 extension,
                 path,
                 stat,
-                resize
+                resize,
+                height,
+                width
             } = fileData;
             const fileExisting = await database.file.data.getByNameExtensionAndPath(name, extension, path);
             if (fileExisting) {
@@ -241,6 +249,8 @@ export default async function (buffer, mediaData, options) {
                     break;
                 case "version":
                     config.hidden = true;
+                    config.width = width;
+                    config.height = height;
                     uuidCreated.push(insertUuid);
                     break;
             }

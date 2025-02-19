@@ -75,9 +75,23 @@ async function resize(buffer, sourceFileType, targetFileType, targetWidth) {
     }
 }
 
+/**
+ * 
+ * @param {*} buffer 
+ */
+async function getDimensions(buffer) {
+    const image = sharp(buffer);
+    const { width, height } = await image.metadata();
+    return {
+        width,
+        height
+    }
+}
+
 
 export { 
     createFavicon, 
     resize,
-    convert
+    convert,
+    getDimensions
 };
