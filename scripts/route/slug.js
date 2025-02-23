@@ -51,18 +51,27 @@ function getRouteItem(requestPath, localeAssigned) {
 }
 
 /**
+ * @typedef {object} RouteItemExtract
+ * @property {import("@hubsome/types").Slug | null} slug the validated slug associated to the request
+ * @property {string[] | null} param if the requested slug allows params, an array of the found params is created
+ * @property {boolean} valid indicates wether the requested slug, if present, is valid; if false, a 404 error should be thrown
+ */
+
+/**
  * gets the slug and optional params from an url
  * @param {string[] | null} routeItem 
- * @returns {{slug:import("@hubsome/types").Slug|null,param:string[]|null}}
+ * @returns {RouteItemExtract}
  */
 function extractFromRouteItem(routeItem) {
     /** @type {string | null} */
     let slug = null;
     let param = null;
+    let valid = true;
     if (!routeItem) {
         return {
             slug,
-            param
+            param,
+            valid
         }
     }
     const isDirectSiteCall = siteMap.has(routeItem.at(-1)) || aliasMap.has(routeItem.at(-1));
@@ -70,7 +79,8 @@ function extractFromRouteItem(routeItem) {
         slug = routeItem.at(-1) ?? null;
         return {
             slug,
-            param
+            param,
+            valid
         }
     }
     let index = routeItem.length - 1;
@@ -83,9 +93,13 @@ function extractFromRouteItem(routeItem) {
         }
         index--
     }
+    if (!slug) {
+        valid = false
+    }
     return {
         slug,
-        param
+        param,
+        valid
     }
 }
 
