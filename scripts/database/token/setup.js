@@ -21,6 +21,10 @@ export default {
             type: "VARCHAR(36)",
             required: true
         },
+        type: {
+            type: "VARCHAR(50)",
+            required: true
+        },
         token: {
             type: "VARCHAR(255)",
             required: true,

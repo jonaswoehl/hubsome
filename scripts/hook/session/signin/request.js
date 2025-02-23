@@ -39,7 +39,13 @@ export default async function(sessionId, targetNamespace, emailAddress, redirect
         const setting = core.cache.core.get("setting");
         const token = shared.token.create(setting.core.security.token.length);
         const tokenConfig = redirectUrl ?? null;
-        await database.token.data.register(resource, uuid, token, tokenConfig, shared.token.getExpiryDate(new Date()));
+        await database.token.data.register({
+            resource,
+            resource_uuid: uuid,
+            type: "signin",
+            token,
+            config: tokenConfig
+        }, shared.token.getExpiryDate(new Date()));
         const tokenData = await database.token.data.getByToken(token);
         await email.signin.send(recipientData, tokenData, resource, sessionId);
         return {

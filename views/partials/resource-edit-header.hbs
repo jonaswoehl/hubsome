@@ -3,6 +3,9 @@
         Zurück zur <strong><a href="/backend/{{instanceOf this type="prefer_alias"}}">{{terminology type="resource" term=(instanceOf this type="prefer_alias")}}-Übersicht</a></strong>.
     </div>
     <div class="icons">
+        {{#has (instanceOf this) "regex" "page|post"}}
+            <div class="icon-toggle icon-ingocnito" {{on "click" "token/create" option-resource=(instanceOf this) option-resource_uuid=uuid option-type="preview"}}>{{{svg "icons/incognito.svg"}}}</div>
+        {{/has}}
         {{#unless default}}<div class="icon-toggle icon-bin" data-action="delete">{{{svg "icons/bin.svg"}}}</div>{{/unless}}
     </div>
     <button type="submit" class="toggle-resource-update">Änderungen speichern</button>

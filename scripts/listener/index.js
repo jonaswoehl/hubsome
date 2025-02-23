@@ -122,6 +122,8 @@ import tagUpdate from "./tag/update.js";
 import taxRateCreate from "./tax_rate/create.js";
 import taxRateDelete from "./tax_rate/delete.js";
 import taxRateUpdate from "./tax_rate/update.js";
+import tokenCreate from "./token/create.js";
+import tokenDelete from "./token/delete.js";
 import unitCreate from "./unit/create.js";
 import unitDelete from "./unit/delete.js";
 import unitUpdate from "./unit/update.js";
@@ -256,6 +258,8 @@ export default {
     "tax_rate/create": taxRateCreate,
     "tax_rate/delete": taxRateDelete,
     "tax_rate/update": taxRateUpdate,
+    "token/create": tokenCreate,
+    "token/delete": tokenDelete,
     "unit/create": unitCreate,
     "unit/delete": unitDelete,
     "unit/update": unitUpdate,

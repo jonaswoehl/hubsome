@@ -55,7 +55,12 @@ export default async function (apiData) {
         apiData.uuid = uuid;
         const setting = core.cache.core.get("setting");
         const token = shared.token.create(setting.core.security.token.length);
-        await database.token.data.register("api", uuid, token, null, null);
+        await database.token.data.register({
+            resource: "api",
+            resource_uuid: uuid,
+            type: "access",
+            token
+        }, null);
         const { uuid: tokenUuid } = await database.token.data.getByToken(token);
         apiData.token_uuid = tokenUuid;
         await database.api.data.create(apiData);

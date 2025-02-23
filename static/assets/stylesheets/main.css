@@ -1,3 +1,36 @@
+@view-transition {
+    navigation: auto;
+}
+
+@keyframes fade-out {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Apply the custom animation to the old and new page states */
+::view-transition-old(root) {
+    animation: 0.05s ease-in both fade-out;
+}
+
+::view-transition-new(root) {
+    animation: 0.05s ease-in both fade-in;
+}
+
 a {
     text-decoration: none;
     color: inherit;
@@ -25,6 +58,13 @@ textarea {
     resize: none;
 }
 
+button.no-style {
+    padding: unset;
+    border: unset;
+    display: inline-block;
+    width: unset;
+}
+
 h1,
 h2,
 h3,
@@ -39,10 +79,9 @@ dialog {
 }
 
 details {
-
     & summary::-webkit-details-marker {
-        display:none;
-      }
+        display: none;
+    }
 
     & summary::marker {
         content: "";
@@ -80,6 +119,17 @@ details {
 table {
     text-align: left;
     border-spacing: 0;
+    width: 100%;
+
+    & th,
+    td {
+        padding: 0.5rem;
+        border-bottom: 1px solid var(--color-primary-shade-1);
+    }
+
+    & th {
+        border-bottom-color: var(--color-primary-dark);
+    }
 }
 
 body {
@@ -133,7 +183,6 @@ body {
             }
 
             & .group {
-
                 .items {
                     display: flex;
                     flex-direction: column;
@@ -152,10 +201,8 @@ body {
                     padding: 1rem 2.2rem;
                     pointer-events: unset;
                 }
-
             }
         }
-
     }
 
     & > header {
@@ -184,7 +231,6 @@ body {
         }
 
         & #search-main {
-
             & #search-main-input {
                 width: min(500px, 50%);
                 margin: auto;
@@ -221,11 +267,13 @@ body {
                 width: 100%;
                 background-color: var(--color-primary-light);
                 padding: 2rem;
-                height: calc(100vh - 3 * var(--layout-site-padding) - var(--layout-header-height));
+                height: calc(
+                    100vh - 3 * var(--layout-site-padding) -
+                        var(--layout-header-height)
+                );
                 overflow-y: scroll;
                 scrollbar-width: none;
                 border-radius: var(--border-radius-regular);
-
 
                 &::-webkit-scrollbar {
                     width: 0;
@@ -234,7 +282,7 @@ body {
                 &[open] {
                     display: grid;
                 }
-        
+
                 & h2 {
                     grid-column: 1 / -1;
                     & span {
@@ -242,22 +290,22 @@ body {
                         font-weight: 200;
                     }
                 }
-        
+
                 & .resource:not(:last-of-type) {
                     margin-bottom: 1rem;
                 }
-        
+
                 & :is(.resource, a) {
                     display: grid;
                     grid-template-columns: subgrid;
                     grid-column: 1 / -1;
                 }
-        
+
                 & a {
                     padding: 1rem;
                     border-bottom: 1px solid var(--color-primary-shade-1);
                     transition: all var(--transition-regular);
-        
+
                     &:hover {
                         background-color: var(--color-primary-shade-1);
                     }
@@ -283,7 +331,7 @@ body {
             display: grid;
             grid-template-rows: repeat(2, auto) 1fr;
             gap: 1rem;
-    
+
             & .resource-list {
                 overflow-y: scroll;
                 scrollbar-width: none;
@@ -293,7 +341,7 @@ body {
                 }
             }
         }
-    
+
         &:has(> .placeholder) {
             display: flex;
             place-content: center;
@@ -308,7 +356,6 @@ body {
 
 @media screen and (max-width: 1000px) {
     body {
-
         &:has(#sidebar-main:not(.open)) {
             grid-template-columns: 0 1fr;
             gap: var(--layout-site-padding) 0;
@@ -329,7 +376,7 @@ body {
         }
 
         & #nav-main-toggle {
-            display: block!important;
+            display: block !important;
         }
 
         & :is(#owner, #sidebar-main) {
@@ -337,10 +384,9 @@ body {
         }
 
         & #search-main-input {
-            width: 100%!important;
+            width: 100% !important;
         }
     }
-
 }
 
 .tile {
@@ -372,7 +418,7 @@ body {
             grid-auto-flow: column;
             align-items: center;
             gap: 0.5rem;
-        
+
             & select {
                 font-size: 0.8rem;
             }
@@ -396,7 +442,11 @@ body {
     }
 }
 
-.icon-toggle, button, .button, select, input {
+.icon-toggle,
+button,
+.button,
+select,
+input {
     cursor: pointer;
     transition: all var(--transition-regular);
 }
@@ -413,11 +463,19 @@ body {
     fill: var(--color-primary-dark);
 }
 
+.icon-clipboard :is(rect, path) {
+    fill: var(--color-primary-dark);
+}
+
 .icon-select :is(polyline, circle) {
     stroke: var(--color-primary-dark);
 }
 
 .icon-sidebar path {
+    stroke: var(--color-primary-dark);
+}
+
+.icon-share :is(path, line) {
     stroke: var(--color-primary-dark);
 }
 
@@ -486,7 +544,7 @@ summary {
     }
 
     &::-webkit-details-marker {
-        display:none;
+        display: none;
     }
 
     & .title {
@@ -592,7 +650,6 @@ form:has(> .resource-header) .tile:not(:last-of-type) {
     }
 }
 
-
 .overlay-static {
     display: flex;
     flex-direction: column;
@@ -610,7 +667,7 @@ form:has(> .resource-header) .tile:not(:last-of-type) {
         display: none;
     }
 
-    & button[type=submit] {
+    & button[type="submit"] {
         margin-top: 2rem;
     }
 }
@@ -666,7 +723,8 @@ form:has(> .resource-header) .tile:not(:last-of-type) {
         opacity: 1;
     }
 
-    & progress, ::-webkit-progress-bar {
+    & progress,
+    ::-webkit-progress-bar {
         background-color: transparent;
         border: 1px solid var(--color-primary-dark);
         border-radius: 0.5rem;
@@ -703,7 +761,7 @@ form:has(> .resource-header) .tile:not(:last-of-type) {
     font-size: 0.8rem;
 }
 
-input[type=checkbox] {
+input[type="checkbox"] {
     appearance: none;
     padding: unset;
     width: fit-content;
@@ -715,7 +773,7 @@ input[type=checkbox] {
     overflow: hidden;
     cursor: pointer;
     background-color: var(--color-grey-light);
-    
+
     &::after {
         content: "";
         display: block;
@@ -744,12 +802,13 @@ input[type=checkbox] {
 }
 
 .checkbox {
-    &[data-active=false] polyline {
+    &[data-active="false"] polyline {
         opacity: 0;
     }
 }
 
-.toggle-resource-update, .toggle-resource-create {
+.toggle-resource-update,
+.toggle-resource-create {
     border-color: var(--color-primary-dark);
     background-color: var(--color-primary-dark);
     color: var(--color-primary-light);
@@ -760,7 +819,7 @@ input[type=checkbox] {
     background-color: var(--color-primary-light);
 }
 
-form>.header {
+form > .header {
     display: grid;
     grid-template-columns: 1fr repeat(2, auto);
     align-items: center;
@@ -770,7 +829,7 @@ form>.header {
     transition: all var(--transition-regular);
 }
 
-form[data-update="true"]>.header {
+form[data-update="true"] > .header {
     height: 100%;
     padding: 2rem;
 }
@@ -815,35 +874,54 @@ a.external::after {
     animation: rotate 1s linear infinite;
     opacity: 1;
     transition: all var(--transition-regular);
-  }
-  .loader::before {
+}
+.loader::before {
     content: "";
     box-sizing: border-box;
     position: absolute;
     inset: 0px;
     border-radius: 50%;
     border: 5px solid var(--color-highlight);
-    animation: prixClipFix 2s linear infinite ;
-  }
+    animation: prixClipFix 2s linear infinite;
+}
 
-  @keyframes rotate {
-    100%   {transform: rotate(360deg)}
-  }
+@keyframes rotate {
+    100% {
+        transform: rotate(360deg);
+    }
+}
 
-  @keyframes prixClipFix {
-      0%   {clip-path:polygon(50% 50%,0 0,0 0,0 0,0 0,0 0)}
-      25%  {clip-path:polygon(50% 50%,0 0,100% 0,100% 0,100% 0,100% 0)}
-      50%  {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,100% 100%,100% 100%)}
-      75%  {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%,0 100%)}
-      100% {clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%,0 0)}
-  }
+@keyframes prixClipFix {
+    0% {
+        clip-path: polygon(50% 50%, 0 0, 0 0, 0 0, 0 0, 0 0);
+    }
+    25% {
+        clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 0, 100% 0, 100% 0);
+    }
+    50% {
+        clip-path: polygon(
+            50% 50%,
+            0 0,
+            100% 0,
+            100% 100%,
+            100% 100%,
+            100% 100%
+        );
+    }
+    75% {
+        clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 100%);
+    }
+    100% {
+        clip-path: polygon(50% 50%, 0 0, 100% 0, 100% 100%, 0 100%, 0 0);
+    }
+}
 
 .media-upload {
     height: min(50vh, 20rem);
     width: 100%;
     position: relative;
 
-    & input[type=file] {
+    & input[type="file"] {
         display: none;
     }
 
@@ -893,4 +971,10 @@ a.external::after {
 
 .cart {
     width: 100%;
+}
+
+code {
+    padding: 0.25rem 0.5rem;
+    background-color: var(--color-primary-shade-1);
+    font-size: 0.8rem;
 }

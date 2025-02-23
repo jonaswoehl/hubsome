@@ -77,29 +77,31 @@ function getByToken(token) {
 
 /**
  * 
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
- * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
- * @param {string} token 
- * @param {object | null} config 
- * @param {Date} expiresAt 
+ * @param {import("@hubsome/types").Token} tokenData
+ * @param {Date} [expiresAt] 
  * @returns {Promise<void>}
  */
-function register(resource, resourceUuid, token, config, expiresAt) {
+function register(tokenData, expiresAt) {
     return new Promise(function (resolve, reject) {
-        let uuid = shared.uuid.create();
-        if (config !== null && typeof config == "object") {
-            config = JSON.stringify(config);
-        }
+        const {
+            uuid = shared.uuid.create(),
+            resource,
+            resource_uuid,
+            type,
+            token,
+            config = null
+        } = tokenData;
         connection.query(
             {
-                sql: "INSERT INTO token (uuid, resource, resource_uuid, token, config, expires_at) VALUES (?, ?, ?, ?, ?, ?)",
+                sql: "INSERT INTO token (uuid, resource, resource_uuid, type, token, config, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 values: [
                     uuid,
                     resource,
-                    resourceUuid,
+                    resource_uuid,
+                    type,
                     token,
-                    config,
-                    expiresAt,
+                    config ? JSON.stringify(config) : null,
+                    expiresAt ?? null,
                 ],
             },
             function (error, results, fields) {

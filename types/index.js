@@ -666,10 +666,16 @@
  * @property {UUID} uuid
  * @property {ResourceIdentifier} resource
  * @property {ResourceUUID} resource_uuid
+ * @property {TokenType} type
  * @property {string} token
  * @property {string | object} config
  * @property {string} created_at
  * @property {string} expires_at
+ * @property {"token"} _resource
+ */
+
+/**
+ * @typedef {"signin" | "preview" | "access"} TokenType
  */
 
 /**

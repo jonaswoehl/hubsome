@@ -8,7 +8,7 @@
                 <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Kategorisierung</div>
                 <div {{#with "visibility"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Sichtbarkeit</div>
                 <div {{#with "seo"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>SEO</div>
-                <div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Felder</div>
+                {{#if field}}<div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Felder</div>{{/if}}
                 <div {{#with "file"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Dateien</div>
             </nav>
             <div>
@@ -87,6 +87,33 @@
                         <label for="param_allow">Anfrage-Parameter beachten</label>
                         <input type="checkbox" name="param_allow" {{#if param_allow}}checked{{/if}}>
                     </section>
+                    <section class="tile">
+                        <p>
+                            Preview-Tokens erlauben den Zugriff auf eine Seite, auch wenn diese nicht aktiv oder eingeschränkt aufrufbar ist.
+                        </p>
+                        <table>
+                            <tr>
+                                <th>Token</th>
+                                <th>Erstellt</th>
+                                <th></th>
+                            </tr>
+                            {{#foreach @root.token filter=(concat "resource:page,resource_uuid:" uuid ",type:preview")}}
+                                <tr>
+                                    <td>
+                                        <code>{{token}}</code>
+                                        <span data-clipboard-value="{{token}}" class="icon-toggle">{{{svg "icons/copy.svg" class="icon-clipboard"}}}</span>
+                                    </td>
+                                    <td>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</td>
+                                    <td>
+                                        {{#with (concat @root.setting.core.link.root.url "/" ../slug "?@hubsome-preview=" token)}}
+                                        <button data-clipboard-value="{{this}}" class="icon-toggle no-style">{{{svg "icons/share.svg" class="icon-share"}}}</button>
+                                        {{/with}}
+                                        <button class="icon-toggle no-style" {{on "click" "token/delete" option-uuid=uuid}}>{{{svg "icons/bin.svg" class="icon-bin"}}}</button>
+                                    </td>
+                                </tr>
+                            {{/foreach}}
+                        </table>
+                    </section>
                 </div>
                 <div class="tile">
                     <section>
@@ -98,9 +125,11 @@
                         <input type="checkbox" name="sitemap_exclude" {{#if sitemap_exclude}}checked{{/if}}>
                     </section>
                 </div>
-                <div>
-                    {{> field}}
-                </div>
+                {{#if field}}
+                    <div>
+                        {{> field}}
+                    </div>
+                {{/if}}
                 <div class="tile">
                     {{> file-browser file=(filter @root.file "kind:media") root=(concat "/page/" uuid "/custom") kind="media"}}
                 </div>
