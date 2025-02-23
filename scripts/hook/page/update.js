@@ -63,10 +63,10 @@ export default async function(pageData) {
             }
         }
         await updateResource("page", pageData.uuid);
+        await locale.dictionary.indexSite("page", pageData);
         for (const resource of ["locale", "navigation"]) {
             await initializeResource(resource)
         }
-        await locale.dictionary.indexSite("page", pageData);
         await core.cache.session.rebuild();
         return getResourceByKey("page", "uuid", uuid)
     } catch(error) {
