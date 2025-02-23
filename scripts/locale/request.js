@@ -89,6 +89,8 @@ function getCurrent(req, res) {
         });
         const requestLocale = paramsComponents.length > 0 ? paramsComponents.at(0) : null;
         if (req.session.locale && isLocaleSupported(req.session.locale)) {
+            // app has locale preference, but user called different locale site
+            /*
             if (requestLocale && req.session.locale !== requestLocale) {
                 const newUrlComponents = [req.session.locale];
                 if (paramsComponents.length > 1) {
@@ -96,6 +98,7 @@ function getCurrent(req, res) {
                 }
                 return res.redirect(getRedirectUrl(newUrlComponents, req))
             }
+            */
             return req.session.locale
         }
         const localePreferredByBrowser = getAcceptLanguageHeader(req.headers["accept-language"], true);
