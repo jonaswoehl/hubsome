@@ -23,7 +23,7 @@ const regexPatternMediaPath = "^/.*?/.*?/custom";
  * @param {"avatar" | "banner" | "cover" | "favicon" | "thumbnail" | "custom"} [options.type]
  * @param {string} [options.format]
  * @param {string} [options.name]
- * @param {"uuid" | "exists" | "base64" | "object" | "url" | "picture_tag"} [options.as]
+ * @param {"uuid" | "exists" | "base64" | "object" | "url" | "picture_element" | "source_element"} [options.as]
  * @param {number} [options.at]
  * @param {string} [options.filter]
  * @param {function} [options.fn]
@@ -98,22 +98,33 @@ export default function(fileArray, options) {
             break;
         default:
             const resultArray = [];
-            switch (options.as) {
-                case "picture_tag":
-                    const sourceString = ["<picture>"];
-                    let index = -1;
-                    for (const item of result) {
-                        const mediaUrl = processResultItem(item);
-                        if (!item.config.width || !item.config.height) {
-                            sourceString.push(`<img src="${mediaUrl}">`)
-                        } else {
-                            const mediaBreakpoint = options.media_breakpoint ?? "width";
-                            sourceString.push(`<source srcset="${mediaUrl}" media="(max-${mediaBreakpoint}: ${item.config[mediaBreakpoint]}px)">`)
-                        }
-                        index++;
+
+            /**
+             * creates an array of <source> elements with the according media queries for all versions of the media found
+             * @returns {string[]}
+             */
+            function getSourceTag() {
+                const sourceString = [];
+                let index = -1;
+                for (const item of result) {
+                    const mediaUrl = processResultItem(item);
+                    if (!item.config.width || !item.config.height) {
+                        sourceString.push(`<img src="${mediaUrl}">`)
+                    } else {
+                        const mediaBreakpoint = options.media_breakpoint ?? "width";
+                        sourceString.push(`<source srcset="${mediaUrl}" media="(max-${mediaBreakpoint}: ${item.config[mediaBreakpoint]}px)">`)
                     }
-                    sourceString.push("</picture>")
-                    resultArray.push(sourceString.join(""))
+                    index++;
+                }
+                return sourceString
+            }
+
+            switch (options.as) {
+                case "picture_element":
+                    resultArray.push(["<picture>", ...getSourceTag(), "</picture>"].join(""))
+                    break;
+                case "source_element":
+                    resultArray.push(getSourceTag().join(""))
                     break;
                 default:
                     for (const item of result) {
