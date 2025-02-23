@@ -2,7 +2,7 @@ import Handlebars from "handlebars";
 
 /**
  * 
- * @param {"substring" | "replace" | "split" | "encode" | "slice" | "uppercase" | "lowercase"} method 
+ * @param {"substring" | "replace" | "split" | "encode" | "slice" | "uppercase" | "lowercase" | "limit"} method 
  * @param {string} string 
  * @param {import("@hubsome/types").HelperOptions} options 
  * @returns {string | string[] | import("handlebars/runtime").SafeString}
@@ -62,6 +62,9 @@ export default function(method, string, options) {
                 break;
             case "lowercase":
                 result = string.toLowerCase();
+                break;
+            case "limit":
+                result = string.slice(0, options.hash.length);
                 break;
         }
         return typeof string === "string" && options.hash.safe_string ? new Handlebars.SafeString(result) : result;
