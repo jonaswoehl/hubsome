@@ -15,6 +15,7 @@ export default async function (target, options, utility) {
             gender_uuid: undefined,
             slug: undefined,
             page_uuid: undefined,
+            sitemap_exclude: undefined,
             active: undefined,
             field: [],
             updated_by

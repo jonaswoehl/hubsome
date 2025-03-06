@@ -208,11 +208,12 @@ function update(resourceData, resourceCode) {
             uuid,
             slug,
             page_uuid,
+            sitemap_exclude,
             updated_by
         } = resourceData;
         connection.query({
-            sql: "UPDATE ?? SET updated_by=?, slug=?, page_uuid=? WHERE uuid=?",
-            values: [resourceCode, updated_by, slug, page_uuid, uuid]
+            sql: "UPDATE ?? SET updated_by=?, slug=?, page_uuid=?, sitemap_exclude=? WHERE uuid=?",
+            values: [resourceCode, updated_by, slug, page_uuid, sitemap_exclude, uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)

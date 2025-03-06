@@ -16,6 +16,7 @@ function create(articleData) {
                 name = null,
                 slug = null,
                 page_uuid = null,
+                sitemap_exclude = false,
                 version = false,
                 active = false,
                 description = null,
@@ -32,8 +33,8 @@ function create(articleData) {
                 throw "missing created_by"
             }
             connection.query({
-                sql: "INSERT INTO article (uuid, reference_number, name, price_sales, price_cost, stock, slug, page_uuid, version, active, description, vendor_uuid, currency_uuid, unit_uuid, tax_rate_uuid, created_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                values: [uuid, reference_number, name, price_sales, price_cost, stock, slug, page_uuid, version, active, description, vendor_uuid, currency_uuid, unit_uuid, tax_rate_uuid, created_by]
+                sql: "INSERT INTO article (uuid, reference_number, name, price_sales, price_cost, stock, slug, page_uuid, sitemap_exclude, version, active, description, vendor_uuid, currency_uuid, unit_uuid, tax_rate_uuid, created_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                values: [uuid, reference_number, name, price_sales, price_cost, stock, slug, page_uuid, sitemap_exclude, version, active, description, vendor_uuid, currency_uuid, unit_uuid, tax_rate_uuid, created_by]
             }, function (error, results, fields) {
                 if (error) {
                     throw error
@@ -152,6 +153,7 @@ function update(articleData) {
                 name = null,
                 slug = null,
                 page_uuid = null,
+                sitemap_exclude = false,
                 version = false,
                 active = false,
                 description = null,
@@ -171,8 +173,8 @@ function update(articleData) {
                 throw "missing updated_by"
             }
             connection.query({
-                sql: "UPDATE article SET reference_number=?, name=?, slug=?, page_uuid=?, description=?, price_cost=?, price_sales=?, stock=?, currency_uuid=?, unit_uuid=?, tax_rate_uuid=?, version=?, active=?, vendor_uuid=?, updated_by=? WHERE uuid=?",
-                values: [reference_number, name, slug, page_uuid, description, price_cost, price_sales, stock, currency_uuid, unit_uuid, tax_rate_uuid, version, active, vendor_uuid, updated_by, uuid]
+                sql: "UPDATE article SET reference_number=?, name=?, slug=?, page_uuid=?, sitemap_exclude=?, description=?, price_cost=?, price_sales=?, stock=?, currency_uuid=?, unit_uuid=?, tax_rate_uuid=?, version=?, active=?, vendor_uuid=?, updated_by=? WHERE uuid=?",
+                values: [reference_number, name, slug, page_uuid, sitemap_exclude, description, price_cost, price_sales, stock, currency_uuid, unit_uuid, tax_rate_uuid, version, active, vendor_uuid, updated_by, uuid]
             }, function (error, results, fields) {
                 if (error) {
                     throw error

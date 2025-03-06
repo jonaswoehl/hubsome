@@ -63,6 +63,8 @@
                                     <option value="{{uuid}}" {{#has uuid "===" ../page_uuid}}selected{{/has}}>{{title}}</option>
                                 {{/foreach}}
                             </select>
+                            <label for="sitemap_exclude">Aus Sitemap ausschließen</label>
+                            <input type="checkbox" name="sitemap_exclude" {{#if sitemap_exclude}}checked{{/if}}>
                         </section>
                     </div>
                     <div>

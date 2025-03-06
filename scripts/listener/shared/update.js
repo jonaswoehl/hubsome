@@ -9,6 +9,7 @@ export default async function (target, options, utility) {
             uuid,
             slug: undefined,
             page_uuid: undefined,
+            sitemap_exclude: undefined,
             updated_by
         }
         for (const item of target) {

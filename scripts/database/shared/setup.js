@@ -21,6 +21,10 @@ export default {
             type: "VARCHAR(36)",
             default: null
         },
+        sitemap_exclude: {
+            type: "BOOLEAN",
+            default: 0
+        },
         created_at: {
             type: "TIMESTAMP",
             default: "CURRENT_TIMESTAMP"

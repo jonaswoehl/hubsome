@@ -11,6 +11,7 @@ export default async function (target, options, utility) {
             alias: undefined,
             slug: undefined,
             page_uuid: undefined,
+            sitemap_exclude: undefined,
             street: undefined,
             street_number: undefined,
             postal_code: undefined,

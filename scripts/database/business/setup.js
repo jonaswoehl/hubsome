@@ -35,6 +35,10 @@ export default {
             type: "VARCHAR(36)",
             default: null
         },
+        sitemap_exclude: {
+            type: "BOOLEAN",
+            default: 0
+        },
         street: {
             type: "VARCHAR(255)",
             default: null
