@@ -1,4 +1,6 @@
 import { extend as sharedExtend } from "../shared/data.js";
+
+/** @type {import("@hubsome/types").ExtendableResource[]} */
 const extendableResources = [
     {
         resource: "file",

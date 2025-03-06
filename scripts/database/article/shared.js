@@ -16,6 +16,7 @@ const database = {
     setting: databaseSetting
 }
 
+/** @type {import("@hubsome/types").ExtendableResource[]} */
 const extendableResources = [
     {
         resource: "article",

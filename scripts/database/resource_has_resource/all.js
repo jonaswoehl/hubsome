@@ -131,7 +131,7 @@ function update(sourceResource, sourceResourceUuid, code, dataArray) {
  * 
  * @param {import("@hubsome/types").ResourceIdentifier} sourceResource 
  * @param {*} sourceResourceData 
- * @param {{resource:import("@hubsome/types").ResourceIdentifier,code:string}[]} extendableResources 
+ * @param {import("@hubsome/types").ExtendableResource[]} extendableResources 
  * @param {object} [options] 
  * @param {string} [options.selector]
  * @returns {Promise<void>}

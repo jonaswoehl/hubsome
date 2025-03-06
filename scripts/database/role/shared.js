@@ -7,7 +7,7 @@ const database = {
     user
 }
 
-/** @type {import("@hubsome/types").ExtendableResources} */
+/** @type {import("@hubsome/types").ExtendableResource[]} */
 const extendableResources = [
     {
         resource: "component",

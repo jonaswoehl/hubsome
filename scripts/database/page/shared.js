@@ -4,7 +4,7 @@ import { minify as minifyJS } from "terser";
 import CleanCss from "clean-css";
 import { extendFieldData, markField } from "../field/shared.js";
 
-/** @type {import("@hubsome/types").ExtendableResources} */
+/** @type {import("@hubsome/types").ExtendableResource[]} */
 const extendableResources = [
     {
         resource: "tag",

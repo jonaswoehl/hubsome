@@ -8,6 +8,7 @@ const database = {
     }
 }
 
+/** @type {import("@hubsome/types").ExtendableResource[]} */
 const extendableResources = [
     {
         resource: "advisor",

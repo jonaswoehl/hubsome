@@ -1,7 +1,7 @@
 import { extendFieldData, markField } from "../field/shared.js";
 import { extend as sharedExtend } from "../shared/data.js";
 
-/** @type {import("@hubsome/types").ExtendableResources} */
+/** @type {import("@hubsome/types").ExtendableResource[]} */
 const extendableResources = [
     {
         resource: "article",

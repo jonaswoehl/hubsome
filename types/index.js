@@ -454,6 +454,7 @@
  * @property {string} name
  * @property {Slug} slug
  * @property {ResourceUUID} page_uuid
+ * @property {boolean} sitemap_exclude
  * @property {boolean} version
  * @property {boolean} active
  * @property {string} description
@@ -478,6 +479,7 @@
  * @property {string} name
  * @property {Slug} slug
  * @property {ResourceUUID} page_uuid
+ * @property {boolean} sitemap_exclude
  * @property {boolean} version
  * @property {boolean} active
  * @property {string} description
@@ -512,6 +514,7 @@
  * @property {string} alias
  * @property {Slug} slug
  * @property {ResourceUUID} page_uuid
+ * @property {boolean} sitemap_exclude
  * @property {string} street
  * @property {string} street_number
  * @property {string} postal_code
@@ -575,7 +578,7 @@
  */
 
 /**
- * @typedef {object} Page
+ * @typedef {object} PageTemplate
  * @property {ID} id
  * @property {UUID} uuid
  * @property {Slug} slug
@@ -602,6 +605,10 @@
  * @property {string} css_minified
  * @property {"page"} _resource
  * @property {Field[]} field
+ */
+
+/**
+ * @typedef {PageTemplate} Page
  */
 
 /**
@@ -693,6 +700,7 @@
  * @property {boolean} active
  * @property {Slug} slug
  * @property {ResourceUUID} page_uuid
+ * @property {boolean} sitemap_exclude
  * @property {string | object} config
  * @property {string} [created_at]
  * @property {ResourceUUID} [created_by]
@@ -873,7 +881,7 @@
  * @property {UUID} uuid
  * @property {string} code
  * @property {ResourceIdentifier} resource
- * @property {"text" | "html" | "variable" | "decimal" | "integer" | "boolean" | "select" | "select_custom" | "multi_select" | "media" | "file" | "date"} type
+ * @property {"text" | "html" | "variable" | "decimal" | "integer" | "boolean" | "select" | "select_custom" | "multi_select" | "media" | "file" | "date" | "color"} type
  * @property {ResourceIdentifier} source_resource
  * @property {string[]} source_option
  * @property {string} name
@@ -1114,6 +1122,15 @@
 
 /**
  * @typedef {object} SharedTemplate
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {Slug} slug
+ * @property {ResourceUUID} page_uuid
+ * @property {boolean} sitemap_exclude
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
  */
 
 /**
@@ -1365,6 +1382,10 @@
  */
 
 /**
+ * @typedef {Object.<string,DatabaseCoreTableDefinition>} DatabaseTablesDefinition
+ */
+
+/**
  * @typedef {object} DatabaseColumnDefinition
  * @property {string} type
  * @property {string} [name]
@@ -1383,13 +1404,9 @@
  */
 
 /**
- * @typedef {object} ExtendableResourcesDataset
+ * @typedef {object} ExtendableResource
  * @property {ResourceIdentifier} resource
  * @property {string} code
- */
-
-/**
- * @typedef {ExtendableResourcesDataset[]} ExtendableResources
  */
 
 /**
@@ -1641,6 +1658,13 @@
  * @property {string | number} memory.external
  * @property {string | number} memory.array_buffers
  * @property {string | number} uptime
+ */
+
+/**
+ * @typedef {object} FieldType
+ * @property {string} uuid
+ * @property {string} name
+ * @property {"TEXT" | "VARCHAR(255)" | "DECIMAL(10,4)" | "BIGINT(20)" | "BOOLEAN" | "VARCHAR(50)" | "DATETIME"} sql_type
  */
 
 export {}
