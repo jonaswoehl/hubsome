@@ -27,7 +27,7 @@ router.get("/:uuid", async function (req, res) {
         let deleteAfterDownload = false;
         const passes = hook["policy/verify"](fileData, res.locals.session.issuer?.frontend, res.locals.session.issuer?.frontend?.resource);
         if (!passes) {
-            throw new shared.status.Status(404);
+            throw new shared.status.Status(404, null, "policy not passed");
         }
         switch (fileData.kind) {
             case "file":
@@ -59,7 +59,7 @@ router.get("/:uuid", async function (req, res) {
                 pathAbsolute = file.utility.makePathAbsolute(path.join(fileData.path, `${fileData.name}.${fileData.extension}`), "media");
                 break;
             default:
-                throw new shared.status.Status(404);
+                throw new shared.status.Status(404, null, `invalid file kind ${fileData.kind} requested`);
         }
         if ("name" in req.query) {
             // set the custom filename provided via the url query inside the headers

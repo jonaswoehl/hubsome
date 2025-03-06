@@ -154,7 +154,7 @@ router.get("/*", async function (req, res) {
     try {
         if (!valid) {
             // the request had a slug, but it was invalid
-            throw new Status(404);
+            throw new Status(404, null, `invalid request slug ${slug}`);
         }
         res.locals.connection.request.param = param;
         // initialize the variable that will hold the compiled html to be insertend in the {{{content}}} block in the view
@@ -165,7 +165,7 @@ router.get("/*", async function (req, res) {
                     throw new Status(403);
                 }
                 if (!resourceAlias.page_uuid) {
-                    throw new Status(404);
+                    throw new Status(404, null, "no render template uuid defined");
                 }
                 isAliasCall = true;
                 const renderPageData = core.cache.core.getResourceByKey(
@@ -176,7 +176,7 @@ router.get("/*", async function (req, res) {
                 slug = renderPageData.slug;
             }
             if (!siteMap.has(slug)) {
-                throw new Status(404);
+                throw new Status(404, null, `slug ${slug} not existing in internal sitemap`);
             }
             const siteData = siteMap.get(slug);
             const validPreviewAccess = isValidPreviewAccess(siteData, req);
@@ -237,7 +237,7 @@ router.get("/*", async function (req, res) {
          */
         function processPermission(siteData) {
             if (!siteData.published) {
-                throw new Status(404);
+                throw new Status(404, null, "site not published");
             }
             const passesPolicy = hook["policy/verify"](
                 siteData,
@@ -271,7 +271,7 @@ router.get("/*", async function (req, res) {
             }
             // check if a signin page is registered in the database
             if (!siteMap.has("signin")) {
-                throw new Status(404);
+                throw new Status(404, null, "signin site not found in internal sitemap");
             }
             // redirecting to dedicated signin page
             if (req.originalUrl !== `/${localeAssigned}/signin`) {
