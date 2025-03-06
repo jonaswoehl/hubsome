@@ -143,10 +143,7 @@ function getCurrent(req, res) {
  * @returns {import("@hubsome/types").AcceptLanguageHeaderDefinition | import("@hubsome/types").AcceptLanguageHeaderDefinition[]}
  */
 function getAcceptLanguageHeader(acceptLanguageHeader, preferred) {
-    if (typeof acceptLanguageHeader !== "string") {
-        throw "invalid header, must be of type string"
-    }
-    if (!acceptLanguageHeader) {
+    if (typeof acceptLanguageHeader !== "string" || !acceptLanguageHeader) {
         return null
     }
     const acceptLanguageHeaderItems = [];
