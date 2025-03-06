@@ -18,16 +18,14 @@ import * as shared from "../../shared/index.js";
  */
 function create(name, resource, resourceUuid, message, userUuid) {
     return new Promise(async function (resolve, reject) {
-        let tokenUuid = shared.uuid.create();
-        let shareUuid = shared.uuid.create();
-        let token = shared.token.create(4);
-        await database.token.data.register(
-            "share",
-            shareUuid,
-            token,
-            null,
-            null
-        );
+        const shareUuid = shared.uuid.create();
+        const token = shared.token.create(4);
+        await database.token.data.register({
+            resource: "share",
+            resource_uuid: shareUuid,
+            type: "access",
+            token
+        }, null);
         let tokenData = await database.token.data.getByToken(token);
         connection.query(
             {
