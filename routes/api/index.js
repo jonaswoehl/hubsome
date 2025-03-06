@@ -8,6 +8,7 @@ import * as apiShared from "./shared.js";
 import * as route from "../../scripts/route/index.js";
 import * as core from "../../scripts/core/index.js";
 import rateLimit from "express-rate-limit";
+import { slowDown } from "express-slow-down";
 import bodyParser from "body-parser";
 
 import routeArticle from "./article.js";
@@ -36,6 +37,15 @@ import cors from "cors";
 
 router.use(cors());
 
+// limit response times
+const speedLimit = slowDown({
+	windowMs: 1 * 60 * 1000, // 2 minutes
+	delayAfter: 10,
+    delayMs: function(hits) {
+        return hits * hits * 100
+    }
+});
+router.use(speedLimit);
 
 // ----------
 // permissions
