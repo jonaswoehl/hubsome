@@ -8,7 +8,7 @@ import Connection from "mysql/lib/Connection.js";
 
 /**
  * 
- * @param {import("@hubsome/types").DatabaseTableDefinition | null} [tables] 
+ * @param {import("@hubsome/types").DatabaseTablesDefinition | import("@hubsome/types").DatabaseCoreTableDefinition | null} [tables] 
  * @param {object} [options] 
  * @param {boolean} [options.simulate] if true, actions are only logged to the console but no changes are made to the database
  * @param {import("@hubsome/types").DatabaseConnectionOptions} [options.connection] connection options to a database other than the core one can be passed in alongside the custom tables object
@@ -24,7 +24,6 @@ export default async function (tables, options) {
     if (internalCall) {
         tables = tablesCore
     }
-
     if (customConnection) {
         const { database: database_name } = customConnection;
         /** @type {Connection} */
@@ -48,14 +47,33 @@ export default async function (tables, options) {
         await updateDatabaseFormat(customConnection?.database ?? connectionOptions.database, customConnection)
     }
 
+
+
     for (const table in tables) {
         if (internalCall) {
             switch (table) {
                 case "setup":
-                case "shared":
                     continue;
+                case "shared":
+                    const customResources = await getCustomResources(tables, customConnection);
+                    for (const resource of customResources) {
+                        await checkTable("shared", resource)
+                    }
+                    continue
+                default:
+                    await checkTable(table);
+                    break;
             }
         }
+    }
+
+    /**
+     * 
+     * @param {string} table 
+     * @param {string} [resource]
+     * @returns {Promise<void>}
+     */
+    async function checkTable(table, resource) {
         const tableSetupInformation = internalCall ? tables[table].setup : tables[table];
         const columns = structuredClone(tableSetupInformation.column);
         const { 
@@ -63,33 +81,33 @@ export default async function (tables, options) {
             defaultInsertCheck, 
             deleteColumnCheck 
         } = tableSetupInformation;
-        const exists = await tableExists(table, customConnection);
+        const exists = await tableExists(resource ?? table, customConnection);
         if (!exists) {
             if (simulate) {
                 console.log(`would create table ${table}`)
-                continue
+                return
             }
-            await createTable(table, columns, customConnection);
+            await createTable(resource ?? table, columns, customConnection);
             if (inserts) {
                 for (const insert of inserts) {
-                    await createDefaultInsert(table, insert, customConnection);
+                    await createDefaultInsert(resource ?? table, insert, customConnection);
                 }
             }
-            continue
+            return
         }
         for (const name in columns) {
             columns[name].name = name;
-            const exists = await columnExists(table, columns[name], customConnection);
+            const exists = await columnExists(resource ?? table, columns[name], customConnection);
             if (exists) {
                 continue
             }
             if (simulate) {
-                console.log(`would create column ${name} in table ${table}`)
+                console.log(`would create column ${name} in table ${resource ?? table}`)
                 continue
             }
-            await createColumn(table, columns[name], customConnection)
+            await createColumn(resource ?? table, columns[name], customConnection)
         }
-        const columnsExisting = await getColumns(table, customConnection);
+        const columnsExisting = await getColumns(resource ?? table, customConnection);
         for (const item of columnsExisting) {
             const {
                 Field: name
@@ -103,27 +121,70 @@ export default async function (tables, options) {
                     continue
                 }
             }
+            if (resource) {
+                const resourceFields = await getCustomFields(resource, customConnection);
+                if (!resourceFields || resourceFields.includes(item["Field"])) {
+                    continue
+                }
+            }
             if (simulate) {
-                console.log(`would delete column ${name} from table ${table}`)
+                console.log(`would delete column ${name} from table ${resource ?? table}`)
                 continue
             }
-            await deleteColumn(table, item["Field"], customConnection)
+            await deleteColumn(resource ?? table, item["Field"], customConnection)
         }
         if (inserts && defaultInsertCheck && typeof defaultInsertCheck === "function") {
-            const [ records, fields ] = await getAllRecords(table, customConnection);
+            const [ records, fields ] = await getAllRecords(resource ?? table, customConnection);
             const [ insertArray, deleteArray ] = defaultInsertCheck(records, fields);
             if (insertArray) {
                 for (const item of insertArray) {
-                    await createDefaultInsert(table, item, customConnection)
+                    await createDefaultInsert(resource ?? table, item, customConnection)
                 }
             }
             if (deleteArray) {
                 for (const item of deleteArray) {
-                    await deleteDefaultInsert(table, "id", item.id, customConnection)
+                    await deleteDefaultInsert(resource ?? table, "id", item.id, customConnection)
                 }
             }
         }
     }
+}
+
+/**
+ * 
+ * @param {import("@hubsome/types").DatabaseTablesDefinition} tables
+ * @param {Connection} [customConnection] 
+ * @returns {Promise<string[]>}
+ */
+async function getCustomResources(tables, customConnection) {
+    const tablesExisting = await getAllTables(customConnection);
+    return tablesExisting.filter(function(item) {
+        return item !== "setup" && !(item in tables)
+    })
+}
+
+/**
+ * 
+ * @param {*} resource 
+ * @param {*} customConnection 
+ * @returns {Promise<string[]>}
+ */
+async function getCustomFields(resource, customConnection) {
+    return new Promise(function(resolve, reject) {
+        (customConnection ?? connection).query({
+            sql: "SELECT * FROM field WHERE resource=?",
+            values: [resource]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve(results.length > 0 ? results.map(function(item) {
+                    return item.code
+                }) : null)
+            }
+        })
+
+    })
 }
 
 /**
@@ -371,6 +432,12 @@ function createColumn(tableName, columnData, customConnection) {
         if (columnData.on_update) {
             queryString += ` ON UPDATE ${columnData.on_update}`
         }
+        if (columnData.required) {
+            queryString += ` NOT NULL`
+        }
+        if (columnData.unique) {
+            queryString += ` UNIQUE`
+        }
         const querySanitized = sanitizeQuery(queryString);
         (customConnection ?? connection).query({
             sql: querySanitized,
@@ -536,6 +603,27 @@ function getAllRecords(tableName, customConnection) {
                         resolve([results, fields]);
                         break;
                 }
+            }
+        })
+    })
+}
+
+/**
+ * 
+ * @param {Connection} [customConnection]
+ * @returns {Promise<string[]>}
+ */
+function getAllTables(customConnection) {
+    return new Promise(function (resolve, reject) {
+        (customConnection ?? connection).query({
+            sql: "SHOW TABLES"
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve(results.map(function(item) {
+                    return Object.values(item).at(0)
+                }))
             }
         })
     })
