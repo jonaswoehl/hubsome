@@ -145,6 +145,7 @@ router.get("/*", async function (req, res) {
             return res.redirect(`/${localeAssigned}`);
         case null:
             slug = "index";
+            valid = true;
             break;
     }
     const resourceAlias = core.cache.session.get(req.sessionID, "frontend")[aliasMap.get(slug)]?.find(function (item) {
