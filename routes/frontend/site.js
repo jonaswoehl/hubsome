@@ -140,27 +140,23 @@ router.get("/*", async function (req, res) {
     const localeAssigned = res.locals.connection.request.locale;
     const routeItem = route.slug.getRouteItem(req.params["0"], localeAssigned);
     let { slug, param, valid } = route.slug.extractFromRouteItem(routeItem);
+    switch (slug) {
+        case "index":
+            return res.redirect(`/${localeAssigned}`);
+        case null:
+            slug = "index";
+            break;
+    }
+    const resourceAlias = core.cache.session.get(req.sessionID, "frontend")[aliasMap.get(slug)]?.find(function (item) {
+            return item.slug === slug;
+    }) ?? null;
     let isAliasCall = false;
     try {
         if (!valid) {
             // the request had a slug, but it was invalid
             throw new Status(404);
         }
-        switch (slug) {
-            case "index":
-                return res.redirect(`/${localeAssigned}`);
-            case null:
-                slug = "index";
-                break;
-        }
         res.locals.connection.request.param = param;
-
-        const resourceAlias =
-            core.cache.session
-                .get(req.sessionID, "frontend")
-                [aliasMap.get(slug)]?.find(function (item) {
-                    return item.slug === slug;
-                }) ?? null;
         // initialize the variable that will hold the compiled html to be insertend in the {{{content}}} block in the view
         try {
             const previewAccess = isPreviewAccess(req);
