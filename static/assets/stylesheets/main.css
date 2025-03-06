@@ -58,6 +58,10 @@ textarea {
     resize: none;
 }
 
+input[type=color] {
+    padding: 0;
+}
+
 button.no-style {
     padding: unset;
     border: unset;
@@ -146,60 +150,72 @@ body {
     transition: all var(--transition-regular);
     --loader-width: 2rem;
 
-    & #owner {
-        display: flex;
-        gap: 1rem;
-        place-items: center;
-        margin: auto 0;
-
-        & .avatar {
-            background-color: var(--color-primary-light);
-        }
-    }
-
-    & #sidebar-main {
+    & #sidebar {
         display: grid;
-        grid-template-rows: 1fr auto;
-        grid-row: 2;
-        gap: var(--layout-site-padding);
-        margin-right: var(--layout-site-padding);
-        height: 100%;
+        grid-template-rows: subgrid;
+        grid-row: 1 / -1;
+        grid-column: 1;
 
-        & nav {
+        & #owner {
             display: flex;
-            flex-direction: column;
             gap: 1rem;
-
-            & .icon {
-                height: 1rem;
-                display: inline-block;
-                max-height: 1rem;
-                width: 1rem;
-                margin-right: 1rem;
-
-                & * {
-                    fill: var(--color-primary-dark);
-                }
+            place-items: center;
+            margin: auto 0;
+    
+            & .avatar {
+                background-color: var(--color-primary-light);
             }
-
-            & .group {
-                .items {
+        }
+    
+        & #sidebar-main {
+            display: grid;
+            grid-template-rows: 1fr auto;
+            grid-row: 2;
+            gap: var(--layout-site-padding);
+            margin-right: var(--layout-site-padding);
+            height: 100%;
+    
+            & nav {
+                display: flex;
+                flex-direction: column;
+                gap: 1rem;
+    
+                & .title {
                     display: flex;
-                    flex-direction: column;
-                    gap: 0.5rem;
-                    max-height: 0;
-                    opacity: 0;
-                    overflow: hidden;
-                    transition: all var(--transition-regular);
-                    padding: 0 2.2rem;
-                    pointer-events: none;
+                    align-items: center;
                 }
-
-                &:hover .items {
-                    opacity: 1;
-                    max-height: 100vh;
-                    padding: 1rem 2.2rem;
-                    pointer-events: unset;
+    
+                & .icon {
+                    height: 1rem;
+                    display: inline-block;
+                    max-height: 1rem;
+                    width: 1rem;
+                    margin-right: 1rem;
+    
+                    & * {
+                        fill: var(--color-primary-dark);
+                    }
+                }
+    
+                & .group {
+                    .items {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 0.5rem;
+                        max-height: 0;
+                        opacity: 0;
+                        overflow: hidden;
+                        transition: all var(--transition-regular);
+                        padding: 0 2.2rem;
+                        pointer-events: none;
+                    }
+    
+                    &:hover .items {
+                        opacity: 1;
+                        max-height: 100vh;
+                        padding: 1rem 2.2rem;
+                        pointer-events: unset;
+                    }
                 }
             }
         }

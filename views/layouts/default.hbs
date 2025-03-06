@@ -21,149 +21,159 @@
     </script>
 </head>
 <body data-theme="{{session.user.config.theme}}">
-    <aside id="owner">
-        {{#with setting.core.brand.business}}
-            {{{avatar first_initial=name size="m"}}}
-            <div class="meta">
-                Backend für <a class="external" href="{{@root.setting.core.link.root.url}}" target="_blank">{{@root.setting.core.link.root.name}}</a>
+    <div id="sidebar">
+        <aside id="owner">
+            {{#with setting.core.brand.business}}
+                {{{avatar first_initial=name size="m"}}}
+                <div class="meta">
+                    Backend für <a class="external" href="{{@root.setting.core.link.root.url}}" target="_blank">{{@root.setting.core.link.root.name}}</a>
+                </div>
+            {{/with}}
+        </aside>
+        <aside id="sidebar-main">
+            <nav>
+                {{#get @root.session.user.role.component "code:dashboard"}}
+                    <a href="/backend">
+                        <div class="title">
+                            {{{svg "icons/dashboard.svg" class="icon"}}}
+                            <span>Dashboard</span>
+                        </div>
+                    </a>
+                {{/get}}
+                {{#get @root.session.user.role.component "code:content"}}
+                    <div class="group">
+                        <div class="title">
+                            {{{svg "icons/content.svg" class="icon"}}}
+                            <span>Inhalte</span>
+                        </div>
+                        <div class="items">
+                            {{#get @root.session.user.role.component "code:page"}}
+                                <a href="/backend/page">
+                                    <div>Seiten</div>
+                                </a>
+                            {{/get}}
+                            {{#get @root.session.user.role.component "code:post"}}
+                                <a href="/backend/post">
+                                    <div>Beiträge</div>
+                                </a>
+                            {{/get}}
+                            {{#foreach @root.resource filter="template:shared,backend_component_type:content"}}
+                                <a href="/backend/{{code}}">
+                                    <div>{{name}}</div>
+                                </a>
+                            {{/foreach}}
+                        </div>
+                    </div>
+                {{/get}}
+                {{#get @root.session.user.role.component "code:profile"}}
+                    <div class="group">
+                        <div class="title">
+                            {{{svg "icons/account.svg" class="icon"}}}
+                            <span>Profile</span>
+                        </div>
+                        <div class="items">
+                            {{#get @root.session.user.role.component "code:business"}}
+                                <a href="/backend/business">
+                                    <div>{{terminology type="resource" term="business"}}</div>
+                                </a>
+                            {{/get}}
+                            {{#get @root.session.user.role.component "code:member"}}
+                                <a href="/backend/member">
+                                    <div>{{terminology type="resource" term="member"}}</div>
+                                </a>
+                            {{/get}}
+                            {{#get @root.session.user.role.component "code:advisor"}}
+                                <a href="/backend/advisor">
+                                    <span>{{terminology type="resource" term="advisor"}}</span>
+                                </a>
+                            {{/get}}
+                            {{#get @root.session.user.role.component "code:user"}}
+                                <a href="/backend/user">
+                                    <div>{{terminology type="resource" term="user"}}</div>
+                                </a>
+                            {{/get}}
+                            {{#foreach @root.resource filter="template:member"}}
+                                <a href="/backend/{{code}}">
+                                    <div>{{name}}</div>
+                                </a>
+                            {{/foreach}}
+                            {{#foreach @root.resource filter="template:shared,backend_component_type:profile"}}
+                                <a href="/backend/{{code}}">
+                                    <div>{{name}}</div>
+                                </a>
+                            {{/foreach}}
+                        </div>
+                    </div>
+                {{/get}}
+                {{#get @root.session.user.role.component "code:sales"}}
+                    <div class="group">
+                        <div class="title">
+                            {{{svg "icons/catalog.svg" class="icon"}}}
+                            <span>Katalog</span>
+                        </div>
+                        <div class="items">
+                            {{#get @root.session.user.role.component "code:article"}}
+                                <a href="/backend/article">
+                                    <div>{{terminology type="resource" term="article"}}</div>
+                                </a>
+                            {{/get}}
+                            {{#get @root.session.user.role.component "code:cart"}}
+                                <a href="/backend/cart">
+                                    <div>Warenkorb</div>
+                                </a>
+                            {{/get}}
+                            {{#get @root.session.user.role.component "code:order"}}
+                                <a href="/backend/order">
+                                    <div>Bestellung</div>
+                                </a>
+                            {{/get}}
+                            {{#get @root.session.user.role.component "code:promotion"}}
+                                <a href="/backend/promotion">
+                                    <div>Verkaufsaktionen</div>
+                                </a>
+                            {{/get}}
+                            {{#foreach @root.resource filter="template:shared,backend_component_type:sales"}}
+                                <a href="/backend/{{code}}">
+                                    <div>{{name}}</div>
+                                </a>
+                            {{/foreach}}
+                        </div>
+                    </div>
+                {{/get}}
+                {{#get @root.session.user.role.component "code:file"}}
+                    <a href="/backend/file?path=/">
+                        <div class="title">
+                            {{{svg "icons/file.svg" class="icon"}}}
+                            <span>Dateien</span>
+                        </div>
+                    </a>
+                {{/get}}
+                {{#foreach @root.resource filter="template:shared,backend_component_hidden!:true,backend_component_type:null"}}
+                    <a href="/backend/{{code}}">
+                        <div class="title">
+                            {{{svg "icons/slideshow.svg" class="icon"}}}
+                            <span>{{name}}</span>
+                        </div>
+                    </a>
+                {{/foreach}}
+                {{#get @root.session.user.role.component "code:setting"}}
+                    <a href="/backend/{{code}}">
+                        <div class="title">
+                            {{{svg "icons/setting.svg" class="icon"}}}
+                            <span>Einstellungen</span>
+                        </div>
+                    </a>
+                {{/get}}
+            </nav>
+            <div>
+                <a class="highlight" href="/backend/me">
+                    {{#with session.user}}
+                        {{{avatar first_initial=first_name last_initial=last_name size="m"}}}
+                    {{/with}}
+                </a>
             </div>
-        {{/with}}
-    </aside>
-    <aside id="sidebar-main">
-        <nav>
-            {{#get @root.session.user.role.component "code:dashboard"}}
-                <a href="/backend">
-                    {{{svg "icons/dashboard.svg" class="icon"}}}
-                    <span>Dashboard</span>
-                </a>
-            {{/get}}
-            {{#get @root.session.user.role.component "code:content"}}
-                <div class="group">
-                    <div class="title">
-                        {{{svg "icons/content.svg" class="icon"}}}
-                        <span>Inhalte</span>
-                    </div>
-                    <div class="items">
-                        {{#get @root.session.user.role.component "code:page"}}
-                            <a href="/backend/page">
-                                <div>Seiten</div>
-                            </a>
-                        {{/get}}
-                        {{#get @root.session.user.role.component "code:post"}}
-                            <a href="/backend/post">
-                                <div>Beiträge</div>
-                            </a>
-                        {{/get}}
-                        {{#foreach @root.resource filter="template:shared,backend_component_type:content"}}
-                            <a href="/backend/{{code}}">
-                                <div>{{name}}</div>
-                            </a>
-                        {{/foreach}}
-                    </div>
-                </div>
-            {{/get}}
-            {{#get @root.session.user.role.component "code:profile"}}
-                <div class="group">
-                    <div class="title">
-                        {{{svg "icons/account.svg" class="icon"}}}
-                        <span>Profile</span>
-                    </div>
-                    <div class="items">
-                        {{#get @root.session.user.role.component "code:business"}}
-                            <a href="/backend/business">
-                                <div>{{terminology type="resource" term="business"}}</div>
-                            </a>
-                        {{/get}}
-                        {{#get @root.session.user.role.component "code:member"}}
-                            <a href="/backend/member">
-                                <div>{{terminology type="resource" term="member"}}</div>
-                            </a>
-                        {{/get}}
-                        {{#get @root.session.user.role.component "code:advisor"}}
-                            <a href="/backend/advisor">
-                                <span>{{terminology type="resource" term="advisor"}}</span>
-                            </a>
-                        {{/get}}
-                        {{#get @root.session.user.role.component "code:user"}}
-                            <a href="/backend/user">
-                                <div>{{terminology type="resource" term="user"}}</div>
-                            </a>
-                        {{/get}}
-                        {{#foreach @root.resource filter="template:member"}}
-                            <a href="/backend/{{code}}">
-                                <div>{{name}}</div>
-                            </a>
-                        {{/foreach}}
-                        {{#foreach @root.resource filter="template:shared,backend_component_type:profile"}}
-                            <a href="/backend/{{code}}">
-                                <div>{{name}}</div>
-                            </a>
-                        {{/foreach}}
-                    </div>
-                </div>
-            {{/get}}
-            {{#get @root.session.user.role.component "code:sales"}}
-                <div class="group">
-                    <div class="title">
-                        {{{svg "icons/catalog.svg" class="icon"}}}
-                        <span>Katalog</span>
-                    </div>
-                    <div class="items">
-                        {{#get @root.session.user.role.component "code:article"}}
-                            <a href="/backend/article">
-                                <div>{{terminology type="resource" term="article"}}</div>
-                            </a>
-                        {{/get}}
-                        {{#get @root.session.user.role.component "code:cart"}}
-                            <a href="/backend/cart">
-                                <div>Warenkorb</div>
-                            </a>
-                        {{/get}}
-                        {{#get @root.session.user.role.component "code:order"}}
-                            <a href="/backend/order">
-                                <div>Bestellung</div>
-                            </a>
-                        {{/get}}
-                        {{#get @root.session.user.role.component "code:promotion"}}
-                            <a href="/backend/promotion">
-                                <div>Verkaufsaktionen</div>
-                            </a>
-                        {{/get}}
-                        {{#foreach @root.resource filter="template:shared,backend_component_type:sales"}}
-                            <a href="/backend/{{code}}">
-                                <div>{{name}}</div>
-                            </a>
-                        {{/foreach}}
-                    </div>
-                </div>
-            {{/get}}
-            {{#get @root.session.user.role.component "code:file"}}
-                <a href="/backend/file?path=/">
-                    {{{svg "icons/file.svg" class="icon"}}}
-                    <span>Dateien</span>
-                </a>
-            {{/get}}
-            {{#foreach @root.resource filter="template:shared,backend_component_hidden!:true,backend_component_type:null"}}
-                <a href="/backend/{{code}}">
-                    {{{svg "icons/slideshow.svg" class="icon"}}}
-                    <span>{{name}}</span>
-                </a>
-            {{/foreach}}
-            {{#get @root.session.user.role.component "code:setting"}}
-                <a href="/backend/{{code}}">
-                    {{{svg "icons/setting.svg" class="icon"}}}
-                    <span>Einstellungen</span>
-                </a>
-            {{/get}}
-        </nav>
-        <div>
-            <a class="highlight" href="/backend/me">
-                {{#with session.user}}
-                    {{{avatar first_initial=first_name last_initial=last_name size="m"}}}
-                {{/with}}
-            </a>
-        </div>
-    </aside>
+        </aside>
+    </div>
     <header>
         <button id="nav-main-toggle">
             <div></div>
