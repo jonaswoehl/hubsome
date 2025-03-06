@@ -3,6 +3,9 @@ import * as database from "../index.js";
 import * as core from "../../core/index.js";
 import { getColumns } from "../setup/initialize.js";
 
+/**
+ * @todo move allowing fields for resource to resource definitions in each individual database/resource/setup file
+ */
 const resource = ["advisor", "article", "business", "division", "member", "membership", "order", "page", "post", "promotion", "unit", "user"];
 
 /**
@@ -22,6 +25,7 @@ function getResourceValid() {
     return result
 }
 
+/** @type {import("@hubsome/types").FieldType[]} */
 const typeDefault = [
     {
         uuid: "text",
@@ -82,6 +86,11 @@ const typeDefault = [
         uuid: "date",
         name: "Zeitstempel",
         sql_type: "DATETIME"
+    },
+    {
+        uuid: "color",
+        name: "Farbe",
+        sql_type: "VARCHAR(50)"
     }
 ];
 

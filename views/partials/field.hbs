@@ -64,6 +64,9 @@
                     </div>
                 </div>
             {{/has}}
+            {{#has type "===" "color"}}
+                <input type="color" name="{{code}}" value="{{lookup ../../this code}}">
+            {{/has}}
         </section>
         </section>
     {{/get}}
