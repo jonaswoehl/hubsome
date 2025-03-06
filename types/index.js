@@ -1056,7 +1056,7 @@
  * @property {string} code
  * @property {string} name
  * @property {string} description
- * @property {"article" | "business" | "member" | "membership" | "page" | "post" | "shared"} [template]
+ * @property {ResourceTemplate} template
  * @property {string} identifier
  * @property {boolean} backend_component_hidden
  * @property {ComponentType} backend_component_type
@@ -1065,6 +1065,10 @@
  * @property {string} [updated_at]
  * @property {ResourceUUID} [updated_by]
  * @property {"resource"} _resource
+ */
+
+/**
+ * @typedef {"article" | "business" | "member" | "membership" | "page" | "post" | "shared"} ResourceTemplate
  */
 
 /**
@@ -1131,6 +1135,8 @@
  * @property {ResourceUUID} [created_by]
  * @property {string} [updated_at]
  * @property {ResourceUUID} [updated_by]
+ * @property {ResourceTemplate} _resource
+ * @property {string} _resource_alias
  */
 
 /**

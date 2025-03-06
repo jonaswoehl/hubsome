@@ -57,7 +57,11 @@ export default async function (tables, options) {
                 case "shared":
                     const customResources = await getCustomResources(tables, customConnection);
                     for (const resource of customResources) {
-                        await checkTable("shared", resource)
+                        const resourceData = await getCustomResourceData(resource, customConnection);
+                        if (!resourceData) {
+                            throw `resource ${resource} not found in database`
+                        }
+                        await checkTable(resourceData.template, resourceData.code)
                     }
                     continue
                 default:
@@ -71,6 +75,7 @@ export default async function (tables, options) {
      * 
      * @param {string} table 
      * @param {string} [resource]
+     * @param {import("@hubsome/types").Resource} [resourceData]
      * @returns {Promise<void>}
      */
     async function checkTable(table, resource) {
@@ -153,10 +158,11 @@ export default async function (tables, options) {
 /**
  * 
  * @param {import("@hubsome/types").DatabaseTablesDefinition} tables
+ * @param {import("@hubsome/types").ResourceTemplate} template
  * @param {Connection} [customConnection] 
  * @returns {Promise<string[]>}
  */
-async function getCustomResources(tables, customConnection) {
+async function getCustomResources(tables, template, customConnection) {
     const tablesExisting = await getAllTables(customConnection);
     return tablesExisting.filter(function(item) {
         return item !== "setup" && !(item in tables)
@@ -165,8 +171,30 @@ async function getCustomResources(tables, customConnection) {
 
 /**
  * 
- * @param {*} resource 
- * @param {*} customConnection 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {Connection} customConnection 
+ * @returns {Promise<import("@hubsome/types").Resource>}
+ */
+async function getCustomResourceData(resource, customConnection) {
+    return new Promise(function(resolve, reject) {
+        (customConnection ?? connection).query({
+            sql: "SELECT * FROM resource WHERE code=?",
+            values: [resource]
+        }, function (error, results, fields) {
+            if (error) {
+                reject(error)
+            } else {
+                resolve(results.length > 0 ? results.at(0) : null)
+            }
+        })
+
+    })
+}
+
+/**
+ * 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {Connection} customConnection 
  * @returns {Promise<string[]>}
  */
 async function getCustomFields(resource, customConnection) {
