@@ -3,6 +3,7 @@ import * as core from "../core/index.js";
 import { getUrl } from "./site.js";
 
 import { media } from "../helper/index.js";
+import { excludeFromSitemap } from "../../routes/frontend/sitemap.js";
 const helper = {
     media
 }
@@ -27,15 +28,15 @@ function getMetaAuthor() {
 /**
  * 
  * @param {import("@hubsome/types").Site} [siteData] 
- * @param {"post"} [type] 
+ * @param {object} [resourceData]
  * @returns {string} a string consisting of various \<meta\> and \<style\> tags
  */
-function getSiteHeader(siteData, type) {
+function getSiteHeader(siteData, resourceData) {
     let injectStyle = null;
     const head = [];
     head.push(getMetaAuthor());
     if (siteData) {
-        if (siteData.sitemap_exclude) {
+        if (excludeFromSitemap(siteData, resourceData)) {
             head.push(`<meta name="robots" content="noindex">`);
             head.push(`<meta name="revisit-after" content="10 days">`);
         }
@@ -70,7 +71,7 @@ function getSiteHeader(siteData, type) {
         head.push(`<meta property="og:title" content="${siteData.meta_title ?? siteData.title}"/>`);
         head.push(`<meta property="og:description" content="${siteData.meta_description ?? (siteData.excerpt ?? "")}">`);
     }
-    head.push(`<meta property="og:type" content="${typeof type !== "undefined" && type === "post" ? "article": "website"}">`);
+    head.push(`<meta property="og:type" content="${siteData?._resource === "post" ? "article": "website"}">`);
     if (injectStyle) {
         head.push(`<style data-core-type="inject">${injectStyle}</style>`)
     }

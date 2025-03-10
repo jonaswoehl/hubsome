@@ -72,7 +72,7 @@ router.get("/", async function (req, res) {
 
 /**
  * 
- * @param {import("@hubsome/types").Page} pageItem 
+ * @param {import("@hubsome/types").Site} pageItem 
  * @param {import("@hubsome/types").SharedTemplate} [resourceData]
  * @returns a boolean stating whether the resource should be excluded from the sitemap
  */
@@ -81,3 +81,7 @@ function excludeFromSitemap(pageItem, resourceData) {
 }
 
 export default router;
+
+export {
+    excludeFromSitemap
+}

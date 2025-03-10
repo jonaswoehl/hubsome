@@ -10,9 +10,16 @@ import hook from "../../scripts/hook/index.js";
 import { getResourceUrl } from "../../scripts/route/site.js";
 import { getDefault } from "../../scripts/locale/shared.js";
 
-/** assigns custom slugs to their according resource/alias */
+/**
+ * assigns custom slugs to their according resource/alias
+ * @type {Map<import("@hubsome/types").Slug,import("@hubsome/types").ResourceIdentifier>}
+ */
 const aliasMap = new Map();
-/** collection of all slugs of pages and posts and the according resource data */
+
+/**
+ * collection of all slugs of pages and posts and the according resource data
+ * @type {Map<import("@hubsome/types").Slug,import("@hubsome/types").Site>}
+ */
 const siteMap = new Map();
 
 /**
