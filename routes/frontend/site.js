@@ -348,7 +348,7 @@ router.get("/*", async function (req, res) {
         res.locals.site.current = { ...{ resource: "page" }, ...siteData };
         res.locals.site.request = siteData;
         res.locals.inject = {
-            header: route.inject.getSiteHeader(siteData),
+            header: route.inject.getSiteHeader(siteData, resourceAlias),
             footer: route.inject.getSiteFooter(siteData, req.sessionID),
         };
         core.cache.session.set(req.sessionID, res.locals, "frontend");
