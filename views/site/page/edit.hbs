@@ -91,28 +91,38 @@
                         <p>
                             Preview-Tokens erlauben den Zugriff auf eine Seite, auch wenn diese nicht aktiv oder eingeschränkt aufrufbar ist.
                         </p>
-                        <table>
-                            <tr>
-                                <th>Token</th>
-                                <th>Erstellt</th>
-                                <th></th>
-                            </tr>
-                            {{#foreach @root.token filter=(concat "resource:page,resource_uuid:" uuid ",type:preview")}}
+                        {{#with (filter @root.token (concat "resource:page,resource_uuid:" uuid ",type:preview"))}}
+                            <table>
                                 <tr>
-                                    <td>
-                                        <code>{{token}}</code>
-                                        <span data-clipboard-value="{{token}}" class="icon-toggle">{{{svg "icons/copy.svg" class="icon-clipboard"}}}</span>
-                                    </td>
-                                    <td>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</td>
-                                    <td>
-                                        {{#with (concat @root.setting.core.link.root.url "/" ../slug "?@hubsome-preview=" token)}}
-                                        <button data-clipboard-value="{{this}}" class="icon-toggle no-style">{{{svg "icons/share.svg" class="icon-share"}}}</button>
-                                        {{/with}}
-                                        <button class="icon-toggle no-style" {{on "click" "token/delete" option-uuid=uuid}}>{{{svg "icons/bin.svg" class="icon-bin"}}}</button>
-                                    </td>
+                                    <th>Token</th>
+                                    <th>Erstellt</th>
+                                    <th></th>
                                 </tr>
-                            {{/foreach}}
-                        </table>
+                                {{#foreach this}}
+                                    <tr>
+                                        <td>
+                                            <code>{{token}}</code>
+                                            <span data-clipboard-value="{{token}}" class="icon-toggle">{{{svg "icons/copy.svg" class="icon-clipboard"}}}</span>
+                                        </td>
+                                        <td>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</td>
+                                        <td>
+                                            {{#with (concat @root.setting.core.link.root.url "/" ../slug "?@hubsome-preview=" token)}}
+                                            <button data-clipboard-value="{{this}}" class="icon-toggle no-style">{{{svg "icons/share.svg" class="icon-share"}}}</button>
+                                            {{/with}}
+                                            <button class="icon-toggle no-style" {{on "click" "token/delete" option-uuid=uuid}}>{{{svg "icons/bin.svg" class="icon-bin"}}}</button>
+                                        </td>
+                                    </tr>
+                                {{/foreach}}
+                            </table>
+                        {{else}}
+                            <p>
+                                Aktuell wurden noch keine Preview-Tokens für diese Resource erstellt.
+                            </p>
+                            <button class="icon-toggle" {{on "click" "token/create" option-resource=(instanceOf this) option-resource_uuid=uuid option-type="preview"}}>
+                                {{{svg "icons/incognito.svg" class="icon icon-incognito"}}}
+                                <span>Preview-Token erstellen</span>
+                            </button>
+                        {{/with}}
                     </section>
                 </div>
                 <div class="tile">
