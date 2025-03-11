@@ -1,6 +1,6 @@
 import * as config from "../../config.js";
 import * as core from "../core/index.js";
-import { getUrl } from "./site.js";
+import { getUrl, getResourceUrl } from "./site.js";
 
 import { media } from "../helper/index.js";
 import { excludeFromSitemap } from "../../routes/frontend/sitemap.js";
@@ -43,7 +43,7 @@ function getSiteHeader(siteData, resourceData) {
         const setting = core.cache.core.get("setting");
         head.push(`<meta name="description" content="${siteData.meta_description ?? ""}">`);
         for (const item of setting.core.language.available) {
-            head.push(`<link rel="alternate" href="${setting.core.link.root.url}${getUrl(siteData, item.locale, siteData._resource)}" hreflang="${item.locale}-${item.iso_code_a2}">`)
+            head.push(`<link rel="alternate" href="${setting.core.link.root.url}${resourceData ? getResourceUrl(resourceData, item.locale) : getUrl(siteData, item.locale, siteData._resource)}" hreflang="${item.locale}-${item.iso_code_a2}">`)
         }
         if (siteData.css_minified) {
             injectStyle = siteData.css_minified
