@@ -7,7 +7,7 @@ import { create as createUuid } from "../../shared/uuid.js";
 
 /**
  * 
- * @param {{uuid:import("@hubsome/types").ResourceUUID,created_by:import("@hubsome/types").ResourceUUID}} resourceData 
+ * @param {import("@hubsome/types").SharedTemplate} resourceData 
  * @param {import("@hubsome/types").ResourceIdentifier} resourceCode 
  * @returns {Promise<void>}
  */
@@ -15,11 +15,15 @@ function create(resourceData, resourceCode) {
     return new Promise(function (resolve, reject) {
         const {
             uuid = createUuid(),
+            slug = null,
+            page_uuid = null,
+            sitemap_exclude = false,
+            active = false,
             created_by
         } = resourceData;
         connection.query({
-            sql: "INSERT INTO ?? (uuid, created_by) VALUES (?, ?)",
-            values: [resourceCode, uuid, created_by]
+            sql: "INSERT INTO ?? (uuid, slug, page_uuid, sitemap_exclude, active, created_by) VALUES (?, ?, ?, ?, ?, ?)",
+            values: [resourceCode, uuid, slug, page_uuid, sitemap_exclude, active, created_by]
         }, async function (error, results, fields) {
             if (error) {
                 reject(error)
@@ -209,11 +213,12 @@ function update(resourceData, resourceCode) {
             slug,
             page_uuid,
             sitemap_exclude,
+            active,
             updated_by
         } = resourceData;
         connection.query({
-            sql: "UPDATE ?? SET updated_by=?, slug=?, page_uuid=?, sitemap_exclude=? WHERE uuid=?",
-            values: [resourceCode, updated_by, slug, page_uuid, sitemap_exclude, uuid]
+            sql: "UPDATE ?? SET updated_by=?, slug=?, page_uuid=?, sitemap_exclude=?, active=? WHERE uuid=?",
+            values: [resourceCode, updated_by, slug, page_uuid, sitemap_exclude, active, uuid]
         }, function (error, results, fields) {
             if (error) {
                 reject(error)

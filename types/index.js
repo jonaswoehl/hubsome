@@ -1131,6 +1131,7 @@
  * @property {Slug} slug
  * @property {ResourceUUID} page_uuid
  * @property {boolean} sitemap_exclude
+ * @property {boolean} active
  * @property {string} [created_at]
  * @property {ResourceUUID} [created_by]
  * @property {string} [updated_at]

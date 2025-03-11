@@ -77,7 +77,7 @@ router.get("/", async function (req, res) {
  * @returns a boolean stating whether the resource should be excluded from the sitemap
  */
 function excludeFromSitemap(pageItem, resourceData) {
-    return !pageItem.published || pageItem.restricted || (resourceData ?? pageItem).sitemap_exclude
+    return !pageItem.published || pageItem.restricted || (resourceData ?? pageItem).sitemap_exclude || (resourceData ? !resourceData.active : false)
 }
 
 export default router;
