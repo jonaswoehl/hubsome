@@ -44,6 +44,7 @@ router.use(async function (req, res, next) {
         const guestUuid = guestData?.uuid ?? shared.uuid.create();
         if (!guestData) {
             await database.guest.data.create({
+                uuid: guestUuid.
                 session_id: req.sessionID
             })
         };

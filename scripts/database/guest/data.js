@@ -9,26 +9,29 @@ import * as shared from "../../shared/index.js";
 function create(guestData) {
     return new Promise(function (resolve, reject) {
         const {
-            uuid,
-            gender_uuid,
-            first_name,
-            last_name,
-            email,
-            config,
-            session_id,
+            uuid = shared.uuid.create(),
+            gender_uuid = null,
+            first_name = null,
+            last_name = null,
+            email = null,
+            config = null,
+            session_id
         } = guestData;
+        if (!session_id || typeof session_id !== "string") {
+            throw "no or invalid session id provided"
+        }
         connection.query(
             {
                 sql: "INSERT INTO guest (uuid, gender_uuid, first_name, last_name, email, config, session_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 values: [
-                    uuid ?? shared.uuid.create(),
+                    uuid,
                     gender_uuid,
                     first_name,
                     last_name,
                     email,
                     JSON.stringify(config),
-                    session_id,
-                ],
+                    session_id
+                ]
             },
             function (error, results, fields) {
                 if (error) {
