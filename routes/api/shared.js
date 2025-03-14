@@ -118,7 +118,7 @@ async function registerExtensionData(req, res) {
             ...req.body,
             ...req.query
         } : req.query;
-        const result = await hook["api/route/registered"](res.locals.session.api.uuid, endpoint, action, options, req.method.toLowerCase(), true);
+        const result = await hook["api/route/registered"](res.locals.session.api?.uuid, endpoint, action, options, req.method.toLowerCase(), true);
         return res.json({
             status: "success",
             data: result

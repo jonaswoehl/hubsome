@@ -374,12 +374,29 @@ async function initializeExtensionToDatabase(themeData) {
 }
 
 /**
+ * @typedef {object} ApiCustomEndpointDefinition
+ * @property {import("@hubsome/types").HTTPMethod} method
+ * @property {string} endpoint
+ * @property {string} action
+ * @property {string} route
+ * @property {string} url
+ * @property {string} callback
+ * @property {boolean} internal
+ * @property {boolean} restricted
+ * @property {boolean} async
+ * @property {import("@hubsome/types").ResourceUUID} extension_uuid
+ */
+
+/**
  * gets a list of all custom defined API endpoints by extensions
- * @returns {Object.<string, string[]> | null}
+ * @returns {Object.<string, ApiCustomEndpointDefinition[]> | null}
  */
 function getApiCustomEndpoint() {
+    /** @type {import("@hubsome/types").Setting} */
+    const setting = core.cache.core.get("setting");
+    /** @type {import("@hubsome/types").Extension[]} */
     const extension = core.cache.core.get("extension");
-    /** @type {Object.<string, string[]>} */
+    /** @type {Object.<string, ApiCustomEndpointDefinition[]>} */
     const endpoint = {};
     for (const item of extension) {
         if (!item.config.setting?.core?.api?.register) {
@@ -391,7 +408,18 @@ function getApiCustomEndpoint() {
             }
             endpoint[key] = [];
             for (const endpointAction in item.config.setting.core.api.register[key]) {
-                endpoint[key].push(item.config.setting.core.api.register[key][endpointAction].callback)
+                endpoint[key].push({
+                    endpoint: key,
+                    action: endpointAction,
+                    route: `${key}/${endpointAction}`,
+                    url: `${setting.core.link.root.url}/api/${key}/${endpointAction}`,
+                    method: item.config.setting.core.api.register[key][endpointAction].method,
+                    callback: item.config.setting.core.api.register[key][endpointAction].callback,
+                    async: item.config.setting.core.api.register[key][endpointAction].async ?? false,
+                    internal: item.config.setting.core.api.register[key][endpointAction].internal ?? false,
+                    restricted: item.config.setting.core.api.register[key][endpointAction].authorization ?? true,
+                    extension_uuid: item.uuid
+                })
             }
         }
     }

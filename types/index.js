@@ -1309,6 +1309,18 @@
 /**
  * @typedef {object} Extension an extension dataset
  * @property {ID} id
+ * @property {ResourceUUID} uuid
+ * @property {string} code
+ * @property {ExtensionConfig["information"]["name"]} name
+ * @property {ExtensionConfig["information"]["version"]} version
+ * @property {ExtensionConfig["information"]["author"]} author
+ * @property {object | null} data
+ * @property {ExtensionConfig} config
+ * @property {boolean} active
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
  * @property {ResourceIdentifier} _resource
  */
 
@@ -1672,6 +1684,33 @@
  * @property {string} uuid
  * @property {string} name
  * @property {"TEXT" | "VARCHAR(255)" | "DECIMAL(10,4)" | "BIGINT(20)" | "BOOLEAN" | "VARCHAR(50)" | "DATETIME"} sql_type
+ */
+
+/**
+ * @typedef {object} ExtensionConfig
+ * @property {object} information
+ * @property {string} information.name
+ * @property {string} information.version
+ * @property {string} information.description
+ * @property {string} information.author
+ * @property {string} information.license
+ * @property {object} setting
+ * @property {object} setting.core
+ * @property {object} setting.core.api
+ * @property {Object<string,Object<string,ExtensionConfigApiEndpointDefinition>>} setting.core.api.register
+ * @property {object} setting.core.callback
+ * @property {string} setting.core.callback.boot
+ * @property {object} setting.client
+ * @property {string} setting.client.root_query_selector
+ */
+
+/**
+ * @typedef {object} ExtensionConfigApiEndpointDefinition
+ * @property {HTTPMethod} method
+ * @property {string} callback
+ * @property {boolean} async
+ * @property {boolean} restricted
+ * @property {boolean} internal
  */
 
 export {}

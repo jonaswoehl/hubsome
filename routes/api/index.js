@@ -54,18 +54,33 @@ router.use(speedLimit);
 router.use("/:endpoint/:action?", async function(req, res, next) {
     // get the current timestamp for calculating the execution time
     res.locals.execution_start = performance.now();
+    const { endpoint } = req.params;
+    if (!endpoint) {
+        throw "no endpoint provided"
+    }
+    res.locals.restricted = (function() {
+        const customEndpoint = getApiCustomEndpoint();
+        if (!(req.params.endpoint in customEndpoint)) {
+            return true
+        }
+        const apiCustomDefinition = customEndpoint[req.params.endpoint].find(function(item) {
+            return item.action === req.params.action
+        })
+        if (!apiCustomDefinition) {
+            return true
+        }
+        return apiCustomDefinition.restricted
+    })();
     try {
-        if (!req.headers.authorization) {
-            throw new shared.status.Status(400, "no authorization header provided")
+        if (res.locals.restricted) {
+            if (!req.headers.authorization) {
+                throw new shared.status.Status(400, "no authorization header provided")
+            }
+            if (req.headers.authorization.split(" ")[0] !== "Bearer") {
+                throw "token must be provided as Bearer"
+            }
         }
-        if (req.headers.authorization.split(" ")[0] !== "Bearer") {
-            throw "token must be provided as Bearer"
-        }
-        const { endpoint } = req.params;
-        if (!endpoint) {
-            throw "no endpoint provided"
-        }
-        const token = req.headers.authorization.split(" ").at(1);
+        const token = res.locals.restricted ? req.headers.authorization.split(" ").at(1) : null;
         switch (endpoint) {
             case "linkage":
                 const setting = core.cache.core.get("setting");
@@ -76,6 +91,9 @@ router.use("/:endpoint/:action?", async function(req, res, next) {
                 }
                 break;
             default:
+                if (!res.locals.restricted) {
+                    break;
+                }
                 try {
                     await database.token.data.verify(token, "api");
                 } catch(error) {
@@ -129,6 +147,10 @@ router.use("/linkage", routeLinkage);
 
 // from here on only api issuers and caching are actived
 router.use(async function(req, res, next) {
+    if (!res.locals.restricted) {
+        next();
+        return
+    }
     if (!req.session.issuer?.api) {
         await session.registry.registerIssuer(req.session, "api", res.locals.session.api.uuid, "api")
     }
@@ -141,6 +163,10 @@ router.use("/status", routeStatus);
 router.use("/media", routeMedia);
 
 router.get("/:resource/status", function (req, res, next) {
+    if (!res.locals.restricted) {
+        next();
+        return
+    }
     const { resource } = req.params;
     const {
         permission,
@@ -158,6 +184,10 @@ router.get("/:resource/status", function (req, res, next) {
 })
 
 router.use("/:resource/*", async function(req, res, next) {
+    if (!res.locals.restricted) {
+        next();
+        return
+    }
     try {
         // evaluate wether the token was given the necessary permissions in the backend
         if (!res.locals.session.api.config.resource[req.params.resource]?.active) {
@@ -186,10 +216,10 @@ router.use("/:resource/*", async function(req, res, next) {
 const limit = rateLimit({
     windowMs: config.api.rate_limit.default_window,
     max: function(req, res) {
-        return res.locals.session.api.rate_limit ?? config.api.rate_limit.default_requests_per_window
+        return res.locals.session.api?.rate_limit ?? config.api.rate_limit.default_requests_per_window
     },
     message: function(req, res) {
-        return `you have reached your quota limit of ${res.locals.session.api.rate_limit ?? config.api.rate_limit.default_requests_per_window} request per 60 seconds`
+        return `you have reached your quota limit of ${res.locals.session.api?.rate_limit ?? config.api.rate_limit.default_requests_per_window} request per 60 seconds`
     },
     handler: function(req, res, next, options) {
         res.status(options.statusCode).send(options.message);
@@ -207,6 +237,10 @@ router.use("/*", function (req, res, next) {
 });
 
 router.use(async function(req, res, next) {
+    if (!res.locals.restricted) {
+        next();
+        return
+    }
     try {
         // get the cached context for the session id of the request
         let cachedContext = core.cache.session.get(res.locals.session.api.uuid, "api");
