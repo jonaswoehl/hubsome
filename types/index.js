@@ -750,6 +750,21 @@
  */
 
 /**
+ * @typedef {object} UserConfig
+ * @property {object} theme
+ * @property {"light" | "dark" | "auto"} theme.color
+ * @property {"blank" | "frost" | "circles"} theme.background
+ * @property {object} layout
+ * @property {object} layout.aside
+ * @property {boolean} layout.aside.open
+ * @property {object} layout.navigation
+ * @property {boolean} layout.navigation.open
+ * @property {object} layout.file
+ * @property {object} layout.file.browser
+ * @property {"list" | "grid"} layout.file.browser.layout
+ */
+
+/**
  * @typedef {object} APIConfigPermission
  * @property {boolean} edit
  * @property {boolean} read
@@ -821,10 +836,40 @@
  * @property {string} [updated_at]
  * @property {ResourceUUID} [updated_by]
  * @property {"order"} _resource
+ * @property {Field[]} field
  * @property {CartArticle[]} article
  * @property {Cart} cart
  * @property {Payment[]} payment
  * @property {object} issuer
+ * @property {object} total
+ * @property {object} total.net
+ * @property {number} total.net.price_sales
+ * @property {object} total.gross
+ * @property {number} total.gross.price_sales
+ * @property {OrderTaxItem[]} total.tax
+ * @property {number} total.amount
+ */
+
+/**
+ * @typedef {object} OrderTaxItem
+ * @property {number} rate
+ * @property {number} total
+ */
+
+/**
+ * @typedef {object} OrderArticleSnapshot
+ * @property {number} amount
+ * @property {number} price_sales
+ * @property {number} price_cost
+ * @property {object} total
+ * @property {object} total.net
+ * @property {number} total.net.price_sales
+ * @property {number} total.net.price_cost
+ * @property {number} tax_rate
+ * @property {string} currency
+ * @property {string} name
+ * @property {number | string} reference_number
+ * @property {string} comment
  */
 
 /**
@@ -1300,6 +1345,7 @@
  * @property {number} total.net.marge
  * @property {object} total.gross
  * @property {number} total.gross.price_sales
+ * @property {OrderArticleSnapshot} snapshot
  */
 
 /**
@@ -1335,10 +1381,16 @@
  * @property {string} html
  * @property {string} css
  * @property {string} js
+ * @property {Template[] | null} parent
+ * @property {boolean} inline_css
+ * @property {boolean} default
  * @property {string} [created_at]
  * @property {ResourceUUID} [created_by]
  * @property {string} [updated_at]
  * @property {ResourceUUID} [updated_by]
+ * @property {string | null} css_minified
+ * @property {string | null} js_minified
+ * @property {ResourceIdentifier} _resource
  */
 
 
