@@ -1,11 +1,11 @@
 import * as file from "../file/index.js";
 const database = {
-    file: file,
+    file: file
 };
 
 /**
- * 
- * @param {import("@hubsome/types").Theme} themeData 
+ *
+ * @param {import("@hubsome/types").Theme} themeData
  * @returns {Promise<import("@hubsome/types").Theme>}
  */
 async function extend(themeData) {

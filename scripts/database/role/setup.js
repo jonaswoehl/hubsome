@@ -66,11 +66,7 @@ export default {
             default: null
         }
     },
-    insert: [
-        new Insert("admin", "Administrator")
-    ]
-}
+    insert: [new Insert("admin", "Administrator")]
+};
 
-export {
-    uuidRoleAdmin
-}
+export { uuidRoleAdmin };

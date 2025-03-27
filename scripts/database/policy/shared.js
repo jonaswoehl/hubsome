@@ -4,24 +4,24 @@ import { extend as sharedExtend } from "../shared/data.js";
 const extendableResources = [
     {
         resource: "advisor",
-        code: "advisor",
+        code: "advisor"
     },
     {
         resource: "business",
-        code: "business",
+        code: "business"
     },
     {
         resource: "division",
-        code: "division",
+        code: "division"
     },
     {
         resource: "member",
-        code: "member",
+        code: "member"
     },
     {
         resource: "membership",
-        code: "membership",
-    },
+        code: "membership"
+    }
 ];
 
 /**
@@ -32,7 +32,7 @@ const extendableResources = [
 async function extend(policyItem) {
     try {
         policyItem.item = {
-            uuid: policyItem.uuid,
+            uuid: policyItem.uuid
         };
         await sharedExtend(policyItem.item, "policy", extendableResources);
         delete policyItem.item.uuid;

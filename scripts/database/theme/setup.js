@@ -2,7 +2,15 @@ import { create } from "../../shared/uuid.js";
 import { defaultThemeFileUuid } from "../file/setup.js";
 
 class Insert {
-    constructor(file_uuid, name, version, description, author, license, config) {
+    constructor(
+        file_uuid,
+        name,
+        version,
+        description,
+        author,
+        license,
+        config
+    ) {
         this.uuid = create();
         this.file_uuid = file_uuid;
         this.name = name;
@@ -89,6 +97,14 @@ export default {
     },
     check: ["JSON_VALID(config)"],
     insert: [
-        new Insert(defaultThemeFileUuid, "Default Theme", "0.0.1", "", "Jonas Woehl", "MIT", {})
+        new Insert(
+            defaultThemeFileUuid,
+            "Default Theme",
+            "0.0.1",
+            "",
+            "Jonas Woehl",
+            "MIT",
+            {}
+        )
     ]
-}
+};

@@ -7,100 +7,57 @@ const database = {
         data: fileData,
         shared: fileShared
     }
-}
+};
 /**
- * 
+ *
  * @returns {Promise<import("@hubsome/types").File[] | null>}
  */
-function get() {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM file"
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results.length > 0 ? results : null)
-            }
-        })
-    })
+async function get() {
+    const [rows] = await connection.query("SELECT * FROM file");
+    return rows.length > 0 ? rows : null;
 }
 
 /**
- * 
- * @param {string} kind 
+ *
+ * @param {string} kind
  * @returns {Promise<import("@hubsome/types").File[] | null>}
  */
-function getByKind(kind) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM file WHERE kind=?",
-            values: [kind]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results)
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
+async function getByKind(kind) {
+    const [rows] = await connection.query("SELECT * FROM file WHERE kind=?", [
+        kind
+    ]);
+    return rows.length > 0 ? rows : null;
 }
 
 /**
- * 
- * @param {string} path 
+ *
+ * @param {string} path
  * @returns {Promise<import("@hubsome/types").File[] | null>}
  */
-function getByPath(path) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM file WHERE path=? ORDER BY type ASC, name ASC",
-            values: [path]
-        }, async function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results)
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
+async function getByPath(path) {
+    const [rows] = await connection.query(
+        "SELECT * FROM file WHERE path=? ORDER BY type ASC, name ASC",
+        [path]
+    );
+    return rows.length > 0 ? rows : null;
 }
 
 /**
- * 
- * @param {string} pathRegex 
+ *
+ * @param {string} pathRegex
  * @returns {Promise<import("@hubsome/types").File[] | null>}
  */
-function getByPathRegex(pathRegex) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM file WHERE path REGEXP ? ORDER BY type ASC, path ASC, name ASC",
-            values: [pathRegex]
-        }, async function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results)
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
+async function getByPathRegex(pathRegex) {
+    const [rows] = await connection.query(
+        "SELECT * FROM file WHERE path REGEXP ? ORDER BY type ASC, path ASC, name ASC",
+        [pathRegex]
+    );
+    return rows.length > 0 ? rows : null;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} fileUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} fileUuid
  * @returns {Promise<>}
  */
 async function getRecurring(fileUuid) {
@@ -109,18 +66,18 @@ async function getRecurring(fileUuid) {
 }
 
 /**
- * 
- * @param {import("@hubsome/types").File} rootData 
+ *
+ * @param {import("@hubsome/types").File} rootData
  * @returns {Promise<import("@hubsome/types").File>}
  */
 async function extendRecurring(rootData) {
     rootData.content = await getChildren(rootData, true);
-    return rootData
+    return rootData;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").File} fileItem 
+ *
+ * @param {import("@hubsome/types").File} fileItem
  * @param {boolean} recursive defaults to true
  * @returns {Promise<File[] | null>}
  */
@@ -130,23 +87,19 @@ async function getChildren(fileItem, recursive) {
         const byPath = await getByPath(path.join(fileItem.path, fileItem.name));
         if (byPath) {
             for (const item of byPath) {
-                siblings.push(item)
+                siblings.push(item);
             }
         }
         if (recursive !== false && siblings.length > 0) {
             for (const item of siblings) {
-                siblings = [...siblings, ...(await getChildren(item, recursive) ?? [])];
+                siblings = [
+                    ...siblings,
+                    ...((await getChildren(item, recursive)) ?? [])
+                ];
             }
         }
     }
     return siblings.length > 0 ? siblings : null;
 }
 
-export { 
-    get, 
-    getByKind, 
-    getByPath, 
-    getByPathRegex, 
-    getRecurring, 
-    getChildren 
-}
+export { get, getByKind, getByPath, getByPathRegex, getRecurring, getChildren };

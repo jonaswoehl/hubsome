@@ -2,125 +2,68 @@ import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} cartUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} cartUuid
  * @returns {Promise<import("@hubsome/types").Cart>}
  */
-function get(cartUuid) {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM cart WHERE uuid=?",
-            values: [cartUuid]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results[0])
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
+async function get(cartUuid) {
+    const [rows] = await connection.query("SELECT * FROM cart WHERE uuid=?", [
+        cartUuid
+    ]);
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
 /**
- * 
+ *
  * @param {import("@hubsome/types").ResourceIdentifier} resource
  * @param {import("@hubsome/types").ResourceUUID} resourceUuid
- * @param {string} identifier 
+ * @param {string} identifier
  * @returns {Promise<import("@hubsome/types").Cart>}
  */
-function getByResource(resource, resourceUuid, identifier) {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM cart WHERE resource=? AND resource_uuid=? AND identifier=?",
-            values: [resource, resourceUuid, identifier ?? null]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results[0])
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
+async function getByResource(resource, resourceUuid, identifier) {
+    const [rows] = await connection.query(
+        "SELECT * FROM cart WHERE resource=? AND resource_uuid=? AND identifier=?",
+        [resource, resourceUuid, identifier ?? null]
+    );
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").Cart} cartData 
+ *
+ * @param {import("@hubsome/types").Cart} cartData
  * @returns {Promise<void>}
  */
-function create(cartData) {
-    return new Promise(function(resolve, reject) {
-        const {
-            uuid = shared.uuid.create(),
-            identifier = null,
-            resource,
-            resource_uuid
-        } = cartData;
-        connection.query({
-            sql: "INSERT INTO cart (uuid, identifier, resource_uuid, resource) VALUES (?, ?, ?, ?)",
-            values: [uuid, identifier, resource_uuid, resource]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function create(cartData) {
+    const {
+        uuid = shared.uuid.create(),
+        identifier = null,
+        resource,
+        resource_uuid
+    } = cartData;
+    await connection.query(
+        "INSERT INTO cart (uuid, identifier, resource_uuid, resource) VALUES (?, ?, ?, ?)",
+        [uuid, identifier, resource_uuid, resource]
+    );
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} uuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} uuid
  * @returns {Promise<void>}
  */
-function updateTimestamp(uuid) {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "UPDATE cart SET updated_at=NOW() WHERE uuid=?",
-            values: [uuid]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results)
-            }
-        })
-    })
+async function updateTimestamp(uuid) {
+    await connection.query("UPDATE cart SET updated_at=NOW() WHERE uuid=?", [
+        uuid
+    ]);
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} cartUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} cartUuid
  * @returns {Promise<void>}
  */
-function remove(cartUuid) {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "DELETE FROM cart WHERE uuid=?",
-            values: [cartUuid]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function remove(cartUuid) {
+    await connection.query("DELETE FROM cart WHERE uuid=?", [cartUuid]);
 }
 
-export {
-    create, 
-    get, 
-    getByResource, 
-    updateTimestamp, 
-    remove
-}
+export { create, get, getByResource, updateTimestamp, remove };

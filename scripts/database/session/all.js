@@ -8,36 +8,26 @@ const database = {
     business: business,
     member: member,
     user: user
-}
+};
 
 /**
- * 
+ *
  * @returns {Promise<import("@hubsome/types").Session[] | null>}
  */
-function get() {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM session"
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    for (const item of results) {
-                        item.data = JSON.parse(item.data)
-                    }
-                    resolve(results)
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
+async function get() {
+    const [rows] = await connection.query("SELECT * FROM session");
+    if (rows.length === 0) {
+        return null;
+    }
+    for (const item of rows) {
+        item.data = JSON.parse(item.data);
+    }
+    return rows;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ *
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
  * @returns {Promise<object[]>}
  */
 async function getResource(resource) {
@@ -45,23 +35,30 @@ async function getResource(resource) {
         // get all registered sessions
         const sessionAll = await get();
         if (sessionAll.length === 0) {
-            return null
+            return null;
         }
         const resourceArray = [];
         for (const sessionItem of sessionAll) {
             sessionItem.data = JSON.parse(sessionItem.data);
             if (resource in sessionItem.data) {
-                const resourceData = await database[resource].data.get(sessionItem.data[resource].uuid);
-                if ("business_uuid" in resourceData && resourceData.business_uuid !== null) {
-                    resourceData.business = await database.business.data.get(sessionItem.data[resource].business_uuid);
+                const resourceData = await database[resource].data.get(
+                    sessionItem.data[resource].uuid
+                );
+                if (
+                    "business_uuid" in resourceData &&
+                    resourceData.business_uuid !== null
+                ) {
+                    resourceData.business = await database.business.data.get(
+                        sessionItem.data[resource].business_uuid
+                    );
                 }
                 resourceData.session = sessionItem;
-                resourceArray.push(resourceData)
+                resourceArray.push(resourceData);
             }
         }
-        return resourceArray
+        return resourceArray;
     } catch (error) {
-        throw error
+        throw error;
     }
 }
 

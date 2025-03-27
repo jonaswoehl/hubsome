@@ -1,64 +1,39 @@
 import connection from "../setup/connection.js";
 
 /**
- * 
+ *
  * @returns {Promise<import("@hubsome/types").Business[] | null>}
  */
-function get() {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM business ORDER BY name ASC"
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error);
-            } else {
-                resolve(results.length > 0 ? results : null)
-            }
-        })
-    })
+async function get() {
+    const [rows] = await connection.query(
+        "SELECT * FROM business ORDER BY name ASC"
+    );
+    return rows.length > 0 ? rows : null;
 }
 
 /**
- * 
+ *
  * @returns {Promise<import("@hubsome/types").Business[] | null>}
  */
-function getActive() {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM business WHERE active=?",
-            values: [true]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results)
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
+async function getActive() {
+    const [rows] = await connection.query(
+        "SELECT * FROM business WHERE active=?",
+        [true]
+    );
+    return rows.length > 0 ? rows : null;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} membershipUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} membershipUuid
  * @returns {Promise<import("@hubsome/types").Business[] | null>}
  */
-function getByMembership(membershipUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM business WHERE membership_uuid=?",
-            values: [membershipUuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results)
-            }
-        })
-    })
+async function getByMembership(membershipUuid) {
+    const [rows] = await connection.query(
+        "SELECT * FROM business WHERE membership_uuid=?",
+        [membershipUuid]
+    );
+    return rows.length > 0 ? rows : null;
 }
 
 export { get, getActive, getByMembership };

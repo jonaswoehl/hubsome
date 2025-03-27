@@ -35,4 +35,4 @@ export default {
             on_update: "CURRENT_TIMESTAMP"
         }
     }
-}
+};

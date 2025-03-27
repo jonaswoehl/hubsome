@@ -68,7 +68,14 @@ export default {
         new Insert("Argentinien", "Südamerika", "Spanisch", "es", "ar", "arg"),
         new Insert("Australien", "Australien", "Englisch", "en", "au", "aus"),
         new Insert("Belarus", "Asien", "Russisch", "ru", "by", "blr"),
-        new Insert("Brasilien", "Südamerika", "Portugiesisch", "pt", "br", "bra"),
+        new Insert(
+            "Brasilien",
+            "Südamerika",
+            "Portugiesisch",
+            "pt",
+            "br",
+            "bra"
+        ),
         new Insert("Chile", "Südamerika", "Spanisch", "es", "cl", "chl"),
         new Insert("China", "Asien", "Chinesisch", "zh", "cn", "chn"),
         new Insert("Dänemark", "Europa", "Dänisch", "da", "dk", "dnk"),
@@ -88,7 +95,14 @@ export default {
         new Insert("Malta", "Europa", "Englisch", "en", "mt", "mlt"),
         new Insert("Mexiko", "Südamerika", "Spanisch", "es", "mx", "mex"),
         new Insert("Mongolei", "Asien", "Mongolisch", "mn", "mn", "mng"),
-        new Insert("Niederlande", "Europa", "Niederländisch", "nl", "nl", "nld"),
+        new Insert(
+            "Niederlande",
+            "Europa",
+            "Niederländisch",
+            "nl",
+            "nl",
+            "nld"
+        ),
         new Insert("Norwegen", "Europa", "Norwegisch", "no", "no", "nor"),
         new Insert("Österreich", "Europa", "Deutsch", "de", "at", "aut"),
         new Insert("Polen", "Europa", "Polnisch", "pl", "pl", "pol"),
@@ -107,12 +121,24 @@ export default {
         new Insert("Tschechien", "Europa", "Tschechisch", "cs", "cz", "cze"),
         new Insert("Türkei", "Europa", "Türkisch", "tr", "tr", "tur"),
         new Insert("USA", "Nordamerika", "Englisch", "en", "us", "usa"),
-        new Insert("Vereinigte Arabische Emirate", "Asien", "Arabisch", "ar", "ae", "are"),
-        new Insert("Vereinigtes Königreich", "Europa", "Englisch", "gb", "gb", "gbr"),
+        new Insert(
+            "Vereinigte Arabische Emirate",
+            "Asien",
+            "Arabisch",
+            "ar",
+            "ae",
+            "are"
+        ),
+        new Insert(
+            "Vereinigtes Königreich",
+            "Europa",
+            "Englisch",
+            "gb",
+            "gb",
+            "gbr"
+        ),
         new Insert("Vietnam", "Asien", "Vietnamesisch", "vi", "vn", "vnm")
     ]
-}
+};
 
-export {
-    uuidLocaleDefault
-}
+export { uuidLocaleDefault };

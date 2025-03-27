@@ -24,4 +24,4 @@ export default {
             default: "CURRENT_TIMESTAMP"
         }
     }
-}
+};

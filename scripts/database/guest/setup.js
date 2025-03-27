@@ -49,4 +49,4 @@ export default {
         }
     },
     check: ["JSON_VALID(config)"]
-}
+};

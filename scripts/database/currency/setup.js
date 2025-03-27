@@ -43,4 +43,4 @@ export default {
         new Insert("Euro", "eur", "€"),
         new Insert("Dollar (US)", "usd", "$")
     ]
-}
+};

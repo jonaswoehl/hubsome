@@ -3,7 +3,7 @@ import connection from "../../setup/connection.js";
 class Init {
     constructor() {
         this.robots = {
-            rules: [new RobotsRule()],
+            rules: [new RobotsRule()]
         };
     }
 }
@@ -20,26 +20,12 @@ class RobotsRule {
  *
  * @returns {Promise<import("@hubsome/types").SettingCoreSEO>}
  */
-function get() {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "SELECT * FROM setting WHERE kind=? AND type=?",
-                values: ["core", "seo"],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    try {
-                        resolve(JSON.parse(results[0].data));
-                    } catch (error) {
-                        reject(error);
-                    }
-                }
-            }
-        );
-    });
+async function get() {
+    const [rows] = await connection.query(
+        "SELECT * FROM setting WHERE kind=? AND type=?",
+        ["core", "seo"]
+    );
+    return rows.length > 0 ? JSON.parse(rows.at(0).data) : null;
 }
 
 /**
@@ -48,22 +34,11 @@ function get() {
  * @param {import("@hubsome/types").ResourceUUID} userUuid
  * @returns
  */
-function update(data, userUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "UPDATE setting SET data=?, updated_by=? WHERE kind=? AND type=?",
-                values: [JSON.stringify(data), userUuid, "core", "seo"],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve();
-                }
-            }
-        );
-    });
+async function update(data, userUuid) {
+    await connection.query(
+        "UPDATE setting SET data=?, updated_by=? WHERE kind=? AND type=?",
+        [JSON.stringify(data), userUuid, "core", "seo"]
+    );
 }
 
 export { Init, RobotsRule, get, update };

@@ -65,4 +65,4 @@ export default {
             default: null
         }
     }
-}
+};

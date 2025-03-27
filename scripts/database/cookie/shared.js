@@ -1,25 +1,25 @@
 import * as business from "../business/index.js";
 const database = {
-    business,
+    business
 };
 
 const typeValid = [
     {
         id: "essential",
-        name: "Essentiell",
+        name: "Essentiell"
     },
     {
         id: "functional",
-        name: "Funktionell",
+        name: "Funktionell"
     },
     {
         id: "performance",
-        name: "Leistung",
+        name: "Leistung"
     },
     {
         id: "marketing",
-        name: "Marketing",
-    },
+        name: "Marketing"
+    }
 ];
 
 /**

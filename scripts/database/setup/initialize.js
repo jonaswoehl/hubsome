@@ -1,18 +1,18 @@
 import connection from "./connection.js";
 import { connectionOptions } from "./connection.js";
 import * as config from "../../../config.js";
-import mysql from "mysql";
+import mysql from "mysql2/promise";
 /** @type {Object.<string,import("@hubsome/types").DatabaseCoreTableDefinition>} */
 import * as tablesCore from "../index.js";
-import Connection from "mysql/lib/Connection.js";
 
 /**
- * 
- * @param {import("@hubsome/types").DatabaseTablesDefinition | import("@hubsome/types").DatabaseCoreTableDefinition | null} [tables] 
- * @param {object} [options] 
+ *
+ * @param {import("@hubsome/types").DatabaseTablesDefinition | import("@hubsome/types").DatabaseCoreTableDefinition | null} [tables]
+ * @param {object} [options]
  * @param {boolean} [options.simulate] if true, actions are only logged to the console but no changes are made to the database
  * @param {import("@hubsome/types").DatabaseConnectionOptions} [options.connection] connection options to a database other than the core one can be passed in alongside the custom tables object
  * @param {boolean} [options.internal] indicates, wether the core database should be initialized, thus no tables input required in this case
+ * @param {boolean} [options.throw] asd
  * @returns {Promise<void>}
  */
 export default async function (tables, options) {
@@ -22,12 +22,12 @@ export default async function (tables, options) {
         internal: internalCall = false
     } = options ?? {};
     if (internalCall) {
-        tables = tablesCore
+        tables = tablesCore;
     }
     if (customConnection) {
         const { database: database_name } = customConnection;
-        /** @type {Connection} */
-        customConnection = mysql.createConnection({
+        /** @type {import("mysql2/promise").Connection} */
+        customConnection = await mysql.createConnection({
             ...customConnection,
             database: undefined
         });
@@ -36,18 +36,30 @@ export default async function (tables, options) {
     }
 
     if (simulate) {
-        const { character_set, collation } = await getDatabaseFormat(customConnection?.database ?? connectionOptions.database, customConnection);
+        const { character_set, collation } = await getDatabaseFormat(
+            customConnection?.database ?? connectionOptions.database,
+            customConnection
+        );
         if (character_set !== config.database.format.character_set) {
-            console.log(`would update character set (${character_set} not matching required character set ${config.database.format.character_set})`)
-        }        
+            const message = `would update character set (${character_set} not matching required character set ${config.database.format.character_set})`;
+            if (options.throw) {
+                throw message;
+            }
+            console.log(message);
+        }
         if (collation !== config.database.format.collation) {
-            console.log(`would update collation (${collation} not matching required collation ${config.database.format.collation})`)
+            const message = `would update collation (${collation} not matching required collation ${config.database.format.collation})`;
+            if (options.throw) {
+                throw message;
+            }
+            console.log(message);
         }
     } else {
-        await updateDatabaseFormat(customConnection?.database ?? connectionOptions.database, customConnection)
+        await updateDatabaseFormat(
+            customConnection?.database ?? connectionOptions.database,
+            customConnection
+        );
     }
-
-
 
     for (const table in tables) {
         if (internalCall) {
@@ -55,15 +67,24 @@ export default async function (tables, options) {
                 case "setup":
                     continue;
                 case "shared":
-                    const customResources = await getCustomResources(tables, customConnection);
+                    const customResources = await getCustomResources(
+                        tables,
+                        customConnection
+                    );
                     for (const resource of customResources) {
-                        const resourceData = await getCustomResourceData(resource, customConnection);
+                        const resourceData = await getCustomResourceData(
+                            resource,
+                            customConnection
+                        );
                         if (!resourceData) {
-                            throw `resource ${resource} not found in database`
+                            throw `resource ${resource} not found in database`;
                         }
-                        await checkTable(resourceData.template, resourceData.code)
+                        await checkTable(
+                            resourceData.template,
+                            resourceData.code
+                        );
                     }
-                    continue
+                    continue;
                 default:
                     await checkTable(table);
                     break;
@@ -72,83 +93,138 @@ export default async function (tables, options) {
     }
 
     /**
-     * 
-     * @param {string} table 
+     *
+     * @param {string} table
      * @param {string} [resource]
-     * @param {import("@hubsome/types").Resource} [resourceData]
      * @returns {Promise<void>}
      */
     async function checkTable(table, resource) {
-        const tableSetupInformation = internalCall ? tables[table].setup : tables[table];
+        const tableSetupInformation = internalCall
+            ? tables[table].setup
+            : tables[table];
         const columns = structuredClone(tableSetupInformation.column);
-        const { 
+        const {
             insert: inserts,
-            defaultInsertCheck, 
-            deleteColumnCheck 
+            defaultInsertCheck,
+            deleteColumnCheck
         } = tableSetupInformation;
         const exists = await tableExists(resource ?? table, customConnection);
         if (!exists) {
             if (simulate) {
-                console.log(`would create table ${table}`)
-                return
+                const message = `would create table ${table}`;
+                if (options.throw) {
+                    throw message;
+                }
+                console.log(message);
+                return;
             }
             await createTable(resource ?? table, columns, customConnection);
             if (inserts) {
                 for (const insert of inserts) {
-                    await createDefaultInsert(resource ?? table, insert, customConnection);
+                    await createDefaultInsert(
+                        resource ?? table,
+                        insert,
+                        customConnection
+                    );
                 }
             }
-            return
+            return;
         }
         for (const name in columns) {
             columns[name].name = name;
-            const exists = await columnExists(resource ?? table, columns[name], customConnection);
+            const exists = await columnExists(
+                resource ?? table,
+                columns[name],
+                customConnection
+            );
             if (exists) {
-                continue
+                continue;
             }
             if (simulate) {
-                console.log(`would create column ${name} in table ${resource ?? table}`)
-                continue
+                const message = `would create column ${name} in table ${resource ?? table}`;
+                if (options.throw) {
+                    throw message;
+                }
+                console.log(message);
+                continue;
             }
-            await createColumn(resource ?? table, columns[name], customConnection)
+            await createColumn(
+                resource ?? table,
+                columns[name],
+                customConnection
+            );
         }
-        const columnsExisting = await getColumns(resource ?? table, customConnection);
+        const columnsExisting = await getColumns(
+            resource ?? table,
+            customConnection
+        );
         for (const item of columnsExisting) {
-            const {
-                Field: name
-            } = item;
+            const { Field: name } = item;
             if (name in columns) {
-                continue
+                continue;
             }
             if (deleteColumnCheck) {
-                const passes = deleteColumnCheck[Symbol.toStringTag] === "AsyncFunction" ? await deleteColumnCheck(name) : deleteColumnCheck(name);
+                const passes =
+                    deleteColumnCheck[Symbol.toStringTag] === "AsyncFunction"
+                        ? await deleteColumnCheck(name)
+                        : deleteColumnCheck(name);
                 if (!passes) {
-                    continue
+                    continue;
                 }
             }
             if (resource) {
-                const resourceFields = await getCustomFields(resource, customConnection);
+                const resourceFields = await getCustomFields(
+                    resource,
+                    customConnection
+                );
                 if (!resourceFields || resourceFields.includes(item["Field"])) {
-                    continue
+                    continue;
                 }
             }
             if (simulate) {
-                console.log(`would delete column ${name} from table ${resource ?? table}`)
-                continue
+                const message = `would delete column ${name} from table ${resource ?? table}`;
+                if (options.throw) {
+                    throw message;
+                }
+                console.log(message);
+                continue;
             }
-            await deleteColumn(resource ?? table, item["Field"], customConnection)
+            await deleteColumn(
+                resource ?? table,
+                item["Field"],
+                customConnection
+            );
         }
-        if (inserts && defaultInsertCheck && typeof defaultInsertCheck === "function") {
-            const [ records, fields ] = await getAllRecords(resource ?? table, customConnection);
-            const [ insertArray, deleteArray ] = defaultInsertCheck(records, fields);
+        if (
+            inserts &&
+            defaultInsertCheck &&
+            typeof defaultInsertCheck === "function"
+        ) {
+            const [records, fields] = await getAllRecords(
+                resource ?? table,
+                customConnection
+            );
+            const [insertArray, deleteArray] = defaultInsertCheck(
+                records,
+                fields
+            );
             if (insertArray) {
                 for (const item of insertArray) {
-                    await createDefaultInsert(resource ?? table, item, customConnection)
+                    await createDefaultInsert(
+                        resource ?? table,
+                        item,
+                        customConnection
+                    );
                 }
             }
             if (deleteArray) {
                 for (const item of deleteArray) {
-                    await deleteDefaultInsert(resource ?? table, "id", item.id, customConnection)
+                    await deleteDefaultInsert(
+                        resource ?? table,
+                        "id",
+                        item.id,
+                        customConnection
+                    );
                 }
             }
         }
@@ -156,554 +232,395 @@ export default async function (tables, options) {
 }
 
 /**
- * 
+ *
  * @param {import("@hubsome/types").DatabaseTablesDefinition} tables
  * @param {import("@hubsome/types").ResourceTemplate} template
- * @param {Connection} [customConnection] 
+ * @param {import("mysql2/promise").Connection} [customConnection]
  * @returns {Promise<string[]>}
  */
 async function getCustomResources(tables, template, customConnection) {
     const tablesExisting = await getAllTables(customConnection);
-    return tablesExisting.filter(function(item) {
-        return item !== "setup" && !(item in tables)
-    })
+    return tablesExisting.filter(function (item) {
+        return item !== "setup" && !(item in tables);
+    });
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
- * @param {Connection} customConnection 
+ *
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
+ * @param {import("mysql2/promise").Connection} customConnection
  * @returns {Promise<import("@hubsome/types").Resource>}
  */
 async function getCustomResourceData(resource, customConnection) {
-    return new Promise(function(resolve, reject) {
-        (customConnection ?? connection).query({
-            sql: "SELECT * FROM resource WHERE code=?",
-            values: [resource]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results.length > 0 ? results.at(0) : null)
-            }
-        })
-
-    })
+    const [rows] = await (customConnection ?? connection).query(
+        "SELECT * FROM resource WHERE code=?",
+        [resource]
+    );
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
- * @param {Connection} customConnection 
+ *
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
+ * @param {import("mysql2/promise").Connection} customConnection
  * @returns {Promise<string[]>}
  */
 async function getCustomFields(resource, customConnection) {
-    return new Promise(function(resolve, reject) {
-        (customConnection ?? connection).query({
-            sql: "SELECT * FROM field WHERE resource=?",
-            values: [resource]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results.length > 0 ? results.map(function(item) {
-                    return item.code
-                }) : null)
-            }
-        })
-
-    })
+    const [rows] = await (customConnection ?? connection).query(
+        "SELECT * FROM field WHERE resource=?",
+        [resource]
+    );
+    return rows.length > 0
+        ? rows.map(function (item) {
+              return item.code;
+          })
+        : null;
 }
 
 /**
- * 
- * @param {string} tableName 
- * @param {Connection} [customConnection] 
- * @returns 
+ *
+ * @param {string} tableName
+ * @param {import("mysql2/promise").Connection} [customConnection]
+ * @returns
  */
-function tableExists(tableName, customConnection) {
-    return new Promise(function (resolve, reject) {
-        (customConnection ?? connection).query({
-            sql: "SHOW TABLES LIKE ?",
-            values: [tableName]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                switch (results.length) {
-                    case 0:
-                        resolve(false);
-                        break;
-                    case 1:
-                        resolve(true);
-                        break;
-                    default:
-                        throw `invalid result`;
-                }
-            }
-        })
-    })
+async function tableExists(tableName, customConnection) {
+    const [rows] = await (customConnection ?? connection).query(
+        "SHOW TABLES LIKE ?",
+        [tableName]
+    );
+    switch (rows.length) {
+        case 0:
+            return false;
+        case 1:
+            return true;
+        default:
+            throw "invalid result";
+    }
 }
 
 /**
- * 
- * @param {string} name 
- * @param {Connection} customConnection
+ *
+ * @param {string} name
+ * @param {import("mysql2/promise").Connection} customConnection
  * @returns {Promise<void>}
  */
-function createDatabase(name, customConnection) {
-    return new Promise(function(resolve, reject) {
-        customConnection.query({
-            sql: "CREATE DATABASE IF NOT EXISTS ?? CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci",
-            values: [name]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function createDatabase(name, customConnection) {
+    await customConnection.query(
+        "CREATE DATABASE IF NOT EXISTS ?? CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci",
+        [name]
+    );
 }
 
 /**
- * 
- * @param {string} name 
- * @param {Connection} customConnection
+ *
+ * @param {string} name
+ * @param {import("mysql2/promise").Connection} customConnection
  * @returns {Promise<void>}
  */
-function useDatabase(name, customConnection) {
-    return new Promise(function(resolve, reject) {
-        customConnection.query({
-            sql: "USE ??",
-            values: [name]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function useDatabase(name, customConnection) {
+    await customConnection.query("USE ??", [name]);
 }
 
 /**
- * 
- * @param {string} name 
- * @param {Connection} customConnection 
+ *
+ * @param {string} name
+ * @param {import("mysql2/promise").Connection} customConnection
  * @returns {Promise<import("@hubsome/types").DatabaseFormat>}
  */
-function getDatabaseFormat(name, customConnection) {
-    return new Promise(function(resolve, reject) {
-        (customConnection ?? connection).query({
-            sql: "SELECT * FROM INFORMATION_SCHEMA.SCHEMATA"
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                const schemaInformationDataset = results.find(function(item) {
-                    return item.SCHEMA_NAME === name
-                })
-                if (!schemaInformationDataset) {
-                    return reject(`no schema information found for ${name}`)
-                }
-                const schemaInformation = {
-                    character_set: schemaInformationDataset.DEFAULT_CHARACTER_SET_NAME,
-                    collation: schemaInformationDataset.DEFAULT_COLLATION_NAME
-                }
-                resolve(schemaInformation)
-            }
-        })
-    })
+async function getDatabaseFormat(name, customConnection) {
+    const [rows] = await (customConnection ?? connection).query(
+        "SELECT * FROM INFORMATION_SCHEMA.SCHEMATA"
+    );
+    const schemaInformationDataset = rows.find(function (item) {
+        return item.SCHEMA_NAME === name;
+    });
+    if (!schemaInformationDataset) {
+        throw `no schema information found for ${name}`;
+    }
+    const schemaInformation = {
+        character_set: schemaInformationDataset.DEFAULT_CHARACTER_SET_NAME,
+        collation: schemaInformationDataset.DEFAULT_COLLATION_NAME
+    };
+    return schemaInformation;
 }
 
 /**
- * 
- * @param {string} name 
- * @param {Connection} customConnection 
- * @returns 
+ *
+ * @param {string} name
+ * @param {import("mysql2/promise").Connection} customConnection
+ * @returns
  */
-function updateDatabaseFormat(name, customConnection) {
-    return new Promise(async function(resolve, reject) {
-        const { character_set, collation } = await getDatabaseFormat(name, customConnection);
-        if (character_set === config.database.format.character_set && collation === config.database.format.collation) {
-            console.log("character set and collation are up to date")
-            return resolve()
-        }
-        (customConnection ?? connection).query({
-            sql: "ALTER DATABASE ?? CHARACTER SET ?? COLLATE ??",
-            values: [name, config.database.format.character_set, config.database.format.collation]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function updateDatabaseFormat(name, customConnection) {
+    const { character_set, collation } = await getDatabaseFormat(
+        name,
+        customConnection
+    );
+    if (
+        character_set === config.database.format.character_set &&
+        collation === config.database.format.collation
+    ) {
+        console.log("character set and collation are up to date");
+        return;
+    }
+    await (customConnection ?? connection).query(
+        "ALTER DATABASE ?? CHARACTER SET ?? COLLATE ??",
+        [
+            name,
+            config.database.format.character_set,
+            config.database.format.collation
+        ]
+    );
 }
 
 /**
- * 
- * @param {string} tableName 
- * @param {Object.<string,import("@hubsome/types").DatabaseColumnDefinition>} columns 
- * @param {Connection} [customConnection] 
- * @returns 
+ *
+ * @param {string} tableName
+ * @param {Object.<string,import("@hubsome/types").DatabaseColumnDefinition>} columns
+ * @param {import("mysql2/promise").Connection} [customConnection]
+ * @returns
  */
-function createTable(tableName, columns, customConnection) {
-    return new Promise(function (resolve, reject) {
-        const primaryKey = [];
-        const uniqueKey = [];
-        const lines = [];
-        for (const item of Object.keys(columns)) {
-            let string = `${item} ${columns[item].type}`;
-            if (columns[item].unsigned) {
-                string += " UNSIGNED"
-            }
-            if (columns[item].auto_increment) {
-                string += " AUTO_INCREMENT"
-                primaryKey.push(item)
-            }
-            if (columns[item].unique && !columns[item].auto_increment) {
-                uniqueKey.push(item)
-            }
-            if (columns[item].default) {
-                switch (columns[item].default) {
-                    case "CURRENT_TIMESTAMP":
-                        string += ` DEFAULT ${columns[item].default}`
-                        break;
-                    default:
-                        string += ` DEFAULT '${columns[item].default}'`
-                        break;
-                }
-            }
-            if (columns[item].on_update) {
-                string += ` ON UPDATE ${columns[item].on_update}`
-            }
-            lines.push(string)
+async function createTable(tableName, columns, customConnection) {
+    const primaryKey = [];
+    const uniqueKey = [];
+    const lines = [];
+    for (const item of Object.keys(columns)) {
+        let string = `${item} ${columns[item].type}`;
+        if (columns[item].unsigned) {
+            string += " UNSIGNED";
         }
-        if (primaryKey.length > 0) {
-            lines.push(`PRIMARY KEY (${primaryKey.join(", ")})`)
+        if (columns[item].auto_increment) {
+            string += " AUTO_INCREMENT";
+            primaryKey.push(item);
         }
-        if (uniqueKey.length > 0) {
-            lines.push(`UNIQUE KEY (${uniqueKey.join(", ")})`)
+        if (columns[item].unique && !columns[item].auto_increment) {
+            uniqueKey.push(item);
         }
-        const queryCompiled = "CREATE TABLE ?? (" + lines.join(`,\n`) + "\n)";
-        const querySanitized = sanitizeQuery(queryCompiled);
-        (customConnection ?? connection).query({
-            sql: querySanitized,
-            values: [tableName]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
+        if (columns[item].default) {
+            switch (columns[item].default) {
+                case "CURRENT_TIMESTAMP":
+                    string += ` DEFAULT ${columns[item].default}`;
+                    break;
+                default:
+                    string += ` DEFAULT '${columns[item].default}'`;
+                    break;
             }
-        })
-    })
+        }
+        if (columns[item].on_update) {
+            string += ` ON UPDATE ${columns[item].on_update}`;
+        }
+        lines.push(string);
+    }
+    if (primaryKey.length > 0) {
+        lines.push(`PRIMARY KEY (${primaryKey.join(", ")})`);
+    }
+    if (uniqueKey.length > 0) {
+        lines.push(`UNIQUE KEY (${uniqueKey.join(", ")})`);
+    }
+    const queryCompiled = "CREATE TABLE ?? (" + lines.join(`,\n`) + "\n)";
+    const querySanitized = sanitizeQuery(queryCompiled);
+    await (customConnection ?? connection).query(querySanitized, [tableName]);
 }
 
 /**
- * 
- * @param {string} query 
+ *
+ * @param {string} query
  * @returns {string} the sanitized query
  */
 function sanitizeQuery(query) {
-    const querySanitized = query.replaceAll(/(?<=^|\s)(default|code)(?=\s)/gm, function(match) {
-        return `\`${match}\``
-    });
-    return querySanitized
-
+    const querySanitized = query.replaceAll(
+        /(?<=^|\s)(default|code)(?=\s)/gm,
+        function (match) {
+            return `\`${match}\``;
+        }
+    );
+    return querySanitized;
 }
 
 /**
- * 
- * @param {string} table 
- * @param {object} insertObject 
- * @param {Connection} [customConnection] 
- * @returns 
+ *
+ * @param {string} table
+ * @param {object} insertObject
+ * @param {import("mysql2/promise").Connection} [customConnection]
+ * @returns
  */
-function createDefaultInsert(table, insertObject, customConnection) {
-    return new Promise(function (resolve, reject) {
-        (customConnection ?? connection).query({
-            sql: "INSERT INTO ?? SET ?",
-            values: [table, insertObject]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function createDefaultInsert(table, insertObject, customConnection) {
+    await (customConnection ?? connection).query("INSERT INTO ?? SET ?", [
+        table,
+        insertObject
+    ]);
 }
 
 /**
- * 
- * @param {string} tableName 
- * @param {import("@hubsome/types").DatabaseColumnDefinition} columnData 
- * @param {Connection} [customConnection] 
+ *
+ * @param {string} tableName
+ * @param {import("@hubsome/types").DatabaseColumnDefinition} columnData
+ * @param {import("mysql2/promise").Connection} [customConnection]
  * @returns {Promise<void>}
  */
-function createColumn(tableName, columnData, customConnection) {
-    return new Promise(function (resolve, reject) {
-        let queryString = `ALTER TABLE ?? ADD COLUMN ${columnData.name} ${columnData.type}`;
-        if (columnData.unsigned) {
-            queryString += " UNSIGNED"
-        }
-        if (columnData.auto_increment) {
-            queryString += " AUTO INCREMENT"
-        }
-        if (columnData.default) {
-            queryString += ` DEFAULT ${columnData.default}`
-        }
-        if (columnData.on_update) {
-            queryString += ` ON UPDATE ${columnData.on_update}`
-        }
-        if (columnData.required) {
-            queryString += ` NOT NULL`
-        }
-        if (columnData.unique) {
-            queryString += ` UNIQUE`
-        }
-        const querySanitized = sanitizeQuery(queryString);
-        (customConnection ?? connection).query({
-            sql: querySanitized,
-            values: [tableName]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function createColumn(tableName, columnData, customConnection) {
+    let queryString = `ALTER TABLE ?? ADD COLUMN ${columnData.name} ${columnData.type}`;
+    if (columnData.unsigned) {
+        queryString += " UNSIGNED";
+    }
+    if (columnData.auto_increment) {
+        queryString += " AUTO INCREMENT";
+    }
+    if (columnData.default) {
+        queryString += ` DEFAULT ${columnData.default}`;
+    }
+    if (columnData.on_update) {
+        queryString += ` ON UPDATE ${columnData.on_update}`;
+    }
+    if (columnData.required) {
+        queryString += ` NOT NULL`;
+    }
+    if (columnData.unique) {
+        queryString += ` UNIQUE`;
+    }
+    const querySanitized = sanitizeQuery(queryString);
+    await (customConnection ?? connection).query(querySanitized, [tableName]);
 }
 
 /**
- * 
- * @param {string} tableName 
- * @param {Connection} [customConnection] 
+ *
+ * @param {string} tableName
+ * @param {import("mysql2/promise").Connection} [customConnection]
  * @returns {Promise<object[]>}
  */
-function getColumns(tableName, customConnection) {
-    return new Promise(function (resolve, reject) {
-        (customConnection ?? connection).query({
-            sql: "SHOW COLUMNS FROM ??",
-            values: [tableName]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                switch (results.length) {
-                    case 0:
-                        reject("no columns found");
-                        break;
-                    default:
-                        resolve(results);
-                        break;
-                }
-            }
-        })
-    })
+async function getColumns(tableName, customConnection) {
+    const [rows] = await (customConnection ?? connection).query(
+        "SHOW COLUMNS FROM ??",
+        [tableName]
+    );
+    switch (rows.length) {
+        case 0:
+            throw "no columns found";
+        default:
+            return rows;
+    }
 }
 
 /**
- * 
- * @param {string} tableName 
- * @param {string} columnName 
- * @param {Connection} [customConnection] 
+ *
+ * @param {string} tableName
+ * @param {string} columnName
+ * @param {import("mysql2/promise").Connection} [customConnection]
  * @returns {Promise<void>}
  */
-function deleteColumn(tableName, columnName, customConnection) {
-    return new Promise(async function (resolve, reject) {
-        try {
-            await dropIndex(tableName, columnName)
-        } catch(error) {}
-        (customConnection ?? connection).query({
-            sql: "ALTER TABLE ?? DROP COLUMN ??",
-            values: [tableName, columnName]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function deleteColumn(tableName, columnName, customConnection) {
+    try {
+        await dropIndex(tableName, columnName);
+    } catch (error) {}
+    await (customConnection ?? connection).query(
+        "ALTER TABLE ?? DROP COLUMN ??",
+        [tableName, columnName]
+    );
 }
 
 /**
- * 
- * @param {string} tableName 
- * @param {string} columnIdentifier 
- * @param {any} valueIdentifier 
- * @param {Connection} [customConnection] 
+ *
+ * @param {string} tableName
+ * @param {string} columnIdentifier
+ * @param {any} valueIdentifier
+ * @param {import("mysql2/promise").Connection} [customConnection]
  * @returns {Promise<void>}
  */
-function deleteDefaultInsert(tableName, columnIdentifier, valueIdentifier, customConnection) {
-    return new Promise(function(resolve, reject) {
-        (customConnection ?? connection).query({
-            sql: "DELETE FROM ?? WHERE ??=?",
-            values: [tableName, columnIdentifier, valueIdentifier]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function deleteDefaultInsert(
+    tableName,
+    columnIdentifier,
+    valueIdentifier,
+    customConnection
+) {
+    await (customConnection ?? connection).query("DELETE FROM ?? WHERE ??=?", [
+        tableName,
+        columnIdentifier,
+        valueIdentifier
+    ]);
 }
 
 /**
- * 
- * @param {string} tableName 
- * @param {string} columnName 
- * @param {Connection} [customConnection] 
+ *
+ * @param {string} tableName
+ * @param {string} columnName
+ * @param {import("mysql2/promise").Connection} [customConnection]
  * @returns {Promise<void>}
  */
-function dropIndex(tableName, columnName, customConnection) {
-    return new Promise(function(resolve, reject) {
-        (customConnection ?? connection).query({
-            sql: "ALTER TABLE ?? DROP INDEX ??",
-            values: [tableName, columnName]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function dropIndex(tableName, columnName, customConnection) {
+    await (customConnection ?? connection).query(
+        "ALTER TABLE ?? DROP INDEX ??",
+        [tableName, columnName]
+    );
 }
 
 /**
- * 
- * @param {string} tableName 
- * @param {object} columnData 
- * @param {Connection} [customConnection] 
+ *
+ * @param {string} tableName
+ * @param {object} columnData
+ * @param {import("mysql2/promise").Connection} [customConnection]
  * @returns {Promise<boolean>}
  */
-function columnExists(tableName, columnData, customConnection) {
-    return new Promise(function (resolve, reject) {
-        (customConnection ?? connection).query({
-            sql: "SHOW COLUMNS FROM ?? LIKE ?",
-            values: [tableName, columnData.name]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                switch (results.length) {
-                    case 0:
-                        resolve(false);
-                        break;
-                    case 1:
-                        resolve(true);
-                        break;
-                    default:
-                        reject(`invalid result`);
-                }
-            }
-        })
-    })
+async function columnExists(tableName, columnData, customConnection) {
+    const [rows] = await (customConnection ?? connection).query(
+        "SHOW COLUMNS FROM ?? LIKE ?",
+        [tableName, columnData.name]
+    );
+    switch (rows.length) {
+        case 0:
+            return false;
+        case 1:
+            return true;
+        default:
+            throw "invalid result";
+    }
 }
 
 /**
  * @param {string} tableName
- * @param {Connection} [customConnection]
+ * @param {import("mysql2/promise").Connection} [customConnection]
  * @returns {Promise<[[], []] | null>}
  */
-function getAllRecords(tableName, customConnection) {
-    return new Promise(function(resolve, reject) {
-        (customConnection ?? connection).query({
-            sql: "SELECT * FROM ??",
-            values: [tableName]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                switch (results.length) {
-                    case 0:
-                        resolve(null);
-                        break;
-                    default:
-                        resolve([results, fields]);
-                        break;
-                }
-            }
-        })
-    })
+async function getAllRecords(tableName, customConnection) {
+    const [rows, fields] = await (customConnection ?? connection).query(
+        "SELECT * FROM ??",
+        [tableName]
+    );
+    return rows.length > 0 ? [rows, fields] : null;
 }
 
 /**
- * 
- * @param {Connection} [customConnection]
+ *
+ * @param {import("mysql2/promise").Connection} [customConnection]
  * @returns {Promise<string[]>}
  */
-function getAllTables(customConnection) {
-    return new Promise(function (resolve, reject) {
-        (customConnection ?? connection).query({
-            sql: "SHOW TABLES"
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results.map(function(item) {
-                    return Object.values(item).at(0)
-                }))
-            }
-        })
-    })
+async function getAllTables(customConnection) {
+    const [rows] = await connection.query("SHOW TABLES");
+    return rows.map(function (item) {
+        return Object.values(item).at(0);
+    });
 }
 
 /**
- * 
- * @param {string} nameOld 
- * @param {string} nameNew 
- * @param {Connection} [customConnection] 
+ *
+ * @param {string} nameOld
+ * @param {string} nameNew
+ * @param {import("mysql2/promise").Connection} [customConnection]
  * @returns {Promise<void>}
  */
-function renameTable(nameOld, nameNew, customConnection) {
-    return new Promise(function(resolve, reject) {
-        (customConnection ?? connection).query({
-            sql: "RENAME TABLE ?? TO ??",
-            values: [nameOld, nameNew]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function renameTable(nameOld, nameNew, customConnection) {
+    await (customConnection ?? connection).query("RENAME TABLE ?? TO ??", [
+        nameOld,
+        nameNew
+    ]);
 }
 
 /**
- * 
- * @param {string} tableName 
- * @param {Connection} [customConnection] 
+ *
+ * @param {string} tableName
+ * @param {import("mysql2/promise").Connection} [customConnection]
  * @returns {Promise<void>}
  */
-function deleteTable(tableName, customConnection) {
-    return new Promise(function(resolve, reject) {
-        (customConnection ?? connection).query({
-            sql: "DROP TABLE ??",
-            values: [tableName]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function deleteTable(tableName, customConnection) {
+    await (customConnection ?? connection).query("DROP TABLE ??", [tableName]);
 }
 
-export {
-    createTable,
-    renameTable,
-    deleteTable,
-    getColumns,
-    tableExists
-}
+export { createTable, renameTable, deleteTable, getColumns, tableExists };

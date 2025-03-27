@@ -3,7 +3,7 @@ import * as event from "../event/index.js";
 import * as token from "../token/index.js";
 const database = {
     event: event,
-    token: token,
+    token: token
 };
 import * as shared from "../../shared/index.js";
 
@@ -16,40 +16,32 @@ import * as shared from "../../shared/index.js";
  * @param {import("@hubsome/types").ResourceUUID} userUuid
  * @returns {Promise<void>}
  */
-function create(name, resource, resourceUuid, message, userUuid) {
-    return new Promise(async function (resolve, reject) {
-        const shareUuid = shared.uuid.create();
-        const token = shared.token.create(4);
-        await database.token.data.register({
+async function create(name, resource, resourceUuid, message, userUuid) {
+    const shareUuid = shared.uuid.create();
+    const token = shared.token.create(4);
+    await database.token.data.register(
+        {
             resource: "share",
             resource_uuid: shareUuid,
             type: "access",
             token
-        }, null);
-        let tokenData = await database.token.data.getByToken(token);
-        connection.query(
-            {
-                sql: "INSERT INTO share (uuid, name, resource, resource_uuid, message, token_uuid, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                values: [
-                    shareUuid,
-                    name,
-                    resource,
-                    resourceUuid,
-                    message,
-                    tokenData.uuid,
-                    userUuid,
-                ],
-            },
-            async function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    await event.data.create("share", shareUuid, "create");
-                    resolve();
-                }
-            }
-        );
-    });
+        },
+        null
+    );
+    const tokenData = await database.token.data.getByToken(token);
+    await connection.query(
+        "INSERT INTO share (uuid, name, resource, resource_uuid, message, token_uuid, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        [
+            shareUuid,
+            name,
+            resource,
+            resourceUuid,
+            message,
+            tokenData.uuid,
+            userUuid
+        ]
+    );
+    await event.data.create("share", shareUuid, "create");
 }
 
 /**
@@ -57,51 +49,22 @@ function create(name, resource, resourceUuid, message, userUuid) {
  * @param {import("@hubsome/types").ResourceUUID} shareUuid
  * @returns {Promise<import("@hubsome/types").Share>}
  */
-function get(shareUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "SELECT * FROM share WHERE uuid=?",
-                values: [shareUuid],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    if (results.length > 0) {
-                        resolve(results[0]);
-                    } else {
-                        resolve(null);
-                    }
-                }
-            }
-        );
-    });
+async function get(shareUuid) {
+    const [rows] = await connection.query("SELECT * FROM share WHERE uuid=?", [
+        shareUuid
+    ]);
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} shareUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} shareUuid
  * @returns {Promise<void>}
  */
-function remove(shareUuid) {
-    return new Promise(async function (resolve, reject) {
-        let shareData = await get(shareUuid);
-        connection.query(
-            {
-                sql: "DELETE FROM share WHERE uuid=?",
-                values: [shareUuid],
-            },
-            async function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    await database.token.data.remove(shareData.token_uuid);
-                    resolve();
-                }
-            }
-        );
-    });
+async function remove(shareUuid) {
+    const shareData = await get(shareUuid);
+    await connection.query("DELETE FROM share WHERE uuid=?", [shareUuid]);
+    await database.token.data.remove(shareData.token_uuid);
 }
 
 export { get, create, remove };

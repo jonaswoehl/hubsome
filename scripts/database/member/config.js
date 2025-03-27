@@ -5,8 +5,8 @@ class Init {
         this.email = {
             update: {
                 all: true,
-                share: true,
-            },
+                share: true
+            }
         };
         this.custom = {};
     }
@@ -67,111 +67,66 @@ async function repair(memberUuid) {
  * @param {import("@hubsome/types").ResourceUUID} memberUuid
  * @returns {Promise<Init>}
  */
-function get(memberUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "SELECT * FROM member WHERE uuid=?",
-                values: [memberUuid],
-            },
-            async function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    const config = JSON.parse(results[0].config);
-                    if (validateConfig(config)) {
-                        resolve(config);
-                    } else {
-                        await repair(memberUuid);
-                        resolve(new Init());
-                    }
-                }
-            }
-        );
-    });
+async function get(memberUuid) {
+    const [rows] = await connection.query("SELECT * FROM member WHERE uuid=?", [
+        memberUuid
+    ]);
+    if (rows.length === 0) {
+        throw `member with uuid ${memberUuid} not found`;
+    }
+    const config = JSON.parse(rows.at(0).config);
+    if (validateConfig(config)) {
+        return config;
+    }
+    await repair(memberUuid);
+    return new Init();
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} memberUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} memberUuid
  * @returns {Promise<Init["custom"]>}
  */
-function getCustom(memberUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "SELECT * FROM member WHERE uuid=?",
-                values: [memberUuid],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    let result = null;
-                    if (results[0].config !== null) {
-                        let config = JSON.parse(results[0].config);
-                        if ("custom" in config) {
-                            result = config.custom;
-                        }
-                    }
-                    resolve(result);
-                }
-            }
-        );
-    });
+async function getCustom(memberUuid) {
+    const [rows] = await connection.query("SELECT * FROM member WHERE uuid=?", [
+        memberUuid
+    ]);
+    if (rows.length === 0) {
+        throw `member with uuid ${memberUuid} not found`;
+    }
+    if (!rows.at(0).config) {
+        return null;
+    }
+    const config = JSON.parse(rows.at(0).config);
+    return config.custom ?? null;
 }
 
 /**
- * 
- * @param {Init["custom"]} configCustom 
- * @param {import("@hubsome/types").ResourceUUID} memberUuid 
+ *
+ * @param {Init["custom"]} configCustom
+ * @param {import("@hubsome/types").ResourceUUID} memberUuid
  * @returns {Promise<void>}
  */
-function updateCustom(configCustom, memberUuid) {
-    return new Promise(async function (resolve, reject) {
-        let config = await get(memberUuid);
-        if (config == null) {
-            config = new Init();
-        }
-        config.custom = configCustom;
-        connection.query(
-            {
-                sql: "UPDATE member SET config=? WHERE uuid=?",
-                values: [JSON.stringify(config), memberUuid],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve();
-                }
-            }
-        );
-    });
+async function updateCustom(configCustom, memberUuid) {
+    const config = (await get(memberUuid)) ?? new Init();
+    config.custom = configCustom;
+    await connection.query("UPDATE member SET config=? WHERE uuid=?", [
+        JSON.stringify(config),
+        memberUuid
+    ]);
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} memberUuid 
- * @param {Init} configUpdated 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} memberUuid
+ * @param {Init} configUpdated
  * @returns {Promise<void>}
  */
-function update(memberUuid, configUpdated) {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "UPDATE member SET config=? WHERE uuid=?",
-                values: [JSON.stringify(configUpdated), memberUuid],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve();
-                }
-            }
-        );
-    });
+async function update(memberUuid, configUpdated) {
+    await connection.query("UPDATE member SET config=? WHERE uuid=?", [
+        JSON.stringify(configUpdated),
+        memberUuid
+    ]);
 }
 
 export { Init, get, getCustom, update, updateCustom };

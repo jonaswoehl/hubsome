@@ -28,7 +28,7 @@ export default {
         },
         created_at: {
             type: "TIMESTAMP",
-            default:"CURRENT_TIMESTAMP"
+            default: "CURRENT_TIMESTAMP"
         },
         created_by: {
             type: "VARCHAR(36)",
@@ -44,4 +44,4 @@ export default {
         }
     },
     check: null
-}
+};

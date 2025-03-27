@@ -1,45 +1,23 @@
 import connection from "../setup/connection.js";
 
 /**
- * 
+ *
  * @returns {Promise<import("@hubsome/types").Post[] | null>}
  */
-function get() {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "SELECT * FROM post",
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve(results.length > 0 ? results : null);
-                }
-            }
-        );
-    });
+async function get() {
+    const [rows] = await connection.query("SELECT * FROM post");
+    return rows.length > 0 ? rows : null;
 }
 
 /**
- * 
+ *
  * @returns {Promise<import("@hubsome/types").Post[] | null>}
  */
-function getFeatured() {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "SELECT * FROM post WHERE featured=true",
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve(results.length > 0 ? results : null);
-                }
-            }
-        );
-    });
+async function getFeatured() {
+    const [rows] = await connection.query(
+        "SELECT * FROM post WHERE featured=true"
+    );
+    return rows.length > 0 ? rows : null;
 }
 
 export { get, getFeatured };

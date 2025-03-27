@@ -42,11 +42,11 @@ class Init {
             token: "Token",
             unit: "Einheit",
             user: "Backend-Nutzer",
-            voucher: "Gutschein-Code",
+            voucher: "Gutschein-Code"
         };
         this.action = {
             add: "Hinzufügen",
-            delete: "Löschen",
+            delete: "Löschen"
         };
     }
 }
@@ -55,23 +55,12 @@ class Init {
  *
  * @returns {Promise<import("@hubsome/types").SettingCoreTerminology>}
  */
-function get() {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "SELECT * FROM setting WHERE kind=? AND type=?",
-                values: ["core", "terminology"],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    let terminology = JSON.parse(results[0].data);
-                    resolve(terminology);
-                }
-            }
-        );
-    });
+async function get() {
+    const [rows] = await connection.query(
+        "SELECT * FROM setting WHERE kind=? AND type=?",
+        ["core", "terminology"]
+    );
+    return rows.length > 0 ? JSON.parse(rows.at(0).data) : null;
 }
 
 /**
@@ -90,22 +79,11 @@ async function updateResource(resourceData) {
  * @param {import("@hubsome/types").SettingCoreTerminology} data
  * @returns {Promise<void>}
  */
-function update(data) {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "UPDATE setting SET data=? WHERE kind=? AND type=?",
-                values: [JSON.stringify(data), "core", "terminology"],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve();
-                }
-            }
-        );
-    });
+async function update(data) {
+    await connection.query(
+        "UPDATE setting SET data=? WHERE kind=? AND type=?",
+        [JSON.stringify(data), "core", "terminology"]
+    );
 }
 
 export { Init, get, updateResource };

@@ -11,8 +11,8 @@ const database = {
     country,
     member,
     membership,
-    order,
-}
+    order
+};
 
 /** @type {import("@hubsome/types").ExtendableResource[]} */
 const extendableResources = [
@@ -24,54 +24,67 @@ const extendableResources = [
         resource: "tag",
         code: "tag"
     }
-]
+];
 
 /**
- * 
- * @param {import("@hubsome/types").Business} businessItem 
- * @param {object} [options] 
+ *
+ * @param {import("@hubsome/types").Business} businessItem
+ * @param {object} [options]
  * @returns {Promise<import("@hubsome/types").Business>}
  */
 async function extend(businessItem, options) {
     try {
-        businessItem.country = businessItem.country_uuid ? await database.country.data.get(businessItem.country_uuid) : null;
-        
-        await sharedExtend(businessItem, "business", extendableResources, options);
+        businessItem.country = businessItem.country_uuid
+            ? await database.country.data.get(businessItem.country_uuid)
+            : null;
 
-        businessItem.order = await database.order.all.getByResource("business", businessItem.uuid);
+        await sharedExtend(
+            businessItem,
+            "business",
+            extendableResources,
+            options
+        );
+
+        businessItem.order = await database.order.all.getByResource(
+            "business",
+            businessItem.uuid
+        );
         if (businessItem.order) {
             for (const order of businessItem.order) {
                 await database.order.shared.extend(order);
                 businessItem.order.push(order);
             }
         }
-        businessItem.api = await database.api.all.getByResource("business", businessItem.uuid);
+        businessItem.api = await database.api.all.getByResource(
+            "business",
+            businessItem.uuid
+        );
         if (businessItem.api) {
             for (const apiItem of businessItem.api) {
-                await database.api.shared.extend(apiItem)
-                const orderViaAPI = await database.order.all.getByResource("api", apiItem.uuid);
+                await database.api.shared.extend(apiItem);
+                const orderViaAPI = await database.order.all.getByResource(
+                    "api",
+                    apiItem.uuid
+                );
                 if (!orderViaAPI) {
-                    continue
+                    continue;
                 }
                 if (!businessItem.order) {
                     businessItem.order = [];
                 }
                 for (const order of orderViaAPI) {
                     await database.order.shared.extend(order);
-                    businessItem.order.push(order)
+                    businessItem.order.push(order);
                 }
             }
         }
         markField("business", businessItem);
         await extendFieldData(businessItem);
         businessItem._resource = "business";
-        return businessItem
-    } catch(error) {
-        throw error
+        return businessItem;
+    } catch (error) {
+        throw error;
     }
 }
 
-export {
-    extend,
-    extendableResources
-}
+export { extend, extendableResources };

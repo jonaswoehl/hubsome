@@ -1,13 +1,11 @@
 /**
- * 
- * @param {import("@hubsome/types").Token} tokenItem 
+ *
+ * @param {import("@hubsome/types").Token} tokenItem
  * @returns {import("@hubsome/types").Token}
  */
 function extend(tokenItem) {
     tokenItem._resource = "token";
-    return tokenItem
+    return tokenItem;
 }
 
-export {
-    extend
-}
+export { extend };

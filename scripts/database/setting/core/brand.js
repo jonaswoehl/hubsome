@@ -3,7 +3,7 @@ import connection from "../../setup/connection.js";
 class Init {
     constructor() {
         this.business = {
-            uuid: null,
+            uuid: null
         };
     }
 }
@@ -12,22 +12,12 @@ class Init {
  *
  * @returns {Promise<import("@hubsome/types").SettingCoreBrand>}
  */
-function get() {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "SELECT * FROM setting WHERE kind=? AND type=?",
-                values: ["core", "brand"],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve(JSON.parse(results[0].data));
-                }
-            }
-        );
-    });
+async function get() {
+    const [rows] = await connection.query(
+        "SELECT * FROM setting WHERE kind=? AND type=?",
+        ["core", "brand"]
+    );
+    return rows.length > 0 ? JSON.parse(rows.at(0).data) : null;
 }
 
 /**
@@ -43,9 +33,9 @@ async function getBusiness() {
 }
 
 /**
- * 
+ *
  * @param {import("@hubsome/types").ResourceUUID} businessUuid
- * @returns {Promise<void>} 
+ * @returns {Promise<void>}
  */
 async function updateBusiness(businessUuid) {
     const brandData = await get();
@@ -54,26 +44,15 @@ async function updateBusiness(businessUuid) {
 }
 
 /**
- * 
- * @param {import("@hubsome/types").SettingCoreBrand} data 
+ *
+ * @param {import("@hubsome/types").SettingCoreBrand} data
  * @returns {Promise<void>}
  */
-function update(data) {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "UPDATE setting SET data=? WHERE kind=? AND type=?",
-                values: [JSON.stringify(data), "core", "brand"],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve();
-                }
-            }
-        );
-    });
+async function update(data) {
+    await connection.query(
+        "UPDATE setting SET data=? WHERE kind=? AND type=?",
+        [JSON.stringify(data), "core", "brand"]
+    );
 }
 
 export { Init, get, getBusiness, updateBusiness };

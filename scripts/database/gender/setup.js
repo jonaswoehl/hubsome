@@ -49,4 +49,4 @@ export default {
         new Insert("Weiblich", "Sehr geehrte Frau", "Hallo Frau", "f"),
         new Insert("Divers", "Sehr geehrte/r", "Hallo", "d")
     ]
-}
+};

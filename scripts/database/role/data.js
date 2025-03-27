@@ -2,152 +2,86 @@ import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
 /**
- * 
- * @param {import("@hubsome/types").Role} roleData 
+ *
+ * @param {import("@hubsome/types").Role} roleData
  * @returns {Promise<void>}
  */
-function create(roleData) {
-    return new Promise(function (resolve, reject) {
-        const {
-            uuid = shared.uuid.create(),
-            code,
-            name,
-            created_by
-        } = roleData;
-        for (const key in roleData) {
-            if (roleData[key] === undefined) {
-                throw `missing ${key}`
-            }
+async function create(roleData) {
+    const { uuid = shared.uuid.create(), code, name, created_by } = roleData;
+    for (const key in roleData) {
+        if (roleData[key] === undefined) {
+            throw `missing ${key}`;
         }
-        connection.query({
-            sql: "INSERT INTO role (uuid, code, name, created_by) VALUES (?, ?, ?, ?)",
-            values: [uuid, code, name, created_by]
-        }, async function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve();
-            }
-        })
-    })
+    }
+    await connection.query(
+        "INSERT INTO role (uuid, code, name, created_by) VALUES (?, ?, ?, ?)",
+        [uuid, code, name, created_by]
+    );
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} roleUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} roleUuid
  * @returns {Promise<import("@hubsome/types").Role>}
  */
-function get(roleUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM role WHERE uuid=?",
-            values: [roleUuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results[0])
-            }
-        })
-    })
+async function get(roleUuid) {
+    const [rows] = await connection.query("SELECT * FROM role WHERE uuid=?", [
+        roleUuid
+    ]);
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} roleUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} roleUuid
  * @returns {Promise<import("@hubsome/types").User[] | null>}
  */
-function getUser(roleUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM user WHERE role_uuid=?",
-            values: [roleUuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results.length > 0 ? results : null)
-            }
-        })
-    })
+async function getUser(roleUuid) {
+    const [rows] = await connection.query(
+        "SELECT * FROM user WHERE role_uuid=?",
+        [roleUuid]
+    );
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} roleUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} roleUuid
  * @returns {Promise<number>}
  */
-function getUserCount(roleUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT COUNT(*) FROM user WHERE role_uuid=?",
-            values: [roleUuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results[0]["COUNT(*)"])
-            }
-        })
-    })
+async function getUserCount(roleUuid) {
+    const [rows] = await connection.query(
+        "SELECT COUNT(*) FROM user WHERE role_uuid=?",
+        [roleUuid]
+    );
+    return rows.length > 0 ? rows.at(0)["COUNT(*)"] : null;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").Role} roleData 
+ *
+ * @param {import("@hubsome/types").Role} roleData
  * @returns {Promise<void>}
  */
-function update(roleData) {
-    return new Promise(function (resolve, reject) {
-        const {
-            uuid,
-            code,
-            name,
-            updated_by
-        } = roleData;
-        for (const key in roleData) {
-            if (roleData[key] === undefined) {
-                throw `missing ${key}`
-            }
+async function update(roleData) {
+    const { uuid, code, name, updated_by } = roleData;
+    for (const key in roleData) {
+        if (roleData[key] === undefined) {
+            throw `missing ${key}`;
         }
-        connection.query({
-            sql: "UPDATE role SET code=?, name=?, updated_by=? WHERE uuid=?",
-            values: [code, name, updated_by, uuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+    }
+    await connection.query(
+        "UPDATE role SET code=?, name=?, updated_by=? WHERE uuid=?",
+        [code, name, updated_by, uuid]
+    );
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} uuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} uuid
  * @returns {Promise<void>}
  */
-function remove (uuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "DELETE FROM role WHERE uuid=?",
-            values: [uuid]
-        }, function (error) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function remove(uuid) {
+    await connection.query("DELETE FROM role WHERE uuid=?", [uuid]);
 }
 
-export { 
-    create, 
-    get, 
-    getUser, 
-    getUserCount, 
-    update,
-    remove
-};
+export { create, get, getUser, getUserCount, update, remove };

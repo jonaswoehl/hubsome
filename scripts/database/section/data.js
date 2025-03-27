@@ -1,104 +1,51 @@
 import connection from "../setup/connection.js";
 
 /**
- * 
- * @param {import("@hubsome/types").Section} sectionData 
+ *
+ * @param {import("@hubsome/types").Section} sectionData
  * @returns {Promise<void>}
  */
-function create(sectionData) {
-    return new Promise(function(resolve, reject) {
-        const {
-            uuid,
-            title = null,
-            subdivided,
-            created_by
-        } = sectionData;
-        connection.query({
-            sql: "INSERT INTO section (uuid, title, subdivided, created_by) VALUES (?, ?, ?, ?)",
-            values: [uuid, title, subdivided, created_by]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function create(sectionData) {
+    const { uuid, title = null, subdivided, created_by } = sectionData;
+    await connection.query(
+        "INSERT INTO section (uuid, title, subdivided, created_by) VALUES (?, ?, ?, ?)",
+        [uuid, title, subdivided, created_by]
+    );
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} sectionUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} sectionUuid
  * @returns {Promise<import("@hubsome/types").Section | null>}
  */
-function get(sectionUuid) {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM section WHERE uuid=?",
-            values: [sectionUuid]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results[0])
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
+async function get(sectionUuid) {
+    const [rows] = await connection.query(
+        "SELECT * FROM section WHERE uuid=?",
+        [sectionUuid]
+    );
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").Section} sectionData 
+ *
+ * @param {import("@hubsome/types").Section} sectionData
  * @returns {Promise<void>}
  */
-function update(sectionData) {
-    return new Promise(function(resolve, reject) {
-        const {
-            uuid,
-            title,
-            subdivided,
-            updated_by
-        } = sectionData;
-        connection.query({
-            sql: "UPDATE section SET title=?, subdivided=?, updated_by=? WHERE uuid=?",
-            values: [title, subdivided, updated_by, uuid]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function update(sectionData) {
+    const { uuid, title, subdivided, updated_by } = sectionData;
+    await connection.query(
+        "UPDATE section SET title=?, subdivided=?, updated_by=? WHERE uuid=?",
+        [title, subdivided, updated_by, uuid]
+    );
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} sectionUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} sectionUuid
  * @returns {Promise<void>}
  */
-function remove(sectionUuid) {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "DELETE FROM section WHERE uuid=?",
-            values: [sectionUuid]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function remove(sectionUuid) {
+    await connection.query("DELETE FROM section WHERE uuid=?", [sectionUuid]);
 }
 
-export {
-    get, 
-    update, 
-    create, 
-    remove
-}
+export { get, update, create, remove };

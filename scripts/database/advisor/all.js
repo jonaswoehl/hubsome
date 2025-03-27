@@ -6,89 +6,41 @@ const database = {
         shared: advisorShared
     },
     division: division
+};
+
+async function get() {
+    const [rows] = await connection.query("SELECT * FROM advisor");
+    return rows.length > 0 ? rows : null;
 }
 
-function get() {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM advisor"
-        }, async function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results.length > 0 ? results : null)
-            }
-        })
-    })
+async function getActive() {
+    const [rows] = await connection.query(
+        "SELECT * FROM advisor WHERE active=?",
+        [true]
+    );
+    if (rows.length > 0) {
+        for (const item of rows) {
+            await database.advisor.shared.extend(item);
+        }
+    }
+    return rows;
 }
 
-function getActive() {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM advisor WHERE active=?",
-            values: [true]
-        }, async function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    for (const item of results) {
-                        await database.advisor.shared.extend(item)
-                    }
-                }
-                resolve(results)
-            }
-        })
-    })
+async function getByDivision(divisionUuid) {
+    const [rows] = await connection.query(
+        "SELECT * FROM advisor WHERE division_uuid=?",
+        [divisionUuid]
+    );
+    return rows;
 }
 
-function getByDivision(divisionUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM advisor WHERE division_uuid=?",
-            values: [divisionUuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results)
-            }
-        })
-    })
-}
-
-function getByDivisionCode(divisionCode) {
-    return new Promise(async function (resolve, reject) {
-        const divisionData = await database.division.data.getByCode(divisionCode);
-        connection.query({
-            sql: "SELECT * FROM advisor WHERE division_uuid=?",
-            values: [divisionData.uuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results)
-            }
-        })
-    })
-}
-
-// --------------------
-// shared function that resolves all columns in the "article" table
-// --------------------
-function getColumns() {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SHOW COLUMNS FROM ??",
-            values: ["advisor"]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results)
-            }
-        })
-    })
+async function getByDivisionCode(divisionCode) {
+    const divisionData = await database.division.data.getByCode(divisionCode);
+    const [rows] = await connection.query(
+        "SELECT * FROM advisor WHERE division_uuid=?",
+        [divisionData.uuid]
+    );
+    return rows.length > 0 ? rows : null;
 }
 
 export { get, getActive, getByDivision, getByDivisionCode };

@@ -6,26 +6,12 @@ import { create as createUuid } from "../../shared/uuid.js";
  * @param {import("@hubsome/types").ResourceUUID} taxRateUuid
  * @returns {Promise<import("@hubsome/types").TaxRate | null>}
  */
-function get(taxRateUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "SELECT * FROM tax_rate WHERE uuid=?",
-                values: [taxRateUuid],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    if (results.length > 0) {
-                        resolve(results[0]);
-                    } else {
-                        resolve(null);
-                    }
-                }
-            }
-        );
-    });
+async function get(taxRateUuid) {
+    const [rows] = await connection.query(
+        "SELECT * FROM tax_rate WHERE uuid=?",
+        [taxRateUuid]
+    );
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
 /**
@@ -33,23 +19,12 @@ function get(taxRateUuid) {
  * @param {import("@hubsome/types").TaxRate} taxRateData
  * @returns {Promise<void>}
  */
-function create(taxRateData) {
-    return new Promise(function (resolve, reject) {
-        const { uuid = createUuid(), name, rate, created_by } = taxRateData;
-        connection.query(
-            {
-                sql: "INSERT INTO tax_rate (uuid, name, rate, created_by) VALUES (?, ?, ?, ?)",
-                values: [uuid, name, rate, created_by],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve();
-                }
-            }
-        );
-    });
+async function create(taxRateData) {
+    const { uuid = createUuid(), name, rate, created_by } = taxRateData;
+    await connection.query(
+        "INSERT INTO tax_rate (uuid, name, rate, created_by) VALUES (?, ?, ?, ?)",
+        [uuid, name, rate, created_by]
+    );
 }
 
 /**
@@ -57,23 +32,12 @@ function create(taxRateData) {
  * @param {import("@hubsome/types").TaxRate} taxRateData
  * @returns {Promise<void>}
  */
-function update(taxRateData) {
-    return new Promise(function (resolve, reject) {
-        const { uuid, name, rate, updated_by } = taxRateData;
-        connection.query(
-            {
-                sql: "UPDATE tax_rate SET name=?, rate=?, updated_by=? WHERE uuid=?",
-                values: [name, rate, updated_by, uuid],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve();
-                }
-            }
-        );
-    });
+async function update(taxRateData) {
+    const { uuid, name, rate, updated_by } = taxRateData;
+    await connection.query(
+        "UPDATE tax_rate SET name=?, rate=?, updated_by=? WHERE uuid=?",
+        [name, rate, updated_by, uuid]
+    );
 }
 
 /**
@@ -81,22 +45,8 @@ function update(taxRateData) {
  * @param {import("@hubsome/types").ResourceUUID} uuid
  * @returns {Promise<void>}
  */
-function remove(uuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "DELETE FROM tax_rate WHERE uuid=?",
-                values: [uuid],
-            },
-            function (error) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve();
-                }
-            }
-        );
-    });
+async function remove(uuid) {
+    await connection.query("DELETE FROM tax_rate WHERE uuid=?", [uuid]);
 }
 
 export { get, create, update, remove };

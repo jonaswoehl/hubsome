@@ -26,4 +26,4 @@ export {
     social,
     status,
     terminology
-}
+};

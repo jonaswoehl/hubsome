@@ -31,7 +31,7 @@ const database = {
         data: memberData
     },
     setting
-}
+};
 
 /** @type {import("@hubsome/types").ExtendableResource[]} */
 const extendableResources = [
@@ -39,41 +39,48 @@ const extendableResources = [
         resource: "article",
         code: "article"
     }
-]
+];
 
 /**
- * 
- * @param {import("@hubsome/types").Cart} cartItem 
+ *
+ * @param {import("@hubsome/types").Cart} cartItem
  * @returns {Promise<import("@hubsome/types").Cart>}
  */
 async function extend(cartItem) {
     try {
         await sharedExtend(cartItem, "cart", extendableResources);
         cartItem.article = sortByAmount(cartItem.article);
-        cartItem.total = calculateTotal(cartItem.article)
-        cartItem.issuer = await database[cartItem.resource].data.get(cartItem.resource_uuid);
+        cartItem.total = calculateTotal(cartItem.article);
+        cartItem.issuer = await database[cartItem.resource].data.get(
+            cartItem.resource_uuid
+        );
         cartItem.currency = null;
         const setting = get("setting");
         const coreBusinessUuid = setting.core.brand.business.uuid;
         if (coreBusinessUuid) {
-            const businessData = await database.business.data.get(coreBusinessUuid);
+            const businessData =
+                await database.business.data.get(coreBusinessUuid);
             if (businessData.country_uuid) {
-                const countryData = await database.country.data.get(businessData.country_uuid);
-                const currencyData = await database.currency.data.get(countryData.currency_uuid);
-                cartItem.currency = currencyData                    
+                const countryData = await database.country.data.get(
+                    businessData.country_uuid
+                );
+                const currencyData = await database.currency.data.get(
+                    countryData.currency_uuid
+                );
+                cartItem.currency = currencyData;
             }
         }
         cartItem._resource = "cart";
-        return cartItem
-    } catch(error) {
-        throw error
+        return cartItem;
+    } catch (error) {
+        throw error;
     }
 }
 
 /**
- * 
- * @param {import("@hubsome/types").CartArticle[]} cartArticle 
- * @returns 
+ *
+ * @param {import("@hubsome/types").CartArticle[]} cartArticle
+ * @returns
  */
 function calculateTotal(cartArticle) {
     let priceNetSalesTotal = 0;
@@ -83,7 +90,9 @@ function calculateTotal(cartArticle) {
         for (const cartArticleItem of cartArticle) {
             priceNetSalesTotal += cartArticleItem.total.net.price_sales;
             priceNetCostTotal += cartArticleItem.total.net.price_cost;
-            priceGrossSalesTotal += cartArticleItem.total.net.price_sales * (1 + cartArticleItem.tax_rate.rate / 100)
+            priceGrossSalesTotal +=
+                cartArticleItem.total.net.price_sales *
+                (1 + cartArticleItem.tax_rate.rate / 100);
         }
     }
     return {
@@ -91,17 +100,20 @@ function calculateTotal(cartArticle) {
         net: {
             price_sales: priceNetSalesTotal,
             price_cost: priceNetCostTotal,
-            marge: priceNetSalesTotal && priceNetCostTotal ? (priceNetSalesTotal / priceNetCostTotal) - 1 : 0
+            marge:
+                priceNetSalesTotal && priceNetCostTotal
+                    ? priceNetSalesTotal / priceNetCostTotal - 1
+                    : 0
         },
         gross: {
             price_sales: parseFloat(priceGrossSalesTotal.toFixed(2))
         }
-    }
+    };
 }
 
 /**
- * 
- * @param {import("@hubsome/types").CartArticle[]} cartArticle 
+ *
+ * @param {import("@hubsome/types").CartArticle[]} cartArticle
  * @returns {number}
  */
 function getItemAmount(cartArticle) {
@@ -113,52 +125,83 @@ function getItemAmount(cartArticle) {
 }
 
 /**
- * 
- * @param {import("@hubsome/types").Article} cartArticle 
+ *
+ * @param {import("@hubsome/types").Article} cartArticle
  * @returns {import("@hubsome/types").CartArticle[]}
  */
 function sortByAmount(cartArticle) {
-    if (!cartArticle || !Array.isArray(cartArticle) || cartArticle.length === 0) {
-        return null
+    if (
+        !cartArticle ||
+        !Array.isArray(cartArticle) ||
+        cartArticle.length === 0
+    ) {
+        return null;
     }
     const articleSorted = [];
     for (const cartArticleItem of cartArticle) {
-        const index = articleSorted.findIndex(function(articleSortedItem) {
-            return cartArticleItem.uuid === articleSortedItem.uuid && (cartArticleItem.snapshot ? (cartArticleItem.snapshot.comment === articleSortedItem.comment && cartArticleItem.snapshot.price_sales === articleSortedItem.price_sales) : true)
+        const index = articleSorted.findIndex(function (articleSortedItem) {
+            return (
+                cartArticleItem.uuid === articleSortedItem.uuid &&
+                (cartArticleItem.snapshot
+                    ? cartArticleItem.snapshot.comment ===
+                          articleSortedItem.comment &&
+                      cartArticleItem.snapshot.price_sales ===
+                          articleSortedItem.price_sales
+                    : true)
+            );
         });
         if (index === -1) {
             cartArticleItem.amount = cartArticleItem.snapshot?.amount ?? 1;
             cartArticleItem.comment = cartArticleItem.snapshot?.comment ?? null;
-            cartArticleItem.price_sales = cartArticleItem.snapshot?.price_sales ?? cartArticleItem.price_sales;
+            cartArticleItem.price_sales =
+                cartArticleItem.snapshot?.price_sales ??
+                cartArticleItem.price_sales;
             // cartArticleItem.price_sales_total = cartArticleItem.price_sales * cartArticleItem.amount;
             // cartArticleItem.price_cost_total = cartArticleItem.price_cost * cartArticleItem.amount;
             cartArticleItem.total = {
                 net: {
-                    price_sales: cartArticleItem.price_sales * cartArticleItem.amount,
-                    price_cost: cartArticleItem.price_cost * cartArticleItem.amount,
-                    marge: (cartArticleItem.price_sales - cartArticleItem.price_cost) * cartArticleItem.amount
+                    price_sales:
+                        cartArticleItem.price_sales * cartArticleItem.amount,
+                    price_cost:
+                        cartArticleItem.price_cost * cartArticleItem.amount,
+                    marge:
+                        (cartArticleItem.price_sales -
+                            cartArticleItem.price_cost) *
+                        cartArticleItem.amount
                 },
                 gross: {
-                    price_sales: parseFloat((cartArticleItem.price_sales * (1 + cartArticleItem.tax_rate.rate / 100)).toFixed(2))
+                    price_sales: parseFloat(
+                        (
+                            cartArticleItem.price_sales *
+                            (1 + cartArticleItem.tax_rate.rate / 100)
+                        ).toFixed(2)
+                    )
                 }
-            }
-            articleSorted.push(cartArticleItem)
+            };
+            articleSorted.push(cartArticleItem);
         } else {
-            articleSorted[index].amount = articleSorted[index].amount + (cartArticleItem.snapshot?.amount ?? 1);
+            articleSorted[index].amount =
+                articleSorted[index].amount +
+                (cartArticleItem.snapshot?.amount ?? 1);
             // articleSorted[index].price_sales_total = articleSorted[index].price_sales * articleSorted[index].amount;
             // articleSorted[index].price_cost_total = articleSorted[index].price_cost * articleSorted[index].amount;
-            articleSorted[index].total.net.price_sales = articleSorted[index].price_sales * articleSorted[index].amount;
-            articleSorted[index].total.net.price_cost = articleSorted[index].price_cost * articleSorted[index].amount;
-            articleSorted[index].total.net.marge = (articleSorted[index].price_sales - articleSorted[index].price_cost) * articleSorted[index].amount;
-            articleSorted[index].total.gross.price_sales = parseFloat((articleSorted[index].total.net.price_sales * (1 + articleSorted[index].tax_rate.rate / 100)).toFixed(2));
-        }        
+            articleSorted[index].total.net.price_sales =
+                articleSorted[index].price_sales * articleSorted[index].amount;
+            articleSorted[index].total.net.price_cost =
+                articleSorted[index].price_cost * articleSorted[index].amount;
+            articleSorted[index].total.net.marge =
+                (articleSorted[index].price_sales -
+                    articleSorted[index].price_cost) *
+                articleSorted[index].amount;
+            articleSorted[index].total.gross.price_sales = parseFloat(
+                (
+                    articleSorted[index].total.net.price_sales *
+                    (1 + articleSorted[index].tax_rate.rate / 100)
+                ).toFixed(2)
+            );
+        }
     }
-    return articleSorted
+    return articleSorted;
 }
 
-export {
-    calculateTotal, 
-    getItemAmount,
-    sortByAmount, 
-    extend
-}
+export { calculateTotal, getItemAmount, sortByAmount, extend };

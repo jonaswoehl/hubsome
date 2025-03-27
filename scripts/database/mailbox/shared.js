@@ -1,8 +1,8 @@
 import { decrypt } from "../../shared/password.js";
 
 /**
- * 
- * @param {import("@hubsome/types").Mailbox} mailboxItem 
+ *
+ * @param {import("@hubsome/types").Mailbox} mailboxItem
  * @returns {import("@hubsome/types").Mailbox}
  */
 function extend(mailboxItem) {
@@ -10,9 +10,7 @@ function extend(mailboxItem) {
         mailboxItem.password = decrypt(mailboxItem.password);
     }
     mailboxItem._resource = "mailbox";
-    return mailboxItem
+    return mailboxItem;
 }
 
-export {
-    extend
-}
+export { extend };

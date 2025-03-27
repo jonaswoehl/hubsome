@@ -1,6 +1,5 @@
 import connection from "../../setup/connection.js";
 
-
 class Init {
     constructor() {
         this.mapping = null;
@@ -18,7 +17,7 @@ class MappingInit {
 async function initialize() {
     const init = new Init();
     await update(init);
-    return init
+    return init;
 }
 
 function validate(viewSetting) {
@@ -26,13 +25,13 @@ function validate(viewSetting) {
     const bluePrintMapping = new MappingInit();
     for (const key in blueprint) {
         if (key in viewSetting === false) {
-            throw `missing key ${key}`
+            throw `missing key ${key}`;
         }
         if (blueprint.mapping) {
             for (const mappingItem of blueprint.mapping) {
                 for (const key in mappingItem) {
                     if (key in bluePrintMapping === false) {
-                        throw `missing key ${key}`
+                        throw `missing key ${key}`;
                     }
                 }
             }
@@ -40,46 +39,27 @@ function validate(viewSetting) {
     }
 }
 
-function get() {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM setting WHERE kind=? AND type=?",
-            values: ["theme", "view"]
-        }, async function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                const result = JSON.parse(results[0].data);
-                try {
-                    validate(result)
-                    resolve(result)
-                } catch(error) {
-                    const init = await initialize();
-                    resolve(init)
-                }
-            }
-        })
-    })
+async function get() {
+    const [rows] = await connection.query(
+        "SELECT * FROM setting WHERE kind=? AND type=?",
+        ["theme", "view"]
+    );
+    const result = JSON.parse(rows.at(0).data);
+    try {
+        validate(result);
+        return result;
+    } catch (error) {
+        const init = await initialize();
+        return init;
+    }
 }
 
-function update(viewSetting) {
-    return new Promise(function(resolve, reject) {
-        try {
-            validate(viewSetting)
-            connection.query({
-                sql: "UPDATE setting SET data=? WHERE kind=? AND type=?",
-                values: [JSON.stringify(viewSetting), "theme", "view"]
-            }, function(error, results, fields) {
-                if (error) {
-                    reject(error)
-                } else {
-                    resolve()
-                }
-            })
-        } catch(error) {
-            reject(error)
-        }
-    })
+async function update(viewSetting) {
+    validate(viewSetting);
+    await connection.query(
+        "UPDATE setting SET data=? WHERE kind=? AND type=?",
+        [JSON.stringify(viewSetting), "theme", "view"]
+    );
 }
 
-export { Init, get, update }
+export { Init, get, update };

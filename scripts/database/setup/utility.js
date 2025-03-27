@@ -1,90 +1,51 @@
 import connection from "./connection.js";
 import * as config from "../../../config.js";
 
-function getColumn(tableName) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SHOW COLUMNS FROM ??",
-            values: [tableName]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results)
-            }
-        })
-    })
+async function getColumn(tableName) {
+    const [rows] = await connection.query("SHOW COLUMNS FROM ??", [tableName]);
+    return rows.length > 0 ? rows : null;
 }
 
-function getTableAll() {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SHOW TABLES"
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results)
-            }
-        })
-    })
+async function getTableAll() {
+    const [rows] = await connection.query("SHOW TABLES");
+    return rows.length > 0 ? rows : null;
 }
 
-function getPropertyAll() {
-    return new Promise(async function (resolve, reject) {
-        try {
-            const tableAll = await getTableAll();
-            const propertyResource = ["file", "membership", "tag"]
-            const propertyRelationship = ["children", "parent"];
-            const property = [...propertyResource, ...propertyRelationship];
-            for (const table of tableAll) {
-                const tableName = Object.values(table)[0];
-                const column = await getColumn(tableName);
-                column.forEach(function (item) {
-                    property.push(item.Field)
-                })
-            }
-            resolve([...new Set(property)])
-        } catch (error) {
-            reject(error)
+async function getPropertyAll() {
+    const tableAll = await getTableAll();
+    const propertyResource = ["file", "membership", "tag"];
+    const propertyRelationship = ["children", "parent"];
+    const property = [...propertyResource, ...propertyRelationship];
+    for (const table of tableAll) {
+        const tableName = Object.values(table)[0];
+        const column = await getColumn(tableName);
+        for (const item of column) {
+            property.push(item.Field);
         }
-    })
+    }
+    return [...new Set(property)];
 }
 
-function getTableSize(tableName) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT TABLE_NAME AS ?, ROUND(DATA_LENGTH + INDEX_LENGTH) AS ? FROM information_schema.TABLES WHERE TABLE_SCHEMA=? AND TABLE_NAME=?",
-            values: ["name", "size", config.database.connection.name, tableName]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results)
-            }
-        })
-    })
+async function getTableSize(tableName) {
+    const [rows] = await connection.query(
+        "SELECT TABLE_NAME AS ?, ROUND(DATA_LENGTH + INDEX_LENGTH) AS ? FROM information_schema.TABLES WHERE TABLE_SCHEMA=? AND TABLE_NAME=?",
+        ["name", "size", config.database.connection.name, tableName]
+    );
+    return rows.length > 0 ? rows : null;
 }
 
-function getTableAllSize() {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT TABLE_NAME AS ?, ROUND(DATA_LENGTH + INDEX_LENGTH) AS ?, TABLE_ROWS AS ? FROM information_schema.TABLES WHERE TABLE_SCHEMA=?",
-            values: ["name", "size", "amount", config.database.connection.name]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results)
-            }
-        })
-    })
+async function getTableAllSize() {
+    const [rows] = await connection.query(
+        "SELECT TABLE_NAME AS ?, ROUND(DATA_LENGTH + INDEX_LENGTH) AS ?, TABLE_ROWS AS ? FROM information_schema.TABLES WHERE TABLE_SCHEMA=?",
+        ["name", "size", "amount", config.database.connection.name]
+    );
+    return rows.length > 0 ? rows : null;
 }
 
-export { 
-    getColumn, 
-    getTableAll, 
-    getPropertyAll, 
-    getTableSize, 
-    getTableAllSize 
-}
+export {
+    getColumn,
+    getTableAll,
+    getPropertyAll,
+    getTableSize,
+    getTableAllSize
+};

@@ -4,201 +4,140 @@ import * as shared from "../../shared/index.js";
 import * as setting from "../setting/index.js";
 const database = {
     setting: setting
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Locale} localeData 
- * @param {string} locale 
- * @param {string} term 
+ *
+ * @param {import("@hubsome/types").Locale} localeData
+ * @param {string} locale
+ * @param {string} term
  * @returns {Promise<import("@hubsome/types").ResourceUUID>}
  */
-function create(localeData, locale, term) {
-    return new Promise(function (resolve, reject) {
-        const {
-            uuid = shared.uuid.create(),
-            resource = null,
-            resource_uuid = null,
-            resource_property = null
-        } = localeData;
-        connection.query({
-            sql: "INSERT INTO locale (uuid, resource, resource_uuid, resource_property, ??) VALUES (?, ?, ?, ?, ?)",
-            values: [locale, uuid, resource, resource_uuid, resource_property, term]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(localeData.uuid)
-            }
-        })
-    })
+async function create(localeData, locale, term) {
+    const {
+        uuid = shared.uuid.create(),
+        resource = null,
+        resource_uuid = null,
+        resource_property = null
+    } = localeData;
+    await connection.query(
+        "INSERT INTO locale (uuid, resource, resource_uuid, resource_property, ??) VALUES (?, ?, ?, ?, ?)",
+        [locale, uuid, resource, resource_uuid, resource_property, term]
+    );
+    return uuid;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} localeUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} localeUuid
  * @returns {Promise<import("@hubsome/types").Locale | null>}
  */
-function get(localeUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM locale WHERE uuid=?",
-            values: [localeUuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results[0])
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
+async function get(localeUuid) {
+    const [rows] = await connection.query("SELECT * FROM locale WHERE uuid=?", [
+        localeUuid
+    ]);
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
- * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
- * @param {string} resourceProperty 
- * @param {string} locale 
- * @param {string} term 
+ *
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid
+ * @param {string} resourceProperty
+ * @param {string} locale
+ * @param {string} term
  * @returns {Promise<import("@hubsome/types").Locale | null>}
  */
-function getByResourceAndLocale(resource, resourceUuid, resourceProperty, locale, term) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM locale WHERE resource=? AND resource_uuid=? AND resource_property=? AND ??=?",
-            values: [resource, resourceUuid, resourceProperty, locale, term]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results[0])
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
+async function getByResourceAndLocale(
+    resource,
+    resourceUuid,
+    resourceProperty,
+    locale,
+    term
+) {
+    const [rows] = await connection.query(
+        "SELECT * FROM locale WHERE resource=? AND resource_uuid=? AND resource_property=? AND ??=?",
+        [resource, resourceUuid, resourceProperty, locale, term]
+    );
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
 /**
- * 
+ *
  * @returns {Promise<void>}
  */
 async function updateLanguageAvailable() {
     // get all languages that should be localized
-    const languageAvailable = await database.setting.core.language.getAvailable();
+    const languageAvailable =
+        await database.setting.core.language.getAvailable();
     if (!languageAvailable) {
-        return
+        return;
     }
     // get the currently localized languages
     const collumCurrent = await getColumn();
-    const missingLocaleLanguage = languageAvailable.filter(function (languageAvailableItem) {
-        return collumCurrent.findIndex(function (collumCurrentItem) {
-            return collumCurrentItem.Field === languageAvailableItem.locale
-        }) === -1
-    })
+    const missingLocaleLanguage = languageAvailable.filter(
+        function (languageAvailableItem) {
+            return (
+                collumCurrent.findIndex(function (collumCurrentItem) {
+                    return (
+                        collumCurrentItem.Field === languageAvailableItem.locale
+                    );
+                }) === -1
+            );
+        }
+    );
     for (const locale of missingLocaleLanguage) {
-        await addLocaleColumn(locale.locale)
+        await addLocaleColumn(locale.locale);
     }
 }
 
 /**
- * 
- * @param {string} locale 
+ *
+ * @param {string} locale
  * @returns {Promise<void>}
  */
-function addLocaleColumn(locale) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "ALTER TABLE locale ADD ?? TEXT",
-            values: [locale]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function addLocaleColumn(locale) {
+    await connection.query("ALTER TABLE locale ADD ?? TEXT", [locale]);
 }
 
 /**
- * 
+ *
  * @returns {Promise<string[]>}
  */
-function getColumn() {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SHOW COLUMNS FROM locale"
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results)
-            }
-        })
-    })
+async function getColumn() {
+    const [rows] = await connection.query("SHOW COLUMNS FROM locale");
+    return rows;
 }
 
 /**
- * 
- * @param {object} localeData 
+ *
+ * @param {object} localeData
  * @param {import("@hubsome/types").ResourceUUID} localeData.uuid
  * @param {string} localeData.locale
  * @param {string} localeData.value
  * @returns {Promise<void>}
  */
-function update(localeData) {
-    return new Promise(function (resolve, reject) {
-        const {
-            uuid,
-            locale,
-            value
-        } = localeData;
-        connection.query({
-            sql: "UPDATE locale SET ??=? WHERE uuid=?",
-            values: [locale, value, uuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function update(localeData) {
+    const { uuid, locale, value } = localeData;
+    await connection.query("UPDATE locale SET ??=? WHERE uuid=?", [
+        locale,
+        value,
+        uuid
+    ]);
 }
 
 /**
- * 
- * @param {object} localeData 
+ *
+ * @param {object} localeData
  * @param {import("@hubsome/types").ResourceUUID} localeData.uuid
  * @returns {Promise<void>}
  */
-function remove(localeData) {
-    return new Promise(function(resolve, reject) {
-        const {
-            uuid
-        } = localeData;
-        if (!uuid) {
-            throw "missing uuid"
-        }
-        connection.query({
-            sql: "DELETE FROM locale WHERE uuid=?",
-            values: [uuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function remove(localeData) {
+    const { uuid } = localeData;
+    if (!uuid) {
+        throw "missing uuid";
+    }
+    await connection.query("DELETE FROM locale WHERE uuid=?", [uuid]);
 }
 
 export {
@@ -208,4 +147,4 @@ export {
     updateLanguageAvailable,
     update,
     remove
-}
+};

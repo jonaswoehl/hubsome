@@ -25,7 +25,7 @@ class Insert {
                     break;
             }
             if (type && !typeValid.includes(type)) {
-                throw `invalid component type ${type}`
+                throw `invalid component type ${type}`;
             }
         }
         const uuid = create();
@@ -116,8 +116,6 @@ export default {
         //
         new Insert("setting", "Einstellungen", "site")
     ]
-}
+};
 
-export {
-    uuidSet
-}
+export { uuidSet };

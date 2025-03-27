@@ -7,7 +7,7 @@ const core = {
             getResourceByKey
         }
     }
-}
+};
 
 /** @type {import("@hubsome/types").ExtendableResource[]} */
 const extendableResources = [
@@ -26,11 +26,11 @@ const extendableResources = [
 ];
 
 /**
- * 
- * @param {import("@hubsome/types").Order} orderItem 
+ *
+ * @param {import("@hubsome/types").Order} orderItem
  * @returns {Promise<import("@hubsome/types").Order>}
  */
-async function extend (orderItem) {
+async function extend(orderItem) {
     try {
         await sharedExtend(orderItem, "order", extendableResources);
         if (orderItem.article) {
@@ -44,59 +44,55 @@ async function extend (orderItem) {
                 },
                 tax: [],
                 amount: 0
-            }
+            };
             for (const item of orderItem.article) {
-                orderItem.total.net.price_sales += item.snapshot.total.net.price_sales;
-                const tax = item.snapshot.total.net.price_sales * (item.snapshot.tax_rate / 100);
-                orderItem.total.gross.price_sales += (item.snapshot.total.net.price_sales + tax);
+                orderItem.total.net.price_sales +=
+                    item.snapshot.total.net.price_sales;
+                const tax =
+                    item.snapshot.total.net.price_sales *
+                    (item.snapshot.tax_rate / 100);
+                orderItem.total.gross.price_sales +=
+                    item.snapshot.total.net.price_sales + tax;
                 if (!taxMap[item.snapshot.tax_rate]) {
-                    taxMap[item.snapshot.tax_rate] = 0
+                    taxMap[item.snapshot.tax_rate] = 0;
                 }
                 taxMap[item.snapshot.tax_rate] += tax;
                 orderItem.total.amount += item.snapshot.amount;
             }
-            orderItem.total.net.price_sales = parseFloat(orderItem.total.net.price_sales.toFixed(2));
-            orderItem.total.gross.price_sales = parseFloat(orderItem.total.gross.price_sales.toFixed(2));
-            for (const [ key, value ] of Object.entries(taxMap)) {
+            orderItem.total.net.price_sales = parseFloat(
+                orderItem.total.net.price_sales.toFixed(2)
+            );
+            orderItem.total.gross.price_sales = parseFloat(
+                orderItem.total.gross.price_sales.toFixed(2)
+            );
+            for (const [key, value] of Object.entries(taxMap)) {
                 orderItem.total.tax.push({
-                    rate: key,
+                    rate: parseFloat(key),
                     total: value
-                })
+                });
             }
         }
         try {
             // may fail if it is a guest order
-            orderItem.issuer = core.cache.core.getResourceByKey(orderItem.resource, "uuid", orderItem.resource_uuid);
-        } catch(error) {};
+            orderItem.issuer = core.cache.core.getResourceByKey(
+                orderItem.resource,
+                "uuid",
+                orderItem.resource_uuid
+            );
+        } catch (error) {}
         markField("order", orderItem);
         await extendFieldData(orderItem);
         orderItem._resource = "order";
-        return orderItem
-    } catch(error) {
-        throw error
+        return orderItem;
+    } catch (error) {
+        throw error;
     }
 }
 
 /**
- * @typedef {object} OrderArticleSnapshot
- * @property {number} amount
- * @property {number} price_sales
- * @property {number} price_cost
- * @property {object} total
- * @property {object} total.net
- * @property {number} total.net.price_sales
- * @property {number} total.net.price_cost
- * @property {number} tax_rate
- * @property {string} currency
- * @property {string} name
- * @property {number | string} reference_number
- * @property {string} comment
- */
-
-/**
- * 
- * @param {import("@hubsome/types").Article & import("@hubsome/types").CartArticleExtendingData} article 
- * @returns {OrderArticleSnapshot}
+ *
+ * @param {import("@hubsome/types").Article & import("@hubsome/types").CartArticleExtendingData} article
+ * @returns {import("@hubsome/types").OrderArticleSnapshot}
  */
 function getSnapshotFromArticle(article) {
     return {
@@ -114,10 +110,7 @@ function getSnapshotFromArticle(article) {
         name: article.name,
         reference_number: article.reference_number,
         comment: article.comment
-    }
+    };
 }
 
-export {
-    extend,
-    getSnapshotFromArticle
-}
+export { extend, getSnapshotFromArticle };

@@ -1,25 +1,15 @@
-const templateValid = [
-    "member",
-    "page",
-    "shared"
-];
+const templateValid = ["member", "page", "shared"];
 
-function resourceNameIsValid(nameRequested) {
-
-}
+function resourceNameIsValid(nameRequested) {}
 
 /**
- * 
- * @param {import("@hubsome/types").Resource} resourceItem 
+ *
+ * @param {import("@hubsome/types").Resource} resourceItem
  * @returns {import("@hubsome/types").Resource}
  */
 function extend(resourceItem) {
     resourceItem._resource = "resource";
-    return resourceItem
+    return resourceItem;
 }
 
-export {
-    templateValid,
-    resourceNameIsValid,
-    extend
-}
+export { templateValid, resourceNameIsValid, extend };

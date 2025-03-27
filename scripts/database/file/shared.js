@@ -14,39 +14,41 @@ const extendableResources = [
         resource: "policy",
         code: "policy"
     }
-]
+];
 
 /**
- * 
- * @param {import("@hubsome/types").File} fileItem 
- * @param {object} [options] 
- * @param {"shared_extend"} [options.issuer] 
+ *
+ * @param {import("@hubsome/types").File} fileItem
+ * @param {object} [options]
+ * @param {"shared_extend"} [options.issuer]
  * @returns {Promise<import("@hubsome/types").File>}
  */
 async function extend(fileItem, options) {
     try {
         try {
             if (fileItem.config && typeof fileItem.config === "string") {
-                fileItem.config = JSON.parse(fileItem.config)
+                fileItem.config = JSON.parse(fileItem.config);
             }
-        } catch(error) {
-            console.trace(error)
+        } catch (error) {
+            console.trace(error);
         }
         switch (options?.issuer) {
             case "shared_extend":
                 break;
             default:
-                await sharedExtend(fileItem, "file", extendableResources, options);
+                await sharedExtend(
+                    fileItem,
+                    "file",
+                    extendableResources,
+                    options
+                );
                 break;
         }
         fileItem._resource = "file";
-        return fileItem
-    } catch(error) {
-        throw error
+        return fileItem;
+    } catch (error) {
+        throw error;
     }
 }
 
-export {
-    extend,
-    extendableResources
-}
+export { extend, extendableResources };

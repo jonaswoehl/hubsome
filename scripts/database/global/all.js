@@ -1,21 +1,12 @@
 import connection from "../setup/connection.js";
 
 /**
- * 
+ *
  * @returns {Promise<import("@hubsome/types").Global | null>}
  */
-function get() {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM global"
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results.length > 0 ? results : null)
-            }
-        })
-    })
+async function get() {
+    const [rows] = await connection.query("SELECT * FROM global");
+    return rows.length > 0 ? rows : null;
 }
 
 export { get };

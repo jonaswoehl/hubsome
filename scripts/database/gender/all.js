@@ -1,21 +1,12 @@
 import connection from "../setup/connection.js";
 
 /**
- * 
+ *
  * @returns {Promise<import("@hubsome/types").Gender[] | null>}
  */
-function get() {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM gender"
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results.length > 0 ? results : null)
-            }
-        })
-    })
+async function get() {
+    const [rows] = await connection.query("SELECT * FROM gender");
+    return rows.length > 0 ? rows : null;
 }
 
 export { get };

@@ -4,14 +4,14 @@ class Init {
     constructor() {
         this.root = {
             name: null,
-            url: null,
+            url: null
         };
         this.collection = [
             {
                 type: "post",
                 slug: "post",
-                default: true,
-            },
+                default: true
+            }
         ];
     }
 }
@@ -28,22 +28,12 @@ class Collection {
  *
  * @returns {Promise<import("@hubsome/types").SettingCoreLink>}
  */
-function get() {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "SELECT * FROM setting WHERE kind=? AND type=?",
-                values: ["core", "link"],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve(JSON.parse(results[0].data));
-                }
-            }
-        );
-    });
+async function get() {
+    const [rows] = await connection.query(
+        "SELECT * FROM setting WHERE kind=? AND type=?",
+        ["core", "link"]
+    );
+    return rows.length > 0 ? JSON.parse(rows.at(0).data) : null;
 }
 
 /**
@@ -87,22 +77,11 @@ async function getCollectionAll() {
  * @param {import("@hubsome/types").SettingCoreLink} linkData
  * @returns {Promise<void>}
  */
-function update(linkData) {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "UPDATE setting SET data=? WHERE kind=? AND type=?",
-                values: [JSON.stringify(linkData), "core", "link"],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve();
-                }
-            }
-        );
-    });
+async function update(linkData) {
+    await connection.query(
+        "UPDATE setting SET data=? WHERE kind=? AND type=?",
+        [JSON.stringify(linkData), "core", "link"]
+    );
 }
 
 /**
@@ -160,5 +139,5 @@ export {
     getCollectionAll,
     getCollectionBySlug,
     updateRoot,
-    updateCollection,
+    updateCollection
 };

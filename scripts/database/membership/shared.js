@@ -1,13 +1,11 @@
 /**
- * 
- * @param {import("@hubsome/types").Membership} membershipItem 
+ *
+ * @param {import("@hubsome/types").Membership} membershipItem
  * @returns {import("@hubsome/types").Membership}
  */
 function extend(membershipItem) {
     membershipItem._resource = "membership";
-    return membershipItem
+    return membershipItem;
 }
 
-export {
-    extend
-}
+export { extend };

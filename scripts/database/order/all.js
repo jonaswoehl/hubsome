@@ -1,49 +1,26 @@
 import connection from "../setup/connection.js";
 
 /**
- * 
+ *
  * @returns {Promise<import("@hubsome/types").Order[] | null>}
  */
-function get() {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM `order`"
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results.length > 0 ? results : null)
-            }
-        })
-    })
+async function get() {
+    const [rows] = await connection.query("SELECT * FROM `order`");
+    return rows.length > 0 ? rows : null;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
- * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ *
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid
  * @returns {Promise<import("@hubsome/types").Order[] | null>}
  */
-function getByResource(resource, resourceUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM `order` WHERE resource=? AND resource_uuid=?",
-            values: [resource, resourceUuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results)
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
+async function getByResource(resource, resourceUuid) {
+    const [rows] = await connection.query(
+        "SELECT * FROM `order` WHERE resource=? AND resource_uuid=?",
+        [resource, resourceUuid]
+    );
+    return rows.length > 0 ? rows : null;
 }
 
-export {
-    get,
-    getByResource
-}
+export { get, getByResource };

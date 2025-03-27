@@ -12,33 +12,39 @@ const database = {
     user: {
         config: userConfig
     }
-}
+};
 import { resetIfInvalid } from "./config.js";
 
 /**
- * 
- * @param {import("@hubsome/types").User} userItem 
+ *
+ * @param {import("@hubsome/types").User} userItem
  * @returns {Promise<import("@hubsome/types").User>}
  */
 async function extend(userItem) {
     try {
-        userItem.gender = userItem.gender_uuid !== null ? await database.gender.data.get(userItem.gender_uuid) : null;
+        userItem.gender =
+            userItem.gender_uuid !== null
+                ? await database.gender.data.get(userItem.gender_uuid)
+                : null;
         userItem.config = await database.user.config.get(userItem.uuid);
         userItem.role = await database.role.data.get(userItem.role_uuid);
         if (userItem.role) {
-            await database.role.shared.extend(userItem.role)
+            await database.role.shared.extend(userItem.role);
         }
-        const configReset = await resetIfInvalid(userItem.uuid, userItem.config);
+        const configReset = await resetIfInvalid(
+            userItem.uuid,
+            userItem.config
+        );
         if (configReset) {
-            userItem.config = configReset
+            userItem.config = configReset;
         }
         markField("user", userItem);
         await extendFieldData(userItem);
         userItem._resource = "user";
-        return userItem
-    } catch(error) {
-        throw error
+        return userItem;
+    } catch (error) {
+        throw error;
     }
 }
 
-export {extend}
+export { extend };

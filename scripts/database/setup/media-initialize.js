@@ -9,55 +9,75 @@ try {
     const insertArray = [];
     for (const resource of content) {
         if (resource === "README.md") {
-            continue
+            continue;
         }
         const resourceUuids = await fs.readdir(path.join(rootPath, resource));
         for (const resourceUuid of resourceUuids) {
-            const mediaTypes = await fs.readdir(path.join(rootPath, resource, resourceUuid));
+            const mediaTypes = await fs.readdir(
+                path.join(rootPath, resource, resourceUuid)
+            );
             for (const mediaType of mediaTypes) {
-                const mediaPathRelative = path.join(resource, resourceUuid, mediaType);
-                const stats = await fs.stat(path.join(rootPath, mediaPathRelative));
+                const mediaPathRelative = path.join(
+                    resource,
+                    resourceUuid,
+                    mediaType
+                );
+                const stats = await fs.stat(
+                    path.join(rootPath, mediaPathRelative)
+                );
                 if (!stats.isDirectory()) {
-                    continue
+                    continue;
                 }
-                const files = await fs.readdir(path.join(rootPath, mediaPathRelative));
-                await processFiles(files, path.join(rootPath, mediaPathRelative));
+                const files = await fs.readdir(
+                    path.join(rootPath, mediaPathRelative)
+                );
+                await processFiles(
+                    files,
+                    path.join(rootPath, mediaPathRelative)
+                );
                 async function processFiles(files, newPath) {
                     if (newPath.includes("@eaDir")) {
-                        return
+                        return;
                     }
                     for (const file of files) {
                         const stats = await fs.stat(path.join(newPath, file));
                         if (stats.isDirectory()) {
-                            await processFiles(await fs.readdir(path.join(newPath, file)), path.join(newPath, file));
+                            await processFiles(
+                                await fs.readdir(path.join(newPath, file)),
+                                path.join(newPath, file)
+                            );
                         }
-                        const [ fileName, extension ] = file.split(".");
+                        const [fileName, extension] = file.split(".");
                         const config = {};
                         if (extension === "png" && !/_[s|m|l]/.test(fileName)) {
-                            config.original = true
+                            config.original = true;
                         } else {
-                            config.hidden = true
+                            config.hidden = true;
                         }
                         const fileData = {
                             name: fileName,
                             kind: "media",
                             type: "file",
-                            path: newPath.replace(app.root + "content/media", ""),
+                            path: newPath.replace(
+                                app.root + "content/media",
+                                ""
+                            ),
                             extension,
                             config,
                             size: stats.size,
                             created_by: "import",
                             created_at: new Date(stats.birthtime)
                         };
-                        insertArray.push(fileData)
-                        await create(fileData)
+                        insertArray.push(fileData);
+                        await create(fileData);
                     }
-    
                 }
             }
         }
     }
-    console.log(`media successfully initialized, ${insertArray.length} files processed`)
-} catch(error) {
-    console.trace(error)
+    console.log(
+        `media successfully initialized, ${insertArray.length} files processed`
+    );
+} catch (error) {
+    console.trace(error);
 }

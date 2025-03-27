@@ -1,40 +1,23 @@
 import connection from "../setup/connection.js";
 
 /**
- * 
+ *
  * @returns {Promise<import("@hubsome/types").Cookie[] | null>}
  */
-function get() {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM cookie"
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results.length > 0 ? results : null)
-            }
-        })
-    })
+async function get() {
+    const [rows] = await connection.query("SELECT * FROM cookie");
+    return rows.length > 0 ? rows : null;
 }
 
 /**
- * 
+ *
  * @returns {Promise<import("@hubsome/types").Cookie[] | null>}
  */
-function getByType(type) {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM cookie WHERE type=?",
-            values: [type]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results.length > 0 ? results : null)
-            }
-        })
-    })
+async function getByType(type) {
+    const [rows] = await connection.query("SELECT * FROM cookie WHERE type=?", [
+        type
+    ]);
+    return rows.length > 0 ? rows : null;
 }
 
-export {get, getByType}
+export { get, getByType };

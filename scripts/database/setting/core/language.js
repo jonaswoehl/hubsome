@@ -2,7 +2,7 @@ import connection from "../../setup/connection.js";
 import * as country from "../../country/index.js";
 const database = {
     country: country
-}
+};
 
 import { uuidLocaleDefault } from "../../country/setup.js";
 
@@ -14,26 +14,19 @@ class Init {
 }
 
 /**
- * 
+ *
  * @returns {Promise<import("@hubsome/types").SettingCoreLanguage>}
  */
-function get() {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM setting WHERE kind=? AND type=?",
-            values: ["core", "language"]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(JSON.parse(results[0].data))
-            }
-        })
-    })
+async function get() {
+    const [rows] = await connection.query(
+        "SELECT * FROM setting WHERE kind=? AND type=?",
+        ["core", "language"]
+    );
+    return rows.length > 0 ? JSON.parse(rows.at(0).data) : null;
 }
 
 /**
- * 
+ *
  * @returns {Promise<import("@hubsome/types").Country[] | null>}
  */
 async function getAvailable() {
@@ -41,43 +34,35 @@ async function getAvailable() {
         const languageData = await get();
         const countryUuid = languageData.available;
         if (!countryUuid) {
-            return null
+            return null;
         }
         const tmpArray = [];
         if (countryUuid.length > 0) {
             for (const item of countryUuid) {
-                tmpArray.push(await database.country.data.get(item))
+                tmpArray.push(await database.country.data.get(item));
             }
         }
-        return tmpArray
+        return tmpArray;
     } catch (error) {
-        throw error
+        throw error;
     }
 }
 
 /**
- * 
- * @param {import("@hubsome/types").SettingCoreLanguage} languageData 
+ *
+ * @param {import("@hubsome/types").SettingCoreLanguage} languageData
  * @returns {Promise<void>}
  */
-function update(languageData) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "UPDATE setting SET data=? WHERE kind=? AND type=?",
-            values: [JSON.stringify(languageData), "core", "language"]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function update(languageData) {
+    await connection.query(
+        "UPDATE setting SET data=? WHERE kind=? AND type=?",
+        [JSON.stringify(languageData), "core", "language"]
+    );
 }
 
 /**
- * 
- * @param {import("@hubsome/types").SettingCoreLanguage["available"]} availableData 
+ *
+ * @param {import("@hubsome/types").SettingCoreLanguage["available"]} availableData
  * @returns {Promise<void>}
  */
 async function updateAvailable(availableData) {
@@ -86,10 +71,4 @@ async function updateAvailable(availableData) {
     await update(languageData);
 }
 
-export {
-    Init,
-    get,
-    getAvailable,
-    updateAvailable,
-    update
-}
+export { Init, get, getAvailable, updateAvailable, update };

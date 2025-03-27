@@ -1,21 +1,14 @@
 /** @type {import("@hubsome/types").ComponentType[]} */
-const typeValid = [
-    "content",
-    "profile",
-    "sales"
-]
+const typeValid = ["content", "profile", "sales"];
 
 /**
- * 
- * @param {import("@hubsome/types").Component} componentItem 
+ *
+ * @param {import("@hubsome/types").Component} componentItem
  * @returns {import("@hubsome/types").Component}
  */
-function extend (componentItem) {
+function extend(componentItem) {
     componentItem._resource = "component";
-    return componentItem
+    return componentItem;
 }
 
-export {
-    extend,
-    typeValid
-}
+export { extend, typeValid };

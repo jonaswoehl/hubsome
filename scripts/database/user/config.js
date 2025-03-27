@@ -1,9 +1,13 @@
 import { compareRecursive } from "../../shared/object.js";
 import connection from "../setup/connection.js";
 
+/** @type {import("@hubsome/types").UserConfig} */
 class Init {
     constructor() {
-        this.theme = "light";
+        this.theme = {
+            color: "light",
+            background: "blank"
+        };
         this.layout = {
             aside: {
                 open: true
@@ -21,92 +25,64 @@ class Init {
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} userUuid 
- * @returns {Promise<import("@hubsome/types").User>}
+ *
+ * @param {import("@hubsome/types").ResourceUUID} userUuid
+ * @returns {Promise<import("@hubsome/types").UserConfig>}
  */
-function get(userUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT config FROM user WHERE uuid=?",
-            values: [userUuid]
-        }, async function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                let config = results[0].config;
-                if (config === null || config == "") {
-                    config = await reset(userUuid);
-                } else {
-                    config = JSON.parse(results[0].config)
-                };
-                resolve(config);
-            }
-        })
-    })
+async function get(userUuid) {
+    const [rows] = await connection.query(
+        "SELECT config FROM user WHERE uuid=?",
+        [userUuid]
+    );
+    let config = rows.at(0).config;
+    if (!config) {
+        config = await reset(userUuid);
+    } else {
+        config = JSON.parse(rows.at(0).config);
+    }
+    return config;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} userUuid 
- * @param {Init} config 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} userUuid
+ * @param {import("@hubsome/types").UserConfig} config
  * @returns {Promise<void>}
  */
-function update(userUuid, config) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "UPDATE user SET config=? WHERE uuid=?",
-            values: [JSON.stringify(config), userUuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function update(userUuid, config) {
+    await connection.query("UPDATE user SET config=? WHERE uuid=?", [
+        JSON.stringify(config),
+        userUuid
+    ]);
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} userUuid 
- * @returns {Promise<Init>}
+ *
+ * @param {import("@hubsome/types").ResourceUUID} userUuid
+ * @returns {Promise<import("@hubsome/types").UserConfig>}
  */
-function reset(userUuid) {
-    return new Promise(function(resolve, reject) {
-        const init = new Init();
-        connection.query({
-            sql: "UPDATE user SET config=? WHERE uuid=?",
-            values: [JSON.stringify(init), userUuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(init)
-            }
-        })
-    })
+async function reset(userUuid) {
+    const init = new Init();
+    await connection.query("UPDATE user SET config=? WHERE uuid=?", [
+        JSON.stringify(init),
+        userUuid
+    ]);
+    return init;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} userUuid 
- * @param {object} config 
- * @returns {Promise<Init | undefined>}
+ *
+ * @param {import("@hubsome/types").ResourceUUID} userUuid
+ * @param {object} config
+ * @returns {Promise<import("@hubsome/types").UserConfig | undefined>}
  */
 async function resetIfInvalid(userUuid, config) {
     const isValid = compareRecursive(new Init(), config);
     if (isValid) {
-        return
+        return;
     }
     const configReset = await reset(userUuid);
-    return configReset
+    return configReset;
 }
 
-export { 
-    Init, 
-    get, 
-    update,
-    reset,
-    resetIfInvalid
-}
+export { Init, get, update, reset, resetIfInvalid };

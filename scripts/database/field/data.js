@@ -3,161 +3,130 @@ import * as shared from "../../shared/index.js";
 import { getResourceValid } from "./shared.js";
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} fieldUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} fieldUuid
  * @returns {Promise<import("@hubsome/types").Field | null>}
  */
-function get(fieldUuid) {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM field WHERE uuid=?",
-            values: [fieldUuid]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results[0])
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
+async function get(fieldUuid) {
+    const [rows] = await connection.query("SELECT * FROM field WHERE uuid=?", [
+        fieldUuid
+    ]);
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
 /**
- * 
- * @param {string} fieldCode 
+ *
+ * @param {string} fieldCode
  * @returns {Promise<import("@hubsome/types").Field>}
  */
-function getByCode(fieldCode) {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM field WHERE code=?",
-            values: [fieldCode]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results[0])
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
+async function getByCode(fieldCode) {
+    const [rows] = await connection.query("SELECT * FROM field WHERE code=?", [
+        fieldCode
+    ]);
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").Field} fieldData 
+ *
+ * @param {import("@hubsome/types").Field} fieldData
  * @returns {Promise<void>}
  */
-function create(fieldData) {
-    return new Promise(function(resolve, reject) {
-        const {
-            uuid = shared.uuid.create(),
-            resource,
-            type,
-            source_resource = null,
-            source_option = null,
-            code,
-            name,
-            description = null,
-            prefix = null,
-            suffix = null,
-            localize = false,
-            created_by
-        } = fieldData;
-        const resourceValid = getResourceValid();
-        if (!resourceValid.includes(resource)) {
-            throw `invalid resource ${resource}`
-        }
-        connection.query({
-            sql: "INSERT INTO field (uuid, resource, type, source_resource, source_option, code, name, description, prefix, suffix, localize, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, resource, type, source_resource, source_option, code, name, description, prefix, suffix, localize, created_by]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
-}
-
-/**
- * 
- * @param {import("@hubsome/types").Field} fieldData 
- * @param {boolean} skipResourceValidation 
- * @returns {Promise<void>}
- */
-function update(fieldData, skipResourceValidation) {
-    return new Promise(function(resolve, reject) {
-        const {
+async function create(fieldData) {
+    const {
+        uuid = shared.uuid.create(),
+        resource,
+        type,
+        source_resource = null,
+        source_option = null,
+        code,
+        name,
+        description = null,
+        prefix = null,
+        suffix = null,
+        localize = false,
+        created_by
+    } = fieldData;
+    const resourceValid = getResourceValid();
+    if (!resourceValid.includes(resource)) {
+        throw `invalid resource ${resource}`;
+    }
+    await connection.query(
+        "INSERT INTO field (uuid, resource, type, source_resource, source_option, code, name, description, prefix, suffix, localize, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [
             uuid,
             resource,
             type,
-            source_resource = null,
-            source_option = null,
+            source_resource,
+            source_option,
             code,
             name,
-            description = null,
-            prefix = null,
-            suffix = null,
-            localize = false,
-            updated_by
-        } = fieldData;
-        if (!skipResourceValidation) {
-            const resourceValid = getResourceValid();
-            if (!resourceValid.includes(resource)) {
-                throw `invalid resource ${resource}`
-            }
-        }
-        for (const key in fieldData) {
-            if (fieldData[key] === undefined) {
-                throw `missing ${key}`
-            }
-        }
-        connection.query({
-            sql: "UPDATE field SET resource=?, type=?, source_resource=?, source_option=?, code=?, name=?, description=?, prefix=?, suffix=?, localize=?, updated_by=? WHERE uuid=?",
-            values: [resource, type, source_resource, source_option ? JSON.stringify(source_option) : null, code, name, description, prefix, suffix, localize, updated_by, uuid]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+            description,
+            prefix,
+            suffix,
+            localize,
+            created_by
+        ]
+    );
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} fieldUuid 
+ *
+ * @param {import("@hubsome/types").Field} fieldData
+ * @param {boolean} skipResourceValidation
  * @returns {Promise<void>}
  */
-function remove(fieldUuid) {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "DELETE FROM field WHERE uuid=?",
-            values: [fieldUuid]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function update(fieldData, skipResourceValidation) {
+    const {
+        uuid,
+        resource,
+        type,
+        source_resource = null,
+        source_option = null,
+        code,
+        name,
+        description = null,
+        prefix = null,
+        suffix = null,
+        localize = false,
+        updated_by
+    } = fieldData;
+    if (!skipResourceValidation) {
+        const resourceValid = getResourceValid();
+        if (!resourceValid.includes(resource)) {
+            throw `invalid resource ${resource}`;
+        }
+    }
+    for (const key in fieldData) {
+        if (fieldData[key] === undefined) {
+            throw `missing ${key}`;
+        }
+    }
+    await connection.query(
+        "UPDATE field SET resource=?, type=?, source_resource=?, source_option=?, code=?, name=?, description=?, prefix=?, suffix=?, localize=?, updated_by=? WHERE uuid=?",
+        [
+            resource,
+            type,
+            source_resource,
+            source_option ? JSON.stringify(source_option) : null,
+            code,
+            name,
+            description,
+            prefix,
+            suffix,
+            localize,
+            updated_by,
+            uuid
+        ]
+    );
 }
 
-export {
-    get, 
-    getByCode,
-    create, 
-    update, 
-    remove
+/**
+ *
+ * @param {import("@hubsome/types").ResourceUUID} fieldUuid
+ * @returns {Promise<void>}
+ */
+async function remove(fieldUuid) {
+    await connection.query("DELETE FROM field WHERE uuid=?");
 }
+
+export { get, getByCode, create, update, remove };

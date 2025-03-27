@@ -21,36 +21,33 @@ const extendableResources = [
 ];
 
 /**
- * 
- * @param {import("@hubsome/types").Post} postItem 
+ *
+ * @param {import("@hubsome/types").Post} postItem
  * @returns {Promise<import("@hubsome/types").Post>}
  */
 async function extend(postItem) {
     try {
-        await sharedExtend(postItem, "post", extendableResources)
+        await sharedExtend(postItem, "post", extendableResources);
         postItem.url = route.site.getUrl(postItem, null, "post");
         try {
-            const { code } = await minifyJS(postItem.js)
+            const { code } = await minifyJS(postItem.js);
             postItem.js_minified = code ?? null;
-        } catch(error) {
+        } catch (error) {
             postItem.js_minified = null;
         }
         try {
             const { styles: minified } = new CleanCss().minify(postItem.css);
             postItem.css_minified = minified;
-        } catch(error) {
+        } catch (error) {
             postItem.css_minified = null;
         }
         markField("post", postItem);
         await extendFieldData(postItem);
         postItem._resource = "post";
-        return postItem
-    } catch(error) {
-        throw error
+        return postItem;
+    } catch (error) {
+        throw error;
     }
 }
 
-export { 
-    extend,
-    extendableResources
-}
+export { extend, extendableResources };

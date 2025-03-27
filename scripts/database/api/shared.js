@@ -6,7 +6,7 @@ const database = {
             get: getToken
         }
     }
-}
+};
 
 /** @type {import("@hubsome/types").ExtendableResource[]} */
 const extendableResources = [
@@ -54,28 +54,28 @@ const extendableResources = [
         resource: "user",
         code: "user"
     }
-]
+];
 
 /**
- * 
- * @param {import("@hubsome/types").API} apiItem 
+ *
+ * @param {import("@hubsome/types").API} apiItem
  * @returns {Promise<import("@hubsome/types").API>}
  */
 async function extend(apiItem) {
     try {
-        apiItem.config = apiItem.config && apiItem.config !== "" ? JSON.parse(apiItem.config) : null;
+        apiItem.config =
+            apiItem.config && apiItem.config !== ""
+                ? JSON.parse(apiItem.config)
+                : null;
         await sharedExtend(apiItem, "api", extendableResources);
         if (apiItem.token_uuid) {
-            apiItem.token = await database.token.data.get(apiItem.token_uuid)
+            apiItem.token = await database.token.data.get(apiItem.token_uuid);
         }
         apiItem._resource = "api";
-        return apiItem
+        return apiItem;
     } catch (error) {
-        throw error
+        throw error;
     }
 }
 
-export {
-    extend,
-    extendableResources
-}
+export { extend, extendableResources };

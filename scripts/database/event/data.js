@@ -1,72 +1,46 @@
-// --------------------------------------------------
-// needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-// e.g. database
-// --------------------------------------------------
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
-function create(resource, resourceUuid, event) {
-  return new Promise(function(resolve, reject) {
-    connection.query({
-      sql: "INSERT INTO event (resource, resource_uuid, event) VALUES (?, ?, ?)",
-      values: [resource, resourceUuid, event]
-    }, function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
-        resolve()
-      }
-    })
-  })
+async function create(resource, resourceUuid, event) {
+    await connection.query(
+        "INSERT INTO event (resource, resource_uuid, event) VALUES (?, ?, ?)",
+        [resource, resourceUuid, event]
+    );
 }
 
-function getByResource(resource, resourceUuid, groupBy) {
-  return new Promise(function(resolve, reject) {
-    connection.query({
-      sql: "SELECT * FROM event WHERE resource=? AND resource_uuid=?",
-      values: [resource, resourceUuid]
-    }, async function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
-        if (results.length > 0 && groupBy !== undefined) {
-          resolve(await shared.date.group(results, groupBy))
-        } else {
-          // when no grouping method was defined
-          resolve(results)
-        }
-      }
-    })
-  })
+async function getByResource(resource, resourceUuid, groupBy) {
+    const [rows] = await connection.query(
+        "SELECT * FROM event WHERE resource=? AND resource_uuid=?",
+        [resource, resourceUuid]
+    );
+    return rows.length > 0
+        ? groupBy
+            ? shared.date.group(rows, groupBy)
+            : rows
+        : null;
 }
 
-function getByResourceAndDate(resource, resourceUuid, selector, groupBy) {
-  let timeQuery;
-  switch (selector) {
-    case "previous_month":
-      timeQuery = "YEAR(created_at) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH) AND MONTH(created_at) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH)";
-      break;
-    case "current_month":
-      timeQuery = "YEAR(created_at) = YEAR(CURRENT_DATE) AND MONTH(created_at) = MONTH(CURRENT_DATE)";
-      break;
-  }
-  return new Promise(function(resolve, reject) {
-    connection.query({
-      sql: "SELECT * FROM event WHERE resource=? AND resource_uuid=? AND " + timeQuery,
-      values: [resource, resourceUuid]
-    }, async function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
-        if (results.length > 0 && groupBy !== undefined) {
-          resolve(await shared.date.group(results, groupBy))
-        } else {
-          // when no grouping method was defined
-          resolve(results)
-        }
-      }
-    })
-  })
+async function getByResourceAndDate(resource, resourceUuid, selector, groupBy) {
+    let timeQuery;
+    switch (selector) {
+        case "previous_month":
+            timeQuery =
+                "YEAR(created_at) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH) AND MONTH(created_at) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH)";
+            break;
+        case "current_month":
+            timeQuery =
+                "YEAR(created_at) = YEAR(CURRENT_DATE) AND MONTH(created_at) = MONTH(CURRENT_DATE)";
+            break;
+    }
+    const [rows] = await connection.query(
+        `SELECT * FROM event WHERE resource=? AND resource_uuid=? AND ${timeQuery}`,
+        [resource, resourceUuid]
+    );
+    return rows.length > 0
+        ? groupBy
+            ? shared.date.group(rows, groupBy)
+            : rows
+        : null;
 }
 
-export {create, getByResource, getByResourceAndDate};
+export { create, getByResource, getByResourceAndDate };

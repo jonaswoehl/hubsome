@@ -1,108 +1,51 @@
-/*
-needs to be defined as object in order to be able to call the scripts the same way as inside the routes
-e.g. connection
-*/
 import connection from "../setup/connection.js";
-import * as event from "../event/index.js";
-const database = {
-    event: event
-}
-
 import * as shared from "../../shared/index.js";
 
-function create(code, name, userUuid) {
-    return new Promise(function (resolve, reject) {
-        let uuid = shared.uuid.create();
-        connection.query({
-            sql: "INSERT INTO division (uuid, code, name, created_by) VALUES (?, ?, ?, ?)",
-            values: [uuid, code, name, userUuid]
-        }, async function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function create(code, name, userUuid) {
+    const uuid = shared.uuid.create();
+    await connection.query(
+        "INSERT INTO division (uuid, code, name, created_by) VALUES (?, ?, ?, ?)",
+        [uuid, code, name, userUuid]
+    );
 }
 
-function get(divisionUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM division WHERE uuid=?",
-            values: [divisionUuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results[0])
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
+async function get(divisionUuid) {
+    const [rows] = await connection.query(
+        "SELECT * FROM division WHERE uuid=?",
+        [divisionUuid]
+    );
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
-function getAdvisor(divisionUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM advisor WHERE division_uuid=?",
-            values: [divisionUuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results)
-            }
-        })
-    })
+async function getAdvisor(divisionUuid) {
+    const [rows] = await connection.query(
+        "SELECT * FROM advisor WHERE division_uuid=?",
+        [divisionUuid]
+    );
+    return rows.length > 0 ? rows : null;
 }
 
-function getAdvisorCount(divisionUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT COUNT(*) FROM advisor WHERE division_uuid=?",
-            values: [divisionUuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results[0]["COUNT(*)"])
-            }
-        })
-    })
+async function getAdvisorCount(divisionUuid) {
+    const [rows] = await connection.query(
+        "SELECT COUNT(*) FROM advisor WHERE division_uuid=?",
+        [divisionUuid]
+    );
+    return rows.at(0)["COUNT(*)"];
 }
 
-function getByCode(divisionCode) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM division WHERE code=?",
-            values: [divisionCode]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results[0])
-            }
-        })
-    })
+async function getByCode(divisionCode) {
+    const [rows] = await connection.query(
+        "SELECT * FROM division WHERE code=?",
+        [divisionCode]
+    );
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
-function update(divisionUuid, code, name, userUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "UPDATE division SET code=?, name=?, updated_by=? WHERE uuid=?",
-            values: [code, name, userUuid, divisionUuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function update(divisionUuid, code, name, userUuid) {
+    await connection.query(
+        "UPDATE division SET code=?, name=?, updated_by=? WHERE uuid=?",
+        [code, name, userUuid, divisionUuid]
+    );
 }
 
 export { create, get, getAdvisor, getAdvisorCount, getByCode, update };

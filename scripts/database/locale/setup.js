@@ -38,11 +38,11 @@ export default {
             default: null
         }
     },
-    deleteColumnCheck: async function(name) {
+    deleteColumnCheck: async function (name) {
         const languageAvailable = await getAvailable();
-        const isLanguageColumn = languageAvailable?.some(function(item) {
-            return item.locale === name
+        const isLanguageColumn = languageAvailable?.some(function (item) {
+            return item.locale === name;
         });
-        return !isLanguageColumn
+        return !isLanguageColumn;
     }
-}
+};

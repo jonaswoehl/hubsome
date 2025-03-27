@@ -80,6 +80,6 @@ export default {
     },
     deleteColumnCheck: async function (name) {
         const isProperty = await fieldValidateProperty("advisor", name);
-        return !isProperty
+        return !isProperty;
     }
-}
+};

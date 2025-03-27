@@ -1,90 +1,49 @@
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
-function create(name, descriptionExternal, descriptionInternal, userUuid) {
-    return new Promise(function (resolve, reject) {
-        let uuid = shared.uuid.create();
-        connection.query(
-            {
-                sql: "INSERT INTO membership (uuid, name, description_external, description_internal, created_by) VALUES (?, ?, ?, ?, ?)",
-                values: [
-                    uuid,
-                    name,
-                    descriptionExternal,
-                    descriptionInternal,
-                    userUuid,
-                ],
-            },
-            async function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve();
-                }
-            }
-        );
-    });
+async function create(
+    name,
+    descriptionExternal,
+    descriptionInternal,
+    userUuid
+) {
+    const uuid = shared.uuid.create();
+    await connection.query(
+        "INSERT INTO membership (uuid, name, description_external, description_internal, created_by) VALUES (?, ?, ?, ?, ?)",
+        [uuid, name, descriptionExternal, descriptionInternal, userUuid]
+    );
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} membershipUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} membershipUuid
  * @returns {Promise<import("@hubsome/types").Membership | null>}
  */
-function get(membershipUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "SELECT * FROM membership WHERE uuid=?",
-                values: [membershipUuid],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    if (results.length > 0) {
-                        resolve(results[0]);
-                    } else {
-                        resolve(null);
-                    }
-                }
-            }
-        );
-    });
+async function get(membershipUuid) {
+    const [rows] = await connection.query(
+        "SELECT * FROM membership WHERE uuid=?",
+        [membershipUuid]
+    );
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
-function update(
+async function update(
     membershipUuid,
     name,
     descriptionExternal,
     descriptionInternal,
     userUuid
 ) {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "UPDATE membership SET name=?, description_external=?, description_internal=?, updated_by=? WHERE uuid=?",
-                values: [
-                    name,
-                    descriptionExternal,
-                    descriptionInternal,
-                    userUuid,
-                    membershipUuid,
-                ],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve();
-                }
-            }
-        );
-    });
+    await connection.query(
+        "UPDATE membership SET name=?, description_external=?, description_internal=?, updated_by=? WHERE uuid=?",
+        [
+            name,
+            descriptionExternal,
+            descriptionInternal,
+            userUuid,
+            membershipUuid
+        ]
+    );
 }
 
-export {
-    create,
-    get,
-    update,
-};
+export { create, get, update };

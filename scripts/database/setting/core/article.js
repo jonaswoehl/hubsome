@@ -5,8 +5,8 @@ class Init {
         this.relationship = {
             parent: {
                 inherit: true,
-                overwrite: true,
-            },
+                overwrite: true
+            }
         };
     }
 }
@@ -15,22 +15,12 @@ class Init {
  *
  * @returns {Promise<import("@hubsome/types").SettingCoreArticle>}
  */
-function get() {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "SELECT * FROM setting WHERE kind=? AND type=?",
-                values: ["core", "article"],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve(JSON.parse(results[0].data));
-                }
-            }
-        );
-    });
+async function get() {
+    const [rows] = await connection.query(
+        "SELECT * FROM setting WHERE kind=? AND type=?",
+        ["core", "article"]
+    );
+    return rows.length > 0 ? JSON.parse(rows.at(0).data) : null;
 }
 
 /**
@@ -38,22 +28,11 @@ function get() {
  * @param {import("@hubsome/types").SettingCoreArticle} articleData
  * @returns {Promise<void>}
  */
-function update(articleData) {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "UPDATE setting SET data=? WHERE kind=? AND type=?",
-                values: [JSON.stringify(articleData), "core", "article"],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve();
-                }
-            }
-        );
-    });
+async function update(articleData) {
+    await connection.query(
+        "UPDATE setting SET data=? WHERE kind=? AND type=?",
+        [JSON.stringify(articleData), "core", "article"]
+    );
 }
 
 export { Init, get, update };

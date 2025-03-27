@@ -2,134 +2,73 @@ import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
 /**
- * 
- * @param {import("@hubsome/types").Navigation} navigationData 
+ *
+ * @param {import("@hubsome/types").Navigation} navigationData
  * @returns {Promise<void>}
  */
-function create(navigationData) {
-    return new Promise(function (resolve, reject) {
-        const {
-            uuid = shared.uuid.create(),
-            type,
-            code,
-            name,
-            title = null,
-            created_by
-        } = navigationData;
-        connection.query({
-            sql: "INSERT INTO navigation (uuid, type, code, name, title, created_by) VALUES (?, ?, ?, ?, ?, ?)",
-            values: [uuid, type, code, name, title, created_by]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function create(navigationData) {
+    const {
+        uuid = shared.uuid.create(),
+        type,
+        code,
+        name,
+        title = null,
+        created_by
+    } = navigationData;
+    await connection.query(
+        "INSERT INTO navigation (uuid, type, code, name, title, created_by) VALUES (?, ?, ?, ?, ?, ?)",
+        [uuid, type, code, name, title, created_by]
+    );
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} navigationUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} navigationUuid
  * @returns {Promise<import("@hubsome/types").Navigation | null>}
  */
-function get(navigationUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM navigation WHERE uuid=?",
-            values: [navigationUuid]
-        }, async function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results[0])
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
+async function get(navigationUuid) {
+    const [rows] = await connection.query(
+        "SELECT * FROM navigation WHERE uuid=?",
+        [navigationUuid]
+    );
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
 /**
- * 
- * @param {string} code 
+ *
+ * @param {string} code
  * @returns {Promise<import("@hubsome/types").Navigation | null>}
  */
-function getByCode(code) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM navigation WHERE code=?",
-            values: [code]
-        }, async function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results[0])
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
+async function getByCode(code) {
+    const [rows] = await connection.query(
+        "SELECT * FROM navigation WHERE code=?",
+        [code]
+    );
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} navigationUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} navigationUuid
  * @returns {Promise<void>}
  */
-function remove(navigationUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "DELETE FROM navigation WHERE uuid=?",
-            values: [navigationUuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function remove(navigationUuid) {
+    await connection.query("DELETE FROM navigation WHERE uuid=?", [
+        navigationUuid
+    ]);
 }
 
 /**
- * 
- * @param {import("@hubsome/types").Navigation} navigationData 
+ *
+ * @param {import("@hubsome/types").Navigation} navigationData
  * @returns {Promise<void>}
  */
-function update(navigationData) {
-    return new Promise(async function (resolve, reject) {
-        const {
-            uuid,
-            type,
-            code,
-            name,
-            title = null,
-            updated_by
-        } = navigationData;
-        connection.query({
-            sql: "UPDATE navigation SET type=?, code=?, name=?, title=?, updated_by=? WHERE uuid=?",
-            values: [type, code, name, title, updated_by, uuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-
-    })
+async function update(navigationData) {
+    const { uuid, type, code, name, title = null, updated_by } = navigationData;
+    await connection.query(
+        "UPDATE navigation SET type=?, code=?, name=?, title=?, updated_by=? WHERE uuid=?",
+        [type, code, name, title, updated_by, uuid]
+    );
 }
 
-export { 
-    create, 
-    get, 
-    getByCode, 
-    remove, 
-    update 
-}
+export { create, get, getByCode, remove, update };

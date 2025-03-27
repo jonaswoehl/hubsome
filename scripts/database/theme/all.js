@@ -1,69 +1,33 @@
 import connection from "../setup/connection.js";
 
 /**
- * 
+ *
  * @returns {Promise<import("@hubsome/types").Theme[] | null>}
  */
-function get() {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "SELECT * FROM theme",
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve(results.length > 0 ? results : null);
-                }
-            }
-        );
-    });
+async function get() {
+    const [rows] = await connection.query("SELECT * FROM theme");
+    return rows.length > 0 ? rows : null;
 }
 
 /**
- * 
+ *
  * @returns {Promise<import("@hubsome/types").Theme | null>}
  */
-function getActive() {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "SELECT * FROM theme WHERE active=?",
-                values: [true],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve(results.length > 0 ? results : null);
-                }
-            }
-        );
-    });
+async function getActive() {
+    const [rows] = await connection.query(
+        "SELECT * FROM theme WHERE active=?",
+        [true]
+    );
+    return rows.length > 0 ? rows : null;
 }
 
 /**
- * 
- * @param {boolean} active 
+ *
+ * @param {boolean} active
  * @returns {Promise<void>}
  */
-function setActive(active) {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "UPDATE theme SET active=?",
-                values: [active],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve();
-                }
-            }
-        );
-    });
+async function setActive(active) {
+    await connection.query("UPDATE theme SET active=?", [active]);
 }
 
 export { get, getActive, setActive };

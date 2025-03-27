@@ -1,67 +1,51 @@
 import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
-function get() {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM event"
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results.length > 0 ? results : null)
-            }
-        })
-    })
+async function get() {
+    const [rows] = await connection.query("SELECT * FROM event");
+    return rows.length > 0 ? rows : null;
 }
 
-function getByResource(resource, event, groupBy) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM event WHERE resource=? AND event=?",
-            values: [resource, event]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0 && groupBy !== undefined) {
-                    resolve(shared.date.group(results, groupBy))
-                } else {
-                    // when no grouping method was defined
-                    resolve(results)
-                }
-            }
-        })
-    })
+/**
+ *
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
+ * @param {string} event
+ * @param {string} [groupBy]
+ * @returns
+ */
+async function getByResource(resource, event, groupBy) {
+    const [rows] = await connection.query(
+        "SELECT * FROM event WHERE resource=? AND event=?",
+        [resource, event]
+    );
+    return rows.length > 0
+        ? groupBy
+            ? shared.date.group(rows, groupBy)
+            : rows
+        : null;
 }
 
-function getByResourceAndDate(resource, event, selector, groupBy) {
+async function getByResourceAndDate(resource, event, selector, groupBy) {
     let timeQuery;
     switch (selector) {
         case "previous_month":
-            timeQuery = "YEAR(created_at) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH) AND MONTH(created_at) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH)";
+            timeQuery =
+                "YEAR(created_at) = YEAR(CURRENT_DATE - INTERVAL 1 MONTH) AND MONTH(created_at) = MONTH(CURRENT_DATE - INTERVAL 1 MONTH)";
             break;
         case "current_month":
-            timeQuery = "YEAR(created_at) = YEAR(CURRENT_DATE) AND MONTH(created_at) = MONTH(CURRENT_DATE)";
+            timeQuery =
+                "YEAR(created_at) = YEAR(CURRENT_DATE) AND MONTH(created_at) = MONTH(CURRENT_DATE)";
             break;
     }
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM event WHERE resource=? AND event=? AND " + timeQuery,
-            values: [resource, event]
-        }, async function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0 && groupBy !== undefined) {
-                    resolve(shared.date.group(results, groupBy))
-                } else {
-                    // when no grouping method was defined
-                    resolve(results)
-                }
-            }
-        })
-    })
+    const [rows] = await connection.query(
+        `SELECT * FROM event WHERE resource=? AND event=? AND ${timeQuery}`,
+        [resource, event]
+    );
+    return rows.length > 0 && groupBy
+        ? shared.date.group(rows, groupBy)
+        : rows.length > 0
+          ? rows
+          : null;
 }
 
 export { get, getByResource, getByResourceAndDate };

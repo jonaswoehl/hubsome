@@ -10,24 +10,21 @@ const extendableResources = [
         resource: "post",
         code: "item"
     }
-]
+];
 
 /**
- * 
- * @param {import("@hubsome/types").Section} sectionItem 
+ *
+ * @param {import("@hubsome/types").Section} sectionItem
  * @returns {Promise<import("@hubsome/types").Section>}
  */
 async function extend(sectionItem) {
     try {
         await sharedExtend(sectionItem, "section", extendableResources);
         sectionItem._resource = "section";
-        return sectionItem
-    } catch(error) {
-        throw error
+        return sectionItem;
+    } catch (error) {
+        throw error;
     }
 }
 
-export {
-    extend,
-    extendableResources
-}
+export { extend, extendableResources };

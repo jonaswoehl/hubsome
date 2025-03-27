@@ -11,26 +11,23 @@ const extendableResources = [
         resource: "voucher",
         code: "voucher"
     }
-]
+];
 
 /**
- * 
- * @param {import("@hubsome/types").Promotion} promotionItem 
+ *
+ * @param {import("@hubsome/types").Promotion} promotionItem
  * @returns {Promise<import("@hubsome/types").Promotion>}
  */
-async function extend (promotionItem) {
+async function extend(promotionItem) {
     try {
         await sharedExtend(promotionItem, "promotion", extendableResources);
         markField("promotion", promotionItem);
         await extendFieldData(promotionItem);
         promotionItem._resource = "promotion";
-        return promotionItem
-    } catch(error) {
-        throw error
+        return promotionItem;
+    } catch (error) {
+        throw error;
     }
 }
 
-export {
-    extend,
-    extendableResources
-}
+export { extend, extendableResources };

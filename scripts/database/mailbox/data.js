@@ -2,158 +2,126 @@ import connection from "../setup/connection.js";
 import * as shared from "../../shared/index.js";
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} uuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} uuid
  * @returns {Promise<import("@hubsome/types").Mailbox[] | null>}
  */
-function get(uuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM mailbox WHERE uuid=?",
-            values: [uuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                switch (results.length) {
-                    case 0:
-                        resolve(null);
-                        break;
-                    case 1:
-                        resolve(results.at(0));
-                        break;
-                    default:
-                        reject("multiple results found");
-                        break;
-                }
-            }
-        })
-    })
+async function get(uuid) {
+    const [rows] = await connection.query(
+        "SELECT * FROM mailbox WHERE uuid=?",
+        [uuid]
+    );
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").Mailbox} mailboxData 
+ *
+ * @param {import("@hubsome/types").Mailbox} mailboxData
  * @returns {Promise<void>}
  */
-function create(mailboxData) {
-    return new Promise(async function (resolve, reject) {
-        const {
-            uuid = shared.uuid.create(),
+async function create(mailboxData) {
+    const {
+        uuid = shared.uuid.create(),
+        title,
+        description = null,
+        name = null,
+        email = null,
+        server = null,
+        user = null,
+        password = null,
+        secure = true,
+        port = 465,
+        default: isDefault = false,
+        active = false,
+        created_by
+    } = mailboxData;
+    await connection.query(
+        "INSERT INTO mailbox (uuid, title, description, name, email, server, user, password, secure, port, `default`, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [
+            uuid,
             title,
-            description = null,
-            name = null,
-            email = null,
-            server = null,
-            user = null,
-            password = null,
-            secure = true,
-            port = 465,
-            default: isDefault = false,
-            active = false,
+            description,
+            name,
+            email,
+            server,
+            user,
+            password ? shared.password.encrypt(password) : null,
+            secure,
+            port,
+            isDefault,
+            active,
             created_by
-        } = mailboxData;
-        connection.query({
-            sql: "INSERT INTO mailbox (uuid, title, description, name, email, server, user, password, secure, port, `default`, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, title, description, name, email, server, user, password ? shared.password.encrypt(password) : null, secure, port, isDefault, active, created_by]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+        ]
+    );
 }
 
 /**
- * 
- * @param {import("@hubsome/types").Mailbox} mailboxData 
+ *
+ * @param {import("@hubsome/types").Mailbox} mailboxData
  * @returns {Promise<void>}
  */
-function update(mailboxData) {
-    return new Promise(async function (resolve, reject) {
-        const {
-            uuid = shared.uuid.create(),
-            title = null,
-            description = null,
-            name = null,
-            email = null,
-            server = null,
-            user = null,
-            password = null,
-            secure = true,
-            port = 465,
-            default: isDefault,
-            active = false,
-            updated_by
-        } = mailboxData;
-        connection.query({
-            sql: "UPDATE mailbox SET title=?, description=?, name=?, email=?, server=?, user=?, password=?, secure=?, port=?, `default`=?, active=?, updated_by=? WHERE uuid=?",
-            values: [title, description, name, email, server, user, password ? shared.password.encrypt(password) : null, secure, port, isDefault, active, updated_by, uuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function update(mailboxData) {
+    const {
+        uuid = shared.uuid.create(),
+        title = null,
+        description = null,
+        name = null,
+        email = null,
+        server = null,
+        user = null,
+        password = null,
+        secure = true,
+        port = 465,
+        default: isDefault,
+        active = false,
+        updated_by
+    } = mailboxData;
+    await connection.query(
+        "UPDATE mailbox SET title=?, description=?, name=?, email=?, server=?, user=?, password=?, secure=?, port=?, `default`=?, active=?, updated_by=? WHERE uuid=?",
+        [
+            title,
+            description,
+            name,
+            email,
+            server,
+            user,
+            password ? shared.password.encrypt(password) : null,
+            secure,
+            port,
+            isDefault,
+            active,
+            updated_by,
+            uuid
+        ]
+    );
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} mailboxUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} mailboxUuid
  * @returns {Promise<void>}
  */
-function remove(mailboxUuid) {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "DELETE FROM mailbox WHERE uuid=?",
-            values: [mailboxUuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function remove(mailboxUuid) {
+    await connection.query("DELETE FROM mailbox WHERE uuid=?", [mailboxUuid]);
 }
 
 /**
- * 
+ *
  * @returns {Promise<import("@hubsome/types").Mailbox | null>}
  */
-function getDefault() {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM mailbox WHERE `default`=?",
-            values: [true]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                switch (results.length) {
-                    case 0:
-                        resolve(null);
-                        break;
-                    case 1:
-                        resolve(results.at(0));
-                        break;
-                    default:
-                        reject("multiple default mailboxes found");
-                        break;
-                }
-            }
-        })
-    })
+async function getDefault() {
+    const [rows] = await connection.query(
+        "SELECT * FROM mailbox WHERE `default`=?",
+        [true]
+    );
+    switch (rows.length) {
+        case 0:
+            return null;
+        case 1:
+            return rows.at(0);
+        default:
+            throw "multiple default mailboxes found";
+    }
 }
 
-export { 
-    create, 
-    get, 
-    getDefault,
-    update,
-    remove
-}
+export { create, get, getDefault, update, remove };

@@ -44,7 +44,6 @@
         "jsbarcode": "^3.11.6",
         "marked": "^5.1.0",
         "mssql": "^9.1.1",
-        "mysql": "^2.18.1",
         "mysql2": "^3.11.0",
         "node-html-parser": "^6.1.5",
         "nodemailer": "^6.7.2",

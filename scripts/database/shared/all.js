@@ -1,46 +1,23 @@
 import connection from "../setup/connection.js";
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceIdentifier} resourceCode 
+ *
+ * @param {import("@hubsome/types").ResourceIdentifier} resourceCode
  * @returns {Promise<object[] | null>}
  */
-function get(resourceCode) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM ??",
-            values: [resourceCode]
-        }, async function (error, results, fields) {
-            if (error) {
-                reject(error);
-            } else {
-                resolve(results.length > 0 ? results : null)
-            }
-        })
-    })
+async function get(resourceCode) {
+    const [rows] = await connection.query("SELECT * FROM ??", [resourceCode]);
+    return rows.length > 0 ? rows : null;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceIdentifier} resourceCode 
+ *
+ * @param {import("@hubsome/types").ResourceIdentifier} resourceCode
  * @returns {Promise<object[] | null>}
  */
-function clear(resourceCode) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "TRUNCATE ??",
-            values: [resourceCode]
-        }, async function (error, results, fields) {
-            if (error) {
-                reject(error);
-            } else {
-                resolve(results.length > 0 ? results : null)
-            }
-        })
-    })
+async function clear(resourceCode) {
+    const [rows] = await connection.query("TRUNCATE ??", [resourceCode]);
+    return rows.length > 0 ? rows : null;
 }
 
-export {
-    get,
-    clear
-}
+export { get, clear };

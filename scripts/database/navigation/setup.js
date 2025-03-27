@@ -49,4 +49,4 @@ export default {
             default: null
         }
     }
-}
+};

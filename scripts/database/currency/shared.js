@@ -1,13 +1,11 @@
 /**
- * 
- * @param {import("@hubsome/types").Currency} currencyItem 
+ *
+ * @param {import("@hubsome/types").Currency} currencyItem
  * @returns {import("@hubsome/types").Currency}
  */
 function extend(currencyItem) {
     currencyItem._resource = "currency";
-    return currencyItem
+    return currencyItem;
 }
 
-export {
-    extend
-}
+export { extend };

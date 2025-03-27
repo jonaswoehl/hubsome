@@ -3,7 +3,7 @@ import { decrypt } from "../../shared/password.js";
 const typeValid = [
     {
         id: "invoice",
-        name: "Rechnung"  
+        name: "Rechnung"
     },
     {
         id: "pre_payment",
@@ -30,7 +30,7 @@ class PayPalConfigInit {
             shape: "rect",
             label: "paypal",
             tagline: false
-        }
+        };
     }
 
     /**
@@ -38,8 +38,8 @@ class PayPalConfigInit {
      */
 
     /**
-     * 
-     * @param {StyleOption} styleOption 
+     *
+     * @param {StyleOption} styleOption
      * @returns {(string | boolean)[]}
      */
     getValidValues(styleOption) {
@@ -58,13 +58,13 @@ class PayPalConfigInit {
     }
 
     /**
-     * 
-     * @param {StyleOption} styleOption 
-     * @param {string | boolean} value 
+     *
+     * @param {StyleOption} styleOption
+     * @param {string | boolean} value
      * @returns {boolean}
      */
     validateValue(styleOption, value) {
-        return this.getValidValues(styleOption).includes(value)
+        return this.getValidValues(styleOption).includes(value);
     }
 }
 
@@ -77,29 +77,26 @@ class InvoiceConfigInit {
 }
 
 /**
- * 
- * @param {import("@hubsome/types").PaymentMethod} paymentMethodItem 
+ *
+ * @param {import("@hubsome/types").PaymentMethod} paymentMethodItem
  * @returns {Promise<import("@hubsome/types").PaymentMethod>}
  */
 async function extend(paymentMethodItem) {
     if (paymentMethodItem.config) {
-        paymentMethodItem.config = JSON.parse(paymentMethodItem.config)
+        paymentMethodItem.config = JSON.parse(paymentMethodItem.config);
     }
     switch (paymentMethodItem.type) {
         case "paypal":
             if (!paymentMethodItem.config.client_secret) {
-                break
+                break;
             }
-            paymentMethodItem.config.client_secret = decrypt(paymentMethodItem.config.client_secret);
+            paymentMethodItem.config.client_secret = decrypt(
+                paymentMethodItem.config.client_secret
+            );
             break;
     }
     paymentMethodItem._resource = "payment_method";
-    return paymentMethodItem
+    return paymentMethodItem;
 }
 
-export {
-    typeValid,
-    PayPalConfigInit,
-    InvoiceConfigInit,
-    extend
-}
+export { typeValid, PayPalConfigInit, InvoiceConfigInit, extend };

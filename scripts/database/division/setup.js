@@ -43,6 +43,6 @@ export default {
     },
     deleteColumnCheck: async function (name) {
         const isProperty = await fieldValidateProperty("division", name);
-        return !isProperty
+        return !isProperty;
     }
-}
+};

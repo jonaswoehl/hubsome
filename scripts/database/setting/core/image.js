@@ -1,85 +1,51 @@
 import connection from "../../setup/connection.js";
 
 class Init {
-  constructor() {
-    this.size = [{
-      name: "s",
-      width: 200,
-      height: null
-    }, {
-      name: "m",
-      width: 800,
-      height: null
-    }, {
-      name: "l",
-      width: 2000,
-      height: null
-    }];
-  }
-}
-
-function get() {
-  return new Promise(function(resolve, reject) {
-    connection.query({
-      sql: "SELECT * FROM setting WHERE kind=? AND type=?",
-      values: ["core", "image"]
-    }, function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
-        resolve(JSON.parse(results[0].data))
-      }
-    })
-  })
-}
-
-function getSize() {
-  return new Promise(function(resolve, reject) {
-    connection.query({
-      sql: "SELECT * FROM setting WHERE kind=? AND type=?",
-      values: ["core", "image"]
-    }, function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
-        let imageSetting = JSON.parse(results[0].data);
-        resolve(imageSetting.size);
-      }
-    })
-  })
-}
-
-function update(data) {
-  return new Promise(function(resolve, reject) {
-    connection.query({
-      sql: "UPDATE setting SET data=? WHERE kind=? AND type=?",
-      values: [JSON.stringify(data), "core", "image"]
-    }, function(error, results, fields) {
-      if (error) {
-        reject(error)
-      } else {
-        resolve()
-      }
-    })
-  })
-}
-
-function updateSize(data) {
-  return new Promise(async function(resolve, reject) {
-    try {
-      let imageData = await get();
-      imageData.size = data;
-      await update(imageData);
-      resolve();
-    } catch(error) {
-      reject(error)
+    constructor() {
+        this.size = [
+            {
+                name: "s",
+                width: 200,
+                height: null
+            },
+            {
+                name: "m",
+                width: 800,
+                height: null
+            },
+            {
+                name: "l",
+                width: 2000,
+                height: null
+            }
+        ];
     }
-  })
 }
 
-export {
-  Init, 
-  get,
-  getSize, 
-  updateSize
-};
+async function get() {
+    const [rows] = await connection.query(
+        "SELECT * FROM setting WHERE kind=? AND type=?",
+        ["core", "image"]
+    );
+    return rows.length > 0 ? JSON.parse(rows.at(0).data) : null;
+}
+
+async function getSize() {
+    const setting = await get();
+    return setting.size;
+}
+
+async function update(data) {
+    await connection.query(
+        "UPDATE setting SET data=? WHERE kind=? AND type=?",
+        [JSON.stringify(data), "core", "image"]
+    );
+}
+
+async function updateSize(data) {
+    const setting = await get();
+    setting.size = data;
+    await update(setting);
+}
+
+export { Init, get, getSize, updateSize };

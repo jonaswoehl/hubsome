@@ -1,45 +1,25 @@
 import connection from "../setup/connection.js";
 
 /**
- * 
+ *
  * @returns {Promise<import("@hubsome/types").Field[] | null>}
  */
-function get() {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM field"
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve(results.length > 0 ? results : null)
-            }
-        })
-    })
+async function get() {
+    const [rows] = await connection.query("SELECT * FROM field");
+    return rows.length > 0 ? rows : null;
 }
 
 /**
- * 
+ *
  * @param {import("@hubsome/types").ResourceIdentifier} resource
  * @returns {Promise<import("@hubsome/types").Field[] | null>}
  */
-function getByResource(resource) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM field WHERE resource=?",
-            values: [resource]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results)
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
+async function getByResource(resource) {
+    const [rows] = await connection.query(
+        "SELECT * FROM field WHERE resource=?",
+        [resource]
+    );
+    return rows.length > 0 ? rows : null;
 }
 
-export { get, getByResource }
+export { get, getByResource };

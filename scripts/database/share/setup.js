@@ -56,4 +56,4 @@ export default {
             default: null
         }
     }
-}
+};

@@ -8,26 +8,25 @@ class paypalPaymentConfigInit {
 import * as payment_method from "../payment_method/index.js";
 const database = {
     payment_method
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Payment} paymentItem 
+ *
+ * @param {import("@hubsome/types").Payment} paymentItem
  * @returns {Promise<import("@hubsome/types").Payment>}
  */
 async function extend(paymentItem) {
     if (paymentItem.config) {
-        paymentItem.config = JSON.parse(paymentItem.config)
+        paymentItem.config = JSON.parse(paymentItem.config);
     }
-    paymentItem.payment_method = await database.payment_method.data.get(paymentItem.payment_method_uuid);
+    paymentItem.payment_method = await database.payment_method.data.get(
+        paymentItem.payment_method_uuid
+    );
     if (paymentItem.payment_method) {
-        await database.payment_method.shared.extend(paymentItem.payment_method)
+        await database.payment_method.shared.extend(paymentItem.payment_method);
     }
     paymentItem._resource = "payment";
-    return paymentItem
+    return paymentItem;
 }
 
-export {
-    paypalPaymentConfigInit,
-    extend
-}
+export { paypalPaymentConfigInit, extend };

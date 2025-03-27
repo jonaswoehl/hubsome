@@ -25,51 +25,28 @@ class Init {
 }
 
 /**
- * 
+ *
  * @returns {Promise<import("@hubsome/types").SettingCoreSecurity>}
  */
-function get() {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM setting WHERE kind=? AND type=?",
-            values: ["core", "security"]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                try {
-                    resolve(JSON.parse(results[0].data))
-                } catch(error) {
-                    reject(error)
-                }
-            }
-        })
-    })
+async function get() {
+    const [rows] = await connection.query(
+        "SELECT * FROM setting WHERE kind=? AND type=?",
+        ["core", "security"]
+    );
+    return rows.length > 0 ? JSON.parse(rows.at(0).data) : null;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").SettingCoreSecurity} data 
- * @param {import("@hubsome/types").ResourceUUID} userUuid 
+ *
+ * @param {import("@hubsome/types").SettingCoreSecurity} data
+ * @param {import("@hubsome/types").ResourceUUID} userUuid
  * @returns {Promise<void>}
  */
-function update(data, userUuid) {
-    return new Promise(async function (resolve, reject) {
-        connection.query({
-            sql: "UPDATE setting SET data=?, updated_by=? WHERE kind=? AND type=?",
-            values: [JSON.stringify(data), userUuid, "core", "security"]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function update(data, userUuid) {
+    await connection.query(
+        "UPDATE setting SET data=?, updated_by=? WHERE kind=? AND type=?",
+        [JSON.stringify(data), userUuid, "core", "security"]
+    );
 }
 
-export {
-    Init,
-    get,
-    update
-}
+export { Init, get, update };

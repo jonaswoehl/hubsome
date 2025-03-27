@@ -7,170 +7,89 @@ import * as shared from "../../shared/index.js";
  * @param {string} token
  * @returns {Promise<void>}
  */
-function destroy(resource, token) {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "DELETE FROM token WHERE resource=? AND token=?",
-                values: [resource, token],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve();
-                }
-            }
-        );
-    });
+async function destroy(resource, token) {
+    await connection.query("DELETE FROM token WHERE resource=? AND token=?", [
+        resource,
+        token
+    ]);
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} tokenUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} tokenUuid
  * @returns {Promise<import("@hubsome/types").Token | null>}
  */
-function get(tokenUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "SELECT * FROM token WHERE uuid=?",
-                values: [tokenUuid],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve(results[0]);
-                }
-            }
-        );
-    });
+async function get(tokenUuid) {
+    const [rows] = await connection.query("SELECT * FROM token WHERE uuid=?", [
+        tokenUuid
+    ]);
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
 /**
- * 
- * @param {string} token 
+ *
+ * @param {string} token
  * @returns {Promise<import("@hubsome/types").Token | null>}
  */
-function getByToken(token) {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "SELECT * FROM token WHERE token=?",
-                values: [token],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    if (results.length > 0) {
-                        resolve(results[0]);
-                    } else {
-                        resolve(null);
-                    }
-                }
-            }
-        );
-    });
+async function getByToken(token) {
+    const [rows] = await connection.query("SELECT * FROM token WHERE token=?", [
+        token
+    ]);
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
 /**
- * 
+ *
  * @param {import("@hubsome/types").Token} tokenData
- * @param {Date} [expiresAt] 
+ * @param {Date} [expiresAt]
  * @returns {Promise<void>}
  */
-function register(tokenData, expiresAt) {
-    return new Promise(function (resolve, reject) {
-        const {
-            uuid = shared.uuid.create(),
+async function register(tokenData, expiresAt) {
+    const {
+        uuid = shared.uuid.create(),
+        resource,
+        resource_uuid,
+        type,
+        token,
+        config = null
+    } = tokenData;
+    await connection.query(
+        "INSERT INTO token (uuid, resource, resource_uuid, type, token, config, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        [
+            uuid,
             resource,
             resource_uuid,
             type,
             token,
-            config = null
-        } = tokenData;
-        connection.query(
-            {
-                sql: "INSERT INTO token (uuid, resource, resource_uuid, type, token, config, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                values: [
-                    uuid,
-                    resource,
-                    resource_uuid,
-                    type,
-                    token,
-                    config ? JSON.stringify(config) : null,
-                    expiresAt ?? null,
-                ],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve();
-                }
-            }
-        );
-    });
+            config ? JSON.stringify(config) : null,
+            expiresAt ?? null
+        ]
+    );
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} tokenUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} tokenUuid
  * @returns {Promise<void>}
  */
-function remove(tokenUuid) {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "DELETE FROM token WHERE uuid=?",
-                values: [tokenUuid],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve();
-                }
-            }
-        );
-    });
+async function remove(tokenUuid) {
+    await connection.query("DELETE FROM token WHERE uuid=?", [tokenUuid]);
 }
 
 /**
- * 
- * @param {string} token 
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ *
+ * @param {string} token
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
  * @returns {Promise<void>}
  */
-function verify(token, resource) {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql:
-                    "SELECT EXISTS(SELECT * FROM token WHERE token=?" +
-                    (resource !== undefined ? " AND resource=?)" : ")"),
-                values: [token, resource],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    // if a matching token was found, the array length is > 0
-                    if (
-                        results.length > 0 &&
-                        results[0][Object.keys(results[0])[0]] == true
-                    ) {
-                        resolve();
-                    } else {
-                        // reject into catch statement if no matching token was found
-                        reject();
-                    }
-                }
-            }
-        );
-    });
+async function verify(token, resource) {
+    const [rows] = await connection.query(
+        `SELECT EXISTS(SELECT * FROM token WHERE token=?${resource ? " AND resource=?" : ""})`,
+        [token, resource]
+    );
+    if (rows.length === 0 || !rows.at(0)[Object.keys(rows.at(0)).at(0)]) {
+        throw `token not found for resource`;
+    }
 }
 
 export { destroy, get, getByToken, register, remove, verify };

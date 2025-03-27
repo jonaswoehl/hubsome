@@ -4,124 +4,104 @@ import * as shared from "../../shared/index.js";
 import { typeValid } from "./shared.js";
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} cookieUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} cookieUuid
  * @returns {Promise<import("@hubsome/types").Cookie>}
  */
-function get(cookieUuid) {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM cookie WHERE uuid=?",
-            values: [cookieUuid]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results[0])
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
+async function get(cookieUuid) {
+    const [rows] = await connection.query("SELECT * FROM cookie WHERE uuid=?", [
+        cookieUuid
+    ]);
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").Cookie} cookieData 
+ *
+ * @param {import("@hubsome/types").Cookie} cookieData
  * @returns {Promise<void>}
  */
-function create(cookieData) {
-    return new Promise(function(resolve, reject) {
-        const {
-            uuid = shared.uuid.create(),
-            code,
-            type,
-            name,
-            description = null,
-            business_uuid = null,
-            necessary = false,
-            active = false,
-            created_by
-        } = cookieData;
-        if (!typeValid.some(function(item) {
-            return item.id === type
-        })) {
-            throw `invalid type ${type}`
-        }
-        connection.query({
-            sql: "INSERT INTO cookie (uuid, code, type, name, description, business_uuid, necessary, active, created_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            values: [uuid, code, type, name, description, business_uuid, necessary, active, created_by]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
+async function create(cookieData) {
+    const {
+        uuid = shared.uuid.create(),
+        code,
+        type,
+        name,
+        description = null,
+        business_uuid = null,
+        necessary = false,
+        active = false,
+        created_by
+    } = cookieData;
+    if (
+        !typeValid.some(function (item) {
+            return item.id === type;
         })
-    })
-}
-
-/**
- * 
- * @param {import("@hubsome/types").Cookie} cookieData 
- * @returns {Promise<void>}
- */
-function update(cookieData) {
-    return new Promise(function(resolve, reject) {
-        const {
+    ) {
+        throw `invalid type ${type}`;
+    }
+    await connection.query(
+        "INSERT INTO cookie (uuid, code, type, name, description, business_uuid, necessary, active, created_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [
             uuid,
             code,
             type,
             name,
-            description = null,
-            business_uuid = null,
-            necessary = false,
-            active = false,
-            updated_by
-        } = cookieData;
-        if (!typeValid.some(function(item) {
-            return item.id === type
-        })) {
-            throw `invalid type ${type}`
-        }
-        connection.query({
-            sql: "UPDATE cookie SET code=?, type=?, name=?, description=?, business_uuid=?, necessary=?, active=?, updated_by=? WHERE uuid=?",
-            values: [code, type, name, description, business_uuid, necessary, active, updated_by, uuid]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+            description,
+            business_uuid,
+            necessary,
+            active,
+            created_by
+        ]
+    );
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} cookieUuid 
+ *
+ * @param {import("@hubsome/types").Cookie} cookieData
  * @returns {Promise<void>}
  */
-function remove (cookieUuid) {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "DELETE FROM cookie WHERE uuid=?",
-            values: [cookieUuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
+async function update(cookieData) {
+    const {
+        uuid,
+        code,
+        type,
+        name,
+        description = null,
+        business_uuid = null,
+        necessary = false,
+        active = false,
+        updated_by
+    } = cookieData;
+    if (
+        !typeValid.some(function (item) {
+            return item.id === type;
         })
-    })
+    ) {
+        throw `invalid type ${type}`;
+    }
+    await connection.query(
+        "UPDATE cookie SET code=?, type=?, name=?, description=?, business_uuid=?, necessary=?, active=?, updated_by=? WHERE uuid=?",
+        [
+            code,
+            type,
+            name,
+            description,
+            business_uuid,
+            necessary,
+            active,
+            updated_by,
+            uuid
+        ]
+    );
 }
 
-export {
-    get, 
-    create, 
-    update,
-    remove
+/**
+ *
+ * @param {import("@hubsome/types").ResourceUUID} cookieUuid
+ * @returns {Promise<void>}
+ */
+async function remove(cookieUuid) {
+    await connection.query("DELETE FROM cookie WHERE uuid=?", [cookieUuid]);
 }
+
+export { get, create, update, remove };

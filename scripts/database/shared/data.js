@@ -6,96 +6,74 @@ import { getColumns } from "../setup/initialize.js";
 import { create as createUuid } from "../../shared/uuid.js";
 
 /**
- * 
- * @param {import("@hubsome/types").SharedTemplate} resourceData 
- * @param {import("@hubsome/types").ResourceIdentifier} resourceCode 
+ *
+ * @param {import("@hubsome/types").SharedTemplate} resourceData
+ * @param {import("@hubsome/types").ResourceIdentifier} resourceCode
  * @returns {Promise<void>}
  */
-function create(resourceData, resourceCode) {
-    return new Promise(function (resolve, reject) {
-        const {
-            uuid = createUuid(),
-            slug = null,
-            page_uuid = null,
-            sitemap_exclude = false,
-            active = false,
+async function create(resourceData, resourceCode) {
+    const {
+        uuid = createUuid(),
+        slug = null,
+        page_uuid = null,
+        sitemap_exclude = false,
+        active = false,
+        created_by
+    } = resourceData;
+    await connection.query(
+        "INSERT INTO ?? (uuid, slug, page_uuid, sitemap_exclude, active, created_by) VALUES (?, ?, ?, ?, ?, ?)",
+        [
+            resourceCode,
+            uuid,
+            slug,
+            page_uuid,
+            sitemap_exclude,
+            active,
             created_by
-        } = resourceData;
-        connection.query({
-            sql: "INSERT INTO ?? (uuid, slug, page_uuid, sitemap_exclude, active, created_by) VALUES (?, ?, ?, ?, ?, ?)",
-            values: [resourceCode, uuid, slug, page_uuid, sitemap_exclude, active, created_by]
-        }, async function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve();
-            }
-        })
-    })
+        ]
+    );
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
- * @param {import("@hubsome/types").ResourceIdentifier} resourceCode 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid
+ * @param {import("@hubsome/types").ResourceIdentifier} resourceCode
  * @returns {Promise<object | null>}
  */
-function get(resourceUuid, resourceCode) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM ?? WHERE uuid=?",
-            values: [resourceCode, resourceUuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results[0])
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
+async function get(resourceUuid, resourceCode) {
+    const [rows] = await connection.query("SELECT * FROM ?? WHERE uuid=?", [
+        resourceCode,
+        resourceUuid
+    ]);
+    return rows.length > 0 ? rows.at(0) : null;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
  * @param {string} code
  * @returns {Promise<import("@hubsome/types").ResourceUUID | null>}
  */
-function getParentUuid(resourceUuid, resource, code) {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM resource_has_resource WHERE target_resource_uuid=? AND target_resource=? AND code=?",
-            values: [resourceUuid, resource, code]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results[0].source_resource_uuid)
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
+async function getParentUuid(resourceUuid, resource, code) {
+    const [rows] = await connection.query(
+        "SELECT * FROM resource_has_resource WHERE target_resource_uuid=? AND target_resource=? AND code=?",
+        [resourceUuid, resource, code]
+    );
+    return rows.length > 0 ? rows.at(0).source_resource_uuid : null;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
  * @param {string} code
  * @returns {Promise<object | null>}
  */
 async function getParent(resourceUuid, resource, code) {
     const parentUuid = await getParentUuid(resourceUuid, resource, code);
     if (!parentUuid) {
-        return null
+        return null;
     }
     // try {
     //     const cached = getResourceByKey(resource, "uuid", parentUuid);
@@ -106,54 +84,45 @@ async function getParent(resourceUuid, resource, code) {
     // } catch(error) {};
     const data = await database[resource].data.get(parentUuid);
     if (!data) {
-        return null
+        return null;
     }
     await database[resource].shared.extend(data, {
         // recursive: false,
         issuer: "shared_get_parent"
     });
-    return data
+    return data;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
- * @param {string} code 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
+ * @param {string} code
  * @returns {Promise<import("@hubsome/types").ResourceUUID[] | null>}
  */
-function getChildrenUuid(resourceUuid, resource, code) {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "SELECT * FROM resource_has_resource WHERE source_resource_uuid=? AND target_resource=? AND code=?",
-            values: [resourceUuid, resource, code]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                if (results.length > 0) {
-                    resolve(results.map(function(item) {
-                        return item.target_resource_uuid
-                    }))
-                } else {
-                    resolve(null)
-                }
-            }
-        })
-    })
+async function getChildrenUuid(resourceUuid, resource, code) {
+    const [rows] = await connection.query(
+        "SELECT * FROM resource_has_resource WHERE source_resource_uuid=? AND target_resource=? AND code=?",
+        [resourceUuid, resource, code]
+    );
+    return rows.length > 0
+        ? rows.map(function (item) {
+              return item.target_resource_uuid;
+          })
+        : null;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
- * @param {string} code 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
+ * @param {string} code
  * @returns {Promise<object[] | null>}
  */
 async function getChildren(resourceUuid, resource, code) {
     const childrenUuid = await getChildrenUuid(resourceUuid, resource, code);
     if (!childrenUuid) {
-        return null
+        return null;
     }
     const result = [];
     // try {
@@ -172,91 +141,70 @@ async function getChildren(resourceUuid, resource, code) {
             // recursive: false,
             issuer: "shared_get_children"
         });
-        result.push(data)
+        result.push(data);
     }
-    return result.length > 0 ? result : null
-}
-
-
-/**
- * 
- * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
- * @param {import("@hubsome/types").ResourceIdentifier} resourceCode 
- * @returns {Promise<void>}
- */
-function remove(resourceUuid, resourceCode) {
-    return new Promise(function (resolve, reject) {
-        connection.query({
-            sql: "DELETE FROM ?? WHERE uuid=?",
-            values: [resourceCode, resourceUuid]
-        }, async function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                await clearBySourceResourceAndUuid(resourceCode, resourceUuid);
-                resolve()
-            }
-        })
-    })
+    return result.length > 0 ? result : null;
 }
 
 /**
- * 
- * @param {object} resourceData 
- * @param {import("@hubsome/types").ResourceIdentifier} resourceCode 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid
+ * @param {import("@hubsome/types").ResourceIdentifier} resourceCode
  * @returns {Promise<void>}
  */
-function update(resourceData, resourceCode) {
-    return new Promise(function (resolve, reject) {
-        const {
-            uuid,
+async function remove(resourceUuid, resourceCode) {
+    await connection.query("DELETE FROM ?? WHERE uuid=?", [
+        resourceCode,
+        resourceUuid
+    ]);
+    await clearBySourceResourceAndUuid(resourceCode, resourceUuid);
+}
+
+/**
+ *
+ * @param {object} resourceData
+ * @param {import("@hubsome/types").ResourceIdentifier} resourceCode
+ * @returns {Promise<void>}
+ */
+async function update(resourceData, resourceCode) {
+    const { uuid, slug, page_uuid, sitemap_exclude, active, updated_by } =
+        resourceData;
+    await connection.query(
+        "UPDATE ?? SET updated_by=?, slug=?, page_uuid=?, sitemap_exclude=?, active=? WHERE uuid=?",
+        [
+            resourceCode,
+            updated_by,
             slug,
             page_uuid,
             sitemap_exclude,
             active,
-            updated_by
-        } = resourceData;
-        connection.query({
-            sql: "UPDATE ?? SET updated_by=?, slug=?, page_uuid=?, sitemap_exclude=?, active=? WHERE uuid=?",
-            values: [resourceCode, updated_by, slug, page_uuid, sitemap_exclude, active, uuid]
-        }, function (error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+            uuid
+        ]
+    );
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
- * @param {import("@hubsome/types").ResourceUUID} uuid 
- * @param {string} property 
- * @param {*} value 
+ *
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
+ * @param {import("@hubsome/types").ResourceUUID} uuid
+ * @param {string} property
+ * @param {*} value
  * @returns {Promise<void>}
  */
-function updateProperty(resource, uuid, property, value) {
-    return new Promise(function(resolve, reject) {
-        connection.query({
-            sql: "UPDATE ?? SET ??=? WHERE uuid=?",
-            values: [resource, property, value, uuid]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+async function updateProperty(resource, uuid, property, value) {
+    await connection.query("UPDATE ?? SET ??=? WHERE uuid=?", [
+        resource,
+        property,
+        value,
+        uuid
+    ]);
 }
 
 /**
- * 
- * @param {object} resourceData 
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
- * @param {{resource:import("@hubsome/types").ResourceIdentifier,code:string}[]} resourcesToExtend 
+ *
+ * @param {object} resourceData
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
+ * @param {{resource:import("@hubsome/types").ResourceIdentifier,code:string}[]} resourcesToExtend
  * @param {object} [options]
  * @param {boolean} [options.skip_extend] wether or not to further extend the linked resources, defaults to false
  * @param {boolean} [options.prefer_cache] wether or not to to take resource data from the database or core cache, defaults to false
@@ -265,30 +213,42 @@ function updateProperty(resource, uuid, property, value) {
 async function extend(resourceData, resource, resourcesToExtend, options) {
     try {
         for (const { resource: item, code } of resourcesToExtend) {
-            const resourceUuids = await database.resource_has_resource.all.getBySourceResourceAndCode(resource, resourceData.uuid, code, true); 
-            const alreadyHasItems = resourceData[code] && Array.isArray(resourceData[code]);
+            const resourceUuids =
+                await database.resource_has_resource.all.getBySourceResourceAndCode(
+                    resource,
+                    resourceData.uuid,
+                    code,
+                    true
+                );
+            const alreadyHasItems =
+                resourceData[code] && Array.isArray(resourceData[code]);
             if (!alreadyHasItems && !resourceUuids) {
                 resourceData[code] = null;
-                continue
+                continue;
             }
             if (!resourceUuids) {
-                continue
+                continue;
             }
             const extended = [];
-            for (const { target_resource_uuid: uuid, config } of resourceUuids) {
+            for (const {
+                target_resource_uuid: uuid,
+                config
+            } of resourceUuids) {
                 if (options?.prefer_cache) {
                     try {
                         const data = getResourceByKey(resource, "uuid", uuid);
                         if (data) {
-                            console.log(`getting data for ${resource} and linked ${code} with uuid ${uuid} from cache`)
+                            console.log(
+                                `getting data for ${resource} and linked ${code} with uuid ${uuid} from cache`
+                            );
                             extended.push(data);
-                            continue
+                            continue;
                         }
-                    } catch(error) {};
+                    } catch (error) {}
                 }
                 const data = await database[item].data.get(uuid);
                 if (!data) {
-                    continue
+                    continue;
                 }
                 if (!options?.skip_extend) {
                     await database[item].shared.extend(data, {
@@ -299,58 +259,51 @@ async function extend(resourceData, resource, resourcesToExtend, options) {
                 switch (resource) {
                     case "cart":
                     case "order":
-                        Object.assign(data, config)
+                        Object.assign(data, config);
                         break;
                 }
-                extended.push(data)
+                extended.push(data);
             }
-            resourceData[code] = alreadyHasItems ? resourceData[code].concat(extended) : extended
+            resourceData[code] = alreadyHasItems
+                ? resourceData[code].concat(extended)
+                : extended;
         }
-        return resourceData
-    } catch(error) {
-        console.trace(error)
+        return resourceData;
+    } catch (error) {
+        console.trace(error);
     }
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
- * @param {object} insertObject 
- * @param {boolean} ignoreUnknownFields 
+ *
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
+ * @param {object} insertObject
+ * @param {boolean} ignoreUnknownFields
  * @returns {Promise<void>}
  */
-function insert(resource, insertObject, ignoreUnknownFields) {
-    return new Promise(async function(resolve, reject) {
-        if (ignoreUnknownFields) {
-            const columnsPresent = (await getColumns(resource)).map(function(item) {
-                return item["Field"]
-            });
-            for (const key in insertObject) {
-                if (columnsPresent.includes(key)) {
-                    continue
-                }
-                delete insertObject[key]
+async function insert(resource, insertObject, ignoreUnknownFields) {
+    if (ignoreUnknownFields) {
+        const columnsPresent = (await getColumns(resource)).map(
+            function (item) {
+                return item["Field"];
             }
-        }
+        );
         for (const key in insertObject) {
-            switch (key) {
-                case "created_at":
-                case "updated_at":
-                    insertObject[key] = new Date(insertObject[key])
-                    break;
+            if (columnsPresent.includes(key)) {
+                continue;
             }
+            delete insertObject[key];
         }
-        connection.query({
-            sql: "INSERT INTO ?? SET ?",
-            values: [resource, insertObject]
-        }, function(error, results, fields) {
-            if (error) {
-                reject(error)
-            } else {
-                resolve()
-            }
-        })
-    })
+    }
+    for (const key in insertObject) {
+        switch (key) {
+            case "created_at":
+            case "updated_at":
+                insertObject[key] = new Date(insertObject[key]);
+                break;
+        }
+    }
+    await connection.query("INSERT INTO ?? SET ?", [resource, insertObject]);
 }
 
 export {
@@ -363,4 +316,4 @@ export {
     updateProperty,
     extend,
     insert
-}
+};

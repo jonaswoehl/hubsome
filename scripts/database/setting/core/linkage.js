@@ -32,26 +32,12 @@ class Server {
  *
  * @returns {Promise<import("@hubsome/types").SettingCoreLinkage>}
  */
-function get() {
-    return new Promise(function (resolve, reject) {
-        connection.query(
-            {
-                sql: "SELECT * FROM setting WHERE kind=? AND type=?",
-                values: ["core", "linkage"],
-            },
-            function (error, results, fields) {
-                if (error) {
-                    reject(error);
-                } else {
-                    try {
-                        resolve(JSON.parse(results[0].data));
-                    } catch (error) {
-                        reject(error);
-                    }
-                }
-            }
-        );
-    });
+async function get() {
+    const [rows] = await connection.query(
+        "SELECT * FROM setting WHERE kind=? AND type=?",
+        ["core", "linkage"]
+    );
+    return rows.length > 0 ? JSON.parse(rows.at(0).data) : null;
 }
 
 /**
@@ -60,26 +46,11 @@ function get() {
  * @param {import("@hubsome/types").ResourceUUID} userUuid
  * @returns {Promise<void>}
  */
-function update(data, userUuid) {
-    return new Promise(async function (resolve, reject) {
-        try {
-            connection.query(
-                {
-                    sql: "UPDATE setting SET data=?, updated_by=? WHERE kind=? AND type=?",
-                    values: [JSON.stringify(data), userUuid, "core", "linkage"],
-                },
-                function (error, results, fields) {
-                    if (error) {
-                        throw error;
-                    } else {
-                        resolve();
-                    }
-                }
-            );
-        } catch (error) {
-            reject(error);
-        }
-    });
+async function update(data, userUuid) {
+    await connection.query(
+        "UPDATE setting SET data=?, updated_by=? WHERE kind=? AND type=?",
+        [JSON.stringify(data), userUuid, "core", "linkage"]
+    );
 }
 
 /**

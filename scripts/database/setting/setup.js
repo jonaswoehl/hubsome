@@ -42,7 +42,7 @@ const initMap = {
     theme: {
         view: new SettingThemeViewInit()
     }
-}
+};
 
 /** @type {import("@hubsome/types").DatabaseTableDefinition} */
 export default {
@@ -92,42 +92,51 @@ export default {
         new Insert("core", "terminology", initMap.core.terminology),
         new Insert("theme", "view", initMap.theme.view)
     ],
-    defaultInsertCheck: function(records) {
+    defaultInsertCheck: function (records) {
         const insertArray = [];
         const deleteArray = [];
         for (const kind in initMap) {
             for (const type in initMap[kind]) {
-                const databaseItem = records.find(function(item) {
-                    return item.kind === kind && item.type === type
-                })
+                const databaseItem = records.find(function (item) {
+                    return item.kind === kind && item.type === type;
+                });
                 const blueprint = initMap[kind][type];
                 if (!databaseItem) {
-                    insertArray.push(new Insert(kind, type, blueprint))
-                    continue
+                    insertArray.push(new Insert(kind, type, blueprint));
+                    continue;
                 }
-                const hasSameKeys = compareRecursive(blueprint, JSON.parse(databaseItem.data))
+                const hasSameKeys = compareRecursive(
+                    blueprint,
+                    JSON.parse(databaseItem.data)
+                );
                 if (hasSameKeys) {
-                    continue
+                    continue;
                 }
-                const merged = mergeRecursive(blueprint, JSON.parse(databaseItem.data));
+                const merged = mergeRecursive(
+                    blueprint,
+                    JSON.parse(databaseItem.data)
+                );
                 insertArray.push(new Insert(kind, type, merged));
-                deleteArray.push(databaseItem)
+                deleteArray.push(databaseItem);
 
                 function mergeRecursive(blueprint, object) {
                     const merged = structuredClone(blueprint);
-                    test(merged, object)
-                    return merged
+                    test(merged, object);
+                    return merged;
                     function test(intermediate, object) {
                         for (const key in blueprint) {
                             // content is the same
-                            if (JSON.stringify(intermediate[key]) === JSON.stringify(object[key])) {
-                                continue
+                            if (
+                                JSON.stringify(intermediate[key]) ===
+                                JSON.stringify(object[key])
+                            ) {
+                                continue;
                             }
                             if (key in object === false) {
-                                continue
+                                continue;
                             }
-                            intermediate[key] = object[key]
-                            test(intermediate[key], object[key])
+                            intermediate[key] = object[key];
+                            test(intermediate[key], object[key]);
                         }
                     }
                 }
@@ -136,6 +145,6 @@ export default {
         return [
             insertArray.length > 0 ? insertArray : null,
             deleteArray.length > 0 ? deleteArray : null
-        ]
+        ];
     }
-}
+};

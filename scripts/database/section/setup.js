@@ -40,4 +40,4 @@ export default {
             default: null
         }
     }
-}
+};

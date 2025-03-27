@@ -88,9 +88,7 @@ export default {
             default: null
         }
     },
-    insert: [
-        new Insert("default-theme", "theme", "directory", "/", 0, true)
-    ]
-}
+    insert: [new Insert("default-theme", "theme", "directory", "/", 0, true)]
+};
 
-export { defaultThemeFileUuid }
+export { defaultThemeFileUuid };
