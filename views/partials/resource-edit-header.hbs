@@ -92,7 +92,7 @@
 
 {{#insert "script"}}
     <script>
-        const toggleResourceDelete = document.querySelector('.icon-toggle[data-action="delete"]');
+        const toggleResourceDelete = document.querySelector(".icon-toggle[data-action=delete]");
         const overlayResourceDelete = document.querySelector("#overlay-{{instanceOf this}}-delete");
         if (toggleResourceDelete) {
             toggleResourceDelete.addEventListener("click", function() {
@@ -110,7 +110,7 @@
             }
         }
 
-        const toggleExport = document.querySelectorAll('.icon-toggle[data-action="export"]');
+        const toggleExport = document.querySelector(".icon-toggle[data-action=export]");
         const overlayExport = document.querySelector("#overlay-{{instanceOf this}}-export");
         if (toggleExport) {
             toggleExport.addEventListener("click", function() {
