@@ -1,0 +1,66 @@
+{{#get @root.template (concat "uuid:" connection.request.query.uuid)}}
+    <form {{on "submit" "template/update" option-uuid=uuid target=":is(input, select)[name]"}}>
+        {{> resource-edit-header}}
+        <div class="content-slider">
+            <nav>
+                <div {{#with "content"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Inhalt</div>
+                <div {{#with "config"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Konfiguration</div>
+                <div {{#with "optimization"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Optimierung</div>
+            </nav>
+            <div>
+                <div>
+                    <section class="tile">
+                        <div class="site-editor">
+                            <details open>
+                                <summary>HTML</summary>
+                                {{> input/editor-code name="html" language="html"}}
+                            </details>
+                            {{#has kind "!==" "email"}}
+                                <details {{#has @root.connection.request.query.editor-css-open "===" "true"}}open{{/has}}>
+                                    <summary>JS</summary>
+                                    {{> input/editor-code name="js" language="js"}}
+                                </details>
+                            {{/has}}
+                            <details {{#has @root.connection.request.query.editor-css-open "===" "true"}}open{{/has}}>
+                                <summary>CSS</summary>
+                                {{> input/editor-code name="css" language="css"}}
+                            </details>
+                        </div>
+                    </section>
+                </div>
+                <div>
+                    <section class="tile">
+                        <label for="type">Typ</label>
+                        <select name="type">
+                            {{#foreach (array "from" "view" "layout" "partial")}}
+                                <option value="{{this}}" {{#has this "===" ../type}}selected{{/has}}>{{this}}</option>
+                            {{/foreach}}
+                        </select>
+                        <label for="kind">Art</label>
+                        <select name="kind">
+                            {{#foreach (array "from" "email" "page" "post" "shared")}}
+                                <option value="{{this}}" {{#has this "===" ../kind}}selected{{/has}}>{{this}}</option>
+                            {{/foreach}}
+                        </select>
+                    </section>
+                    <section class="tile">
+                        <label for="name">Bezeichnung</label>
+                        <input type="text" name="name" value="{{name}}">
+                        <label for="code">ID</label>
+                        <input type="text" name="code" value="{{code}}">
+                    </section>
+                </div>
+                <div>
+                    <section class="tile">
+                        <label for="parent">Erbt von</label>
+                        {{> input/multi-select name="parent" option=(filter @root.template (concat "uuid!:" uuid ",kind:" kind)) result=parent}}
+                    </section>
+                    <section class="tile">
+                        <label for="inline_css">CSS Inline</label>
+                        <input type="checkbox" name="inline_css" {{#if inline_css}}checked{{/if}}>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </form>
+{{/get}}

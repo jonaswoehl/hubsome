@@ -12,6 +12,7 @@
                                 {{lookup ../this identifier}}
                             {{/get}}
                         {{/has}}
+                        {{#has (instanceOf this) "regex" "template"}}{{name}} ({{code}}) <span class="patch">{{type}}</span>  <span class="patch">{{kind}}</span>{{/has}}
                         {{#has ../type "===" "editable"}}{{this}}{{/has}}
                     </span>
                     {{#has ../type "!==" "editable"}}
@@ -44,6 +45,7 @@
                             {{lookup ../this identifier}}
                         {{/get}}
                     {{/has}}
+                    {{#has (instanceOf this) "regex" "template"}}{{name}} ({{code}}) <span class="patch">{{type}}</span>  <span class="patch">{{kind}}</span>{{/has}}
                 </span>
                 <div>
                     <span class="resource">{{terminology type="resource" term=(instanceOf this type="prefer_alias")}}</span>

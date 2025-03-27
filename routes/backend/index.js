@@ -40,6 +40,7 @@ import setupRoute from "./setup.js";
 import signinRoute from "./signin.js";
 import tagRoute from "./tag.js";
 import taxRateRoute from "./tax_rate.js";
+import templateRoute from "./template.js";
 import unitRoute from "./unit.js";
 import userRoute from "./user.js";
 
@@ -188,6 +189,7 @@ router.use("/script", scriptRoute);
 router.use("/signin", signinRoute);
 router.use("/tag", tagRoute);
 router.use("/tax_rate", taxRateRoute);
+router.use("/template", templateRoute);
 router.use("/unit", unitRoute);
 router.use("/user", userRoute);
 router.use("/setting", settingRoute);

@@ -1,0 +1,20 @@
+{{> resource-list resource=template resource_string="template"}}
+{{#*inline "overlay/resource-add"}}
+     <label for="name">Bezeichnung</label>
+     <input type="text" name="name" placeholder="Bezeichnung">
+     <label for="code">ID</label>
+     <input type="text" name="code" placeholder="ID">
+     <label for="type">Typ</label>
+     <select name="type">
+          <option value="view">View</option>
+          <option value="layout">Layout</option>
+          <option value="partial">Partial</option>
+     </select>
+     <label for="kind">Art</label>
+     <select name="kind">
+          <option value="email">E-Mail</option>
+          <option value="page">Seite</option>
+          <option value="post">Beitrag</option>
+          <option value="shared">(keine)</option>
+     </select>
+{{/inline}}
