@@ -1,12 +1,12 @@
 {
-  "name": "@hubsome/types",
-  "version": "1.0.0",
-  "main": "index.js",
-  "author": "Jonas Woehl",
-  "license": "MIT",
-  "description": "type definitions for the hubsome platform",
-  "type": "module",
-  "exports": {
-    ".": "./index.js"
-  }
+    "name": "@hubsome/types",
+    "version": "1.0.0",
+    "main": "index.js",
+    "author": "Jonas Woehl",
+    "license": "MIT",
+    "description": "type definitions for the hubsome platform",
+    "type": "module",
+    "exports": {
+        ".": "./index.js"
+    }
 }

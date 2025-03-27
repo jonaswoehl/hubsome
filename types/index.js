@@ -39,12 +39,11 @@
  */
 
 /**
- * 
+ *
  * @callback SessionSetValue
  * @param {string} key
  * @param {?any} value
  */
-
 
 /**
  * updates a html segment either by query selector or the root element defined in the theme config.json
@@ -143,14 +142,14 @@
  * permanently sets a session value
  * @callback SetValue
  * @param {string} namespace
- * @param {?any} value 
+ * @param {?any} value
  */
 
 /**
  * sets a session value that lasts until the next session refresh, e.g. following a page reload
  * @callback SetTempValue
  * @param {string} namespace
- * @param {?any} value 
+ * @param {?any} value
  */
 
 /**
@@ -180,26 +179,33 @@
  * @param {any} data
  */
 
-
 /**
  * a text
  * @callback ListenerBackend
- * @param {object | object[]} target
+ * @param {ListenerTarget[] | null} target
  * @param {object | null} options
  * @param {Context} utility
  */
 
 /**
- * 
+ *
  * @callback ListenerFrontend
- * @param {object | object[]} target
+ * @param {ListenerTarget[] | null} target
  * @param {object | null} options
  * @param {object} context
  * @param {Context} utility
  */
 
 /**
- * 
+ * @typedef {object} ListenerTarget
+ * @property {object} attributes
+ * @property {string} tag
+ * @property {string | null} type
+ * @property {string | number | boolean | null} value
+ */
+
+/**
+ *
  * @callback ExtensionArguments
  * @param {object | null} options
  * @param {object} context
@@ -209,26 +215,24 @@
 /**
  * @callback EmailSend
  * sends an email either with a given or the default mailbox
- * @param {object} emailData 
+ * @param {object} emailData
  * @param {string} emailData.subject
- * @param {string} emailData.html 
+ * @param {string} emailData.html
  * @param {string} [emailData.text]
  * @param {string} [emailData.replyTo]
  * @param {"high" | "normal" | "low"} [emailData.priority]
  * @param {{filename:string,content:Buffer}[]} [emailData.attachemnts]
- * @param {object} recipientData 
+ * @param {object} recipientData
  * @param {string | string[]} recipientData.email
- * @param {import("@hubsome/types").Mailbox} [mailboxData] 
+ * @param {import("@hubsome/types").Mailbox} [mailboxData]
  * @returns {Promise<void>}
  */
 
 /**
- * 
+ *
  * @typedef {import("handlebars").HelperOptions} HelperOptions
  * @property {string} options
  */
-
-
 
 /**
  * @typedef {object} ThemeConfig
@@ -429,7 +433,6 @@
  * @typedef {string} SessionId
  */
 
-
 /**
  * @typedef {string} ClientUUID
  */
@@ -502,7 +505,7 @@
  * @property {ResourceUUID} [updated_by]
  * @property {array} [field]
  * @property {ResourceIdentifier} _resource
- * 
+ *
  */
 
 /**
@@ -563,7 +566,7 @@
 /**
  * @typedef {object} FileMedia
  * @property {UUID} uuid
- * @property {MediaType} type 
+ * @property {MediaType} type
  * @property {string} [name]
  * @property {string} [path]
  * @property {string} extension
@@ -632,6 +635,7 @@
  * @property {string | object} config
  * @property {string} [created_at]
  * @property {ResourceUUID} [created_by]
+ * @property {string} [published_at]
  * @property {string} [updated_at]
  * @property {ResourceUUID} [updated_by]
  * @property {string} url
@@ -708,7 +712,7 @@
  * @property {ResourceUUID} [updated_by]
  * @property {Event[]} event
  * @property {"member"} _resource
-*/
+ */
 
 /**
  * @typedef {MemberTemplate} Member
@@ -1276,7 +1280,6 @@
  * @property {string} [created_at]
  */
 
-
 /**
  * @typedef {object} Guest
  * @property {ID} id
@@ -1374,9 +1377,9 @@
  * @typedef {object} Template
  * @property {ID} id
  * @property {ResourceUUID} uuid
- * @property {"email" | "page" | "post"} kind
- * @property {"view" | "layout"} type
- * @property {"signin" | "signup" | "password_reset" | "password_expired" | "order_created" | "order_updated" | "order_cancelled" | string} code
+ * @property {"view" | "layout" | "partial"} type
+ * @property {"email" | "page" | "post" | "shared"} kind
+ * @property {"signin" | "signup" | "password_reset" | "order_created" | "order_updated" | "order_cancelled" | string} code
  * @property {string} name
  * @property {string} html
  * @property {string} css
@@ -1392,7 +1395,6 @@
  * @property {string | null} js_minified
  * @property {ResourceIdentifier} _resource
  */
-
 
 /**
  * @typedef {object} HTTPRequestAddition
@@ -1703,7 +1705,7 @@
  * @typedef {object} CoreStatusConnection
  * @property {boolean} authorized
  * @property {Date | string} updated_at
- * @property {Object<ResourceIdentifier,APIConfigResource} permission
+ * @property {Object<ResourceIdentifier,APIConfigResource>} permission
  * @property {API["rate_limit"]} rate_limit
  * @property {ResourceIdentifier[]} resource
  */
@@ -1765,4 +1767,4 @@
  * @property {boolean} internal
  */
 
-export {}
+export {};
