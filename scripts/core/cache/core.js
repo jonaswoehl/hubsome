@@ -7,7 +7,10 @@ import { getResourceUrl } from "../../route/site.js";
 import { getParent, getChildren } from "../../database/shared/data.js";
 
 import path from "path";
-import { rebuildAliasMap, rebuildSiteMap } from "../../../routes/frontend/site.js";
+import {
+    rebuildAliasMap,
+    rebuildSiteMap
+} from "../../../routes/frontend/site.js";
 import { getLocalizableResources } from "../../locale/shared.js";
 
 import { initializeCache as initializeMediaCache } from "./media.js";
@@ -16,11 +19,11 @@ const cache = new Map();
 const cacheLocalized = {};
 
 /**
- * 
- * @param {string} key 
+ *
+ * @param {string} key
  * @param {string | null} [localeRequested] e.g. de, en
  * @param {boolean} [clone] wether the found data should be cloned, otherwise a reference to the cache object is returned
- * @returns 
+ * @returns
  */
 function get(key, localeRequested, clone) {
     try {
@@ -31,50 +34,53 @@ function get(key, localeRequested, clone) {
         if (localeRequested) {
             const supported = locale.request.getSupported();
             if (!supported.includes(localeRequested)) {
-                throw `unsupported locale ${localeRequested} provided`
+                throw `unsupported locale ${localeRequested} provided`;
             }
         }
-        const result = localeRequested && locale.request.getDefault() !== localeRequested ? cacheLocalized[localeRequested].get(key) : cache.get(key);
+        const result =
+            localeRequested && locale.request.getDefault() !== localeRequested
+                ? cacheLocalized[localeRequested].get(key)
+                : cache.get(key);
         if (!result) {
-            return null
+            return null;
         }
         return clone ? structuredClone(result) : result;
     } catch (error) {
-        throw error
+        throw error;
     }
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
- * @param {string} key 
- * @param {any} value 
- * @param {boolean} [clone] 
+ *
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
+ * @param {string} key
+ * @param {any} value
+ * @param {boolean} [clone]
  * @returns {object}
  */
 function getResourceByKey(resource, key, value, clone) {
     try {
         const cacheCore = get(resource);
         if (cacheCore === null) {
-            throw "cache is null"
+            throw "cache is null";
         }
         const data = cacheCore.find(function (item) {
-            return item[key] === value
+            return item[key] === value;
         });
         if (!data) {
-            throw "item not found in cache"
-        };
-        return clone ? structuredClone(data) : data
+            throw "item not found in cache";
+        }
+        return clone ? structuredClone(data) : data;
     } catch (error) {
-        throw error
+        throw error;
     }
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
- * @param {object} data 
- * @returns 
+ *
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
+ * @param {object} data
+ * @returns
  */
 function addToResource(resource, data) {
     try {
@@ -83,31 +89,31 @@ function addToResource(resource, data) {
             cacheCore = [];
         }
         cacheCore.push(data);
-        cache.set(resource, cacheCore)
-        return true
+        cache.set(resource, cacheCore);
+        return true;
     } catch (error) {
-        throw error
+        throw error;
     }
 }
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
- * @param {object} data 
- * @returns 
+ *
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
+ * @param {object} data
+ * @returns
  */
 function set(resource, data) {
     try {
         if (!resource) {
-            throw "no resource provided"
+            throw "no resource provided";
         }
         if (Array.isArray(data) && data.length === 0) {
-            data = null
+            data = null;
         }
         cache.set(resource, data);
-        return true
-    } catch(error) {
-        throw error
+        return true;
+    } catch (error) {
+        throw error;
     }
 }
 
@@ -117,9 +123,9 @@ function set(resource, data) {
 function clear() {
     try {
         cache.clear();
-        return true
+        return true;
     } catch (error) {
-        throw error
+        throw error;
     }
 }
 
@@ -130,13 +136,13 @@ function clear() {
 async function buildLocaleCache() {
     const resourceToLocalize = getLocalizableResources();
     for (const resource of resourceToLocalize) {
-        await cacheResourceLocale(resource)
+        await cacheResourceLocale(resource);
     }
 }
 
 /**
  * rebuilds the locale cache for a given resource
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
  * @returns {Promise<void>}
  */
 async function cacheResourceLocale(resource) {
@@ -144,7 +150,7 @@ async function cacheResourceLocale(resource) {
     for (const localeItem of localeSupported) {
         const resourceData = get(resource, null, true);
         if (!resourceData) {
-            return
+            return;
         }
         if (!cacheLocalized[localeItem]) {
             cacheLocalized[localeItem] = new Map();
@@ -152,17 +158,17 @@ async function cacheResourceLocale(resource) {
         cacheLocalized[localeItem].delete(resource);
         for (const item of resourceData) {
             try {
-                await locale.localize.resource(item, resource, localeItem)
-            } catch(error) {}
+                await locale.localize.resource(item, resource, localeItem);
+            } catch (error) {}
         }
-        cacheLocalized[localeItem].set(resource, resourceData)
+        cacheLocalized[localeItem].set(resource, resourceData);
     }
 }
 
 /**
  * adds a recently created resource data object to the core cache
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
- * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid
  * @param {object} [options]
  * @param {boolean} [options.skip_extend]
  * @param {string} [options.resource_alias]
@@ -172,19 +178,22 @@ async function addResource(resource, resourceUuid, options) {
     try {
         let resourcesInCache = cache.get(resource);
         if (!resourcesInCache) {
-            console.log(`no ${resource} found in core cache`)
+            console.log(`no ${resource} found in core cache`);
             cache.set(resource, []);
-            resourcesInCache = cache.get(resource)
+            resourcesInCache = cache.get(resource);
         }
-        const resourceData = await database[resource].data.get(resourceUuid, options?.resource_alias ?? undefined);
+        const resourceData = await database[resource].data.get(
+            resourceUuid,
+            options?.resource_alias ?? undefined
+        );
         if (!resourceData) {
-            throw `${resource} with uuid ${resourceUuid} not found in database`
+            throw `${resource} with uuid ${resourceUuid} not found in database`;
         }
         if (database[resource].shared?.extend) {
             await database[resource].shared.extend(resourceData, options);
-            console.log(resourceData)
+            console.log(resourceData);
         } else {
-            throw `no extend method found for ${resource}`
+            throw `no extend method found for ${resource}`;
         }
         resourcesInCache.push(resourceData);
         switch (resource) {
@@ -192,18 +201,18 @@ async function addResource(resource, resourceUuid, options) {
                 initializeMediaCache();
                 break;
         }
-        return resourceData
-    } catch(error) {
-        console.trace(error)
-        throw error
+        return resourceData;
+    } catch (error) {
+        console.trace(error);
+        throw error;
     }
 }
 
 /**
  * updates a recently updated resource data object in the core cache
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
- * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
- * @param {object} [options] 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid
+ * @param {object} [options]
  * @param {boolean} [options.skip_relations]
  * @param {string} [options.resource_alias]
  * @returns {Promise<void>}
@@ -211,52 +220,63 @@ async function addResource(resource, resourceUuid, options) {
 async function updateResource(resource, resourceUuid, options) {
     try {
         const resourceToSearch = options?.resource_alias ?? resource;
-        const resourceData = await database[resource].data.get(resourceUuid, options?.resource_alias);
+        const resourceData = await database[resource].data.get(
+            resourceUuid,
+            options?.resource_alias
+        );
         if (!resourceData) {
-            throw `${resourceToSearch} with uuid ${resourceUuid} not found in database`
+            throw `${resourceToSearch} with uuid ${resourceUuid} not found in database`;
         }
         if (database[resource].shared?.extend) {
-            await database[resource].shared.extend(resourceData)
+            await database[resource].shared.extend(resourceData);
         }
         const resourcesInCache = cache.get(resourceToSearch);
-        const index = resourcesInCache.findIndex(function(item) {
-            return item.uuid === resourceUuid
+        const index = resourcesInCache.findIndex(function (item) {
+            return item.uuid === resourceUuid;
         });
         if (index === -1) {
-            throw `${resourceToSearch} with uuid ${resourceUuid} not found in cache`
-        };
+            throw `${resourceToSearch} with uuid ${resourceUuid} not found in cache`;
+        }
         resourcesInCache[index] = resourceData;
         switch (resource) {
             case "article": {
                 if (options?.skip_relations) {
-                    break
+                    break;
                 }
                 const parent = await getParent(resourceUuid, resource, "child");
                 if (parent) {
                     await updateResource(resource, parent.uuid, {
                         skip_relations: true
-                    })
+                    });
                 }
-                const children = await getChildren(resourceUuid, resource, "child");
+                const children = await getChildren(
+                    resourceUuid,
+                    resource,
+                    "child"
+                );
                 if (children) {
                     for (const { uuid } of children) {
                         await updateResource(resource, uuid, {
                             skip_relations: true
-                        })
+                        });
                     }
                 }
                 break;
             }
             case "file": {
                 if (options?.skip_relations) {
-                    break
+                    break;
                 }
-                const children = await getChildren(resourceUuid, resource, "version");
+                const children = await getChildren(
+                    resourceUuid,
+                    resource,
+                    "version"
+                );
                 if (children) {
                     for (const { uuid } of children) {
                         await updateResource(resource, uuid, {
                             skip_relations: true
-                        })
+                        });
                     }
                 }
                 break;
@@ -265,69 +285,77 @@ async function updateResource(resource, resourceUuid, options) {
         cacheResourceLocale(resource);
         try {
             rebuildAliasMap();
-        } catch(error) {};
-    } catch(error) {
-        throw error
+        } catch (error) {}
+    } catch (error) {
+        throw error;
     }
 }
 
 /**
  * removes a resource data object from the core cache
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
- * @param {import("@hubsome/types").ResourceUUID} resourceUuid 
- * @param {object} [options] 
- * @param {boolean} [options.skip_relations] 
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
+ * @param {import("@hubsome/types").ResourceUUID} resourceUuid
+ * @param {object} [options]
+ * @param {boolean} [options.skip_relations]
  * @returns {Promise<void>}
  */
 async function removeResource(resource, resourceUuid, options) {
     try {
         const resourcesInCache = cache.get(resource);
-        const index = resourcesInCache.findIndex(function(item) {
-            return item.uuid === resourceUuid
+        const index = resourcesInCache.findIndex(function (item) {
+            return item.uuid === resourceUuid;
         });
         if (index === -1) {
-            throw `${resource} with uuid ${resourceUuid} not found in cache`
-        };
+            throw `${resource} with uuid ${resourceUuid} not found in cache`;
+        }
         resourcesInCache.splice(index, 1);
 
         switch (resource) {
             case "article": {
                 if (options?.skip_relations) {
-                    break
+                    break;
                 }
                 const parent = await getParent(resourceUuid, resource, "child");
                 if (parent) {
                     await updateResource(resource, parent.uuid, {
                         skip_relations: true
-                    })
+                    });
                 }
-                const children = await getChildren(resourceUuid, resource, "child");
+                const children = await getChildren(
+                    resourceUuid,
+                    resource,
+                    "child"
+                );
                 if (children) {
                     for (const { uuid } of children) {
                         await updateResource(resource, uuid, {
                             skip_relations: true
-                        })
+                        });
                     }
                 }
                 break;
             }
             case "file": {
                 if (options?.skip_relations) {
-                    break
+                    break;
                 }
-                const children = await getChildren(resourceUuid, resource, "version");
+                const children = await getChildren(
+                    resourceUuid,
+                    resource,
+                    "version"
+                );
                 if (children) {
                     for (const { uuid } of children) {
                         await removeResource(resource, uuid, {
                             skip_relations: true
-                        })
+                        });
                     }
                 }
                 break;
             }
         }
-    } catch(error) {
-        throw error
+    } catch (error) {
+        throw error;
     }
 }
 
@@ -337,22 +365,25 @@ async function removeResource(resource, resourceUuid, options) {
  */
 async function initializeListener() {
     try {
-        const pathDirectory = path.join(config.app.root, `scripts/listener/index.js`);
+        const pathDirectory = path.join(
+            config.app.root,
+            `scripts/listener/index.js`
+        );
         const listener = await import(pathDirectory);
         if (!listener.default) {
-            throw "listener index.js is missing default export"
+            throw "listener index.js is missing default export";
         }
         cache.delete("listener");
         cache.set("listener", listener.default);
-    } catch(error) {
-        throw error
+    } catch (error) {
+        throw error;
     }
 }
 
 /**
  * initializes a given resource to the core cache
- * @param {string} resource 
- * @param {object} [options] 
+ * @param {string} resource
+ * @param {object} [options]
  * @param {boolean} [options.prefer_cache]
  * @returns {Promise<object | object[]>} if the settings are to be initialized, the settings object is returned, else an array of resource datasets
  */
@@ -394,7 +425,7 @@ async function initializeResource(resource, options) {
         case "tag":
         case "tax_rate":
         case "theme":
-        // case "template":
+        case "template":
         case "token":
         case "unit":
         case "user": {
@@ -404,8 +435,10 @@ async function initializeResource(resource, options) {
                 for (const item of resourceData) {
                     const t0 = performance.now();
                     await database[resource].shared.extend(item, options);
-                    cache.set(resource, resourceData)
-                    console.log(`extending ${resource} ${increment++} of ${resourceData.length} took ${performance.now() - t0} ms`)
+                    cache.set(resource, resourceData);
+                    console.log(
+                        `extending ${resource} ${increment++} of ${resourceData.length} took ${performance.now() - t0} ms`
+                    );
                 }
             }
             break;
@@ -416,21 +449,25 @@ async function initializeResource(resource, options) {
                 for (const item of resourceData) {
                     cache.delete(item.code);
                     database.resource.shared.extend(item);
-                    const resources = await database[item.template].all.get(item.code);
+                    const resources = await database[item.template].all.get(
+                        item.code
+                    );
                     if (resources) {
                         for (const resourceItem of resources) {
                             try {
-                                await database[item.template].shared.extend(resourceItem)
-                            } catch(error) {};
+                                await database[item.template].shared.extend(
+                                    resourceItem
+                                );
+                            } catch (error) {}
                             markField(item.code, resourceItem);
                             await extendFieldData(resourceItem);
                             try {
                                 resourceItem.url = getResourceUrl(resourceItem);
-                            } catch(error) {};
+                            } catch (error) {}
                             resourceItem._resource = item.template;
                             resourceItem._resource_alias = item.code;
                         }
-                        cache.set(item.code, resources)
+                        cache.set(item.code, resources);
                     }
                 }
             }
@@ -440,23 +477,30 @@ async function initializeResource(resource, options) {
             const settingCoreAccess = await database.setting.core.access.get();
             const settingCoreBrand = await database.setting.core.brand.get();
             if (settingCoreBrand.business.uuid) {
-                settingCoreBrand.business = await database.business.data.get(settingCoreBrand.business.uuid);
-                await database.business.shared.extend(settingCoreBrand.business);
+                settingCoreBrand.business = await database.business.data.get(
+                    settingCoreBrand.business.uuid
+                );
+                await database.business.shared.extend(
+                    settingCoreBrand.business
+                );
             }
             const settingCoreLink = await database.setting.core.link.get();
-            const settingCoreLanguage = await database.setting.core.language.get();
+            const settingCoreLanguage =
+                await database.setting.core.language.get();
             if (settingCoreLanguage.available) {
                 const languageAvailable = [];
                 for (const uuid of settingCoreLanguage.available) {
                     const countryData = await database.country.data.get(uuid);
                     await database.country.shared.extend(countryData);
-                    languageAvailable.push(countryData)
+                    languageAvailable.push(countryData);
                 }
                 settingCoreLanguage.available = languageAvailable;
             }
-            const settingCoreArticle = await database.setting.core.article.get();
-            const settingCoreImage = await database.setting.core.image.get()
-            const settingCoreLinkage = await database.setting.core.linkage.get();
+            const settingCoreArticle =
+                await database.setting.core.article.get();
+            const settingCoreImage = await database.setting.core.image.get();
+            const settingCoreLinkage =
+                await database.setting.core.linkage.get();
             if (settingCoreLinkage.client) {
                 for (const item of settingCoreLinkage.client) {
                     item.api = await database.api.data.get(item.api_uuid);
@@ -464,12 +508,14 @@ async function initializeResource(resource, options) {
                 }
             }
             const settingCoreRouter = await database.setting.core.router.get();
-            const settingCoreSecurity = await database.setting.core.security.get();
+            const settingCoreSecurity =
+                await database.setting.core.security.get();
             const settingCoreSeo = await database.setting.core.seo.get();
             const settingCoreSocial = await database.setting.core.social.get();
             const settingCoreStatus = await database.setting.core.status.get();
             const settingThemeView = await database.setting.theme.view.get();
-            const settingCoreTerminology = await database.setting.core.terminology.get();
+            const settingCoreTerminology =
+                await database.setting.core.terminology.get();
             resourceData = {
                 core: {
                     access: settingCoreAccess,
@@ -489,7 +535,7 @@ async function initializeResource(resource, options) {
                 theme: {
                     view: settingThemeView
                 }
-            }
+            };
             break;
         }
     }
@@ -500,17 +546,19 @@ async function initializeResource(resource, options) {
     }
     try {
         rebuildAliasMap();
-    } catch(error) {};
+    } catch (error) {}
     try {
         rebuildSiteMap();
-    } catch(error) {};
+    } catch (error) {}
     try {
         await cacheResourceLocale(resource);
-    } catch(error) {};
+    } catch (error) {}
     cache.delete(resource);
     cache.set(resource, resourceData);
-    console.log(`initialized resource ${resource} within ${performance.now() - t0} ms`)
-    return resourceData
+    console.log(
+        `initialized resource ${resource} within ${performance.now() - t0} ms`
+    );
+    return resourceData;
 }
 
 /**
@@ -565,15 +613,15 @@ async function initialize() {
         ]) {
             await initializeResource(resource, {
                 prefer_cache: true
-            })
-        };
+            });
+        }
 
         await buildLocaleCache();
 
         rebuildAliasMap();
         rebuildSiteMap();
     } catch (error) {
-        throw error
+        throw error;
     }
 }
 
@@ -590,4 +638,4 @@ export {
     addResource,
     updateResource,
     removeResource
-}
+};

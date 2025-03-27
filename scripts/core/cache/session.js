@@ -7,65 +7,77 @@ const cache = {
 import * as database from "../../database/index.js";
 import { getSessionIdsByResource } from "../../session/registry.js";
 
-import { getAdvisor, getApi, getFrontendPublic, getMember, getShared, getUser } from "../../route/context.js";
+import {
+    getAdvisor,
+    getApi,
+    getFrontendPublic,
+    getMember,
+    getShared,
+    getUser
+} from "../../route/context.js";
 
 /**
  * gets the currently cached session context for a requested session
- * @param {import("@hubsome/types").SessionId} sessionId 
- * @param {import("@hubsome/types").Environment} target 
- * @param {boolean} [clone] 
+ * @param {import("@hubsome/types").SessionId} sessionId
+ * @param {import("@hubsome/types").Environment} target
+ * @param {boolean} [clone]
  * @returns {object} the cached context object
  */
 function get(sessionId, target, clone) {
     try {
         if (!cache[target].has(sessionId)) {
-            return null
+            return null;
         }
-        return clone ? structuredClone(cache[target].get(sessionId)) : cache[target].get(sessionId)
-    } catch(error) {
-        throw error
+        return clone
+            ? structuredClone(cache[target].get(sessionId))
+            : cache[target].get(sessionId);
+    } catch (error) {
+        throw error;
     }
 }
 
 /**
  * overwrite the session cache of the requested session and environment
- * @param {import("@hubsome/types").SessionId} sessionId 
- * @param {object} data 
- * @param {import("@hubsome/types").Environment} target 
+ * @param {import("@hubsome/types").SessionId} sessionId
+ * @param {object} data
+ * @param {import("@hubsome/types").Environment} target
  */
 function set(sessionId, data, target) {
     try {
         cache[target].set(sessionId, data);
-    } catch(error) {
-        throw error
+    } catch (error) {
+        throw error;
     }
 }
 
 /**
  * check if a session cache has already cached an environment
- * @param {import("@hubsome/types").Environment} target 
- * @param {import("@hubsome/types").Environment} key 
+ * @param {import("@hubsome/types").Environment} target
+ * @param {import("@hubsome/types").Environment} key
  * @returns {boolean}
  */
 function has(target, key) {
     try {
-        return cache[target].has(key)
-    } catch(error) {
-        throw error
+        return cache[target].has(key);
+    } catch (error) {
+        throw error;
     }
 }
 
 class RebuildOptionsInit {
     constructor(sessionCache) {
-        this.locale = sessionCache.session.locale ?? (sessionCache.connection.request.locale ?? null);
+        this.locale =
+            sessionCache.session.locale ??
+            sessionCache.connection.request.locale ??
+            null;
     }
 }
 
 /**
- * 
- * @param {import("@hubsome/types").Environment} [targetToRebuild] 
- * @param {import("@hubsome/types").SessionId} [sessionIdToRebuild] 
- * @param {object} [options] 
+ *
+ * @param {import("@hubsome/types").Environment} [targetToRebuild]
+ * @param {import("@hubsome/types").SessionId} [sessionIdToRebuild]
+ * @param {object} [options]
  * @param {string} [options.locale]
  * @param {boolean} [options.reissue_session]
  * @returns {Promise<void>}
@@ -75,15 +87,20 @@ async function rebuild(targetToRebuild, sessionIdToRebuild, options) {
         for (const target in cache) {
             try {
                 if (targetToRebuild && targetToRebuild !== target) {
-                    continue
+                    continue;
                 }
                 if (cache[target].size === 0) {
-                    continue
+                    continue;
                 }
-                for (const [ sessionId, sessionCache ] of cache[target].entries()) {
+                for (const [sessionId, sessionCache] of cache[
+                    target
+                ].entries()) {
                     try {
-                        if (sessionIdToRebuild && sessionIdToRebuild !== sessionId) {
-                            continue
+                        if (
+                            sessionIdToRebuild &&
+                            sessionIdToRebuild !== sessionId
+                        ) {
+                            continue;
                         }
                         if (!options) {
                             options = new RebuildOptionsInit(sessionCache);
@@ -92,7 +109,8 @@ async function rebuild(targetToRebuild, sessionIdToRebuild, options) {
                         if (sessionCache.connection) {
                             context.connection = sessionCache.connection;
                             if (options.locale) {
-                                context.connection.request.locale = options.locale;
+                                context.connection.request.locale =
+                                    options.locale;
                             }
                         }
                         if (sessionCache._view) {
@@ -105,16 +123,26 @@ async function rebuild(targetToRebuild, sessionIdToRebuild, options) {
                             }
                             context.session = sessionCache.session;
                         }
-                        switch (sessionCache.session.issuer?.[target].resource) {
+                        switch (
+                            sessionCache.session.issuer?.[target].resource
+                        ) {
                             case "setup":
                             case "user":
                                 buildForUser(context);
                                 break;
                             case "member":
-                                await buildForMember(sessionCache.session.member.uuid, context, options);
+                                await buildForMember(
+                                    sessionCache.session.member.uuid,
+                                    context,
+                                    options
+                                );
                                 break;
                             case "advisor":
-                                await buildForAdvisor(sessionCache.session.advisor.uuid, context, options);
+                                await buildForAdvisor(
+                                    sessionCache.session.advisor.uuid,
+                                    context,
+                                    options
+                                );
                                 break;
                             case "guest":
                                 await buildForGuest(context, options);
@@ -124,56 +152,56 @@ async function rebuild(targetToRebuild, sessionIdToRebuild, options) {
                                 break;
                         }
                         set(sessionId, context, target);
-                    } catch(error) {}
+                    } catch (error) {}
                 }
-            } catch(error) {}
+            } catch (error) {}
         }
-    } catch(error) {
-        throw error
+    } catch (error) {
+        throw error;
     }
 }
 
 function buildForUser(context) {
     getUser(context);
-    return context
+    return context;
 }
 
 async function buildForGuest(context, options) {
     await getFrontendPublic(context, options);
     await getShared(context, "frontend", options);
-    return context
+    return context;
 }
 
 async function buildForMember(memberUuid, context, options) {
     await getFrontendPublic(context, options);
     await getShared(context, "frontend", options);
     await getMember(memberUuid, context);
-    return context
+    return context;
 }
 
 async function buildForAdvisor(advisorUuid, context, options) {
     await getFrontendPublic(context, options);
     await getShared(context, "frontend", options);
     await getAdvisor(advisorUuid, context);
-    return context
+    return context;
 }
 
 async function buildForApi(context) {
     await getShared(context, "api");
     await getApi(context);
-    return context
+    return context;
 }
 
 function clear() {
     try {
         clearOnRefresh();
-        return
+        return;
         for (const target in cache) {
-            cache[target].clear()
+            cache[target].clear();
         }
-        return true
-    } catch(error) {
-        throw error
+        return true;
+    } catch (error) {
+        throw error;
     }
 }
 
@@ -181,64 +209,64 @@ function clearOnRefresh() {
     try {
         for (const target in cache) {
             if (cache[target].size === 0) {
-                continue
+                continue;
             }
             for (const cacheDataset of cache[target].values()) {
                 cacheDataset._clear = true;
             }
         }
-        return true
-    } catch(error) {
-        throw error
+        return true;
+    } catch (error) {
+        throw error;
     }
 }
 
 /**
- * 
- * @param {import("@hubsome/types").Environment} target 
- * @returns 
+ *
+ * @param {import("@hubsome/types").Environment} target
+ * @returns
  */
 function clearByTarget(target) {
     try {
         if (!cache[target]) {
-            throw `invalid cache target ${target}`
+            throw `invalid cache target ${target}`;
         }
         cache[target].clear();
-    } catch(error) {
-        throw error
+    } catch (error) {
+        throw error;
     }
 }
 
 /**
- * 
- * @param {import("@hubsome/types").SessionId} sessionId 
- * @param {import("@hubsome/types").Environment} [target] 
- * @returns 
+ *
+ * @param {import("@hubsome/types").SessionId} sessionId
+ * @param {import("@hubsome/types").Environment} [target]
+ * @returns
  */
 function clearBySession(sessionId, target) {
     try {
         if (!target) {
             cache.frontend.delete(sessionId);
             cache.backend.delete(sessionId);
-            return
+            return;
         }
         cache[target].delete(sessionId);
-    } catch(error) {
-        throw error
+    } catch (error) {
+        throw error;
     }
 }
 
 function updateResourceByUuid(resource, resourceData) {
     for (const target in cache) {
         if (cache[target].size === 0) {
-            continue
+            continue;
         }
-        for (const [ sessionId, sessionCache ] of cache[target].entries()) {
-            const index = sessionCache[resource].findIndex(function(item) {
-                return item.uuid === resourceData.uuid
-            })
+        for (const [sessionId, sessionCache] of cache[target].entries()) {
+            const index = sessionCache[resource].findIndex(function (item) {
+                return item.uuid === resourceData.uuid;
+            });
             if (index === -1) {
-                continue
+                continue;
             }
             sessionCache[resource][index] = resourceData;
         }
@@ -247,7 +275,10 @@ function updateResourceByUuid(resource, resourceData) {
 
 async function updateCart(resourceUuid, resource, sessionId) {
     try {
-        const cartAll = await database.cart.all.getByResource(resource, resourceUuid);
+        const cartAll = await database.cart.all.getByResource(
+            resource,
+            resourceUuid
+        );
         if (cartAll) {
             for (const item of cartAll) {
                 await database.cart.shared.extend(item);
@@ -256,30 +287,36 @@ async function updateCart(resourceUuid, resource, sessionId) {
         const cacheSession = get(sessionId, "frontend");
         cacheSession.cart = cartAll;
         set(sessionId, cacheSession, "frontend");
-        return true
-    } catch(error) {
-        throw error
+        return true;
+    } catch (error) {
+        throw error;
     }
 }
 
 async function updateSessionResourceCart(resourceUuid, resource) {
     try {
         const sessionId = getSessionIdsByResource(resourceUuid);
-        const cartAll = await database.cart.all.getByResource(resource, resourceUuid);
+        const cartAll = await database.cart.all.getByResource(
+            resource,
+            resourceUuid
+        );
         if (cartAll) {
             for (const item of cartAll) {
                 await database.cart.shared.extend(item);
             }
         }
         for (const item of sessionId) {
-            const cacheSession = get(resource === "api" ? resourceUuid : item, resource === "api" ? "api" : "frontend");
+            const cacheSession = get(
+                resource === "api" ? resourceUuid : item,
+                resource === "api" ? "api" : "frontend"
+            );
             cacheSession.session[resource].cart = cartAll;
             cacheSession.session.issuer.frontend.cart = cartAll;
             set(item, cacheSession, "frontend");
         }
-        return true
-    } catch(error) {
-        throw error
+        return true;
+    } catch (error) {
+        throw error;
     }
 }
 
@@ -288,9 +325,9 @@ function clearCart(sessionId) {
         const cacheSession = get(sessionId, "frontend");
         cacheSession.cart = null;
         set(sessionId, cacheSession, "frontend");
-        return true
-    } catch(error) {
-        throw error
+        return true;
+    } catch (error) {
+        throw error;
     }
 }
 
@@ -299,28 +336,28 @@ function clearSessionResourceCart(resource, sessionId) {
         const cacheSession = get(sessionId, "frontend");
         cacheSession.session[resource].cart = null;
         set(sessionId, cacheSession, "frontend");
-        return true
-    } catch(error) {
-        throw error
+        return true;
+    } catch (error) {
+        throw error;
     }
 }
 
 export {
-    cache, 
-    get, 
-    set, 
+    cache,
+    get,
+    set,
     has,
-    clear, 
+    clear,
     clearOnRefresh,
     clearByTarget,
-    clearBySession, 
-    clearCart, 
-    clearSessionResourceCart, 
-    updateCart, 
-    updateSessionResourceCart, 
+    clearBySession,
+    clearCart,
+    clearSessionResourceCart,
+    updateCart,
+    updateSessionResourceCart,
     updateResourceByUuid,
     rebuild,
     buildForAdvisor,
     buildForMember,
     buildForUser
-}
+};

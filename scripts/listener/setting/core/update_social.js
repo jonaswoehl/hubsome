@@ -21,9 +21,17 @@ export default async function (target, options, utility) {
         }
         await hook["setting/core/update-social"](socialData);
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", "Einstellungen erfolgreich aktualisiert.");
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            "Einstellungen erfolgreich aktualisiert."
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Fehler beim Aktualisieren der Einstellungen: ${error}`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Fehler beim Aktualisieren der Einstellungen: ${error}`
+        );
     }
 }

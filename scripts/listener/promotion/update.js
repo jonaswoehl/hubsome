@@ -17,13 +17,13 @@ export default async function (target, options, utility) {
             tag: [],
             updated_by,
             field: []
-        }
+        };
         for (const item of target) {
             switch (item.attributes.name) {
                 case "article":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
-                            promotionData.article.push(uuid)
+                            promotionData.article.push(uuid);
                         }
                     }
                     break;
@@ -31,29 +31,37 @@ export default async function (target, options, utility) {
                 case "tag_internal":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
-                            promotionData.tag.push(uuid)
+                            promotionData.tag.push(uuid);
                         }
                     }
                     break;
                 default:
                     if (item.attributes.name in promotionData) {
                         promotionData[item.attributes.name] = item.value;
-                        continue
+                        continue;
                     }
                     promotionData.field.push({
                         code: item.attributes.name,
                         value: item.value
-                    })
+                    });
                     break;
             }
         }
         await hook["promotion/update"](promotionData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Verkaufsaktion ${promotionData.title} erfolgreich aktualisiert.`);
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Verkaufsaktion ${promotionData.title} erfolgreich aktualisiert.`
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Aktualisieren der Verkaufsaktion: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Aktualisieren der Verkaufsaktion: ${error}`
+        );
+        throw error;
     }
 }

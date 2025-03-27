@@ -10,7 +10,7 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 const database = {
     post: {
@@ -24,18 +24,18 @@ const database = {
             removeResource
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} uuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} uuid
  * @returns {Promise<void>}
  */
-export default async function(uuid) {
+export default async function (uuid) {
     try {
         const postData = await database.post.data.get(uuid);
         if (!postData) {
-            throw `post with uuid ${uuid} not found`
+            throw `post with uuid ${uuid} not found`;
         }
         await database.post.data.remove(uuid);
         await database.resource_has_resource.all.removeResource("post", uuid);
@@ -43,7 +43,7 @@ export default async function(uuid) {
         await deleteForResource("post", uuid);
         await initializeResource("file");
         await core.cache.session.rebuild();
-    } catch(error) {
-        throw error
+    } catch (error) {
+        throw error;
     }
 }

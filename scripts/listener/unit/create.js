@@ -9,21 +9,29 @@ export default async function (target, options, utility) {
             type: undefined,
             symbol: undefined,
             created_by
-        }
+        };
         for (const item of target) {
             if (item.attributes.name in unitData === false) {
-                continue
+                continue;
             }
-            unitData[item.attributes.name] = item.value
+            unitData[item.attributes.name] = item.value;
         }
         await hook["unit/create"](unitData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Einheit ${unitData.name} erfolgreich erstellt.`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Einheit ${unitData.name} erfolgreich erstellt.`
+        );
         client.execute("toggleOverlay", "#overlay-post-create", false);
-    } catch(error) {
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Erstellen der Einheit: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Erstellen der Einheit: ${error}`
+        );
+        throw error;
     }
 }

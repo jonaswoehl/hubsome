@@ -1,7 +1,7 @@
 import { validate } from "../../../route/slug.js";
 
 /** @type {import("@hubsome/types").ListenerBackend} */
-export default async function(target, options, utility) {
+export default async function (target, options, utility) {
     const { client, setTempValue } = utility;
     const { value: slug } = target;
     const isValid = validate(slug);

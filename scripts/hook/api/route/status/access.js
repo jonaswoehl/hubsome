@@ -9,9 +9,11 @@ export default function (apiData) {
         authorized: true,
         updated_at: apiData.updated_at,
         permission: apiData.config.permission,
-        rate_limit: apiData.rate_limit ?? config.api.rate_limit.default_requests_per_window,
-        resource: Object.keys(apiData.config.resource).filter(function(item) {
-            return apiData.config.resource[item].active
+        rate_limit:
+            apiData.rate_limit ??
+            config.api.rate_limit.default_requests_per_window,
+        resource: Object.keys(apiData.config.resource).filter(function (item) {
+            return apiData.config.resource[item].active;
         })
-    }
+    };
 }

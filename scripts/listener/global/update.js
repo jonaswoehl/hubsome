@@ -14,20 +14,28 @@ export default async function (target, options, utility) {
             localize: undefined,
             description: undefined,
             updated_by
-        }
+        };
 
         for (const item of target) {
             if (item.attributes.name in globalData === false) {
-                continue
+                continue;
             }
-            globalData[item.attributes.name] = item.value
+            globalData[item.attributes.name] = item.value;
         }
         await hook["global/update"](globalData);
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Variable ${globalData.name} erfolgreich aktualisiert.`);
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Variable ${globalData.name} erfolgreich aktualisiert.`
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler bei der Aktualisierung der Variable: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler bei der Aktualisierung der Variable: ${error}`
+        );
+        throw error;
     }
 }

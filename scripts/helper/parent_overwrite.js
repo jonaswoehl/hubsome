@@ -1,23 +1,23 @@
 /**
- * 
- * @param {string} key 
- * @param {import("@hubsome/types").HelperOptions} options 
- * @returns 
+ *
+ * @param {string} key
+ * @param {import("@hubsome/types").HelperOptions} options
+ * @returns
  */
-export default function(key, options) {
+export default function (key, options) {
     try {
         let context = this;
         if (options.hash.resource) {
-            context = options.hash.resource
+            context = options.hash.resource;
         }
         if (context.version) {
-            return true
+            return true;
         }
         if (!context.parent) {
-            return true
+            return true;
         }
-        return context[key] !== context.parent[key]
-    } catch(error) {
-        return false
+        return context[key] !== context.parent[key];
+    } catch (error) {
+        return false;
     }
 }

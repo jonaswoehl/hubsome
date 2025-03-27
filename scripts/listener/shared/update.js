@@ -12,16 +12,24 @@ export default async function (target, options, utility) {
             sitemap_exclude: undefined,
             active: undefined,
             updated_by
-        }
+        };
         for (const item of target) {
             sharedData[item.attributes.name] = item.value;
         }
         await hook["shared/update"](sharedData, resource_alias);
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Element erfolgreich aktualisiert.`);
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Element erfolgreich aktualisiert.`
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Fehler bei der Aktualisierung des Elements: ${error}`);
-        throw error
-    } 
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Fehler bei der Aktualisierung des Elements: ${error}`
+        );
+        throw error;
+    }
 }

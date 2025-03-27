@@ -8,7 +8,7 @@ const database = {
             remove
         }
     }
-}
+};
 
 const core = {
     cache: {
@@ -16,11 +16,11 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} uuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} uuid
  */
 export default async function (uuid) {
     try {
@@ -28,6 +28,6 @@ export default async function (uuid) {
         await initializeResource("global");
         await core.cache.session.rebuild();
     } catch (error) {
-        throw error
+        throw error;
     }
 }

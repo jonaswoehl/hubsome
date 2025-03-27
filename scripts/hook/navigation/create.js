@@ -5,13 +5,13 @@ const database = {
             create
         }
     }
-}
+};
 import { create as createUuid } from "../../shared/uuid.js";
 const shared = {
     uuid: {
         create: createUuid
     }
-}
+};
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -19,12 +19,12 @@ const core = {
             rebuild
         }
     }
-}
+};
 import { getResourceByKey, addResource } from "../../core/cache/core.js";
 
 /**
- * 
- * @param {import("@hubsome/types").Navigation} navigationData 
+ *
+ * @param {import("@hubsome/types").Navigation} navigationData
  * @returns {Promise<import("@hubsome/types").Navigation>}
  */
 export default async function (navigationData) {
@@ -33,5 +33,5 @@ export default async function (navigationData) {
     await database.navigation.data.create(navigationData);
     await addResource("navigation", uuid);
     await core.cache.session.rebuild();
-    return getResourceByKey("navigation", "uuid", uuid)
+    return getResourceByKey("navigation", "uuid", uuid);
 }

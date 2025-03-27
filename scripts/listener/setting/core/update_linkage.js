@@ -1,4 +1,8 @@
-import { Init, Server, Client } from "../../../database/setting/core/linkage.js";
+import {
+    Init,
+    Server,
+    Client
+} from "../../../database/setting/core/linkage.js";
 
 /** @type {import("@hubsome/types").ListenerBackend} */
 export default async function (target, options, utility) {
@@ -22,7 +26,7 @@ export default async function (target, options, utility) {
                     break;
                 case "server_active":
                     linkageServer.active = item.value;
-                    linkageData.server.push(linkageServer)
+                    linkageData.server.push(linkageServer);
                     linkageServer = null;
                     break;
                 case "client_domain":
@@ -33,19 +37,19 @@ export default async function (target, options, utility) {
                     break;
                 case "client_active":
                     linkageClient.active = item.value;
-                    linkageData.client.push(linkageClient)
+                    linkageData.client.push(linkageClient);
                     linkageClient = null;
                     break;
             }
         }
         for (const target of ["client", "server"]) {
             if (linkageData[target].length === 0) {
-                linkageData[target] = null
+                linkageData[target] = null;
             }
         }
         await hook["setting/core/update-linkage"](linkageData, updatedby);
         await client.refresh();
-    } catch(error) {
-        throw error
+    } catch (error) {
+        throw error;
     }
 }

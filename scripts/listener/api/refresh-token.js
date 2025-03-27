@@ -12,10 +12,18 @@ export default async function (target, options, utility) {
         await hook["api/refresh-token"](apiData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `API Token erfolgreich aktualisiert.`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `API Token erfolgreich aktualisiert.`
+        );
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Aktualiseren des API Tokens: ${error}.`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Aktualiseren des API Tokens: ${error}.`
+        );
+        throw error;
     }
 }

@@ -6,20 +6,28 @@ export default async function (target, options, utility) {
         const backupData = {
             name: undefined,
             created_by
-        }
+        };
         for (const item of target) {
             if (item.attributes.name in backupData === false) {
-                continue
+                continue;
             }
             backupData[item.attributes.name] = item.value;
         }
         await hook["backup/create"](backupData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Backup ${backupData.name} erfolgreich erstellt.`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Backup ${backupData.name} erfolgreich erstellt.`
+        );
         client.execute("toggleOverlay", "#overlay-backup-create", false);
-    } catch(error) {
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Erstellen des Backups: ${error}`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Erstellen des Backups: ${error}`
+        );
     }
 }

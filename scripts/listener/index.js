@@ -5,7 +5,7 @@ import apiCreate from "./api/create.js";
 import apiDelete from "./api/delete.js";
 import apiUpdate from "./api/update.js";
 import apiRefreshToken from "./api/refresh-token.js";
-import apiSetSelectResource from "./api/set-select-resource.js"
+import apiSetSelectResource from "./api/set-select-resource.js";
 import articleCreate from "./article/create.js";
 import articleDelete from "./article/delete.js";
 import articleImport from "./article/import.js";
@@ -122,6 +122,9 @@ import tagUpdate from "./tag/update.js";
 import taxRateCreate from "./tax_rate/create.js";
 import taxRateDelete from "./tax_rate/delete.js";
 import taxRateUpdate from "./tax_rate/update.js";
+import templateCreate from "./template/create.js";
+import templateDelete from "./template/delete.js";
+import templateUpdate from "./template/update.js";
 import tokenCreate from "./token/create.js";
 import tokenDelete from "./token/delete.js";
 import unitCreate from "./unit/create.js";
@@ -258,6 +261,9 @@ export default {
     "tax_rate/create": taxRateCreate,
     "tax_rate/delete": taxRateDelete,
     "tax_rate/update": taxRateUpdate,
+    "template/create": templateCreate,
+    "template/delete": templateDelete,
+    "template/update": templateUpdate,
     "token/create": tokenCreate,
     "token/delete": tokenDelete,
     "unit/create": unitCreate,
@@ -268,4 +274,4 @@ export default {
     "user/create": userCreate,
     "user/delete": userDelete,
     "user/update": userUpdate
-}
+};

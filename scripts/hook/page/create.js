@@ -3,7 +3,7 @@ import { page } from "../../database/index.js";
 const database = {
     event,
     page
-}
+};
 import * as shared from "../../shared/index.js";
 import { validate } from "../../route/slug.js";
 import { addResource } from "../../core/cache/core.js";
@@ -18,26 +18,24 @@ const core = {
             rebuild
         }
     }
-}
+};
 import { indexSite } from "../../locale/dictionary.js";
 const locale = {
     dictionary: {
         indexSite
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Page} pageData 
- * @returns {Promise<import("@hubsome/types").Page>} 
+ *
+ * @param {import("@hubsome/types").Page} pageData
+ * @returns {Promise<import("@hubsome/types").Page>}
  */
-export default async function(pageData) {
+export default async function (pageData) {
     try {
-        const {
-            slug
-        } = pageData;
+        const { slug } = pageData;
         if (!slug) {
-            throw "missing slug"
+            throw "missing slug";
         }
         validate(slug);
         const uuid = shared.uuid.create();
@@ -47,8 +45,8 @@ export default async function(pageData) {
         await locale.dictionary.indexSite("page", pageData);
         await initializeResource("locale");
         await core.cache.session.rebuild();
-        return getResourceByKey("page", "uuid", uuid)
-    } catch(error) {
-        throw error
+        return getResourceByKey("page", "uuid", uuid);
+    } catch (error) {
+        throw error;
     }
 }

@@ -9,9 +9,13 @@ const database = {
             removeResourceField
         }
     }
-}
+};
 
-import { getResourceByKey, initializeResource, get } from "../../core/cache/core.js";
+import {
+    getResourceByKey,
+    initializeResource,
+    get
+} from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -19,48 +23,48 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 import mediaDeleteForResource from "../file/media/delete-for-resource.js";
 const hook = {
     "file/media/delete-for-resource": mediaDeleteForResource
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} fieldUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} fieldUuid
  * @returns {Promise<void>}
  */
 export default async function (fieldUuid) {
     try {
         const fieldData = getResourceByKey("field", "uuid", fieldUuid);
-        const {
-            code,
-            resource,
-            type
-        } = fieldData;
+        const { code, resource, type } = fieldData;
         switch (type) {
             case "media":
                 for (const { uuid: resourceUuid } of get(resource) ?? []) {
-                    await hook["file/media/delete-for-resource"](resource, resourceUuid, code)
+                    await hook["file/media/delete-for-resource"](
+                        resource,
+                        resourceUuid,
+                        code
+                    );
                 }
                 break;
         }
         try {
             await database.field.shared.removeResourceField(fieldUuid);
-        } catch(error) {
+        } catch (error) {
             switch (error) {
                 case "column does not exist":
                     break;
                 default:
-                    throw error
+                    throw error;
             }
         }
         await database.field.data.remove(fieldUuid);
         await initializeResource("field");
         await initializeResource(resource);
         await core.cache.session.rebuild();
-    } catch(error) {
-        throw error
+    } catch (error) {
+        throw error;
     }
 }

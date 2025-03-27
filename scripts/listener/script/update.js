@@ -19,35 +19,43 @@ export default async function (target, options, utility) {
             cookie: [],
             field: [],
             updated_by
-        }
+        };
         for (const item of target) {
             switch (item.attributes.name) {
                 case "page":
                 case "cookie":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
-                            scriptData[item.attributes.name].push(uuid)
+                            scriptData[item.attributes.name].push(uuid);
                         }
                     }
                     break;
                 default:
                     if (item.attributes.name in scriptData) {
                         scriptData[item.attributes.name] = item.value;
-                        continue
+                        continue;
                     }
                     scriptData.field.push({
                         code: item.attributes.name,
                         value: item.value
-                    })
+                    });
                     break;
             }
         }
         await hook["script/update"](scriptData);
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Script ${scriptData.name} erfolgreich aktualisiert.`);
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Script ${scriptData.name} erfolgreich aktualisiert.`
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Bearbeiten des Scripts: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Bearbeiten des Scripts: ${error}`
+        );
+        throw error;
     }
 }

@@ -1,25 +1,27 @@
 import { filterByQuery } from "../shared/filter.js";
 
 /**
- * 
- * @param {*} item 
- * @param {string} query 
- * @param {import("@hubsome/types").HelperOptions} options 
+ *
+ * @param {*} item
+ * @param {string} query
+ * @param {import("@hubsome/types").HelperOptions} options
  * @returns {string}
  */
 export default function (item, query, options) {
     try {
         let filtered;
         try {
-            filtered = filterByQuery(item, query, { query_separator: options.hash.query_separator });
+            filtered = filterByQuery(item, query, {
+                query_separator: options.hash.query_separator
+            });
             if (!filtered) {
-                throw "empty result"
+                throw "empty result";
             }
-        } catch(error) {
+        } catch (error) {
             if (options.inverse && (!filtered || filtered.length === 0)) {
-                return options.inverse(this)
+                return options.inverse(this);
             } else {
-                throw error
+                throw error;
             }
         }
         const { output } = options.hash;
@@ -33,8 +35,8 @@ export default function (item, query, options) {
                     break;
             }
         }
-        return options.fn ? options.fn(filtered) : filtered
-    } catch(error) {
-        return ""
+        return options.fn ? options.fn(filtered) : filtered;
+    } catch (error) {
+        return "";
     }
 }

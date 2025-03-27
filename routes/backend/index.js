@@ -57,7 +57,7 @@ router.use(function (req, res, next) {
             backend: {
                 resource: "setup"
             }
-        }
+        };
         return next();
     }
     // if the user is already signed
@@ -69,17 +69,25 @@ router.use(function (req, res, next) {
         return res.redirect("/backend/signin");
     }
     next();
-})
+});
 
 router.use(function (req, res, next) {
     if (req.session.signin?.backend) {
-        session.registry.register(req.sessionID, req.session.issuer.backend.resource, req.session.issuer.backend.uuid);
+        session.registry.register(
+            req.sessionID,
+            req.session.issuer.backend.resource,
+            req.session.issuer.backend.uuid
+        );
     }
     next();
-})
+});
 
 router.use(function (req, res, next) {
-    const contextCached = core.cache.session.get(req.sessionID, "backend", false);
+    const contextCached = core.cache.session.get(
+        req.sessionID,
+        "backend",
+        false
+    );
     if (!contextCached || contextCached._clear) {
         route.context.getUser(res.locals, req);
         core.cache.session.set(req.sessionID, res.locals, "backend");
@@ -91,14 +99,14 @@ router.use(function (req, res, next) {
         delete res.locals._tmp;
     }
     next();
-})
+});
 
 router.use("/*", function (req, res, next) {
     const setting = core.cache.core.get("setting");
     if (setting.core.status.setup.complete || req.params[0] === "setup") {
         return next();
     }
-    return res.redirect("/backend/setup")
+    return res.redirect("/backend/setup");
 });
 
 router.use("/setup", setupRoute);
@@ -109,33 +117,45 @@ router.get("/", async function (req, res) {
         event: await database.event.all.get(),
         session_active: await database.session.all.get()
     });
-})
+});
 
 async function getDataset(resource, event) {
     try {
-        const data = await database.event.all.getByResourceAndDate(resource, event, "current_month", "day");
-        const previous = await database.event.all.getByResourceAndDate(resource, event, "previous_month", "day");
+        const data = await database.event.all.getByResourceAndDate(
+            resource,
+            event,
+            "current_month",
+            "day"
+        );
+        const previous = await database.event.all.getByResourceAndDate(
+            resource,
+            event,
+            "previous_month",
+            "day"
+        );
         const length = sumEventActions(data);
-        const trend = ((length / sumEventActions(previous) * 100) - 100).toFixed(2);
+        const trend = (
+            (length / sumEventActions(previous)) * 100 -
+            100
+        ).toFixed(2);
 
         function sumEventActions(data) {
             let length = 0;
             Object.entries(data).forEach(function (item) {
-                length += item[1].length
-            })
-            return length
+                length += item[1].length;
+            });
+            return length;
         }
         return {
             data: data,
             previous: previous,
             length: length,
             trend: trend
-        }
+        };
     } catch (error) {
-        throw error
+        throw error;
     }
 }
-
 
 router.use("/advisor", advisorRoute);
 router.use("/article", articleRoute);
@@ -172,31 +192,29 @@ router.use("/unit", unitRoute);
 router.use("/user", userRoute);
 router.use("/setting", settingRoute);
 
-router.use("/:resource/:action?", function(req, res, next) {
+router.use("/:resource/:action?", function (req, res, next) {
     const resourceAvailable = core.cache.core.get("resource");
-    const resourceRequest = resourceAvailable.find(function(item) {
-        return item.code === req.params.resource
-    })
+    const resourceRequest = resourceAvailable.find(function (item) {
+        return item.code === req.params.resource;
+    });
     if (!resourceRequest) {
-        return next()
+        return next();
     }
     switch (req.params.action) {
         case "edit":
             res.render(`site/${resourceRequest.template}/edit`, {
                 _resource: resourceRequest
-            })
+            });
             break;
         case undefined:
             res.render(`site/${resourceRequest.template}/index`, {
                 _resource: resourceRequest
-            })
+            });
             break;
         default:
             return next();
     }
-})
+});
 
 export default router;
-export { 
-    getDataset 
-}
+export { getDataset };

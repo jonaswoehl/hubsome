@@ -6,21 +6,25 @@ const database = {
             remove
         }
     }
-}
+};
 import { create as createUuid } from "../../shared/uuid.js";
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, addResource, initializeResource } from "../../core/cache/core.js";
+import {
+    getResourceByKey,
+    addResource,
+    initializeResource
+} from "../../core/cache/core.js";
 const core = {
     cache: {
         session: {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Mailbox} mailboxData 
+ *
+ * @param {import("@hubsome/types").Mailbox} mailboxData
  * @returns {Promise<import("@hubsome/types").Mailbox>} the created mailbox dataset taken from the core cache
  */
 export default async function (mailboxData) {
@@ -31,8 +35,8 @@ export default async function (mailboxData) {
         await addResource("mailbox", uuid);
         await core.cache.session.rebuild();
         const mailboxCreated = getResourceByKey("mailbox", "uuid", uuid);
-        return mailboxCreated
-    } catch(error) {
-        throw error
+        return mailboxCreated;
+    } catch (error) {
+        throw error;
     }
 }

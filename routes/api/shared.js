@@ -7,50 +7,63 @@ import hook from "../../scripts/hook/index.js";
  * @returns {string} the time string
  */
 function getExecutionTime(referenceTimestamp) {
-    return `${(performance.now() - referenceTimestamp).toFixed(2)} ms`
+    return `${(performance.now() - referenceTimestamp).toFixed(2)} ms`;
 }
 
 /**
- * 
- * @param {import("@hubsome/types").API} apiData 
+ *
+ * @param {import("@hubsome/types").API} apiData
  * @param {object} resourceData
  */
 function filterInternalProperty(apiData, resourceData) {
     if (!resourceData) {
-        return
+        return;
     }
     // properties that are not part of the database structure but are created from core scripts
-    const internalProperty = ["id", "_resource", "field", "updated_by", "created_by"];
+    const internalProperty = [
+        "id",
+        "_resource",
+        "field",
+        "updated_by",
+        "created_by"
+    ];
     for (const property of internalProperty) {
         if (property in resourceData === false) {
-            continue
+            continue;
         }
-        delete resourceData[property]
+        delete resourceData[property];
     }
     if (!apiData.config.property.exclude) {
-        return
+        return;
     }
     filterKeys(resourceData);
 
     /**
-     * 
-     * @param {object} item 
-     * @returns 
+     *
+     * @param {object} item
+     * @returns
      */
     function filterKeys(item) {
         if (typeof item !== "object") {
-            return
+            return;
         }
         for (const property in item) {
-            if (apiData.config.property.exclude.some(function (internalPropertyItem) {
-                return internalPropertyItem == property || internalProperty.some(function (item) {
-                    return item == property
-                })
-            })) {
-                delete item[property]
+            if (
+                apiData.config.property.exclude.some(
+                    function (internalPropertyItem) {
+                        return (
+                            internalPropertyItem == property ||
+                            internalProperty.some(function (item) {
+                                return item == property;
+                            })
+                        );
+                    }
+                )
+            ) {
+                delete item[property];
             } else {
                 if (typeof item[property] !== "object") {
-                    continue
+                    continue;
                 }
                 filterInternalProperty(apiData, item[property]);
             }
@@ -59,35 +72,73 @@ function filterInternalProperty(apiData, resourceData) {
 }
 
 /**
- * 
- * @param {object} resourceData 
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
- * @param {object} options 
- * @param {import("@hubsome/types").SessionId} sessionId 
- * @param {import("@hubsome/types").Environment} target 
+ *
+ * @param {object} resourceData
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
+ * @param {object} options
+ * @param {import("@hubsome/types").SessionId} sessionId
+ * @param {import("@hubsome/types").Environment} target
  * @returns {Promise<object>} the extended resource dataset
  */
-async function extendExtensionData(resourceData, resource, options, sessionId, target) {
+async function extendExtensionData(
+    resourceData,
+    resource,
+    options,
+    sessionId,
+    target
+) {
     try {
         const cacheExtension = core.cache.core.get("extension");
         for (const extensionItem of cacheExtension) {
             try {
-                if (!extensionItem.config.setting?.core?.api?.extend?.[resource]) {
-                    throw "no methods available"
+                if (
+                    !extensionItem.config.setting?.core?.api?.extend?.[resource]
+                ) {
+                    throw "no methods available";
                 }
                 const extensionObject = await extension.get(extensionItem.code);
-                const contextExtension = await core.context.extension.get(extensionItem.code, sessionId);
-                for (const extendItem of extensionItem.config.setting.core.api.extend[resource]) {
+                const contextExtension = await core.context.extension.get(
+                    extensionItem.code,
+                    sessionId
+                );
+                for (const extendItem of extensionItem.config.setting.core.api
+                    .extend[resource]) {
                     try {
                         if (extendItem.async) {
-                            resourceData[extendItem.id] = await extensionObject[extendItem.callback](options, core.cache.session.get(sessionId, target ?? "frontend"), contextExtension);
+                            resourceData[extendItem.id] = await extensionObject[
+                                extendItem.callback
+                            ](
+                                options,
+                                core.cache.session.get(
+                                    sessionId,
+                                    target ?? "frontend"
+                                ),
+                                contextExtension
+                            );
                         } else {
-                            resourceData[extendItem.id] = extensionObject[extendItem.callback](options, core.cache.session.get(sessionId, target ?? "frontend"), contextExtension);
+                            resourceData[extendItem.id] = extensionObject[
+                                extendItem.callback
+                            ](
+                                options,
+                                core.cache.session.get(
+                                    sessionId,
+                                    target ?? "frontend"
+                                ),
+                                contextExtension
+                            );
                         }
-                        if (extendItem.property?.exclude && Array.isArray(extendItem.property.exclude)) {
-                            for (const excludeItem of extendItem.property.exclude) {
-                                if (excludeItem in resourceData[extendItem.id]) {
-                                    delete resourceData[extendItem.id][excludeItem]
+                        if (
+                            extendItem.property?.exclude &&
+                            Array.isArray(extendItem.property.exclude)
+                        ) {
+                            for (const excludeItem of extendItem.property
+                                .exclude) {
+                                if (
+                                    excludeItem in resourceData[extendItem.id]
+                                ) {
+                                    delete resourceData[extendItem.id][
+                                        excludeItem
+                                    ];
                                 }
                             }
                         }
@@ -97,44 +148,51 @@ async function extendExtensionData(resourceData, resource, options, sessionId, t
                 }
             } catch (error) {}
         }
-        return true
+        return true;
     } catch (error) {
-        throw error
+        throw error;
     }
 }
 
 /**
- * 
- * @param {import("@hubsome/types").HTTPRequest} req 
+ *
+ * @param {import("@hubsome/types").HTTPRequest} req
  * @param {import("express").Response} res
  */
 async function registerExtensionData(req, res) {
     try {
-        const { 
-            endpoint, 
-            action 
-        } = req.params;
-        const options = req.method === "POST" ? {
-            ...req.body,
-            ...req.query
-        } : req.query;
-        const result = await hook["api/route/registered"](res.locals.session.api?.uuid, endpoint, action, options, req.method.toLowerCase(), true);
+        const { endpoint, action } = req.params;
+        const options =
+            req.method === "POST"
+                ? {
+                      ...req.body,
+                      ...req.query
+                  }
+                : req.query;
+        const result = await hook["api/route/registered"](
+            res.locals.session.api?.uuid,
+            endpoint,
+            action,
+            options,
+            req.method.toLowerCase(),
+            true
+        );
         return res.json({
             status: "success",
             data: result
-        })
-    } catch(error) {
+        });
+    } catch (error) {
         res.json({
             status: "error",
             time: getExecutionTime(res.locals.execution_start),
             error
-        })
+        });
     }
 }
 
-export { 
-    getExecutionTime, 
-    extendExtensionData, 
-    filterInternalProperty, 
-    registerExtensionData 
-}
+export {
+    getExecutionTime,
+    extendExtensionData,
+    filterInternalProperty,
+    registerExtensionData
+};

@@ -2,13 +2,17 @@ import { register } from "../../database/token/data.js";
 const database = {
     token: {
         data: {
-            register,
-        },
-    },
+            register
+        }
+    }
 };
 
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeResource, addResource } from "../../core/cache/core.js";
+import {
+    getResourceByKey,
+    initializeResource,
+    addResource
+} from "../../core/cache/core.js";
 const core = {
     cache: {
         core: {
@@ -17,9 +21,9 @@ const core = {
             addResource
         },
         session: {
-            rebuild,
-        },
-    },
+            rebuild
+        }
+    }
 };
 import * as shared from "../../shared/index.js";
 

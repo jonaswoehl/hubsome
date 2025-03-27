@@ -1,3 +1,3 @@
 import * as validate from "./validate.js";
 
-export {validate}
+export { validate };

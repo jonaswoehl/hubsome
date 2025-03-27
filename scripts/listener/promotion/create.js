@@ -7,20 +7,28 @@ export default async function (target, options, utility) {
         const promotionData = {
             title: undefined,
             created_by
-        }
+        };
         for (const item of target) {
             if (item.attributes.name in promotionData === false) {
-                continue
+                continue;
             }
-            promotionData[item.attributes.name] = item.value
+            promotionData[item.attributes.name] = item.value;
         }
         await hook["promotion/create"](promotionData);
         await client.refresh(".resource-list");
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Verkaufsaktion ${promotionData.title} erfolgreich erstellt.`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Verkaufsaktion ${promotionData.title} erfolgreich erstellt.`
+        );
         client.execute("toggleOverlay", "#overlay-promotion-create", false);
-    } catch(error) {
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Erstellen von Verkaufsaktion: ${error}.`);
-        throw error
+    } catch (error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Erstellen von Verkaufsaktion: ${error}.`
+        );
+        throw error;
     }
 }

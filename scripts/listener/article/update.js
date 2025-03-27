@@ -34,21 +34,21 @@ export default async function (target, options, utility) {
                 case "tag_external":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
-                            articleData.tag.push(uuid)
+                            articleData.tag.push(uuid);
                         }
                     }
                     break;
                 case "child":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
-                            articleData.child.push(uuid)
+                            articleData.child.push(uuid);
                         }
                     }
                     break;
                 case "membership":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
-                            articleData.membership.push(uuid)
+                            articleData.membership.push(uuid);
                         }
                     }
                     break;
@@ -58,21 +58,29 @@ export default async function (target, options, utility) {
                 default:
                     if (item.attributes.name in articleData) {
                         articleData[item.attributes.name] = item.value;
-                        continue
+                        continue;
                     }
                     articleData.field.push({
                         code: item.attributes.name,
                         value: item.value
-                    })
+                    });
                     break;
             }
         }
         await hook["article/update"](articleData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Artikel ${articleData.name} erfolgreich aktualisiert.`);
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Artikel ${articleData.name} erfolgreich aktualisiert.`
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Aktualisieren des Artikels: ${error}`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Aktualisieren des Artikels: ${error}`
+        );
     }
 }

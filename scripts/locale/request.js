@@ -8,14 +8,20 @@ function getSupported() {
     try {
         const cacheCoreSetting = core.cache.core.get("setting");
         if (cacheCoreSetting?.core.language.available) {
-            const localeSupported = [...new Set(cacheCoreSetting.core.language.available.map(function (item) {
-                return item.locale
-            }))];
-            return localeSupported
+            const localeSupported = [
+                ...new Set(
+                    cacheCoreSetting.core.language.available.map(
+                        function (item) {
+                            return item.locale;
+                        }
+                    )
+                )
+            ];
+            return localeSupported;
         }
-        return ["de"]
+        return ["de"];
     } catch (error) {
-        throw error
+        throw error;
     }
 }
 
@@ -26,9 +32,9 @@ function getSupported() {
 function getDefault() {
     try {
         const localeSupported = getSupported();
-        return localeSupported[0]
+        return localeSupported[0];
     } catch (error) {
-        throw error
+        throw error;
     }
 }
 
@@ -38,12 +44,16 @@ function getDefault() {
  */
 function getValid() {
     try {
-        const localeValid = [...new Set(core.cache.core.get("country").map(function (item) {
-            return item.locale
-        }))]
-        return localeValid
+        const localeValid = [
+            ...new Set(
+                core.cache.core.get("country").map(function (item) {
+                    return item.locale;
+                })
+            )
+        ];
+        return localeValid;
     } catch (error) {
-        throw error
+        throw error;
     }
 }
 
@@ -55,7 +65,7 @@ function getValid() {
 function isLocaleValid(locale) {
     const localeValid = getValid();
     return localeValid.some(function (localeValidItem) {
-        return localeValidItem == locale
+        return localeValidItem == locale;
     });
 }
 
@@ -67,13 +77,13 @@ function isLocaleValid(locale) {
 function isLocaleSupported(locale) {
     const localeSupported = getSupported();
     const valid = localeSupported.some(function (localeSupportedItem) {
-        return localeSupportedItem == locale
-    })
-    return valid
+        return localeSupportedItem == locale;
+    });
+    return valid;
 }
 
 /**
- * 
+ *
  * @param {import("@hubsome/types").HTTPRequest} req the req object of the express route request
  * @param {import("express").Response} res the res object of the express route request
  * @returns {string | undefined} either redirects to the proper locale route or returns the requested locale
@@ -84,10 +94,11 @@ function getCurrent(req, res) {
         const params = req.params?.["0"] ?? "";
         // const route = req.originalUrl.replace(/\/$/gm, "");
         const route = req.params["0"].replace(/\/$/gm, "");
-        const paramsComponents = route.split("/").filter(function(item) {
-            return item
+        const paramsComponents = route.split("/").filter(function (item) {
+            return item;
         });
-        const requestLocale = paramsComponents.length > 0 ? paramsComponents.at(0) : null;
+        const requestLocale =
+            paramsComponents.length > 0 ? paramsComponents.at(0) : null;
         if (req.session.locale && isLocaleSupported(req.session.locale)) {
             // app has locale preference, but user called different locale site
             /*
@@ -99,57 +110,74 @@ function getCurrent(req, res) {
                 return res.redirect(getRedirectUrl(newUrlComponents, req))
             }
             */
-            return req.session.locale
+            return req.session.locale;
         }
-        const localePreferredByBrowser = getAcceptLanguageHeader(req.headers["accept-language"], true);
+        const localePreferredByBrowser = getAcceptLanguageHeader(
+            req.headers["accept-language"],
+            true
+        );
         // define the supported locales
         const localeSupported = getSupported();
-        const localeFallback = localePreferredByBrowser && isLocaleValid(localePreferredByBrowser.locale) ? localePreferredByBrowser.locale : localeSupported.at(0);
+        const localeFallback =
+            localePreferredByBrowser &&
+            isLocaleValid(localePreferredByBrowser.locale)
+                ? localePreferredByBrowser.locale
+                : localeSupported.at(0);
         // check if a locale is in the requested url and if it matches one of the supported ones
         if (res && !requestLocale) {
-            res.redirect(`/${localeFallback}`)
-            return
+            res.redirect(`/${localeFallback}`);
+            return;
         }
         // check if the provided locale is valid (country in the database)
         const requestLocaleIsValid = isLocaleValid(requestLocale);
         // check if the provided locale is valid and if so if it is supported for localization (setting - core - language)
-        const requestLocaleIsSupported = requestLocaleIsValid ? localeSupported.some(function (localeSupportedItem) {
-            return localeSupportedItem == requestLocale
-        }) : false;
+        const requestLocaleIsSupported = requestLocaleIsValid
+            ? localeSupported.some(function (localeSupportedItem) {
+                  return localeSupportedItem == requestLocale;
+              })
+            : false;
         // evaluate which locale to use from here on
-        const localeAssigned = requestLocaleIsSupported ? requestLocale : localeFallback;
+        const localeAssigned = requestLocaleIsSupported
+            ? requestLocale
+            : localeFallback;
         // construct the regex to distinguish the locale from the collection and slug part of the url
-        const regex = new RegExp(`^${localeAssigned}${/\//g.test(params) ? "\/" : ""}`, "g");
+        const regex = new RegExp(
+            `^${localeAssigned}${/\//g.test(params) ? "\/" : ""}`,
+            "g"
+        );
         // if the requested locale was not valid, redirect to the assigned locale
         if (res && !requestLocaleIsSupported) {
             if (!regex.test(params)) {
                 const redirectUrlComponents = [localeAssigned];
-                if ((requestLocaleIsValid && paramsComponents.length > 1) || (!requestLocaleIsValid && paramsComponents.length > 0)) {
-                    redirectUrlComponents.push(...paramsComponents)
+                if (
+                    (requestLocaleIsValid && paramsComponents.length > 1) ||
+                    (!requestLocaleIsValid && paramsComponents.length > 0)
+                ) {
+                    redirectUrlComponents.push(...paramsComponents);
                 }
                 return res.redirect(getRedirectUrl(redirectUrlComponents, req));
             }
         }
-        return localeAssigned
+        return localeAssigned;
     } catch (error) {
-        throw error
+        throw error;
     }
 }
 
 /**
- * 
- * @param {string} acceptLanguageHeader 
+ *
+ * @param {string} acceptLanguageHeader
  * @param {boolean} [preferred]
  * @returns {import("@hubsome/types").AcceptLanguageHeaderDefinition | import("@hubsome/types").AcceptLanguageHeaderDefinition[]}
  */
 function getAcceptLanguageHeader(acceptLanguageHeader, preferred) {
     if (typeof acceptLanguageHeader !== "string" || !acceptLanguageHeader) {
-        return null
+        return null;
     }
     const acceptLanguageHeaderItems = [];
     const regexSplit = /(?<=[0-9]),/g;
     for (const item of acceptLanguageHeader.split(regexSplit)) {
-        const [ localeDefinition, qualityDefinition ] = item.split(";");
+        const [localeDefinition, qualityDefinition] = item.split(";");
         const localeComponents = localeDefinition.split(",");
         let language = null;
         let locale = null;
@@ -158,10 +186,10 @@ function getAcceptLanguageHeader(acceptLanguageHeader, preferred) {
             locale = localeComponents.at(1);
         } else {
             if (localeComponents.at(0).includes("-")) {
-                language = localeComponents.at(0)
-                locale = localeComponents.at(0).split("-").at(0)
+                language = localeComponents.at(0);
+                locale = localeComponents.at(0).split("-").at(0);
             } else {
-                locale = localeComponents.at(0)
+                locale = localeComponents.at(0);
             }
         }
         /** @type {import("@hubsome/types").AcceptLanguageHeaderDefinition} */
@@ -170,35 +198,33 @@ function getAcceptLanguageHeader(acceptLanguageHeader, preferred) {
             locale,
             quality: parseFloat(qualityDefinition.replace("q=", ""))
         };
-        acceptLanguageHeaderItems.push(acceptLanguageDefinition)
+        acceptLanguageHeaderItems.push(acceptLanguageDefinition);
     }
-    return preferred ? acceptLanguageHeaderItems.sort(function(a, b) {
-        return a.quality > b.quality
-    }).at(0) : acceptLanguageHeaderItems
+    return preferred
+        ? acceptLanguageHeaderItems
+              .sort(function (a, b) {
+                  return a.quality > b.quality;
+              })
+              .at(0)
+        : acceptLanguageHeaderItems;
 }
 
 /**
- * 
- * @param {string[]} urlComponents 
- * @param {import("express").Request} req 
- * @returns 
+ *
+ * @param {string[]} urlComponents
+ * @param {import("express").Request} req
+ * @returns
  */
 function getRedirectUrl(urlComponents, req) {
     let url = `/${urlComponents.join("/")}`;
     if (req.query) {
         url += "?";
         for (const key in req.query) {
-            url += `${key}=${req.query[key]}&`
+            url += `${key}=${req.query[key]}&`;
         }
-        url = url.replace(/(\&|\?)$/gm, "")
+        url = url.replace(/(\&|\?)$/gm, "");
     }
-    return url
+    return url;
 }
 
-export { 
-    getSupported, 
-    getValid, 
-    getCurrent, 
-    getDefault, 
-    isLocaleSupported 
-}
+export { getSupported, getValid, getCurrent, getDefault, isLocaleSupported };

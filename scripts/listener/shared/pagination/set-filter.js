@@ -4,7 +4,7 @@ export default async function (target, options, utility) {
     try {
         client.deleteParam("filter");
         if (!target) {
-            return await client.refresh()
+            return await client.refresh();
         }
         const filterItems = [];
         class FilterItem {
@@ -31,11 +31,16 @@ export default async function (target, options, utility) {
             }
         }
         if (filterItems.length === 0) {
-            return await client.refresh()
+            return await client.refresh();
         }
-        client.setParam("filter", filterItems.map(function(item) {
-            return `${item.property}${item.operand}${item.value}`
-        }).join(","));
+        client.setParam(
+            "filter",
+            filterItems
+                .map(function (item) {
+                    return `${item.property}${item.operand}${item.value}`;
+                })
+                .join(",")
+        );
         await client.refresh();
-    } catch(error) {}
+    } catch (error) {}
 }

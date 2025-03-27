@@ -7,19 +7,19 @@ const database = {
             getByResource
         }
     }
-}
+};
 
 router.get("/", function (req, res) {
-    res.render("site/locale/index", {})
+    res.render("site/locale/index", {});
 });
 
 router.get("/edit", async function (req, res) {
-    const {
-        resource,
-        "resource-uuid": resource_uuid
-    } = req.query;
-    const locale = await database.locale.all.getByResource(resource_uuid, resource);
-    res.render("site/locale/edit", {})
+    const { resource, "resource-uuid": resource_uuid } = req.query;
+    const locale = await database.locale.all.getByResource(
+        resource_uuid,
+        resource
+    );
+    res.render("site/locale/edit", {});
 });
 
 export default router;

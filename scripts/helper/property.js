@@ -1,12 +1,12 @@
 import { getResourceByKey } from "../core/cache/core.js";
 
 /**
- * 
- * @param {object | string} resourceData 
- * @param {import("@hubsome/types").HelperOptions} options 
- * @returns 
+ *
+ * @param {object | string} resourceData
+ * @param {import("@hubsome/types").HelperOptions} options
+ * @returns
  */
-export default function(resourceData, options) {
+export default function (resourceData, options) {
     const identifierMap = {
         article: "name",
         business: "name",
@@ -14,13 +14,16 @@ export default function(resourceData, options) {
         file: "name",
         gender: "name",
         member: ["first_name", "last_name"]
-    }
+    };
 
-    const resource = typeof resourceData === "object" ? resourceData._resource : resourceData;
+    const resource =
+        typeof resourceData === "object"
+            ? resourceData._resource
+            : resourceData;
     if (resource in identifierMap) {
-        return identifierMap[resource]
+        return identifierMap[resource];
     }
 
-    const resources = getResourceByKey("resource", "code", resourceData)
-    return resources.identifier
+    const resources = getResourceByKey("resource", "code", resourceData);
+    return resources.identifier;
 }

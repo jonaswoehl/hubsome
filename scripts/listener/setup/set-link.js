@@ -7,14 +7,14 @@ export default async function (target, options, utility) {
         const linkData = new Init();
         for (const item of target) {
             if (item.attributes.name in linkData.root === false) {
-                continue
+                continue;
             }
             linkData.root[item.attributes.name] = item.value;
         }
         await hook["setting/core/update-link"](linkData);
         try {
             await hook["setup/complete"]();
-        } catch(error) {}
+        } catch (error) {}
         await client.refresh();
-    } catch(error) {}
+    } catch (error) {}
 }

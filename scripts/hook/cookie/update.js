@@ -5,7 +5,7 @@ const database = {
             update
         }
     }
-}
+};
 
 import { getResourceByKey, updateResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
@@ -15,24 +15,24 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Cookie} cookieData 
+ *
+ * @param {import("@hubsome/types").Cookie} cookieData
  * @returns {Promise<import("@hubsome/types").Cookie>}
  */
 export default async function (cookieData) {
     try {
         if (!cookieData) {
-            throw "no cookie data provided"
+            throw "no cookie data provided";
         }
         const { uuid } = cookieData;
         await database.cookie.data.update(cookieData);
         await updateResource("cookie", uuid);
         await core.cache.session.rebuild();
-        return getResourceByKey("cookie", "uuid", uuid)
-    } catch(error) {
-        throw error
+        return getResourceByKey("cookie", "uuid", uuid);
+    } catch (error) {
+        throw error;
     }
 }

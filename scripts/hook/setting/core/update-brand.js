@@ -8,7 +8,7 @@ const database = {
             }
         }
     }
-}
+};
 
 import { initializeResource } from "../../../core/cache/core.js";
 import { rebuild } from "../../../core/cache/session.js";
@@ -18,16 +18,18 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 export default async function (brandData) {
     try {
-        await database.setting.core.brand.updateBusiness(brandData.business.uuid);
+        await database.setting.core.brand.updateBusiness(
+            brandData.business.uuid
+        );
         await initializeResource("setting");
         await core.cache.session.rebuild();
         const brandDataUpdated = await database.setting.core.brand.get();
-        return brandDataUpdated
-    } catch(error) {
-        throw error
+        return brandDataUpdated;
+    } catch (error) {
+        throw error;
     }
 }

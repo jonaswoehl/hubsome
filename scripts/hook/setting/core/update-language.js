@@ -15,7 +15,7 @@ const database = {
             }
         }
     }
-}
+};
 
 import { initializeResource } from "../../../core/cache/core.js";
 import { rebuild } from "../../../core/cache/session.js";
@@ -25,7 +25,7 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 export default async function (languageData) {
     try {
@@ -36,8 +36,8 @@ export default async function (languageData) {
         }
         const settingUpdated = await database.setting.core.language.get();
         await core.cache.session.rebuild();
-        return settingUpdated
-    } catch(error) {
-        throw error
+        return settingUpdated;
+    } catch (error) {
+        throw error;
     }
 }

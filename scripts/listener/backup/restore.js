@@ -1,5 +1,5 @@
 /** @type {import("@hubsome/types").ListenerBackend} */
-export default async function(target, options, utility) {
+export default async function (target, options, utility) {
     const { client, hook, setTempValue, clearTempValue } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
@@ -8,7 +8,7 @@ export default async function(target, options, utility) {
             behavior: "merge",
             clear_timestamp: false,
             ignore_unknown_fields: false
-        }
+        };
         for (const item of target) {
             switch (item.attributes.name) {
                 case "behavior":
@@ -18,14 +18,20 @@ export default async function(target, options, utility) {
                     break;
                 default:
                     const regexAttributeName = /^resource_/;
-                    if (item.attributes.type === "checkbox" && regexAttributeName.test(item.attributes.name)) {
-                        const currentResource = item.attributes.name.replace(regexAttributeName, "");
+                    if (
+                        item.attributes.type === "checkbox" &&
+                        regexAttributeName.test(item.attributes.name)
+                    ) {
+                        const currentResource = item.attributes.name.replace(
+                            regexAttributeName,
+                            ""
+                        );
                         if (currentResource in backupData.data === false) {
-                            throw `provided backup data and selected resource not matching at resource ${currentResource}`
+                            throw `provided backup data and selected resource not matching at resource ${currentResource}`;
                         }
                         if (item.value === false) {
                             backupData.modified = true;
-                            delete backupData.data[currentResource]
+                            delete backupData.data[currentResource];
                         }
                     }
                     break;
@@ -38,7 +44,7 @@ export default async function(target, options, utility) {
             switch (key) {
                 case "resource_has_resource":
                 case "field":
-                    continue
+                    continue;
             }
             restoredResources++;
             restoredItems = restoredItems + backupData.data[key]?.length ?? 0;
@@ -48,15 +54,13 @@ export default async function(target, options, utility) {
             options: backupOptions,
             resources: restoredResources,
             items: restoredItems
-        })
+        });
         await client.refresh("#overlay-backup-restore");
         client.execute("toggleLoadingOverlay", false);
         client.execute("toggleProgressOverlay", false);
-
-    } catch(error) {
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute("toggleProgressOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-error", error);
-
     }
 }

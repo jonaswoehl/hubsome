@@ -9,31 +9,33 @@ const database = {
             createResourceField
         }
     }
-}
+};
 
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeResource, addResource } from "../../core/cache/core.js";
+import {
+    getResourceByKey,
+    initializeResource,
+    addResource
+} from "../../core/cache/core.js";
 const core = {
     cache: {
         session: {
             rebuild
         }
     }
-}
+};
 import { create as createUuid } from "../../shared/uuid.js";
 
 import { resource as resourceField } from "../../database/field/shared.js";
 
 /**
- * 
- * @param {import("@hubsome/types").Field} fieldData 
+ *
+ * @param {import("@hubsome/types").Field} fieldData
  * @returns {Promise<import("@hubsome/types").Field>}
  */
 export default async function (fieldData) {
     try {
-        const {
-            resource
-        } = fieldData;
+        const { resource } = fieldData;
         const uuid = createUuid();
         fieldData.uuid = uuid;
         await database.field.data.create(fieldData);
@@ -41,11 +43,11 @@ export default async function (fieldData) {
         await addResource("field", uuid);
         await initializeResource(resource);
         if (!resourceField.includes(resource)) {
-            await initializeResource("resource")
+            await initializeResource("resource");
         }
         await core.cache.session.rebuild();
-        return getResourceByKey("field", "uuid", uuid)
-    } catch(error) {
-        throw error
+        return getResourceByKey("field", "uuid", uuid);
+    } catch (error) {
+        throw error;
     }
 }

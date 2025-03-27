@@ -9,21 +9,29 @@ export default async function (target, options, utility) {
             slug: undefined,
             internal: undefined,
             created_by
-        }
+        };
         for (const item of target) {
             if (item.attributes.name in tagData === false) {
-                continue
+                continue;
             }
-            tagData[item.attributes.name] = item.value
+            tagData[item.attributes.name] = item.value;
         }
         await hook["tag/create"](tagData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Tag ${tagData.name} erfolgreich erstellt.`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Tag ${tagData.name} erfolgreich erstellt.`
+        );
         client.execute("toggleOverlay", "#overlay-post-create", false);
-    } catch(error) {
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Erstellen des Tags: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Erstellen des Tags: ${error}`
+        );
+        throw error;
     }
 }

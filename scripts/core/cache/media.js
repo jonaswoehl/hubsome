@@ -5,7 +5,7 @@ const core = {
             get
         }
     }
-}
+};
 
 /** maps a relative media url path to the according file item */
 const cacheMedia = new Map();
@@ -18,19 +18,19 @@ function initializeCache() {
         cacheMedia.clear();
         const cacheCoreFile = core.cache.core.get("file");
         if (!cacheCoreFile) {
-            return
+            return;
         }
         for (const fileItem of cacheCoreFile) {
             if (fileItem.kind === "media") {
-                cacheMedia.set(`/media${fileItem.path}/${fileItem.name}.${fileItem.extension}`, fileItem)
+                cacheMedia.set(
+                    `/media${fileItem.path}/${fileItem.name}.${fileItem.extension}`,
+                    fileItem
+                );
             }
         }
     } catch (error) {
-        throw error
+        throw error;
     }
 }
 
-export { 
-    initializeCache,
-    cacheMedia
-}
+export { initializeCache, cacheMedia };

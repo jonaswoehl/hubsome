@@ -10,10 +10,18 @@ export default async function (target, options, utility) {
         await hook["file/shared/delete"](uuid);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Datei ${fileData.name} erfolgreich gelöscht.`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Datei ${fileData.name} erfolgreich gelöscht.`
+        );
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Löschen der Datei: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Löschen der Datei: ${error}`
+        );
+        throw error;
     }
 }

@@ -6,27 +6,28 @@ const core = {
             get
         }
     }
-}
+};
 
 /**
  * requests the signin via email and password
- * @param {string} email 
- * @param {string} password 
+ * @param {string} email
+ * @param {string} password
  * @returns {object} the dataset of the requesting issuer
  */
-export default function(email, password) {
-    const resources = core.cache.core.get("resource")?.filter(function(item) {
-        return item.template === "member"
-    }) ?? [];
-    
+export default function (email, password) {
+    const resources =
+        core.cache.core.get("resource")?.filter(function (item) {
+            return item.template === "member";
+        }) ?? [];
+
     for (const resource of ["advisor", "member", "user", ...resources]) {
         try {
             const issuerData = getResourceByKey(resource, "email", email);
             if (password === issuerData.password) {
-                return issuerData
+                return issuerData;
             }
-        } catch(error) {};
+        } catch (error) {}
     }
 
-    throw "invalid combination of email and password"
+    throw "invalid combination of email and password";
 }

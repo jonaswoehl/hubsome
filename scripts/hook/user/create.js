@@ -13,7 +13,7 @@ const database = {
             create
         }
     }
-}
+};
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -21,11 +21,11 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").User} userData 
+ *
+ * @param {import("@hubsome/types").User} userData
  * @returns {Promise<import("@hubsome/types").User>}
  */
 export default async function (userData) {
@@ -35,8 +35,8 @@ export default async function (userData) {
         await database.user.data.create(userData);
         await addResource("user", uuid);
         await core.cache.session.rebuild();
-        return getResourceByKey("user", "uuid", uuid)
-    } catch(error) {
-        throw error
+        return getResourceByKey("user", "uuid", uuid);
+    } catch (error) {
+        throw error;
     }
 }

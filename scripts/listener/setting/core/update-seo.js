@@ -16,10 +16,14 @@ export default async function (target, options, utility) {
                     robotsRule.user_agent = item.value;
                     break;
                 case "robots_rule_allow":
-                    robotsRule.allow = item.value ? item.value.split(", ") : null;
+                    robotsRule.allow = item.value
+                        ? item.value.split(", ")
+                        : null;
                     break;
                 case "robots_rule_disallow":
-                    robotsRule.disallow = item.value ? item.value.split(", ") : null;
+                    robotsRule.disallow = item.value
+                        ? item.value.split(", ")
+                        : null;
                     seoData.robots.rules.push(robotsRule);
                     robotsRule = null;
                     break;
@@ -28,6 +32,10 @@ export default async function (target, options, utility) {
         await hook["setting/core/update-seo"](seoData, updated_by);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", "Einstellungen erfolgreich aktualisiert.");
-    } catch(error) {}
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            "Einstellungen erfolgreich aktualisiert."
+        );
+    } catch (error) {}
 }

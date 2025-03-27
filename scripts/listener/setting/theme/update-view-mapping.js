@@ -7,7 +7,7 @@ export default async function (target, options, utility) {
         const viewMapping = [];
         let viewMappingData = {
             type
-        }
+        };
         for (const item of target) {
             switch (item.attributes.name) {
                 case "tag_internal":
@@ -17,7 +17,7 @@ export default async function (target, options, utility) {
                     viewMappingData.view = item.value;
                     break;
                 default:
-                    continue
+                    continue;
             }
             if (viewMappingData.tag_uuid && viewMappingData.view) {
                 viewMapping.push(viewMappingData);
@@ -26,13 +26,21 @@ export default async function (target, options, utility) {
                 };
             }
         }
-        await hook["setting/theme/update-view-mapping"](viewMapping, type)
+        await hook["setting/theme/update-view-mapping"](viewMapping, type);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Theme-Einstellungen für View-mapping erfolgreich aktualisiert.`);
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Theme-Einstellungen für View-mapping erfolgreich aktualisiert.`
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Aktualisierung der Theme-Einstellungen: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Aktualisierung der Theme-Einstellungen: ${error}`
+        );
+        throw error;
     }
 }

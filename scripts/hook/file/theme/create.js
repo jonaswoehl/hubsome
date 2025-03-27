@@ -13,10 +13,13 @@ const database = {
     theme: {
         data: databaseThemeData
     }
-}
+};
 
 import { rebuild } from "../../../core/cache/session.js";
-import { initializeResource, getResourceByKey } from "../../../core/cache/core.js";
+import {
+    initializeResource,
+    getResourceByKey
+} from "../../../core/cache/core.js";
 const core = {
     cache: {
         core: {
@@ -26,22 +29,24 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {Buffer} buffer 
- * @param {import("@hubsome/types").ResourceUUID} createdBy 
+ *
+ * @param {Buffer} buffer
+ * @param {import("@hubsome/types").ResourceUUID} createdBy
  * @returns {Promise<import("@hubsome/types").Theme>}
  */
 export default async function (buffer, createdBy) {
     try {
-        const bufferSanitized = await sanitize(buffer)
+        const bufferSanitized = await sanitize(buffer);
         validate(bufferSanitized);
         const uuid = createUuid();
         const fileUuid = createUuid();
         const themeConfig = getConfig(bufferSanitized);
-        const nameSanitized = themeConfig.information.name.toLowerCase().replace(/\s/gm, "-");
+        const nameSanitized = themeConfig.information.name
+            .toLowerCase()
+            .replace(/\s/gm, "-");
         const themeData = {
             uuid,
             file_uuid: fileUuid,
@@ -53,7 +58,7 @@ export default async function (buffer, createdBy) {
             config: themeConfig,
             active: false,
             created_by: createdBy
-        }
+        };
         const pathAbsolute = makePathAbsolute(nameSanitized, "theme");
         extract(bufferSanitized, pathAbsolute);
         const stat = await fs.stat(pathAbsolute);
@@ -65,15 +70,15 @@ export default async function (buffer, createdBy) {
             path: "/",
             size: stat.size,
             created_by: createdBy
-        }
+        };
         await database.file.data.create(fileData);
         await database.theme.data.create(themeData);
         for (const resource of ["file", "theme"]) {
-            await initializeResource(resource)
+            await initializeResource(resource);
         }
         await core.cache.session.rebuild();
-        return getResourceByKey("theme", "uuid", uuid)
-    } catch(error) {
-        throw error
+        return getResourceByKey("theme", "uuid", uuid);
+    } catch (error) {
+        throw error;
     }
 }

@@ -6,7 +6,7 @@ const database = {
             create: createCountry
         }
     }
-}
+};
 import { getResourceByKey, addResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
@@ -15,12 +15,12 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Country} countryData 
- * @param {object} [options] 
+ *
+ * @param {import("@hubsome/types").Country} countryData
+ * @param {object} [options]
  * @param {boolean} [options.cache_rebuild] skip rebuilding the core cache, can be helpful for performance improvements when batch creating
  * @returns {Promise<import("@hubsome/types").Country>}
  */
@@ -30,12 +30,12 @@ export default async function (countryData, options) {
         countryData.uuid = uuid;
         await database.country.data.create(countryData);
         if (options?.cache_rebuild === false) {
-            return
+            return;
         }
         await addResource("country", uuid);
         await core.cache.session.rebuild();
-        return getResourceByKey("country", "uuid", uuid)
+        return getResourceByKey("country", "uuid", uuid);
     } catch (error) {
-        throw error
+        throw error;
     }
 }

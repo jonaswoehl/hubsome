@@ -8,21 +8,29 @@ export default async function (target, options, utility) {
             name: undefined,
             rate: undefined,
             created_by
-        }
+        };
         for (const item of target) {
             if (item.attributes.name in taxRateData === false) {
-                continue
+                continue;
             }
-            taxRateData[item.attributes.name] = item.value
+            taxRateData[item.attributes.name] = item.value;
         }
         await hook["tax_rate/create"](taxRateData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Steuersatz ${taxRateData.name} erfolgreich erstellt.`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Steuersatz ${taxRateData.name} erfolgreich erstellt.`
+        );
         client.execute("toggleOverlay", "#overlay-tax_rate-create", false);
-    } catch(error) {
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Erstellen des Steuersatzes: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Erstellen des Steuersatzes: ${error}`
+        );
+        throw error;
     }
 }

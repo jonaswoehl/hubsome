@@ -83,14 +83,14 @@ function accessIsPrivate(req, res) {
     }
     res.locals.inject = {
         header: route.inject.getSiteHeader(),
-        footer: route.inject.getSiteFooter(null, req.sessionID),
+        footer: route.inject.getSiteFooter(null, req.sessionID)
     };
     return true;
 }
 
 /**
  * checks, wether the request contains generally valid preview credentials
- * @param {import("express").Request} req 
+ * @param {import("express").Request} req
  * @returns {boolean}
  */
 function isPreviewAccess(req) {
@@ -113,8 +113,8 @@ function isPreviewAccess(req) {
 
 /**
  * checks, wether the already validated preview credentials match the requested site
- * @param {import("@hubsome/types").Site} siteData 
- * @param {import("express").Request} req 
+ * @param {import("@hubsome/types").Site} siteData
+ * @param {import("express").Request} req
  * @returns {boolean}
  */
 function isValidPreviewAccess(siteData, req) {
@@ -139,7 +139,7 @@ function getPrivateRenderingOptions() {
         layout: core.cache.theme.get("layout")?.includes("private")
             ? "private"
             : "default",
-        title: "Privat",
+        title: "Privat"
     };
 }
 
@@ -155,9 +155,12 @@ router.get("/*", async function (req, res) {
             valid = true;
             break;
     }
-    const resourceAlias = core.cache.session.get(req.sessionID, "frontend")[aliasMap.get(slug)]?.find(function (item) {
-            return item.slug === slug;
-    }) ?? null;
+    const resourceAlias =
+        core.cache.session
+            .get(req.sessionID, "frontend")
+            [aliasMap.get(slug)]?.find(function (item) {
+                return item.slug === slug;
+            }) ?? null;
     let isAliasCall = false;
     try {
         if (!valid) {
@@ -173,7 +176,11 @@ router.get("/*", async function (req, res) {
                     throw new Status(403);
                 }
                 if (!resourceAlias.page_uuid) {
-                    throw new Status(404, null, "no render template uuid defined");
+                    throw new Status(
+                        404,
+                        null,
+                        "no render template uuid defined"
+                    );
                 }
                 isAliasCall = true;
                 const renderPageData = core.cache.core.getResourceByKey(
@@ -184,7 +191,11 @@ router.get("/*", async function (req, res) {
                 slug = renderPageData.slug;
             }
             if (!siteMap.has(slug)) {
-                throw new Status(404, null, `slug ${slug} not existing in internal sitemap`);
+                throw new Status(
+                    404,
+                    null,
+                    `slug ${slug} not existing in internal sitemap`
+                );
             }
             const siteData = siteMap.get(slug);
             const validPreviewAccess = isValidPreviewAccess(siteData, req);
@@ -279,7 +290,11 @@ router.get("/*", async function (req, res) {
             }
             // check if a signin page is registered in the database
             if (!siteMap.has("signin")) {
-                throw new Status(404, null, "signin site not found in internal sitemap");
+                throw new Status(
+                    404,
+                    null,
+                    "signin site not found in internal sitemap"
+                );
             }
             // redirecting to dedicated signin page
             if (req.originalUrl !== `/${localeAssigned}/signin`) {
@@ -334,7 +349,7 @@ router.get("/*", async function (req, res) {
             "status"
         );
         return await renderSite(statusSiteData, {
-            status: error,
+            status: error
         });
     }
 
@@ -349,7 +364,7 @@ router.get("/*", async function (req, res) {
         res.locals.site.request = siteData;
         res.locals.inject = {
             header: route.inject.getSiteHeader(siteData, resourceAlias),
-            footer: route.inject.getSiteFooter(siteData, req.sessionID),
+            footer: route.inject.getSiteFooter(siteData, req.sessionID)
         };
         core.cache.session.set(req.sessionID, res.locals, "frontend");
 
@@ -359,12 +374,12 @@ router.get("/*", async function (req, res) {
                 layout: getRenderingSiteLayout(siteData),
                 slug,
                 compile: {
-                    content: siteData.html ?? "",
+                    content: siteData.html ?? ""
                 },
                 data: {
-                    context: isAliasCall ? resourceAlias : siteData,
+                    context: isAliasCall ? resourceAlias : siteData
                 },
-                ...context,
+                ...context
             },
             async function (error, html) {
                 if (error) {
@@ -374,7 +389,7 @@ router.get("/*", async function (req, res) {
                         "status"
                     );
                     return await renderSite(statusSiteData, {
-                        status: error,
+                        status: error
                     });
                 }
                 return res.send(html);

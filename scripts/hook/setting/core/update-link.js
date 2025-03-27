@@ -1,4 +1,8 @@
-import { updateRoot, updateCollection, get } from "../../../database/setting/core/link.js";
+import {
+    updateRoot,
+    updateCollection,
+    get
+} from "../../../database/setting/core/link.js";
 const database = {
     setting: {
         core: {
@@ -9,7 +13,7 @@ const database = {
             }
         }
     }
-}
+};
 
 import { initializeResource } from "../../../core/cache/core.js";
 import { rebuild } from "../../../core/cache/session.js";
@@ -19,7 +23,7 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 export default async function (linkData) {
     try {
@@ -30,8 +34,8 @@ export default async function (linkData) {
         }
         const settingUpdated = await database.setting.core.link.get();
         await core.cache.session.rebuild();
-        return settingUpdated
-    } catch(error) {
-        throw error
+        return settingUpdated;
+    } catch (error) {
+        throw error;
     }
 }

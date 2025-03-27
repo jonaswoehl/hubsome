@@ -12,7 +12,7 @@ export default async function (target, options, utility) {
                 case "country":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
-                            languageData.available.push(uuid)
+                            languageData.available.push(uuid);
                         }
                     }
                     break;
@@ -20,9 +20,17 @@ export default async function (target, options, utility) {
         }
         await hook["setting/core/update-language"](languageData);
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", "Einstellungen erfolgreich aktualisiert.");
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            "Einstellungen erfolgreich aktualisiert."
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Aktualisieren der Einstellungen: ${error}`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Aktualisieren der Einstellungen: ${error}`
+        );
     }
 }

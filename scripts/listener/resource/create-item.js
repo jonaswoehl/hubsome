@@ -1,4 +1,1 @@
-
-
-export default async function (target, options, utility) {
-}
+export default async function (target, options, utility) {}

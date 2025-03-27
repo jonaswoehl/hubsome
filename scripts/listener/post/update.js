@@ -6,7 +6,7 @@ export default async function (target, options, utility) {
         const { uuid: updated_by } = session.getIssuer();
         const { uuid } = options;
         if (!uuid) {
-            throw "missing post uuid"
+            throw "missing post uuid";
         }
         const postData = {
             uuid,
@@ -37,7 +37,7 @@ export default async function (target, options, utility) {
                 case "policy":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
-                            postData[item.attributes.name].push(uuid)
+                            postData[item.attributes.name].push(uuid);
                         }
                     }
                     break;
@@ -45,29 +45,37 @@ export default async function (target, options, utility) {
                 case "tag_internal":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
-                            postData.tag.push(uuid)
+                            postData.tag.push(uuid);
                         }
                     }
                     break;
                 default:
                     if (item.attributes.name in postData) {
                         postData[item.attributes.name] = item.value;
-                        continue
+                        continue;
                     }
                     postData.field.push({
                         code: item.attributes.name,
                         value: item.value
-                    })
+                    });
                     break;
             }
         }
         await hook["post/update"](postData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Beitrag ${postData.slug} erfolgreich aktualisiert.`);
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Beitrag ${postData.slug} erfolgreich aktualisiert.`
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler bei der Aktualisierung des Beitrags: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler bei der Aktualisierung des Beitrags: ${error}`
+        );
+        throw error;
     }
 }

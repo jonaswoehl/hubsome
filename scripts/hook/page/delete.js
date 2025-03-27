@@ -9,7 +9,7 @@ const core = {
             rebuild
         }
     }
-}
+};
 const database = {
     page: {
         data: {
@@ -22,30 +22,30 @@ const database = {
             removeResource
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} uuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} uuid
  * @returns {Promise<void>}
  */
-export default async function(uuid) {
+export default async function (uuid) {
     try {
         const pageData = await database.page.data.get(uuid);
         if (!pageData) {
-            throw `page with uuid ${uuid} not found`
+            throw `page with uuid ${uuid} not found`;
         }
         if (pageData.default) {
-            throw "trying to delete default page"
+            throw "trying to delete default page";
         }
         await database.page.data.remove(uuid);
         await database.resource_has_resource.all.removeResource("page", uuid);
         await deleteForResource("page", uuid);
         for (const resource of ["page", "file"]) {
-            await initializeResource(resource)
+            await initializeResource(resource);
         }
         await core.cache.session.rebuild();
-    } catch(error) {
-        throw error
+    } catch (error) {
+        throw error;
     }
 }

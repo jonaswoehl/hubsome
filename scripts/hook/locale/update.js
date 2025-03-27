@@ -5,7 +5,7 @@ const database = {
             update
         }
     }
-}
+};
 
 import { rebuild } from "../../core/cache/session.js";
 import { updateResource, buildLocaleCache } from "../../core/cache/core.js";
@@ -14,7 +14,7 @@ const helper = {
     localize: {
         initialize
     }
-}
+};
 const core = {
     cache: {
         core: {
@@ -24,11 +24,11 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Locale} localeData 
+ *
+ * @param {import("@hubsome/types").Locale} localeData
  * @returns {Promise<void>}
  */
 export default async function (localeData) {
@@ -45,7 +45,7 @@ export default async function (localeData) {
         await core.cache.core.buildLocaleCache();
         await core.cache.session.rebuild();
         await helper.localize.initialize();
-    } catch(error) {
-        throw error
+    } catch (error) {
+        throw error;
     }
 }

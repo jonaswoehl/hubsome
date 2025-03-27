@@ -13,17 +13,17 @@ export default async function (target, options, utility) {
             item: [],
             field: [],
             updated_by
-        }
+        };
         const items = {};
         for (const item of target) {
             if (/filter_|resource_|inverse_/gm.test(item.attributes.name)) {
-                const [ property, uuid ] = item.attributes.name.split("_");
+                const [property, uuid] = item.attributes.name.split("_");
                 if (uuid in items === false) {
                     items[uuid] = {
                         resource: null,
                         resource_uuid: [],
                         inverse: false
-                    }
+                    };
                 }
                 switch (property) {
                     case "resource":
@@ -36,34 +36,42 @@ export default async function (target, options, utility) {
                         items[uuid].inverse = item.value;
                         break;
                 }
-                continue
+                continue;
             }
             switch (item.attributes.name) {
                 default:
                     if (item.attributes.name in policyData) {
                         policyData[item.attributes.name] = item.value;
-                        continue
+                        continue;
                     }
                     policyData.field.push({
                         code: item.attributes.name,
                         value: item.value
-                    })
+                    });
                     break;
             }
         }
         if (Object.keys(items).length > 0) {
             for (const key in items) {
-                policyData.item.push(items[key])
+                policyData.item.push(items[key]);
             }
         } else {
-            policyData.item = null
+            policyData.item = null;
         }
         await hook["policy/update"](policyData);
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Policy ${policyData.name} erfolgreich aktualisiert.`);
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Policy ${policyData.name} erfolgreich aktualisiert.`
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Bearbeiten der Policys: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Bearbeiten der Policys: ${error}`
+        );
+        throw error;
     }
 }

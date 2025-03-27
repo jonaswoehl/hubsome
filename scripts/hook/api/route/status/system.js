@@ -3,40 +3,44 @@ import process from "process";
 import format from "../../../../helper/format.js";
 
 /**
- * 
+ *
  * @returns {Promise<import("@hubsome/types").CoreStatusSystem>}
  */
 export default async function () {
-    const { rss, heapTotal, heapUsed, external, arrayBuffers } = process.memoryUsage();
-    
+    const { rss, heapTotal, heapUsed, external, arrayBuffers } =
+        process.memoryUsage();
+
     /**
-     * 
-     * @param {number} [interval] 
+     *
+     * @param {number} [interval]
      * @returns {Promise<{user:number,system:number}>}
      */
     async function getCpuLoad(interval) {
         if (!interval) {
-            interval = 1000
+            interval = 1000;
         }
-        return new Promise(function(resolve, reject) {
+        return new Promise(function (resolve, reject) {
             const startUsage = process.cpuUsage();
             const startTime = process.hrtime();
-        
-            setTimeout(function() {
+
+            setTimeout(function () {
                 const elapsedTime = process.hrtime(startTime);
                 const elapsedUsage = process.cpuUsage(startUsage);
-            
-                const elapsedTimeMs = elapsedTime[0] * 1000 + elapsedTime[1] / 1e6;
-                const userPercent = (elapsedUsage.user / 1000) / elapsedTimeMs * 100;
-                const systemPercent = (elapsedUsage.system / 1000) / elapsedTimeMs * 100;
+
+                const elapsedTimeMs =
+                    elapsedTime[0] * 1000 + elapsedTime[1] / 1e6;
+                const userPercent =
+                    (elapsedUsage.user / 1000 / elapsedTimeMs) * 100;
+                const systemPercent =
+                    (elapsedUsage.system / 1000 / elapsedTimeMs) * 100;
 
                 resolve({
                     user: parseFloat(userPercent.toFixed(2)),
                     system: parseFloat(systemPercent.toFixed(2))
-                })
+                });
             }, interval);
-        })
-    };
+        });
+    }
 
     return {
         cpu: await getCpuLoad(),
@@ -60,5 +64,5 @@ export default async function () {
             array_buffers: format("file_size", "mb", arrayBuffers, {})
         },
         uptime: format("time", "min", process.uptime() * 1000, {})
-    }
+    };
 }

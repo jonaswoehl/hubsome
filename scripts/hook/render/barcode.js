@@ -2,7 +2,7 @@ import { createCanvas } from "canvas";
 import JsBarcode from "jsbarcode";
 
 /**
- * 
+ *
  * @param {string} type
  * @param {string|number} value
  * @param {object} [options]
@@ -15,37 +15,37 @@ import JsBarcode from "jsbarcode";
  * @param {boolean} [options.display_value] wether to display the numbers or only the bars; defaults to true
  * @returns {Buffer|string} a buffer or data url representation of the file; depends on the output option
  */
-export default function(type, value, options) {
+export default function (type, value, options) {
     try {
         if (!type) {
-            throw "missing barcode type"
+            throw "missing barcode type";
         }
         if (!value) {
-            throw "missing value"
+            throw "missing value";
         }
         if (typeof value !== "string") {
-            value = value.toString()
+            value = value.toString();
         }
         type = type.toUpperCase();
 
         // default values
         if (!options) {
-            options = {}
+            options = {};
         }
         if (!options.format) {
-            options.format = "pdf"
+            options.format = "pdf";
         }
         if (!options.output) {
-            options.output = "buffer"
+            options.output = "buffer";
         }
         if (options.display_value === undefined) {
-            options.display_value = true
+            options.display_value = true;
         }
         if (!options.width) {
-            options.width = 2
+            options.width = 2;
         }
         if (!options.height) {
-            options.height = 100
+            options.height = 100;
         }
 
         let mimeType;
@@ -64,10 +64,12 @@ export default function(type, value, options) {
                 mimeType = "image/jpeg";
                 break;
             default:
-                throw `unsupported output format ${options.format}`
+                throw `unsupported output format ${options.format}`;
         }
         // @ts-ignore
-        const canvas = ["pdf", "svg"].includes(options.format) ? createCanvas(100, 200, options.format) : createCanvas(100, 200);
+        const canvas = ["pdf", "svg"].includes(options.format)
+            ? createCanvas(100, 200, options.format)
+            : createCanvas(100, 200);
         JsBarcode(canvas, value, {
             format: type,
             displayValue: options.display_value,
@@ -82,9 +84,9 @@ export default function(type, value, options) {
                 return canvas.toBuffer(mimeType);
             case "base64":
                 // @ts-ignore
-                return canvas.toDataURL(mimeType)
+                return canvas.toDataURL(mimeType);
         }
-    } catch(error) {
-        throw error
+    } catch (error) {
+        throw error;
     }
 }

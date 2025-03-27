@@ -7,13 +7,13 @@ export default async function (target, options, utility) {
         let page = connection.request.query.page ?? 1;
         switch (type) {
             case "previous":
-                page--
+                page--;
                 break;
             case "next":
-                page++
+                page++;
                 break;
         }
         client.setParam("page", page);
         await client.refresh();
-    } catch(error) {}
+    } catch (error) {}
 }

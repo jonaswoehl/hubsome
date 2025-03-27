@@ -4,5 +4,5 @@ export default async function (target, options, utility) {
     try {
         await hook["linkage/refresh"]();
         await client.refresh();
-    } catch(error) {}
+    } catch (error) {}
 }

@@ -5,7 +5,7 @@ const database = {
             create
         }
     }
-}
+};
 import { create as createUuid } from "../../shared/uuid.js";
 import { getResourceByKey, addResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
@@ -15,11 +15,11 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Promotion} promotionData 
+ *
+ * @param {import("@hubsome/types").Promotion} promotionData
  * @returns {Promise<import("@hubsome/types").Promotion>}
  */
 export default async function (promotionData) {
@@ -29,8 +29,8 @@ export default async function (promotionData) {
         await database.promotion.data.create(promotionData);
         await addResource("promotion", uuid);
         await core.cache.session.rebuild();
-        return getResourceByKey("promotion", "uuid", uuid)
-    } catch(error) {
-        throw error
+        return getResourceByKey("promotion", "uuid", uuid);
+    } catch (error) {
+        throw error;
     }
 }

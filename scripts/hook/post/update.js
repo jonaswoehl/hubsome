@@ -19,38 +19,39 @@ const database = {
             updateResourceField
         }
     }
-}
+};
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, updateResource, initializeResource } from "../../core/cache/core.js";
+import {
+    getResourceByKey,
+    updateResource,
+    initializeResource
+} from "../../core/cache/core.js";
 const core = {
     cache: {
         session: {
             rebuild
         }
     }
-}
+};
 
 import { indexSite } from "../../locale/dictionary.js";
 const locale = {
     dictionary: {
         indexSite
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Post} postData 
+ *
+ * @param {import("@hubsome/types").Post} postData
  * @returns {Promise<import("@hubsome/types").Post>}
  */
-export default async function(postData) {
+export default async function (postData) {
     try {
-        const {
-            uuid,
-            slug
-        } = postData;
+        const { uuid, slug } = postData;
         const postCurrent = await database.post.data.get(uuid);
         if (postCurrent.slug !== slug) {
-            validate(slug)
+            validate(slug);
         }
         await database.post.data.update(postData);
         await updateExtendableResources("post", postData, extendableResources);
@@ -58,19 +59,24 @@ export default async function(postData) {
             for (const { code, value } of postData.field) {
                 const fieldData = await database.field.data.getByCode(code);
                 if (!fieldData) {
-                    throw `field with code ${code} not found`
+                    throw `field with code ${code} not found`;
                 }
-                await database.field.shared.updateResourceField("post", uuid, value, fieldData);
+                await database.field.shared.updateResourceField(
+                    "post",
+                    uuid,
+                    value,
+                    fieldData
+                );
             }
         }
         await locale.dictionary.indexSite("post", postData);
         await updateResource("post", uuid);
         for (const resource of ["locale"]) {
-            await initializeResource(resource)
+            await initializeResource(resource);
         }
         await core.cache.session.rebuild();
-        return getResourceByKey("post", "uuid", uuid)
-    } catch(error) {
-        throw error
+        return getResourceByKey("post", "uuid", uuid);
+    } catch (error) {
+        throw error;
     }
 }

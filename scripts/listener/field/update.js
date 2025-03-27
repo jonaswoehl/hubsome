@@ -18,27 +18,36 @@ export default async function (target, options, utility) {
             localize: undefined,
             description: undefined,
             updated_by
-        }
+        };
 
         for (const item of target) {
             if (item.attributes.name in fieldData === false) {
-                continue
+                continue;
             }
             switch (item.attributes.name) {
                 case "source_option":
-                    fieldData[item.attributes.name] = item.value?.split(",") ?? null
+                    fieldData[item.attributes.name] =
+                        item.value?.split(",") ?? null;
                     break;
                 default:
-                    fieldData[item.attributes.name] = item.value
+                    fieldData[item.attributes.name] = item.value;
                     break;
             }
         }
         await hook["field/update"](fieldData);
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Feld ${fieldData.name} erfolgreich aktualisiert.`);
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Feld ${fieldData.name} erfolgreich aktualisiert.`
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler bei der Aktualisierung des Felds: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler bei der Aktualisierung des Felds: ${error}`
+        );
+        throw error;
     }
 }

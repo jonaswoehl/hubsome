@@ -2,15 +2,15 @@ import { create } from "../../../shared/uuid.js";
 import { getPaymentMethodData } from "./get-access-token.js";
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} cartUuid 
- * @param {string} buttonQuerySelector 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} cartUuid
+ * @param {string} buttonQuerySelector
  * @returns {string} the HTML \<script\> tag to embed in the frontend
  */
-export default function(cartUuid, buttonQuerySelector) {
+export default function (cartUuid, buttonQuerySelector) {
     if (!buttonQuerySelector) {
         const uuid = create();
-        buttonQuerySelector = `paypal-button-${uuid}`
+        buttonQuerySelector = `paypal-button-${uuid}`;
     }
     const paymentMethodData = getPaymentMethodData();
     return `
@@ -55,5 +55,5 @@ export default function(cartUuid, buttonQuerySelector) {
                 }
             }).render("#${buttonQuerySelector}")
         </script>
-    `
+    `;
 }

@@ -14,23 +14,23 @@ export default async function (target, options, utility) {
             default: true,
             active: true,
             created_by: "setup"
-        }
+        };
         for (const item of target) {
             if (item.attributes.name in mailboxData === false) {
-                continue
+                continue;
             }
             mailboxData[item.attributes.name] = item.value;
         }
         await hook["mailbox/create"](mailboxData);
         try {
-            await verify(mailboxData)
-        } catch(error) {
+            await verify(mailboxData);
+        } catch (error) {
             await hook["mailbox/delete"](mailboxData.uuid);
-            throw "connection invalid"
+            throw "connection invalid";
         }
         try {
             await hook["setup/complete"]();
-        } catch(error) {}
+        } catch (error) {}
         await client.refresh();
-    } catch(error) {}
+    } catch (error) {}
 }

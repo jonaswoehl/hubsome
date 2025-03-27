@@ -1,50 +1,53 @@
 import Handlebars from "handlebars";
 
 /**
- * 
- * @param {"substring" | "replace" | "split" | "encode" | "slice" | "uppercase" | "lowercase" | "limit"} method 
- * @param {string} string 
- * @param {import("@hubsome/types").HelperOptions} options 
+ *
+ * @param {"substring" | "replace" | "split" | "encode" | "slice" | "uppercase" | "lowercase" | "limit"} method
+ * @param {string} string
+ * @param {import("@hubsome/types").HelperOptions} options
  * @returns {string | string[] | import("handlebars/runtime").SafeString}
  */
-export default function(method, string, options) {
+export default function (method, string, options) {
     try {
         if (!method) {
-            throw "no method provided"
+            throw "no method provided";
         }
 
         /** @type {string | string[]} */
         let result = "";
 
         if (!string || string === "") {
-            return result
+            return result;
         }
 
         switch (method) {
             case "substring":
                 if ("start" in options.hash === false) {
-                    throw 'missing "start" hash'
+                    throw 'missing "start" hash';
                 }
                 if ("end" in options.hash === false) {
-                    throw 'missing "end" hash'
+                    throw 'missing "end" hash';
                 }
-                result = string.substring(options.hash.start, options.hash.end)
+                result = string.substring(options.hash.start, options.hash.end);
                 break;
             case "replace":
                 if ("replacement" in options.hash === false) {
-                    throw 'missing "replacement" hash'
+                    throw 'missing "replacement" hash';
                 }
-                result = string.replace(new RegExp(options.hash.selector, "gm"), options.hash.replacement)
+                result = string.replace(
+                    new RegExp(options.hash.selector, "gm"),
+                    options.hash.replacement
+                );
                 break;
             case "split":
                 if ("substring" in options.hash === false) {
-                    throw 'missing "substring" hash'
+                    throw 'missing "substring" hash';
                 }
-                result = string.split(options.hash.substring)
+                result = string.split(options.hash.substring);
                 break;
             case "encode":
                 if ("format" in options.hash === false) {
-                    throw 'missing "format" hash'
+                    throw 'missing "format" hash';
                 }
                 switch (options.hash.format) {
                     case "base64":
@@ -53,9 +56,9 @@ export default function(method, string, options) {
                 }
             case "slice":
                 if ("from" in options.hash === false) {
-                    throw 'missing "from" hash'
+                    throw 'missing "from" hash';
                 }
-                result = string.slice(options.hash.from, options.hash.to)
+                result = string.slice(options.hash.from, options.hash.to);
                 break;
             case "uppercase":
                 result = string.toUpperCase();
@@ -67,8 +70,10 @@ export default function(method, string, options) {
                 result = string.slice(0, options.hash.length);
                 break;
         }
-        return typeof string === "string" && options.hash.safe_string ? new Handlebars.SafeString(result) : result;
-    } catch(error) {
-        return error
+        return typeof string === "string" && options.hash.safe_string
+            ? new Handlebars.SafeString(result)
+            : result;
+    } catch (error) {
+        return error;
     }
 }

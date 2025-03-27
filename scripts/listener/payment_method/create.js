@@ -11,16 +11,28 @@ export default async function (target, options, utility) {
             created_by
         };
         for (const item of target) {
-            paymentMethodData[item.attributes.name] = item.value
+            paymentMethodData[item.attributes.name] = item.value;
         }
         await hook["payment_method/create"](paymentMethodData);
         await client.refresh(".resource-list");
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Zahlungsmethode ${paymentMethodData.name} erfolgreich erstellt.`);
-        client.execute("toggleOverlay", "#overlay-payment_method-create", false);
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Zahlungsmethode ${paymentMethodData.name} erfolgreich erstellt.`
+        );
+        client.execute(
+            "toggleOverlay",
+            "#overlay-payment_method-create",
+            false
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Erstellen des Beitrags: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Erstellen des Beitrags: ${error}`
+        );
+        throw error;
     }
 }

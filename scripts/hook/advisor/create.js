@@ -12,7 +12,7 @@ const database = {
             create: createEvent
         }
     }
-}
+};
 import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
@@ -21,7 +21,7 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 export default async function (advisorData) {
     try {
@@ -29,11 +29,11 @@ export default async function (advisorData) {
         advisorData.uuid = uuid;
         await database.advisor.data.create(advisorData);
         for (const resource of ["advisor", "division", "business"]) {
-            await initializeResource(resource)
+            await initializeResource(resource);
         }
         await core.cache.session.rebuild();
-        return getResourceByKey("advisor", "uuid", uuid)
+        return getResourceByKey("advisor", "uuid", uuid);
     } catch (error) {
-        throw error
+        throw error;
     }
 }

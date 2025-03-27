@@ -12,7 +12,7 @@ const database = {
             create: createEvent
         }
     }
-}
+};
 import { getResourceByKey, addResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
@@ -21,12 +21,12 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Business} businessData 
- * @param {object} [options] 
+ *
+ * @param {import("@hubsome/types").Business} businessData
+ * @param {object} [options]
  * @param {boolean} [options.cache_rebuild] skip rebuilding the core cache, can be helpful for performance improvements when batch creating
  * @returns {Promise<import("@hubsome/types").Business | undefined>}
  */
@@ -36,12 +36,12 @@ export default async function (businessData, options) {
         businessData.uuid = uuid;
         await database.business.data.create(businessData);
         if (options?.cache_rebuild === false) {
-            return
+            return;
         }
         await addResource("business", uuid);
         await core.cache.session.rebuild();
-        return getResourceByKey("business", "uuid", uuid)
+        return getResourceByKey("business", "uuid", uuid);
     } catch (error) {
-        throw error
+        throw error;
     }
 }

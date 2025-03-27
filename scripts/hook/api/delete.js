@@ -18,7 +18,7 @@ const database = {
             remove: removeToken
         }
     }
-}
+};
 import { rebuild } from "../../core/cache/session.js";
 import { initializeResource } from "../../core/cache/core.js";
 const core = {
@@ -27,11 +27,11 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} uuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} uuid
  * @returns {Promise<void>}
  */
 export default async function (uuid) {
@@ -41,10 +41,10 @@ export default async function (uuid) {
         await database.api.data.remove(uuid);
         await database.resource_has_resource.all.removeResource("api", uuid);
         for (const resource of ["api", "token"]) {
-            await initializeResource(resource)
+            await initializeResource(resource);
         }
-        await core.cache.session.rebuild()
+        await core.cache.session.rebuild();
     } catch (error) {
-        throw error
+        throw error;
     }
 }

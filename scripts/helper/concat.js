@@ -6,12 +6,12 @@ export default function () {
     const string = Array.from(arguments);
     let result = "";
     if (string.length > 0) {
-        string.pop()
+        string.pop();
         for (const item of string) {
             if (!item) {
-                continue
+                continue;
             }
-            result += item
+            result += item;
         }
     }
     return result;

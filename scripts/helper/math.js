@@ -1,25 +1,25 @@
 /**
- * 
- * @param {string} method 
- * @param {number | string} input 
- * @param {import("@hubsome/types").HelperOptions} options 
+ *
+ * @param {string} method
+ * @param {number | string} input
+ * @param {import("@hubsome/types").HelperOptions} options
  * @returns {number}
  */
-export default function(method, input, options) {
+export default function (method, input, options) {
     try {
         switch (method) {
             case "round":
                 if ("decimal" in options.hash === false) {
-                    throw 'missing "decimal" parameter'
+                    throw 'missing "decimal" parameter';
                 }
                 if (typeof input === "string") {
-                    input = parseInt(input)
+                    input = parseInt(input);
                 }
-                return parseFloat(input.toFixed(options.hash.decimal))
+                return parseFloat(input.toFixed(options.hash.decimal));
             default:
-                throw "unsupported method"
+                throw "unsupported method";
         }
-    } catch(error) {
-        return error
+    } catch (error) {
+        return error;
     }
 }

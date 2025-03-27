@@ -1,4 +1,4 @@
-import { Init } from "../../../database/setting/core/link.js"
+import { Init } from "../../../database/setting/core/link.js";
 
 /** @type {import("@hubsome/types").ListenerBackend} */
 export default async function (target, options, utility) {
@@ -23,14 +23,16 @@ export default async function (target, options, utility) {
                     linkData.root.url = item.value;
                     break;
                 case "collection_default_post_slug":
-                    const index = linkData.collection.findIndex(function(item) {
-                        return item.default && item.type === "post"
-                    })
+                    const index = linkData.collection.findIndex(
+                        function (item) {
+                            return item.default && item.type === "post";
+                        }
+                    );
                     collectionItem = new Collection();
                     collectionItem.slug = item.value;
                     collectionItem.type = "post";
                     collectionItem.default = true;
-                    delete collectionItem.tag_uuid
+                    delete collectionItem.tag_uuid;
                     linkData.collection[index] = collectionItem;
                     collectionItem = new Collection();
                     break;
@@ -41,7 +43,7 @@ export default async function (target, options, utility) {
                             break;
                         case "select-one":
                             if (!collectionItem.slug) {
-                                continue
+                                continue;
                             }
                             collectionItem.tag_uuid = item.value;
                             linkData.collection.push(collectionItem);
@@ -53,9 +55,17 @@ export default async function (target, options, utility) {
         }
         await hook["setting/core/update-link"](linkData);
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", "Einstellungen erfolgreich aktualisiert.");
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            "Einstellungen erfolgreich aktualisiert."
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Fehler beim Aktualisieren der Einstellungen: ${error}`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Fehler beim Aktualisieren der Einstellungen: ${error}`
+        );
     }
 }

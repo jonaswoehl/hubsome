@@ -6,7 +6,7 @@ const database = {
             create
         }
     }
-}
+};
 import { create as createUuid } from "../../shared/uuid.js";
 import { updateSessionResourceCart } from "../../core/cache/session.js";
 import { rebuild } from "../../core/cache/session.js";
@@ -16,11 +16,11 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Cart} cartData 
+ *
+ * @param {import("@hubsome/types").Cart} cartData
  * @returns {Promise<import("@hubsome/types").Cart>}
  */
 export default async function (cartData) {
@@ -30,10 +30,13 @@ export default async function (cartData) {
         }
         await database.cart.data.create(cartData);
         await addResource("cart", cartData.uuid);
-        await updateSessionResourceCart(cartData.resource_uuid, cartData.resource);
+        await updateSessionResourceCart(
+            cartData.resource_uuid,
+            cartData.resource
+        );
         await core.cache.session.rebuild("backend");
-        return getResourceByKey("cart", "uuid", cartData.uuid)
-    } catch(error) {
-        throw error
+        return getResourceByKey("cart", "uuid", cartData.uuid);
+    } catch (error) {
+        throw error;
     }
 }

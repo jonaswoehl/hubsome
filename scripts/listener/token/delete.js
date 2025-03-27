@@ -6,10 +6,18 @@ export default async function (target, options, utility) {
         await hook["token/delete"](uuid);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Token erfolgreich gelöscht.`);
-    } catch(error) {
-        console.log(error)
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Token erfolgreich gelöscht.`
+        );
+    } catch (error) {
+        console.log(error);
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Löschen des Tokens: ${error}`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Löschen des Tokens: ${error}`
+        );
     }
 }

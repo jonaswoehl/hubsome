@@ -19,7 +19,7 @@ export default async function (target, options, utility) {
             active: undefined,
             field: [],
             updated_by
-        }
+        };
         for (const item of target) {
             switch (item.attributes.name) {
                 case "gender":
@@ -34,21 +34,29 @@ export default async function (target, options, utility) {
                 default:
                     if (item.attributes.name in advisorData) {
                         advisorData[item.attributes.name] = item.value;
-                        continue
+                        continue;
                     }
                     advisorData.field.push({
                         code: item.attributes.name,
                         value: item.value
-                    })
+                    });
                     break;
             }
         }
         await hook["advisor/update"](advisorData);
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Berater ${advisorData.first_name} ${advisorData.last_name} erfolgreich aktualisiert.`);
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Berater ${advisorData.first_name} ${advisorData.last_name} erfolgreich aktualisiert.`
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Bearbeiten des Beraters: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Bearbeiten des Beraters: ${error}`
+        );
+        throw error;
     }
 }

@@ -7,7 +7,7 @@ export default async function (target, options, utility) {
         client.socket.receive("media", async function (meta, buffer, data) {
             client.execute("updateProgress", meta.progress);
             if (meta.status !== "done") {
-                return
+                return;
             }
             const { type, resource, resource_alias, uuid, path } = options;
             const { uuid: created_by } = session.getIssuer();
@@ -19,16 +19,17 @@ export default async function (target, options, utility) {
                 path,
                 extension: nameComponent.at(-1),
                 created_by
-            }
+            };
             switch (type) {
                 case "custom":
-                    const { value: nameCustom } = target.find(function(item) {
-                        return item.attributes.name === "name"
-                    })
-                    fileData.name = nameCustom ?? nameComponent.slice(0, -1).join(".");
+                    const { value: nameCustom } = target.find(function (item) {
+                        return item.attributes.name === "name";
+                    });
+                    fileData.name =
+                        nameCustom ?? nameComponent.slice(0, -1).join(".");
                     const { value: resize } = target.find(function (item) {
-                        return item.attributes.name === "resize"
-                    })
+                        return item.attributes.name === "resize";
+                    });
                     fileData.resize = resize;
                     break;
             }
@@ -37,8 +38,8 @@ export default async function (target, options, utility) {
             client.execute("toggleOverlay", "#overlay-file-create", false);
             client.execute("toggleLoadingOverlay", false);
             client.execute("toggleProgressOverlay", false);
-        })
-    } catch(error) {
+        });
+    } catch (error) {
         client.execute("toggleOverlay", "#overlay-file-create", false);
         client.execute("toggleLoadingOverlay", false);
         client.execute("toggleProgressOverlay", false);

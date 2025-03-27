@@ -1,5 +1,8 @@
 import { create, getByCode } from "../../database/field/data.js";
-import { createResourceField, resource as resourceField } from "../../database/field/shared.js";
+import {
+    createResourceField,
+    resource as resourceField
+} from "../../database/field/shared.js";
 const database = {
     field: {
         data: {
@@ -11,7 +14,7 @@ const database = {
             resourceField
         }
     }
-}
+};
 
 import { rebuild } from "../../core/cache/session.js";
 import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
@@ -21,22 +24,19 @@ const core = {
             rebuild
         }
     }
-}
+};
 import { create as createUuid } from "../../shared/uuid.js";
 
 /**
- * 
- * @param {import("@hubsome/types").Field} fieldData 
+ *
+ * @param {import("@hubsome/types").Field} fieldData
  * @returns {Promise<import("@hubsome/types").Field>}
  */
 export default async function (fieldData) {
     try {
-        const {
-            resource,
-            code
-        } = fieldData;
+        const { resource, code } = fieldData;
         if (await database.field.data.getByCode(code)) {
-            return
+            return;
         }
         const uuid = createUuid();
         fieldData.uuid = uuid;
@@ -45,11 +45,11 @@ export default async function (fieldData) {
         await initializeResource("field");
         await initializeResource(resource);
         if (!database.field.shared.resourceField.includes(resource)) {
-            await initializeResource("resource")
+            await initializeResource("resource");
         }
         await core.cache.session.rebuild();
-        return getResourceByKey("field", "uuid", uuid)
-    } catch(error) {
-        throw error
+        return getResourceByKey("field", "uuid", uuid);
+    } catch (error) {
+        throw error;
     }
 }

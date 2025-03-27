@@ -6,7 +6,7 @@ export default async function (target, options, utility) {
         const { uuid: updated_by } = session.getIssuer();
         const { uuid } = options;
         if (!uuid) {
-            throw "missing tag uuid"
+            throw "missing tag uuid";
         }
         const tagData = {
             uuid,
@@ -23,22 +23,30 @@ export default async function (target, options, utility) {
                 default:
                     if (item.attributes.name in tagData) {
                         tagData[item.attributes.name] = item.value;
-                        continue
+                        continue;
                     }
                     tagData.field.push({
                         code: item.attributes.name,
                         value: item.value
-                    })
+                    });
                     break;
             }
         }
         await hook["tag/update"](tagData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Tag ${tagData.name} erfolgreich aktualisiert.`);
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Tag ${tagData.name} erfolgreich aktualisiert.`
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Aktualisieren des Tags: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Aktualisieren des Tags: ${error}`
+        );
+        throw error;
     }
 }

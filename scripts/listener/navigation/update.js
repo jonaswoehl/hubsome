@@ -12,20 +12,20 @@ export default async function (target, options, utility) {
             name: undefined,
             title: undefined,
             updated_by
-        }
+        };
         const regexSection = /^section_.*?_.*?$/gm;
         for (const item of target) {
             if (item.attributes.name in navigationData) {
                 navigationData[item.attributes.name] = item.value;
-                continue
+                continue;
             }
             if (!regexSection.test(item.attributes.name)) {
-                continue
+                continue;
             }
         }
-        const targetSection = target.filter(function(item) {
-            return /^section_/.test(item.attributes.name)
-        })
+        const targetSection = target.filter(function (item) {
+            return /^section_/.test(item.attributes.name);
+        });
         const sections = [];
         let step = 1;
         class Section {
@@ -38,17 +38,19 @@ export default async function (target, options, utility) {
         }
         let sectionData = new Section();
         for (const item of targetSection) {
-            const [ prefix, uuid, type ] = item.attributes.name.split("_");
+            const [prefix, uuid, type] = item.attributes.name.split("_");
             sectionData.uuid = uuid === "placeholder" ? null : uuid;
             switch (type) {
                 case "page":
-                    sectionData.item = item.value ? item.value.split(",").map(function(item) {
-                        const [ uuid, resource ] = item.split(":");
-                        return {
-                            uuid,
-                            resource
-                        }
-                    }) : null;
+                    sectionData.item = item.value
+                        ? item.value.split(",").map(function (item) {
+                              const [uuid, resource] = item.split(":");
+                              return {
+                                  uuid,
+                                  resource
+                              };
+                          })
+                        : null;
                     break;
                 case "subdivided":
                 case "title":
@@ -59,7 +61,7 @@ export default async function (target, options, utility) {
                 sections.push(sectionData);
                 sectionData = new Section();
                 step = 1;
-                continue
+                continue;
             }
             step++;
         }
@@ -67,10 +69,18 @@ export default async function (target, options, utility) {
         await hook["navigation/update"](navigationData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Navigation ${navigationData.name} erfolgreich aktualisiert.`);
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Navigation ${navigationData.name} erfolgreich aktualisiert.`
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Aktualisieren der Navigation: ${error}`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Aktualisieren der Navigation: ${error}`
+        );
         client.execute("toggleLoadingOverlay", false);
     }
 }

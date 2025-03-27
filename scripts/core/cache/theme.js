@@ -3,7 +3,7 @@ import * as theme from "../../theme/index.js";
 let active;
 
 /**
- * 
+ *
  * @param {"data" | "view" | "layout" | "helper" | "listener"} key the requested data identifier
  * @returns {object | any[]}
  */
@@ -11,11 +11,11 @@ function get(key) {
     try {
         const cacheTheme = cache.get(key);
         if (!cacheTheme) {
-            return null
+            return null;
         }
-        return cacheTheme
-    } catch(error) {
-        throw error
+        return cacheTheme;
+    } catch (error) {
+        throw error;
     }
 }
 
@@ -24,10 +24,10 @@ function get(key) {
  */
 function clear() {
     try {
-            cache.clear();
-        } catch(error) {
-            throw error
-        }
+        cache.clear();
+    } catch (error) {
+        throw error;
+    }
 }
 
 /**
@@ -53,15 +53,9 @@ async function initialize() {
         // get all listener functions
         const listener = await theme.active.getListener(themeActive);
         cache.set("listener", listener);
-    } catch(error) {
-        throw `[core/cache] initializeTheme() error: ${error}`
+    } catch (error) {
+        throw `[core/cache] initializeTheme() error: ${error}`;
     }
 }
 
-export {
-    cache, 
-    get, 
-    clear, 
-    initialize,
-    active
-}
+export { cache, get, clear, initialize, active };

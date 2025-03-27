@@ -1,4 +1,7 @@
-import { updateServer, updateClient } from "../../../database/setting/core/linkage.js";
+import {
+    updateServer,
+    updateClient
+} from "../../../database/setting/core/linkage.js";
 const database = {
     setting: {
         core: {
@@ -8,7 +11,7 @@ const database = {
             }
         }
     }
-}
+};
 import { initializeResource } from "../../../core/cache/core.js";
 import { rebuild } from "../../../core/cache/session.js";
 const core = {
@@ -17,12 +20,18 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 export default async function (linkageData, updatedby) {
-    await database.setting.core.linkage.updateClient(linkageData.client, updatedby);
-    await database.setting.core.linkage.updateServer(linkageData.server, updatedby);
+    await database.setting.core.linkage.updateClient(
+        linkageData.client,
+        updatedby
+    );
+    await database.setting.core.linkage.updateServer(
+        linkageData.server,
+        updatedby
+    );
     await initializeResource("setting");
     await core.cache.session.rebuild();
-    return true
+    return true;
 }

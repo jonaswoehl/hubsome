@@ -9,21 +9,29 @@ export default async function (target, options, utility) {
             name: undefined,
             value: undefined,
             created_by
-        }
+        };
         for (const item of target) {
             if (item.attributes.name in globalData === false) {
-                continue
+                continue;
             }
             globalData[item.attributes.name] = item.value;
         }
         await hook["global/create"](globalData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Variable ${globalData.name} erfolgreich erstellt.`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Variable ${globalData.name} erfolgreich erstellt.`
+        );
         client.execute("toggleOverlay", "#overlay-global-create", false);
-    } catch(error) {
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Erstellen der Variable: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Erstellen der Variable: ${error}`
+        );
+        throw error;
     }
 }

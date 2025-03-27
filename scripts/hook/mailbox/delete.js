@@ -6,32 +6,36 @@ const database = {
             remove
         }
     }
-}
+};
 
 import { rebuild } from "../../core/cache/session.js";
-import { initializeResource, getResourceByKey, get } from "../../core/cache/core.js";
+import {
+    initializeResource,
+    getResourceByKey,
+    get
+} from "../../core/cache/core.js";
 const core = {
     cache: {
         session: {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} uuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} uuid
  * @returns {Promise<void>}
  */
 export default async function (uuid) {
     try {
         const mailboxData = getResourceByKey("mailbox", "uuid", uuid);
         if (!mailboxData) {
-            throw "can not find mailbox data in cache"
+            throw "can not find mailbox data in cache";
         }
         const mailboxes = get("mailbox");
         if (mailboxes.length === 1) {
-            throw "need at least one mailbox defined"
+            throw "need at least one mailbox defined";
         }
         if (mailboxData.default) {
             for (const item of mailboxes) {
@@ -45,7 +49,7 @@ export default async function (uuid) {
         await database.mailbox.data.remove(uuid);
         await initializeResource("mailbox");
         await core.cache.session.rebuild();
-    } catch(error) {
-        throw error
+    } catch (error) {
+        throw error;
     }
 }

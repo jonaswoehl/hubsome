@@ -7,17 +7,25 @@ export default async function (target, options, utility) {
     try {
         const { uuid } = options;
         const { name } = getResourceByKey("article", "uuid", uuid);
-        const { value: nameValidation } = target.find(function(item) {
-            return item.attributes.name === "name"
-        })
+        const { value: nameValidation } = target.find(function (item) {
+            return item.attributes.name === "name";
+        });
         if (nameValidation !== name) {
-            throw `name validation input ${nameValidation} not matching name ${name}`
+            throw `name validation input ${nameValidation} not matching name ${name}`;
         }
         await hook["article/delete"](uuid);
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Artikel ${name} erfolgreich gelöscht.`);
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Artikel ${name} erfolgreich gelöscht.`
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Löschen des Artikels: ${error}.`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Löschen des Artikels: ${error}.`
+        );
     }
 }

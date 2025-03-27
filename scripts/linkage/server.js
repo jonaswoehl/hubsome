@@ -2,31 +2,32 @@ import * as core from "../core/index.js";
 import { getFetchOptions } from "./shared.js";
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceIdentifier} resource 
+ *
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
  * @returns {Promise<void>}
  */
 async function triggerUpdate(resource) {
     const setting = core.cache.core.get("setting");
     if (!setting.core.linkage.client) {
-        return
+        return;
     }
     for (const { domain, active, api } of setting.core.linkage.client) {
         try {
             if (!active) {
-                continue
+                continue;
             }
-            const response = await fetch(`${domain}/api/linkage/initialize`, getFetchOptions(api.token, "post", { 
-                resource: resource
-             }))
+            const response = await fetch(
+                `${domain}/api/linkage/initialize`,
+                getFetchOptions(api.token, "post", {
+                    resource: resource
+                })
+            );
             const responseData = await response.json();
             if (responseData.status !== "success") {
-                throw `error triggering linkage update for ${domain}`
+                throw `error triggering linkage update for ${domain}`;
             }
-        } catch(error) {}
+        } catch (error) {}
     }
 }
 
-export {
-    triggerUpdate
-}
+export { triggerUpdate };

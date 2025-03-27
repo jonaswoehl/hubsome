@@ -1,4 +1,7 @@
-import { create as fileSystemCreate, createDirectory } from "../../../file/system.js";
+import {
+    create as fileSystemCreate,
+    createDirectory
+} from "../../../file/system.js";
 import { create as createUuid } from "../../../shared/uuid.js";
 import { create as databaseFileCreate } from "../../../database/file/data.js";
 import { getResourceByKey, addResource } from "../../../core/cache/core.js";
@@ -14,13 +17,13 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 const file = {
     system: {
         create: fileSystemCreate
     }
-}
+};
 
 const database = {
     file: {
@@ -28,17 +31,14 @@ const database = {
             create: databaseFileCreate
         }
     }
-}
+};
 
 export default async function (fileData) {
     try {
-        const {
-            name,
-            path
-        } = fileData;
+        const { name, path } = fileData;
         for (const property of ["name", "path", "created_by"]) {
             if (property in fileData === false) {
-                throw `missing file directory property ${property}`
+                throw `missing file directory property ${property}`;
             }
         }
         fileData.kind = "file";
@@ -49,8 +49,8 @@ export default async function (fileData) {
         await database.file.data.create(fileData);
         await addResource("file", uuid);
         await core.cache.session.rebuild();
-        return core.cache.core.getResourceByKey("file", "uuid", uuid)
-    } catch(error) {
-        throw error
+        return core.cache.core.getResourceByKey("file", "uuid", uuid);
+    } catch (error) {
+        throw error;
     }
 }

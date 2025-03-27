@@ -6,7 +6,7 @@ export default async function (target, options, utility) {
         const { uuid: updated_by } = session.getIssuer();
         const { uuid } = options;
         if (!uuid) {
-            throw "missing mailbox uuid"
+            throw "missing mailbox uuid";
         }
         const mailboxData = {
             uuid,
@@ -27,20 +27,28 @@ export default async function (target, options, utility) {
         for (const item of target) {
             if (item.attributes.name in mailboxData) {
                 mailboxData[item.attributes.name] = item.value;
-                continue
+                continue;
             }
             mailboxData.field.push({
                 code: item.attributes.name,
                 value: item.value
-            })
+            });
         }
         await hook["mailbox/update"](mailboxData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Postfach ${mailboxData.title} erfolgreich aktualisiert.`);
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Postfach ${mailboxData.title} erfolgreich aktualisiert.`
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Aktualisieren des Postfachs: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Aktualisieren des Postfachs: ${error}`
+        );
+        throw error;
     }
 }

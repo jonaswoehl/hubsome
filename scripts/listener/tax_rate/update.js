@@ -6,7 +6,7 @@ export default async function (target, options, utility) {
         const { uuid: updated_by } = session.getIssuer();
         const { uuid } = options;
         if (!uuid) {
-            throw "missing tax_rate uuid"
+            throw "missing tax_rate uuid";
         }
         const taxRateData = {
             uuid,
@@ -26,11 +26,19 @@ export default async function (target, options, utility) {
         await hook["tax_rate/update"](taxRateData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Steuersatz ${taxRateData.name} erfolgreich aktualisiert.`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Steuersatz ${taxRateData.name} erfolgreich aktualisiert.`
+        );
         client.execute("toggleOverlay", "#overlay-post-create", false);
-    } catch(error) {
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Erstellen des Steuersatzes: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Erstellen des Steuersatzes: ${error}`
+        );
+        throw error;
     }
 }

@@ -27,11 +27,11 @@ const session = {
         register,
         registerIssuer
     }
-}
+};
 
 const api = {
     shared: apiShared
-}
+};
 
 import cors from "cors";
 
@@ -39,10 +39,10 @@ router.use(cors());
 
 // limit response times
 const speedLimit = slowDown({
-	windowMs: 1 * 60 * 1000, // 2 minutes
-	delayAfter: 10,
-    delayMs: function(hits) {
-        return hits * hits * 100
+    windowMs: 1 * 60 * 1000, // 2 minutes
+    delayAfter: 10,
+    delayMs: function (hits) {
+        return hits * hits * 100;
     }
 });
 router.use(speedLimit);
@@ -51,43 +51,55 @@ router.use(speedLimit);
 // permissions
 // ----------
 // verify that the request is authorized
-router.use("/:endpoint/:action?", async function(req, res, next) {
+router.use("/:endpoint/:action?", async function (req, res, next) {
     // get the current timestamp for calculating the execution time
     res.locals.execution_start = performance.now();
     const { endpoint } = req.params;
     if (!endpoint) {
-        throw "no endpoint provided"
+        throw "no endpoint provided";
     }
-    res.locals.restricted = (function() {
+    res.locals.restricted = (function () {
         const customEndpoint = getApiCustomEndpoint();
         if (!(req.params.endpoint in customEndpoint)) {
-            return true
+            return true;
         }
-        const apiCustomDefinition = customEndpoint[req.params.endpoint].find(function(item) {
-            return item.action === req.params.action
-        })
+        const apiCustomDefinition = customEndpoint[req.params.endpoint].find(
+            function (item) {
+                return item.action === req.params.action;
+            }
+        );
         if (!apiCustomDefinition) {
-            return true
+            return true;
         }
-        return apiCustomDefinition.restricted
+        return apiCustomDefinition.restricted;
     })();
     try {
         if (res.locals.restricted) {
             if (!req.headers.authorization) {
-                throw new shared.status.Status(400, "no authorization header provided")
+                throw new shared.status.Status(
+                    400,
+                    "no authorization header provided"
+                );
             }
             if (req.headers.authorization.split(" ")[0] !== "Bearer") {
-                throw "token must be provided as Bearer"
+                throw "token must be provided as Bearer";
             }
         }
-        const token = res.locals.restricted ? req.headers.authorization.split(" ").at(1) : null;
+        const token = res.locals.restricted
+            ? req.headers.authorization.split(" ").at(1)
+            : null;
         switch (endpoint) {
             case "linkage":
                 const setting = core.cache.core.get("setting");
-                if (!setting.core.linkage.server?.some(function(item) {
-                    return item.token === token
-                })) {
-                    throw new shared.status.Status(403, "no linkage api found for token")
+                if (
+                    !setting.core.linkage.server?.some(function (item) {
+                        return item.token === token;
+                    })
+                ) {
+                    throw new shared.status.Status(
+                        403,
+                        "no linkage api found for token"
+                    );
                 }
                 break;
             default:
@@ -96,21 +108,29 @@ router.use("/:endpoint/:action?", async function(req, res, next) {
                 }
                 try {
                     await database.token.data.verify(token, "api");
-                } catch(error) {
-                    throw new shared.status.Status(403)
+                } catch (error) {
+                    throw new shared.status.Status(403);
                 }
-                const tokenData = core.cache.core.getResourceByKey("token", "token", token);
+                const tokenData = core.cache.core.getResourceByKey(
+                    "token",
+                    "token",
+                    token
+                );
                 // get the api rights linked to the request token
-                const apiData = core.cache.core.getResourceByKey("api", "uuid", tokenData.resource_uuid);
+                const apiData = core.cache.core.getResourceByKey(
+                    "api",
+                    "uuid",
+                    tokenData.resource_uuid
+                );
                 if (!apiData) {
-                    throw "error finding api"
+                    throw "error finding api";
                 }
                 if (!apiData.active) {
                     // write a record to the database for statistics
                     // await database.event.data.create("api", apiData.uuid, "request_error-inactive");
                     // api access is not marked as "active"
                     // hand an error message to the global error
-                    throw "token suspended"
+                    throw "token suspended";
                 }
                 if (!apiData.config.permission.read) {
                     // write a record to the database for statistics
@@ -121,40 +141,49 @@ router.use("/:endpoint/:action?", async function(req, res, next) {
                 break;
         }
         next();
-    } catch(error) {
+    } catch (error) {
         // handling of global error
         res.json({
             status: "error",
             time: api.shared.getExecutionTime(res.locals.execution_start),
             error
-        })
+        });
     }
 });
 
-router.use(function(req, res, next) {
+router.use(function (req, res, next) {
     const regexList = /LIST\((.*)\)/;
     for (const key in req.query) {
         const list = req.query[key].match(regexList)?.at(1);
         if (!list) {
-            continue
+            continue;
         }
-        req.query[key] = list.split(",")
+        req.query[key] = list.split(",");
     }
     next();
-})
+});
 
 router.use("/linkage", routeLinkage);
 
 // from here on only api issuers and caching are actived
-router.use(async function(req, res, next) {
+router.use(async function (req, res, next) {
     if (!res.locals.restricted) {
         next();
-        return
+        return;
     }
     if (!req.session.issuer?.api) {
-        await session.registry.registerIssuer(req.session, "api", res.locals.session.api.uuid, "api")
+        await session.registry.registerIssuer(
+            req.session,
+            "api",
+            res.locals.session.api.uuid,
+            "api"
+        );
     }
-    session.registry.register(req.sessionID, "api", res.locals.session.api.uuid);
+    session.registry.register(
+        req.sessionID,
+        "api",
+        res.locals.session.api.uuid
+    );
     next();
 });
 
@@ -165,13 +194,11 @@ router.use("/media", routeMedia);
 router.get("/:resource/status", function (req, res, next) {
     if (!res.locals.restricted) {
         next();
-        return
+        return;
     }
     const { resource } = req.params;
-    const {
-        permission,
-        active
-    } = res.locals.session.api.config.resource[resource];
+    const { permission, active } =
+        res.locals.session.api.config.resource[resource];
     res.json({
         status: "success",
         time: api.shared.getExecutionTime(res.locals.execution_start),
@@ -180,21 +207,23 @@ router.get("/:resource/status", function (req, res, next) {
             updated_at: res.locals.session.api.updated_at,
             permission: permission
         }
-    })
-})
+    });
+});
 
-router.use("/:resource/*", async function(req, res, next) {
+router.use("/:resource/*", async function (req, res, next) {
     if (!res.locals.restricted) {
         next();
-        return
+        return;
     }
     try {
         // evaluate wether the token was given the necessary permissions in the backend
-        if (!res.locals.session.api.config.resource[req.params.resource]?.active) {
+        if (
+            !res.locals.session.api.config.resource[req.params.resource]?.active
+        ) {
             const customEndpoint = getApiCustomEndpoint();
             if (req.params.resource in customEndpoint) {
-                next()
-                return
+                next();
+                return;
             }
             // write a record to the database for statistics
             // await database.event.data.create("api", res.locals.session.api.uuid, "request_error-permission");
@@ -203,65 +232,76 @@ router.use("/:resource/*", async function(req, res, next) {
         // write a record to the database for statistics
         // database.event.data.create("api", res.locals.session.api.uuid, "request");
         next();
-    } catch(error) {
+    } catch (error) {
         // handling of global error
         res.json({
             status: "error",
             time: api.shared.getExecutionTime(res.locals.execution_start),
             error: error
-        })
+        });
     }
 });
 
 const limit = rateLimit({
     windowMs: config.api.rate_limit.default_window,
-    max: function(req, res) {
-        return res.locals.session.api?.rate_limit ?? config.api.rate_limit.default_requests_per_window
+    max: function (req, res) {
+        return (
+            res.locals.session.api?.rate_limit ??
+            config.api.rate_limit.default_requests_per_window
+        );
     },
-    message: function(req, res) {
-        return `you have reached your quota limit of ${res.locals.session.api?.rate_limit ?? config.api.rate_limit.default_requests_per_window} request per 60 seconds`
+    message: function (req, res) {
+        return `you have reached your quota limit of ${res.locals.session.api?.rate_limit ?? config.api.rate_limit.default_requests_per_window} request per 60 seconds`;
     },
-    handler: function(req, res, next, options) {
+    handler: function (req, res, next, options) {
         res.status(options.statusCode).send(options.message);
     },
-    skip: function(req, res) {
-        return ["::1"].includes(req.ip)
+    skip: function (req, res) {
+        return ["::1"].includes(req.ip);
     }
-})
+});
 
 // initialize the connection object that will hold request information
 router.use("/*", function (req, res, next) {
     // initialize the connection object for further access
-    res.locals.connection = new route.context.ContextRequestInformationConnectionInit();
+    res.locals.connection =
+        new route.context.ContextRequestInformationConnectionInit();
     next();
 });
 
-router.use(async function(req, res, next) {
+router.use(async function (req, res, next) {
     if (!res.locals.restricted) {
         next();
-        return
+        return;
     }
     try {
         // get the cached context for the session id of the request
-        let cachedContext = core.cache.session.get(res.locals.session.api.uuid, "api");
+        let cachedContext = core.cache.session.get(
+            res.locals.session.api.uuid,
+            "api"
+        );
         // no context is cached yet, build the cache
         if (!cachedContext) {
             await route.context.getShared(res.locals);
             await route.context.getApi(res.locals);
             // write the compiled context to the cache identified by the session id
-            core.cache.session.set(res.locals.session.api.uuid, structuredClone(res.locals), "api");
+            core.cache.session.set(
+                res.locals.session.api.uuid,
+                structuredClone(res.locals),
+                "api"
+            );
         } else {
             // res.locals needs to have priority in order to reflect request level information, e.g. locale
             res.locals = cachedContext;
-        };
+        }
         next();
     } catch (error) {
-        console.trace(error)
+        console.trace(error);
         res.render("status", {
             error: new shared.status.Status(503)
-        })
+        });
     }
-})
+});
 
 router.use(limit);
 
@@ -288,22 +328,26 @@ router.use("/article", routeArticle);
 router.use("/business", routeBusiness);
 router.use("/order", routeOrder);
 
-router.use("/:endpoint/:action", bodyParser.json({ limit: "50mb" }), async function(req, res, next) {
-    try {
-        await api.shared.registerExtensionData(req, res, next);
-    } catch(error) {
-        console.log(error)
-        res.locals.status = error;
-        next();
+router.use(
+    "/:endpoint/:action",
+    bodyParser.json({ limit: "50mb" }),
+    async function (req, res, next) {
+        try {
+            await api.shared.registerExtensionData(req, res, next);
+        } catch (error) {
+            console.log(error);
+            res.locals.status = error;
+            next();
+        }
     }
-})
+);
 
-router.use("/:endpoint/:action", function(req, res, next) {
+router.use("/:endpoint/:action", function (req, res, next) {
     return res.json({
         status: "error",
         time: api.shared.getExecutionTime(res.locals.execution_start),
         error: res.locals?.status ?? "no matching endpoint found"
-    })
-})
+    });
+});
 
 export default router;

@@ -8,7 +8,7 @@ const database = {
             }
         }
     }
-}
+};
 
 import { initializeResource } from "../../../core/cache/core.js";
 import { rebuild } from "../../../core/cache/session.js";
@@ -18,7 +18,7 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 export default async function (socialData) {
     try {
@@ -26,8 +26,8 @@ export default async function (socialData) {
         await initializeResource("setting");
         await core.cache.session.rebuild();
         const socialDataUpdated = await database.setting.core.social.get();
-        return socialDataUpdated
-    } catch(error) {
-        throw error
+        return socialDataUpdated;
+    } catch (error) {
+        throw error;
     }
 }

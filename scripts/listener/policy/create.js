@@ -8,19 +8,27 @@ export default async function (target, options, utility) {
             code: undefined,
             name: undefined,
             created_by
-        }
+        };
         for (const item of target) {
             if (item.attributes.name in policyData === false) {
-                continue
+                continue;
             }
-            policyData[item.attributes.name] = item.value
+            policyData[item.attributes.name] = item.value;
         }
         await hook["policy/create"](policyData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Policy ${policyData.name} erfolgreich erstellt.`);
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Policy ${policyData.name} erfolgreich erstellt.`
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Erstellen der Policys: ${error}.`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Erstellen der Policys: ${error}.`
+        );
     }
 }

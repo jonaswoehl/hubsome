@@ -13,21 +13,28 @@ export default async function (target, options, utility) {
             template: undefined,
             identifier: undefined,
             updated_by
-        }
+        };
         for (const item of target) {
             if (item.attributes.name in resourceData === false) {
-                continue
+                continue;
             }
             resourceData[item.attributes.name] = item.value;
         }
         await hook["resource/update"](resourceData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Resource ${resourceData.name} erfolgreich aktualisiert.`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Resource ${resourceData.name} erfolgreich aktualisiert.`
+        );
         client.execute("toggleOverlay", "#overlay-post-create", false);
-    } catch(error) {      
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Aktualisieren der Ressource: ${error}`);
-
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Aktualisieren der Ressource: ${error}`
+        );
     }
 }

@@ -25,7 +25,7 @@ export default async function (target, options, utility) {
             tag: [],
             field: [],
             updated_by
-        }
+        };
         for (const item of target) {
             switch (item.attributes.name) {
                 case "country":
@@ -35,37 +35,45 @@ export default async function (target, options, utility) {
                 case "tag_internal":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
-                            businessData.tag.push(uuid)
+                            businessData.tag.push(uuid);
                         }
                     }
                     break;
                 case "advisor":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
-                            businessData.advisor.push(uuid)
+                            businessData.advisor.push(uuid);
                         }
                     }
                     break;
                 default:
                     if (item.attributes.name in businessData) {
                         businessData[item.attributes.name] = item.value;
-                        continue
+                        continue;
                     }
                     businessData.field.push({
                         code: item.attributes.name,
                         value: item.value
-                    })
+                    });
                     break;
             }
         }
         await hook["business/update"](businessData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Unternehmen ${businessData.name} erfolgreich aktualisiert.`);
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Unternehmen ${businessData.name} erfolgreich aktualisiert.`
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Aktualisieren des Unternehemns: ${error}`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Aktualisieren des Unternehemns: ${error}`
+        );
         client.execute("toggleLoadingOverlay", false);
-        throw error
+        throw error;
     }
 }

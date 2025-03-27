@@ -19,24 +19,24 @@ const database = {
             insert
         }
     }
-}
+};
 
 const hook = {
     "field/create": hookFieldCreate,
     "field/delete": hookFieldDelete
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Backup} backupData 
- * @param {object} [options] 
+ *
+ * @param {import("@hubsome/types").Backup} backupData
+ * @param {object} [options]
  * @param {boolean} [options.ignore_unknown_fields] if properties are present in the backup that originate from fields, these fields are not created, which leads to loss of information; defaults to false
- * @param {"overwrite" | "merge"} [options.behavior] how existing datasets of each resource are handled; defaults to merge 
+ * @param {"overwrite" | "merge"} [options.behavior] how existing datasets of each resource are handled; defaults to merge
  * @param {boolean} [options.clear_timestamp] wether or not the timestampts created_at and updated_at are set to the date of restoring the backup; defaults to false
  * @returns {Promise<void>}
  */
 export default async function (backupData, options) {
-    for (const [ key, value ] of Object.entries(backupData.data)) {
+    for (const [key, value] of Object.entries(backupData.data)) {
         switch (key) {
             // skip functional database tables
             case "resource_has_resource":
@@ -52,7 +52,7 @@ export default async function (backupData, options) {
                         break;
                 }
                 if (!value || !Array.isArray(value)) {
-                    continue
+                    continue;
                 }
                 // if a resource with custom fields is restored, the user can choose between creating the missing fields or only importing the available/default properties
                 switch (options?.ignore_unknown_fields) {
@@ -64,24 +64,29 @@ export default async function (backupData, options) {
                             switch (options?.behavior) {
                                 case "overwrite":
                                     // delete unused fields when resource gets reset
-                                    const fieldAll = await database.field.all.getByResource(key);
+                                    const fieldAll =
+                                        await database.field.all.getByResource(
+                                            key
+                                        );
                                     if (!fieldAll) {
-                                        break
+                                        break;
                                     }
                                     for (const { uuid } of fieldAll) {
-                                        await hook["field/delete"](uuid)
+                                        await hook["field/delete"](uuid);
                                     }
                                     break;
                                 case "merge":
                                 default:
                                     break;
                             }
-                            for (const item of backupData.data.field?.filter(function(item) {
-                                return item.resource === key
-                            }) ?? []) {
-                                await hook["field/create"](item)
+                            for (const item of backupData.data.field?.filter(
+                                function (item) {
+                                    return item.resource === key;
+                                }
+                            ) ?? []) {
+                                await hook["field/create"](item);
                             }
-                        } catch(error) {}
+                        } catch (error) {}
                         break;
                 }
                 for (const item of value) {
@@ -92,19 +97,28 @@ export default async function (backupData, options) {
                             break;
                     }
                     // avoid unique index conflicts
-                    delete item.id
+                    delete item.id;
                     item.created_by = "backup_restore";
-                    await database.shared.data.insert(key, item, options?.ignore_unknown_fields);
+                    await database.shared.data.insert(
+                        key,
+                        item,
+                        options?.ignore_unknown_fields
+                    );
                 }
                 // may contain references to missing resources, should be cleaned up on initialize
-                for (const element of backupData.data.resource_has_resource?.filter(function(item) {
-                    return item.source_resource === key
-                }) ?? []) {
-                    await database.shared.data.insert("resource_has_resource", element);
+                for (const element of backupData.data.resource_has_resource?.filter(
+                    function (item) {
+                        return item.source_resource === key;
+                    }
+                ) ?? []) {
+                    await database.shared.data.insert(
+                        "resource_has_resource",
+                        element
+                    );
                 }
                 break;
         }
     }
     await initialize();
-    await rebuild()
+    await rebuild();
 }

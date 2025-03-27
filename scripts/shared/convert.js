@@ -2,6 +2,7 @@ import TurndownService from "turndown";
 import { marked } from "marked";
 import prettier from "prettier";
 import { convert } from "html-to-text";
+import escapeHtml from "escape-html";
 
 /**
  * conerts an html string into markdownn
@@ -11,18 +12,18 @@ import { convert } from "html-to-text";
 function htmlToMarkdown(html) {
     try {
         if (!html) {
-            throw "invalid input"
+            throw "invalid input";
         }
         if (html === "") {
-            return ""
+            return "";
         }
         return new TurndownService({
             bulletListMarker: "-",
             headingStyle: "atx",
             emDelimiter: "*"
-        }).turndown(html)
-    } catch(error) {
-        throw error
+        }).turndown(html);
+    } catch (error) {
+        throw error;
     }
 }
 
@@ -34,17 +35,17 @@ function htmlToMarkdown(html) {
 function markdownToHtml(markdown) {
     try {
         if (!markdown) {
-            throw "invalid input"
+            throw "invalid input";
         }
         if (markdown === "") {
-            return ""
+            return "";
         }
         return marked.parse(markdown, {
             mangle: false,
             headerIds: false
-        })
-    } catch(error) {
-        throw error
+        });
+    } catch (error) {
+        throw error;
     }
 }
 
@@ -55,16 +56,20 @@ function markdownToHtml(markdown) {
  */
 function htmlToPlain(html) {
     try {
-        return convert(html)
-    } catch(error) {
-        throw error
+        return convert(html);
+    } catch (error) {
+        throw error;
     }
+}
+
+function htmlToSafeString(html) {
+    return escapeHtml(html);
 }
 
 /**
  * prettifies an unformated string
  * @param {string} input the unformatted string
- * @param {"html"} format 
+ * @param {"html"} format
  * @returns {string} the prettified string
  */
 function prettify(input, format) {
@@ -75,12 +80,7 @@ function prettify(input, format) {
             options.tabWidth = 4;
             break;
     }
-    return prettier.format(input, options)
+    return prettier.format(input, options);
 }
 
-export {
-    htmlToMarkdown,
-    markdownToHtml,
-    htmlToPlain,
-    prettify
-}
+export { htmlToMarkdown, markdownToHtml, htmlToPlain, prettify };

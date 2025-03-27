@@ -5,15 +5,17 @@ const core = {
             get
         }
     }
-}
+};
 
 /** @type {import("@hubsome/types").ListenerBackend} */
 export default async function (target, options, utility) {
     const { client, hook } = utility;
     try {
-        const { uuid: roleDefaultUuid } = core.cache.core.get("role").find(function(item) {
-            return item.default == true
-        });
+        const { uuid: roleDefaultUuid } = core.cache.core
+            .get("role")
+            .find(function (item) {
+                return item.default == true;
+            });
         const userData = {
             first_name: undefined,
             last_name: undefined,
@@ -22,7 +24,7 @@ export default async function (target, options, utility) {
             role_uuid: roleDefaultUuid,
             active: true,
             created_by: "setup"
-        }
+        };
         for (const item of target) {
             switch (item.attributes.name) {
                 case "gender":
@@ -30,7 +32,7 @@ export default async function (target, options, utility) {
                     break;
                 default:
                     if (item.attributes.name in userData === false) {
-                        continue
+                        continue;
                     }
                     userData[item.attributes.name] = item.value;
                     break;
@@ -39,7 +41,7 @@ export default async function (target, options, utility) {
         await hook["user/create"](userData);
         try {
             await hook["setup/complete"]();
-        } catch(error) {}
+        } catch (error) {}
         await client.refresh();
-    } catch(error) {}
+    } catch (error) {}
 }

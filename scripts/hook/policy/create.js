@@ -5,7 +5,7 @@ const database = {
             create
         }
     }
-}
+};
 import { addResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 import { getResourceByKey } from "../../core/cache/core.js";
@@ -15,17 +15,17 @@ const core = {
             rebuild
         }
     }
-}
+};
 import { create as createUuid } from "../../shared/uuid.js";
 const shared = {
     uuid: {
         create: createUuid
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Policy} policyData 
+ *
+ * @param {import("@hubsome/types").Policy} policyData
  * @returns {Promise<import("@hubsome/types").Policy>}
  */
 export default async function (policyData) {
@@ -35,8 +35,8 @@ export default async function (policyData) {
         await database.policy.data.create(policyData);
         await addResource("policy", uuid);
         await core.cache.session.rebuild();
-        return getResourceByKey("policy", "uuid", uuid)
-    } catch(error) {
-        throw error
+        return getResourceByKey("policy", "uuid", uuid);
+    } catch (error) {
+        throw error;
     }
 }

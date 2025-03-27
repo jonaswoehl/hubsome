@@ -4,5 +4,5 @@ export default async function (target, options, utility) {
     try {
         client.setParam("limit", target.value);
         await client.refresh();
-    } catch(error) {}
+    } catch (error) {}
 }

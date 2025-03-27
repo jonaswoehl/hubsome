@@ -10,7 +10,7 @@ const database = {
             extend
         }
     }
-}
+};
 
 import { rebuild } from "../../core/cache/session.js";
 import { getResourceByKey, updateResource } from "../../core/cache/core.js";
@@ -20,23 +20,21 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Mailbox} mailboxData 
+ *
+ * @param {import("@hubsome/types").Mailbox} mailboxData
  * @returns {Promise<import("@hubsome/types").Mailbox>}
  */
 export default async function (mailboxData) {
     try {
-        const {
-            uuid
-        } = mailboxData;
+        const { uuid } = mailboxData;
         const mailboxDefault = await database.mailbox.data.getDefault();
         if (!mailboxDefault) {
-            mailboxData.default = true
+            mailboxData.default = true;
         } else {
-            await database.mailbox.shared.extend(mailboxDefault)
+            await database.mailbox.shared.extend(mailboxDefault);
         }
         await database.mailbox.data.update(mailboxData);
         await updateResource("mailbox", uuid);
@@ -46,8 +44,8 @@ export default async function (mailboxData) {
             await updateResource("mailbox", mailboxDefault.uuid);
         }
         await core.cache.session.rebuild();
-        return getResourceByKey("mailbox", "uuid", uuid)
-    } catch(error) {
-        throw error
+        return getResourceByKey("mailbox", "uuid", uuid);
+    } catch (error) {
+        throw error;
     }
 }

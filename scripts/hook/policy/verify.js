@@ -8,13 +8,13 @@
 export default function (resourceData, requestResourceData, resource) {
     try {
         if (!resourceData.policy) {
-            return true
+            return true;
         }
         if (!requestResourceData) {
-            return false
+            return false;
         }
         if (!requestResourceData._resource && !resource) {
-            throw "can not detect resource"
+            throw "can not detect resource";
         }
         const requestResource = requestResourceData._resource || resource;
         switch (requestResource) {
@@ -24,33 +24,63 @@ export default function (resourceData, requestResourceData, resource) {
         let verified = false;
         for (const policy of resourceData.policy) {
             if (!policy.item) {
-                continue
+                continue;
             }
             for (const policyResource in policy.item) {
                 if (!policy.item[policyResource]) {
-                    continue
+                    continue;
                 }
                 switch (policyResource) {
                     case "advisor":
                     case "member":
-                        verified = policy.item[policyResource]?.find(function(item) {
-                            return item.uuid === requestResourceData.uuid
-                        }) ? true : false;
+                        verified = policy.item[policyResource]?.find(
+                            function (item) {
+                                return item.uuid === requestResourceData.uuid;
+                            }
+                        )
+                            ? true
+                            : false;
                         break;
                     case "business":
-                        verified = requestResourceData.business_uuid && policy.item[policyResource]?.find(function(item) {
-                            return item.uuid === requestResourceData.business_uuid
-                        }) ? true : false
+                        verified =
+                            requestResourceData.business_uuid &&
+                            policy.item[policyResource]?.find(function (item) {
+                                return (
+                                    item.uuid ===
+                                    requestResourceData.business_uuid
+                                );
+                            })
+                                ? true
+                                : false;
                         break;
                     case "division":
-                        verified = requestResourceData.division_uuid && policy.item[policyResource]?.find(function(item) {
-                            return item.uuid === requestResourceData.division_uuid
-                        }) ? true : false
+                        verified =
+                            requestResourceData.division_uuid &&
+                            policy.item[policyResource]?.find(function (item) {
+                                return (
+                                    item.uuid ===
+                                    requestResourceData.division_uuid
+                                );
+                            })
+                                ? true
+                                : false;
                         break;
                     case "membership":
-                        verified = (requestResourceData.membership_uuid || requestResourceData.business?.membership_uuid) && policy.item[policyResource]?.find(function(item) {
-                            return item.uuid === requestResourceData.membership.uuid || item.uuid === requestResourceData.business?.membership_uuid
-                        }) ? true : false
+                        verified =
+                            (requestResourceData.membership_uuid ||
+                                requestResourceData.business
+                                    ?.membership_uuid) &&
+                            policy.item[policyResource]?.find(function (item) {
+                                return (
+                                    item.uuid ===
+                                        requestResourceData.membership.uuid ||
+                                    item.uuid ===
+                                        requestResourceData.business
+                                            ?.membership_uuid
+                                );
+                            })
+                                ? true
+                                : false;
                         break;
                 }
                 // if (verified) {
@@ -61,8 +91,8 @@ export default function (resourceData, requestResourceData, resource) {
             //     break;
             // }
         }
-        return verified
-    } catch(error) {
-        throw error
+        return verified;
+    } catch (error) {
+        throw error;
     }
 }

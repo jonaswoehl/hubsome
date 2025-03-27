@@ -1,40 +1,42 @@
 /**
- * 
- * @param {*} data 
- * @param {string} query 
- * @param {object} [options] 
- * @param {string} [options.query_separator] 
- * @returns 
+ *
+ * @param {*} data
+ * @param {string} query
+ * @param {object} [options]
+ * @param {string} [options.query_separator]
+ * @returns
  */
 function filterByQuery(data, query, options) {
     try {
         if (!data) {
-            throw "invalid data"
+            throw "invalid data";
         }
         if (!query) {
-            throw "missing query"
+            throw "missing query";
         }
         if (!Array.isArray(data)) {
-            data = [data]
+            data = [data];
         }
         // strip away the whitespaces and get multiple filter options if present
-        const filterItems = query.split(options?.query_separator ?? /,(?=[^,].*:)/gm);
+        const filterItems = query.split(
+            options?.query_separator ?? /,(?=[^,].*:)/gm
+        );
         // check if multiple filter options where found
         if (filterItems.length > 0) {
             // filter for each filter option one by one
             // the order of the filter queries matters
             for (const item of filterItems) {
-                filterContext(data, item)
+                filterContext(data, item);
             }
         } else {
             // only filter once
-            filterContext(data, query)
+            filterContext(data, query);
         }
-        
+
         /**
          * shared function that applies the detected filter
-         * @param {any[]} contextModified 
-         * @param {string} filterQuery 
+         * @param {any[]} contextModified
+         * @param {string} filterQuery
          */
         function filterContext(contextModified, filterQuery) {
             // get each key and value of the individual filter query
@@ -42,26 +44,38 @@ function filterByQuery(data, query, options) {
             const regexMethod = /^(?!TYPE_)[A-Z].*?(?=\()/gm;
             if (regexMethod.test(filterQuery)) {
                 method = filterQuery.match(regexMethod)?.[0].toLowerCase();
-                filterQuery = filterQuery.replace(regexMethod, "").replace(/^\(|\)$/gm, "");
+                filterQuery = filterQuery
+                    .replace(regexMethod, "")
+                    .replace(/^\(|\)$/gm, "");
             }
             /** @type {string | null} */
             let operand = null;
-            for (const item of [":REGEX:", "<:", "<", ">:", ">", "!::", "!:", "::", ":"]) {
+            for (const item of [
+                ":REGEX:",
+                "<:",
+                "<",
+                ">:",
+                ">",
+                "!::",
+                "!:",
+                "::",
+                ":"
+            ]) {
                 if (filterQuery.includes(item)) {
                     operand = item;
                     break;
                 }
             }
             if (!operand) {
-                throw `no operand found in filter query ${filterQuery}`
+                throw `no operand found in filter query ${filterQuery}`;
             }
-            
+
             let [key, value] = filterQuery.split(operand);
             switch (value) {
                 case "true":
                 case "false":
                     if (/true|false/g.test(value)) {
-                        value = (value === "true")
+                        value = value === "true";
                     }
                     break;
                 case "null":
@@ -71,36 +85,48 @@ function filterByQuery(data, query, options) {
             const itemType = [];
             const regexType = /(?<=TYPE_).*?(?=\()/gm;
             if (regexType.test(key)) {
-                itemType.push(key.match(regexType)?.[0].toLowerCase().replace(/^\(|\)$/gm, ""));
-                key = key.match(/(?<=\().*?(?=\))/gm)?.[0] ?? ""
+                itemType.push(
+                    key
+                        .match(regexType)?.[0]
+                        .toLowerCase()
+                        .replace(/^\(|\)$/gm, "")
+                );
+                key = key.match(/(?<=\().*?(?=\))/gm)?.[0] ?? "";
             } else {
-                itemType.push(null)
+                itemType.push(null);
             }
             if (regexType.test(value)) {
-                itemType.push(value.match(regexType)?.[0].toLowerCase().replace(/^\(|\)$/gm, ""));
-                value = value.match(/(?<=\().*?(?=\))/gm)?.[0] ?? ""
-
+                itemType.push(
+                    value
+                        .match(regexType)?.[0]
+                        .toLowerCase()
+                        .replace(/^\(|\)$/gm, "")
+                );
+                value = value.match(/(?<=\().*?(?=\))/gm)?.[0] ?? "";
             } else {
-                itemType.push(null)
+                itemType.push(null);
             }
             // enable the use of booleans by converting them from type "string" to "boolean"
             let level = null;
             if (/\./g.test(key)) {
                 level = key.split(".");
-                applyFilter(contextModified, level)
+                applyFilter(contextModified, level);
             } else {
-                applyFilter(contextModified, key)
+                applyFilter(contextModified, key);
             }
 
             /**
-             * 
-             * @param {any[]} contextModified 
-             * @param {string[] | string} key 
+             *
+             * @param {any[]} contextModified
+             * @param {string[] | string} key
              */
             function applyFilter(contextModified, key) {
                 // filtering
                 data = contextModified.filter(function (item) {
-                    if (Array.isArray(key) && typeof item[key[0]] === "object") {
+                    if (
+                        Array.isArray(key) &&
+                        typeof item[key[0]] === "object"
+                    ) {
                         // ----------
                         // multi dimensional filters
                         // ----------
@@ -113,41 +139,40 @@ function filterByQuery(data, query, options) {
                                     switch (method) {
                                         case "some":
                                             return object.some(function (item) {
-                                                return item[keyItem] == value
-                                            })
+                                                return item[keyItem] == value;
+                                            });
                                     }
                                 }
                                 if (keyItem in object) {
                                     // overwrite the root object for the next iteration step
-                                    object = object[keyItem]
+                                    object = object[keyItem];
                                 } else {
                                     // exit the iterations to return false for the filter item
-                                    throw "not found"
+                                    throw "not found";
                                 }
-
                             }
                             // when all keys where processed, the array item can be marked as true to remain in the filter
-                            return processResult(object, value)
+                            return processResult(object, value);
                         } catch (error) {
                             // an error was thrown which means that the filter does not apply, so "false" can be returned
-                            return false
+                            return false;
                         }
                     } else {
                         // ----------
                         // one dimensional filter
                         // ----------
-                        return processResult(item[key], value)
+                        return processResult(item[key], value);
                     }
 
                     /**
-                     * 
-                     * @param {*} item 
-                     * @param {*} [value] 
+                     *
+                     * @param {*} item
+                     * @param {*} [value]
                      * @returns {boolean} returns the result of the operand operation
                      */
                     function processResult(item, value) {
                         if (value === undefined) {
-                            return true
+                            return true;
                         }
                         const [keyType, valueType] = itemType;
                         if (keyType) {
@@ -173,34 +198,33 @@ function filterByQuery(data, query, options) {
                         switch (operand) {
                             case ":REGEX:":
                                 const regex = new RegExp(value, "gm");
-                                return regex.test(item)
+                                return regex.test(item);
                             case ":":
-                                return item == value
+                                return item == value;
                             case "::":
-                                return item === value
+                                return item === value;
                             case ">":
-                                return item > value
+                                return item > value;
                             case "<":
-                                return item < value
+                                return item < value;
                             case ">:":
-                                return item >= value
+                                return item >= value;
                             case "<:":
-                                return item <= value
+                                return item <= value;
                             case "!:":
-                                return item != value
+                                return item != value;
                             case "!::":
-                                return item !== value
+                                return item !== value;
                             default:
-                                throw "no operand found"
+                                throw "no operand found";
                         }
                     }
-
-                })
+                });
             }
         }
-        return data.length > 0 ? data : null
+        return data.length > 0 ? data : null;
     } catch (error) {
-        throw error
+        throw error;
     }
 }
 
@@ -231,12 +255,12 @@ function removeCircularReferences(object, replacer) {
     // the object or array. [NUMBER] or [STRING] indicates a child element or
     // property.
 
-    var objects = new WeakMap();     // object to path mappings
+    var objects = new WeakMap(); // object to path mappings
 
     return (function derez(value, path) {
         // The derez function recurses through the object, producing the deep copy.
-        var old_path;   // The path of an earlier occurance of value
-        var nu;         // The new object or array
+        var old_path; // The path of an earlier occurance of value
+        var nu; // The new object or array
         // If a replacer function was provided, then call it to get a replacement value.
         if (replacer !== undefined) {
             value = replacer(value);
@@ -244,13 +268,13 @@ function removeCircularReferences(object, replacer) {
         // typeof null === "object", so go on if this value is really an object but not
         // one of the weird builtin objects.
         if (
-            typeof value === "object"
-            && value !== null
-            && !(value instanceof Boolean)
-            && !(value instanceof Date)
-            && !(value instanceof Number)
-            && !(value instanceof RegExp)
-            && !(value instanceof String)
+            typeof value === "object" &&
+            value !== null &&
+            !(value instanceof Boolean) &&
+            !(value instanceof Date) &&
+            !(value instanceof Number) &&
+            !(value instanceof RegExp) &&
+            !(value instanceof String)
         ) {
             // If the value is an object or array, look to see if we have already
             // encountered it. If so, return a {"$ref":PATH} object. This uses an
@@ -280,7 +304,7 @@ function removeCircularReferences(object, replacer) {
             return nu;
         }
         return value;
-    }(object, "$"));
+    })(object, "$");
 }
 
 function retrocycle($) {
@@ -304,10 +328,10 @@ function retrocycle($) {
     //      return JSON.retrocycle(JSON.parse(s));
     // produces an array containing a single element which is the array itself.
 
-    var px = /^\$(?:\[(?:\d+|"(?:[^\\"\u0000-\u001f]|\\(?:[\\"\/bfnrt]|u[0-9a-zA-Z]{4}))*")\])*$/;
+    var px =
+        /^\$(?:\[(?:\d+|"(?:[^\\"\u0000-\u001f]|\\(?:[\\"\/bfnrt]|u[0-9a-zA-Z]{4}))*")\])*$/;
 
     (function rez(value) {
-
         // The rez function walks recursively through the object looking for $ref
         // properties. When it finds one that has a value that is a path, then it
         // replaces the $ref object with a reference to the value that is found by
@@ -339,11 +363,8 @@ function retrocycle($) {
                 });
             }
         }
-    }($));
+    })($);
     return $;
 }
 
-export {
-    filterByQuery,
-    removeCircularReferences
-}
+export { filterByQuery, removeCircularReferences };

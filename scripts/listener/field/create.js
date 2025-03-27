@@ -10,22 +10,30 @@ export default async function (target, options, utility) {
             code: undefined,
             name: undefined,
             created_by
-        }
+        };
         for (const item of target) {
             if (item.attributes.name in fieldData === false) {
-                continue
+                continue;
             }
             fieldData[item.attributes.name] = item.value;
         }
         await hook["field/create"](fieldData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Feld ${fieldData.name} erfolgreich erstellt.`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Feld ${fieldData.name} erfolgreich erstellt.`
+        );
         client.execute("toggleOverlay", "#overlay-field-create", false);
-    } catch(error) {
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler bei der Erstellung des Felds: ${error}`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler bei der Erstellung des Felds: ${error}`
+        );
         client.execute("toggleOverlay", "#overlay-field-create", false);
-        throw error
+        throw error;
     }
 }

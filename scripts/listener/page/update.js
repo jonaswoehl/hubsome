@@ -6,7 +6,7 @@ export default async function (target, options, utility) {
         const { uuid } = options;
         const { uuid: updated_by } = session.getIssuer();
         if (!uuid) {
-            throw "missing page uuid"
+            throw "missing page uuid";
         }
         const pageData = {
             uuid,
@@ -37,55 +37,64 @@ export default async function (target, options, utility) {
                 case "tag_external":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
-                            pageData.tag.push(uuid)
+                            pageData.tag.push(uuid);
                         }
                     }
                     break;
                 case "division":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
-                            pageData.division.push(uuid)
+                            pageData.division.push(uuid);
                         }
                     }
                     break;
                 case "membership":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
-                            pageData.membership.push(uuid)
+                            pageData.membership.push(uuid);
                         }
                     }
                     break;
                 case "policy":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
-                            pageData.policy.push(uuid)
+                            pageData.policy.push(uuid);
                         }
                     }
                     break;
                 case "role":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
-                            pageData.role.push(uuid)
+                            pageData.role.push(uuid);
                         }
                     }
                     break;
                 default:
                     if (item.attributes.name in pageData) {
                         pageData[item.attributes.name] = item.value;
-                        continue
+                        continue;
                     }
                     pageData.field.push({
                         code: item.attributes.name,
                         value: item.value
-                    })
+                    });
                     break;
             }
-        };
-        await hook["page/update"](pageData)
+        }
+        await hook["page/update"](pageData);
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Seite ${pageData.title} erfolgreich aktualisiert.`);
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Seite ${pageData.title} erfolgreich aktualisiert.`
+        );
+    } catch (error) {
+        console.log(error);
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Bearbeiten der Seite: ${error}.`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Bearbeiten der Seite: ${error}.`
+        );
     }
 }

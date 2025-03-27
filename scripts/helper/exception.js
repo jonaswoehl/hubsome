@@ -1,10 +1,10 @@
-import { Status } from "../shared/status.js"
+import { Status } from "../shared/status.js";
 
 /**
- * 
- * @param {number} code 
+ *
+ * @param {number} code
  * @param {string | undefined} message
- * @param {import("@hubsome/types").HelperOptions} options 
+ * @param {import("@hubsome/types").HelperOptions} options
  * @throws {Status}
  */
 export default function (code, message, options) {
@@ -20,5 +20,5 @@ export default function (code, message, options) {
             options = arguments[1];
             break;
     }
-    throw new Status(code, message)
+    throw new Status(code, message);
 }

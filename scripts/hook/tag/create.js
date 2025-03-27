@@ -6,7 +6,7 @@ const database = {
             create
         }
     }
-}
+};
 import { create as createUuid } from "../../shared/uuid.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
@@ -15,11 +15,11 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Tag} tagData 
+ *
+ * @param {import("@hubsome/types").Tag} tagData
  * @returns {Promise<import("@hubsome/types").Tag>}
  */
 export default async function (tagData) {
@@ -29,8 +29,8 @@ export default async function (tagData) {
         await database.tag.data.create(tagData);
         await addResource("tag", uuid);
         await core.cache.session.rebuild();
-        return getResourceByKey("tag", "uuid", uuid)
-    } catch(error) {
-        throw error
+        return getResourceByKey("tag", "uuid", uuid);
+    } catch (error) {
+        throw error;
     }
 }

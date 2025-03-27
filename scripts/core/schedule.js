@@ -9,17 +9,17 @@ const core = {
             clearBySession
         }
     }
-}
+};
 import hook from "../hook/index.js";
 
 /**
  * checks every minute for expired tokens and deletes them from the database
  */
-const tokenExpiryCheck = new CronJob("* * * * *", async function() {
+const tokenExpiryCheck = new CronJob("* * * * *", async function () {
     await database.token.all.clearExpired();
-})
+});
 
-const sessionExpiryCheck = new CronJob("* * * * *", async function() {
+const sessionExpiryCheck = new CronJob("* * * * *", async function () {
     // get all active session ids from the database
     const sessionAll = await database.session.all.get();
     const guestAll = await database.guest.all.get();
@@ -32,7 +32,7 @@ const sessionExpiryCheck = new CronJob("* * * * *", async function() {
                 await database.guest.data.clear(guest.uuid);
             }
         }
-        return
+        return;
     }
     // clean unused sessions
     for (const session of sessionAll) {
@@ -43,10 +43,12 @@ const sessionExpiryCheck = new CronJob("* * * * *", async function() {
     }
     // delete inactive socket session
     for (const socketSessionId of socketSession.keys()) {
-        if (!sessionAll.some(function(session) {
-            return session.session_id === socketSessionId
-        })) {
-            socketSession.delete(socketSessionId)
+        if (
+            !sessionAll.some(function (session) {
+                return session.session_id === socketSessionId;
+            })
+        ) {
+            socketSession.delete(socketSessionId);
         }
     }
     // delete inactive session caches
@@ -56,11 +58,13 @@ const sessionExpiryCheck = new CronJob("* * * * *", async function() {
             for (const cacheItem of cache.session.cache[target].keys()) {
                 // check if the session is not active anymore
                 // if it doesnt exist anymore, clear the data from the cache
-                if (!sessionAll.some(function(sessionItem) {
-                    return sessionItem.session_id == cacheItem
-                })) {
+                if (
+                    !sessionAll.some(function (sessionItem) {
+                        return sessionItem.session_id == cacheItem;
+                    })
+                ) {
                     // delete the session data from the cache
-                    cache.session.cache[target].delete(cacheItem)
+                    cache.session.cache[target].delete(cacheItem);
                 }
             }
         }
@@ -68,15 +72,19 @@ const sessionExpiryCheck = new CronJob("* * * * *", async function() {
     // delete inactive guest records
     if (guestAll) {
         for (const guestItem of guestAll) {
-            if (!sessionAll.some(function(sessionItem) {
-                return sessionItem.session_id === guestItem.session_id
-            })) {
-                await database.guest.data.clearBySessionId(guestItem.session_id);
-                await hook["cart/delete-by-owner"]("guest", guestItem.uuid)
+            if (
+                !sessionAll.some(function (sessionItem) {
+                    return sessionItem.session_id === guestItem.session_id;
+                })
+            ) {
+                await database.guest.data.clearBySessionId(
+                    guestItem.session_id
+                );
+                await hook["cart/delete-by-owner"]("guest", guestItem.uuid);
             }
         }
     }
-})
+});
 
 /**
  * default jobs that are registered on app startup
@@ -86,4 +94,4 @@ function executeDefault() {
     sessionExpiryCheck.start();
 }
 
-export { executeDefault }
+export { executeDefault };

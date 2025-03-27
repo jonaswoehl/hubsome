@@ -9,7 +9,7 @@ class BackupInit {
             app: config.app,
             database: config.database,
             ssh: config.ssh2
-        }
+        };
         this.data = {};
     }
 }
@@ -20,7 +20,7 @@ class BackupInit {
  * @returns {Promise<Buffer>} a buffer representing the created .json backup file
  */
 function create(userUuid) {
-    return new Promise(async function(resolve, reject) {
+    return new Promise(async function (resolve, reject) {
         try {
             // get all custom created tables from the database
             const tableAll = await database.setup.backup.getTableAll();
@@ -29,11 +29,15 @@ function create(userUuid) {
             // iterate over all tables and get all records
             for (const table of tableAll) {
                 const tableName = Object.values(table)[0];
-                const tableObjectName = tableName.replace(/_./g, function(item) {
-                    return item.toUpperCase().replace("_", "")
-                })
+                const tableObjectName = tableName.replace(
+                    /_./g,
+                    function (item) {
+                        return item.toUpperCase().replace("_", "");
+                    }
+                );
                 if (tableObjectName in database && tableName !== "session") {
-                    backup.data[tableName] = await database[tableObjectName].all.get();
+                    backup.data[tableName] =
+                        await database[tableObjectName].all.get();
                 }
             }
             const timestamp = helper.date(new Date(), "yy-mm-dd_hh-mm-ss");
@@ -47,11 +51,11 @@ function create(userUuid) {
                 extension: ".json",
                 user_uuid: userUuid ?? "core"
             });
-            resolve(buffer)
-        } catch(error) {
-            reject(error)
-        }        
-    })
+            resolve(buffer);
+        } catch (error) {
+            reject(error);
+        }
+    });
 }
 
-export {create}
+export { create };

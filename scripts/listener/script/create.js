@@ -8,19 +8,27 @@ export default async function (target, options, utility) {
             name: undefined,
             code: undefined,
             created_by
-        }
+        };
         for (const item of target) {
             if (item.attributes.name in scriptData === false) {
-                continue
+                continue;
             }
-            scriptData[item.attributes.name] = item.value
+            scriptData[item.attributes.name] = item.value;
         }
         await hook["script/create"](scriptData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Script ${scriptData.name} erfolgreich erstellt.`);
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Script ${scriptData.name} erfolgreich erstellt.`
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Erstellen des Scripts: ${error}.`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Erstellen des Scripts: ${error}.`
+        );
     }
 }

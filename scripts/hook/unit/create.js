@@ -6,7 +6,7 @@ const database = {
             create
         }
     }
-}
+};
 import { create as createUuid } from "../../shared/uuid.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
@@ -15,11 +15,11 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Unit} unitData 
+ *
+ * @param {import("@hubsome/types").Unit} unitData
  * @returns {Promise<import("@hubsome/types").Unit>}
  */
 export default async function (unitData) {
@@ -29,8 +29,8 @@ export default async function (unitData) {
         await database.unit.data.create(unitData);
         await addResource("unit", uuid);
         await core.cache.session.rebuild();
-        return getResourceByKey("unit", "uuid", uuid)
-    } catch(error) {
-        throw error
+        return getResourceByKey("unit", "uuid", uuid);
+    } catch (error) {
+        throw error;
     }
 }

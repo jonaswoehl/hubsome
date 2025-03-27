@@ -1,7 +1,11 @@
 import { create as createUuid } from "../../../shared/uuid.js";
 import * as file from "../../../file/index.js";
 import path from "path";
-import { getResourceByKey, addResource, updateResource } from "../../../core/cache/core.js";
+import {
+    getResourceByKey,
+    addResource,
+    updateResource
+} from "../../../core/cache/core.js";
 import { promises as fs } from "fs";
 import { data as databaseFileData } from "../../../database/file/index.js";
 import { update } from "../../../database/resource_has_resource/all.js";
@@ -9,7 +13,10 @@ import { getSize } from "../../../database/setting/core/image.js";
 import { initializeCache as initializeMediaCache } from "../../../core/cache/media.js";
 import * as config from "../../../../config.js";
 
-import { createMediaPathRelative, makePathAbsolute } from "../../../file/utility.js";
+import {
+    createMediaPathRelative,
+    makePathAbsolute
+} from "../../../file/utility.js";
 
 import { rebuild } from "../../../core/cache/session.js";
 import { rebuildAliasMap } from "../../../../routes/frontend/site.js";
@@ -25,7 +32,7 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 const database = {
     file: {
@@ -36,16 +43,16 @@ const database = {
             update
         }
     }
-}
+};
 
 /**
- * 
- * @param {Buffer} buffer 
- * @param {import("@hubsome/types").FileMedia} mediaData 
- * @param {object} [options] 
- * @param {boolean} [options.skip_type_check] 
- * @param {boolean} [options.rebuild_cache] 
- * @param {string} [options.source] 
+ *
+ * @param {Buffer} buffer
+ * @param {import("@hubsome/types").FileMedia} mediaData
+ * @param {object} [options]
+ * @param {boolean} [options.skip_type_check]
+ * @param {boolean} [options.rebuild_cache]
+ * @param {string} [options.source]
  * @returns {Promise<boolean>}
  */
 export default async function (buffer, mediaData, options) {
@@ -60,19 +67,30 @@ export default async function (buffer, mediaData, options) {
             created_by,
             resize
         } = mediaData;
-        
+
         if (!options?.skip_type_check) {
-            if (!mediaTypeValid.some(function(item) {
-                return item === type
-            })) {
-                throw `media type ${type} is invalid`
+            if (
+                !mediaTypeValid.some(function (item) {
+                    return item === type;
+                })
+            ) {
+                throw `media type ${type} is invalid`;
             }
         }
-        
+
         const uuidCreated = [];
         const uuidUpdated = [];
-        const mediaRootPath = createMediaPathRelative(resource ?? "", uuid ?? "", type);
-        let pathRelative = new RegExp("^" + mediaRootPath, "i").test(filePath) ? filePath : path.join(mediaRootPath, filePath && filePath !== "/" ? filePath : "");
+        const mediaRootPath = createMediaPathRelative(
+            resource ?? "",
+            uuid ?? "",
+            type
+        );
+        let pathRelative = new RegExp("^" + mediaRootPath, "i").test(filePath)
+            ? filePath
+            : path.join(
+                  mediaRootPath,
+                  filePath && filePath !== "/" ? filePath : ""
+              );
         switch (type) {
             case "favicon": {
                 const sizeFavicon = [
@@ -94,12 +112,19 @@ export default async function (buffer, mediaData, options) {
                     }
                 ];
                 for (const { dimension, name } of sizeFavicon) {
-                    const bufferFavicon = await file.image.createFavicon(buffer, dimension);
+                    const bufferFavicon = await file.image.createFavicon(
+                        buffer,
+                        dimension
+                    );
                     const fileName = `favicon${name !== "original" ? `_${name}` : ""}`;
                     const pathRelative = "/core/favicon";
-                    const pathAbsolute = makePathAbsolute(`${pathRelative}/${fileName}.png`, "media")
+                    const pathAbsolute = makePathAbsolute(
+                        `${pathRelative}/${fileName}.png`,
+                        "media"
+                    );
                     await file.system.writeFile(bufferFavicon, pathAbsolute);
-                    const { width, height } = await file.image.getDimensions(bufferFavicon);
+                    const { width, height } =
+                        await file.image.getDimensions(bufferFavicon);
                     const stat = await fs.stat(pathAbsolute);
                     await writeToDatabase({
                         name: fileName,
@@ -108,7 +133,7 @@ export default async function (buffer, mediaData, options) {
                         stat,
                         width,
                         height
-                    })
+                    });
                 }
                 break;
             }
@@ -121,7 +146,10 @@ export default async function (buffer, mediaData, options) {
                     await resizeMedia();
                     break;
                 }
-                const pathAbsolute = makePathAbsolute(path.join(pathRelative, `${name}.${extension}`), "media");
+                const pathAbsolute = makePathAbsolute(
+                    path.join(pathRelative, `${name}.${extension}`),
+                    "media"
+                );
                 await file.system.writeFile(buffer, pathAbsolute);
                 const stat = await fs.stat(pathAbsolute);
                 const uuid = createUuid();
@@ -141,7 +169,10 @@ export default async function (buffer, mediaData, options) {
                         await resizeMedia();
                         break;
                     }
-                    const pathAbsolute = makePathAbsolute(path.join(pathRelative, `${type}.${extension}`), "media");
+                    const pathAbsolute = makePathAbsolute(
+                        path.join(pathRelative, `${type}.${extension}`),
+                        "media"
+                    );
                     await file.system.writeFile(buffer, pathAbsolute);
                     const stat = await fs.stat(pathAbsolute);
                     const uuid = createUuid();
@@ -151,7 +182,7 @@ export default async function (buffer, mediaData, options) {
                         extension,
                         path: pathRelative,
                         stat
-                    })
+                    });
                     uuidCreated.push(uuid);
                     break;
                 }
@@ -167,11 +198,23 @@ export default async function (buffer, mediaData, options) {
                 const fileNameRoot = type === "custom" ? name : type;
                 for (const size of imageConvertSize) {
                     const fileName = `${fileNameRoot}_${size.name}`;
-                    const pathAbsolute = makePathAbsolute(path.join(pathRelative, `${fileName}.${convertExtension}`), "media");
-                    const bufferResize = await file.image.resize(buffer, extension, convertExtension, size.width);
+                    const pathAbsolute = makePathAbsolute(
+                        path.join(
+                            pathRelative,
+                            `${fileName}.${convertExtension}`
+                        ),
+                        "media"
+                    );
+                    const bufferResize = await file.image.resize(
+                        buffer,
+                        extension,
+                        convertExtension,
+                        size.width
+                    );
                     await file.system.writeFile(bufferResize, pathAbsolute);
                     const stat = await fs.stat(pathAbsolute);
-                    const { width, height } = await file.image.getDimensions(bufferResize);
+                    const { width, height } =
+                        await file.image.getDimensions(bufferResize);
                     await writeToDatabase({
                         name: fileName,
                         extension: convertExtension,
@@ -180,10 +223,20 @@ export default async function (buffer, mediaData, options) {
                         resize: "version",
                         width,
                         height
-                    })
+                    });
                 }
-                const pathAbsolute = makePathAbsolute(path.join(pathRelative, `${fileNameRoot}.${convertExtension}`), "media");
-                const bufferConvert = await file.image.convert(buffer, extension, convertExtension);
+                const pathAbsolute = makePathAbsolute(
+                    path.join(
+                        pathRelative,
+                        `${fileNameRoot}.${convertExtension}`
+                    ),
+                    "media"
+                );
+                const bufferConvert = await file.image.convert(
+                    buffer,
+                    extension,
+                    convertExtension
+                );
                 await file.system.writeFile(bufferConvert, pathAbsolute);
                 const stat = await fs.stat(pathAbsolute);
                 const isOriginal = convertExtension === "png";
@@ -194,34 +247,36 @@ export default async function (buffer, mediaData, options) {
                     path: pathRelative,
                     stat,
                     resize: isOriginal ? "original" : "version"
-                })
+                });
             }
             uuidCreated.push(originalFileUuid);
-            await database.resource_has_resource.all.update("file", originalFileUuid, "version", uuidCreated.map(function(item) {
-                return {
-                    target_resource_uuid: item,
-                    target_resource: "file"
-                }
-            }))
+            await database.resource_has_resource.all.update(
+                "file",
+                originalFileUuid,
+                "version",
+                uuidCreated.map(function (item) {
+                    return {
+                        target_resource_uuid: item,
+                        target_resource: "file"
+                    };
+                })
+            );
         }
 
         /**
-         * 
-         * @param {object} fileData 
+         *
+         * @param {object} fileData
          * @returns {Promise<void>}
          */
         async function writeToDatabase(fileData) {
-            const {
-                uuid,
-                name,
-                extension,
-                path,
-                stat,
-                resize,
-                height,
-                width
-            } = fileData;
-            const fileExisting = await database.file.data.getByNameExtensionAndPath(name, extension, path);
+            const { uuid, name, extension, path, stat, resize, height, width } =
+                fileData;
+            const fileExisting =
+                await database.file.data.getByNameExtensionAndPath(
+                    name,
+                    extension,
+                    path
+                );
             if (fileExisting) {
                 const fileDataReplacement = {
                     uuid: fileExisting.uuid,
@@ -232,10 +287,10 @@ export default async function (buffer, mediaData, options) {
                     config: fileExisting.config,
                     active: fileExisting.active,
                     updated_by: created_by
-                }
+                };
                 await database.file.data.replace(fileDataReplacement);
                 uuidUpdated.push(fileExisting.uuid);
-                return
+                return;
             }
             /** @type {object | null} */
             let config = {};
@@ -265,11 +320,15 @@ export default async function (buffer, mediaData, options) {
                 config,
                 created_at: stat.ctime,
                 created_by
-            })
+            });
         }
 
         // allow control over caching
-        if (!options || options.rebuild_cache === undefined || options.rebuild_cache === true) {  
+        if (
+            !options ||
+            options.rebuild_cache === undefined ||
+            options.rebuild_cache === true
+        ) {
             if (uuidCreated.length > 0) {
                 for (const uuid of uuidCreated) {
                     await addResource("file", uuid);
@@ -279,13 +338,13 @@ export default async function (buffer, mediaData, options) {
                 for (const uuid of uuidUpdated) {
                     await updateResource("file", uuid);
                 }
-            } 
+            }
             await core.cache.session.rebuild();
             initializeMediaCache();
             rebuildAliasMap();
         }
-        return true
-    } catch(error) {
-        throw error
+        return true;
+    } catch (error) {
+        throw error;
     }
 }

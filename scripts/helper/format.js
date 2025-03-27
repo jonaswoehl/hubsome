@@ -2,12 +2,12 @@ import * as date from "../shared/date.js";
 import hook from "../hook/index.js";
 
 /**
- * 
- * @param {string} method 
- * @param {string} format 
- * @param {string | number} value 
- * @param {object} options 
- * @returns 
+ *
+ * @param {string} method
+ * @param {string} format
+ * @param {string | number} value
+ * @param {object} options
+ * @returns
  */
 export default function (method, format, value, options) {
     try {
@@ -17,31 +17,34 @@ export default function (method, format, value, options) {
             options = arguments[2];
         }
         if (!value) {
-            throw `invalid value ${value}`
+            throw `invalid value ${value}`;
         }
         const localeStringOptions = {
             minimumFractionDigits: options?.hash?.decimal ?? 2,
             maximumFractionDigits: options?.hash?.decimal ?? 2
-        }
+        };
         switch (method) {
             case "number":
                 if (typeof value !== "number") {
-                    value = parseFloat(value)
+                    value = parseFloat(value);
                 }
-                return value.toLocaleString("de-DE", localeStringOptions)
+                return value.toLocaleString("de-DE", localeStringOptions);
             case "currency":
                 if (typeof value !== "number") {
-                    value = parseFloat(value)
+                    value = parseFloat(value);
                 }
                 switch (format) {
                     case "eur":
                         localeStringOptions.style = "currency";
                         localeStringOptions.currency = "EUR";
-                        return value.toLocaleString("de-DE", localeStringOptions);
+                        return value.toLocaleString(
+                            "de-DE",
+                            localeStringOptions
+                        );
                 }
             case "file_size":
                 if (typeof value !== "number") {
-                    value = parseFloat(value)
+                    value = parseFloat(value);
                 }
                 const megaByte = value / (1024 * 1024);
                 // default
@@ -60,11 +63,11 @@ export default function (method, format, value, options) {
                         break;
                     default:
                         if (megaByte > 1024) {
-                          fileSizeConverted = megaByte / 1024;
-                          unit = "gb";
-                        } else if (megaByte < 1 ) {
-                          fileSizeConverted = megaByte * 1024;
-                          unit = "kb";
+                            fileSizeConverted = megaByte / 1024;
+                            unit = "gb";
+                        } else if (megaByte < 1) {
+                            fileSizeConverted = megaByte * 1024;
+                            unit = "kb";
                         }
                         break;
                 }
@@ -72,12 +75,15 @@ export default function (method, format, value, options) {
             case "date":
                 // convert to date object
                 for (const item of ["month", "year"]) {
-                    if (!options.hash?.[item] || typeof options.hash[item] === "number") {
-                        continue
-                    } 
-                    options.hash[item] = parseInt(options.hash[item])
+                    if (
+                        !options.hash?.[item] ||
+                        typeof options.hash[item] === "number"
+                    ) {
+                        continue;
+                    }
+                    options.hash[item] = parseInt(options.hash[item]);
                 }
-                result = date.format(new Date(value), format, options.hash)
+                result = date.format(new Date(value), format, options.hash);
                 break;
             case "time":
                 switch (format) {
@@ -85,13 +91,13 @@ export default function (method, format, value, options) {
                         result = value;
                         break;
                     case "s":
-                        result = `${parseFloat((parseInt(value) / 1000).toFixed(2))} s`
+                        result = `${parseFloat((parseInt(value) / 1000).toFixed(2))} s`;
                         break;
                     case "min":
-                        result = `${parseFloat((parseInt(value) / (1000 * 60)).toFixed(2))} min`
+                        result = `${parseFloat((parseInt(value) / (1000 * 60)).toFixed(2))} min`;
                         break;
                     case "h":
-                        result = `${parseFloat((parseInt(value) / (1000 * 60 * 60)).toFixed(2))} h`
+                        result = `${parseFloat((parseInt(value) / (1000 * 60 * 60)).toFixed(2))} h`;
                         break;
                 }
                 break;
@@ -115,17 +121,17 @@ export default function (method, format, value, options) {
                 result = hook["render/barcode"](format, value, options.hash);
                 break;
             default:
-                throw `unsupported method ${method}`
-            }
-            return result
-        } catch (error) {
-            return ""
+                throw `unsupported method ${method}`;
         }
+        return result;
+    } catch (error) {
+        return "";
     }
+}
 
 function decimalDotToComma(value) {
     if (typeof value === "number") {
-        value = value.toString()
+        value = value.toString();
     }
     return value.replace(/\.|\,/gm, function (match) {
         switch (match) {

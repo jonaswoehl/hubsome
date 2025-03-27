@@ -8,7 +8,7 @@ const database = {
             update
         }
     }
-}
+};
 
 const core = {
     cache: {
@@ -16,23 +16,21 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Global} globalData 
+ *
+ * @param {import("@hubsome/types").Global} globalData
  * @returns {Promise<import("@hubsome/types").Global>} the updated global dataset
  */
 export default async function (globalData) {
     try {
-        const {
-            uuid
-        } = globalData;
+        const { uuid } = globalData;
         await database.global.data.update(globalData);
         await updateResource("global", uuid);
         await core.cache.session.rebuild();
-        return getResourceByKey("global", "uuid", uuid)
+        return getResourceByKey("global", "uuid", uuid);
     } catch (error) {
-        throw error
+        throw error;
     }
 }

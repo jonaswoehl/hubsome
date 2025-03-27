@@ -17,7 +17,7 @@ export default async function (target, options, utility) {
             active: undefined,
             updated_by,
             field: []
-        }
+        };
         for (const item of target) {
             switch (item.attributes.name) {
                 case "gender":
@@ -32,22 +32,30 @@ export default async function (target, options, utility) {
                 default:
                     if (item.attributes.name in userData) {
                         userData[item.attributes.name] = item.value;
-                        continue
+                        continue;
                     }
                     userData.field.push({
                         code: item.attributes.name,
                         value: item.value
-                    })
+                    });
                     break;
             }
         }
         await hook["user/update"](userData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Benutzer ${userData.first_name} ${userData.last_name} erfolgreich aktualisiert.`);
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Benutzer ${userData.first_name} ${userData.last_name} erfolgreich aktualisiert.`
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Aktualisieren des Benutzers: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Aktualisieren des Benutzers: ${error}`
+        );
+        throw error;
     }
 }

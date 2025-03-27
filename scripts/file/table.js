@@ -1,14 +1,14 @@
 import ExcelJS from "exceljs";
 
 /**
-*
-* @param {object[]} column
-* @param {object[]} row
-* @param {object} [options]
-* @param {string} [options.format]
-* @param {string} [options.sheet_name]
-* @returns
-*/
+ *
+ * @param {object[]} column
+ * @param {object[]} row
+ * @param {object} [options]
+ * @param {string} [options.format]
+ * @param {string} [options.sheet_name]
+ * @returns
+ */
 async function create(column, row, options) {
     try {
         if (!column) {
@@ -21,7 +21,7 @@ async function create(column, row, options) {
             throw "row data must be of type array";
         }
         if (!options) {
-            options = {}
+            options = {};
         }
         if (!options.format) {
             options.format = "xlsx";
@@ -35,7 +35,7 @@ async function create(column, row, options) {
         for (const item of column) {
             columns.push({
                 key: item.id,
-                header: item.name,
+                header: item.name
             });
         }
         worksheet.columns = columns;
@@ -47,9 +47,9 @@ async function create(column, row, options) {
 }
 
 /**
- * 
- * @param {Buffer} fileBuffer 
- * @param {"xlsx"} fileType 
+ *
+ * @param {Buffer} fileBuffer
+ * @param {"xlsx"} fileType
  * @returns {Promise<Workbook>}
  */
 async function read(fileBuffer, fileType) {
@@ -62,4 +62,4 @@ async function read(fileBuffer, fileType) {
     }
 }
 
-export { create, read }
+export { create, read };

@@ -6,7 +6,7 @@ const database = {
             remove
         }
     }
-}
+};
 
 import { initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
@@ -17,26 +17,22 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} uuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} uuid
  * @returns {Promise<void>}
  */
 export default async function (uuid, resourceCode) {
-    try {
-        const sharedData = await database.shared.data.get(uuid, resourceCode);
-        if (!sharedData) {
-            throw `shared with uuid ${uuid} not found`
-        }
-        await database.shared.data.remove(uuid, resourceCode);
-        await deleteForResource(resourceCode, uuid);
-        for (const resource of ["file", "resource"]) {
-            await initializeResource(resource)
-        }
-        await core.cache.session.rebuild();
-    } catch(error) {
-        throw error
+    const sharedData = await database.shared.data.get(uuid, resourceCode);
+    if (!sharedData) {
+        throw `shared with uuid ${uuid} not found`;
     }
+    await database.shared.data.remove(uuid, resourceCode);
+    await deleteForResource(resourceCode, uuid);
+    for (const resource of ["file", "resource"]) {
+        await initializeResource(resource);
+    }
+    await core.cache.session.rebuild();
 }

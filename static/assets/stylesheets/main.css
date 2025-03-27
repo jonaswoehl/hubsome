@@ -58,7 +58,7 @@ textarea {
     resize: none;
 }
 
-input[type=color] {
+input[type="color"] {
     padding: 0;
 }
 
@@ -67,6 +67,12 @@ button.no-style {
     border: unset;
     display: inline-block;
     width: unset;
+}
+
+button:has(> .icon ~ span) {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
 }
 
 h1,
@@ -161,12 +167,12 @@ body {
             gap: 1rem;
             place-items: center;
             margin: auto 0;
-    
+
             & .avatar {
                 background-color: var(--color-primary-light);
             }
         }
-    
+
         & #sidebar-main {
             display: grid;
             grid-template-rows: 1fr auto;
@@ -174,29 +180,29 @@ body {
             gap: var(--layout-site-padding);
             margin-right: var(--layout-site-padding);
             height: 100%;
-    
+
             & nav {
                 display: flex;
                 flex-direction: column;
                 gap: 1rem;
-    
+
                 & .title {
                     display: flex;
                     align-items: center;
                 }
-    
+
                 & .icon {
                     height: 1rem;
                     display: inline-block;
                     max-height: 1rem;
                     width: 1rem;
                     margin-right: 1rem;
-    
+
                     & * {
                         fill: var(--color-primary-dark);
                     }
                 }
-    
+
                 & .group {
                     .items {
                         display: flex;
@@ -209,7 +215,7 @@ body {
                         padding: 0 2.2rem;
                         pointer-events: none;
                     }
-    
+
                     &:hover .items {
                         opacity: 1;
                         max-height: 100vh;
@@ -405,6 +411,11 @@ body {
     }
 }
 
+body:not([data-theme-background="blank"]) .tile {
+    background-color: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(20px);
+}
+
 .tile {
     padding: 2rem;
     background-color: var(--color-primary-light);
@@ -492,6 +503,11 @@ input {
 }
 
 .icon-share :is(path, line) {
+    stroke: var(--color-primary-dark);
+}
+
+.icon-incognito path {
+    fill: var(--color-primary-dark);
     stroke: var(--color-primary-dark);
 }
 

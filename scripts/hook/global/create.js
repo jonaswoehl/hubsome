@@ -9,7 +9,7 @@ const database = {
             create
         }
     }
-}
+};
 
 const core = {
     cache: {
@@ -17,12 +17,12 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Global} globalData 
- * @param {object} [options] 
+ *
+ * @param {import("@hubsome/types").Global} globalData
+ * @param {object} [options]
  * @param {boolean} [options.cache_rebuild] skip rebuilding the core cache, can be helpful for performance improvements when batch creating
  * @returns {Promise<import("@hubsome/types").Global>}
  */
@@ -32,12 +32,12 @@ export default async function (globalData, options) {
         globalData.uuid = uuid;
         await database.global.data.create(globalData);
         if (options?.cache_rebuild === false) {
-            return
+            return;
         }
         await addResource("global", uuid);
         await core.cache.session.rebuild();
-        return getResourceByKey("global", "uuid", uuid)
+        return getResourceByKey("global", "uuid", uuid);
     } catch (error) {
-        throw error
+        throw error;
     }
 }

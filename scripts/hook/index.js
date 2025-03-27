@@ -148,6 +148,10 @@ import tokenDelete from "./token/delete.js";
 import taxRateCreate from "./tax_rate/create.js";
 import taxRateDelete from "./tax_rate/delete.js";
 import taxRateUpdate from "./tax_rate/update.js";
+import templateCreate from "./template/create.js";
+import templateDelete from "./template/delete.js";
+import templateUpdate from "./template/update.js";
+import templateValidate from "./template/validate.js";
 import unitCreate from "./unit/create.js";
 import unitDelete from "./unit/delete.js";
 import unitUpdate from "./unit/update.js";
@@ -253,9 +257,12 @@ export default {
     "payment_method/paypal/get-access-token": paymentMethodPayPalGetAccessToken,
     "payment_method/paypal/create-order": paymentMethodPayPalCreateOrder,
     "payment_method/paypal/get-script-tag": paymentMethodPayPalGetScriptTag,
-    "payment_method/paypal/get-article-script-tag": paymentMethodPayPalGetArticleScriptTag,
-    "payment_method/paypal/get-cart-script-tag": paymentMethodPayPalGetCartScriptTag,
-    "payment_method/paypal/get-order-confirmation": paymentMethodPayPalGetOrderConfirmation,
+    "payment_method/paypal/get-article-script-tag":
+        paymentMethodPayPalGetArticleScriptTag,
+    "payment_method/paypal/get-cart-script-tag":
+        paymentMethodPayPalGetCartScriptTag,
+    "payment_method/paypal/get-order-confirmation":
+        paymentMethodPayPalGetOrderConfirmation,
     "policy/create": policyCreate,
     "policy/delete": policyDelete,
     "policy/update": policyUpdate,
@@ -306,6 +313,10 @@ export default {
     "tax_rate/create": taxRateCreate,
     "tax_rate/delete": taxRateDelete,
     "tax_rate/update": taxRateUpdate,
+    "template/create": templateCreate,
+    "template/delete": templateDelete,
+    "template/update": templateUpdate,
+    "template/validate": templateValidate,
     "token/create": tokenCreate,
     "token/delete": tokenDelete,
     "unit/create": unitCreate,
@@ -314,5 +325,5 @@ export default {
     "theme/set-active": themeSetActive,
     "user/create": userCreate,
     "user/delete": userDelete,
-    "user/update": userUpdate,
-}
+    "user/update": userUpdate
+};

@@ -6,7 +6,7 @@ const database = {
             remove
         }
     }
-}
+};
 
 import { initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
@@ -17,23 +17,22 @@ const core = {
             rebuild
         }
     }
-}
-
+};
 
 export default async function (uuid) {
     try {
         const advisorData = await database.advisor.data.get(uuid);
         if (!advisorData) {
-            throw `advisor with uuid ${uuid} not found`
+            throw `advisor with uuid ${uuid} not found`;
         }
         await database.advisor.data.remove(uuid);
         await deleteForResource("advisor", uuid);
         for (const resource of ["advisor", "division", "file"]) {
-            await initializeResource(resource)
+            await initializeResource(resource);
         }
         await core.cache.session.rebuild();
-        return true
-    } catch(error) {
-        throw error
+        return true;
+    } catch (error) {
+        throw error;
     }
 }

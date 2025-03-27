@@ -22,9 +22,13 @@ const database = {
             create: createMember
         }
     }
-}
+};
 import extract from "../field/extract.js";
-import { getResourceByKey, addResource, initializeResource } from "../../core/cache/core.js";
+import {
+    getResourceByKey,
+    addResource,
+    initializeResource
+} from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -32,11 +36,11 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Member | import("@hubsome/types").MemberTemplate} memberData 
+ *
+ * @param {import("@hubsome/types").Member | import("@hubsome/types").MemberTemplate} memberData
  * @param {import("@hubsome/types").ResourceIdentifier} [resourceCode] in case a custom resource based on the member template should be created
  * @returns {Promise<import("@hubsome/types").Member | import("@hubsome/types").MemberTemplate>}
  */
@@ -45,21 +49,33 @@ export default async function (memberData, resourceCode) {
         const uuid = createUuid();
         memberData.uuid = uuid;
         await database.member.data.create(memberData, resourceCode);
-        const fieldsExtracted = await extract(resourceCode ?? "member", memberData);
+        const fieldsExtracted = await extract(
+            resourceCode ?? "member",
+            memberData
+        );
         for (const { code, value } of fieldsExtracted ?? []) {
             const fieldData = await database.field.data.getByCode(code);
             if (!fieldData) {
-                throw `field with code ${code} not found`
+                throw `field with code ${code} not found`;
             }
-            await database.field.shared.updateResourceField(resourceCode, uuid, value, fieldData);
+            await database.field.shared.updateResourceField(
+                resourceCode,
+                uuid,
+                value,
+                fieldData
+            );
         }
-        await addResource("member", uuid, resourceCode ? { resource_alias: resourceCode } : undefined);
+        await addResource(
+            "member",
+            uuid,
+            resourceCode ? { resource_alias: resourceCode } : undefined
+        );
         if (resourceCode) {
             await initializeResource("resource");
         }
         await core.cache.session.rebuild();
-        return getResourceByKey(resourceCode ?? "member", "uuid", uuid)
-    } catch(error) {
-        throw error
+        return getResourceByKey(resourceCode ?? "member", "uuid", uuid);
+    } catch (error) {
+        throw error;
     }
 }

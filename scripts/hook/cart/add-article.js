@@ -7,11 +7,11 @@ const database = {
             add
         }
     }
-}
+};
 import get from "./get.js";
 const hook = {
     "cart/get": get
-}
+};
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -19,21 +19,30 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 /**
  * adds one unit of an article to the requested cart
- * @param {import("@hubsome/types").ResourceUUID} cartUuid 
- * @param {import("@hubsome/types").ResourceUUID} articleUuid 
+ * @param {import("@hubsome/types").ResourceUUID} cartUuid
+ * @param {import("@hubsome/types").ResourceUUID} articleUuid
  */
-export default async function(cartUuid, articleUuid) {
+export default async function (cartUuid, articleUuid) {
     try {
         const cartData = await hook["cart/get"](cartUuid);
-        await database.resource_has_resource.data.add(cartUuid, "cart", articleUuid, "article", "article");
+        await database.resource_has_resource.data.add(
+            cartUuid,
+            "cart",
+            articleUuid,
+            "article",
+            "article"
+        );
         await updateResource("cart", cartUuid);
-        await updateSessionResourceCart(cartData.resource_uuid, cartData.resource);
+        await updateSessionResourceCart(
+            cartData.resource_uuid,
+            cartData.resource
+        );
         await core.cache.session.rebuild("backend");
-    } catch(error) {
-        throw error
+    } catch (error) {
+        throw error;
     }
 }

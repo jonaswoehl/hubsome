@@ -1,4 +1,8 @@
-import { getResourceByKey, initializeResource, updateResource } from "../../core/cache/core.js";
+import {
+    getResourceByKey,
+    initializeResource,
+    updateResource
+} from "../../core/cache/core.js";
 import { get, update } from "../../database/field/data.js";
 const database = {
     field: {
@@ -7,7 +11,7 @@ const database = {
             update
         }
     }
-}
+};
 import { rebuild } from "../../core/cache/session.js";
 const core = {
     cache: {
@@ -15,25 +19,22 @@ const core = {
             rebuild
         }
     }
-}
+};
 import { index } from "../../locale/dictionary.js";
 const locale = {
     dictionary: {
         index
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Field} fieldData 
+ *
+ * @param {import("@hubsome/types").Field} fieldData
  * @returns {Promise<import("@hubsome/types").Field>}
  */
 export default async function (fieldData) {
     try {
-        const {
-            uuid,
-            resource
-        } = fieldData;
+        const { uuid, resource } = fieldData;
         const fieldDataBefore = await database.field.data.get(uuid);
         await database.field.data.update(fieldData);
         await updateResource("field", uuid);
@@ -41,11 +42,11 @@ export default async function (fieldData) {
             await locale.dictionary.index(fieldData.resource);
         }
         if (fieldDataBefore.code !== fieldData.code) {
-            await initializeResource(resource)
+            await initializeResource(resource);
         }
         await core.cache.session.rebuild();
-        return getResourceByKey("field", "uuid", uuid)
-    } catch(error) {
-        throw error
+        return getResourceByKey("field", "uuid", uuid);
+    } catch (error) {
+        throw error;
     }
 }

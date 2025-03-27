@@ -10,16 +10,24 @@ export default async function (target, options, utility) {
             created_by
         };
         for (const item of target) {
-            postData[item.attributes.name] = item.value
+            postData[item.attributes.name] = item.value;
         }
         await hook["post/create"](postData);
         await client.refresh(".resource-list");
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Beitrag ${postData.slug} erfolgreich erstellt.`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Beitrag ${postData.slug} erfolgreich erstellt.`
+        );
         client.execute("toggleOverlay", "#overlay-post-create", false);
-    } catch(error) {
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Erstellen des Beitrags: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Erstellen des Beitrags: ${error}`
+        );
+        throw error;
     }
 }

@@ -8,14 +8,14 @@ export default async function (target, options, utility) {
             code: undefined,
             name: undefined,
             created_by
-        }
+        };
         for (const item of target) {
             if (item.attributes.name in navigationData === false) {
-                continue
+                continue;
             }
             navigationData[item.attributes.name] = item.value;
         }
         await hook["navigation/create"](navigationData);
         await client.refresh();
-    } catch(error) {}
+    } catch (error) {}
 }

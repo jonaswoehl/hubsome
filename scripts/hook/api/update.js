@@ -7,7 +7,7 @@ const database = {
             update
         }
     }
-}
+};
 import { rebuild } from "../../core/cache/session.js";
 import { getResourceByKey, updateResource } from "../../core/cache/core.js";
 const core = {
@@ -16,24 +16,22 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").API} apiData 
+ *
+ * @param {import("@hubsome/types").API} apiData
  * @returns {Promise<import("@hubsome/types").API>} the updated api dataset taken from the core cache
  */
 export default async function (apiData) {
     try {
-        const {
-            uuid
-        } = apiData;
+        const { uuid } = apiData;
         await database.api.data.update(apiData);
         await updateExtendableResources("api", apiData, extendableResources);
         await updateResource("api", apiData.uuid);
         await core.cache.session.rebuild();
-        return getResourceByKey("api", "uuid", uuid)
+        return getResourceByKey("api", "uuid", uuid);
     } catch (error) {
-        throw error
+        throw error;
     }
 }

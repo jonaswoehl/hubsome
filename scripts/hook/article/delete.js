@@ -6,7 +6,7 @@ const database = {
             remove
         }
     }
-}
+};
 import { initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 const core = {
@@ -15,12 +15,12 @@ const core = {
             rebuild
         }
     }
-}
+};
 import deleteForResource from "../file/media/delete-for-resource.js";
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} articleUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} articleUuid
  * @returns {Promise<void>}
  */
 export default async function (articleUuid) {
@@ -29,10 +29,10 @@ export default async function (articleUuid) {
         await sharedRemove(articleUuid, "article");
         await deleteForResource("article", articleUuid);
         for (const resource of ["article", "file"]) {
-            await initializeResource(resource)
+            await initializeResource(resource);
         }
         await core.cache.session.rebuild();
-    } catch(error) {
-        throw error
+    } catch (error) {
+        throw error;
     }
 }

@@ -8,16 +8,24 @@ export default async function (target, options, utility) {
             created_by
         };
         for (const item of target) {
-            pageData[item.attributes.name] = item.value
+            pageData[item.attributes.name] = item.value;
         }
         await hook["page/create"](pageData);
         await client.refresh(".resource-list");
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Seite ${pageData.slug} erfolgreich erstellt.`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Seite ${pageData.slug} erfolgreich erstellt.`
+        );
         client.execute("toggleOverlay", "#overlay-page-create", false);
-    } catch(error) {
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Erstellen der Seite: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Erstellen der Seite: ${error}`
+        );
+        throw error;
     }
 }

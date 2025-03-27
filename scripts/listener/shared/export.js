@@ -9,7 +9,7 @@ export default async function (target, options, utility) {
             text_format: null,
             sheet_name: null,
             data_format: null
-        }
+        };
         const uuidRequested = [];
         const regexField = /^field_/gm;
         for (const item of target) {
@@ -19,31 +19,43 @@ export default async function (target, options, utility) {
                     exportOptions[item.attributes.name] = item.value;
                     break;
                 case "raw":
-                    exportOptions.data_format = item.value ? "raw": "default";
+                    exportOptions.data_format = item.value ? "raw" : "default";
                     break;
                 case "resource-list-select":
                     for (const uuid of item.value.split(",")) {
-                        uuidRequested.push(uuid)
+                        uuidRequested.push(uuid);
                     }
                     break;
                 default:
                     if (item.value && regexField.test(item.attributes.name)) {
-                        const fieldName = item.attributes.name.replace(regexField, "");
+                        const fieldName = item.attributes.name.replace(
+                            regexField,
+                            ""
+                        );
                         properties.push({
                             id: fieldName,
                             name: fieldName
-                        })
+                        });
                     }
                     break;
             }
         }
-        const buffer = await hook["export/resource/create"](uuidRequested, options.resource_alias ?? options.resource, properties, exportOptions);
+        const buffer = await hook["export/resource/create"](
+            uuidRequested,
+            options.resource_alias ?? options.resource,
+            properties,
+            exportOptions
+        );
         client.execute("toggleLoadingOverlay", false);
         client.download(buffer, `export.${exportOptions.format}`);
-    } catch(error) {
-        console.log(error)
+    } catch (error) {
+        console.log(error);
         client.execute("toggleLoadingOverlay", false);
         client.execute("toggleProgressOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Import: ${error}`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Import: ${error}`
+        );
     }
 }

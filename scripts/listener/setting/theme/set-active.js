@@ -7,8 +7,12 @@ export default async function (target, options, utility) {
         await hook["theme/set-active"](uuid);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-    } catch(error) {
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Aktualisieren des Themes: ${error}`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Aktualisieren des Themes: ${error}`
+        );
     }
 }

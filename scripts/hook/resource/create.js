@@ -14,7 +14,7 @@ const database = {
             createTable
         }
     }
-}
+};
 
 import { rebuild } from "../../core/cache/session.js";
 
@@ -24,25 +24,26 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 import { getResourceByKey, initializeResource } from "../../core/cache/core.js";
 
 import { create as createUuid } from "../../shared/uuid.js";
 
 /**
- * 
- * @param {import("@hubsome/types").Resource} resourceData 
+ *
+ * @param {import("@hubsome/types").Resource} resourceData
  * @returns {Promise<import("@hubsome/types").Resource>}
  */
 export default async function (resourceData) {
     const {
-        default: {
-            column: schema
-        }
+        default: { column: schema }
     } = await import(`../../database/${resourceData.template}/setup.js`);
-    if (resourceData.backend_component_type && !typeValid.includes(resourceData.backend_component_type)) {
-        throw `invalid navigation group ${resourceData.backend_component_type}; valid groups are ${typeValid.join(", ")}`
+    if (
+        resourceData.backend_component_type &&
+        !typeValid.includes(resourceData.backend_component_type)
+    ) {
+        throw `invalid navigation group ${resourceData.backend_component_type}; valid groups are ${typeValid.join(", ")}`;
     }
     await database.setup.initialize.createTable(resourceData.code, schema);
     const uuid = createUuid();
@@ -51,10 +52,10 @@ export default async function (resourceData) {
     await initializeResource("resource");
     if (resourceData?.field?.length > 0) {
         for (const fieldData of resourceData.field) {
-            await fieldCreate(fieldData)
+            await fieldCreate(fieldData);
         }
         await initializeResource("field");
     }
     await core.cache.session.rebuild();
-    return getResourceByKey("resource", "uuid", uuid)
+    return getResourceByKey("resource", "uuid", uuid);
 }

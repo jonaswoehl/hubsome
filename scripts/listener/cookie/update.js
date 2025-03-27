@@ -16,7 +16,7 @@ export default async function (target, options, utility) {
             active: undefined,
             field: [],
             updated_by
-        }
+        };
         for (const item of target) {
             switch (item.attributes.name) {
                 case "business":
@@ -25,21 +25,29 @@ export default async function (target, options, utility) {
                 default:
                     if (item.attributes.name in cookieData) {
                         cookieData[item.attributes.name] = item.value;
-                        continue
+                        continue;
                     }
                     cookieData.field.push({
                         code: item.attributes.name,
                         value: item.value
-                    })
+                    });
                     break;
             }
         }
         await hook["cookie/update"](cookieData);
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Cookie ${cookieData.name} erfolgreich aktualisiert.`);
-    } catch(error) {
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Cookie ${cookieData.name} erfolgreich aktualisiert.`
+        );
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Bearbeiten des Cookies: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Bearbeiten des Cookies: ${error}`
+        );
+        throw error;
     }
 }

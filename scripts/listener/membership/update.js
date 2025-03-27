@@ -1,4 +1,1 @@
-
-export default function (target, options, utility) {
-    
-}
+export default function (target, options, utility) {}

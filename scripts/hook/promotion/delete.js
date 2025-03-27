@@ -7,7 +7,7 @@ const database = {
             remove
         }
     }
-}
+};
 
 import { rebuild } from "../../core/cache/session.js";
 import { initializeResource } from "../../core/cache/core.js";
@@ -17,11 +17,11 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} uuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} uuid
  * @returns {Promise<void>}
  */
 export default async function (uuid) {
@@ -29,10 +29,10 @@ export default async function (uuid) {
         await database.promotion.data.remove(uuid);
         await deleteForResource("promotion", uuid);
         for (const resource of ["file", "promotion"]) {
-            await initializeResource(resource)
+            await initializeResource(resource);
         }
         await core.cache.session.rebuild();
-    } catch(error) {
-        throw error
+    } catch (error) {
+        throw error;
     }
 }

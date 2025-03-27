@@ -5,7 +5,7 @@ const database = {
             create
         }
     }
-}
+};
 import { addResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 import { getResourceByKey } from "../../core/cache/core.js";
@@ -15,17 +15,17 @@ const core = {
             rebuild
         }
     }
-}
+};
 import { create as createUuid } from "../../shared/uuid.js";
 const shared = {
     uuid: {
         create: createUuid
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Cookie} cookieData 
+ *
+ * @param {import("@hubsome/types").Cookie} cookieData
  * @returns {Promise<import("@hubsome/types").Cookie>}
  */
 export default async function (cookieData) {
@@ -35,8 +35,8 @@ export default async function (cookieData) {
         await database.cookie.data.create(cookieData);
         await addResource("cookie", uuid);
         await core.cache.session.rebuild();
-        return getResourceByKey("cookie", "uuid", uuid)
-    } catch(error) {
-        throw error
+        return getResourceByKey("cookie", "uuid", uuid);
+    } catch (error) {
+        throw error;
     }
 }

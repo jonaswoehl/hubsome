@@ -7,7 +7,7 @@ const core = {
     context: coreContext,
     engine: coreEngine,
     server: coreServer
-}
+};
 import * as linkage from "../linkage/index.js";
 import * as locale from "../locale/index.js";
 import * as theme from "../theme/index.js";
@@ -32,7 +32,7 @@ const maintenanceStatus = {
     },
     started_at: new Date(),
     updated_at: new Date()
-}
+};
 
 /**
  * executes the boot sequence of the whole app
@@ -80,23 +80,38 @@ async function buildCache() {
         logPerformance("helper");
         await core.server.ssh.create();
         // client scripts
-        const clientScripts = await fs.readdir(path.join(config.app.root, config.app.runtime.path, config.app.runtime.directory));
+        const clientScripts = await fs.readdir(
+            path.join(
+                config.app.root,
+                config.app.runtime.path,
+                config.app.runtime.directory
+            )
+        );
         const regexExtension = /(?<!\.min)\.js$/gm;
         for (const script of clientScripts) {
             if (!regexExtension.test(script)) {
-                continue
+                continue;
             }
-            const filePath = path.join(config.app.root, config.app.runtime.path, config.app.runtime.directory, script);
+            const filePath = path.join(
+                config.app.root,
+                config.app.runtime.path,
+                config.app.runtime.directory,
+                script
+            );
             const scriptContent = await fs.readFile(filePath, {
                 encoding: "utf-8"
             });
             const { code } = await minify(scriptContent);
             if (!code) {
-                continue
+                continue;
             }
-            await fs.writeFile(filePath.replace(regexExtension, ".min.js"), code, {
-                encoding: "utf-8"
-            })
+            await fs.writeFile(
+                filePath.replace(regexExtension, ".min.js"),
+                code,
+                {
+                    encoding: "utf-8"
+                }
+            );
         }
         logPerformance("client scripts", "minified");
         linkage.client.initialize();
@@ -106,24 +121,26 @@ async function buildCache() {
         if (extension) {
             for (const item of extension) {
                 if (!item.config.setting?.core?.callback?.boot) {
-                    continue
+                    continue;
                 }
-                extensionAll[item.code][item.config.setting.core.callback.boot](await core.context.shared.get(null, "frontend"))
+                extensionAll[item.code][item.config.setting.core.callback.boot](
+                    await core.context.shared.get(null, "frontend")
+                );
             }
         }
         setMaintenanceStatus("extension");
         try {
             await hook["setup/complete"]();
-        } catch(error) {}
+        } catch (error) {}
         core.cache.session.clear();
         setMaintenanceMode(false);
-    } catch(error) {
-        throw error
+    } catch (error) {
+        throw error;
     }
 }
 
 /**
- * 
+ *
  * @param {boolean} active
  */
 function setMaintenanceMode(active) {
@@ -132,8 +149,8 @@ function setMaintenanceMode(active) {
 }
 
 /**
- * 
- * @param {"theme" | "cache" | "locale" | "extension"} [processCompleted] 
+ *
+ * @param {"theme" | "cache" | "locale" | "extension"} [processCompleted]
  */
 function setMaintenanceStatus(processCompleted) {
     if (processCompleted && processCompleted in maintenanceStatus.processed) {
@@ -143,7 +160,7 @@ function setMaintenanceStatus(processCompleted) {
     let doneProcesses = 0;
     for (const key in maintenanceStatus.processed) {
         if (!maintenanceStatus.processed[key]) {
-            continue
+            continue;
         }
         doneProcesses++;
     }
@@ -156,18 +173,16 @@ function setMaintenanceStatus(processCompleted) {
 
 let referenceTime;
 /**
- * 
- * @param {string} resource 
- * @param {string} [action] 
+ *
+ * @param {string} resource
+ * @param {string} [action]
  */
 function logPerformance(resource, action) {
     const executionTime = performance.now() - referenceTime;
-    console.log(`[scripts/core/boot] ${resource} ${action ?? "cached"} within ${executionTime.toFixed(2)} ms`);
-    referenceTime = performance.now()
+    console.log(
+        `[scripts/core/boot] ${resource} ${action ?? "cached"} within ${executionTime.toFixed(2)} ms`
+    );
+    referenceTime = performance.now();
 }
 
-export { 
-    execute,
-    maintanceMode,
-    maintenanceStatus
-}
+export { execute, maintanceMode, maintenanceStatus };

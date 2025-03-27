@@ -7,12 +7,12 @@ import * as theme from "../../scripts/theme/index.js";
 import * as core from "../../scripts/core/index.js";
 
 router.get("/", function (req, res) {
-    res.render("site/setting/index", {})
-})
+    res.render("site/setting/index", {});
+});
 
 router.get("/core", function (req, res) {
-    res.render("site/setting/core", {})
-})
+    res.render("site/setting/core", {});
+});
 
 router.get("/theme", async function (req, res) {
     const themeActiveData = await database.theme.data.getActive();
@@ -20,12 +20,12 @@ router.get("/theme", async function (req, res) {
     themeActiveData.layout = await theme.active.getLayout();
     res.render("site/setting/theme", {
         theme_active: themeActiveData
-    })
-})
+    });
+});
 
 router.get("/email/template", function (req, res) {
-    res.render("site/email/template", {})
-})
+    res.render("site/email/template", {});
+});
 
 router.get("/system", async function (req, res) {
     const storage = {
@@ -68,14 +68,16 @@ router.get("/system", async function (req, res) {
     // ----------
     const tableSizeAll = await database.setup.utility.getTableAllSize();
     tableSizeAll.forEach(function (tableItem) {
-        storage.table.item[tableItem.name] = new StorageItemInit(tableItem.name);
+        storage.table.item[tableItem.name] = new StorageItemInit(
+            tableItem.name
+        );
         storage.table.item[tableItem.name].size = tableItem.size;
         storage.table.item[tableItem.name].amount = tableItem.amount;
         storage.table.total.size += tableItem.size;
         storage.total.size += tableItem.size;
         storage.table.total.amount += tableItem.amount;
         storage.total.amount += tableItem.amount;
-    })
+    });
     // ----------
     // files
     // ----------
@@ -83,7 +85,9 @@ router.get("/system", async function (req, res) {
     if (fileAll !== null) {
         fileAll.forEach(function (fileItem) {
             if (fileItem.kind in storage.file.item === false) {
-                storage.file.item[fileItem.kind] = new StorageItemInit(fileItem.kind)
+                storage.file.item[fileItem.kind] = new StorageItemInit(
+                    fileItem.kind
+                );
             }
             storage.file.item[fileItem.kind].size += fileItem.size;
             storage.file.total.size += fileItem.size;
@@ -91,7 +95,7 @@ router.get("/system", async function (req, res) {
             storage.file.item[fileItem.kind].amount++;
             storage.file.total.amount++;
             storage.total.amount++;
-        })
+        });
     }
     // --------------------
     // system
@@ -105,8 +109,8 @@ router.get("/system", async function (req, res) {
             this.amount = cacheItem.size;
             this.total = {
                 absolute: 0,
-                relative: 0 / 0 * 100
-            }
+                relative: (0 / 0) * 100
+            };
         }
     }
     const systemData = {
@@ -114,12 +118,15 @@ router.get("/system", async function (req, res) {
         memory: {
             free: {
                 absolute: systemMemoryFree,
-                relative: systemMemoryFree / systemMemoryTotal * 100
+                relative: (systemMemoryFree / systemMemoryTotal) * 100
             },
             total: systemMemoryTotal,
             used: {
                 absolute: systemMemoryTotal - systemMemoryFree,
-                relative: (systemMemoryTotal - systemMemoryFree) / systemMemoryTotal * 100
+                relative:
+                    ((systemMemoryTotal - systemMemoryFree) /
+                        systemMemoryTotal) *
+                    100
             },
             app: {
                 cache: {
@@ -127,39 +134,47 @@ router.get("/system", async function (req, res) {
                     core: new CacheStatInit(core.cache.core.cache)
                 },
                 absolute: appMemmory.rss,
-                relative: appMemmory.rss / (systemMemoryTotal - systemMemoryFree) * 100
+                relative:
+                    (appMemmory.rss / (systemMemoryTotal - systemMemoryFree)) *
+                    100
             }
         },
         type: os.type(),
         architecture: os.arch(),
         cpu: os.cpus()
-    }
+    };
     // calculate the absolute and relative quotas
     calculateQuota("file");
     calculateQuota("table");
     res.render("site/setting/system", {
-        title: [{
-            name: "Einstellungen",
-            link: "/backend/setting"
-        }, {
-            name: "Systeminformationen",
-            link: "/backend/setting/system"
-        }],
+        title: [
+            {
+                name: "Einstellungen",
+                link: "/backend/setting"
+            },
+            {
+                name: "Systeminformationen",
+                link: "/backend/setting/system"
+            }
+        ],
         storage: storage,
         system: systemData
-    })
+    });
 
     /**
-     * 
+     *
      * @param {String} type e.g. "file" or "table"
      */
     function calculateQuota(type) {
         for (let key in storage[type].item) {
-            storage[type].item[key].quota.relative = storage[type].item[key].size / storage[type].total.size * 100;
-            storage[type].item[key].quota.total = storage[type].item[key].size / storage[type].size * 100;
+            storage[type].item[key].quota.relative =
+                (storage[type].item[key].size / storage[type].total.size) * 100;
+            storage[type].item[key].quota.total =
+                (storage[type].item[key].size / storage[type].size) * 100;
         }
-        storage[type].total.quota = storage[type].total.size / storage.total.size * 100;
+        storage[type].total.quota =
+            (storage[type].total.size / storage.total.size) * 100;
     }
-})
+});
 
 export default router;

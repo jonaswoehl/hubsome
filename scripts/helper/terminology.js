@@ -3,14 +3,14 @@ const core = {
     cache: {
         core: coreCache
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").HelperOptions} options 
+ *
+ * @param {import("@hubsome/types").HelperOptions} options
  * @returns {string | null}
  */
-export default function(options) {
+export default function (options) {
     try {
         const setting = core.cache.core.get("setting");
         const resource = core.cache.core.get("resource");
@@ -18,19 +18,24 @@ export default function(options) {
         switch (options.hash.type) {
             case "resource":
                 if (!setting.core.terminology.resource[options.hash.term]) {
-                    const resourceAliasData = resource.find(function(item) {
-                        return item.code === (options.hash.alias || _resource_alias || options.hash.term)
-                    })
+                    const resourceAliasData = resource.find(function (item) {
+                        return (
+                            item.code ===
+                            (options.hash.alias ||
+                                _resource_alias ||
+                                options.hash.term)
+                        );
+                    });
                     if (!resourceAliasData) {
-                        throw `resource ${options.hash.term} not found`
+                        throw `resource ${options.hash.term} not found`;
                     }
-                    return resourceAliasData.name
+                    return resourceAliasData.name;
                 }
-                return setting.core.terminology.resource[options.hash.term]
+                return setting.core.terminology.resource[options.hash.term];
             default:
-                throw "invalid type"
+                throw "invalid type";
         }
-    } catch(error) {
-        return null
+    } catch (error) {
+        return null;
     }
 }

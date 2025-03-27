@@ -32,7 +32,7 @@ class Status {
         console.log({
             ...this,
             meta
-        })
+        });
     }
 }
 

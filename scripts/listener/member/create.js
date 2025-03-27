@@ -11,7 +11,7 @@ export default async function (target, options, utility) {
             email: undefined,
             gender_uuid: undefined,
             created_by
-        }
+        };
         for (const item of target) {
             switch (item.attributes.name) {
                 case "gender":
@@ -19,7 +19,7 @@ export default async function (target, options, utility) {
                     break;
                 default:
                     if (item.attributes.name in memberData === false) {
-                        continue
+                        continue;
                     }
                     memberData[item.attributes.name] = item.value;
                     break;
@@ -28,11 +28,19 @@ export default async function (target, options, utility) {
         await hook["member/create"](memberData, resource_alias);
         await client.refresh(".resource-list");
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Mitglied ${memberData.first_name} ${memberData.last_name} erfolgreich erstellt.`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Mitglied ${memberData.first_name} ${memberData.last_name} erfolgreich erstellt.`
+        );
         client.execute("toggleOverlay", "#overlay-member-create", false);
-    } catch(error) {
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Erstellen des Mitglieds: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Erstellen des Mitglieds: ${error}`
+        );
+        throw error;
     }
 }

@@ -9,45 +9,50 @@ import { aliasMap } from "../../routes/frontend/site.js";
 
 /**
  * checks if a given slug is free to use or already taken or invalid
- * @param {import("@hubsome/types").Slug} slug 
+ * @param {import("@hubsome/types").Slug} slug
  * @returns {boolean} if the requested slug is valid and can be assigned
  */
 function validate(slug) {
     const reserved = [...functional, ...frontend, ...statics, ...routes];
 
-    if (reserved.some(function (reservedItem) {
-        return reservedItem === slug
-    })) {
-        throw "reserved"
+    if (
+        reserved.some(function (reservedItem) {
+            return reservedItem === slug;
+        })
+    ) {
+        throw "reserved";
     }
 
     if (aliasMap.size > 0) {
-        for (const [ key, value ] of aliasMap.entries()) {
-             if (key !== slug) {
-                continue
-             }
-             throw `slug ${key} already used by resource ${value}`
+        for (const [key, value] of aliasMap.entries()) {
+            if (key !== slug) {
+                continue;
+            }
+            throw `slug ${key} already used by resource ${value}`;
         }
     }
-    
+
     if (invalidCharacter.test(slug)) {
-        throw "invalid character"
+        throw "invalid character";
     }
-    return true
+    return true;
 }
 
 /**
  * separates the locale information part of the url from the actual params
- * @param {string} requestPath 
- * @param {string} localeAssigned 
+ * @param {string} requestPath
+ * @param {string} localeAssigned
  * @returns {string[] | null} an array of the url params
  */
 function getRouteItem(requestPath, localeAssigned) {
     // get the requested path with possibly containg locale, collection and slug
-    const regex = new RegExp(`^${localeAssigned}${/\//g.test(requestPath) ? "\/" : ""}`, "g");
+    const regex = new RegExp(
+        `^${localeAssigned}${/\//g.test(requestPath) ? "\/" : ""}`,
+        "g"
+    );
     // get all others items of the url and cut off the locale string
     const routeItem = requestPath.replace(regex, "").split("/");
-    return routeItem.length === 1 && routeItem[0] === "" ? null : routeItem
+    return routeItem.length === 1 && routeItem[0] === "" ? null : routeItem;
 }
 
 /**
@@ -59,7 +64,7 @@ function getRouteItem(requestPath, localeAssigned) {
 
 /**
  * gets the slug and optional params from an url
- * @param {string[] | null} routeItem 
+ * @param {string[] | null} routeItem
  * @returns {RouteItemExtract}
  */
 function extractFromRouteItem(routeItem) {
@@ -72,39 +77,36 @@ function extractFromRouteItem(routeItem) {
             slug,
             param,
             valid
-        }
+        };
     }
-    const isDirectSiteCall = siteMap.has(routeItem.at(-1)) || aliasMap.has(routeItem.at(-1));
+    const isDirectSiteCall =
+        siteMap.has(routeItem.at(-1)) || aliasMap.has(routeItem.at(-1));
     if (isDirectSiteCall) {
         slug = routeItem.at(-1) ?? null;
         return {
             slug,
             param,
             valid
-        }
+        };
     }
     let index = routeItem.length - 1;
     while (index >= 0) {
         const siteToFind = siteMap.get(routeItem.at(index));
         if (siteToFind && siteToFind.param_allow) {
             slug = routeItem.at(index) ?? null;
-            param = routeItem.slice(index + 1)
-            break
+            param = routeItem.slice(index + 1);
+            break;
         }
-        index--
+        index--;
     }
     if (!slug) {
-        valid = false
+        valid = false;
     }
     return {
         slug,
         param,
         valid
-    }
+    };
 }
 
-export { 
-    validate, 
-    extractFromRouteItem, 
-    getRouteItem 
-}
+export { validate, extractFromRouteItem, getRouteItem };

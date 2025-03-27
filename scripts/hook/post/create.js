@@ -3,7 +3,7 @@ import { post } from "../../database/index.js";
 const database = {
     event,
     post
-}
+};
 import * as shared from "../../shared/index.js";
 import { validate } from "../../route/slug.js";
 import { addResource } from "../../core/cache/core.js";
@@ -18,28 +18,24 @@ const core = {
             rebuild
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Post} postData 
+ *
+ * @param {import("@hubsome/types").Post} postData
  * @returns {Promise<import("@hubsome/types").Post>}
  */
-export default async function(postData) {
+export default async function (postData) {
     try {
-        const {
-            slug,
-            title,
-            created_by
-        } = postData;
+        const { slug, title, created_by } = postData;
         if (!slug) {
-            throw "missing slug"
+            throw "missing slug";
         }
         if (!title) {
-            throw "missing title"
+            throw "missing title";
         }
         if (!created_by) {
-            throw "missing created_by"
+            throw "missing created_by";
         }
         validate(slug);
         const uuid = shared.uuid.create();
@@ -47,8 +43,8 @@ export default async function(postData) {
         await database.post.data.create(postData);
         await addResource("post", uuid);
         await core.cache.session.rebuild();
-        return getResourceByKey("post", "uuid", uuid)
-    } catch(error) {
-        throw error
+        return getResourceByKey("post", "uuid", uuid);
+    } catch (error) {
+        throw error;
     }
 }

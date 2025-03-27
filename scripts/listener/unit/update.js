@@ -6,7 +6,7 @@ export default async function (target, options, utility) {
         const { uuid: updated_by } = session.getIssuer();
         const { uuid } = options;
         if (!uuid) {
-            throw "missing unit uuid"
+            throw "missing unit uuid";
         }
         const unitData = {
             uuid,
@@ -27,11 +27,19 @@ export default async function (target, options, utility) {
         await hook["unit/update"](unitData);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", `Einheit ${unitData.name} erfolgreich aktualisiert.`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Einheit ${unitData.name} erfolgreich aktualisiert.`
+        );
         client.execute("toggleOverlay", "#overlay-post-create", false);
-    } catch(error) {
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Erstellen der Einheit: ${error}`);
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Erstellen der Einheit: ${error}`
+        );
+        throw error;
     }
 }

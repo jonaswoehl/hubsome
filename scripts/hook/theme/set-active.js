@@ -4,7 +4,11 @@ import { initializeResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 import { initializeFrontend } from "../../core/engine/index.js";
 
-import { initializeConfig, initializeExtensionConfig, initializeExtensionToDatabase } from "../../theme/active.js";
+import {
+    initializeConfig,
+    initializeExtensionConfig,
+    initializeExtensionToDatabase
+} from "../../theme/active.js";
 
 const theme = {
     active: {
@@ -12,7 +16,7 @@ const theme = {
         initializeExtensionConfig,
         initializeExtensionToDatabase
     }
-}
+};
 
 import { initialize } from "../../core/cache/theme.js";
 const core = {
@@ -27,7 +31,7 @@ const core = {
     engine: {
         initializeFrontend
     }
-}
+};
 
 const database = {
     theme: {
@@ -38,11 +42,11 @@ const database = {
             setActive
         }
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").ResourceUUID} themeUuid 
+ *
+ * @param {import("@hubsome/types").ResourceUUID} themeUuid
  * @returns {Promise<void>}
  */
 export default async function (themeUuid) {
@@ -56,7 +60,7 @@ export default async function (themeUuid) {
         await core.cache.theme.initialize();
         core.engine.initializeFrontend();
         await core.cache.session.rebuild();
-    } catch(error) {
-        throw error
+    } catch (error) {
+        throw error;
     }
 }

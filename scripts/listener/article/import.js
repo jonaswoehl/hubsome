@@ -14,26 +14,35 @@ export default async function (target, options, utility) {
                 client.execute("toggleLoadingOverlay", false);
                 break;
             default:
-                client.socket.receive("import/article", async function(meta, buffer, data) {
-                    if (meta.progress === 1) {
-                        client.execute("toggleLoadingOverlay", true);
-                        client.execute("toggleProgressOverlay", true);
+                client.socket.receive(
+                    "import/article",
+                    async function (meta, buffer, data) {
+                        if (meta.progress === 1) {
+                            client.execute("toggleLoadingOverlay", true);
+                            client.execute("toggleProgressOverlay", true);
+                        }
+                        client.execute("updateProgress", meta.progress);
+                        if (meta.status !== "done") {
+                            return;
+                        }
+                        const importDataset = await hook[
+                            "import/resource/validate"
+                        ](buffer, "article");
+                        setTempValue(tempValueNamespace, importDataset);
+                        await client.refresh("#overlay-article-import");
+                        client.execute("toggleLoadingOverlay", false);
+                        client.execute("toggleProgressOverlay", false);
                     }
-                    client.execute("updateProgress", meta.progress);
-                    if (meta.status !== "done") {
-                        return
-                    }
-                    const importDataset = await hook["import/resource/validate"](buffer, "article");
-                    setTempValue(tempValueNamespace, importDataset);
-                    await client.refresh("#overlay-article-import");
-                    client.execute("toggleLoadingOverlay", false);
-                    client.execute("toggleProgressOverlay", false);
-                })
+                );
                 break;
         }
-    } catch(error) {
+    } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute("toggleProgressOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-error", `Fehler beim Import: ${error}`);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Import: ${error}`
+        );
     }
 }

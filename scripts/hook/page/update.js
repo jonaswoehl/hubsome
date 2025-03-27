@@ -19,37 +19,38 @@ const database = {
             update
         }
     }
-}
+};
 import { rebuild } from "../../core/cache/session.js";
-import { getResourceByKey, initializeResource, updateResource } from "../../core/cache/core.js";
+import {
+    getResourceByKey,
+    initializeResource,
+    updateResource
+} from "../../core/cache/core.js";
 const core = {
     cache: {
         session: {
             rebuild
         }
     }
-}
+};
 import { indexSite } from "../../locale/dictionary.js";
 const locale = {
     dictionary: {
         indexSite
     }
-}
+};
 
 /**
- * 
- * @param {import("@hubsome/types").Page} pageData 
+ *
+ * @param {import("@hubsome/types").Page} pageData
  * @returns {Promise<import("@hubsome/types").Page>}
  */
-export default async function(pageData) {
+export default async function (pageData) {
     try {
-        const {
-            uuid,
-            slug
-        } = pageData;
+        const { uuid, slug } = pageData;
         const pageCurrent = await database.page.data.get(uuid);
         if (pageCurrent.slug !== slug) {
-            validate(slug)
+            validate(slug);
         }
         await database.page.data.update(pageData);
         await updateExtendableResources("page", pageData, extendableResources);
@@ -57,19 +58,24 @@ export default async function(pageData) {
             for (const { code, value } of pageData.field) {
                 const fieldData = await database.field.data.getByCode(code);
                 if (!fieldData) {
-                    throw `field with code ${code} not found`
+                    throw `field with code ${code} not found`;
                 }
-                await database.field.shared.updateResourceField("page", uuid, value, fieldData);
+                await database.field.shared.updateResourceField(
+                    "page",
+                    uuid,
+                    value,
+                    fieldData
+                );
             }
         }
         await updateResource("page", pageData.uuid);
         await locale.dictionary.indexSite("page", pageData);
         for (const resource of ["locale", "navigation"]) {
-            await initializeResource(resource)
+            await initializeResource(resource);
         }
         await core.cache.session.rebuild();
-        return getResourceByKey("page", "uuid", uuid)
-    } catch(error) {
-        throw error
+        return getResourceByKey("page", "uuid", uuid);
+    } catch (error) {
+        throw error;
     }
 }

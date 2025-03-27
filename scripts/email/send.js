@@ -6,7 +6,7 @@ const core = {
             get
         }
     }
-}
+};
 
 /**
  * @type {import("@hubsome/types").EmailSend}
@@ -14,9 +14,9 @@ const core = {
 export default async function (emailData, recipientData, mailboxData) {
     try {
         if (!mailboxData) {
-            mailboxData = core.cache.core.get("mailbox").find(function(item) {
-                return item.default == true
-            })
+            mailboxData = core.cache.core.get("mailbox").find(function (item) {
+                return item.default == true;
+            });
         }
         await fromMailbox(mailboxData).sendMail({
             from: `${mailboxData.name} <${mailboxData.email}>`,
@@ -24,6 +24,6 @@ export default async function (emailData, recipientData, mailboxData) {
             ...emailData
         });
     } catch (error) {
-        throw error
+        throw error;
     }
 }

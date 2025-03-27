@@ -40,14 +40,17 @@ export default async function (target, options, utility) {
                     accessData.private.password.push(tmpPasswordDataset);
                     tmpPasswordDataset = new PrivatePasswordDataset();
                     break;
-                
             }
         }
         await hook["setting/core/update-access"](accessData, updated_by);
         await client.refresh();
         client.execute("toggleLoadingOverlay", false);
-        client.execute("displayStatusOverlay", "#overlay-status-success", "Einstellungen erfolgreich aktualisiert.");
-    } catch(error) {
-        throw error
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            "Einstellungen erfolgreich aktualisiert."
+        );
+    } catch (error) {
+        throw error;
     }
 }

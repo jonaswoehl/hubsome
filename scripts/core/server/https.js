@@ -5,42 +5,67 @@ import path from "path";
 import * as config from "../../../config.js";
 
 /**
- * 
+ *
  * @param {object} app the express app object
- * @returns 
+ * @returns
  */
 async function create(app) {
     try {
-        const serverHttp = http.createServer(function(req, res) {
+        const serverHttp = http.createServer(function (req, res) {
             if (!req.headers.host || req.url) {
-                return
+                return;
             }
             res.writeHead(301, {
                 Location: `https://${req.headers.host + req.url}`
             });
             res.end();
         });
-        const serverHttps = https.createServer({
-            key: await fs.readFile(path.join(config.app.root, config.app.certificate.path, config.app.certificate.directory, "key.pem")),
-            cert: await fs.readFile(path.join(config.app.root, config.app.certificate.path, config.app.certificate.directory, "cert.pem"))
-        }, app);
-        const runHttpServer = /** @type {Promise<void>} */(new Promise(function(resolve, reject) {
-            serverHttp.listen(config.app.port.http, function() {
-                console.log(`http server listening on port ${config.app.port.http}`);
-                resolve()
+        const serverHttps = https.createServer(
+            {
+                key: await fs.readFile(
+                    path.join(
+                        config.app.root,
+                        config.app.certificate.path,
+                        config.app.certificate.directory,
+                        "key.pem"
+                    )
+                ),
+                cert: await fs.readFile(
+                    path.join(
+                        config.app.root,
+                        config.app.certificate.path,
+                        config.app.certificate.directory,
+                        "cert.pem"
+                    )
+                )
+            },
+            app
+        );
+        const runHttpServer = /** @type {Promise<void>} */ (
+            new Promise(function (resolve, reject) {
+                serverHttp.listen(config.app.port.http, function () {
+                    console.log(
+                        `http server listening on port ${config.app.port.http}`
+                    );
+                    resolve();
+                });
             })
-        }))
-        const runHttpsServer = /** @type {Promise<void>} */(new Promise(function(resolve, reject) {
-            serverHttps.listen(config.app.port.https, function () {
-                console.log(`https server listening on port ${config.app.port.https}`);
-                resolve();
+        );
+        const runHttpsServer = /** @type {Promise<void>} */ (
+            new Promise(function (resolve, reject) {
+                serverHttps.listen(config.app.port.https, function () {
+                    console.log(
+                        `https server listening on port ${config.app.port.https}`
+                    );
+                    resolve();
+                });
             })
-        }))
+        );
         await Promise.all([runHttpServer, runHttpsServer]);
-        return serverHttps
-    } catch(error) {
-        throw error
+        return serverHttps;
+    } catch (error) {
+        throw error;
     }
-};
+}
 
-export { create }
+export { create };

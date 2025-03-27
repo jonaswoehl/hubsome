@@ -1,5 +1,1 @@
-
-
-export default async function(qrCodeOptions) {
-    
-}
+export default async function (qrCodeOptions) {}

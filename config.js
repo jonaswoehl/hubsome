@@ -1,17 +1,21 @@
 // load the environment variables from the .env file in the root directory
 import * as dotenv from "dotenv";
 dotenv.config();
-import * as url from 'url';
-const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
+import * as url from "url";
+const __dirname = url.fileURLToPath(new URL(".", import.meta.url));
 import * as packageJson from "./package.json" with { type: "json" };
 
 /** @type {import("@hubsome/types").APIConfig} */
 const api = {
     rate_limit: {
-        default_window: parseInt(process.env.API_DEFAULT_WINDOW || (1 * 60 * 1000).toString()),
-        default_requests_per_window: parseInt(process.env.API_DEFAULT_REQUEST_PER_WINDOW || "20")
+        default_window: parseInt(
+            process.env.API_DEFAULT_WINDOW || (1 * 60 * 1000).toString()
+        ),
+        default_requests_per_window: parseInt(
+            process.env.API_DEFAULT_REQUEST_PER_WINDOW || "20"
+        )
     }
-}
+};
 
 /** @type {import("@hubsome/types").AppConfig} */
 const app = {
@@ -58,7 +62,7 @@ const app = {
         path: "content",
         directory: "certificates"
     }
-}
+};
 
 /** @type {import("@hubsome/types").DatabaseConfig} */
 const database = {
@@ -73,19 +77,20 @@ const database = {
         character_set: "utf8mb4",
         collation: "utf8mb4_unicode_ci"
     }
-}
+};
 
 /** @type {import("@hubsome/types").FileConfig} */
 const file = {
     media: {
         convert: ["webp", "png"]
     }
-}
+};
 
 /** @type {import("@hubsome/types").PerformanceConfig}*/
 const performance = {
-    minify: process.env.MINIFY === "true" || process.env.NODE_ENV === "production",
-}
+    minify:
+        process.env.MINIFY === "true" || process.env.NODE_ENV === "production"
+};
 
 /** @type {import("@hubsome/types").SSH2Config} */
 const ssh2 = {
@@ -95,13 +100,6 @@ const ssh2 = {
         password: process.env.SSH2_SERVER_PASSWORD || "default",
         port: process.env.SSH2_SERVER_PORT || "2200"
     }
-}
+};
 
-export { 
-    api, 
-    app, 
-    database,
-    file,
-    performance,
-    ssh2 
-}
+export { api, app, database, file, performance, ssh2 };

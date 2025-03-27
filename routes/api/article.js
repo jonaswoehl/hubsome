@@ -1,4 +1,3 @@
-
 import express from "express";
 const router = express.Router();
 
@@ -11,7 +10,11 @@ router.get("/get", async function (req, res, next) {
     try {
         // get the current timestamp for calculating the execution time
         const executionStart = performance.now();
-        const result = await hook["api/route/article/get"](res.locals.session.api, res.locals.session.api.uuid, req.query);
+        const result = await hook["api/route/article/get"](
+            res.locals.session.api,
+            res.locals.session.api.uuid,
+            req.query
+        );
         // write a record to the database for statistics
         // database.event.data.create("api", res.locals.session.api.uuid, "request_success");
         // send the request result
@@ -20,34 +23,38 @@ router.get("/get", async function (req, res, next) {
             status: "success",
             time: getExecutionTime(executionStart),
             data: safe
-        })
+        });
     } catch (error) {
         res.json({
             status: "error",
             time: getExecutionTime(res.locals.execution_start),
             error: error
-        })
+        });
     }
-})
+});
 
 router.get("/list", async function (req, res, next) {
     try {
         // get the current timestamp for calculating the execution time
         const executionStart = performance.now();
-        const result = await hook["api/route/article/list"](res.locals.session.api, res.locals.session.api.uuid, req.query);
+        const result = await hook["api/route/article/list"](
+            res.locals.session.api,
+            res.locals.session.api.uuid,
+            req.query
+        );
         // send the request result
         res.json({
             status: "success",
             time: getExecutionTime(executionStart),
             data: result
-        })
+        });
     } catch (error) {
         res.json({
             status: "error",
             time: getExecutionTime(res.locals.execution_start),
             error: error
-        })
+        });
     }
-})
+});
 
 export default router;

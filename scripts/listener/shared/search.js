@@ -7,11 +7,11 @@ export default async function (target, options, utility) {
         if (!target.value || target.value === "") {
             setTempValue("search_main_result", null);
             await client.refresh("#search-main-result");
-            return
+            return;
         }
         const result = await hook["search/backend"](target.value);
         setTempValue("search_main_result", result);
         await client.refresh("#search-main-result");
-        client.execute("showSearchMainResult")
-    } catch(error) {}
+        client.execute("showSearchMainResult");
+    } catch (error) {}
 }

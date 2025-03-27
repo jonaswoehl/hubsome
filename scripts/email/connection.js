@@ -1,8 +1,8 @@
 import nodemailer from "nodemailer";
 
 /**
- * 
- * @param {import("@hubsome/types").Mailbox} mailboxData 
+ *
+ * @param {import("@hubsome/types").Mailbox} mailboxData
  * @returns {object}
  */
 function fromMailbox(mailboxData) {
@@ -17,27 +17,24 @@ function fromMailbox(mailboxData) {
             user: mailboxData.user,
             pass: mailboxData.password
         }
-    })
+    });
 }
 
 /**
- * 
- * @param {import("@hubsome/types").Mailbox} mailboxData 
+ *
+ * @param {import("@hubsome/types").Mailbox} mailboxData
  * @returns {Promise<void>}
  */
 function verify(mailboxData) {
-    return new Promise(function(resolve, reject) {
-        fromMailbox(mailboxData).verify(function(error, success) {
+    return new Promise(function (resolve, reject) {
+        fromMailbox(mailboxData).verify(function (error, success) {
             if (error) {
-                reject(error)
+                reject(error);
             } else {
-                resolve()
+                resolve();
             }
-        })
-    })
+        });
+    });
 }
 
-export {
-    fromMailbox,
-    verify
-}
+export { fromMailbox, verify };
