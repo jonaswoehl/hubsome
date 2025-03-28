@@ -1,11 +1,7 @@
-import { test, describe } from "node:test";
+import whyIsNodeRunning from "why-is-node-running";
+import { test, describe, after, before } from "node:test";
 import initialize from "../scripts/database/setup/initialize.js";
-import {
-    connect,
-    createConnection,
-    disconnect,
-    reconnect
-} from "../scripts/database/setup/connection.js";
+import { connect, disconnect } from "../scripts/database/setup/connection.js";
 import { exec } from "child_process";
 import { promises as fs } from "fs";
 import * as config from "../config.js";
@@ -16,23 +12,20 @@ import * as database from "../scripts/database/index.js";
 import hook from "../scripts/hook/index.js";
 import { initializeResource } from "../scripts/core/cache/core.js";
 
-describe("database", async function () {
-    test("connection", async function () {
-        await connect();
-        await disconnect();
-    });
+before(async function () {
+    await connect();
+});
 
+after(async function () {
+    await disconnect();
+});
+
+describe("database", function () {
     test("integrity", async function (t) {
-        t.before(async function () {
-            await connect();
-        });
         await initialize(null, {
             simulate: true,
             internal: true,
             throw: true
-        });
-        t.after(async function () {
-            await disconnect();
         });
     });
 });

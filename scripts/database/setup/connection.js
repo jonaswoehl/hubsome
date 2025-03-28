@@ -12,69 +12,66 @@ const connectionOptions = {
 };
 
 /** @type {import("mysql2/promise").Pool} */
-let connection = null;
-
-try {
-    createConnection();
-} catch (error) {}
+let pool = null;
 
 /**
- *
+ * creates the database connection pool if it doesn't exist
  */
-function createConnection() {
-    connection = mysql.createPool(connectionOptions);
-    connection.on("release", function (connection) {
-        // console.log('Connection %d released', connection.threadId);
-    });
-    connection.on("acquire", function (connection) {
-        // console.log('Connection %d acquired', connection.threadId);
-    });
-
-    connection.on("enqueue", function () {
+function initializePool() {
+    if (pool) {
+        return pool;
+    }
+    pool = mysql.createPool(connectionOptions);
+    pool.on("release", function (connection) {});
+    pool.on("acquire", function (connection) {});
+    pool.on("enqueue", function () {
         console.log("enqueue");
     });
-    connection.on("connection", function () {
+    pool.on("connection", function () {
         console.log("connection");
     });
-    connection.on("error", function (error) {
-        console.log(error);
-        switch (error.code) {
-            case "PROTOCOL_CONNECTION_LOST":
-                createConnection();
-                break;
-        }
+    pool.on("error", function (error) {
+        console.log("Pool error:", error);
     });
+    return pool;
 }
 
-export default connection;
+export default initializePool();
 
-export { createConnection, connectionOptions };
+export { connectionOptions };
 
 /**
- *
- * @returns {Pool}
+ * attempts to reconnect to the database (on an existing pool)
+ * @returns {import("mysql2/promise").Pool | null} the connection pool if it exists
  */
 export function reconnect() {
+    const currentPool = initializePool();
     try {
-        connection.query("USE ??;", [config.database.connection.name]);
-        return connection;
-    } catch (error) {}
+        currentPool.query("USE ??;", [config.database.connection.name]);
+        return currentPool;
+    } catch (error) {
+        console.error("Error during reconnect:", error);
+        return null;
+    }
 }
 
 /**
- *
- * @returns {Promise<import("mysql2/promise").Connection>}
+ * gets a connection from the pool
+ * must be released after use
+ * @returns {Promise<import("mysql2/promise").PoolConnection>}
  */
 export async function connect() {
-    createConnection();
-    const connectionGet = await connection.getConnection();
-    return connectionGet;
+    const currentPool = initializePool();
+    return await currentPool.getConnection();
 }
 
 /**
- *
+ * ends the connection pool
  * @returns {Promise<void>}
  */
 export async function disconnect() {
-    await connection.end();
+    const currentPool = initializePool();
+    if (currentPool) {
+        await currentPool.end();
+    }
 }
