@@ -1,4 +1,3 @@
-import whyIsNodeRunning from "why-is-node-running";
 import { test, describe, after, before } from "node:test";
 import initialize from "../scripts/database/setup/initialize.js";
 import { connect, disconnect } from "../scripts/database/setup/connection.js";
