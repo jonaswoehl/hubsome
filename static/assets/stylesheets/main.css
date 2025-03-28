@@ -82,6 +82,7 @@ h4,
 h5,
 h6 {
     margin-bottom: 1rem;
+    font-weight: 600;
 }
 
 dialog {
@@ -138,6 +139,7 @@ table {
     }
 
     & th {
+        font-weight: 600;
         border-bottom-color: var(--color-primary-dark);
     }
 }
@@ -476,6 +478,7 @@ select,
 input {
     cursor: pointer;
     transition: all var(--transition-regular);
+    font-family: inherit;
 }
 
 :is(.icon-download, .icon-upload) :is(path, polyline) {
@@ -884,7 +887,7 @@ label {
     padding: 0.1rem 0.8rem;
     border-radius: 1rem;
     margin: auto 1rem;
-    font-family: "Source Code Pro";
+    font-family: var(--font-secondary);
     font-size: 0.8rem;
 }
 
