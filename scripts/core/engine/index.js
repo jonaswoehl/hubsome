@@ -78,7 +78,7 @@ class Engine {
      *
      * @param {string} string
      * @param {*} options
-     * @returns {function}
+     * @returns {import("handlebars").Template}
      */
     compileTemplate(string, options) {
         return this.handlebars.compile(string, options);
@@ -345,6 +345,26 @@ class Engine {
     }
 
     /**
+     * registers a partial at runtime
+     * @param {string} id
+     * @param {string} [html]
+     */
+    registerPartial(id, html) {
+        if (!id) {
+            throw "partial needs an id"
+        }
+        this.handlebars.registerPartial(id, this.compileTemplate(html ?? ""));
+    }
+
+    /**
+     * unregisters a partial at runtime
+     * @param {string} id 
+     */
+    unregisterPartial(id) {
+        this.handlebars.unregisterPartial(id);
+    }
+
+    /**
      *
      * @param {*} options
      * @returns {Promise<object>}
@@ -359,8 +379,10 @@ class Engine {
                 await getPartialsByPath.bind(this)(
                     this.config.partial_directory
                 );
+
                 /**
                  *
+                 * @param {string} pathCurrent
                  */
                 async function getPartialsByPath(pathCurrent) {
                     const directoryContent = await fs.readdir(pathCurrent);
@@ -395,8 +417,8 @@ class Engine {
 
             if (!options.cache) {
                 await compileAllPartials.bind(this)();
-            } else {
             }
+
             return this.cache.partial.compiled;
 
             /**
@@ -643,6 +665,19 @@ function initializeFrontend() {
                 }
             }
         });
+
+        for (const item of core.cache.core
+            .get("template")
+            ?.filter(
+                function (
+                    /** @type {import("@hubsome/types").Template} */ item
+                ) {
+                    return item.type === "partial";
+                }
+            ) ?? []) {
+            frontend.registerPartial(item.code, item.html);
+        }
+
         frontend.on("renderViewFromFile", function (filePath, options, html) {
             if (!options?.data?.theme?.path || !options.session?.id) {
                 return;

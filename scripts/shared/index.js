@@ -1,6 +1,7 @@
 import * as convert from "./convert.js";
 import * as date from "./date.js";
 import debug from "./debug.js";
+import * as identifier from "./identifier.js";
 import * as object from "./object.js";
 import * as password from "./password.js";
 import * as path from "./path.js";
@@ -13,6 +14,7 @@ export {
     convert,
     date,
     debug,
+    identifier,
     object,
     path,
     password,

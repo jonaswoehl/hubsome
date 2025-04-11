@@ -42,19 +42,24 @@ async function execute() {
     referenceTime = performance.now();
     setMaintenanceMode(true);
     setMaintenanceStatus();
+
     await theme.active.initializeConfig();
     await theme.active.initializeExtensionConfig();
     await theme.active.initializeExtensionToDatabase();
     logPerformance("extension");
-    await core.cache.theme.initialize();
-    setMaintenanceStatus("theme");
-    logPerformance("theme cache");
-    core.engine.initializeFrontend();
-    logPerformance("engine");
+
     buildCache();
+
     // settings are necessary e.g. for session initialization
     await initializeResource("setting");
     logPerformance("setting");
+
+    await core.cache.theme.initialize();
+    logPerformance("theme cache");
+    await initializeResource("template");
+    core.engine.initializeFrontend();
+    logPerformance("engine");
+    setMaintenanceStatus("theme");
 }
 
 /**
