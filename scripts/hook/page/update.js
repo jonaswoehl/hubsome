@@ -3,7 +3,7 @@ import { getByCode } from "../../database/field/data.js";
 import { updateResourceField } from "../../database/field/shared.js";
 import { updateExtendableResources } from "../../database/resource_has_resource/all.js";
 import { extendableResources } from "../../database/page/shared.js";
-import { validate } from "../../route/slug.js";
+import { validate } from "../../shared/slug.js";
 const database = {
     field: {
         data: {

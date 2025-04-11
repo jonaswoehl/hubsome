@@ -5,7 +5,7 @@ const database = {
     post
 };
 import * as shared from "../../shared/index.js";
-import { validate } from "../../route/slug.js";
+import { validate } from "../../shared/slug.js";
 import { addResource } from "../../core/cache/core.js";
 import { rebuild } from "../../core/cache/session.js";
 import { getResourceByKey } from "../../core/cache/core.js";

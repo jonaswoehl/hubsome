@@ -1,4 +1,4 @@
-import { validate } from "../../../route/slug.js";
+import { validate } from "../../../shared/slug.js";
 
 /** @type {import("@hubsome/types").ListenerBackend} */
 export default async function (target, options, utility) {

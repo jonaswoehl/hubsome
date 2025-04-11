@@ -4,6 +4,7 @@ const router = express.Router();
 import { Status } from "../../scripts/shared/status.js";
 import * as core from "../../scripts/core/index.js";
 import * as route from "../../scripts/route/index.js";
+import * as shared from "../../scripts/shared/index.js";
 import * as theme from "../../scripts/theme/index.js";
 import { getRenderingSiteLayout } from "../../scripts/theme/active.js";
 import hook from "../../scripts/hook/index.js";
@@ -145,8 +146,8 @@ function getPrivateRenderingOptions() {
 
 router.get("/*", async function (req, res) {
     const localeAssigned = res.locals.connection.request.locale;
-    const routeItem = route.slug.getRouteItem(req.params["0"], localeAssigned);
-    let { slug, param, valid } = route.slug.extractFromRouteItem(routeItem);
+    const routeItem = shared.slug.getRouteItem(req.params["0"], localeAssigned);
+    let { slug, param, valid } = shared.slug.extractFromRouteItem(routeItem);
     switch (slug) {
         case "index":
             return res.redirect(`/${localeAssigned}`);
