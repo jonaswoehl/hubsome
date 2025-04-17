@@ -26,6 +26,7 @@ const regexExtension = /.hbs$/gm;
  * @property {object} data.engine
  * @property {string} data.engine.identifier
  * @property {string} data.engine.view
+ * @property {Engine} data.engine.instance
  * @property {object} helpers
  * @property {object} partials
  * @property {string} layout
@@ -75,9 +76,9 @@ class Engine {
     }
 
     /**
-     *
+     * compiles a view string into a handlebars template
      * @param {string} string
-     * @param {*} options
+     * @param {RenderOptions} options
      * @returns {import("handlebars").Template}
      */
     compileTemplate(string, options) {
@@ -85,20 +86,20 @@ class Engine {
     }
 
     /**
-     *
+     * precompiles a view string into a handlebars template
      * @param {string} string
-     * @param {*} options
-     * @returns {object}
+     * @param {RenderOptions} options
+     * @returns {TemplateSpecification}
      */
     precompileTemplate(string, options) {
         return this.handlebars.precompile(string, options);
     }
 
     /**
-     *
-     * @param {function} template
-     * @param {object} context
-     * @param {*} options
+     * renders a handlebars template
+     * @param {import("handlebars").Template} template
+     * @param {object | null} context
+     * @param {RenderOptions} options
      * @returns {string}
      */
     renderTemplate(template, context, options) {
@@ -167,6 +168,9 @@ class Engine {
     async extendRenderOptionsWithPartials(renderOptions) {
         renderOptions.partials = await this.getPartials(renderOptions.cache)
     }
+
+    /**
+     * render hook for the express engine
      * @param {string} filePath
      * @param {*} options
      * @param {function(null,?string): string} callback
@@ -186,14 +190,15 @@ class Engine {
     }
 
     /**
-     *
+     * renders a view provided as a string
      * @param {string} string
      * @param {object} context
      * @param {*} [options]
      * @returns {Promise<string>}
      */
     async renderString(string, context, options) {
-        const renderOptions = await this.getRenderOptions(options, "string");
+        const renderOptions = this.getRenderOptions(options, "string");
+        await this.extendRenderOptionsWithPartials(renderOptions);
         const template = this.compileTemplate(string, renderOptions);
         let html = this.renderTemplate(template, context, renderOptions);
         html = await this.extendWithLayout(
@@ -206,73 +211,70 @@ class Engine {
     }
 
     /**
-     *
+     * renders a view provided by a file path
      * @param {string} filePath
      * @param {*} options
      * @returns {Promise<string>}
      */
     async renderViewFromFile(filePath, options) {
-        try {
-            const template = await this.getTemplateFromFile(
-                filePath,
-                {
-                    cache: options?.cache ?? false
-                },
-                "view"
-            );
-            const t1 = performance.now();
-            const renderOptions = await this.getRenderOptions(options, "view");
-            const regexRoot = new RegExp(
-                `^${path.join(config.app.root, config.app.view.path ?? "", config.app.view.directory)}/`,
-                "gm"
-            );
-            renderOptions.data.engine.view = filePath.replace(regexRoot, "");
-            if (options.compile) {
-                for (const key in options.compile) {
-                    const template = this.compileTemplate(
-                        options.compile[key],
-                        options
-                    );
-                    options[key] = this.renderTemplate(
-                        template,
-                        options,
-                        renderOptions
-                    );
-                }
+        const template = await this.getTemplateFromFile(
+            filePath,
+            {
+                cache: options?.cache ?? false
+            },
+            "view"
+        );
+        const renderOptions = this.getRenderOptions(options, "view");
+        await this.extendRenderOptionsWithPartials(renderOptions);
+        const regexRoot = new RegExp(
+            `^${path.join(config.app.root, config.app.view.path ?? "", config.app.view.directory)}/`,
+            "gm"
+        );
+        renderOptions.data.engine.view = filePath.replace(regexRoot, "");
+        if (options.compile) {
+            for (const key in options.compile) {
+                const template = this.compileTemplate(
+                    options.compile[key],
+                    options
+                );
+                options[key] = this.renderTemplate(
+                    template,
+                    options,
+                    renderOptions
+                );
             }
-            let html = this.renderTemplate(template, options, renderOptions);
-            html = await this.extendWithLayout(
-                html,
-                options,
-                options,
-                renderOptions
-            );
-            if (
-                !options.prevent_callback &&
-                this.callbackQueue.has("renderViewFromFile")
-            ) {
-                for (const callback of this.callbackQueue
-                    .get("renderViewFromFile")
-                    .values()) {
-                    if (callback.constructor.name === "AsyncFunction") {
-                        await callback(filePath, options, html);
-                    } else {
-                        callback(filePath, options, html);
-                    }
-                }
-            }
-            return html;
-        } catch (error) {
-            throw error;
         }
+        let html = this.renderTemplate(template, options, renderOptions);
+        html = await this.extendWithLayout(
+            html,
+            options,
+            options,
+            renderOptions
+        );
+        if (
+            !options.prevent_callback &&
+            this.callbackQueue.has("renderViewFromFile")
+        ) {
+            for (const callback of this.callbackQueue
+                .get("renderViewFromFile")
+                .values()) {
+                if (callback.constructor.name === "AsyncFunction") {
+                    await callback(filePath, options, html);
+                } else {
+                    callback(filePath, options, html);
+                }
+            }
+        }
+        return html;
     }
 
     /**
-     *
+     * renders a view string inside a layout  
+     * the view content is insert via {{{view}}} into the layout
      * @param {string} html
      * @param {object} context
      * @param {*} options
-     * @param {*} renderOptions
+     * @param {RenderOptions} renderOptions
      * @returns {Promise<string>}
      */
     async extendWithLayout(html, context, options, renderOptions) {
@@ -303,7 +305,8 @@ class Engine {
     }
 
     /**
-     *
+     * creates the absolute file system path for a layout identifier  
+     * (e.g. only the name of the layout without any extension or path)
      * @param {string} pathLayout
      * @returns {string}
      */
@@ -311,41 +314,38 @@ class Engine {
         if (!pathLayout) {
             throw "invalid layout path provided";
         }
-        if (regexExtension.test(pathLayout) === false) {
+        if (!regexExtension.test(pathLayout)) {
             pathLayout += ".hbs";
         }
         return path.resolve(this.config.layout_directory || "", pathLayout);
     }
 
     /**
-     *
+     * creates a template function from a local file
      * @param {string} filePath
-     * @param {*} options
+     * @param {object} options
+     * @param {boolean} options.cache
      * @param {"view" | "layout" | "partial"} type
-     * @returns {Promise<function>}
+     * @returns {Promise<import("handlebars").Template>}
      */
     async getTemplateFromFile(filePath, options, type) {
+        filePath = path.resolve(filePath);
+        const cache = this.cache[type].compiled;
+        const template =
+            options.cache && cache[filePath] ? cache[filePath] : null;
+        if (template) {
+            return template;
+        }
         try {
-            filePath = path.resolve(filePath);
-            const cache = this.cache[type].compiled;
-            const template =
-                options.cache && cache[filePath] ? cache[filePath] : null;
-            if (template) {
-                return template;
-            }
-            try {
-                await fs.access(filePath);
-                const templateString = await fs.readFile(filePath, {
-                    encoding: "utf-8"
-                });
-                const template = this.compileTemplate(templateString, options);
-                cache[filePath] = template;
-                return cache[filePath];
-            } catch (error) {
-                delete cache[filePath];
-                throw error;
-            }
+            await fs.access(filePath);
+            const templateString = await fs.readFile(filePath, {
+                encoding: "utf-8"
+            });
+            const template = this.compileTemplate(templateString, options);
+            cache[filePath] = template;
+            return cache[filePath];
         } catch (error) {
+            delete cache[filePath];
             throw error;
         }
     }
@@ -371,117 +371,114 @@ class Engine {
     }
 
     /**
-     *
-     * @param {*} options
-     * @returns {Promise<object>}
+     * creates a map of all compiled partials for this instance
+     * @param {RenderOptions} options
+     * @returns {Promise<Engine["cache"]["partial"]["compiled"]>}
      */
     async getPartials(options) {
-        try {
-            if (this.config.partial_directory === undefined) {
-                throw "no partial directory provided";
-            }
-            // build the file cache
-            if (this.cache.partial.file.size === 0) {
-                await getPartialsByPath.bind(this)(
-                    this.config.partial_directory
-                );
-
-                /**
-                 *
-                 * @param {string} pathCurrent
-                 */
-                async function getPartialsByPath(pathCurrent) {
-                    const directoryContent = await fs.readdir(pathCurrent);
-                    for (const item of directoryContent) {
-                        const stat = await fs.lstat(
-                            path.join(pathCurrent, item)
-                        );
-                        if (stat.isDirectory()) {
-                            await getPartialsByPath.bind(this)(
-                                path.join(pathCurrent, item)
-                            );
-                            continue;
-                        }
-                        if (regexExtension.test(item) === false) {
-                            continue;
-                        }
-                        const pathRelative = pathCurrent
-                            .replace(this.config.partial_directory, "")
-                            .replace(/^\//gm, "");
-                        const namespace = path.join(
-                            pathRelative,
-                            item.replace(regexExtension, "")
-                        );
-                        this.cache.partial.file.set(
-                            namespace,
-                            path.join(pathCurrent, item)
-                        );
-                    }
-                }
-                await compileAllPartials.bind(this)();
-            }
-
-            if (!options.cache) {
-                await compileAllPartials.bind(this)();
-            }
-
-            return this.cache.partial.compiled;
+        if (this.config.partial_directory === undefined) {
+            throw "no partial directory provided";
+        }
+        // build the file cache
+        if (this.cache.partial.file.size === 0) {
+            await getPartialsByPath.bind(this)(
+                this.config.partial_directory
+            );
 
             /**
-             * @returns {Promise<void>}
+             *
+             * @param {string} pathCurrent
              */
-            async function compileAllPartials() {
-                for (const [key, value] of this.cache.partial.file) {
-                    this.cache.partial.compiled[key] = this.compileTemplate(
-                        await fs.readFile(value, {
-                            encoding: "utf-8"
-                        }),
-                        options
+            async function getPartialsByPath(pathCurrent) {
+                const directoryContent = await fs.readdir(pathCurrent);
+                for (const item of directoryContent) {
+                    const stat = await fs.lstat(
+                        path.join(pathCurrent, item)
+                    );
+                    if (stat.isDirectory()) {
+                        await getPartialsByPath.bind(this)(
+                            path.join(pathCurrent, item)
+                        );
+                        continue;
+                    }
+                    if (regexExtension.test(item) === false) {
+                        continue;
+                    }
+                    const pathRelative = pathCurrent
+                        .replace(this.config.partial_directory, "")
+                        .replace(/^\//gm, "");
+                    const namespace = path.join(
+                        pathRelative,
+                        item.replace(regexExtension, "")
+                    );
+                    this.cache.partial.file.set(
+                        namespace,
+                        path.join(pathCurrent, item)
                     );
                 }
             }
-        } catch (error) {
-            throw error;
+            await compileAllPartials.bind(this)();
+        }
+
+        if (!options.cache) {
+            await compileAllPartials.bind(this)();
+        }
+
+        return this.cache.partial.compiled;
+
+        /**
+         * @returns {Promise<void>}
+         */
+        async function compileAllPartials() {
+            for (const [key, value] of this.cache.partial.file) {
+                this.cache.partial.compiled[key] = this.compileTemplate(
+                    await fs.readFile(value, {
+                        encoding: "utf-8"
+                    }),
+                    options
+                );
+            }
         }
     }
 
     /**
-     *
-     * @returns {Promise<object>}
+     * @typedef {Object<string,TemplateSpecification>} LayoutCompiledMap
+     */
+
+    /**
+     * returns a map of precompiled layouts in the /views/layouts directory of the theme
+     * @returns {Promise<LayoutCompiledMap>}
      */
     async getLayoutsCompiled() {
-        try {
-            if (this.config.layout_directory === undefined) {
-                throw "no layout directroy provided";
-            }
-            const layouts = {};
-            const directory = await fs.readdir(this.config.layout_directory);
-            for (const layout of directory) {
-                const pathCurrent = path.join(
-                    this.config.layout_directory,
-                    layout
-                );
-                if ((await fs.stat(pathCurrent)).isDirectory()) {
-                    continue;
-                }
-                layouts[layout.replace(regexExtension, "")] = await fs.readFile(
-                    pathCurrent,
-                    {
-                        encoding: "utf-8"
-                    }
-                );
-            }
-            for (const layout in layouts) {
-                layouts[layout] = this.handlebars.precompile(layouts[layout]);
-            }
-            return layouts;
-        } catch (error) {
-            throw error;
+        if (!this.config.layout_directory) {
+            throw "no layout directory provided";
         }
+        /** @type {LayoutCompiledMap} */
+        const layouts = {};
+        const directory = await fs.readdir(this.config.layout_directory);
+        for (const layout of directory) {
+            const pathCurrent = path.join(
+                this.config.layout_directory,
+                layout
+            );
+            if ((await fs.stat(pathCurrent)).isDirectory()) {
+                continue;
+            }
+            layouts[layout.replace(regexExtension, "")] = await fs.readFile(
+                pathCurrent,
+                {
+                    encoding: "utf-8"
+                }
+            );
+        }
+        for (const layout in layouts) {
+            layouts[layout] = this.handlebars.precompile(layouts[layout]);
+        }
+        return layouts;
     }
 
     /**
-     *
+     * renders an html string into a specific file format
      * @param {"pdf" | "webp" | "png" | "jpg"} output
      * @param {object} options
      * @param {object} fileOptions
@@ -584,19 +581,15 @@ class Engine {
      * @param {function} callback
      */
     on(listener, callback) {
-        try {
-            switch (listener) {
-                case "renderViewFromFile":
-                    if (!this.callbackQueue.has(listener)) {
-                        this.callbackQueue.set(listener, new Set());
-                    }
-                    this.callbackQueue.get(listener).add(callback);
-                    break;
-                default:
-                    throw `listener "${listener}" invalid`;
-            }
-        } catch (error) {
-            throw error;
+        switch (listener) {
+            case "renderViewFromFile":
+                if (!this.callbackQueue.has(listener)) {
+                    this.callbackQueue.set(listener, new Set());
+                }
+                this.callbackQueue.get(listener).add(callback);
+                break;
+            default:
+                throw `listener "${listener}" invalid`;
         }
     }
 }
@@ -629,7 +622,6 @@ const core = {
     cache: coreCache
 };
 /** @type {Engine} */
-// @ts-ignore
 let frontend = null;
 let helperFrontend = null;
 
@@ -637,77 +629,73 @@ let helperFrontend = null;
  * intializes or overwrites the global frontend engine variable
  */
 function initializeFrontend() {
-    try {
-        const themeActive = core.cache.theme.get("data");
-        helperFrontend = core.cache.theme.get("helper");
-        frontend = new Engine({
-            layout_directory: path.join(
-                config.app.root,
-                config.app.theme.path,
-                config.app.theme.directory,
-                themeActive.file.name,
-                "views/layouts"
-            ),
-            partial_directory: path.join(
-                config.app.root,
-                config.app.theme.path,
-                config.app.theme.directory,
-                themeActive.file.name,
-                "views/partials"
-            ),
-            helpers: {
-                ...helperBackend,
-                ...helperFrontend
-            },
-            identifier: "frontend",
-            data: {
-                theme: {
-                    path: path.join(
-                        config.app.root,
-                        config.app.theme.path,
-                        config.app.theme.directory,
-                        themeActive.file.name
-                    )
-                }
+    const themeActive = core.cache.theme.get("data");
+    helperFrontend = core.cache.theme.get("helper");
+    frontend = new Engine({
+        layout_directory: path.join(
+            config.app.root,
+            config.app.theme.path,
+            config.app.theme.directory,
+            themeActive.file.name,
+            "views/layouts"
+        ),
+        partial_directory: path.join(
+            config.app.root,
+            config.app.theme.path,
+            config.app.theme.directory,
+            themeActive.file.name,
+            "views/partials"
+        ),
+        helpers: {
+            ...helperBackend,
+            ...helperFrontend
+        },
+        identifier: "frontend",
+        data: {
+            theme: {
+                path: path.join(
+                    config.app.root,
+                    config.app.theme.path,
+                    config.app.theme.directory,
+                    themeActive.file.name
+                )
             }
-        });
-
-        for (const item of core.cache.core
-            .get("template")
-            ?.filter(
-                function (
-                    /** @type {import("@hubsome/types").Template} */ item
-                ) {
-                    return item.type === "partial";
-                }
-            ) ?? []) {
-            frontend.registerPartial(item.code, item.html);
         }
+    });
 
-        frontend.on("renderViewFromFile", function (filePath, options, html) {
-            if (!options?.data?.theme?.path || !options.session?.id) {
-                return;
+    for (const item of core.cache.core
+        .get("template")
+        ?.filter(
+            function (
+                /** @type {import("@hubsome/types").Template} */ item
+            ) {
+                return item.type === "partial";
             }
-            const cache = core.cache.session.get(
-                options.session.id,
-                "frontend"
-            );
-            const regex = new RegExp(
-                `${options.data.theme.path}/extensions/`,
-                "gm"
-            );
-            if (regex.test(filePath)) {
-                cache._layout = frontend.config.layout_default;
-                return;
-            }
-            cache._layout =
-                options.layout !== undefined
-                    ? options.layout
-                    : frontend.config.layout_default;
-        });
-    } catch (error) {
-        throw error;
+        ) ?? []) {
+        frontend.registerPartial(item.code, item.html);
     }
+
+    frontend.on("renderViewFromFile", function (filePath, options, html) {
+        if (!options?.data?.theme?.path || !options.session?.id) {
+            return;
+        }
+        const cache = core.cache.session.get(
+            options.session.id,
+            "frontend"
+        );
+        const regex = new RegExp(
+            `${options.data.theme.path}/extensions/`,
+            "gm"
+        );
+        if (regex.test(filePath)) {
+            cache._layout = frontend.config.layout_default;
+            return;
+        }
+        cache._layout =
+            options.layout !== undefined
+                ? options.layout
+                : frontend.config.layout_default;
+    });
 }
 
 export {
