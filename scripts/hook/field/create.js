@@ -28,6 +28,8 @@ import { create as createUuid } from "../../shared/uuid.js";
 
 import { resource as resourceField } from "../../database/field/shared.js";
 
+import { validate } from "../../shared/field.js";
+
 /**
  *
  * @param {import("@hubsome/types").Field} fieldData
@@ -36,6 +38,7 @@ import { resource as resourceField } from "../../database/field/shared.js";
 export default async function (fieldData) {
     try {
         const { resource } = fieldData;
+        validate(fieldData.code);
         const uuid = createUuid();
         fieldData.uuid = uuid;
         await database.field.data.create(fieldData);

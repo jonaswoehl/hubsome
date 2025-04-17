@@ -26,6 +26,7 @@ const locale = {
         index
     }
 };
+import { validate } from "../../shared/field.js";
 
 /**
  *
@@ -34,7 +35,8 @@ const locale = {
  */
 export default async function (fieldData) {
     try {
-        const { uuid, resource } = fieldData;
+        const { uuid, resource, code } = fieldData;
+        validate(code);
         const fieldDataBefore = await database.field.data.get(uuid);
         await database.field.data.update(fieldData);
         await updateResource("field", uuid);
