@@ -68,9 +68,7 @@ async function getConfig(extensionUuid) {
         "SELECT * FROM extension WHERE uuid=?",
         [extensionUuid]
     );
-    return rows.length > 0 && rows.at(0).config
-        ? JSON.parse(rows.at(0).config)
-        : null;
+    return rows.at(0)?.config ?? null;
 }
 
 /**

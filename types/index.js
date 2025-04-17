@@ -1443,6 +1443,7 @@
  * @property {number | string} port
  * @property {string} user
  * @property {string} password
+ * @property {import("mysql2").TypeCast} typeCast
  */
 
 /**

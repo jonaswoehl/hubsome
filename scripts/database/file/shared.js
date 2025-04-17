@@ -25,13 +25,6 @@ const extendableResources = [
  */
 async function extend(fileItem, options) {
     try {
-        try {
-            if (fileItem.config && typeof fileItem.config === "string") {
-                fileItem.config = JSON.parse(fileItem.config);
-            }
-        } catch (error) {
-            console.trace(error);
-        }
         switch (options?.issuer) {
             case "shared_extend":
                 break;

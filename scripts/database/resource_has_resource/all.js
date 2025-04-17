@@ -46,12 +46,6 @@ async function getBySourceResourceAndCode(
     if (rows.length === 0) {
         return null;
     }
-    for (const item of rows) {
-        if (!item.config) {
-            continue;
-        }
-        item.config = JSON.parse(item.config);
-    }
     if (fullDataset) {
         return rows;
     }

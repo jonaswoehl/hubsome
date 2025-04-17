@@ -35,9 +35,6 @@ async function extend(advisorItem, options) {
             advisorItem.password = decrypt(advisorItem.password);
         }
         markCustom(advisorItem);
-        if (advisorItem.config) {
-            advisorItem.config = JSON.parse(advisorItem.config);
-        }
         if (options?.business) {
             advisorItem.business = options.business;
         } else {

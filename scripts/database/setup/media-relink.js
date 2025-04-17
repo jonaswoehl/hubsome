@@ -54,11 +54,5 @@ async function getMedia() {
         "SELECT * FROM file WHERE kind=? AND created_by=?",
         ["media", "import"]
     );
-    for (const item of rows) {
-        if (!item.config) {
-            continue;
-        }
-        item.config = JSON.parse(item.config);
-    }
     return rows;
 }

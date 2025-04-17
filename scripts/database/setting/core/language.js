@@ -22,7 +22,7 @@ async function get() {
         "SELECT * FROM setting WHERE kind=? AND type=?",
         ["core", "language"]
     );
-    return rows.length > 0 ? JSON.parse(rows.at(0).data) : null;
+    return rows.length > 0 ? rows.at(0).data : null;
 }
 
 /**

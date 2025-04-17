@@ -63,10 +63,6 @@ const extendableResources = [
  */
 async function extend(apiItem) {
     try {
-        apiItem.config =
-            apiItem.config && apiItem.config !== ""
-                ? JSON.parse(apiItem.config)
-                : null;
         await sharedExtend(apiItem, "api", extendableResources);
         if (apiItem.token_uuid) {
             apiItem.token = await database.token.data.get(apiItem.token_uuid);

@@ -82,9 +82,6 @@ class InvoiceConfigInit {
  * @returns {Promise<import("@hubsome/types").PaymentMethod>}
  */
 async function extend(paymentMethodItem) {
-    if (paymentMethodItem.config) {
-        paymentMethodItem.config = JSON.parse(paymentMethodItem.config);
-    }
     switch (paymentMethodItem.type) {
         case "paypal":
             if (!paymentMethodItem.config.client_secret) {

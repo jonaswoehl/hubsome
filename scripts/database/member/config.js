@@ -74,7 +74,7 @@ async function get(memberUuid) {
     if (rows.length === 0) {
         throw `member with uuid ${memberUuid} not found`;
     }
-    const config = JSON.parse(rows.at(0).config);
+    const { config } = rows.at(0);
     if (validateConfig(config)) {
         return config;
     }
@@ -94,11 +94,7 @@ async function getCustom(memberUuid) {
     if (rows.length === 0) {
         throw `member with uuid ${memberUuid} not found`;
     }
-    if (!rows.at(0).config) {
-        return null;
-    }
-    const config = JSON.parse(rows.at(0).config);
-    return config.custom ?? null;
+    return rows.at(0).config?.custom ?? null;
 }
 
 /**

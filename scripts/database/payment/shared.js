@@ -16,9 +16,6 @@ const database = {
  * @returns {Promise<import("@hubsome/types").Payment>}
  */
 async function extend(paymentItem) {
-    if (paymentItem.config) {
-        paymentItem.config = JSON.parse(paymentItem.config);
-    }
     paymentItem.payment_method = await database.payment_method.data.get(
         paymentItem.payment_method_uuid
     );

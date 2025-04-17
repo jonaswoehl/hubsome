@@ -13,10 +13,7 @@ async function get(advisorUuid) {
         "SELECT * FROM advisor WHERE uuid=?",
         [advisorUuid]
     );
-    if (!rows.at(0)?.config) {
-        return null;
-    }
-    return JSON.parse(rows.at(0).config);
+    return rows.at(0)?.config ?? null;
 }
 
 async function getCustom(advisorUuid) {
@@ -25,11 +22,9 @@ async function getCustom(advisorUuid) {
         [advisorUuid]
     );
     let result = null;
-    if (rows.at(0).config) {
-        const config = JSON.parse(rows.at(0).config);
-        if (config.custom) {
-            result = config.custom;
-        }
+    const { config } = rows.at(0);
+    if (config?.custom) {
+        result = config.custom;
     } else {
         const themeActive = await theme.active.get();
         const themeConfigInit =

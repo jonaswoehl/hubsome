@@ -44,10 +44,10 @@ async function get() {
         "SELECT * FROM setting WHERE kind=? AND type=?",
         ["theme", "view"]
     );
-    const result = JSON.parse(rows.at(0).data);
+    const { data } = rows.at(0);
     try {
-        validate(result);
-        return result;
+        validate(data);
+        return data;
     } catch (error) {
         const init = await initialize();
         return init;

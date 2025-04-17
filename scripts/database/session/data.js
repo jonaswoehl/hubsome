@@ -13,7 +13,6 @@ async function getBySessionId(sessionId) {
     if (rows.length === 0) {
         return null;
     }
-    rows.at(0).data = JSON.parse(rows.at(0).data);
     return rows.at(0);
 }
 

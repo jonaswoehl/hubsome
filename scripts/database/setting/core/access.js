@@ -37,7 +37,7 @@ async function get() {
         ["core", "access"]
     );
     /** @type {import("@hubsome/types").SettingCoreAccess} */
-    const data = JSON.parse(rows.at(0).data);
+    const { data } = rows.at(0);
     if (data.private.password && Array.isArray(data.private.password)) {
         for (const item of data.private.password) {
             item.value = decrypt(item.value);

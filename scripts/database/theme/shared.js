@@ -9,7 +9,6 @@ const database = {
  * @returns {Promise<import("@hubsome/types").Theme>}
  */
 async function extend(themeData) {
-    themeData.config = themeData.config ? JSON.parse(themeData.config) : null;
     themeData.file =
         themeData.file_uuid !== null
             ? await database.file.data.get(themeData.file_uuid)

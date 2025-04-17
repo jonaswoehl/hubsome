@@ -17,9 +17,7 @@ async function get(guestUuid) {
     const [rows] = await connection.query("SELECT * FROM guest WHERE uuid=?", [
         guestUuid
     ]);
-    return rows.length > 0 && rows.at(0).config
-        ? JSON.parse(rows.at(0).config)
-        : null;
+    return rows.at(0)?.config ?? null;
 }
 
 /**
@@ -35,11 +33,9 @@ async function getCustom(guestUuid) {
         throw `guest with uuid ${guestUuid} not found`;
     }
     let result = null;
-    if (rows.at(0).config) {
-        const config = JSON.parse(rows.at(0).config);
-        if (config?.custom) {
-            result = config.custom;
-        }
+    const { config } = rows.at(0).config;
+    if (config?.custom) {
+        result = config.custom;
     } else {
         const themeActive = await theme.active.get();
         const themeConfigInit =

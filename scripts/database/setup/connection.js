@@ -8,7 +8,21 @@ const connectionOptions = {
     database: config.database.connection.name,
     port: config.database.connection.port,
     user: config.database.connection.user,
-    password: config.database.connection.password
+    password: config.database.connection.password,
+    typeCast: function (field, next) {
+        if (field.type === "TINY" && field.length === 1) {
+            const value = field.string();
+            return value === "1"
+        }
+        if (field.type === "BLOB" && ["config", "data"].includes(field.name)) {
+            try {
+                return JSON.parse(field.string())
+            } catch(error) {
+                return field.string()
+            }
+        }
+        return next();
+    }
 };
 
 /** @type {import("mysql2/promise").Pool} */
@@ -22,8 +36,8 @@ function initializePool() {
         return pool;
     }
     pool = mysql.createPool(connectionOptions);
-    pool.on("release", function (connection) {});
-    pool.on("acquire", function (connection) {});
+    pool.on("release", function (connection) { });
+    pool.on("acquire", function (connection) { });
     pool.on("enqueue", function () {
         console.log("enqueue");
     });

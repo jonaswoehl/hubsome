@@ -16,13 +16,7 @@ const database = {
  */
 async function get() {
     const [rows] = await connection.query("SELECT * FROM session");
-    if (rows.length === 0) {
-        return null;
-    }
-    for (const item of rows) {
-        item.data = JSON.parse(item.data);
-    }
-    return rows;
+    return rows.length > 0 ? rows : null;
 }
 
 /**
@@ -39,7 +33,6 @@ async function getResource(resource) {
         }
         const resourceArray = [];
         for (const sessionItem of sessionAll) {
-            sessionItem.data = JSON.parse(sessionItem.data);
             if (resource in sessionItem.data) {
                 const resourceData = await database[resource].data.get(
                     sessionItem.data[resource].uuid

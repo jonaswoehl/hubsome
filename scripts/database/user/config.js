@@ -34,11 +34,9 @@ async function get(userUuid) {
         "SELECT config FROM user WHERE uuid=?",
         [userUuid]
     );
-    let config = rows.at(0).config;
+    let { config } = rows.at(0);
     if (!config) {
         config = await reset(userUuid);
-    } else {
-        config = JSON.parse(rows.at(0).config);
     }
     return config;
 }
