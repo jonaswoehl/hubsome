@@ -106,28 +106,27 @@ class Engine {
     }
 
     /**
-     *
+     * builds the render options object that may be extended with additional runtime render options
      * @param {*} options
      * @param {"view" | "string"} type
-     * @returns {Promise<RenderOptions>}
+     * @returns {RenderOptions}
      */
-    async getRenderOptions(options, type) {
-        const cache = options?.cache ? options.cache : this.config.cache;
+    getRenderOptions(options, type) {
+        const cache = options?.cache ?? this.config.cache;
 
         /** @type {RenderOptions} */
         const renderOptions = {
             data: {
                 engine: {
-                    identifier: this.config.identifier
+                    identifier: this.config.identifier,
+                    instance: this
                 },
                 ...this.config.data
             },
             helpers: {
                 ...this.config.helpers
             },
-            partials: await this.getPartials({
-                cache
-            }),
+            partials: null, // is extended via extendRenderOptionsWithPartials to allow getting renderOptions synchronously
             cache,
             layout: options?.layout === true ? this.config.layout_default : null
         };
@@ -160,7 +159,14 @@ class Engine {
     }
 
     /**
-     *
+     * extend the renderOptions object with the compiled partials originating from the file system  
+     * is separated so that the {{render}} helper can get the render options synchronously
+     * @param {RenderOptions} renderOptions 
+     * @returns {Promise<void>}
+     */
+    async extendRenderOptionsWithPartials(renderOptions) {
+        renderOptions.partials = await this.getPartials(renderOptions.cache)
+    }
      * @param {string} filePath
      * @param {*} options
      * @param {function(null,?string): string} callback
