@@ -1,3 +1,5 @@
+import express from "express";
+
 import { setActive } from "../../database/theme/data.js";
 import { setActive as setAllActive } from "../../database/theme/all.js";
 import { initializeResource } from "../../core/cache/core.js";
@@ -18,14 +20,15 @@ const theme = {
     }
 };
 
-import { initialize } from "../../core/cache/theme.js";
+import { initialize, get } from "../../core/cache/theme.js";
 const core = {
     cache: {
         session: {
             rebuild
         },
         theme: {
-            initialize
+            initialize,
+            get
         }
     },
     engine: {
@@ -44,6 +47,8 @@ const database = {
     }
 };
 
+import { app } from "../../../index.js";
+
 /**
  *
  * @param {import("@hubsome/types").ResourceUUID} themeUuid
@@ -60,6 +65,7 @@ export default async function (themeUuid) {
         await core.cache.theme.initialize();
         core.engine.initializeFrontend();
         await core.cache.session.rebuild();
+        app.use("/assets", express.static(`content/themes/${core.cache.theme.get("data").name}`));
     } catch (error) {
         throw error;
     }

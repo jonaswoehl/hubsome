@@ -17,6 +17,10 @@ import errorRoute from "./functional/error.js";
 
 const mediaDirectory = `/${config.app.media.directory}`;
 
+/**
+ * 
+ * @param {import("express").Application} app 
+ */
 export default function (app) {
     // Set the file extension of views to look up to .hbs
     app.set("view engine", ".hbs");

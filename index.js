@@ -32,3 +32,7 @@ process.on("uncaughtException", function (error, origin) {
     console.log(error)
     console.log(origin)
 });
+
+export {
+    app
+}
