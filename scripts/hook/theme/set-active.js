@@ -47,8 +47,6 @@ const database = {
     }
 };
 
-import { app } from "../../../index.js";
-
 /**
  *
  * @param {import("@hubsome/types").ResourceUUID} themeUuid
@@ -65,6 +63,7 @@ export default async function (themeUuid) {
         await core.cache.theme.initialize();
         core.engine.initializeFrontend();
         await core.cache.session.rebuild();
+        const { app } = await import("../../../index.js");
         app.use("/assets", express.static(`content/themes/${core.cache.theme.get("data").name}`));
     } catch (error) {
         throw error;
