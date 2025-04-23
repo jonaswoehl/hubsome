@@ -5,7 +5,12 @@ addEventListener("load", function () {
 const buttonDelete = document.querySelectorAll('[data-action="delete"]');
 for (const item of buttonDelete) {
     item.addEventListener("click", function () {
-        this.parentNode.remove();
+        const sortableItem = this.closest("[data-sortable] > *");
+        const parent = sortableItem ?? this.parentNode;
+        if (sortableItem?.nextElementSibling.classList.contains("dropzone")) {
+            sortableItem.nextElementSibling.remove();
+        }
+        parent.remove();
     });
 }
 
@@ -164,7 +169,7 @@ if (clipBoardItem) {
                 );
                 clipboardValue.textContent = item.dataset.clipboardValue;
                 displayStatusOverlay(overlayClipboard);
-            } catch (error) {}
+            } catch (error) { }
         });
     }
 }
@@ -467,4 +472,88 @@ navMainToggle.onclick = function () {
 function showFileInput(item) {
     const mediaUpload = item.closest(".media-upload");
     mediaUpload.querySelector("input[type=file]").click();
+}
+
+const sortable = document.querySelectorAll("[data-sortable]");
+for (const sortableItem of sortable) {
+    const dragItems = sortableItem.querySelectorAll("[draggable=true]");
+    const dropZone = document.createElement("div");
+    dropZone.classList.add("dropzone");
+    let index = 0;
+    for (const item of dragItems) {
+        const dropZoneClone = dropZone.cloneNode(true);
+        dropZoneClone.classList.add(index);
+
+        /**
+         * handling of drag/drop
+         */
+
+        item.addEventListener("dragstart", function (event) {
+            for (const item of getDropzones()) {
+                item.classList.add("dropable");
+            }
+            event.dataTransfer.clearData();
+            event.dataTransfer.setData("text/plain", this)
+        }.bind(index));
+        item.addEventListener("dragend", function () {
+            for (const item of getDropzones()) {
+                item.classList.remove("dropable");
+                item.classList.remove("hover");
+            }
+        })
+        item.insertAdjacentElement("afterend", dropZoneClone);
+
+        /**
+         * handling of manual up/down toggles
+         */
+
+        const buttons = item.querySelectorAll("[data-action=move-up], [data-action=move-down]");
+        for (const button of buttons) {
+            button.addEventListener("click", function () {
+                const dropzone = item.nextElementSibling;
+                const { action } = button.dataset;
+                const selector = action === "move-up" ? "previousElementSibling" : "nextElementSibling";
+                if (!item[selector]) {
+                    return
+                }
+                const target = action === "move-down" ? item[selector][selector][selector] : item[selector][selector]
+                target.insertAdjacentElement(action === "move-down" ? "afterend" : "beforebegin", item)
+                item.insertAdjacentElement("afterend", dropzone)
+            })
+        }
+
+        index++;
+    }
+
+    for (const item of getDropzones()) {
+        item.addEventListener("dragover", function (event) {
+            event.preventDefault();
+        });
+        item.addEventListener("dragenter", function (event) {
+            event.preventDefault();
+            item.classList.add("hover")
+        });
+        item.addEventListener("dragleave", function (event) {
+            event.preventDefault();
+            item.classList.remove("hover")
+        });
+        item.addEventListener("drop", function (event) {
+            event.preventDefault();
+            const movedItem = dragItems[event.dataTransfer.getData("text/plain")];
+            const movedItemDropzone = movedItem.nextElementSibling;
+            event.target.insertAdjacentElement("afterend", movedItem);
+            if (!movedItemDropzone.classList.contains("dropzone")) {
+                return
+            }
+            movedItem.insertAdjacentElement("afterend", movedItemDropzone)
+        });
+    }
+
+    /**
+     * 
+     * @returns {NodeListOf<Element>}
+     */
+    function getDropzones() {
+        return sortableItem.querySelectorAll(".dropzone");
+    }
 }

@@ -514,6 +514,18 @@ input {
     stroke: var(--color-primary-dark);
 }
 
+.icon-arrow path {
+    stroke: var(--color-primary-dark);
+}
+
+.icon-arrow-up svg {
+    rotate: -90deg;
+}
+
+.icon-arrow-down svg {
+    rotate: 90deg;
+}
+
 .avatar {
     border: 1px solid var(--color-primary-dark);
     border-radius: 50%;
@@ -1012,4 +1024,37 @@ code {
     padding: 0.25rem 0.5rem;
     background-color: var(--color-primary-shade-1);
     font-size: 0.8rem;
+}
+
+[data-sortable] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    & > *:first-child [data-action="move-up"] {
+        display: none;
+    }
+
+    & > * > .icons {
+        display: flex;
+        gap: 1rem;
+        justify-content: end;
+    }
+
+    & .dropzone {
+        height: 1rem;
+        transition: all var(--transition-regular);
+    
+        &:is(.dropable, .hover) {
+            height: 2rem;
+        }
+    
+        &.dropable {
+            border: 1px dashed var(--color-highlight);
+        }
+    
+        &.hover {
+            background-color: var(--color-highlight);
+        }
+    }
 }

@@ -6,10 +6,10 @@ import connection from "../setup/connection.js";
  * @returns {Promise<void>}
  */
 async function create(sectionData) {
-    const { uuid, title = null, subdivided, created_by } = sectionData;
+    const { uuid, title = null, subdivided, position, created_by } = sectionData;
     await connection.query(
-        "INSERT INTO section (uuid, title, subdivided, created_by) VALUES (?, ?, ?, ?)",
-        [uuid, title, subdivided, created_by]
+        "INSERT INTO section (uuid, title, subdivided, position, created_by) VALUES (?, ?, ?, ?, ?)",
+        [uuid, title, subdivided, position, created_by]
     );
 }
 
@@ -32,10 +32,10 @@ async function get(sectionUuid) {
  * @returns {Promise<void>}
  */
 async function update(sectionData) {
-    const { uuid, title, subdivided, updated_by } = sectionData;
+    const { uuid, title, subdivided, position, updated_by } = sectionData;
     await connection.query(
-        "UPDATE section SET title=?, subdivided=?, updated_by=? WHERE uuid=?",
-        [title, subdivided, updated_by, uuid]
+        "UPDATE section SET title=?, subdivided=?, position=?, updated_by=? WHERE uuid=?",
+        [title, subdivided, position, updated_by, uuid]
     );
 }
 

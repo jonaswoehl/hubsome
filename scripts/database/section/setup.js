@@ -22,6 +22,10 @@ export default {
             type: "BOOLEAN",
             default: 0
         },
+        position: {
+            type: "TINYINT",
+            required: true
+        },
         created_at: {
             type: "TIMESTAMP",
             default: "CURRENT_TIMESTAMP"

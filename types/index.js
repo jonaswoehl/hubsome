@@ -1015,6 +1015,7 @@
  * @property {UUID} uuid
  * @property {string} title
  * @property {boolean} subdivided
+ * @property {number} position
  * @property {string} [created_at]
  * @property {ResourceUUID} [created_by]
  * @property {string} [updated_at]

@@ -34,8 +34,10 @@ export default async function (target, options, utility) {
                 this.title = null;
                 this.subdivided = null;
                 this.item = null;
+                this.position = null;
             }
         }
+        let position = 0;
         let sectionData = new Section();
         for (const item of targetSection) {
             const [prefix, uuid, type] = item.attributes.name.split("_");
@@ -58,6 +60,8 @@ export default async function (target, options, utility) {
                     break;
             }
             if (step % 3 === 0) {
+                sectionData.position = position;
+                position++;
                 sections.push(sectionData);
                 sectionData = new Section();
                 step = 1;
@@ -75,6 +79,7 @@ export default async function (target, options, utility) {
             `Navigation ${navigationData.name} erfolgreich aktualisiert.`
         );
     } catch (error) {
+        console.log(error)
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
