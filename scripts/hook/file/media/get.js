@@ -185,6 +185,14 @@ export default function (fileArray, options) {
     }
 
     /**
+     * indicates wether or not all matching items independent of size should be output (e.g. for source maps) or only a specific size
+     * @returns {boolean}
+     */
+    function getAsSourceTag() {
+        return options.as && ["picture_element", "source_element"].includes(options.as)
+    }
+
+    /**
      *
      * @param {object[]} result
      * @returns {object[]} the filtered array of objects
@@ -202,7 +210,7 @@ export default function (fileArray, options) {
                 switch (options.size) {
                     case undefined:
                         result = result.filter(function (item) {
-                            return item.name === options.type;
+                            return getAsSourceTag() ? item.name.includes(options.type) : item.name === options.type;
                         });
                         break;
                     default:
@@ -234,7 +242,7 @@ export default function (fileArray, options) {
                 switch (options.size) {
                     case undefined:
                         result = result.filter(function (item) {
-                            return item.name === options.type;
+                            return getAsSourceTag() ? item.name.includes(options.type) : item.name === options.type;
                         });
                         break;
                     default:
