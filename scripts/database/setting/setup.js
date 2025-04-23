@@ -107,14 +107,14 @@ export default {
                 }
                 const hasSameKeys = compareRecursive(
                     blueprint,
-                    JSON.parse(databaseItem.data)
+                    databaseItem.data
                 );
                 if (hasSameKeys) {
                     continue;
                 }
                 const merged = mergeRecursive(
                     blueprint,
-                    JSON.parse(databaseItem.data)
+                    databaseItem.data
                 );
                 insertArray.push(new Insert(kind, type, merged));
                 deleteArray.push(databaseItem);
