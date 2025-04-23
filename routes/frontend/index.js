@@ -1,11 +1,6 @@
-// --------------------------------------------------
-// node modules
-// --------------------------------------------------
 import express from "express";
 const router = express.Router();
-// --------------------------------------------------
-// custom modules
-// --------------------------------------------------
+
 import * as route from "../../scripts/route/index.js";
 import * as locale from "../../scripts/locale/index.js";
 import * as core from "../../scripts/core/index.js";
@@ -15,9 +10,7 @@ import * as extension from "../../scripts/extension/index.js";
 import * as session from "../../scripts/session/index.js";
 const sessionContext = {};
 const sessionExpress = {};
-// --------------------------------------------------
-// routes
-// --------------------------------------------------
+
 import siteRoute from "./site.js";
 import shareRoute from "./share.js";
 import sitemapRoute from "./sitemap.js";
@@ -178,9 +171,7 @@ router.use("/:locale?/e/:extension_uuid", async function (req, res, next) {
     }
 });
 
-// --------------------------------------------------
 // handling of functional routes
-// --------------------------------------------------
 router.use("/*/share", shareRoute);
 router.use("/", siteRoute);
 
