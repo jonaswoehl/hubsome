@@ -1,9 +1,13 @@
+import * as database from "../index.js";
+
 /**
  *
  * @param {import("@hubsome/types").Backup} backupItem
- * @returns {import("@hubsome/types").Backup}
+ * @returns {Promise<import("@hubsome/types").Backup>}
  */
-function extend(backupItem) {
+async function extend(backupItem) {
+    backupItem.file = await database.file.data.get(backupItem.file_uuid);
+    await database.file.shared.extend(backupItem.file);
     backupItem._resource = "backup";
     return backupItem;
 }

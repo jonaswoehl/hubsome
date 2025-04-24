@@ -1,0 +1,48 @@
+{{#get @root.backup (concat "uuid:" connection.request.query.uuid)}}
+    <form {{on "submit" "backup/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query])"}}>
+        {{> resource-edit-header}}
+        <div class="content-slider">
+            <nav>
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Allgemein</div>
+                <div {{#with "recover"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Wiederherstellen</div>
+            </nav>
+            <div>
+                <div>
+                    <section class="tile">
+                        <label for="name">Bezeichnung</label>
+                        <input type="text" name="name" value="{{name}}">
+                    </section>
+                    {{#with file}}
+                        <section class="tile">
+                            <table>
+                                <tr>
+                                    <td>Erstellt von</td>
+                                    <td>{{#get @root.user (concat "uuid:" created_by)}}{{first_name}} {{last_name}}{{/get}}</td>
+                                </tr>
+                                <tr>
+                                    <td>Erstellt am</td>
+                                    <td>{{format "date" "dd.mm.yyyy hh:mm" ../created_at}}</td>
+                                </tr>
+                                <tr>
+                                    <td>Größe</td>
+                                    <td>{{format "file_size" "mb" size}}</td>
+                                </tr>
+                            </table>
+                        </section>
+                        <section class="tile">
+                            <a href="/download/{{uuid}}" class="button icon-toggle">
+                                {{{svg "icons/download.svg" class="icon-download"}}}
+                                <span>Herunterladen</span>
+                            </a>
+                        </section>
+                    {{/with}}
+                </div>
+                <div>
+                    <section class="tile">
+                        
+                    </section>
+                </div>
+            </div>
+        </div>
+    </form>
+{{/get}}
