@@ -813,7 +813,7 @@ input[type="checkbox"] {
 }
 
 .checkbox {
-    &[data-active="false"] polyline {
+    &[data-active="false"] path:last-child {
         opacity: 0;
     }
 }
