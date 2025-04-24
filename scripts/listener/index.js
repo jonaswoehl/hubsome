@@ -113,6 +113,7 @@ import sharedPaginationSetFilter from "./shared/pagination/set-filter.js";
 import sharedPaginationSetLimit from "./shared/pagination/set-limit.js";
 import sharedPaginationSetPage from "./shared/pagination/set-page.js";
 import sharedSet from "./shared/set.js";
+import sharedIdentifierValidate from "./shared/identifier/validate.js";
 import sharedSlugValidate from "./shared/slug/validate.js";
 import signinReset from "./signin/reset.js";
 import signinRequest from "./signin/request.js";
@@ -252,6 +253,7 @@ export default {
     "shared/pagination/set-limit": sharedPaginationSetLimit,
     "shared/pagination/set-filter": sharedPaginationSetFilter,
     "shared/pagination/set-page": sharedPaginationSetPage,
+    "shared/identifier/validate": sharedIdentifierValidate,
     "shared/slug/validate": sharedSlugValidate,
     "signin/reset": signinReset,
     "signin/request": signinRequest,

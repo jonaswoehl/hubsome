@@ -1,0 +1,6 @@
+<div>
+    <input type="text" name="slug" value="{{slug}}" {{#if default}}disabled{{else}}placeholder="Slug eingeben"{{/if}} {{on "input" "shared/slug/validate" timeout=200 option-refresh_selector="[data-input-valid]"}}>
+    <span class="icon icon-toggle" data-input-valid="{{#has @root.slug_validation.request "===" slug}}true{{else}}{{@root.slug_validation.valid}}{{/has}}" {{#with @root.slug_validation.error}}data-error="{{this}}"{{/with}}>
+        {{#has @root.slug_validation.request "!==" slug}}{{#if @root.slug_validation.valid}}{{{svg "icons/list-select.svg" class="icon-select"}}}{{/if}}{{/has}}
+    </span>
+</div>

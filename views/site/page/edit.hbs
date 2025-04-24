@@ -36,10 +36,7 @@
                 <div>
                     <section class="tile">
                         <label for="slug">Slug</label>
-                        <input type="text" name="slug" value="{{slug}}" {{#if default}}disabled{{else}}placeholder="Slug eingeben" onkeydown="validateSlug(this)" oninput="updateSlugPreview(this)"{{/if}}>
-                        <p class="slug-preview">
-                            <span class="root">{{@root.setting.core.link.root.url}}/</span><span class="slug">{{slug}}</span>
-                        </p>
+                        {{> input/slug}}
                         <label for="title">Titel</label>
                         <input type="text" name="title" value="{{title}}" placeholder="Titel eingeben">
                         <label for="description">Beschreibung</label>

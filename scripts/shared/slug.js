@@ -23,12 +23,21 @@ function validate(slug) {
         throw "reserved";
     }
 
+    if (siteMap.size > 0) {
+        for (const [key, value] of siteMap.entries()) {
+            if (key !== slug) {
+                continue
+            }
+            throw `${value._resource} with slug '${key}' already exists`;
+        }
+    }
+
     if (aliasMap.size > 0) {
         for (const [key, value] of aliasMap.entries()) {
             if (key !== slug) {
                 continue;
             }
-            throw `slug ${key} already used by resource ${value}`;
+            throw `slug '${key}' already used by resource '${value}'`;
         }
     }
 

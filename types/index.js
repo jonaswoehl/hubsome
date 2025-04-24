@@ -1769,4 +1769,11 @@
  * @property {boolean} internal
  */
 
+/**
+ * @typedef {object} InputValidationResult
+ * @property {boolean} valid
+ * @property {string} request
+ * @property {string} error
+ */
+
 export {};

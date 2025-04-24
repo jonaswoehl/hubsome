@@ -1058,3 +1058,27 @@ code {
         }
     }
 }
+
+input:has(~ [data-input-valid]) {
+    padding-right: 2.5rem;
+}
+
+input:has(~ [data-input-valid="false"]) {
+    border: 1px solid red;
+}
+
+*:has(> [data-input-valid]) {
+    position: relative;
+}
+
+[data-input-valid] {
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    transform: translateY(-50%);
+}
+
+form:has([data-input-valid="false"]) button[type="submit"] {
+    pointer-events: none;
+    opacity: 0.25;
+}
