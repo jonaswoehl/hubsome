@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 13.85"><g id="Layer_2" data-name="Layer 2"><g id="Layer_2-2" data-name="Layer 2"><path d="M2,.5A1.5,1.5,0,0,0,.5,2v9.85A1.5,1.5,0,0,0,2,13.35H9.5V.5Z" fill="none" stroke="#fff" stroke-miterlimit="10"/><path d="M12,.5H9.5V13.35H12a1.5,1.5,0,0,0,1.5-1.5V2A1.5,1.5,0,0,0,12,.5Z" fill="none" stroke="#fff" stroke-miterlimit="10"/></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z" />
+    <path d="M15 4l0 16" />
+</svg>

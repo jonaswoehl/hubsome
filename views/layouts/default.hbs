@@ -20,7 +20,7 @@
         const socket = new SocketClient("/backend");
     </script>
 </head>
-<body data-theme="{{session.user.config.theme}}">
+<body {{#with session.user.config.theme}}data-theme-background="{{background}}" data-theme-color="{{color}}"{{/with}}>
     <div id="sidebar">
         <aside id="owner">
             {{#with setting.core.brand.business}}
@@ -108,7 +108,7 @@
                 {{#get @root.session.user.role.component "code:sales"}}
                     <div class="group">
                         <div class="title">
-                            {{{svg "icons/catalog.svg" class="icon"}}}
+                            {{{svg "icons/cart.svg" class="icon"}}}
                             <span>Katalog</span>
                         </div>
                         <div class="items">
@@ -143,7 +143,7 @@
                 {{#get @root.session.user.role.component "code:file"}}
                     <a href="/backend/file?path=/">
                         <div class="title">
-                            {{{svg "icons/file.svg" class="icon"}}}
+                            {{{svg "icons/files.svg" class="icon"}}}
                             <span>Dateien</span>
                         </div>
                     </a>
@@ -151,7 +151,7 @@
                 {{#foreach @root.resource filter="template:shared,backend_component_hidden!:true,backend_component_type:null"}}
                     <a href="/backend/{{code}}">
                         <div class="title">
-                            {{{svg "icons/slideshow.svg" class="icon"}}}
+                            {{{svg "icons/template.svg" class="icon"}}}
                             <span>{{name}}</span>
                         </div>
                     </a>
@@ -159,7 +159,7 @@
                 {{#get @root.session.user.role.component "code:setting"}}
                     <a href="/backend/{{code}}">
                         <div class="title">
-                            {{{svg "icons/setting.svg" class="icon"}}}
+                            {{{svg "icons/configuration.svg" class="icon"}}}
                             <span>Einstellungen</span>
                         </div>
                     </a>

@@ -58,6 +58,10 @@ textarea {
     resize: none;
 }
 
+button, .button {
+    border-radius: var(--border-radius-wide);
+}
+
 input[type="color"] {
     padding: 0;
 }
@@ -199,10 +203,6 @@ body {
                     max-height: 1rem;
                     width: 1rem;
                     margin-right: 1rem;
-
-                    & * {
-                        fill: var(--color-primary-dark);
-                    }
                 }
 
                 & .group {
@@ -279,7 +279,7 @@ body {
 
             & input {
                 background-color: var(--color-primary-light);
-                border-radius: 1rem;
+                border-radius: var(--border-radius-wide);
             }
 
             & #search-main-result {
@@ -467,6 +467,7 @@ body:not([data-theme-background="blank"]) .tile {
     }
 
     & svg {
+        display: block;
         height: 1rem;
     }
 }
@@ -481,49 +482,12 @@ input {
     font-family: inherit;
 }
 
-:is(.icon-download, .icon-upload) :is(path, polyline) {
-    stroke: var(--color-primary-dark);
-}
-
-.icon-directory path {
-    stroke: var(--color-primary-dark);
-}
-
-.icon-bin path {
-    fill: var(--color-primary-dark);
-}
-
-.icon-clipboard :is(rect, path) {
-    fill: var(--color-primary-dark);
-}
-
-.icon-select :is(polyline, circle) {
-    stroke: var(--color-primary-dark);
-}
-
-.icon-sidebar path {
-    stroke: var(--color-primary-dark);
-}
-
-.icon-share :is(path, line) {
-    stroke: var(--color-primary-dark);
-}
-
-.icon-incognito path {
-    fill: var(--color-primary-dark);
-    stroke: var(--color-primary-dark);
-}
-
-.icon-arrow path {
-    stroke: var(--color-primary-dark);
-}
-
-.icon-arrow-up svg {
-    rotate: -90deg;
-}
-
 .icon-arrow-down svg {
-    rotate: 90deg;
+    rotate: 180deg;
+}
+
+.icon-error path {
+    stroke: var(--color-primary-dark);
 }
 
 .avatar {
@@ -910,7 +874,6 @@ a.external::after {
     width: var(--height);
     margin: 0 var(--height);
     display: inline-block;
-    filter: invert();
 }
 
 .loader {
@@ -1005,7 +968,6 @@ a.external::after {
 
     &::before {
         content: url("/backend/assets/icons/information.svg");
-        filter: invert();
         width: 1rem;
         display: inline-block;
         margin-right: 1rem;

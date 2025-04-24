@@ -16,6 +16,7 @@
     --layout-horizontal-padding: max(10vw, 2rem);
     --box-shadow-regular: 0px 0px 5px rgba(0, 0, 0, 0.1);
     --border-radius-regular: 0.5rem;
+    --border-radius-wide: calc(var(--border-radius-regular) * 4);
 }
 
 @font-face {
