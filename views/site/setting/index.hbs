@@ -1,26 +1,32 @@
 <section class="tile">
     <h2>Inhalte</h2>
     <a href="/backend/navigation">
+        {{{svg "icons/navigation.svg" class="icon icon-navigation"}}}
         <div>Navigation</div>
         <p>Verwaltung von Navigationen und Navigationselementen</p>
     </a>
     <a href="/backend/country">
+        {{{svg "icons/country.svg" class="icon icon-country"}}}
         <div>Länder</div>
         <p>Verwaltung von Ländern</p>
     </a>
     <a href="/backend/locale">
+        {{{svg "icons/locale.svg" class="icon icon-locale"}}}
         <div>Übersetzungen</div>
         <p>Verwaltung von Übersetzungen</p>
     </a>
     <a href="/backend/cookie">
+        {{{svg "icons/cookie.svg" class="icon icon-cookie"}}}
         <div>Cookies</div>
         <p>Verwaltung von Cookies</p>
     </a>
     <a href="/backend/script">
+        {{{svg "icons/script.svg" class="icon icon-script"}}}
         <div>Scripts</div>
         <p>Verwaltung von Script-Tags</p>
     </a>
     <a href="/backend/api">
+        {{{svg "icons/api.svg" class="icon icon-api"}}}
         <div>API</div>
         <p>Verwaltung der Zugriffsrechte und verfügbaren Daten für API-Zugriffe</p>
     </a>
@@ -28,14 +34,17 @@
 <section class="tile">
     <h2>Zahlungen</h2>
     <a href="/backend/payment_method">
+        {{{svg "icons/payment_method.svg" class="icon icon-payment_method"}}}
         <div>Zahlungsmethode</div>
         <p>Verwaltung von Zahlungsmethoden</p>
     </a>
     <a href="/backend/unit">
+        {{{svg "icons/unit.svg" class="icon icon-unit"}}}
         <div>Einheiten</div>
         <p>Verwaltung von Einheiten</p>
     </a>
     <a href="/backend/tax_rate">
+        {{{svg "icons/tax_rate.svg" class="icon icon-tax_rate"}}}
         <div>Steuersatz</div>
         <p>Verwaltung von Steuersätzen</p>
     </a>
@@ -43,18 +52,22 @@
 <section class="tile">
     <h2>Individualisierung</h2>
     <a href="/backend/resource">
+        {{{svg "icons/resource.svg" class="icon icon-resource"}}}
         <div>Ressourcen</div>
         <p>Verwaltung von individuellen Resourcen</p>
     </a>
     <a href="/backend/field">
+        {{{svg "icons/field.svg" class="icon icon-field"}}}
         <div>Felder</div>
         <p>Verwaltung von individuellen Eigenschaften für Resourcen</p>
     </a>
     <a href="/backend/global">
+        {{{svg "icons/variable.svg" class="icon icon-variable"}}}
         <div>Variablen</div>
         <p>Verwaltung von individuellen Eigenschaften für Resourcen</p>
     </a>
     <a href="/backend/template">
+        {{{svg "icons/template.svg" class="icon icon-template"}}}
         <div>Vorlagen</div>
         <p>Verwaltung von Vorlagen</p>
     </a>
@@ -62,25 +75,30 @@
 <section class="tile">
     <h2>Kategorisierung</h2>
     <a href="/backend/tag">
+        {{{svg "icons/tag.svg" class="icon icon-tag"}}}
         <div>Tags</div>
         <p>Verwaltung von Tags</p>
     </a>
     <a href="/backend/membership">
+        {{{svg "icons/membership.svg" class="icon icon-membership"}}}
         <div>{{terminology type="resource" term="membership"}}</div>
         <p>Verwaltung von Zugriffsberechtigungen für
             {{terminology type="resource" term="member"}}</p>
     </a>
     <a href="/backend/division">
+        {{{svg "icons/membership.svg" class="icon icon-membership"}}}
         <div>{{terminology type="resource" term="division"}}</div>
         <p>Verwaltung der unternehmensinternen
             {{terminology type="resource" term="division"}}-Struktur für
             {{terminology type="resource" term="advisor"}}</p>
     </a>
     <a href="/backend/role">
+        {{{svg "icons/role.svg" class="icon icon-role"}}}
         <div>{{terminology type="resource" term="role"}}</div>
         <p>Definition von Rollen und Zugriffsberechtigungen für das Backend</p>
     </a>
     <a href="/backend/policy">
+        {{{svg "icons/policy.svg" class="icon icon-policy"}}}
         <div>{{terminology type="resource" term="policy"}}</div>
         <p>Definition von Zugriffsregeln</p>
     </a>
@@ -88,22 +106,27 @@
 <section class="tile">
     <h2>Einstellungen</h2>
     <a href="/backend/setting/theme">
+        {{{svg "icons/theme.svg" class="icon icon-theme"}}}
         <div>Theme</div>
         <p>Anpassung von Theme-Einstellungen für das Frontend</p>
     </a>
     <a href="/backend/mailbox">
+        {{{svg "icons/mailbox.svg" class="icon icon-mailbox"}}}
         <div>Postfächer</div>
         <p>Verwaltung von E-Mail-Accounts</p>
     </a>
     <a href="/backend/backup">
+        {{{svg "icons/backup.svg" class="icon icon-backup"}}}
         <div>Datensicherung</div>
         <p>Import und Export von Plattform-Daten</p>
     </a>
     <a href="/backend/setting/core">
+        {{{svg "icons/system.svg" class="icon icon-system"}}}
         <div>System</div>
         <p>Anpassung grundlegender App-Einstellungen</p>
     </a>
     <a href="/backend/setting/system">
+        {{{svg "icons/monitoring.svg" class="icon icon-monitoring"}}}
         <div>Systeminformationen</div>
         <p>Allgemeine Informationen zum System</p>
     </a>
@@ -119,9 +142,22 @@
             margin-bottom: 1rem;
         }
 
-        & section a:not(:last-child) {
-            display: block;
-            margin-bottom: 0.5rem;
+        & section a {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            grid-template-rows: repeat(2, auto);
+            gap: 0 1rem;
+
+            &:not(:last-child) {
+                margin-bottom: 1rem;
+            }
+
+            & svg {
+                height: 100%;
+                max-width: 2rem;
+                grid-column: 1;
+                grid-row: 1 / -1;
+            }
         }
 
         & section p {

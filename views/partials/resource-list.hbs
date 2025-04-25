@@ -29,7 +29,10 @@
                 <div class="icon-toggle" id="toggle-{{../resource_string}}-export">{{{svg "icons/download.svg" class="icon-download"}}}</div>
                 <div class="icon-toggle">{{{svg "icons/bin.svg" class="icon-bin"}}}</div>
             </div>
-            <button id="toggle-{{../resource_string}}-create" class="toggle-resource-create">{{terminology type="resource" term=../resource_string alias=../resource_alias}} erstellen</button>
+            <button id="toggle-{{../resource_string}}-create" class="icon-toggle toggle-resource-create">
+                {{{svg "icons/create-dashed.svg" class="icon icon-create"}}}
+                <span>{{terminology type="resource" term=../resource_string alias=../resource_alias}} erstellen</span>
+            </button>
         </div>
         <details>
             <summary>{{#if @root.connection.request.query.filter}}Filter ({{#with (string "split" @root.connection.request.query.filter substring=",")}}{{this.length}}{{/with}}){{else}}Füge Deinen ersten Filter hinzu.{{/if}}</summary>

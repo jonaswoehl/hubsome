@@ -1,8 +1,8 @@
 :root {
-    font-size: 15px;
     --color-primary-dark: #17171a;
     --color-primary-light: #ffffff;
-    --color-primary-shade-1: #ededed;
+    --color-primary-shade-1: hsl(0, 0%, 95%);
+    --color-primary-shade-2: hsl(0, 0%, 90%);
     --color-highlight: hsl(221, 44%, 25%);
     --color-highlight-value: 36, 54, 92;
 
@@ -17,6 +17,10 @@
     --box-shadow-regular: 0px 0px 5px rgba(0, 0, 0, 0.1);
     --border-radius-regular: 0.5rem;
     --border-radius-wide: calc(var(--border-radius-regular) * 4);
+}
+
+html {
+    font-size: 16px;
 }
 
 @font-face {

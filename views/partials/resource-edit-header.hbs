@@ -8,7 +8,10 @@
         {{/has}}
         {{#unless default}}<div class="icon-toggle icon-bin" data-action="delete">{{{svg "icons/bin.svg"}}}</div>{{/unless}}
     </div>
-    <button type="submit" class="toggle-resource-update">Änderungen speichern</button>
+    <button type="submit" class="icon-toggle toggle-resource-update">
+        {{{svg "icons/check-dashed.svg" class="icon icon-circle"}}}
+        <span>Änderungen speichern</span>
+    </button>
     {{#insert "overlay"}}
         <form id="overlay-{{instanceOf this}}-delete" class="overlay-static overlay-confirm hidden" {{on "submit" (concat (instanceOf this) "/delete") option-uuid=uuid option-resource_alias=(instanceOf this type="prefer_alias") target="input" name=(concat (instanceOf this) "-delete")}}>
             <h2>Möchten Sie {{terminology type="resource" term=(instanceOf this) alias=resource_alias}} wirklich löschen?</h2>
