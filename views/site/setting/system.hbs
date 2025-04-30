@@ -23,7 +23,7 @@
                         {{#has @key "!==" "total"}}
                             <div>{{name}}</div>
                             <div>lorem ipsum</div>
-                            <div>{{fileSize total.size}}</div>
+                            <div>{{format "file_size" "mb" total.size}}</div>
                             <div>{{math "round" total.quota decimal=2}} %</div>
                         {{/has}}
                     {{/each}}
@@ -52,7 +52,7 @@
                         {{#foreach storage.file.item}}
                             <div>{{name}}</div>
                             <div>{{amount}}</div>
-                            <div>{{fileSize size}}</div>
+                            <div>{{format "file_size" "mb" size}}</div>
                             <div>{{math "round" quota.relative decimal=2}} %</div>
                         {{/foreach}}
                     </div>
@@ -81,7 +81,7 @@
                         {{#foreach storage.table.item}}
                             <div>{{name}}</div>
                             <div>{{amount}}</div>
-                            <div>{{fileSize size}}</div>
+                            <div>{{format "file_size" "mb" size}}</div>
                             <div>{{math "round" quota.relative decimal=2}} %</div>
                         {{/foreach}}
                     </div>
@@ -121,23 +121,23 @@
                     <div class="table-body">
                         <div>Belegt</div>
                         <div>lorem ipsum</div>
-                        <div>{{fileSize used.absolute}}</div>
+                        <div>{{format "file_size" "mb" used.absolute}}</div>
                         <div>{{math "round" used.relative decimal=2}} %</div>
                         <div class="table-subitem">davon Prozess</div>
                         <div class="table-subitem">lorem ipsum</div>
-                        <div class="table-subitem">{{fileSize app.absolute}}</div>
+                        <div class="table-subitem">{{format "file_size" "mb" app.absolute}}</div>
                         <div class="table-subitem">{{math "round" app.relative decimal=2}} %</div>
                         <div class="table-subitem" data-level="2">davon Core Cache</div>
                         <div class="table-subitem" data-level="2">Aktuell befinden sich <strong>{{app.cache.core.amount}}</strong> Element(e) im Cache.</div>
-                        <div class="table-subitem" data-level="2">{{fileSize app.cache.core.total.absolute}}</div>
+                        <div class="table-subitem" data-level="2">{{format "file_size" "mb" app.cache.core.total.absolute}}</div>
                         <div class="table-subitem" data-level="2">{{math "round" app.cache.core.total.relative decimal=2}} %</div>
                         <div class="table-subitem" data-level="2">davon Session Cache</div>
                         <div class="table-subitem" data-level="2">Aktuell befinden sich <strong>{{app.cache.session.amount}}</strong> Element(e) im Cache.</div>
-                        <div class="table-subitem" data-level="2">{{fileSize app.cache.session.total.absolute}}</div>
+                        <div class="table-subitem" data-level="2">{{format "file_size" "mb" app.cache.session.total.absolute}}</div>
                         <div class="table-subitem" data-level="2">{{math "round" app.cache.session.total.relative decimal=2}} %</div>
                         <div>Frei</div>
                         <div>lorem ipsum</div>
-                        <div>{{fileSize free.absolute}}</div>
+                        <div>{{format "file_size" "mb" free.absolute}}</div>
                         <div>{{math "round" free.relative decimal=2}} %</div>
                     </div>
                 </div>
