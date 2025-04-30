@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="initial-scale=1.0, user-scalable=no, width=device-width">
-    {{#has session.user.config.theme "===" "auto"}}
+    {{#has session.user.config.theme.color "===" "auto"}}
         <meta name="theme-color" media="(prefers-color-scheme: light)" content="#EDEDED">
         <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#333333">
     {{else}}
-        <meta name="theme-color" content="{{#has session.user.config.theme "===" "light"}}#EDEDED{{else}}#333333{{/has}}">
+        <meta name="theme-color" content="{{#has session.user.config.theme.color "===" "light"}}#EDEDED{{else}}#333333{{/has}}">
     {{/has}}
     <link rel="icon" href="{{media type="favicon" size="s"}}" type="image/png">
     <link rel="stylesheet" href="{{asset "stylesheets/shared.css"}}">
