@@ -2,15 +2,14 @@
 <html lang="{{#if connection.request.locale}}{{connection.request.locale}}{{else}}de{{/if}}">
 
 <head>
-    <link rel="icon" href="{{media type="favicon" format="png"}}" type="image/png">
-    <link rel="stylesheet" href="{{asset "stylesheets/main.css"}}">
-    {{{insert.style}}}
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="initial-scale=1.0, user-scalable=no, width=device-width">
-    <meta name="theme-color" content="#17171A">
+    <link rel="icon" href="{{media type="favicon" format="png"}}" type="image/png">
+    <link rel="stylesheet" href="{{asset "stylesheets/shared.css"}}">
+    <link rel="stylesheet" href="{{asset "stylesheets/main.css"}}">
+    <title>Hubsome - Setup</title>
     {{{insert.head}}}
-    <title>{{setting.core.link.root.name}} - Backend</title>
+    {{{insert.style}}}
     <script type="text/javascript" src="/@hubsome/socket.js"></script>
     <script type="text/javascript">
         const socket = new SocketClient("/backend");
@@ -18,12 +17,18 @@
 </head>
 
 <body>
-    <main>
+    <header>
+        <h1>Einrichtung abschließen</h1>
+        <p>
+            Gleich kannst Du mit der Veröffentlichung Deiner Seite starten. Vorher benötigen wir allerdings noch ein paar Informationen.
+        </p>
+    </header>
+    <main id="setup">
         {{{view}}}
     </main>
-    <aside>
-        {{{insert.overlay}}}
-    </aside>
+    <footer class="meta">
+        Deine Seite basiert auf <a href="https://hubsome.dev" target="_blank" class="external">hubsome</a> - einer flexiblen und individualisierbaren Platform zum Bauen von Awesome Hubs.
+    </footer>
     {{!-- scripts --}}
     <script type="text/javascript" src="/@hubsome/main.js"></script>
     {{{insert.script}}}

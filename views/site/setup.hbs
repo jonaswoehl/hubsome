@@ -1,84 +1,155 @@
-<aside>
+<details class="tile" data-complete="{{#if setting.core.link.root.url}}true{{else}}false{{/if}}" {{#unless setting.core.link.root.url}}open{{/unless}}>
+    <summary>
+        <h2>
+            <span>Erreichbarkeit</span>
+            {{#if setting.core.link.root.url}}<span class="icon-toggle">{{{svg "icons/check.svg" class="icon icon-check"}}}</span>{{/if}}
+        </h2>
+        <p>
+            Definiere den Namen Deiner Seite und die URL, unter der sie erreichbar ist.
+        </p>
+    </summary>
+    <form {{on "submit" "setup/set-link" target=":is(input)[name]"}}>
+        <label for="name">App Name</label>
+        <input type="text" name="name" value="{{setting.core.link.root.name}}" placeholder="Der Name der App">
+        <label for="url">Root URL</label>
+        <div>
+            <span class="protocol">https://</span>
+            <input type="text" name="url" value="{{setting.core.link.root.url}}" placeholder="example.com">
+        </div>
+        <button type="submit">
+            {{{svg "icons/check.svg" class="icon icon-check"}}}
+            <span>Speichern</span>
+        </button>
+    </form>
+</details>
+<details class="tile" data-complete="{{#if user}}true{{else}}false{{/if}}" {{#unless user}}open{{/unless}}>
+    <summary>
+        <h2>
+            <span>{{terminology type="resource" term="user"}}</span>
+            {{#if user}}<span class="icon-toggle">{{{svg "icons/check.svg" class="icon icon-check"}}}</span>{{/if}}
+        </h2>
+        <p>
+            Lege den Nutzer an, der als Administrator alle Inhalte Deiner Seite verwalten kann. Du kannst die Berechtigungen später anpassen und weitere Nutzer hinzufügen.
+        </p>
+    </summary>
+    <form {{on "submit" "setup/create-user" target=":is(input, select)[name]"}}>
+        <label for="first_name">Vorname</label>
+        <input type="text" name="first_name" value="{{user.[0].first_name}}" placeholder="Vorname" required>
+        <label for="last_name">Nachname</label>
+        <input type="text" name="last_name" value="{{user.[0].last_name}}" placeholder="Nachname" required>
+        <label for="email">E-Mail</label>
+        <input type="text" name="email" value="{{user.[0].email}}" placeholder="E-Mail" required>
+        <label for="gender_uuid">Geschlecht</label>
+        <select name="gender_uuid">
+            {{#foreach gender}}
+                <option value="{{uuid}}" {{#has ../user.[0].gender_uuid "===" uuid}}selected{{/has}}>{{name}}</option>
+            {{/foreach}}
+        </select>
+        <button type="submit">
+            {{{svg "icons/check.svg" class="icon icon-check"}}}
+            <span>Speichern</span>
+        </button>
+    </form>
+</details>
+<details class="tile" data-complete="{{#if mailbox}}true{{else}}false{{/if}}" {{#unless mailbox}}open{{/unless}}>
+    <summary>
+        <h2>
+            <span>Postfach</span>
+            {{#if mailbox}}<span class="icon-toggle">{{{svg "icons/check.svg" class="icon icon-check"}}}</span>{{/if}}
+        </h2>
+        <p>
+            Hinterlege die Mailserver-Daten für das Standardpostfach Deiner Seite. Dieses wird unter anderem für den Versand von Login-Links benötigt.
+        </p>
+    </summary>
+    <form {{on "submit" "setup/create-mailbox" target=":is(input)[name]"}}>
+        <label for="name">Name Absender</label>
+        <input type="text" name="name" value="{{mailbox.[0].name}}" placeholder="Name Absender" required>
+        <label for="email">E-Mail-Adresse</label>
+        <input type="text" name="email" value="{{mailbox.[0].email}}" placeholder="E-Mail-Adresse" required>
+        <label for="server">Server</label>
+        <input type="text" name="server" value="{{mailbox.[0].server}}" placeholder="smtp.example.com" required>
+        <label for="user">Benutzer</label>
+        <input type="text" name="user" value="{{mailbox.[0].user}}" placeholder="example@domain.com" required>
+        <label for="password">Passwort</label>
+        <input type="password" value="{{mailbox.[0].password}}" name="password" placeholder="**********" required>
+        <button type="submit">
+            {{{svg "icons/check.svg" class="icon icon-check"}}}
+            <span>Speichern</span>
+        </button>
+    </form>
+</details>
+<details class="tile" data-complete="{{#if setting.core.language.available}}true{{else}}false{{/if}}" {{#unless setting.core.language.available}}open{{/unless}}>
+    <summary>
+        <h2>
+            <span>Standardsprache</span>
+            {{#if setting.core.language.available}}<span class="icon-toggle">{{{svg "icons/check.svg" class="icon icon-check"}}}</span>{{/if}}
+        </h2>
+        <p>
+            Definiere, in welcher Standardsprache Du Deine Inhalte anlegen wirst. Übersetzungen können später separat erfasst werden.
+        </p>
+    </summary>
+    <form {{on "submit" "setup/set-language" target=":is(input, select)[name]"}}>
+        <label for="country_uuid">Sprachumgebung</label>
+        <select name="country_uuid" required>
+            {{#foreach country}}
+                <option value="{{uuid}}" {{#has ../setting.core.language.available.[0].uuid "===" uuid}}selected{{/has}}>{{name}}</option>
+            {{/foreach}}
+        </select>
+        <button type="submit">
+            {{{svg "icons/check.svg" class="icon icon-check"}}}
+            <span>Speichern</span>
+        </button>
+    </form>
+</details>
 
-</aside>
-<div>
-    <div>
-        Einrichtung Abgeschlossen: {{setting.core.status.setup.complete}}
-    </div>
-    <h1>Einrichtung abschließen</h1>
-    <section>
-        <h2>{{terminology type="resource" term="user"}}</h2>
-        {{#if user}}
-            <p>Abgeschlossen</p>        
-        {{else}}
-            <form {{on "submit" "setup/create-user" target=":is(input, select)[name]"}}>
-                <label for="first_name">Vorname</label>
-                <input type="text" name="first_name" placeholder="Vorname" required>
-                <label for="last_name">Nachname</label>
-                <input type="text" name="last_name" placeholder="Nachname" required>
-                <label for="email">E-Mail</label>
-                <input type="text" name="email" placeholder="E-Mail" required>
-                <label for="gender_uuid">Geschlecht</label>
-                <select name="gender_uuid">
-                    {{#foreach gender}}
-                        <option value="{{uuid}}">{{name}}</option>
-                    {{/foreach}}
-                </select>
-                <button type="submit">Speichern</button>
-            </form>
-        {{/if}}
-    </section>
-    <section>
-        <h2>Branding</h2>
-        {{#if setting.core.link.root.url}}
-            <p>Abgeschlossen</p>
-        {{else}}
-            <form {{on "submit" "setup/set-link" target=":is(input)[name]"}}>
-                <label for="name">App Name</label>
-                <input type="text" name="name" placeholder="Der Name der App">
-                <label for="url">Root URL</label>
-                <input type="url" name="url" pattern="https://.*" placeholder="https://example.com">
-                <button type="submit">Speichern</button>
-            </form>
-        {{/if}}
-    </section>
-    <section>
-        <h2>Standardsprache</h2>
-        {{#if setting.core.language.available}}
-            <p>Abgeschlossen</p>
-        {{else}}
-            <form {{on "submit" "setup/set-language" target=":is(input, select)[name]"}}>
-                <label for="country_uuid">Sprachumgebung</label>
-                <select name="country_uuid" required>
-                    {{#foreach country}}
-                        <option value="{{uuid}}">{{name}}</option>
-                    {{/foreach}}
-                </select>
-                <button type="submit">Speichern</button>
-            </form>
-        {{/if}}
-    </section>
-    <section>
-        <h2>Postfach</h2>
-        {{#if mailbox}}
-            <p>Abgeschlossen</p>
-        {{else}}
-            <form {{on "submit" "setup/create-mailbox" target=":is(input)[name]"}}>
-                <label for="name">Name Absender</label>
-                <input type="text" name="name" placeholder="Name Absender" required>
-                <label for="email">E-Mail-Adresse</label>
-                <input type="text" name="email" placeholder="E-Mail-Adresse" required>
-                <label for="server">Server</label>
-                <input type="text" name="server" placeholder="smtp.example.com" required>
-                <label for="user">Benutzer</label>
-                <input type="text" name="user" placeholder="example@domain.com" required>
-                <label for="password">Passwort</label>
-                <input type="password" name="password" required>
-                <button type="submit">Speichern</button>
-            </form>
-        {{/if}}
-    </section>
-</div>
-<aside>
+{{#insert "style"}}
+    <style>
+        body {
+            grid-template-columns: unset;
+            grid-template-rows: auto 1fr auto;
+            padding: 2rem;
+            gap: 1rem;
 
-</aside>
+            @media screen and (min-width: 1000px) {
+                padding: 10vh 25vw;
+                gap: 2rem;
+            }
+
+            & > header {
+                display: unset;
+                grid-template-columns: unset;
+                gap: unset;
+                position: unset;
+                top: unset;
+                z-index: unset;
+                margin: unset;
+            }
+
+            & > main {
+
+            }
+        }
+
+        main {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 1rem;
+            margin: auto;
+
+            & :is(input, select) {
+                background-color: var(--color-primary-light);
+            }
+        }
+
+        #setup {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            overflow-y: scroll;
+
+            & details form button[type="submit"] {
+                margin-top: 2rem;
+            }
+        }
+    </style>
+{{/insert}}

@@ -293,9 +293,9 @@ body {
             gap: 1rem;
         }
 
-        & > main {
+        /* & > main {
             opacity: 0.2;
-        }
+        } */
 
         & #nav-main-toggle {
             display: block !important;

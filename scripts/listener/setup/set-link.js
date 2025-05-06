@@ -9,7 +9,14 @@ export default async function (target, options, utility) {
             if (item.attributes.name in linkData.root === false) {
                 continue;
             }
-            linkData.root[item.attributes.name] = item.value;
+            switch (item.attributes.name) {
+                case "url":
+                    linkData.root.url = `https://${item.value}`;
+                    break;
+                default:
+                    linkData.root[item.attributes.name] = item.value;
+                    break;
+            }
         }
         await hook["setting/core/update-link"](linkData);
         try {
