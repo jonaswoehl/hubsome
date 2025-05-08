@@ -60,6 +60,9 @@ router.use("/:endpoint/:action?", async function (req, res, next) {
     }
     res.locals.restricted = (function () {
         const customEndpoint = getApiCustomEndpoint();
+        if (!customEndpoint) {
+            return true
+        }
         if (!(req.params.endpoint in customEndpoint)) {
             return true;
         }

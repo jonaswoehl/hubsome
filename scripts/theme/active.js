@@ -469,6 +469,9 @@ function getApiCustomEndpoint() {
     const setting = core.cache.core.get("setting");
     /** @type {import("@hubsome/types").Extension[]} */
     const extension = core.cache.core.get("extension");
+    if (!extension) {
+        return null
+    }
     /** @type {Object.<string, ApiCustomEndpointDefinition[]>} */
     const endpoint = {};
     for (const item of extension) {
