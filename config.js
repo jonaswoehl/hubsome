@@ -1,6 +1,7 @@
 // load the environment variables from the .env file in the root directory
 import * as dotenv from "dotenv";
 dotenv.config();
+import path from "path";
 import * as url from "url";
 const __dirname = url.fileURLToPath(new URL(".", import.meta.url));
 import * as packageJson from "./package.json" with { type: "json" };
@@ -63,6 +64,12 @@ const app = {
         directory: "certificates"
     }
 };
+
+(function() {
+    for (const item of ["asset", "runtime", "view", "file", "media", "theme", "backup", "debug", "certificate"]) {
+        app[item].path_absolute = path.join(app.root, app[item].path ?? "", app[item].directory)
+    }
+})();
 
 /** @type {import("@hubsome/types").DatabaseConfig} */
 const database = {

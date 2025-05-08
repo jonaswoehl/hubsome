@@ -236,6 +236,12 @@
 
 /**
  * @typedef {object} ThemeConfig
+ * @property {object} information
+ * @property {string} information.name
+ * @property {string} information.version
+ * @property {string} information.description
+ * @property {string} information.author
+ * @property {string} information.license
  */
 
 /**
@@ -254,9 +260,11 @@
  * @property {string} root
  * @property {object} asset
  * @property {string} asset.path
+ * @property {string} asset.path_absolute
  * @property {string} asset.directory
  * @property {object} runtime
  * @property {string} runtime.path
+ * @property {string} runtime.path_absolute
  * @property {string} runtime.directory
  * @property {string} runtime.alias
  * @property {object} view
@@ -264,21 +272,27 @@
  * @property {string} view.directory
  * @property {object} file
  * @property {string} file.path
+ * @property {string} file.path_absolute
  * @property {string} file.directory
  * @property {object} media
  * @property {string} media.path
+ * @property {string} media.path_absolute
  * @property {string} media.directory
  * @property {object} theme
  * @property {string} theme.path
+ * @property {string} theme.path_absolute
  * @property {string} theme.directory
  * @property {object} backup
  * @property {string} backup.path
+ * @property {string} backup.path_absolute
  * @property {string} backup.directory
  * @property {object} debug
  * @property {string} debug.path
+ * @property {string} debug.path_absolute
  * @property {string} debug.directory
  * @property {object} certificate
  * @property {string} certificate.path
+ * @property {string} certificate.path_absolute
  * @property {string} certificate.directory
  */
 
@@ -964,6 +978,7 @@
  * @property {string} [updated_at]
  * @property {ResourceUUID} [updated_by]
  * @property {"theme"} _resource
+ * @property {File} file
  */
 
 /**

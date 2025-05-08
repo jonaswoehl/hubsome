@@ -114,7 +114,7 @@ function sanitize(buffer) {
                 zipUpdated.addFile(fileNameUpdated, fileContent);
             }
         }
-        zipUpdated.toBuffer(
+        (isMacOSFile ? zipUpdated : zip).toBuffer(
             function (bufferUpdated) {
                 resolve(bufferUpdated);
             },

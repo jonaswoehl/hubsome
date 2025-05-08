@@ -19,7 +19,8 @@
         "locale_import": "node ./scripts/database/setup/locale-import.js",
         "media_relink": "node ./scripts/database/setup/media-relink.js",
         "media_initialize": "node ./scripts/database/setup/media-initialize.js",
-        "heap_snapshot": "node ./scripts/core/debug/heap_snapshot.js"
+        "heap_snapshot": "node ./scripts/core/debug/heap_snapshot.js",
+        "theme_initialize": "node ./scripts/database/setup/theme-initialize.js"
     },
     "dependencies": {
         "@hubsome/types": "file:types",
