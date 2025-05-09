@@ -416,7 +416,6 @@ async function initializeExtensionToDatabase(themeData) {
                 if (extensionExisting) {
                     continue;
                 }
-                database.extension.shared.extend(extensionExisting);
                 // construct the path of the expected config.json
                 const configPath = path.join(
                     pathDirectory,
@@ -439,7 +438,9 @@ async function initializeExtensionToDatabase(themeData) {
                     null,
                     true
                 );
-            } catch (error) {}
+            } catch (error) {
+                console.log(error)
+            }
         }
     } catch (error) {
         throw error;
