@@ -171,6 +171,7 @@ function initializeListener(parentElement) {
     socket.emit("register-listener", listenerUuid.length > 0 ? listenerUuid : null);
     for (const listener of listeners) {
         try {
+            const timeout = [];
             const { listenerUuid, listenerEvent, listenerTimeout, listenerTarget, listenerName, listenerFor, listenerOf, listenerType } = listener.dataset;
             if (listenerOf) {
                 continue
@@ -192,7 +193,6 @@ function initializeListener(parentElement) {
                 }
                 listener.removeEventListener(listenerEvent, executeForListener);
                 listener.addEventListener(listenerEvent, executeForListener);
-                const timeout = [];
 
                 /**
                  * 
@@ -267,7 +267,6 @@ function initializeListener(parentElement) {
             }
             listener.removeEventListener(listenerEvent, executeListener);
             listener.addEventListener(listenerEvent, executeListener);
-            const timeout = [];
 
             /**
              * 

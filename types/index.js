@@ -517,7 +517,7 @@
  * @property {ResourceUUID} created_by
  * @property {string} [updated_at]
  * @property {ResourceUUID} [updated_by]
- * @property {array} [field]
+ * @property {Field[]} [field]
  * @property {ResourceIdentifier} _resource
  *
  */
@@ -726,6 +726,7 @@
  * @property {ResourceUUID} [updated_by]
  * @property {Event[]} event
  * @property {"member"} _resource
+ * @property {Field[]} [field]
  */
 
 /**
@@ -1130,6 +1131,7 @@
  * @property {string} [updated_at]
  * @property {ResourceUUID} [updated_by]
  * @property {"resource"} _resource
+ * @property {Field[]} [field]
  */
 
 /**
@@ -1203,6 +1205,7 @@
  * @property {ResourceUUID} [updated_by]
  * @property {ResourceTemplate} _resource
  * @property {string} _resource_alias
+ * @property {Field[]} [field]
  */
 
 /**
