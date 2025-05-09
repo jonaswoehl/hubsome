@@ -71,7 +71,7 @@ export default function (method, format, value, options) {
                         }
                         break;
                 }
-                return fileSizeConverted.toFixed(2) + " " + unit;
+                return options.hash.raw ? parseFloat(fileSizeConverted.toFixed(2)) : `${fileSizeConverted.toFixed(2)} ${unit}`;
             case "date":
                 // convert to date object
                 for (const item of ["month", "year"]) {
@@ -85,21 +85,23 @@ export default function (method, format, value, options) {
                 }
                 result = date.format(new Date(value), format, options.hash);
                 break;
-            case "time":
+            case "time": 
+                let timeConverted;
                 switch (format) {
                     case "ms":
                         result = value;
                         break;
                     case "s":
-                        result = `${parseFloat((parseInt(value) / 1000).toFixed(2))} s`;
+                        timeConverted = parseFloat((parseInt(value) / 1000).toFixed(2));
                         break;
                     case "min":
-                        result = `${parseFloat((parseInt(value) / (1000 * 60)).toFixed(2))} min`;
+                        timeConverted = parseFloat((parseInt(value) / (1000 * 60)).toFixed(2));
                         break;
                     case "h":
-                        result = `${parseFloat((parseInt(value) / (1000 * 60 * 60)).toFixed(2))} h`;
+                        timeConverted = parseFloat((parseInt(value) / (1000 * 60 * 60)).toFixed(2));
                         break;
                 }
+                result = options.hash.raw ? timeConverted : `${timeConverted} ${format}`
                 break;
             case "uri":
                 switch (format) {

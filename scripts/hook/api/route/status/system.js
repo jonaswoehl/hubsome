@@ -42,27 +42,51 @@ export default async function () {
         });
     }
 
+    class MemoryDataset {
+        constructor(value, unit) {
+            this.value = format("file_size", unit, value, {
+                hash: {
+                    raw: true
+                }
+            });
+            this.unit = unit;
+            this.compiled = format("file_size", unit, value, {})
+        }
+    }
+
+    class TimeDataset {
+        constructor(value, unit) {
+            this.value = format("time", unit, value, {
+                hash: {
+                    raw: true
+                }
+            });
+            this.unit = unit;
+            this.compiled = format("time", unit, value, {})
+        }
+    }
+
     return {
         cpu: await getCpuLoad(),
         host: {
             architecture: os.arch(),
             platform: os.platform(),
-            uptime: format("time", "min", os.uptime() * 1000, {}),
+            uptime: new TimeDataset(os.uptime() * 1000, "min"),
             node: {
                 version: process.versions.node
             }
         },
         memory: {
-            free: format("file_size", "mb", os.freemem(), {}),
-            total: format("file_size", "mb", os.totalmem(), {}),
-            rss: format("file_size", "mb", rss, {}),
+            free: new MemoryDataset(os.freemem(), "mb"),
+            total: new MemoryDataset(os.totalmem(), "mb"),
+            rss: new MemoryDataset(rss, "mb"),
             heap: {
-                total: format("file_size", "mb", heapTotal, {}),
-                used: format("file_size", "mb", heapUsed, {})
+                total: new MemoryDataset(heapTotal, "mb"),
+                used: new MemoryDataset(heapUsed, "mb")
             },
-            external: format("file_size", "mb", external, {}),
-            array_buffers: format("file_size", "mb", arrayBuffers, {})
+            external: new MemoryDataset(external, "mb"),
+            array_buffers: new MemoryDataset(arrayBuffers, "mb")
         },
-        uptime: format("time", "min", process.uptime() * 1000, {})
+        uptime: new TimeDataset(process.uptime() * 1000, "min")
     };
 }
