@@ -1,6 +1,6 @@
 /**
  *
- * @param {"new" | "length" | "some" | "filter" | "findIndex" | "includes" | "from" | "concat" | "join" | "sum"} method
+ * @param {"at" | "new" | "length" | "some" | "filter" | "findIndex" | "includes" | "from" | "concat" | "join" | "sum"} method
  * @param {any[]} array
  * @param {import("@hubsome/types").HelperOptions} options
  * @returns {*}
@@ -19,6 +19,8 @@ export default function (method, array, options) {
                 break;
         }
         switch (method) {
+            case "at":
+                return array.at(options.hash.index);
             case "new":
                 return new Array(array).fill(options.hash.fill ?? null);
             case "length":
