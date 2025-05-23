@@ -1738,19 +1738,26 @@
  * @property {object} host
  * @property {string} host.architecture
  * @property {string} host.platform
- * @property {string | number} host.uptime
+ * @property {CoreStatusSystemDataset} host.uptime
  * @property {object} host.node
  * @property {string} host.node.version
  * @property {object} memory
- * @property {string | number} memory.free
- * @property {string | number} memory.total
- * @property {string | number} memory.rss
+ * @property {CoreStatusSystemDataset} memory.free
+ * @property {CoreStatusSystemDataset} memory.total
+ * @property {CoreStatusSystemDataset} memory.rss
  * @property {object} memory.heap
- * @property {string | number} memory.heap.total
- * @property {string | number} memory.heap.used
- * @property {string | number} memory.external
- * @property {string | number} memory.array_buffers
- * @property {string | number} uptime
+ * @property {CoreStatusSystemDataset} memory.heap.total
+ * @property {CoreStatusSystemDataset} memory.heap.used
+ * @property {CoreStatusSystemDataset} memory.external
+ * @property {CoreStatusSystemDataset} memory.array_buffers
+ * @property {CoreStatusSystemDataset} uptime
+ */
+
+/**
+ * @typedef {object} CoreStatusSystemDataset
+ * @property {number} value
+ * @property {string} unit
+ * @property {string} compiled
  */
 
 /**
