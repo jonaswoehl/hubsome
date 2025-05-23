@@ -9,6 +9,7 @@
             <div class="content-slider">
                 <nav>
                     <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Allgemein</div>
+                    <div {{#with "access"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Zugriff</div>
                     <div {{#with "field"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Felder</div>
                     <div {{#with "category"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Kategorisierung</div>
                     <div {{#with "link"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Verknüpfung</div>
@@ -29,10 +30,6 @@
                             <label for="email">E-Mail</label>
                             <input type="text" name="email" value="{{email}}" placeholder="E-Mail">
                         </section>
-                        <section>
-                            <label for="password">Passwort</label>
-                            <input type="password" name="password" placeholder="Passwort für Login via Passwort">
-                        </section>
                         <section class="tile">
                             <label for="business">Unternehmen</label>
                             <select name="business">
@@ -40,6 +37,12 @@
                                     <option value="{{uuid}}" {{#has uuid "===" ../business_uuid}}selected{{/has}}>{{name}}</option>
                                 {{/foreach}}
                             </select>
+                        </section>
+                    </div>
+                    <div>
+                        <section class="tile">
+                            <label for="password">Passwort</label>
+                            <input type="password" name="password" placeholder="Passwort für Login via Passwort">
                         </section>
                         <section class="tile">
                             <label for="active">Aktiv</label>
