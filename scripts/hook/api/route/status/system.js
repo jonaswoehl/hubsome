@@ -1,6 +1,7 @@
 import os from "os";
 import process from "process";
 import format from "../../../../helper/format.js";
+import { requestsPerMinute } from "../../../../../routes/frontend/index.js";
 
 /**
  *
@@ -15,7 +16,7 @@ export default async function () {
      * @param {number} [interval]
      * @returns {Promise<{user:number,system:number}>}
      */
-    async function getCpuLoad(interval) {
+    async function getCPULoad(interval) {
         if (!interval) {
             interval = 1000;
         }
@@ -69,7 +70,7 @@ export default async function () {
     }
 
     return {
-        cpu: await getCpuLoad(),
+        cpu: await getCPULoad(),
         host: {
             architecture: os.arch(),
             platform: os.platform(),
@@ -88,6 +89,14 @@ export default async function () {
             },
             external: new MemoryDataset(external, "mb"),
             array_buffers: new MemoryDataset(arrayBuffers, "mb")
+        },
+        server: {
+            request: {
+                frontend: {
+                    per_minute: requestsPerMinute,
+                    per_second: parseFloat((requestsPerMinute / 60).toFixed(2))
+                }
+            }
         },
         uptime: new TimeDataset(process.uptime() * 1000, "min")
     };

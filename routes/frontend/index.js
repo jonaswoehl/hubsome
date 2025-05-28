@@ -16,6 +16,19 @@ import shareRoute from "./share.js";
 import sitemapRoute from "./sitemap.js";
 import robotsRoute from "./robots.js";
 
+let requestsPerMinute = 0;
+let lastMinute = Math.floor(Date.now() / 60000);
+
+router.use(function (req, res, next) {
+    const currentMinute = Math.floor(Date.now() / 60000);
+    if (currentMinute > lastMinute) {
+        requestsPerMinute = 0;
+        lastMinute = currentMinute;
+    }
+    requestsPerMinute++;
+    next();
+})
+
 router.use("/favicon.ico", function (req, res, next) {
     return res.status(404);
 });
@@ -167,4 +180,4 @@ router.use("/*/share", shareRoute);
 router.use("/", siteRoute);
 
 export default router;
-export { sessionContext, sessionExpress };
+export { sessionContext, sessionExpress, requestsPerMinute };
