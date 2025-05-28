@@ -20,7 +20,7 @@ export default function (email, password) {
             return item.template === "member";
         }) ?? [];
 
-    for (const resource of ["advisor", "member", "user", ...resources]) {
+    for (const resource of ["member", "user", ...resources]) {
         try {
             const issuerData = getResourceByKey(resource, "email", email);
             if (password === issuerData.password) {

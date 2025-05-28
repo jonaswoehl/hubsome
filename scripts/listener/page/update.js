@@ -23,7 +23,6 @@ export default async function (target, options, utility) {
             search_exclude: undefined,
             sitemap_exclude: undefined,
             param_allow: undefined,
-            division: [],
             role: [],
             tag: [],
             membership: [],
@@ -38,13 +37,6 @@ export default async function (target, options, utility) {
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
                             pageData.tag.push(uuid);
-                        }
-                    }
-                    break;
-                case "division":
-                    if (item.value) {
-                        for (const uuid of item.value.split(",")) {
-                            pageData.division.push(uuid);
                         }
                     }
                     break;

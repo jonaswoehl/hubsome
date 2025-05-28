@@ -1,4 +1,3 @@
-import * as advisor from "./advisor/index.js";
 import * as api from "./api/index.js";
 import * as article from "./article/index.js";
 import * as backup from "./backup/index.js";
@@ -8,7 +7,6 @@ import * as cookie from "./cookie/index.js";
 import * as component from "./component/index.js";
 import * as country from "./country/index.js";
 import * as currency from "./currency/index.js";
-import * as division from "./division/index.js";
 import * as extension from "./extension/index.js";
 import * as field from "./field/index.js";
 import * as file from "./file/index.js";
@@ -48,7 +46,6 @@ import * as user from "./user/index.js";
 import * as voucher from "./voucher/index.js";
 
 export {
-    advisor,
     api,
     article,
     backup,
@@ -58,7 +55,6 @@ export {
     component,
     country,
     currency,
-    division,
     event,
     extension,
     field,

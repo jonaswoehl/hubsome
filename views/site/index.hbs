@@ -77,12 +77,6 @@
                         labels: [{{#foreach (sort (filter event (concat "resource:user,event:signin,TYPE_DATE(created_at)>:TYPE_DATE(" (date "new" "last_month") ")")) "past_days_by_day")}}"{{@key}}"{{#unless @last}},{{/unless}}{{/foreach}}],
                         datasets: [
                             {
-                                label: "Login {{terminology type="resource" term="advisor"}}",
-                                data: [{{#foreach (sort (filter event (concat "resource:advisor,event:signin,TYPE_DATE(created_at)>:TYPE_DATE(" (date "new" "last_month") ")")) "past_days_by_day")}}"{{this.length}}"{{#unless @last}},{{/unless}}{{/foreach}}],
-                                ...datasetOptions,
-                                // backgroundColor: null
-                            },
-                            {
                                 label: "Login {{terminology type="resource" term="member"}}",
                                 data: [{{#foreach (sort (filter event (concat "resource:member,event:signin,TYPE_DATE(created_at)>:TYPE_DATE(" (date "new" "last_month") ")")) "past_days_by_day")}}"{{this.length}}"{{#unless @last}},{{/unless}}{{/foreach}}],
                                 ...datasetOptions,
@@ -105,7 +99,6 @@
     <h2>Aktive Sitzungen</h2>
     <div id="session-active">
         {{> resource resource="member"}}
-        {{> resource resource="advisor"}}
         {{> resource resource="user"}}
         {{#*inline "resource"}}
             {{#filter session_active (concat "data." resource "!:null")}}
@@ -177,7 +170,7 @@
                         <a href="/backend/{{instanceOf this}}/edit?uuid={{uuid}}">
                             {{#has (instanceOf this) "regex" "page|post"}}{{title}}{{/has}}
                             {{#has (instanceOf this) "regex" "article|business"}}{{name}}{{/has}}
-                            {{#has (instanceOf this) "regex" "advisor|member|user"}}{{first_name}} {{last_name}}{{/has}}
+                            {{#has (instanceOf this) "regex" "member|user"}}{{first_name}} {{last_name}}{{/has}}
                         </a>
                     </td>
                     <td>{{../event}}</td>

@@ -21,7 +21,6 @@ export default async function (target, options, utility) {
             website: undefined,
             email_update: undefined,
             active: undefined,
-            advisor: [],
             tag: [],
             field: [],
             updated_by
@@ -36,13 +35,6 @@ export default async function (target, options, utility) {
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
                             businessData.tag.push(uuid);
-                        }
-                    }
-                    break;
-                case "advisor":
-                    if (item.value) {
-                        for (const uuid of item.value.split(",")) {
-                            businessData.advisor.push(uuid);
                         }
                     }
                     break;

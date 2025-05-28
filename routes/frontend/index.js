@@ -101,15 +101,6 @@ router.use(async function (req, res, next) {
                         res.locals
                     );
                 }
-                if (req.session.advisor) {
-                    await route.context.getAdvisor(
-                        req.session.advisor.uuid,
-                        res.locals,
-                        {
-                            locale: res.locals.connection.request.locale
-                        }
-                    );
-                }
             }
             // write the compiled context to the cache identified by the session id
             core.cache.session.set(req.sessionID, res.locals, "frontend");

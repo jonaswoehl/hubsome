@@ -1,7 +1,7 @@
 /**
  * checks wether a requesting resource has access to a requested resource by checking for active policies and if they apply to this request
  * @param {object} resourceData data object of the resource that is requested, e.g. page, post, article
- * @param {object} requestResourceData data object of the requesting resource, e.g. advisor or member
+ * @param {object} requestResourceData data object of the requesting resource, e.g. a member
  * @param {import("@hubsome/types").ResourceIdentifier} [resource] string representation of the resource that is requesting, e.g. "member", "guest"
  * @returns {boolean} wether or not access is granted
  */
@@ -31,7 +31,6 @@ export default function (resourceData, requestResourceData, resource) {
                     continue;
                 }
                 switch (policyResource) {
-                    case "advisor":
                     case "member":
                         verified = policy.item[policyResource]?.find(
                             function (item) {
@@ -48,18 +47,6 @@ export default function (resourceData, requestResourceData, resource) {
                                 return (
                                     item.uuid ===
                                     requestResourceData.business_uuid
-                                );
-                            })
-                                ? true
-                                : false;
-                        break;
-                    case "division":
-                        verified =
-                            requestResourceData.division_uuid &&
-                            policy.item[policyResource]?.find(function (item) {
-                                return (
-                                    item.uuid ===
-                                    requestResourceData.division_uuid
                                 );
                             })
                                 ? true

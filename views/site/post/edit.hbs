@@ -52,7 +52,7 @@
                         <label for="published_at">Datum der Veröffentlichung</label>
                         <input type="datetime-local" name="published_at" value="{{format "date" "yyyy-mm-dd hh:mm:ss" published_at}}">
                         <label for="author">Autoren</label>
-                        {{> input/multi-select name="author" option=@root.advisor result=author}}
+                        {{> input/multi-select name="author" option=@root.member result=author}}
                         <label for="featured">Hervorgehoben</label>
                         <input type="checkbox" name="featured" {{#if featured}}checked{{/if}}>
                     </section>

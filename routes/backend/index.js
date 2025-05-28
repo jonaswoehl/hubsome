@@ -7,7 +7,6 @@ import * as database from "../../scripts/database/index.js";
 import * as route from "../../scripts/route/index.js";
 import * as session from "../../scripts/session/index.js";
 
-import advisorRoute from "./advisor.js";
 import apiRoute from "./api.js";
 import articleRoute from "./article.js";
 import backupRoute from "./backup.js";
@@ -15,7 +14,6 @@ import businessRoute from "./business.js";
 import cartRoute from "./cart.js";
 import cookieRoute from "./cookie.js";
 import countryRoute from "./country.js";
-import divisionRoute from "./division.js";
 import fieldRoute from "./field.js";
 import fileRoute from "./file.js";
 import globalRoute from "./global.js";
@@ -158,7 +156,6 @@ async function getDataset(resource, event) {
     }
 }
 
-router.use("/advisor", advisorRoute);
 router.use("/article", articleRoute);
 router.use("/api", apiRoute);
 router.use("/business", businessRoute);
@@ -166,7 +163,6 @@ router.use("/backup", backupRoute);
 router.use("/cart", cartRoute);
 router.use("/cookie", cookieRoute);
 router.use("/country", countryRoute);
-router.use("/division", divisionRoute);
 router.use("/field", fieldRoute);
 router.use("/file", fileRoute);
 router.use("/global", globalRoute);

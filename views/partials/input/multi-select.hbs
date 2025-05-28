@@ -4,8 +4,8 @@
             {{#foreach result}}
                 <div class="item" data-uuid="{{uuid}}" {{#if ../track_resource}}data-resource="{{instanceOf this}}"{{/if}}>
                     <span class="name">
-                        {{#has (instanceOf this) "regex" "article|business|component|cookie|country|division|navigation|policy|role|section|tag"}}{{name}}{{/has}}
-                        {{#has (instanceOf this) "regex" "advisor|member|user"}}{{first_name}} {{last_name}}{{/has}}
+                        {{#has (instanceOf this) "regex" "article|business|component|cookie|country|navigation|policy|role|section|tag"}}{{name}}{{/has}}
+                        {{#has (instanceOf this) "regex" "member|user"}}{{first_name}} {{last_name}}{{/has}}
                         {{#has (instanceOf this) "regex" "page|post"}}{{title}}{{/has}}
                         {{#has (instanceOf this) "regex" "shared"}}
                             {{#get @root.resource (concat "code:" _resource_alias)}}
@@ -37,8 +37,8 @@
         {{#foreach option}}
             <div class="item{{#if (array "some" ../result key="uuid" match=uuid)}} hidden{{/if}}" data-uuid="{{uuid}}" {{#if ../track_resource}}data-resource="{{instanceOf this}}"{{/if}}>
                 <span class="name">
-                    {{#has (instanceOf this) "regex" "article|business|component|cookie|country|division|navigation|policy|role|section|tag"}}{{name}}{{/has}}
-                    {{#has (instanceOf this) "regex" "advisor|member|user"}}{{first_name}} {{last_name}}{{/has}}
+                    {{#has (instanceOf this) "regex" "article|business|component|cookie|country|navigation|policy|role|section|tag"}}{{name}}{{/has}}
+                    {{#has (instanceOf this) "regex" "member|user"}}{{first_name}} {{last_name}}{{/has}}
                     {{#has (instanceOf this) "regex" "page|post"}}{{title}}{{/has}}
                     {{#has (instanceOf this) "regex" "shared"}}
                         {{#get @root.resource (concat "code:" _resource_alias)}}

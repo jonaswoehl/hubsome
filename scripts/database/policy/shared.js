@@ -3,16 +3,8 @@ import { extend as sharedExtend } from "../shared/data.js";
 /** @type {import("@hubsome/types").ExtendableResource[]} */
 const extendableResources = [
     {
-        resource: "advisor",
-        code: "advisor"
-    },
-    {
         resource: "business",
         code: "business"
-    },
-    {
-        resource: "division",
-        code: "division"
     },
     {
         resource: "member",

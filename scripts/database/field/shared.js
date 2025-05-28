@@ -7,10 +7,8 @@ import { getColumns } from "../setup/initialize.js";
  * @todo move allowing fields for resource to resource definitions in each individual database/resource/setup file
  */
 const resource = [
-    "advisor",
     "article",
     "business",
-    "division",
     "member",
     "membership",
     "order",

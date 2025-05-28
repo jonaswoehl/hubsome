@@ -391,7 +391,6 @@ async function initializeResource(resource, options) {
     const t0 = performance.now();
     let resourceData = null;
     switch (resource) {
-        case "advisor":
         case "article":
         case "api":
         case "backup":
@@ -401,7 +400,6 @@ async function initializeResource(resource, options) {
         case "cookie":
         case "country":
         case "currency":
-        case "division":
         case "extension":
         case "field":
         case "file":
@@ -572,7 +570,6 @@ async function initialize() {
         for (const resource of [
             "setting",
             "field",
-            "advisor",
             "article",
             "api",
             "backup",
@@ -582,7 +579,6 @@ async function initialize() {
             "cookie",
             "country",
             "currency",
-            "division",
             "extension",
             "file",
             "gender",

@@ -3,7 +3,7 @@ export default async function (target, options, utility) {
     const { client, setTempValue } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
-        if (!["business", "member", "advisor"].includes(target.value)) {
+        if (!["business", "member"].includes(target.value)) {
             throw "invalid resource selected";
         }
         setTempValue("api_select_resource", target.value);

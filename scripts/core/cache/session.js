@@ -8,7 +8,6 @@ import * as database from "../../database/index.js";
 import { getSessionIdsByResource } from "../../session/registry.js";
 
 import {
-    getAdvisor,
     getApi,
     getFrontendPublic,
     getMember,
@@ -137,13 +136,6 @@ async function rebuild(targetToRebuild, sessionIdToRebuild, options) {
                                     options
                                 );
                                 break;
-                            case "advisor":
-                                await buildForAdvisor(
-                                    sessionCache.session.advisor.uuid,
-                                    context,
-                                    options
-                                );
-                                break;
                             case "guest":
                                 await buildForGuest(context, options);
                                 break;
@@ -176,13 +168,6 @@ async function buildForMember(memberUuid, context, options) {
     await getFrontendPublic(context, options);
     await getShared(context, "frontend", options);
     await getMember(memberUuid, context);
-    return context;
-}
-
-async function buildForAdvisor(advisorUuid, context, options) {
-    await getFrontendPublic(context, options);
-    await getShared(context, "frontend", options);
-    await getAdvisor(advisorUuid, context);
     return context;
 }
 
@@ -357,7 +342,6 @@ export {
     updateSessionResourceCart,
     updateResourceByUuid,
     rebuild,
-    buildForAdvisor,
     buildForMember,
     buildForUser
 };

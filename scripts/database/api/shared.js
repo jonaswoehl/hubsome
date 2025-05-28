@@ -11,20 +11,12 @@ const database = {
 /** @type {import("@hubsome/types").ExtendableResource[]} */
 const extendableResources = [
     {
-        resource: "advisor",
-        code: "advisor"
-    },
-    {
         resource: "article",
         code: "article"
     },
     {
         resource: "business",
         code: "business"
-    },
-    {
-        resource: "division",
-        code: "division"
     },
     {
         resource: "file",

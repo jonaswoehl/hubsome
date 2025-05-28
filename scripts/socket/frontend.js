@@ -26,76 +26,9 @@ export default async function (socket, sessionData) {
             }
         });
     }
-    /**
-     *
-     * @returns
-     */
-    function getSessionAdvisor() {
-        return new Promise(async function (resolve, reject) {
-            try {
-                if ("advisor" in sessionData.data) {
-                    const advisor = await database.advisor.data.get(
-                        sessionData.data.advisor.uuid
-                    );
-                    resolve(advisor);
-                } else {
-                    resolve(null);
-                }
-            } catch (error) {
-                reject(error);
-            }
-        });
-    }
     // --------------------------------------------------
     // routes
     // --------------------------------------------------
-    socket.on("advisor/config/get", async function (callback) {
-        try {
-            const advisor = await getSessionAdvisor();
-            const config = await database.advisor.config.getCustom(
-                advisor.uuid
-            );
-            callback({
-                status: "success",
-                config: config
-            });
-        } catch (error) {
-            callback("advisor/config/get", {
-                status: "error",
-                error: error
-            });
-        }
-    });
-    socket.on("advisor/config/update", async function (data, callback) {
-        try {
-            const advisor = await getSessionAdvisor();
-            if (typeof data == "object") {
-                await database.advisor.config.updateCustom(data, advisor.uuid);
-            }
-            callback({
-                status: "success"
-            });
-        } catch (error) {
-            callback({
-                status: "error",
-                error: error
-            });
-        }
-    });
-    socket.on("advisor/config/reset", async function (data, callback) {
-        try {
-            const advisor = await getSessionAdvisor();
-            await database.advisor.config.resetCustom(advisor.uuid);
-            callback({
-                status: "success"
-            });
-        } catch (error) {
-            callback({
-                status: "error",
-                error: error
-            });
-        }
-    });
     socket.on("member/config/get", async function () {
         try {
             const member = await getSessionMember();

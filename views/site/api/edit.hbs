@@ -54,11 +54,9 @@
                         <h2>Ressourcen</h2>
                         <div id="api-resource-config">
                             <nav>
-                                {{> nav-item resource="advisor"}}
                                 {{> nav-item resource="article"}}
                                 {{> nav-item resource="business"}}
                                 {{> nav-item resource="cart"}}
-                                {{> nav-item resource="division"}}
                                 {{> nav-item resource="file"}}
                                 {{> nav-item resource="member"}}
                                 {{> nav-item resource="membership"}}
@@ -73,11 +71,9 @@
                                 {{/inline}}
                             </nav>
                             <div>
-                                {{> resource-item resource="advisor"}}
                                 {{> resource-item resource="article"}}
                                 {{> resource-item resource="business"}}
                                 {{> resource-item resource="cart"}}
-                                {{> resource-item resource="division"}}
                                 {{> resource-item resource="file"}}
                                 {{> resource-item resource="member"}}
                                 {{> resource-item resource="membership"}}
@@ -127,7 +123,7 @@
                                     <label for="resource">Resource</label>
                                     <select name="resource" {{on "input" "api/set-select-resource"}}>
                                         <option disabled {{#unless resource}}selected{{/unless}} value>-</option>
-                                        {{#foreach (array "from" "business" "member" "advisor")}}
+                                        {{#foreach (array "from" "business" "member")}}
                                             <option value="{{this}}" {{#has ../resource "===" this}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
                                         {{/foreach}}
                                     </select>
@@ -136,7 +132,7 @@
                                         <option disabled {{#unless resource_uuid}}selected{{/unless}} value>-</option>
                                         {{#foreach (lookup @root @root.api_select_resource)}}
                                             <option value="{{uuid}}">
-                                                {{#has (instanceOf this) "regex" "advisor|member"}}
+                                                {{#has (instanceOf this) "regex" "member"}}
                                                     {{first_name}} {{last_name}}
                                                 {{/has}}
                                                 {{#has (instanceOf this) "regex" "business"}}

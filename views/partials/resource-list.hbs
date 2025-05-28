@@ -102,7 +102,7 @@
                     <div>Veröffentlicht</div>
                     <div>Eingeschränkt</div>
                 {{/has}}
-                {{#has ../resource_string "regex" "business|field|membership|tag|api|division|role|policy|promotion"}}
+                {{#has ../resource_string "regex" "business|field|membership|tag|api|role|policy|promotion"}}
                     <div></div>
                     <div>Bezeichnung</div>
                     <div>Slug</div>
@@ -126,7 +126,7 @@
                     <div></div>
                     <div>Aktiv</div>
                 {{/has}}
-                {{#has ../resource_string "regex" "advisor|member|user"}}
+                {{#has ../resource_string "regex" "member|user"}}
                     <div></div>
                     <div>Name</div>
                     <div>Unternehmen</div>
@@ -290,7 +290,7 @@
                         <div class="icon">{{#if published}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
                         <div class="icon">{{#if restricted}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
                     {{/has}}
-                    {{#has (instanceOf this) "regex" "business|field|membership|tag|api|division|policy|role"}}
+                    {{#has (instanceOf this) "regex" "business|field|membership|tag|api|policy|role"}}
                         <div>{{{avatar first_initial=name size="s"}}}</div>
                         <div>
                             <div>
@@ -326,7 +326,7 @@
                         <div></div>
                         <div class="icon">{{#if active}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
                     {{/has}}
-                    {{#has (instanceOf this) "regex" "advisor|member|user"}}
+                    {{#has (instanceOf this) "regex" "member|user"}}
                         <div>{{{avatar first_initial=first_name last_initial=last_name size="s"}}}</div>
                         <div>
                             <div>

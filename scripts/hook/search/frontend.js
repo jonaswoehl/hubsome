@@ -88,9 +88,6 @@ export default async function (sessionId, query, options) {
 function getSearchProperty(resource) {
     const property = [];
     switch (resource) {
-        case "advisor":
-            property.push("uuid", "first_name", "last_name", "title");
-            break;
         case "article":
             property.push("uuid", "reference_number", "name", "description");
             break;

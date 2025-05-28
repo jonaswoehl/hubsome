@@ -9,7 +9,6 @@ class Insert {
             switch (code) {
                 case "user":
                 case "member":
-                case "advisor":
                 case "business":
                     type = "profile";
                     break;
@@ -97,7 +96,6 @@ export default {
         new Insert("profile", "group"),
         new Insert("user", "Benutzer", "site"),
         new Insert("member", "Mitglieder", "site"),
-        new Insert("advisor", "Mitarbeiter", "site"),
         new Insert("business", "Unternehmen", "site"),
         //
         new Insert("content", "Seiten", "group"),

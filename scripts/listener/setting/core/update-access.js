@@ -17,9 +17,6 @@ export default async function (target, options, utility) {
         accessData.private.password = [];
         for (const item of target) {
             switch (item.attributes.name) {
-                case "frontend_advisor":
-                    accessData.frontend.advisor.active = item.value;
-                    break;
                 case "frontend_member":
                     accessData.frontend.member.active = item.value;
                     break;

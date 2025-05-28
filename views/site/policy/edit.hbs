@@ -25,7 +25,7 @@
                                     <div>
                                         <label for="filter_{{@key}}"></label>
                                         <select name="filter_{{@key}}">
-                                            {{#foreach (array "from" "advisor" "business" "division" "member" "membership")}}
+                                            {{#foreach (array "from" "business" "member" "membership")}}
                                                 <option value="{{this}}" {{#has ../this.[0]._resource "===" this}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
                                             {{/foreach}}
                                         </select>
@@ -47,7 +47,7 @@
                             <div>
                                 <label for="filter_placeholder">Filter</label>
                                 <select name="filter_placeholder" {{on "input" for="update-filter-resource"}}>
-                                    {{#foreach (array "from" "advisor" "business" "division" "member" "membership")}}
+                                    {{#foreach (array "from" "business" "member" "membership")}}
                                         <option value="{{this}}">{{terminology type="resource" term=this}}</option>
                                     {{/foreach}}
                                 </select>

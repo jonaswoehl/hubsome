@@ -6,15 +6,11 @@ import * as country from "../country/index.js";
 import * as currency from "../currency/index.js";
 import * as guestData from "../guest/data.js";
 import * as memberData from "../member/data.js";
-import * as advisorData from "../advisor/data.js";
 import * as setting from "../setting/index.js";
 import { get } from "../../core/cache/core.js";
 const database = {
     api: {
         data: apiData
-    },
-    advisor: {
-        data: advisorData
     },
     business: {
         data: businessData

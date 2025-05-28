@@ -254,8 +254,6 @@
                 {{#with @root.setting.core.access}}
                     <section>
                         <h2>Login-Berechtigungen</h2>
-                        <label for="frontend_advisor">{{terminology type="resource" term="advisor"}}</label>
-                        <input type="checkbox" name="frontend_advisor" {{#if frontend.advisor.active}}checked{{/if}}>
                         <label for="frontend_member">{{terminology type="resource" term="member"}}</label>
                         <input type="checkbox" name="frontend_member" {{#if frontend.member.active}}checked{{/if}}>
                         <label for="backend_user">{{terminology type="resource" term="user"}}</label>
@@ -385,27 +383,11 @@
                     <p>Individualisierung der Bezeichnungen von Core-Resourcen.</p>
                 </summary>
                 <div class="resource">
-                    <h3>Berater <span>advisor</span></h3>
-                    <p>Mitarbeiter des Unternehmens, von dem diese Plattform betrieben wird. Sie können Unternehmen (<span class="patch_resource">business</span>) oder Mitgliedern (<span class="patch_resource">member</span>) zugewiesen werden - beispielsweise als persönlicher Ansprechpartner.</p>
-                    <div>
-                        <label for="advisor">Bezeichnung</label>
-                        <input type="text" name="advisor" value="{{terminology type="resource" term="advisor"}}">
-                    </div>
-                </div>
-                <div class="resource">
                     <h3>Unternehmen <span>business</span></h3>
                     <p>Wirtschaftlich eigenständige Subjekte, bei welchen die Mitglieder (<span class="patch_resource">member</span>) und Benutzer (<span class="patch_resource">user</span>) beschäftigt sind.</p>
                     <div>
                         <label for="business">Bezeichnung</label>
                         <input type="text" name="business" value="{{terminology type="resource" term="business"}}">
-                    </div>
-                </div>
-                <div class="resource">
-                    <h3>Abteilung <span>division</span></h3>
-                    <p>Organisationseinheiten des Unternehmens, welches diese Publikation betreibt. Sie können Beratern (<span class="patch_resource">advisor</span>) zugeordnet werden und können im Theme beispielsweise zur Kategorisierung von diesen verwendet werden.</p>
-                    <div>
-                        <label for="division">Bezeichnung</label>
-                        <input type="text" name="divison" value="{{terminology type="resource" term="division"}}">
                     </div>
                 </div>
                 <div class="resource">

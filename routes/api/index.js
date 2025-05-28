@@ -14,7 +14,6 @@ import bodyParser from "body-parser";
 import routeArticle from "./article.js";
 import routeStatus from "./status.js";
 import routeOrder from "./order.js";
-import routeAdvisor from "./advisor.js";
 import routeBusiness from "./business.js";
 import routeLinkage from "./linkage.js";
 import routeMedia from "./media.js";
@@ -326,7 +325,6 @@ router.use("/:resource/*", async function(req, res, next) {
 })
 */
 
-router.use("/advisor", routeAdvisor);
 router.use("/article", routeArticle);
 router.use("/business", routeBusiness);
 router.use("/order", routeOrder);

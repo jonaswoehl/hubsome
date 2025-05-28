@@ -43,7 +43,6 @@ function register(sessionId, resource, resourceUuid) {
             resourceRegistry.set(sessionId, dataset);
         }
         switch (resource) {
-            case "advisor":
             case "member":
             case "guest":
                 dataset.frontend = {
@@ -132,7 +131,6 @@ async function registerSignin(sessionObject, resource) {
         let target;
         switch (resource) {
             case "member":
-            case "advisor":
                 target = "frontend";
                 break;
             case "user":

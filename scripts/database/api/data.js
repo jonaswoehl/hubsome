@@ -12,17 +12,6 @@ class InitConfig {
             exclude: null
         };
         this.resource = {
-            advisor: {
-                active: false,
-                filter: {
-                    query: null
-                },
-                permission: {
-                    edit: true,
-                    read: true,
-                    write: true
-                }
-            },
             article: {
                 active: false,
                 filter: {
@@ -35,17 +24,6 @@ class InitConfig {
                 }
             },
             business: {
-                active: false,
-                filter: {
-                    query: null
-                },
-                permission: {
-                    edit: true,
-                    read: true,
-                    write: true
-                }
-            },
-            division: {
                 active: false,
                 filter: {
                     query: null

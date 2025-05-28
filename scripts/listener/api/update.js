@@ -27,11 +27,9 @@ export default async function (target, options, utility) {
             updated_by
         };
         for (const resource of [
-            "advisor",
             "article",
             "business",
             "cart",
-            "division",
             "file",
             "member",
             "membership",

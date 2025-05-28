@@ -82,11 +82,6 @@
                                     <div>{{terminology type="resource" term="member"}}</div>
                                 </a>
                             {{/get}}
-                            {{#get @root.session.user.role.component "code:advisor"}}
-                                <a href="/backend/advisor">
-                                    <span>{{terminology type="resource" term="advisor"}}</span>
-                                </a>
-                            {{/get}}
                             {{#get @root.session.user.role.component "code:user"}}
                                 <a href="/backend/user">
                                     <div>{{terminology type="resource" term="user"}}</div>
@@ -210,13 +205,13 @@
                                                 <span>{{url}}</span>
                                             </div>
                                         {{/has}}
-                                        {{#has (instanceOf this) "regex" "business|membership|tag|api|division|role"}}
+                                        {{#has (instanceOf this) "regex" "business|membership|tag|api|role"}}
                                             <div>
                                                 <span>{{name}}</span>
                                             </div>
                                             <div>{{slug}}</div>
                                         {{/has}}
-                                        {{#has (instanceOf this) "regex" "advisor|member|user"}}
+                                        {{#has (instanceOf this) "regex" "member|user"}}
                                             <div>
                                                 {{#if title}}<span>{{title}}</span>{{/if}}
                                                 <span>{{first_name}} {{last_name}}</span>

@@ -119,59 +119,6 @@ function getUser(context, req) {
 
 /**
  *
- * @param {import("@hubsome/types").ResourceUUID} advisorUuid
- * @param {object} context the object that will be extended with the member specific data (typically res.locals)
- * @returns {Promise<object>} the extended context object
- */
-async function getAdvisor(advisorUuid, context) {
-    try {
-        context.session.advisor = core.cache.core
-            .get("advisor")
-            ?.find(function (item) {
-                return item.uuid === advisorUuid;
-            });
-        if (!context.session.advisor) {
-            throw "advisor not found";
-        }
-        // ----------
-        // articles
-        // ----------
-        context.session.advisor.article =
-            core.cache.core.get("article")?.filter(function (item) {
-                return item.active;
-            }) ?? null;
-        context.session.advisor.cart =
-            core.cache.core.get("cart")?.filter(function (cartItem) {
-                return (
-                    cartItem.resource === "advisor" &&
-                    cartItem.resource_uuid === context.session.advisor.uuid
-                );
-            }) ?? null;
-        context.session.advisor.page = core.cache.core
-            .get("page")
-            ?.filter(function (item) {
-                return hook["policy/verify"](
-                    item,
-                    context.session.advisor,
-                    "advisor"
-                );
-            });
-        context.session.advisor.post =
-            core.cache.core.get("post")?.filter(function (item) {
-                return hook["policy/verify"](
-                    item,
-                    context.session.advisor,
-                    "advisor"
-                );
-            }) ?? null;
-        return context;
-    } catch (error) {
-        throw error;
-    }
-}
-
-/**
- *
  * @param {object} context the object that will be extended with the member specific data (typically res.locals)
  * @returns {Promise<object>} the extended context object
  */
@@ -239,11 +186,9 @@ async function getShared(context, requestTarget, options) {
             }) ?? null;
 
         context.member = core.cache.core.get("member");
-        context.division = core.cache.core.get("division");
         context.field = core.cache.core.get("field");
         context.global = core.cache.core.get("global");
         context.share = core.cache.core.get("share");
-        context.advisor = core.cache.core.get("advisor");
         context.business = core.cache.core.get("business");
         context.order = core.cache.core.get("order");
         context.country = core.cache.core.get("country");
@@ -452,7 +397,7 @@ async function getRequestInformation(context, req, res) {
         context.site.url.path = req.path;
         context.site.url.base = req.baseUrl;
 
-        const resource = ["advisor", "member"];
+        const resource = ["member"];
         // ----------
         // resource config
         // ----------
@@ -530,7 +475,6 @@ async function getRequestInformation(context, req, res) {
 export {
     getApi,
     getMember,
-    getAdvisor,
     getFrontendPublic,
     getShared,
     getUser,

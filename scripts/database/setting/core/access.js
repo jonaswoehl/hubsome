@@ -5,10 +5,6 @@ import { decrypt, encrypt } from "../../../shared/password.js";
 class Init {
     constructor() {
         (this.frontend = {
-            advisor: {
-                active: true,
-                filter: null
-            },
             member: {
                 active: true,
                 filter: null

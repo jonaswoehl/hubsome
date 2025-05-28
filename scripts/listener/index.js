@@ -1,6 +1,3 @@
-import advisorCreate from "./advisor/create.js";
-import advisorDelete from "./advisor/delete.js";
-import advisorUpdate from "./advisor/update.js";
 import apiCreate from "./api/create.js";
 import apiDelete from "./api/delete.js";
 import apiUpdate from "./api/update.js";
@@ -138,9 +135,6 @@ import userDelete from "./user/delete.js";
 import userUpdate from "./user/update.js";
 
 export default {
-    "advisor/create": advisorCreate,
-    "advisor/delete": advisorDelete,
-    "advisor/update": advisorUpdate,
     "api/create": apiCreate,
     "api/delete": apiDelete,
     "api/update": apiUpdate,
