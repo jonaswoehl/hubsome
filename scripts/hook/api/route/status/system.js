@@ -42,6 +42,7 @@ export default async function () {
         });
     }
 
+    /** @type {import("@hubsome/types").CoreStatusSystemDataset} */
     class MemoryDataset {
         constructor(value, unit) {
             this.value = format("file_size", unit, value, {
@@ -54,6 +55,7 @@ export default async function () {
         }
     }
 
+    /** @type {import("@hubsome/types").CoreStatusSystemDataset} */
     class TimeDataset {
         constructor(value, unit) {
             this.value = format("time", unit, value, {

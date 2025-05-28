@@ -242,6 +242,12 @@
  * @property {string} information.description
  * @property {string} information.author
  * @property {string} information.license
+ * @property {object} [setting]
+ * @property {object} [setting.client]
+ * @property {string} [setting.client.root_query_selector]
+ * @property {object} [setting.member]
+ * @property {object} [setting.member.config]
+ * @property {object} [setting.member.config.init]
  */
 
 /**
@@ -1526,9 +1532,6 @@
 /**
  * @typedef {object} SettingCoreAccess
  * @property {object} frontend
- * @property {object} frontend.advisor
- * @property {boolean} frontend.advisor.active
- * @property {string} frontend.advisor.filter
  * @property {object} frontend.member
  * @property {boolean} frontend.member.active
  * @property {string} frontend.member.filter
@@ -1750,6 +1753,9 @@
  * @property {CoreStatusSystemDataset} memory.heap.used
  * @property {CoreStatusSystemDataset} memory.external
  * @property {CoreStatusSystemDataset} memory.array_buffers
+ * @property {object} server
+ * @property {object} server.request
+ * @property {CoreStatusSystemRequestDataset} server.request.frontend
  * @property {CoreStatusSystemDataset} uptime
  */
 
@@ -1758,6 +1764,12 @@
  * @property {number} value
  * @property {string} unit
  * @property {string} compiled
+ */
+
+/**
+ * @typedef {object} CoreStatusSystemRequestDataset
+ * @property {number} per_minute
+ * @property {number} per_second
  */
 
 /**
@@ -1781,8 +1793,6 @@
  * @property {Object<string,Object<string,ExtensionConfigApiEndpointDefinition>>} setting.core.api.register
  * @property {object} setting.core.callback
  * @property {string} setting.core.callback.boot
- * @property {object} setting.client
- * @property {string} setting.client.root_query_selector
  */
 
 /**
