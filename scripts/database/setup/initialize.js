@@ -77,7 +77,12 @@ export default async function (tables, options) {
                             customConnection
                         );
                         if (!resourceData) {
-                            throw `resource ${resource} not found in database`;
+                            if (simulate) {
+                                console.log(`would delete table ${resource}`)
+                                continue
+                            }
+                            await deleteTable(resource, customConnection)
+                            continue
                         }
                         await checkTable(
                             resourceData.template,
@@ -272,8 +277,8 @@ async function getCustomFields(resource, customConnection) {
     );
     return rows.length > 0
         ? rows.map(function (item) {
-              return item.code;
-          })
+            return item.code;
+        })
         : null;
 }
 
@@ -373,7 +378,7 @@ async function updateDatabaseFormat(name, customConnection) {
 }
 
 /**
- *
+ * creates a table and creates the provided columns inside it
  * @param {string} tableName
  * @param {Object.<string,import("@hubsome/types").DatabaseColumnDefinition>} columns
  * @param {import("mysql2/promise").Connection} [customConnection]
@@ -422,7 +427,7 @@ async function createTable(tableName, columns, customConnection) {
 }
 
 /**
- *
+ * sanitizes an SQL query by checking for reserved keywords and escaping them
  * @param {string} query
  * @returns {string} the sanitized query
  */
@@ -451,7 +456,7 @@ async function createDefaultInsert(table, insertObject, customConnection) {
 }
 
 /**
- *
+ * create a column in a specific table
  * @param {string} tableName
  * @param {import("@hubsome/types").DatabaseColumnDefinition} columnData
  * @param {import("mysql2/promise").Connection} [customConnection]
@@ -482,7 +487,7 @@ async function createColumn(tableName, columnData, customConnection) {
 }
 
 /**
- *
+ * gets all column names from a specific table
  * @param {string} tableName
  * @param {import("mysql2/promise").Connection} [customConnection]
  * @returns {Promise<object[]>}
@@ -501,7 +506,7 @@ async function getColumns(tableName, customConnection) {
 }
 
 /**
- *
+ * deletes a specific column from a specific table
  * @param {string} tableName
  * @param {string} columnName
  * @param {import("mysql2/promise").Connection} [customConnection]
@@ -510,7 +515,7 @@ async function getColumns(tableName, customConnection) {
 async function deleteColumn(tableName, columnName, customConnection) {
     try {
         await dropIndex(tableName, columnName);
-    } catch (error) {}
+    } catch (error) { }
     await (customConnection ?? connection).query(
         "ALTER TABLE ?? DROP COLUMN ??",
         [tableName, columnName]
@@ -553,7 +558,7 @@ async function dropIndex(tableName, columnName, customConnection) {
 }
 
 /**
- *
+ * checks if a specific column exists in a specific table
  * @param {string} tableName
  * @param {object} columnData
  * @param {import("mysql2/promise").Connection} [customConnection]
@@ -575,6 +580,7 @@ async function columnExists(tableName, columnData, customConnection) {
 }
 
 /**
+ * gets all rows from a specific table
  * @param {string} tableName
  * @param {import("mysql2/promise").Connection} [customConnection]
  * @returns {Promise<[[], []] | null>}
@@ -588,19 +594,19 @@ async function getAllRecords(tableName, customConnection) {
 }
 
 /**
- *
+ * gets all table names
  * @param {import("mysql2/promise").Connection} [customConnection]
  * @returns {Promise<string[]>}
  */
 async function getAllTables(customConnection) {
-    const [rows] = await connection.query("SHOW TABLES");
+    const [rows] = await (customConnection ?? connection).query("SHOW TABLES");
     return rows.map(function (item) {
         return Object.values(item).at(0);
     });
 }
 
 /**
- *
+ * renames a specific table to the provided new name
  * @param {string} nameOld
  * @param {string} nameNew
  * @param {import("mysql2/promise").Connection} [customConnection]
@@ -614,7 +620,7 @@ async function renameTable(nameOld, nameNew, customConnection) {
 }
 
 /**
- *
+ * deletes a specific table
  * @param {string} tableName
  * @param {import("mysql2/promise").Connection} [customConnection]
  * @returns {Promise<void>}
