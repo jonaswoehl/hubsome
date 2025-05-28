@@ -172,7 +172,7 @@ function initializeListener(parentElement) {
     for (const listener of listeners) {
         try {
             const timeout = [];
-            const { listenerUuid, listenerEvent, listenerTimeout, listenerTarget, listenerName, listenerFor, listenerOf, listenerType } = listener.dataset;
+            const { listenerUuid, listenerEvent, listenerTimeout, listenerTarget, listenerTargetScope, listenerName, listenerFor, listenerOf, listenerType } = listener.dataset;
             if (listenerOf) {
                 continue
             }
@@ -222,7 +222,7 @@ function initializeListener(parentElement) {
                         });
                         eventObject.listener = {
                             trigger: listenerUuid,
-                            target: listener.dataset.listenerTarget ? [...listener.querySelectorAll(listener.dataset.listenerTarget)].map(function(item) {
+                            target: listener.dataset.listenerTarget ? [...(listenerTargetScope === "document" ? document : listener).querySelectorAll(listener.dataset.listenerTarget)].map(function(item) {
                                 return new TargetData(item)
                             }) : null
                         }
@@ -298,7 +298,7 @@ function initializeListener(parentElement) {
                     let targetCustom = null;
                     if (listenerTarget) {
                         targetCustom = [];
-                        for (const item of [...target.querySelectorAll(listenerTarget)]) {
+                        for (const item of [...(listenerTargetScope === "document" ? document : target).querySelectorAll(listenerTarget)]) {
                             const data = new TargetData(item);
                             switch (item.type) {
                                 case "file":

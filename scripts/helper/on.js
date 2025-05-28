@@ -71,6 +71,11 @@ export default function (event, listener, options) {
                 `data-listener-target="${options.hash.target}"`
             );
         }
+        if (options.hash.target_scope) {
+            listenerDataset.push(
+                `data-listener-target-scope="${options.hash.target_scope}"`
+            );
+        }
         if (listenerOptions.timeout) {
             listenerDataset.push(
                 `data-listener-timeout="${listenerOptions.timeout}"`
