@@ -311,7 +311,7 @@ router.get("/*", async function (req, res) {
 
         /**
          * shared function for redirecting to the appropriate collection, if applicable
-         * @param {object} siteData
+         * @param {import("@hubsome/types").Site} siteData
          * @returns a redirect, if applicable
          */
         function processCollection(siteData) {
