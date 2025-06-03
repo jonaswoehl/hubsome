@@ -81,4 +81,6 @@
             <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
         </section>
     </form>
-{{/get}}
+{{else}}
+    {{> resource-not-found resource="payment_method"}}
+{{/get}}{{/get}}

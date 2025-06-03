@@ -10,4 +10,6 @@
             <input type="text" name="symbol" value="{{symbol}}">
         </section>
     </form>
+{{else}}
+    {{> resource-not-found resource="unit"}}
 {{/get}}

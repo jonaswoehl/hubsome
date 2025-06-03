@@ -32,4 +32,6 @@
             <input type="checkbox" name="default" {{#if default}}checked{{/if}}>
         </section>
     </form>
+{{else}}
+    {{> resource-not-found resource="mailbox"}}
 {{/get}}
