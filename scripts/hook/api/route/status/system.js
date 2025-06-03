@@ -1,7 +1,6 @@
 import os from "os";
 import process from "process";
 import format from "../../../../helper/format.js";
-import { requestsPerMinute } from "../../../../../routes/frontend/index.js";
 
 /**
  *
@@ -10,6 +9,8 @@ import { requestsPerMinute } from "../../../../../routes/frontend/index.js";
 export default async function () {
     const { rss, heapTotal, heapUsed, external, arrayBuffers } =
         process.memoryUsage();
+
+    const { requestsPerMinute } = await import("../../../../../routes/frontend/index.js");
 
     /**
      *
