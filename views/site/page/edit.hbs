@@ -49,6 +49,10 @@
                         </div>
                     </section>
                     <section class="tile">
+                        <h2>Collection</h2>
+                        {{> input/multi-select name="collection" option=@root.collection result=collection}}
+                    </section>
+                    <section class="tile">
                         <h2>Tags</h2>
                         {{> text/tag_description}}
                         <label for="tag-internal">Interne Tags</label>

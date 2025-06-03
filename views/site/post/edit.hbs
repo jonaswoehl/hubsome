@@ -57,6 +57,10 @@
                         <input type="checkbox" name="featured" {{#if featured}}checked{{/if}}>
                     </section>
                     <section class="tile">
+                        <h2>Collection</h2>
+                        {{> input/multi-select name="collection" option=@root.collection result=collection}}
+                    </section>
+                    <section class="tile">
                         <h1>Tags</h1>
                         {{> text/tag_description}}
                         {{> input/multi-select name="tag_external" option=(filter @root.tag "internal:false") result=(filter tag "internal:false")}}

@@ -6,7 +6,7 @@
 
 /**
  *
- * @param {object[]} results a collection of resource datasets
+ * @param {object[]} results a list of resource datasets
  * @param {"day"} groupBy
  * @returns
  */

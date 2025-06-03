@@ -126,6 +126,15 @@ describe("sites", function () {
             }
         });
     }
+
+    test("default post collection", async function() {
+        const collections = await database.collection.all.get();
+        if(!collections.some(function(item) {
+            return item.default && item.type === "post"
+        })) {
+            throw "no default post collection found"
+        }
+    })
 });
 
 describe("network", function () {

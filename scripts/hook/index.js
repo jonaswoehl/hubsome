@@ -30,6 +30,9 @@ import cartGetByOwner from "./cart/get-by-owner.js";
 import cartGet from "./cart/get.js";
 import cartInitialize from "./cart/initialize.js";
 import cartSetArticle from "./cart/set-article.js";
+import collectionCreate from "./collection/create.js";
+import collectionDelete from "./collection/delete.js";
+import collectionUpdate from "./collection/update.js";
 import cookieConsent from "./cookie/consent.js";
 import cookieCreate from "./cookie/create.js";
 import cookieDelete from "./cookie/delete.js";
@@ -189,6 +192,9 @@ export default {
     "cart/get-by-owner": cartGetByOwner,
     "cart/initialize": cartInitialize,
     "cart/set-article": cartSetArticle,
+    "collection/create": collectionCreate,
+    "collection/delete": collectionDelete,
+    "collection/update": collectionUpdate,
     "cookie/consent": cookieConsent,
     "cookie/create": cookieCreate,
     "cookie/delete": cookieDelete,

@@ -1,0 +1,37 @@
+{{#get @root.collection (concat "uuid:" connection.request.query.uuid)}}
+    <form {{on "submit" "collection/update" option-uuid=uuid target=":is(input, select, textarea)[name]:not([name=query])"}}>
+        {{> resource-edit-header}}
+        <div class="content-slider">
+            <nav>
+                <div {{#with "general"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Allgemein</div>
+                <div {{#with "access"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Zugriff</div>
+            </nav>
+            <div>
+                <div>
+                    <section class="tile">
+                        <label for="slug">Slug</label>
+                        <input type="text" name="slug" value="{{slug}}" placeholder="Slug">
+                        <label for="type">Typ</label>
+                        <select name="type">
+                            {{#foreach (array "from" "page" "post")}}
+                                <option value="{{this}}" {{#has ../type "===" this}}selected{{/has}}>{{terminology type="resource" term=this}}</option>
+                            {{/foreach}}
+                        </select>
+                    </section>
+                    <section class="tile">
+                        <label for="active">Aktiv</label>
+                        <input type="checkbox" name="active" {{#if active}}checked{{/if}} {{#if default}}disabled{{/if}}>
+                    </section>
+                </div>
+                <div>
+                    <section class="tile">
+                        <label for="policy">{{terminology type="resource" term="policy"}}</label>
+                        {{> input/multi-select name="policy" option=@root.policy result=policy}}
+                    </section>
+                </div>
+            </div>
+        </div>
+    </form>
+{{else}}
+    {{> resource-not-found resource="collection"}}
+{{/get}}

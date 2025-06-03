@@ -601,6 +601,21 @@
  */
 
 /**
+ * @typedef {object} Collection
+ * @property {ID} id
+ * @property {UUID} uuid
+ * @property {Slug} slug
+ * @property {"page" | "post"} type
+ * @property {boolean} default
+ * @property {boolean} active
+ * @property {string} [created_at]
+ * @property {ResourceUUID} [created_by]
+ * @property {string} [updated_at]
+ * @property {ResourceUUID} [updated_by]
+ * @property {"collection"} _resource
+ */
+
+/**
  * @typedef {object} PageTemplate
  * @property {ID} id
  * @property {UUID} uuid
@@ -627,7 +642,8 @@
  * @property {string} js_minified
  * @property {string} css_minified
  * @property {"page"} _resource
- * @property {Field[]} field
+ * @property {Field[]} [field]
+ * @property {Collection[]} [collection]
  */
 
 /**
@@ -662,7 +678,8 @@
  * @property {string} js_minified
  * @property {string} css_minified
  * @property {"post"} _resource
- * @property {Field[]} field
+ * @property {Collection[]} [collection]
+ * @property {Field[]} [field]
  */
 
 /**

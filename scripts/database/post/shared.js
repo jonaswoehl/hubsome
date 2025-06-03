@@ -7,8 +7,8 @@ import { extendFieldData, markField } from "../field/shared.js";
 /** @type {import("@hubsome/types").ExtendableResource[]} */
 const extendableResources = [
     {
-        resource: "tag",
-        code: "tag"
+        resource: "collection",
+        code: "collection"
     },
     {
         resource: "policy",

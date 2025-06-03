@@ -1,6 +1,5 @@
 import {
     updateRoot,
-    updateCollection,
     get
 } from "../../../database/setting/core/link.js";
 const database = {
@@ -8,8 +7,7 @@ const database = {
         core: {
             link: {
                 get,
-                updateRoot,
-                updateCollection
+                updateRoot
             }
         }
     }
@@ -28,7 +26,6 @@ const core = {
 export default async function (linkData) {
     try {
         await database.setting.core.link.updateRoot(linkData.root);
-        await database.setting.core.link.updateCollection(linkData.collection);
         for (const resource of ["page", "post", "setting"]) {
             await initializeResource(resource);
         }

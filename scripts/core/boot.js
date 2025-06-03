@@ -54,6 +54,10 @@ async function execute() {
     await initializeResource("setting");
     logPerformance("setting");
 
+    // settings are necessary e.g. for session initialization
+    await initializeResource("collection");
+    logPerformance("collection");
+
     await core.cache.theme.initialize();
     logPerformance("theme cache");
     await initializeResource("template");

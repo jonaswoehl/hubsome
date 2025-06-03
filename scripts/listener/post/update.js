@@ -29,12 +29,14 @@ export default async function (target, options, utility) {
             author: [],
             tag: [],
             policy: [],
+            collection: [],
             field: []
         };
         for (const item of target) {
             switch (item.attributes.name) {
                 case "author":
                 case "policy":
+                case "collection":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
                             postData[item.attributes.name].push(uuid);

@@ -13,6 +13,9 @@ import backupRestore from "./backup/restore.js";
 import businessCreate from "./business/create.js";
 import businessDelete from "./business/delete.js";
 import businessUpdate from "./business/update.js";
+import collectionCreate from "./collection/create.js";
+import collectionDelete from "./collection/delete.js";
+import collectionUpdate from "./collection/update.js";
 import cookieCreate from "./cookie/create.js";
 import cookieDelete from "./cookie/delete.js";
 import cookieUpdate from "./cookie/update.js";
@@ -150,6 +153,9 @@ export default {
     "business/create": businessCreate,
     "business/delete": businessDelete,
     "business/update": businessUpdate,
+    "collection/create": collectionCreate,
+    "collection/delete": collectionDelete,
+    "collection/update": collectionUpdate,
     "cookie/create": cookieCreate,
     "cookie/delete": cookieDelete,
     "cookie/update": cookieUpdate,

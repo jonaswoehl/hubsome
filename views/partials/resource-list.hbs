@@ -192,6 +192,12 @@
                     <div>Art</div>
                     <div>Standard</div>
                 {{/has}}
+                {{#has ../resource_string "regex" "collection"}}
+                    <div></div>
+                    <div>Slug</div>
+                    <div>Art</div>
+                    <div>Aktiv</div>
+                {{/has}}
             </div>
             {{#foreach current}}
                <a href="/backend/
@@ -426,6 +432,16 @@
                             <span class="patch">{{kind}}</span>
                         </div>
                         <div class="icon">{{#if default}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
+                    {{/has}}
+                    {{#has ../../resource_string "regex" "collection"}}
+                        <div></div>
+                        <div>
+                            <div>{{slug}}</div>
+                        </div>
+                        <div>
+                            <span class="patch">{{type}}</span>
+                        </div>
+                        <div class="icon">{{#if active}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
                     {{/has}}
                 </a>
             {{/foreach}}

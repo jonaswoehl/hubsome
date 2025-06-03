@@ -34,12 +34,12 @@
                 </section>
             </details>
         </form>
-        <form class="tile" {{on "submit" "setting/core/update-link" target=":not(.placeholder) :is(input, select)[name]"}}>
+        <form class="tile" {{on "submit" "setting/core/update-link" target=":is(input, select)[name]"}}>
             {{> setting-form-header}}
             <details>
                 <summary>
                     <div class="title">Linkstruktur</div>
-                    <p>Zusammensetzung der URLs für Backend und Frontend und Strukturierung von Inhalten.</p>
+                    <p>Zusammensetzung der URLs für Backend und Frontend.</p>
                 </summary>
                 <section>
                     <h2>Domain</h2>
@@ -47,71 +47,6 @@
                     <input type="text" name="root_name" value="{{setting.core.link.root.name}}" placeholder="Root Name">
                     <label for="root_url">Stamm-URL</label>
                     <input type="url" name="root_url" pattern="https://.*" value="{{setting.core.link.root.url}}" placeholder="Root URL">
-                </section>
-                <section>
-                    <h2>Collections</h2>
-                    <p>
-                        Kollektionen ermöglichen es, die URL-Struktur der Plattform zu erweitern und somit eine thematische und
-                        semantische Gliederung der Seiten vorzunehmen.<br>
-                        Seiten können einer zuvor definierten Kollektion durch die Zuweisung eines internen Tags zugeordnet werden.
-                    </p>
-                    <h3>Systemseitige Collections</h3>
-                    <div id="collection-default" class="collection-list">
-                        {{#foreach setting.core.link.collection filter="default:true"}}
-                            <div class="collection">
-                                <div>
-                                    <label for="collection_default_{{type}}_slug">Slug</label>
-                                    <input class="font-secondary" type="text" name="collection_default_{{type}}_slug" value="{{slug}}" placeholder="Slug">
-                                </div>
-                                <p>
-                                    {{#has type "===" "post"}}
-                                        Standard-Collection, in welcher ein {{terminology type="resource" term="post"}} kategorisiert wird. Ein {{terminology type="resource" term="post"}} kann um weitere Collections ergänzt werden.
-                                    {{/has}}
-                                </p>
-                            </div>
-                        {{/foreach}}
-                    </div>
-                    <h3>Individuelle Collections</h3>
-                    <div id="collection-custom" class="collection-list">
-                        {{#foreach setting.core.link.collection filter="default:false"}}
-                            <div class="collection">
-                                <div>
-                                    <label for="slug">Slug</label>
-                                    <input class="font-secondary" type="text" name="collection_slug" value="{{slug}}" placeholder="Slug">
-                                    <div class="preview">{{@root.setting.core.link.root.url}}/<strong class="slug-preview">{{slug}}</strong>/[resource-slug]</div>
-                                </div>
-                                <div>
-                                    <label for="tag_internal">Interner Tag</label>
-                                    <select name="collection_tag" data-collection="{{slug}}">
-                                        {{#foreach @root.tag filter="internal:true"}}
-                                            <option value="{{uuid}}" {{#has uuid "===" ../tag_uuid}}selected{{/has}}>{{name}}</option>
-                                        {{/foreach}}
-                                    </select>
-                                </div>
-                                <div class="button" data-action="delete">
-                                    Löschen
-                                </div>
-                            </div>
-                        {{/foreach}}
-                        <div class="collection placeholder">
-                                <div>
-                                    <label for="slug">Slug</label>
-                                    <input class="font-secondary" type="text" name="collection_slug" placeholder="Slug">
-                                    <div class="preview">{{@root.setting.core.link.root.url}}/<strong class="slug-preview">{{slug}}</strong>/[resource-slug]</div>
-                                </div>
-                                <div>
-                                    <label for="collection_tag">Interner Tag</label>
-                                    <select name="collection_tag">
-                                        {{#foreach @root.tag filter="internal:true"}}
-                                            <option value="{{uuid}}" {{#has uuid "===" ../tag_uuid}}selected{{/has}}>{{name}}</option>
-                                        {{/foreach}}
-                                    </select>
-                                </div>
-                                <div class="button" data-action="add">
-                                    Hinzufügen
-                                </div>
-                        </div>
-                    </div>
                 </section>
             </details>
         </form>

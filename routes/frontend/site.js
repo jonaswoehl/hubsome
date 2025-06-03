@@ -18,7 +18,7 @@ import { getDefault } from "../../scripts/locale/shared.js";
 const aliasMap = new Map();
 
 /**
- * collection of all slugs of pages and posts and the according resource data
+ * map of all slugs of pages and posts and the according resource data
  * @type {Map<import("@hubsome/types").Slug,import("@hubsome/types").Site>}
  */
 const siteMap = new Map();

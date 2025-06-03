@@ -396,6 +396,7 @@ async function initializeResource(resource, options) {
         case "backup":
         case "business":
         case "cart":
+        case "collection":
         case "component":
         case "cookie":
         case "country":
@@ -575,6 +576,7 @@ async function initialize() {
             "backup",
             "business",
             "cart",
+            "collection",
             "component",
             "cookie",
             "country",

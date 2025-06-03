@@ -7,6 +7,7 @@
                         {{#has (instanceOf this) "regex" "article|business|component|cookie|country|navigation|policy|role|section|tag"}}{{name}}{{/has}}
                         {{#has (instanceOf this) "regex" "member|user"}}{{first_name}} {{last_name}}{{/has}}
                         {{#has (instanceOf this) "regex" "page|post"}}{{title}}{{/has}}
+                        {{#has (instanceOf this) "regex" "collection"}}{{slug}}{{/has}}
                         {{#has (instanceOf this) "regex" "shared"}}
                             {{#get @root.resource (concat "code:" _resource_alias)}}
                                 {{lookup ../this identifier}}
@@ -40,6 +41,7 @@
                     {{#has (instanceOf this) "regex" "article|business|component|cookie|country|navigation|policy|role|section|tag"}}{{name}}{{/has}}
                     {{#has (instanceOf this) "regex" "member|user"}}{{first_name}} {{last_name}}{{/has}}
                     {{#has (instanceOf this) "regex" "page|post"}}{{title}}{{/has}}
+                    {{#has (instanceOf this) "regex" "collection"}}{{slug}}{{/has}}
                     {{#has (instanceOf this) "regex" "shared"}}
                         {{#get @root.resource (concat "code:" _resource_alias)}}
                             {{lookup ../this identifier}}

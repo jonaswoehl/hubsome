@@ -19,32 +19,29 @@ function getUrl(resourceData, localeRequest, type) {
         if (!resourceData) {
             throw "invalid resource data input";
         }
-        const setting = core.cache.core.get("setting");
+        /** @type {import("@hubsome/types").Collection[]} */
+        const collection = core.cache.core.get("collection");
+        if (!collection) {
+            throw "no collections found"
+        }
         const collectionSlugItem = [];
         switch (type) {
             case "post":
-                const collectionPostSlugIndex =
-                    setting.core.link.collection.findIndex(function (item) {
-                        return item.default && item.type === "post";
-                    });
-                collectionSlugItem.push(
-                    setting.core.link.collection[collectionPostSlugIndex].slug
-                );
+                const postDefaultCollection = collection.find(function(item) {
+                    return item.default && item.type === "post"
+                });
+                if (!postDefaultCollection) {
+                    throw "no default post collection found"
+                }
+                collectionSlugItem.push(postDefaultCollection.slug);
                 break;
         }
-        if (resourceData.tag) {
-            for (const resourceTagItem of resourceData.tag) {
-                // check if the current page item has a tag that marks a collection
-                // iterate over all defined collections
-                const collection = setting.core.link.collection.find(
-                    function (collectionItem) {
-                        return collectionItem.tag_uuid == resourceTagItem.uuid;
-                    }
-                );
-                if (!collection) {
-                    continue;
+        if (resourceData.collection) {
+            for (const item of resourceData.collection) {
+                if (!item.active) {
+                    continue
                 }
-                collectionSlugItem.push(collection.slug);
+                collectionSlugItem.push(item.slug)
             }
         }
         // initialize the variable that may be overwritten with the collection slug, otherwise it remains an empty string

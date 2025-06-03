@@ -27,37 +27,27 @@ export default async function (target, options, utility) {
             tag: [],
             membership: [],
             policy: [],
+            collection: [],
             field: [],
             updated_by
         };
         for (const item of target) {
             switch (item.attributes.name) {
+                case "membership":
+                case "policy":
+                case "collection":
+                case "role":
+                    if (item.value) {
+                        for (const uuid of item.value.split(",")) {
+                            pageData[item.attributes.name].push(uuid);
+                        }
+                    }
+                    break;
                 case "tag_internal":
                 case "tag_external":
                     if (item.value) {
                         for (const uuid of item.value.split(",")) {
                             pageData.tag.push(uuid);
-                        }
-                    }
-                    break;
-                case "membership":
-                    if (item.value) {
-                        for (const uuid of item.value.split(",")) {
-                            pageData.membership.push(uuid);
-                        }
-                    }
-                    break;
-                case "policy":
-                    if (item.value) {
-                        for (const uuid of item.value.split(",")) {
-                            pageData.policy.push(uuid);
-                        }
-                    }
-                    break;
-                case "role":
-                    if (item.value) {
-                        for (const uuid of item.value.split(",")) {
-                            pageData.role.push(uuid);
                         }
                     }
                     break;

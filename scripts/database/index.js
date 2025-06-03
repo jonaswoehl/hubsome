@@ -3,8 +3,9 @@ import * as article from "./article/index.js";
 import * as backup from "./backup/index.js";
 import * as business from "./business/index.js";
 import * as cart from "./cart/index.js";
-import * as cookie from "./cookie/index.js";
+import * as collection from "./collection/index.js";
 import * as component from "./component/index.js";
+import * as cookie from "./cookie/index.js";
 import * as country from "./country/index.js";
 import * as currency from "./currency/index.js";
 import * as extension from "./extension/index.js";
@@ -51,8 +52,9 @@ export {
     backup,
     business,
     cart,
-    cookie,
+    collection,
     component,
+    cookie,
     country,
     currency,
     event,
