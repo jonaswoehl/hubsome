@@ -421,6 +421,7 @@ body:not([data-theme-background="blank"]) .tile {
 }
 
 summary {
+    list-style: none;
     font-size: 0.8rem;
     font-weight: 200;
     cursor: pointer;
@@ -428,10 +429,6 @@ summary {
     transition: all var(--transition-regular);
 
     &::marker {
-        content: "";
-    }
-
-    &::-webkit-details-marker {
         display: none;
     }
 
