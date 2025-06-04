@@ -1,23 +1,36 @@
 const functional = ["download", "signin", "signout"];
 const frontend = ["index", "share"];
 const statics = ["assets", "media"];
-const routes = ["backend", "api", "@hubsome"];
+const routes = ["api", "@hubsome"];
 import { siteMap } from "../../routes/frontend/site.js";
 
 const invalidCharacter = /\s|,|_|\/|\.|[äÄöÖüÜß]/;
 import { aliasMap } from "../../routes/frontend/site.js";
+import * as core from "../core/index.js";
 
 /**
  * checks if a given slug is free to use or already taken or invalid
  * @param {import("@hubsome/types").Slug} slug
+ * @param {string[]} [whitelist]
  * @returns {boolean} if the requested slug is valid and can be assigned
  */
-function validate(slug) {
+function validate(slug, whitelist) {
+    /** @type {import("@hubsome/types").Setting} */
+    const setting = core.cache.core.get("setting");
+    routes.push(setting.core.link.backend.namespace);
     const reserved = [...functional, ...frontend, ...statics, ...routes];
+
+    if (!slug) {
+        throw "invalid empty value"
+    }
+
+    if (invalidCharacter.test(slug)) {
+        throw "invalid character";
+    }
 
     if (
         reserved.some(function (reservedItem) {
-            return reservedItem === slug;
+            return reservedItem === slug && ((whitelist && !whitelist.includes(slug)) ?? true);
         })
     ) {
         throw "reserved";
@@ -41,9 +54,6 @@ function validate(slug) {
         }
     }
 
-    if (invalidCharacter.test(slug)) {
-        throw "invalid character";
-    }
     return true;
 }
 

@@ -1,6 +1,6 @@
 {{#unless connection.request.query.path}}
     <script>
-        window.location.href = "/backend/file?path=/";
+        window.location.href = "/{{@root.setting.core.link.backend.namespace}}/file?path=/";
     </script>
 {{/unless}}
 

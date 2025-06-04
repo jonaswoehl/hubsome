@@ -782,7 +782,7 @@ label {
     width: fit-content;
 
     &::before {
-        content: url("/backend/assets/icons/information.svg");
+        content: "i";
         width: 1rem;
         display: inline-block;
         margin-right: 1rem;

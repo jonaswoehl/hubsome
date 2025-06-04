@@ -19,7 +19,7 @@
                     {{#has ../type "!==" "editable"}}
                         <div>
                             <span class="resource">{{terminology type="resource" term=(instanceOf this type="prefer_alias")}}</span>
-                            <a class="external" href="/backend/{{instanceOf this}}/edit?uuid={{uuid}}" target="_blank"></a>
+                            <a class="external" href="/{{@root.setting.core.link.backend.namespace}}/{{instanceOf this}}/edit?uuid={{uuid}}" target="_blank"></a>
                         </div>
                     {{/has}}
                     <span class="remove icon-toggle">x</span>
@@ -51,7 +51,7 @@
                 </span>
                 <div>
                     <span class="resource">{{terminology type="resource" term=(instanceOf this type="prefer_alias")}}</span>
-                    <a class="external" href="/backend/{{instanceOf this}}/edit?uuid={{uuid}}" target="_blank"></a>
+                    <a class="external" href="/{{@root.setting.core.link.backend.namespace}}/{{instanceOf this}}/edit?uuid={{uuid}}" target="_blank"></a>
                 </div>
                 <span class="remove icon-toggle hidden">x</span>
             </div>

@@ -1,4 +1,5 @@
 import { clearBySession as clearCacheSession } from "../core/cache/session.js";
+import * as core from "../core/index.js";
 
 /** @type {Map<import("@hubsome/types").SessionId, ResourceRegistryDataset>} */
 const resourceRegistry = new Map();
@@ -170,7 +171,9 @@ async function deregister(req) {
             if (!req.session.issuer) {
                 throw "can not detect session issuer";
             }
-            const regexBackend = /\/backend/gm;
+            /** @type {import("@hubsome/types").Setting} */
+            const setting = core.cache.core.get("setting");
+            const regexBackend = new RegExp(`/${setting.core.link.backend.namespace}`, "gm");
             const target =
                 req.headers.referer &&
                 regexBackend.test(req.headers.referer) === true

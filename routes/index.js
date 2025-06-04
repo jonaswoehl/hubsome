@@ -18,6 +18,26 @@ import errorRoute from "./functional/error.js";
 const mediaDirectory = `/${config.app.media.directory}`;
 
 /**
+ * sets the backend engine based on the route defined in the database settings
+ * @param {import("express").Application} app 
+ */
+function initializeBackendEngine(app) {
+    /** @type {import("@hubsome/types").Setting} */
+    const setting = core.cache.core.get("setting");
+    app.use(
+        `/${setting.core.link.backend.namespace}/${config.app.asset.directory}`,
+        express.static(
+            path.join(config.app.asset.path, config.app.asset.directory)
+        )
+    );
+    app.use(`/${setting.core.link.backend.namespace}`, function (req, res, next) {
+        app.set("views", path.join(config.app.root, "views"));
+        app.engine(".hbs", core.engine.backend.engine);
+        backendRoute(req, res, next);
+    });
+}
+
+/**
  * 
  * @param {import("express").Application} app 
  */
@@ -108,12 +128,6 @@ export default function (app) {
             path.join(config.app.media.path, config.app.media.directory)
         )
     );
-    app.use(
-        `/backend/${config.app.asset.directory}`,
-        express.static(
-            path.join(config.app.asset.path, config.app.asset.directory)
-        )
-    );
 
     app.use(function (req, res, next) {
         // catch all static files that were not found on the disk
@@ -132,12 +146,7 @@ export default function (app) {
     app.use("/error", errorRoute);
     app.use("/api", apiRoute);
 
-    app.use("/backend", function (req, res, next) {
-        app.set("views", path.join(config.app.root, "views"));
-        app.engine(".hbs", core.engine.backend.engine);
-        next();
-    });
-    app.use("/backend", backendRoute);
+    initializeBackendEngine(app);
     // ----------
     // frontend
     // ----------
@@ -173,4 +182,8 @@ export default function (app) {
     });
 
     app.use("/", frontendRoute);
+}
+
+export {
+    initializeBackendEngine
 }

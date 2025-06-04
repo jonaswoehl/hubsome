@@ -200,7 +200,7 @@
                 {{/has}}
             </div>
             {{#foreach current}}
-               <a href="/backend/
+               <a href="/{{@root.setting.core.link.backend.namespace}}/
                     {{~#has ../../resource_string "regex" "locale"}}
                         {{~#with this}}locale/edit?locale=en&resource={{#with resource}}{{this}}{{else}}null{{/with}}{{#with resource_uuid}}&resource-uuid={{this}}{{/with}}{{/with}}
                     {{else}}

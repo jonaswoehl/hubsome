@@ -14,6 +14,9 @@ export default async function (target, options, utility) {
                 case "root_url":
                     linkData.root.url = item.value;
                     break;
+                case "backend_namespace":
+                    linkData.backend.namespace = item.value;
+                    break;
             }
         }
         await hook["setting/core/update-link"](linkData);

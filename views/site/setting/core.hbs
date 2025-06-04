@@ -48,6 +48,11 @@
                     <label for="root_url">Stamm-URL</label>
                     <input type="url" name="root_url" pattern="https://.*" value="{{setting.core.link.root.url}}" placeholder="Root URL">
                 </section>
+                <section>
+                    <h2>Backend</h2>
+                    <label for="backend_namespace">Namespace</label>
+                    {{> input/slug name="backend_namespace" value=setting.core.link.backend.namespace placeholder="@hubsome" whitelist="@hubsome"}}
+                </section>
             </details>
         </form>
         <form class="tile" {{on "submit" "setting/core/update-social" target="input, select"}}>

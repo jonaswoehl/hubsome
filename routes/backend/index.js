@@ -51,6 +51,7 @@ router.use("/*", function (req, res, next) {
 
 // check if the user has an active and signed in session
 router.use(function (req, res, next) {
+    /** @type {import("@hubsome/types").Setting} */
     const setting = core.cache.core.get("setting");
     if (!setting.core.status.setup.complete) {
         res.locals.session.issuer = {
@@ -66,7 +67,7 @@ router.use(function (req, res, next) {
         // case "/" is when the user filled out the sign in form and was redirected to the email confirmation
         // case "/signin" is when the user comes from the signin email with the signin link
         // redirect to the landing page to enforce the sign in
-        return res.redirect("/backend/signin");
+        return res.redirect(`/${setting.core.link.backend.namespace}/signin`);
     }
     next();
 });
@@ -102,11 +103,12 @@ router.use(function (req, res, next) {
 });
 
 router.use("/*", function (req, res, next) {
+    /** @type {import("@hubsome/types").Setting} */
     const setting = core.cache.core.get("setting");
     if (setting.core.status.setup.complete || req.params[0] === "setup") {
         return next();
     }
-    return res.redirect("/backend/setup");
+    return res.redirect(`/${setting.core.link.backend.namespace}/setup`);
 });
 
 router.use("/setup", setupRoute);

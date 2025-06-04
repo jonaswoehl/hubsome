@@ -1582,19 +1582,12 @@
  */
 
 /**
- * @typedef {object} CollectionDataset
- * @property {"page" | "post"} type
- * @property {ResourceUUID} [tag_uuid]
- * @property {string} slug
- * @property {boolean} default
- */
-
-/**
  * @typedef {object} SettingCoreLink
  * @property {object} root
  * @property {string} root.name
  * @property {string} root.url
- * @property {CollectionDataset[]} collection
+ * @property {object} backend
+ * @property {string} backend.namespace
  */
 
 /**

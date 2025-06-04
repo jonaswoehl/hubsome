@@ -1,5 +1,5 @@
 <div>
-    <input type="text" name="slug" value="{{slug}}" {{#if default}}disabled{{else}}placeholder="Slug eingeben"{{/if}} {{on "input" "shared/slug/validate" timeout=200 option-refresh_selector="[data-input-valid]"}}>
+    <input type="text" name="{{#with name}}{{this}}{{else}}slug{{/with}}" value="{{#with value}}{{this}}{{else}}{{slug}}{{/with}}" {{#if default}}disabled{{else}}placeholder="{{#with placeholder}}{{this}}{{else}}Slug eingeben{{/with}}"{{/if}} {{on "input" "shared/slug/validate" timeout=200 option-refresh_selector="[data-input-valid]" option-whitelist=whitelist}}>
     <span class="icon icon-toggle" data-input-valid="{{#has @root.slug_validation.request "===" slug}}true{{else}}{{@root.slug_validation.valid}}{{/has}}" {{#with @root.slug_validation.error}}data-error="{{this}}"{{/with}}>
         {{#has @root.slug_validation.request "!==" slug}}{{#if @root.slug_validation.valid}}{{{svg "icons/check.svg" class="icon-select"}}}{{else}}{{{svg "icons/error.svg" class="icon-error"}}}{{/if}}{{/has}}
     </span>

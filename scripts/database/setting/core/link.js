@@ -6,6 +6,9 @@ class Init {
             name: null,
             url: null
         };
+        this.backend = {
+            namespace: "@hubsome"
+        };
     }
 }
 
@@ -57,5 +60,6 @@ export {
     Init,
     get,
     getRoot,
-    updateRoot
+    updateRoot,
+    update
 };

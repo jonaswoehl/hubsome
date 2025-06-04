@@ -81,6 +81,8 @@ user: https://[domain]/signin/[token]
 */
 router.get("/:token", async function (req, res) {
     try {
+        /** @type {import("@hubsome/types").Setting} */
+        const setting = core.cache.core.get("setting");
         const { issuer, resource, token } = await hook["session/signin/verify"](
             req.sessionID,
             req.params.token
@@ -99,7 +101,7 @@ router.get("/:token", async function (req, res) {
         // redirect to appropriate landingpage
         switch (resource) {
             case "user":
-                return res.redirect("/backend");
+                return res.redirect(`/${setting.core.link.backend.namespace}`);
             default:
                 return res.redirect(token.config?.redirect ?? "/");
         }

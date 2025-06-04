@@ -113,7 +113,7 @@
                         {{#foreach this}}
                             <div class="resource">
                                 {{#get (lookup @root ../../resource) (concat "uuid:" (lookup (lookup data ../../resource) "uuid"))}}
-                                    <a href="/backend/{{../../../resource}}/edit?uuid={{uuid}}">
+                                    <a href="/{{@root.setting.core.link.backend.namespace}}/{{../../../resource}}/edit?uuid={{uuid}}">
                                         {{{avatar first_initial=first_name last_initial=last_name size="m"}}}
                                         <span>{{first_name}} {{last_name}}</span>
                                         {{#has ../session_id "===" @root.session.id}}<span class="patch">Du</span>{{/has}}
@@ -144,7 +144,7 @@
         {{#foreach (array "concat" @root.article @root.business @root.page @root.post) sort="updated_at:descending" limit=5}}
             <tr>
                 <td>
-                    <a href="/backend/{{instanceOf this}}/edit?uuid={{uuid}}">
+                    <a href="/{{@root.setting.core.link.backend.namespace}}/{{instanceOf this}}/edit?uuid={{uuid}}">
                         {{#has (instanceOf this) "regex" "page|post"}}{{title}}{{/has}}
                         {{#has (instanceOf this) "regex" "article|business"}}{{name}}{{/has}}
                     </a>
@@ -167,7 +167,7 @@
             {{#get resource (concat "uuid:" resource_uuid)}}
                 <tr>
                     <td>
-                        <a href="/backend/{{instanceOf this}}/edit?uuid={{uuid}}">
+                        <a href="/{{@root.setting.core.link.backend.namespace}}/{{instanceOf this}}/edit?uuid={{uuid}}">
                             {{#has (instanceOf this) "regex" "page|post"}}{{title}}{{/has}}
                             {{#has (instanceOf this) "regex" "article|business"}}{{name}}{{/has}}
                             {{#has (instanceOf this) "regex" "member|user"}}{{first_name}} {{last_name}}{{/has}}

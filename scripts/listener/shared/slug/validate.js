@@ -22,7 +22,7 @@ export default async function (target, options, utility) {
     const validationResult = new ValidationResult(slug);
     let isValid;
     try {
-        validate(slug)
+        validate(slug, options.whitelist ? [options.whitelist] : undefined)
         validationResult.valid = true;
     } catch(error) {
         validationResult.valid = false;

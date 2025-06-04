@@ -10,9 +10,10 @@ import * as core from "../core/index.js";
  * @returns {string}
  */
 export default function (subpath, options) {
-    const prefix =
-        options.data.engine.identifier === "backend" ? "backend" : "";
+    /** @type {import("@hubsome/types").Setting} */
     const setting = core.cache.core.get("setting");
+    const prefix =
+        options.data.engine.identifier === "backend" ? setting.core.link.backend.namespace : "";
     if (options.hash.format) {
         const themeActive = core.cache.theme.get("data");
         switch (options.hash.format) {

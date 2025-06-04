@@ -33,7 +33,7 @@
                     <section class="tile">
                         <h1>Verknüpfungen</h1>
                         {{#with parent}}
-                            <p>Dieser {{terminology type="resource" term="article"}} ist eine Variante von {{terminology type="resource" term="article"}} <strong><a href="/backend/article/edit?uuid={{uuid}}">{{name}}</a></strong>.</p>
+                            <p>Dieser {{terminology type="resource" term="article"}} ist eine Variante von {{terminology type="resource" term="article"}} <strong><a href="/{{@root.setting.core.link.backend.namespace}}/article/edit?uuid={{uuid}}">{{name}}</a></strong>.</p>
                         {{else}}
                             <div>
                                 <label for="version">Artikel hat Varianten</label>

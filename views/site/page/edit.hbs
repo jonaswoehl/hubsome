@@ -59,7 +59,7 @@
                         {{#filter @root.tag "internal:true"}}
                             {{> input/multi-select option=(filter @root.tag "internal:true") result=(filter ../tag "internal:true") name="tag_internal"}}
                         {{else}}
-                            <p>Aktuell wurden noch keine internen Tags definiert. Erstelle deinen ersten <a href="/backend/tag">internen Tag</a>.</p>
+                            <p>Aktuell wurden noch keine internen Tags definiert. Erstelle deinen ersten <a href="/{{@root.setting.core.link.backend.namespace}}/tag">internen Tag</a>.</p>
                         {{/filter}}
                         <label for="tag-external">Externe Tags</label>
                         {{#filter @root.tag "internal:false"}}

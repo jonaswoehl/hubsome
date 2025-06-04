@@ -33,7 +33,7 @@
         <aside id="sidebar-main">
             <nav>
                 {{#get @root.session.user.role.component "code:dashboard"}}
-                    <a href="/backend">
+                    <a href="/{{@root.setting.core.link.backend.namespace}}">
                         <div class="title">
                             {{{svg "icons/dashboard.svg" class="icon"}}}
                             <span>Dashboard</span>
@@ -48,17 +48,17 @@
                         </div>
                         <div class="items">
                             {{#get @root.session.user.role.component "code:page"}}
-                                <a href="/backend/page">
+                                <a href="/{{@root.setting.core.link.backend.namespace}}/page">
                                     <div>Seiten</div>
                                 </a>
                             {{/get}}
                             {{#get @root.session.user.role.component "code:post"}}
-                                <a href="/backend/post">
+                                <a href="/{{@root.setting.core.link.backend.namespace}}/post">
                                     <div>Beiträge</div>
                                 </a>
                             {{/get}}
                             {{#foreach @root.resource filter="template:shared,backend_component_type:content"}}
-                                <a href="/backend/{{code}}">
+                                <a href="/{{@root.setting.core.link.backend.namespace}}/{{code}}">
                                     <div>{{name}}</div>
                                 </a>
                             {{/foreach}}
@@ -73,27 +73,27 @@
                         </div>
                         <div class="items">
                             {{#get @root.session.user.role.component "code:business"}}
-                                <a href="/backend/business">
+                                <a href="/{{@root.setting.core.link.backend.namespace}}/business">
                                     <div>{{terminology type="resource" term="business"}}</div>
                                 </a>
                             {{/get}}
                             {{#get @root.session.user.role.component "code:member"}}
-                                <a href="/backend/member">
+                                <a href="/{{@root.setting.core.link.backend.namespace}}/member">
                                     <div>{{terminology type="resource" term="member"}}</div>
                                 </a>
                             {{/get}}
                             {{#get @root.session.user.role.component "code:user"}}
-                                <a href="/backend/user">
+                                <a href="/{{@root.setting.core.link.backend.namespace}}/user">
                                     <div>{{terminology type="resource" term="user"}}</div>
                                 </a>
                             {{/get}}
                             {{#foreach @root.resource filter="template:member"}}
-                                <a href="/backend/{{code}}">
+                                <a href="/{{@root.setting.core.link.backend.namespace}}/{{code}}">
                                     <div>{{name}}</div>
                                 </a>
                             {{/foreach}}
                             {{#foreach @root.resource filter="template:shared,backend_component_type:profile"}}
-                                <a href="/backend/{{code}}">
+                                <a href="/{{@root.setting.core.link.backend.namespace}}/{{code}}">
                                     <div>{{name}}</div>
                                 </a>
                             {{/foreach}}
@@ -108,27 +108,27 @@
                         </div>
                         <div class="items">
                             {{#get @root.session.user.role.component "code:article"}}
-                                <a href="/backend/article">
+                                <a href="/{{@root.setting.core.link.backend.namespace}}/article">
                                     <div>{{terminology type="resource" term="article"}}</div>
                                 </a>
                             {{/get}}
                             {{#get @root.session.user.role.component "code:cart"}}
-                                <a href="/backend/cart">
+                                <a href="/{{@root.setting.core.link.backend.namespace}}/cart">
                                     <div>Warenkorb</div>
                                 </a>
                             {{/get}}
                             {{#get @root.session.user.role.component "code:order"}}
-                                <a href="/backend/order">
+                                <a href="/{{@root.setting.core.link.backend.namespace}}/order">
                                     <div>Bestellung</div>
                                 </a>
                             {{/get}}
                             {{#get @root.session.user.role.component "code:promotion"}}
-                                <a href="/backend/promotion">
+                                <a href="/{{@root.setting.core.link.backend.namespace}}/promotion">
                                     <div>Verkaufsaktionen</div>
                                 </a>
                             {{/get}}
                             {{#foreach @root.resource filter="template:shared,backend_component_type:sales"}}
-                                <a href="/backend/{{code}}">
+                                <a href="/{{@root.setting.core.link.backend.namespace}}/{{code}}">
                                     <div>{{name}}</div>
                                 </a>
                             {{/foreach}}
@@ -136,7 +136,7 @@
                     </div>
                 {{/get}}
                 {{#get @root.session.user.role.component "code:file"}}
-                    <a href="/backend/file?path=/">
+                    <a href="/{{@root.setting.core.link.backend.namespace}}/file?path=/">
                         <div class="title">
                             {{{svg "icons/files.svg" class="icon"}}}
                             <span>Dateien</span>
@@ -144,7 +144,7 @@
                     </a>
                 {{/get}}
                 {{#foreach @root.resource filter="template:shared,backend_component_hidden!:true,backend_component_type:null"}}
-                    <a href="/backend/{{code}}">
+                    <a href="/{{@root.setting.core.link.backend.namespace}}/{{code}}">
                         <div class="title">
                             {{{svg "icons/template.svg" class="icon"}}}
                             <span>{{name}}</span>
@@ -152,7 +152,7 @@
                     </a>
                 {{/foreach}}
                 {{#get @root.session.user.role.component "code:setting"}}
-                    <a href="/backend/{{code}}">
+                    <a href="/{{@root.setting.core.link.backend.namespace}}/{{code}}">
                         <div class="title">
                             {{{svg "icons/configuration.svg" class="icon"}}}
                             <span>Einstellungen</span>
@@ -161,7 +161,7 @@
                 {{/get}}
             </nav>
             <div>
-                <a class="highlight" href="/backend/me">
+                <a class="highlight" href="/{{@root.setting.core.link.backend.namespace}}/me">
                     {{#with session.user}}
                         {{{avatar first_initial=first_name last_initial=last_name size="m"}}}
                     {{/with}}
@@ -187,7 +187,7 @@
                             <div class="resource">
                                 <h2>{{terminology type="resource" term=@key}} <span>{{this.length}} Ergebnisse</span></h2>
                                 {{#foreach this sort="name:ascending"}}
-                                    <a href="/backend/{{instanceOf this type="prefer_alias"}}/edit?uuid={{uuid}}">
+                                    <a href="/{{@root.setting.core.link.backend.namespace}}/{{instanceOf this type="prefer_alias"}}/edit?uuid={{uuid}}">
                                         {{#has (instanceOf this) "regex" "article"}}
                                             <div>
                                                 <span>{{name}}</span>

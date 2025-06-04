@@ -14,7 +14,7 @@
                         {{#foreach this}}
                             <tr>
                                 <td>{{@index}}</td>
-                                <td><a href="/backend/article/edit?uuid={{uuid}}">{{name}}</a></td>
+                                <td><a href="/{{@root.setting.core.link.backend.namespace}}/article/edit?uuid={{uuid}}">{{name}}</a></td>
                                 <td>{{amount}}</td>
                                 <td>{{total}}</td>
                             </tr>

@@ -459,15 +459,6 @@ body {
     font-size: 0.8rem;
 }
 
-a.external::after {
-    content: url("/backend/assets/icons/share.svg");
-    --height: 0.5rem;
-    max-height: var(--height);
-    width: var(--height);
-    margin: 0 var(--height);
-    display: inline-block;
-}
-
 .loader {
     --dimension: 1.5rem;
     width: var(--dimension);
