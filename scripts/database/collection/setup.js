@@ -6,6 +6,7 @@ class Insert {
         this.slug = slug;
         this.type = type;
         this.default = true;
+        this.active = true;
     }
 }
 
