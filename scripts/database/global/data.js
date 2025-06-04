@@ -1,5 +1,6 @@
 import connection from "../setup/connection.js";
 import { create as createUuid } from "../../shared/uuid.js";
+import { encrypt } from "../../shared/password.js";
 
 /**
  *
@@ -26,11 +27,12 @@ async function update(globalData) {
         name = null,
         description = null,
         localize = false,
+        encrypt: encryptValue = false,
         updated_by
     } = globalData;
     await connection.query(
-        "UPDATE global SET code=?, value=?, name=?, description=?, localize=?, updated_by=? WHERE uuid=?",
-        [code, value, name, description, localize, updated_by, uuid]
+        "UPDATE global SET code=?, value=?, name=?, description=?, localize=?, encrypt=?, updated_by=? WHERE uuid=?",
+        [code, encryptValue ? encrypt(value) : value, name, description, localize, encryptValue, updated_by, uuid]
     );
 }
 
@@ -47,11 +49,12 @@ async function create(globalData) {
         name = null,
         description = null,
         localize = false,
+        encrypt: encryptValue = false,
         created_by
     } = globalData;
     await connection.query(
-        "INSERT INTO global (uuid, code, value, name, description, localize, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
-        [uuid, code, value, name, description, localize, created_by]
+        "INSERT INTO global (uuid, code, value, name, description, localize, encrypt, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        [uuid, code, encryptValue ? encrypt(value) : value, name, description, localize, encryptValue, created_by]
     );
 }
 

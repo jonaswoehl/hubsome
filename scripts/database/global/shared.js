@@ -1,3 +1,5 @@
+import { decrypt } from "../../shared/password.js";
+
 /**
  *
  * @param {import("@hubsome/types").Global} globalItem
@@ -5,6 +7,9 @@
  */
 async function extend(globalItem) {
     try {
+        if (globalItem.encrypt) {
+            globalItem.value = decrypt(globalItem.value);
+        }
         globalItem._resource = "global";
         return globalItem;
     } catch (error) {

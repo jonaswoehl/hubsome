@@ -12,7 +12,7 @@ export default async function (target, options, utility) {
             name: undefined,
             description: undefined,
             localize: undefined,
-            description: undefined,
+            encrypt: undefined,
             updated_by
         };
 

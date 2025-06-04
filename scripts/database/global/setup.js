@@ -29,6 +29,10 @@ export default {
             type: "BOOLEAN",
             default: 0
         },
+        encrypt: {
+            type: "BOOLEAN",
+            default: 0
+        },
         description: {
             type: "TEXT",
             default: null

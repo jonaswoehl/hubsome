@@ -18,6 +18,10 @@
                         <textarea name="description">{{description}}</textarea>
                     </section>
                     <section class="tile">
+                        <label for="encrypt">Verschlüsselt speichern</label>
+                        <input type="checkbox" name="encrypt" {{#if encrypt}}checked{{/if}}>
+                    </section>
+                    <section class="tile">
                         <label for="value">Wert</label>
                         <input type="text" name="value" value="{{value}}" placeholder="Wert">
                     </section>

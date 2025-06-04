@@ -6,12 +6,12 @@ export default async function (target, options, utility) {
     client.execute("toggleLoadingOverlay", true);
     try {
         const { uuid } = options;
-        const { code } = getResourceByKey("global", "uuid", uuid);
-        const { value: codeValidation } = target.find(function (item) {
+        const { code, name } = getResourceByKey("global", "uuid", uuid);
+        const { value: nameValidation } = target.find(function (item) {
             return item.attributes.name === "name";
         });
-        if (codeValidation !== name) {
-            throw `name validation input ${codeValidation} not matching code ${code}`;
+        if (nameValidation !== name) {
+            throw `name validation input ${nameValidation} not matching code ${code}`;
         }
         await hook["global/delete"](uuid);
         client.execute("toggleLoadingOverlay", false);
