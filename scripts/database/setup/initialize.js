@@ -419,7 +419,7 @@ async function createTable(tableName, columns, customConnection) {
         lines.push(`PRIMARY KEY (${primaryKey.join(", ")})`);
     }
     if (uniqueKey.length > 0) {
-        lines.push(`UNIQUE KEY (${uniqueKey.join(", ")})`);
+        lines.push(`UNIQUE (${uniqueKey.join(", ")})`);
     }
     const queryCompiled = "CREATE TABLE ?? (" + lines.join(`,\n`) + "\n)";
     const querySanitized = sanitizeQuery(queryCompiled);
