@@ -1,12 +1,15 @@
 import os from "os";
 import process from "process";
 import format from "../../../../helper/format.js";
+import * as core from "../../../../core/index.js";
 
 /**
  *
  * @returns {Promise<import("@hubsome/types").CoreStatusSystem>}
  */
 export default async function () {
+    /** @type {import("@hubsome/types").Setting} */
+    const setting = core.cache.core.get("setting");
     const { rss, heapTotal, heapUsed, external, arrayBuffers } =
         process.memoryUsage();
 
@@ -78,6 +81,13 @@ export default async function () {
             uptime: new TimeDataset(os.uptime() * 1000, "min"),
             node: {
                 version: process.versions.node
+            }
+        },
+        instance: {
+            name: setting.core.link.root.name,
+            backend: {
+                namespace: setting.core.link.backend.namespace,
+                url: `${setting.core.link.root.url}/${setting.core.link.backend.namespace}`,
             }
         },
         memory: {

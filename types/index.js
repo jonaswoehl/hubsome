@@ -1759,7 +1759,7 @@
  * @property {object} instance.backend
  * @property {Setting["core"]["link"]["backend"]["namespace"]} instance.backend.namespace
  * @property {Setting["core"]["link"]["root"]["url"]} instance.backend.url
- * @property {Setting["core"]["link"]["root"]["name"]} instance.backend.name
+ * @property {Setting["core"]["link"]["root"]["name"]} instance.name
  * @property {object} memory
  * @property {CoreStatusSystemDataset} memory.free
  * @property {CoreStatusSystemDataset} memory.total
