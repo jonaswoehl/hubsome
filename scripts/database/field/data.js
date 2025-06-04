@@ -126,7 +126,7 @@ async function update(fieldData, skipResourceValidation) {
  * @returns {Promise<void>}
  */
 async function remove(fieldUuid) {
-    await connection.query("DELETE FROM field WHERE uuid=?");
+    await connection.query("DELETE FROM field WHERE uuid=?", [fieldUuid]);
 }
 
 export { get, getByCode, create, update, remove };
