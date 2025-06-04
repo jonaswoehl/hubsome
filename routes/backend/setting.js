@@ -147,16 +147,6 @@ router.get("/system", async function (req, res) {
     calculateQuota("file");
     calculateQuota("table");
     res.render("site/setting/system", {
-        title: [
-            {
-                name: "Einstellungen",
-                link: "/backend/setting"
-            },
-            {
-                name: "Systeminformationen",
-                link: "/backend/setting/system"
-            }
-        ],
         storage: storage,
         system: systemData
     });
