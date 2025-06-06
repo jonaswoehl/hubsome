@@ -117,10 +117,10 @@
                             </li>
                             <li>
                                 <div>
-                                    <span class="value">{{uptime.value}}</span>
-                                    <span class="unit">Min</span>
+                                    <span class="value">{{server.request.frontend.per_minute}}</span>
+                                    <span class="unit">/ Minute</span>
                                 </div>
-                                <div>Minuten</div>
+                                <div>Frontend-Anfragen</div>
                             </li>
                         </ul>
                     {{/with}}
@@ -221,6 +221,10 @@
                                         </td>
                                     </tr>
                                 {{/with}}
+                                <tr>
+                                    <td>Online seit</td>
+                                    <td>{{../uptime.compiled}}</td>
+                                </tr>
                             {{/with}}
                         </table>
                     {{/if}}
