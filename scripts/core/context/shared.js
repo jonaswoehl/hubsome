@@ -23,13 +23,6 @@ async function get(sessionId, target) {
         }
         const engine = await import("../engine/index.js");
         return {
-            /**
-             *
-             * @param {string} route
-             * @param {object} query
-             * @param {import("@hubsome/types").HTTPMethod} [method]
-             * @returns
-             */
             api: function (route, query, method) {
                 if (route in apiContext) {
                     return apiContext[route](sessionId, query);

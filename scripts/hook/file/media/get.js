@@ -18,7 +18,7 @@ const regexPatternMediaPath = "^/.*?/.*?/custom";
 
 /**
  * @param {object[]} fileArray
- * @param {object} options
+ * @param {object} [options]
  * @param {object} [options.context]
  * @param {"avatar" | "banner" | "cover" | "favicon" | "thumbnail" | "custom"} [options.type]
  * @param {string} [options.format]

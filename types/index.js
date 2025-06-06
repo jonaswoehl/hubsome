@@ -349,8 +349,15 @@
  */
 
 /**
+ * @callback ContextSharedAPI
+ * @param {string} route
+ * @param {object} query
+ * @param {HTTPMethod} [method]
+ */
+
+/**
  * @typedef {object} ContextShared
- * @property {API} api
+ * @property {ContextSharedAPI} api
  * @property {object} core
  * @property {object} database
  * @property {function} database.initialize
@@ -852,6 +859,20 @@
  * @property {Role[]} role
  * @property {User[]} user
  * @property {Token} token
+ */
+
+/**
+ * @typedef {object} APIProcessResultSuccess
+ * @property {"success"} status
+ * @property {string} time
+ * @property {*} data
+ */
+
+/**
+ * @typedef {object} APIProcessResultError
+ * @property {"success"} status
+ * @property {string} time
+ * @property {*} error
  */
 
 /**
@@ -1852,6 +1873,13 @@
  * @property {boolean} valid
  * @property {string} request
  * @property {string} error
+ */
+
+/**
+ * @typedef {object} DatabaseTableSizeDataset
+ * @property {string} name
+ * @property {number} size
+ * @property {number} amount
  */
 
 export {};
