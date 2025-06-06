@@ -6,6 +6,7 @@
     --color-highlight: hsl(221, 44%, 25%);
     --color-highlight-value: 36, 54, 92;
     --color-hyperlink: #3b5998;
+    --color-box-shadow: rgba(0, 0, 0, 0.1);
     --font-primary: "Titilium Web";
     --font-secondary: "Source Code Pro";
     --transition-regular: 0.2s ease-in-out;
@@ -13,7 +14,7 @@
     --layout-header-height: 2rem;
     --layout-content-height: calc(100vh - var(--layout-header-height));
     --layout-horizontal-padding: max(10vw, 2rem);
-    --box-shadow-regular: 0px 0px 5px rgba(0, 0, 0, 0.1);
+    --box-shadow-regular: 0px 0px 5px var(--color-box-shadow);
     --border-radius-regular: 0.5rem;
     --border-radius-wide: calc(var(--border-radius-regular) * 4);
 }
@@ -121,7 +122,7 @@ body[data-theme-color="dark"] {
     --color-primary-light: #17171a;
     --color-primary-shade-1: hsl(0, 0%, 20%);
     --color-highlight: #ededed;
-    --box-shadow-regular: 0px 0px 10px rgba(255, 255, 255, 0.1);
+    --color-box-shadow: rgba(255, 255, 255, 0.1);
 }
 
 body[data-theme-background="frost"] {
@@ -255,7 +256,7 @@ body[data-theme-background="circles"] {
         --color-primary-light: #17171a;
         --color-primary-shade-1: hsl(0, 0%, 20%);
         --color-highlight: #ededed;
-        --box-shadow-regular: 0px 0px 10px rgba(255, 255, 255, 0.1);
+        --color-box-shadow: rgba(255, 255, 255, 0.2);
     }
 }
 
@@ -352,6 +353,10 @@ button.no-style {
     }
 }
 
+a.icon-toggle svg {
+    display: inline-block;
+}
+
 .icon-toggle,
 button,
 .button,
@@ -440,6 +445,7 @@ table {
     td {
         padding: 0.5rem;
         border-bottom: 1px solid var(--color-primary-shade-1);
+        vertical-align: top;
     }
 
     & th {
