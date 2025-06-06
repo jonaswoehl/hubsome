@@ -177,10 +177,7 @@ async function registerExtensionData(req, res) {
             req.method.toLowerCase(),
             true
         );
-        return res.json({
-            status: "success",
-            data: result
-        });
+        return sendResponse(req, res, result)
     } catch (error) {
         res.json({
             status: "error",
@@ -190,9 +187,28 @@ async function registerExtensionData(req, res) {
     }
 }
 
+/**
+ * sends the respond of an API route to the requesting client  
+ * applies global modifactions such as filtering, if provided via reserverd \@keywords
+ * @param {import("express").Request} req
+ * @param {import("express").Response} res 
+ * @param {*} data 
+ * @param {object} [options]
+ * @param {number} [options.execution_start] overwrite the execution start in res.locals.execution_start from custom metrics
+ */
+function sendResponse(req, res, data, options) {
+    try {
+        const result = hook["api/route/process-result"](data, req.query, options?.execution_start ?? res.locals.execution_start);
+        return res.json(result)
+    } catch(error) {
+        console.log(error)
+    }
+}
+
 export {
     getExecutionTime,
     extendExtensionData,
     filterInternalProperty,
-    registerExtensionData
+    registerExtensionData,
+    sendResponse
 };

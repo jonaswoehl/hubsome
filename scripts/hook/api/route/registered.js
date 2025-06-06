@@ -1,6 +1,7 @@
 import { get } from "../../../core/cache/core.js";
 import { get as contextExtensionGet } from "../../../core/context/extension.js";
 import { get as contextSessionGet } from "../../../core/cache/session.js";
+import { processData } from "./process-result.js";
 
 import { Status } from "../../../shared/status.js";
 
@@ -29,7 +30,7 @@ const extension = {
  * @param {import("@hubsome/types").SessionId | null} sessionId
  * @param {string} endpoint the first parameter after the /api namespace: https://{{app_url}}/api/{{endpoint}}/{{action}}
  * @param {string} action the second parameter after the /api namespace: https://{{app_url}}/api/{{endpoint}}/{{action}}
- * @param {object | null} options the query paramters for get requests or the body for post requests
+ * @param {object} [options] the query paramters for get requests or the body for post requests
  * @param {import("@hubsome/types").HTTPMethod} [httpMethod]
  * @param {boolean} [externalCall] wether the route was called via an http request or internally via hook or helper
  * @returns {Promise<object | null>} the result of the external script
@@ -152,11 +153,12 @@ export default async function (
                       contextSession,
                       contextExtension
                   );
+            const dataProcessed = processData(responseData, options);
             if (id) {
                 result = {};
-                result[id] = responseData;
+                result[id] = dataProcessed;
             } else {
-                result = responseData;
+                result = dataProcessed;
             }
         }
         return result;

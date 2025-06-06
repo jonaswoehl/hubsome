@@ -7,6 +7,7 @@ import apiRouteArticleList from "./api/route/article/list.js";
 import apiRouteBusinessGet from "./api/route/business/get.js";
 import apiRouteBusinessList from "./api/route/business/list.js";
 import apiRouteOrderCreate from "./api/route/order/create.js";
+import apiRouteProcessResult from "./api/route/process-result.js";
 import apiRouteRegistered from "./api/route/registered.js";
 import apiRouteStatusAccess from "./api/route/status/access.js";
 import apiRouteStatusSystem from "./api/route/status/system.js";
@@ -170,6 +171,7 @@ export default {
     "api/route/order/create": apiRouteOrderCreate,
     "api/route/status/connection": apiRouteStatusAccess,
     "api/route/status/system": apiRouteStatusSystem,
+    "api/route/process-result": apiRouteProcessResult,
     "api/route/registered": apiRouteRegistered,
     "article/create": articleCreate,
     "article/delete": articleDelete,

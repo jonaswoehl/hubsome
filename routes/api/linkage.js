@@ -1,5 +1,5 @@
 import express from "express";
-import { getExecutionTime } from "./shared.js";
+import { sendResponse } from "./shared.js";
 const router = express.Router();
 import { initialize } from "../../scripts/linkage/client.js";
 import bodyParser from "body-parser";
@@ -17,10 +17,7 @@ router.post("/initialize", bodyParser.json(), async function (req, res, next) {
         } else {
             await initialize(resource);
         }
-        res.json({
-            status: "success",
-            time: getExecutionTime(res.locals.execution_start)
-        });
+        return sendResponse(req, res, null);
     } catch (error) {
         res.json({
             status: "error",

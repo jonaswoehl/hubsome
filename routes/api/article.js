@@ -3,13 +3,12 @@ const router = express.Router();
 
 import hook from "../../scripts/hook/index.js";
 
-import { getExecutionTime } from "./shared.js";
+import { getExecutionTime, sendResponse } from "./shared.js";
 import { removeCircularReferences } from "../../scripts/shared/filter.js";
 
 router.get("/get", async function (req, res, next) {
     try {
         // get the current timestamp for calculating the execution time
-        const executionStart = performance.now();
         const result = await hook["api/route/article/get"](
             res.locals.session.api,
             res.locals.session.api.uuid,
@@ -19,11 +18,7 @@ router.get("/get", async function (req, res, next) {
         // database.event.data.create("api", res.locals.session.api.uuid, "request_success");
         // send the request result
         const safe = removeCircularReferences(result);
-        return res.json({
-            status: "success",
-            time: getExecutionTime(executionStart),
-            data: safe
-        });
+        return sendResponse(req, res, safe)
     } catch (error) {
         res.json({
             status: "error",
@@ -35,19 +30,13 @@ router.get("/get", async function (req, res, next) {
 
 router.get("/list", async function (req, res, next) {
     try {
-        // get the current timestamp for calculating the execution time
-        const executionStart = performance.now();
         const result = await hook["api/route/article/list"](
             res.locals.session.api,
             res.locals.session.api.uuid,
             req.query
         );
         // send the request result
-        res.json({
-            status: "success",
-            time: getExecutionTime(executionStart),
-            data: result
-        });
+        return sendResponse(req, res, result);
     } catch (error) {
         res.json({
             status: "error",

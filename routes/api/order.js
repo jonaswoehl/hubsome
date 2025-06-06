@@ -1,5 +1,5 @@
 import express from "express";
-import { getExecutionTime } from "./shared.js";
+import { sendResponse } from "./shared.js";
 import bodyParser from "body-parser";
 const router = express.Router();
 import hook from "../../scripts/hook/index.js";
@@ -19,11 +19,7 @@ router.post("/create", bodyParser.json(), async function (req, res, next) {
             req.body,
             req.query
         );
-        res.json({
-            status: "success",
-            time: getExecutionTime(res.locals.execution_start),
-            data: orderData
-        });
+        return sendResponse(req, res, orderData)
     } catch (error) {
         res.status(500);
     }
