@@ -39,6 +39,7 @@
         "express-rate-limit": "^6.7.0",
         "express-session": "^1.17.2",
         "express-slow-down": "^2.0.3",
+        "gitlog": "^5.1.0",
         "handlebars": "^4.7.7",
         "html-to-text": "^9.0.5",
         "inline-css": "^4.0.2",

@@ -96,6 +96,7 @@ import settingCoreUpdateLinkage from "./setting/core/update_linkage.js";
 import settingCoreUpdateSeo from "./setting/core/update-seo.js";
 import settingCoreUpdateSocial from "./setting/core/update_social.js";
 import settingCoreUpdateTerminology from "./setting/core/update_terminology.js";
+import settingSystemRefreshResourceUsage from "./setting/system/refresh-resource-usage.js";
 import settingThemeUpdateViewMapping from "./setting/theme/update-view-mapping.js";
 import settingThemeSetActive from "./setting/theme/set-active.js";
 import setupCreateMailbox from "./setup/create-mailbox.js";
@@ -236,6 +237,7 @@ export default {
     "setting/core/update-seo": settingCoreUpdateSeo,
     "setting/core/update-social": settingCoreUpdateSocial,
     "setting/core/update-terminology": settingCoreUpdateTerminology,
+    "setting/system/refresh-resource-usage": settingSystemRefreshResourceUsage,
     "setting/theme/update-view-mapping": settingThemeUpdateViewMapping,
     "setting/theme/set-active": settingThemeSetActive,
     "setup/create-mailbox": setupCreateMailbox,

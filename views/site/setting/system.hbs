@@ -1,149 +1,296 @@
-<div id="system">
-    <article id="system-storage" class="system-item">
-        <h1>Speichernutzung</h1>
-        <section class="system-item">
-            <div class="bar-quota system-storage-bar">
-                {{#each storage}}
-                    {{#has @key "!==" "total"}}
-                        <div class="bar-quota-item" data-type="{{@key}}" style="width: {{total.quota}}%">
-                            {{@key}}
-                        </div>
-                    {{/has}}
-                {{/each}}
-            </div>
-            <div class="table">
-                <div class="table-header">
-                    <div>Speichertyp</div>
-                    <div>Beschreibung</div>
-                    <div>Verwendeter Speicher (absolut)</div>
-                    <div>Verwendeter Speicher (relativ)</div>
+<div class="content-slider">
+    <nav>
+        <div {{#with "resource-usage"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Auslastung</div>
+        <div {{#with "environment"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Umgebung</div>
+        <div {{#with "instance"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Instanz</div>
+        <div {{#with "database"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Datenbank</div>
+    </nav>
+    <div>
+        <div>
+            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <section id="resource-usage-chart" class="tile">
+                <div class="chart">
+                    <canvas></canvas>
+                    <script>
+                        const datasetOptions = {
+                            cubicInterpolationMode: "monotone",
+                            spanGaps: true,
+                            borderWidth: 2,
+                            borderColor: "rgba(0, 0, 0, 0)",
+                            pointStyle: "circle",
+                            pointRadius: 0,
+                            fill: true
+                        }
+                        const chartResourceUsage = new Chart(document.querySelector(".chart canvas"), {
+                            type: "line",
+                            data: {
+                                labels: [],
+                                datasets: [{
+                                    label: "CPU",
+                                    data: [],
+                                    ...datasetOptions,
+                                    backgroundColor: "rgba(36, 54, 92, 0.8)"
+                                }, {
+                                    label: "RAM",
+                                    data: [],
+                                    ...datasetOptions,
+                                    backgroundColor: "rgba(195, 203, 219, 0.8)"
+                                }]
+                            },
+                            options: {
+                                maintainAspectRatio: false,
+                                scales: {
+                                    x: {
+                                        display: true,
+                                        ticks: {
+                                            display: false,
+                                        },
+                                        grid: {
+                                            color: "rgba(0, 0, 0, 0.05)",
+                                            tickLength: 0
+                                        },
+                                        border: {
+                                            display: false
+                                        }
+                                    },
+                                    y: {
+                                        display: true,
+                                        min: 0,
+                                        max: 100,
+                                        ticks: {
+                                            display: false
+                                        },
+                                        grid: {
+                                            color: "rgba(0, 0, 0, 0.05)",
+                                            tickLength: 0
+                                        },
+                                        border: {
+                                            display: false
+                                        }
+                                    }
+                                },
+                            }
+                        });
+                    </script>
                 </div>
-                <div class="table-body">
-                    {{#each storage}}
-                        {{#has @key "!==" "total"}}
-                            <div>{{name}}</div>
-                            <div>lorem ipsum</div>
-                            <div>{{format "file_size" "mb" total.size}}</div>
-                            <div>{{math "round" total.quota decimal=2}} %</div>
-                        {{/has}}
-                    {{/each}}
+                <div class="data" {{on "init" "setting/system/refresh-resource-usage" timeout=1000 option-length=25}}>
+                    <script>
+                        chartResourceUsage.data.labels.push('{{#with (array "at" @root.resource_usage index=-1)}}{{format "date" "dd.mm.yyyy hh:mm:sss" requested_at}}{{/with}}');
+                        chartResourceUsage.data.datasets.at(0).data.push({{#with (array "at" @root.resource_usage index=-1)}}{{cpu.user}}{{/with}});
+                        chartResourceUsage.data.datasets.at(1).data.push({{#with (array "at" @root.resource_usage index=-1)}}{{calculate (concat memory.rss.value "/" memory.total.value "* 100")}}{{/with}});
+                        chartResourceUsage.update();
+                    </script>
                 </div>
-            </div>            
-        </section>
-        <section class="system-item">
-            <h2>Dateisystem</h2>
-            <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Voluptatibus neque aperiam, quis perferendis deserunt optio. Possimus accusantium quisquam nostrum quod delectus est cupiditate aliquid dolores, ut natus eos quis ab?</p>
-            <div class="bar-quota system-storage-bar">
-                {{#foreach storage.file.item}}
-                    <div class="bar-quota-item" data-type="{{name}}" style="width: {{quota.relative}}%">
-                        {{name}}
-                    </div>
-                {{/foreach}}
-            </div>
-            {{#expand title="Details" description="Weitere Informationen zur Speicherverteilung und -auslastung erhalten." button="Mehr anzeigen"}}
-                <div class="table">
-                    <div class="table-header">
-                        <div>Bezeichnung</div>
-                        <div>Anzahl Datensätze</div>
-                        <div>Verwendeter Speicher (absolut)</div>
-                        <div>Verwendeter Speicher (relativ)</div>
-                    </div>
-                    <div class="table-body">
-                        {{#foreach storage.file.item}}
-                            <div>{{name}}</div>
-                            <div>{{amount}}</div>
-                            <div>{{format "file_size" "mb" size}}</div>
-                            <div>{{math "round" quota.relative decimal=2}} %</div>
-                        {{/foreach}}
-                    </div>
+                
+            </section>
+            <section id="resource-usage-kpi" class="tile">
+                <div class="data">
+                    {{#with (array "at" @root.resource_usage index=-1)}}
+                        <ul class="list kpi">
+                            <li>
+                                <div>
+                                    <span class="value">{{cpu.user}}</span>
+                                    <span class="unit">%</span>
+                                </div>
+                                <div>CPU Auslastung</div>
+                            </li>
+                            <li>
+                                <div>
+                                    <span class="value">{{#with memory.rss.value}}{{this}}{{else}}-{{/with}}</span>
+                                    <span class="unit">MB</span>
+                                </div>
+                                <div>RAM Nutzung</div>
+                            </li>
+                            <li>
+                                <div>
+                                    <span class="value">{{memory.free.value}}</span>
+                                    <span class="unit">MB</span>
+                                </div>
+                                <div>RAM frei</div>
+                            </li>
+                            <li>
+                                <div>
+                                    <span class="value">{{memory.heap.used.value}}</span>
+                                    <span class="unit">MB</span>
+                                </div>
+                                <div>Heap verwendet</div>
+                            </li>
+                            <li>
+                                <div>
+                                    <span class="value">{{uptime.value}}</span>
+                                    <span class="unit">Min</span>
+                                </div>
+                                <div>Minuten</div>
+                            </li>
+                        </ul>
+                    {{/with}}
                 </div>
-            {{/expand}}            
-        </section>
-        <section class="system-item">
-            <h2>Datenbank</h2>
-            <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Asperiores veritatis autem dolorem, doloremque, at ut consectetur hic sint excepturi ullam sequi vero odit rem a pariatur et nam impedit ex!</p>
-            <div class="bar-quota system-storage-bar">
-                {{#foreach storage.table.item}}
-                    <div class="bar-quota-item" data-type="{{name}}" style="width: {{quota.relative}}%">
-                        {{name}}
-                    </div>
-                {{/foreach}}
-            </div>
-            {{#expand title="Details" description="Weitere Informationen zur Speicherverteilung und -auslastung erhalten." button="Mehr anzeigen"}}
-                <div class="table">
-                    <div class="table-header">
-                        <div>Bezeichnung</div>
-                        <div>Anzahl Datensätze</div>
-                        <div>Verwendeter Speicher (absolut)</div>
-                        <div>Verwendeter Speicher (relativ)</div>
-                    </div>
-                    <div class="table-body">
-                        {{#foreach storage.table.item}}
-                            <div>{{name}}</div>
-                            <div>{{amount}}</div>
-                            <div>{{format "file_size" "mb" size}}</div>
-                            <div>{{math "round" quota.relative decimal=2}} %</div>
-                        {{/foreach}}
-                    </div>
-                </div>
-            {{/expand}}            
-        </section>
-    </article>
-    {{!-- system --}}
-    <article id="system-system" class="system-item">
-        <h1>System</h1>
-        <section class="system-item">
-            <h2>Betriebssystem</h2>
-            {{system.type}}
-            <h2>CPU</h2>
-            <div>Kerne: {{system.cpu.length}}</div>
-            {{#foreach system.cpu}}
-                <div>{{model}}</div>
-            {{/foreach}}
-        </section>
-        <section class="system-item">
-            {{!-- system memory --}}
-            <h2>Arbeitsspeicher</h2>
-            {{#with system.memory}}
-                <div class="bar-quota system-storage-bar">
-                    <div class="bar-quota-item" data-subsection="true" style="width: {{used.relative}}%">
-                        <div style="width: {{app.relative}}%">Prozess</div>
-                    </div>
-                    <div class="bar-quota-item" style="width: {{free.relative}}%">Frei</div>
-                </div>
-                <div class="table">
-                    <div class="table-header">
-                        <div>Bezeichnung</div>
-                        <div>Beschreibung</div>
-                        <div>Verwendeter Speicher (absolut)</div>
-                        <div>Verwendeter Speicher (relativ)</div>
-                    </div>
-                    <div class="table-body">
-                        <div>Belegt</div>
-                        <div>lorem ipsum</div>
-                        <div>{{format "file_size" "mb" used.absolute}}</div>
-                        <div>{{math "round" used.relative decimal=2}} %</div>
-                        <div class="table-subitem">davon Prozess</div>
-                        <div class="table-subitem">lorem ipsum</div>
-                        <div class="table-subitem">{{format "file_size" "mb" app.absolute}}</div>
-                        <div class="table-subitem">{{math "round" app.relative decimal=2}} %</div>
-                        <div class="table-subitem" data-level="2">davon Core Cache</div>
-                        <div class="table-subitem" data-level="2">Aktuell befinden sich <strong>{{app.cache.core.amount}}</strong> Element(e) im Cache.</div>
-                        <div class="table-subitem" data-level="2">{{format "file_size" "mb" app.cache.core.total.absolute}}</div>
-                        <div class="table-subitem" data-level="2">{{math "round" app.cache.core.total.relative decimal=2}} %</div>
-                        <div class="table-subitem" data-level="2">davon Session Cache</div>
-                        <div class="table-subitem" data-level="2">Aktuell befinden sich <strong>{{app.cache.session.amount}}</strong> Element(e) im Cache.</div>
-                        <div class="table-subitem" data-level="2">{{format "file_size" "mb" app.cache.session.total.absolute}}</div>
-                        <div class="table-subitem" data-level="2">{{math "round" app.cache.session.total.relative decimal=2}} %</div>
-                        <div>Frei</div>
-                        <div>lorem ipsum</div>
-                        <div>{{format "file_size" "mb" free.absolute}}</div>
-                        <div>{{math "round" free.relative decimal=2}} %</div>
-                    </div>
-                </div>
-            {{/with}}
-        </section>
-    </article>
+            </section>
+        </div>
+        <div>
+            <section class="tile">
+                {{#api "status/system" loading=true}}
+                    {{#if @loading}}
+                        <p>lädt</p>
+                    {{else}}
+                        <table>
+                            {{#with host}}
+                                    <tr>
+                                        <td>Plattform</td>
+                                        <td>{{platform}} <span class="patch">{{architecture}}</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>NodeJS Version</td>
+                                        <td>{{node.version}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>CPU</td>
+                                        <td>
+                                            <div>{{#with (array "at" processor index=0)}}{{model}}{{/with}}</div>
+                                            <div class="meta">{{processor.length}} Core</div>
+                                            <details>
+                                                <summary>Kerne</summary>
+                                                <ul>
+                                                    {{#foreach processor}}
+                                                        <li>{{model}} @ {{speed}} GHz</li>
+                                                    {{/foreach}}
+                                                </ul>
+                                            </details>
+                                        </td>
+                                    </tr>
+                            {{/with}}
+                            {{#with memory}}
+                                <tr>
+                                    <td>RAM gesamt</td>
+                                    <td>{{total.compiled}}</td>
+                                </tr>
+                                <tr>
+                                    <td>Heap gesamt</td>
+                                    <td>{{heap.total.compiled}}</td>
+                                </tr>
+                            {{/with}}
+                            {{#with storage}}
+                                <tr>
+                                    <td>Festplatten Speicher gesamt</td>
+                                    <td>{{total.compiled}}</td>
+                                </tr>
+                                <tr>
+                                    <td>Festplatten Speicher frei</td>
+                                    <td>{{free.compiled}}</td>
+                                </tr>
+                            {{/with}}
+                            <tr>
+                                <td>Online seit</td>
+                                <td>{{host.uptime.compiled}}</td>
+                            </tr>
+                        </table>
+                    {{/if}}
+                {{/api}}
+            </section>
+        </div>
+        <div>
+            <section class="tile">
+                {{#api "status/system" loading=true}}
+                    {{#if @loading}}
+                        <p>lädt</p>
+                    {{else}}
+                        <table>
+                            {{#with instance}}
+                                <tr>
+                                    <td>App-Name</td>
+                                    <td>{{name}}</td>
+                                </tr>
+                                <tr>
+                                    <td>Frontend URL</td>
+                                    <td>{{#with url}}<a href="{{this}}" class="external" target="_blank">{{this}}</a>{{/with}}</td>
+                                </tr>
+                                <tr>
+                                    <td>Backend URL</td>
+                                    <td>{{#with backend.url}}<a href="{{this}}" class="external" target="_blank">{{this}}</a>{{/with}}</td>
+                                </tr>
+                                {{#with version}}
+                                    <tr>
+                                        <td>hubsome Version</td>
+                                        <td>{{public}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>letzte Source-Code-Änderung</td>
+                                        <td>
+                                            <span>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</span>
+                                            <span class="git-info"><span class="patch">{{hash.short}}</span><span class="meta">"{{subject}}"</span></span>
+                                        </td>
+                                    </tr>
+                                {{/with}}
+                            {{/with}}
+                        </table>
+                    {{/if}}
+                {{/api}}
+            </section>
+        </div>
+        <div>
+            <section class="tile">
+                {{#api "status/system" loading=true}}
+                    {{#if @loading}}
+                        <p>lädt</p>
+                    {{else}}
+                        {{#with database}}
+                            <table>
+                                <tr>
+                                    <th>Bezeichnung</th>
+                                    <th>Anzahl Datensätze</th>
+                                    <th>Speichernutzung</th>
+                                </tr>
+                                {{#foreach table sort="name:ascending"}}
+                                    <tr>
+                                        <td>{{name}}</td>
+                                        <td>{{amount}}</td>
+                                        <td>{{size.compiled}}</td>
+                                    </tr>
+                                {{/foreach}}
+                            </table>
+                        {{/with}}
+                    {{/if}}
+                {{/api}}
+            </section>
+        </div>
+    </div>
 </div>
 
+<style>
+    canvas {
+        width: 100%;
+    }
+    .list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        list-style-type: none;
+    }
+    .kpi {
+        & li {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
 
+            &>div {
+                &:first-child span:first-child {
+                    font-size: 2rem;
+                    font-weight: 500;
+                    margin-right: 1rem;
+                }
+
+                &:last-child {
+                    font-size: 0.8rem;
+                    font-weight: 200;
+                }
+            }
+        }
+    }
+    .git-info {
+        margin-left: 1rem;
+
+        & .patch {
+            margin: auto 0.5rem;
+        }
+    }
+</style>

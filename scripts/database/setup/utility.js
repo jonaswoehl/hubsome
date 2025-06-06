@@ -34,6 +34,10 @@ async function getTableSize(tableName) {
     return rows.length > 0 ? rows : null;
 }
 
+/***
+ * 
+ * @returns {Promise<import("@hubsome/types").DatabaseTableSizeDataset[]>}
+ */
 async function getTableAllSize() {
     const [rows] = await connection.query(
         "SELECT TABLE_NAME AS ?, ROUND(DATA_LENGTH + INDEX_LENGTH) AS ?, TABLE_ROWS AS ? FROM information_schema.TABLES WHERE TABLE_SCHEMA=?",

@@ -453,7 +453,7 @@ summary {
     }
 }
 
-form:has(> .resource-header) .tile:not(:last-of-type) {
+:is(form:has(> .resource-header), .content-slider) .tile:not(:last-of-type) {
     margin-bottom: 1rem;
 }
 

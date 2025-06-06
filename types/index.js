@@ -1745,13 +1745,21 @@
  */
 
 /**
+ * @typedef {object} DatabaseTableSizeDatasetExtension
+ * @property {CoreStatusSystemDataset} size
+ */
+
+/**
  * @typedef {object} CoreStatusSystem
  * @property {object} cpu
  * @property {number} cpu.user
  * @property {number} cpu.system
+ * @property {object} database
+ * @property {(DatabaseTableSizeDataset & DatabaseTableSizeDatasetExtension)[]} database.table
  * @property {object} host
  * @property {string} host.architecture
  * @property {string} host.platform
+ * @property {import("os").CpuInfo[]} host.processor
  * @property {CoreStatusSystemDataset} host.uptime
  * @property {object} host.node
  * @property {string} host.node.version
@@ -1760,6 +1768,8 @@
  * @property {Setting["core"]["link"]["backend"]["namespace"]} instance.backend.namespace
  * @property {Setting["core"]["link"]["root"]["url"]} instance.backend.url
  * @property {Setting["core"]["link"]["root"]["name"]} instance.name
+ * @property {Setting["core"]["link"]["root"]["url"]} instance.url
+ * @property {CoreStatusSystemInstanceVersion} instance.version
  * @property {object} memory
  * @property {CoreStatusSystemDataset} memory.free
  * @property {CoreStatusSystemDataset} memory.total
@@ -1772,6 +1782,12 @@
  * @property {object} server
  * @property {object} server.request
  * @property {CoreStatusSystemRequestDataset} server.request.frontend
+ * @property {object} storage
+ * @property {CoreStatusSystemDataset} storage.total
+ * @property {CoreStatusSystemDataset} storage.free
+ * @property {CoreStatusSystemDataset} storage.file
+ * @property {CoreStatusSystemDataset} storage.database
+ * 
  * @property {CoreStatusSystemDataset} uptime
  */
 
@@ -1786,6 +1802,17 @@
  * @typedef {object} CoreStatusSystemRequestDataset
  * @property {number} per_minute
  * @property {number} per_second
+ */
+
+/**
+ * @typedef {object} CoreStatusSystemInstanceVersion
+ * @property {string} public
+ * @property {object} hash
+ * @property {string} hash.full
+ * @property {string} hash.short
+ * @property {string} subject
+ * @property {string[]} file
+ * @property {Date} created_at
  */
 
 /**
