@@ -1,24 +1,58 @@
+{{#with session.user}}
+    <section id="me-summary">
+        {{{avatar first_initial=first_name last_initial=last_name size="l"}}}
+        <div>
+            <div class="name">
+                <span>{{first_name}} {{last_name}}</span>
+                <a href="/{{@root.setting.core.link.backend.namespace}}/user/edit?uuid={{uuid}}" class="icon icon-toggle external">{{{svg "icons/edit.svg" class="icon icon-profile-edit"}}}</a>
+            </div>
+            <div class="meta">
+                <div>E-Mail: {{email}}</div>
+                <div>ID: {{uuid}}</div>
+            </div>
+            
+        </div>
+    </section>
+{{/with}}
 <form id="setting-backend-update-theme" class="content-slider" {{on "submit" "setting/backend/update-theme" target="select" name="update-theme"}}>
     <nav>
-        <div {{#with "setting"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Einstellungen</div>
-        <div {{#with "system"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>System-Informationen</div>
+        <div {{#with "look"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Erscheinungsbild</div>
     </nav>
     <div>
         <div>
-            <label for="theme">Erscheinungsbild</label>
-            <select name="theme" {{on "input" for="update-theme"}}>
-                {{#foreach (array "from" "auto" "light" "dark" "grey")}}
-                    <option value="{{this}}" {{#has this "===" @root.session.user.config.theme}}selected{{/has}}>{{this}}</option>
-                {{/foreach}}
-            </select>
-        </div>
-        <div>
-            {{#with config.app}}
-                <label>Core Version</label>
-                <div>{{version}}</div>
-                <label>System Root</label>
-                <div>{{root}}</div>
-            {{/with}}
+            <section class="tile">
+                <label for="theme">Farbschema</label>
+                <select name="theme" {{on "input" for="update-theme" option-property="color"}}>
+                    {{#foreach (array "from" "auto" "light" "dark" "grey")}}
+                        <option value="{{this}}" {{#has this "===" @root.session.user.config.theme.color}}selected{{/has}}>{{this}}</option>
+                    {{/foreach}}
+                </select>
+                <label for="background">Hintergrund</label>
+                <select name="background" {{on "input" for="update-theme" option-property="background"}}>
+                    {{#foreach (array "from" "blank" "frost" "circles")}}
+                        <option value="{{this}}" {{#has this "===" @root.session.user.config.theme.background}}selected{{/has}}>{{this}}</option>
+                    {{/foreach}}
+                </select>
+            </section>
         </div>
     </div>
 </form>
+
+<style>
+    #me-summary {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 2rem;
+        align-items: center;
+        margin-bottom: 1rem;
+
+        & .name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+
+            & a {
+                margin-left: 0.5rem;
+            }
+        }
+    }
+</style>
