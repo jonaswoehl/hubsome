@@ -102,7 +102,7 @@
                     <div>Veröffentlicht</div>
                     <div>Eingeschränkt</div>
                 {{/has}}
-                {{#has ../resource_string "regex" "business|field|membership|tag|api|role|policy|promotion"}}
+                {{#has ../resource_string "regex" "business|membership|tag|api|role|policy|promotion"}}
                     <div></div>
                     <div>Bezeichnung</div>
                     <div>Slug</div>
@@ -197,6 +197,12 @@
                     <div>Slug</div>
                     <div>Art</div>
                     <div>Aktiv</div>
+                {{/has}}
+                {{#has ../resource_string "regex" "field"}}
+                    <div></div>
+                    <div>Bezeichnung</div>
+                    <div>Resource</div>
+                    <div>Typ</div>
                 {{/has}}
             </div>
             {{#foreach current}}
@@ -296,7 +302,7 @@
                         <div class="icon">{{#if published}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
                         <div class="icon">{{#if restricted}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
                     {{/has}}
-                    {{#has (instanceOf this) "regex" "business|field|membership|tag|api|policy|role"}}
+                    {{#has (instanceOf this) "regex" "business|membership|tag|api|policy|role"}}
                         <div>{{{avatar first_initial=name size="s"}}}</div>
                         <div>
                             <div>
@@ -442,6 +448,14 @@
                             <span class="patch">{{type}}</span>
                         </div>
                         <div class="icon">{{#if active}}{{{svg "icons/check.svg" class="icon-select"}}}{{/if}}</div>
+                    {{/has}}
+                    {{#has ../../resource_string "regex" "field"}}
+                        <div></div>
+                        <div>
+                            <div>{{name}} <span class="patch">{{code}}</span></div>
+                        </div>
+                        <div>{{terminology type="resource" term=resource}}</div>
+                        <div><code>{{type}}</code></div>
                     {{/has}}
                 </a>
             {{/foreach}}
