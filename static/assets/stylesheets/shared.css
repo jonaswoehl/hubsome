@@ -7,7 +7,7 @@
     --color-highlight-value: 36, 54, 92;
     --color-hyperlink: #3b5998;
     --color-box-shadow: rgba(0, 0, 0, 0.1);
-    --font-primary: "Titilium Web";
+    --font-primary: "Montserrat";
     --font-secondary: "Source Code Pro";
     --transition-regular: 0.2s ease-in-out;
     --layout-site-padding: 2rem;
@@ -20,7 +20,7 @@
 }
 
 html {
-    font-size: 16px;
+    font-size: 15px;
 }
 
 @font-face {
@@ -98,6 +98,62 @@ html {
     font-family: "Source Code Pro";
     src: url("../fonts/source-code-pro/source-code-pro-v18-latin-700.ttf");
     font-weight: 700;
+}
+
+@font-face {
+    font-family: "Montserrat";
+    src: url("../fonts//montserrat//Montserrat-Thin.ttf");
+    font-weight: 200;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Montserrat";
+    src: url("../fonts//montserrat//Montserrat-ExtraLight.ttf");
+    font-weight: 200;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Montserrat";
+    src: url("../fonts//montserrat//Montserrat-Light.ttf");
+    font-weight: 300;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Montserrat";
+    src: url("../fonts//montserrat//Montserrat-Regular.ttf");
+    font-weight: 400;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Montserrat";
+    src: url("../fonts//montserrat//Montserrat-SemiBold.ttf");
+    font-weight: 500;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Montserrat";
+    src: url("../fonts//montserrat//Montserrat-Bold.ttf");
+    font-weight: 600;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Montserrat";
+    src: url("../fonts//montserrat//Montserrat-ExtraBold.ttf");
+    font-weight: 700;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: "Montserrat";
+    src: url("../fonts//montserrat//Montserrat-Black.ttf");
+    font-weight: 800;
+    font-style: normal;
 }
 
 * {
@@ -455,7 +511,6 @@ table {
 }
 
 body {
-    font-size: 16px;
     height: 100vh;
     width: 100vw;
 }
