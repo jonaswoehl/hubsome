@@ -67,7 +67,23 @@ export default function (method, string, options) {
                 result = string.toLowerCase();
                 break;
             case "limit":
-                result = string.slice(0, options.hash.length);
+                if (string.length <= options.hash.length) {
+                    result = string;
+                    break;
+                }
+                switch (options.hash.type) {
+                    case "word":
+                        for (const item of string.split(" ")) {
+                            if ((result.length + item.length + 1) <= options.hash.length) {
+                                result += ` ${item}`
+                            }
+                        }
+                        result += ` ${options.hash.suffix}`
+                        break;
+                    default:
+                        result = string.slice(0, options.hash.length);
+                        break;
+                }
                 break;
         }
         return typeof string === "string" && options.hash.safe_string
