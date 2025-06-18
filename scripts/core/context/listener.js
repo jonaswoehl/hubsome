@@ -400,7 +400,7 @@ async function get(sessionId, clientUuid, target) {
                     false
                 );
                 if (!cacheSession._tmp) {
-                    return {};
+                    return null;
                 }
                 return namespace
                     ? cacheSession._tmp[namespace]
