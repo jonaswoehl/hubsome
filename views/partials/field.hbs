@@ -58,7 +58,7 @@
                     </div>
                     <div class="icons">
                         <div class="icon-toggle" onclick="showFileInput(this)">{{{svg "icons/upload.svg" class="icon-upload"}}}</div>
-                        {{#media type=code size="original" context=../../this}}
+                        {{#media type=code context=../../this}}
                             <div class="icon-toggle" {{on "click" "file/delete" option-uuid=uuid}}>{{{svg "icons/bin.svg" class="icon-bin"}}}</div>
                         {{/media}}
                     </div>

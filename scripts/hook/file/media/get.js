@@ -268,7 +268,7 @@ export default function (fileArray, options) {
                 break;
             case "custom":
             default:
-                if (options.type !== "custom") {
+                if (!options.type) {
                     options.type = "custom";
                 }
                 switch (options.path) {

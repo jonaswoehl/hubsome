@@ -1,5 +1,6 @@
 import { create as createUuid } from "../../../shared/uuid.js";
 import * as file from "../../../file/index.js";
+import * as database from "../../../database/index.js";
 import path from "path";
 import {
     getResourceByKey,
@@ -7,8 +8,6 @@ import {
     updateResource
 } from "../../../core/cache/core.js";
 import { promises as fs } from "fs";
-import { data as databaseFileData } from "../../../database/file/index.js";
-import { update } from "../../../database/resource_has_resource/all.js";
 import { getSize } from "../../../database/setting/core/image.js";
 import { initializeCache as initializeMediaCache } from "../../../core/cache/media.js";
 import * as config from "../../../../config.js";
@@ -30,17 +29,6 @@ const core = {
         },
         session: {
             rebuild
-        }
-    }
-};
-
-const database = {
-    file: {
-        data: databaseFileData
-    },
-    resource_has_resource: {
-        all: {
-            update
         }
     }
 };
@@ -176,6 +164,12 @@ export default async function (buffer, mediaData, options) {
                     await file.system.writeFile(buffer, pathAbsolute);
                     const stat = await fs.stat(pathAbsolute);
                     const uuid = createUuid();
+                    const fileExisting =
+                        await database.file.data.getByNameExtensionAndPath(
+                            type,
+                            extension,
+                            pathRelative
+                        );
                     await writeToDatabase({
                         uuid,
                         name: type,
@@ -183,7 +177,11 @@ export default async function (buffer, mediaData, options) {
                         path: pathRelative,
                         stat
                     });
-                    uuidCreated.push(uuid);
+                    if (fileExisting) {
+                        uuidUpdated.push(fileExisting.uuid)
+                    } else {
+                        uuidCreated.push(uuid)
+                    }
                     break;
                 }
                 await resizeMedia();
