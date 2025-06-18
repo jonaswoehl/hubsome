@@ -6,7 +6,7 @@ import * as config from "../../../config.js";
 
 /**
  *
- * @param {object} app the express app object
+ * @param {import("express").Application} app the express app object
  * @returns
  */
 async function create(app) {

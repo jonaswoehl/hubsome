@@ -359,6 +359,7 @@
  * @typedef {object} ContextShared
  * @property {ContextSharedAPI} api
  * @property {object} core
+ * @property {AppConfig} core.app
  * @property {object} database
  * @property {function} database.initialize
  * @property {object} email
