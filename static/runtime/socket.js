@@ -9,7 +9,7 @@ class SocketClient {
     constructor(namespace, options) {
 
         this.config = {
-            url: `wss://${window.location.hostname}`,
+            url: `wss://${window.location.host}`,
             connected: false,
             initialized: false,
             handshake_complete: false,
