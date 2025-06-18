@@ -41,7 +41,8 @@ export default function (event, listener, options) {
             "submit",
             "load",
             "init",
-            "mutation"
+            "mutation",
+            "focus"
         ];
         if (!eventValid.includes(event)) {
             throw "invalid event";
