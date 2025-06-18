@@ -16,7 +16,7 @@ export default function (method, format, value, options) {
             value = arguments[1];
             options = arguments[2];
         }
-        if (!value) {
+        if (value === undefined || value === null) {
             throw `invalid value ${value}`;
         }
         const localeStringOptions = {
@@ -121,6 +121,9 @@ export default function (method, format, value, options) {
                 break;
             case "barcode":
                 result = hook["render/barcode"](format, value, options.hash);
+                break;
+            case "percent":
+                result = `${parseFloat((parseFloat(value) * 100).toFixed(2))} %`
                 break;
             default:
                 throw `unsupported method ${method}`;
