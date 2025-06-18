@@ -83,6 +83,7 @@ import navigationUpdate from "./navigation/update.js";
 import pageCreate from "./page/create.js";
 import pageDelete from "./page/delete.js";
 import pageUpdate from "./page/update.js";
+import pageInitialize from "./page/initialize.js";
 import paymentCreate from "./payment/create.js";
 import paymentUpdate from "./payment/update.js";
 import paymentDelete from "./payment/delete.js";
@@ -246,6 +247,7 @@ export default {
     "page/create": pageCreate,
     "page/delete": pageDelete,
     "page/update": pageUpdate,
+    "page/initialize": pageInitialize,
     "payment/create": paymentCreate,
     "payment/update": paymentUpdate,
     "payment/delete": paymentDelete,
