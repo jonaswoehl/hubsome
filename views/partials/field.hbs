@@ -15,7 +15,7 @@
                 {{#has type "===" "html"}}{{> input/editor-code name=code language="html" resource=../../this check_overwrite=true}}{{/has}}
             {{/if}}
             {{#has type "===" "integer"}}<input type="number" name="{{code}}" value="{{lookup ../../this code}}">{{/has}}
-            {{#has type "===" "decimal"}}<input type="number" name="{{code}}" step="0.01" value="{{lookup ../../this code}}">{{/has}}
+            {{#has type "regex" "decimal"}}<input type="number" name="{{code}}" step="0.01" value="{{lookup ../../this code}}">{{/has}}
             {{#has type "===" "boolean"}}<input type="checkbox" name="{{code}}" {{#if (lookup ../../this code)}}checked{{/if}}>{{/has}}
             {{#has type "===" "multi_select"}}{{> input/multi-select option=(lookup @root source_resource) result=(lookup ../../this code) name=code}}{{/has}}
             {{#has type "===" "select"}}

@@ -990,7 +990,7 @@
  * @property {UUID} uuid
  * @property {string} code
  * @property {ResourceIdentifier} resource
- * @property {"text" | "html" | "variable" | "decimal" | "integer" | "boolean" | "select" | "select_custom" | "multi_select" | "media" | "file" | "date" | "color"} type
+ * @property {"text" | "html" | "variable" | "decimal" | "decimal_precise" | "integer" | "boolean" | "select" | "select_custom" | "multi_select" | "media" | "file" | "date" | "color"} type
  * @property {ResourceIdentifier} source_resource
  * @property {string[]} source_option
  * @property {string} name
@@ -1841,7 +1841,7 @@
  * @typedef {object} FieldType
  * @property {string} uuid
  * @property {string} name
- * @property {"TEXT" | "VARCHAR(255)" | "DECIMAL(10,4)" | "BIGINT(20)" | "BOOLEAN" | "VARCHAR(50)" | "DATETIME"} sql_type
+ * @property {"TEXT" | "VARCHAR(255)" | "DECIMAL(10,4)" | "DECIMAL(20,8)" | "BIGINT(20)" | "BOOLEAN" | "VARCHAR(50)" | "DATETIME"} sql_type
  */
 
 /**

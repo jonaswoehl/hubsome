@@ -61,6 +61,11 @@ const typeDefault = [
         sql_type: "DECIMAL(10,4)"
     },
     {
+        uuid: "decimal_precise",
+        name: "Gleitkomma-Zahl (hohe Präzision)",
+        sql_type: "DECIMAL(20,8)"
+    },
+    {
         uuid: "integer",
         name: "Ganzzahl",
         sql_type: "BIGINT(20)"
@@ -266,7 +271,7 @@ async function removeResourceField(fieldUuid) {
     const resourceColumns = await getColumns(field.resource);
     if (
         !resourceColumns.some(function (item) {
-            return item["Field"] === field.code;
+            return item.name === field.code;
         })
     ) {
         throw "column does not exist";
