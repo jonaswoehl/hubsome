@@ -23,6 +23,7 @@
         "theme_initialize": "node ./scripts/database/setup/theme-initialize.js"
     },
     "dependencies": {
+        "@google/genai": "^1.5.1",
         "@hubsome/types": "file:types",
         "adm-zip": "^0.5.9",
         "body-parser": "^1.20.2",
@@ -49,6 +50,7 @@
         "mysql2": "^3.11.0",
         "node-html-parser": "^6.1.5",
         "nodemailer": "^6.7.2",
+        "openai": "^5.5.1",
         "pdf-to-png-converter": "^3.5.2",
         "pptxgenjs": "^3.10.0",
         "puppeteer": "^23.0.2",
