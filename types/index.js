@@ -180,10 +180,18 @@
  */
 
 /**
- * a text
+ * 
  * @callback ListenerBackend
  * @param {ListenerTarget[] | null} target
  * @param {object | null} options
+ * @param {Context} utility
+ */
+
+/**
+ * 
+ * @callback APICallback
+ * @param {object | null} options
+ * @param {object} context
  * @param {Context} utility
  */
 
