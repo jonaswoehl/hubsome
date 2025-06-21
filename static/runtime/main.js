@@ -172,7 +172,8 @@ function initializeListener(parentElement) {
     for (const listener of listeners) {
         try {
             const timeout = [];
-            const { listenerUuid, listenerEvent, listenerTimeout, listenerTarget, listenerTargetScope, listenerName, listenerFor, listenerOf, listenerType } = listener.dataset;
+            const interval = [];
+            const { listenerUuid, listenerEvent, listenerTimeout, listenerInterval, listenerTarget, listenerTargetScope, listenerName, listenerFor, listenerOf, listenerType } = listener.dataset;
             if (listenerOf) {
                 continue
             }
@@ -280,9 +281,17 @@ function initializeListener(parentElement) {
                         window.clearTimeout(item)
                     }
                     // create a timeout and store the id for reference in the timout array
-                    // avoids one socket request per key stroke
                     const timeoutID = window.setTimeout(executeSocket, parseInt(listenerTimeout));
                     timeout.push(timeoutID);
+                } else if (listenerInterval) {
+                    // clear all current intervals
+                    for (const item of interval) {
+                        window.clearInterval(item)
+                    }
+                    executeSocket();
+                    // create an interval and store the id for reference in the interval array
+                    const intervalId = window.setInterval(executeSocket, parseInt(listenerInterval));
+                    interval.push(intervalId);
                 } else {
                     executeSocket();
                 }

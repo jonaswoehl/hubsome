@@ -67,32 +67,11 @@ export default function (event, listener, options) {
         const listenerDataset = [];
         listenerDataset.push(`data-listener-uuid="${uuid}"`);
         listenerDataset.push(`data-listener-event="${event}"`);
-        if (options.hash.target) {
-            listenerDataset.push(
-                `data-listener-target="${options.hash.target}"`
-            );
-        }
-        if (options.hash.target_scope) {
-            listenerDataset.push(
-                `data-listener-target-scope="${options.hash.target_scope}"`
-            );
-        }
-        if (listenerOptions.timeout) {
-            listenerDataset.push(
-                `data-listener-timeout="${listenerOptions.timeout}"`
-            );
-        }
-        if (options.hash.name) {
-            listenerDataset.push(`data-listener-name="${options.hash.name}"`);
-        }
-        if (options.hash.for) {
-            listenerDataset.push(`data-listener-for="${options.hash.for}"`);
-        }
-        if (options.hash.of) {
-            listenerDataset.push(`data-listener-of="${options.hash.of}"`);
-        }
-        if (options.hash.type) {
-            listenerDataset.push(`data-listener-type="${options.hash.type}"`);
+        for (const property of ["target", "target_scope", "timeout", "interval", "name", "for", "of", "type"]) {
+            if (!options.hash[property]) {
+                continue
+            }
+            listenerDataset.push(`data-listener-${property.replaceAll("_", "-")}="${options.hash[property]}"`)
         }
         return new Handlebars.SafeString(listenerDataset.join(" "));
     } catch (error) {
