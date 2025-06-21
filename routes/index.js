@@ -51,6 +51,11 @@ export default function (app) {
         )
     );
 
+    // handles app specific request, e.g. chrome dev tools
+    app.use("*/.well-known/appspecific/*", function (req, res, next) {
+        res.json({})
+    });
+
     app.set("views", path.join(config.app.root, "views"));
     app.set("trust proxy", 1);
     app.use(function (req, res, next) {
