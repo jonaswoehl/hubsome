@@ -3,6 +3,7 @@ import * as date from "./date.js";
 import debug from "./debug.js";
 import * as field from "./field.js";
 import * as identifier from "./identifier.js";
+import * as minify from "./minify.js";
 import * as object from "./object.js";
 import * as password from "./password.js";
 import * as path from "./path.js";
@@ -18,6 +19,7 @@ export {
     debug,
     field,
     identifier,
+    minify,
     object,
     path,
     password,

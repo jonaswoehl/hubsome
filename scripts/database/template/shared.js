@@ -1,6 +1,5 @@
 import { extend as sharedExtend } from "../shared/data.js";
-import { minify as minifyJS } from "terser";
-import CleanCss from "clean-css";
+import * as shared from "../../shared/index.js";
 import { promises as fs } from "fs";
 import path from "path";
 import url from "url";
@@ -31,8 +30,7 @@ async function extend(templateItem) {
         templateItem.js_minified = null;
     }
     try {
-        const { styles: minified } = new CleanCss().minify(templateItem.css);
-        templateItem.css_minified = minified;
+        templateItem.css_minified = shared.minify.minifyCSS(templateItem.css);
     } catch (error) {
         templateItem.css_minified = null;
     }

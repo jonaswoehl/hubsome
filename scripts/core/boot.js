@@ -12,7 +12,7 @@ import * as linkage from "../linkage/index.js";
 import * as locale from "../locale/index.js";
 import * as theme from "../theme/index.js";
 import { initializeCache as initializeMediaCache } from "./cache/media.js";
-import { minify } from "terser";
+import * as shared from "../shared/index.js";
 import { promises as fs } from "fs";
 import path from "path";
 import * as config from "../../config.js";
@@ -110,13 +110,9 @@ async function buildCache() {
             const scriptContent = await fs.readFile(filePath, {
                 encoding: "utf-8"
             });
-            const { code } = await minify(scriptContent);
-            if (!code) {
-                continue;
-            }
             await fs.writeFile(
                 filePath.replace(regexExtension, ".min.js"),
-                code,
+                scriptContent ? await shared.minify.minifyJS(scriptContent) : null,
                 {
                     encoding: "utf-8"
                 }

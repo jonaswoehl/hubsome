@@ -1,7 +1,6 @@
 import * as route from "../../route/index.js";
 import { extend as sharedExtend } from "../shared/data.js";
-import { minify as minifyJS } from "terser";
-import CleanCss from "clean-css";
+import * as shared from "../../shared/index.js";
 import { extendFieldData, markField } from "../field/shared.js";
 
 /** @type {import("@hubsome/types").ExtendableResource[]} */
@@ -30,14 +29,12 @@ async function extend(pageItem) {
         await sharedExtend(pageItem, "page", extendableResources);
         pageItem.url = route.site.getUrl(pageItem);
         try {
-            const { code } = await minifyJS(pageItem.js);
-            pageItem.js_minified = code ?? null;
+            pageItem.js_minified = pageItem.js ? await shared.minify.minifyJS(pageItem.js) : null;
         } catch (error) {
             pageItem.js_minified = null;
         }
         try {
-            const { styles: minified } = new CleanCss().minify(pageItem.css);
-            pageItem.css_minified = minified;
+            pageItem.css_minified = pageItem.css ? shared.minify.minifyCSS(pageItem.css) : null;
         } catch (error) {
             pageItem.css_minified = null;
         }
