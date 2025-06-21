@@ -1,26 +1,7 @@
-import { createTable, tableExists } from "../../database/setup/initialize.js";
-import { create } from "../../database/resource/data.js";
-import { getByCode } from "../../database/field/data.js";
-import fieldCreate from "../field/create.js";
 
-const database = {
-    field: {
-        data: {
-            getByCode
-        }
-    },
-    resource: {
-        data: {
-            create
-        }
-    },
-    setup: {
-        initialize: {
-            createTable,
-            tableExists
-        }
-    }
-};
+import fieldCreate from "../field/create.js";
+import * as database from "../../database/index.js";
+import { tableExists, getColumns, createTable } from "../../database/setup/initialize.js";
 
 import { rebuild } from "../../core/cache/session.js";
 
@@ -42,13 +23,19 @@ import { create as createUuid } from "../../shared/uuid.js";
  * @returns {Promise<import("@hubsome/types").Resource>}
  */
 export default async function (resourceData) {
+    if (!resourceData.template) {
+        throw "missing resource template"
+    }
     const {
         default: { column: schema }
     } = await import(`../../database/${resourceData.template}/setup.js`);
-    if (await database.setup.initialize.tableExists(resourceData.code)) {
+    if (await tableExists(resourceData.code)) {
         if (resourceData?.field?.length > 0) {
+            const columns = await getColumns(resourceData.code);
             for (const fieldData of resourceData.field) {
-                if (await database.field.data.getByCode(fieldData.code)) {
+                if (await database.field.data.getByCode(fieldData.code) && columns.some(function(item) {
+                    return item.name === fieldData.code
+                })) {
                     continue;
                 }
                 await fieldCreate(fieldData);
@@ -57,7 +44,7 @@ export default async function (resourceData) {
         }
         return;
     }
-    await database.setup.initialize.createTable(resourceData.code, schema);
+    await createTable(resourceData.code, schema);
     const uuid = createUuid();
     resourceData.uuid = uuid;
     await database.resource.data.create(resourceData);

@@ -164,7 +164,7 @@ export default async function (tables, options) {
             customConnection
         );
         for (const item of columnsExisting) {
-            const { Field: name } = item;
+            const { name } = item;
             if (name in columns) {
                 continue;
             }
@@ -487,10 +487,16 @@ async function createColumn(tableName, columnData, customConnection) {
 }
 
 /**
+ * @typedef {object} DatabaseMYSQLColumnDefinition
+ * @property {string} name
+ * @property {string} type
+ */
+
+/**
  * gets all column names from a specific table
  * @param {string} tableName
  * @param {import("mysql2/promise").Connection} [customConnection]
- * @returns {Promise<object[]>}
+ * @returns {Promise<DatabaseMYSQLColumnDefinition[]>}
  */
 async function getColumns(tableName, customConnection) {
     const [rows] = await (customConnection ?? connection).query(
@@ -501,7 +507,12 @@ async function getColumns(tableName, customConnection) {
         case 0:
             throw "no columns found";
         default:
-            return rows;
+            return rows.map(function(item) {
+                return {
+                    name: item["Field"],
+                    type: item["Type"]
+                }
+            });
     }
 }
 

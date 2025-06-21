@@ -285,7 +285,7 @@ async function insert(resource, insertObject, ignoreUnknownFields) {
     if (ignoreUnknownFields) {
         const columnsPresent = (await getColumns(resource)).map(
             function (item) {
-                return item["Field"];
+                return item.name;
             }
         );
         for (const key in insertObject) {
