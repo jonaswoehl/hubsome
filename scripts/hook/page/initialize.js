@@ -25,7 +25,6 @@ export default async function (pageData, options) {
             const watcher = fs.watch(options.file[property], { signal });
             (async function () {
                 for await (const event of watcher) {
-                    console.log(event)
                     switch (event.eventType) {
                         case "change":
                             await processInitialize(pageData, options);
