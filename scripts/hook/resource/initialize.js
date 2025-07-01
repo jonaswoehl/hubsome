@@ -1,4 +1,3 @@
-
 import fieldCreate from "../field/create.js";
 import * as database from "../../database/index.js";
 import { tableExists, getColumns, createTable } from "../../database/setup/initialize.js";
@@ -38,11 +37,24 @@ export default async function (resourceData) {
                 })) {
                     continue;
                 }
+                fieldData.resource = resourceData.code;
                 await fieldCreate(fieldData);
             }
             await initializeResource("field");
         }
-        return;
+        const resourceDataCurrent = await database.resource.data.getByCode(resourceData.code);
+        const updated = Object.keys(resourceData).some(function(item) {
+            return resourceDataCurrent[item] !== resourceData[item]
+        });
+        if (updated) {
+            await database.resource.data.update({
+                ...resourceDataCurrent,
+                ...resourceData
+            });
+            await initializeResource("resource");
+            await core.cache.session.rebuild();
+        }
+        return getResourceByKey("resource", "uuid", resourceDataCurrent.uuid);
     }
     await createTable(resourceData.code, schema);
     const uuid = createUuid();
@@ -51,6 +63,9 @@ export default async function (resourceData) {
     await initializeResource("resource");
     if (resourceData?.field?.length > 0) {
         for (const fieldData of resourceData.field) {
+            if (!fieldData.resource) {
+                fieldData.resource = resourceData.code;
+            }
             await fieldCreate(fieldData);
         }
         await initializeResource("field");

@@ -16,6 +16,19 @@ async function get(resourceUuid) {
 }
 
 /**
+ * 
+ * @param {import("@hubsome/types").Resource["code"]} resourceCode 
+ * @returns {Promise<import("@hubsome/types").Resource>}
+ */
+async function getByCode(resourceCode) {
+    const [rows] = await connection.query(
+        "SELECT * FROM resource WHERE code=?",
+        [resourceCode]
+    );
+    return rows.length > 0 ? rows.at(0) : null;
+}
+
+/**
  *
  * @param {import("@hubsome/types").Resource} resourceData
  * @returns {Promise<void>}
@@ -96,4 +109,4 @@ async function remove(resourceUuid) {
     await connection.query("DELETE FROM resource WHERE uuid=?", [resourceUuid]);
 }
 
-export { create, get, update, remove };
+export { create, get, getByCode, update, remove };
