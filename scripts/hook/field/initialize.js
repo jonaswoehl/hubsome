@@ -35,7 +35,7 @@ import { create as createUuid } from "../../shared/uuid.js";
 export default async function (fieldData) {
     try {
         const { resource, code } = fieldData;
-        if (await database.field.data.getByCode(code)) {
+        if (await database.field.data.getByCode(code, fieldData.resource)) {
             return;
         }
         const uuid = createUuid();

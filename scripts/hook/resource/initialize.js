@@ -33,7 +33,7 @@ export default async function (resourceData) {
         if (resourceData?.field?.length > 0) {
             const columns = await getColumns(resourceData.code);
             for (const fieldData of resourceData.field) {
-                if (await database.field.data.getByCode(fieldData.code) && columns.some(function(item) {
+                if (await database.field.data.getByCode(fieldData.code, resourceData.code) && columns.some(function(item) {
                     return item.name === fieldData.code
                 })) {
                     continue;

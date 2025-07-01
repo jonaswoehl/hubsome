@@ -39,7 +39,7 @@ export default async function (sharedData, resourceCode) {
     await database.shared.data.update(sharedData, resourceCode);
     const fieldsExtracted = await extract(resourceCode, sharedData);
     for (const { code, value } of fieldsExtracted ?? []) {
-        const fieldData = await database.field.data.getByCode(code);
+        const fieldData = await database.field.data.getByCode(code, resourceCode);
         if (!fieldData) {
             throw `field with code ${code} not found`;
         }

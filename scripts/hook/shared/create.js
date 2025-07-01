@@ -33,7 +33,7 @@ import extract from "../field/extract.js";
  *
  * @param {import("@hubsome/types").SharedTemplate} sharedData
  * @param {import("@hubsome/types").ResourceIdentifier} resourceCode
- * @returns {Promise<object>}
+ * @returns {Promise<import("@hubsome/types").SharedTemplate>}
  */
 export default async function (sharedData, resourceCode) {
     const uuid = createUuid();
@@ -41,7 +41,7 @@ export default async function (sharedData, resourceCode) {
     await database.shared.data.create(sharedData, resourceCode);
     const fieldsExtracted = await extract(resourceCode, sharedData);
     for (const { code, value } of fieldsExtracted ?? []) {
-        const fieldData = await database.field.data.getByCode(code);
+        const fieldData = await database.field.data.getByCode(code, resourceCode);
         if (!fieldData) {
             throw `field with code ${code} not found`;
         }

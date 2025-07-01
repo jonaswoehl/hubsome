@@ -57,7 +57,7 @@ export default async function (postData) {
         await updateExtendableResources("post", postData, extendableResources);
         if (postData?.field.length > 0) {
             for (const { code, value } of postData.field) {
-                const fieldData = await database.field.data.getByCode(code);
+                const fieldData = await database.field.data.getByCode(code, "post");
                 if (!fieldData) {
                     throw `field with code ${code} not found`;
                 }

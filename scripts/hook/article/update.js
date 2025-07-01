@@ -52,7 +52,7 @@ export default async function (articleData) {
         );
         if (articleData.field && articleData?.field?.length > 0) {
             for (const { code, value } of articleData.field) {
-                const fieldData = await database.field.data.getByCode(code);
+                const fieldData = await database.field.data.getByCode(code, "article");
                 if (!fieldData) {
                     throw `field with code ${code} not found`;
                 }

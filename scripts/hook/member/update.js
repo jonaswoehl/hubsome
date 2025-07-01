@@ -42,7 +42,7 @@ export default async function (memberData, resourceCode) {
         await database.member.data.update(memberData, resourceCode);
         if (memberData.field.length > 0) {
             for (const { code, value } of memberData.field) {
-                const fieldData = await database.field.data.getByCode(code);
+                const fieldData = await database.field.data.getByCode(code, "member");
                 if (!fieldData) {
                     throw `field with code ${code} not found`;
                 }

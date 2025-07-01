@@ -17,11 +17,13 @@ async function get(fieldUuid) {
 /**
  *
  * @param {string} fieldCode
+ * @param {import("@hubsome/types").ResourceIdentifier} resource
  * @returns {Promise<import("@hubsome/types").Field>}
  */
-async function getByCode(fieldCode) {
-    const [rows] = await connection.query("SELECT * FROM field WHERE code=?", [
-        fieldCode
+async function getByCode(fieldCode, resource) {
+    const [rows] = await connection.query("SELECT * FROM field WHERE code=? AND resource=?", [
+        fieldCode,
+        resource
     ]);
     return rows.length > 0 ? rows.at(0) : null;
 }

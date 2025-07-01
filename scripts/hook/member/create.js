@@ -54,7 +54,7 @@ export default async function (memberData, resourceCode) {
             memberData
         );
         for (const { code, value } of fieldsExtracted ?? []) {
-            const fieldData = await database.field.data.getByCode(code);
+            const fieldData = await database.field.data.getByCode(code, "member");
             if (!fieldData) {
                 throw `field with code ${code} not found`;
             }

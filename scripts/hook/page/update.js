@@ -56,7 +56,7 @@ export default async function (pageData) {
         await updateExtendableResources("page", pageData, extendableResources);
         if (pageData?.field.length > 0) {
             for (const { code, value } of pageData.field) {
-                const fieldData = await database.field.data.getByCode(code);
+                const fieldData = await database.field.data.getByCode(code, "page");
                 if (!fieldData) {
                     throw `field with code ${code} not found`;
                 }
