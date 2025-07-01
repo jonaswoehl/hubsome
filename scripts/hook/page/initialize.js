@@ -42,6 +42,9 @@ export default async function (pageData, options) {
             throw "page is missing uuid or slug as identifier"
         }
         const pageCurrent = uuid ? await database.page.data.get(uuid) : await database.page.data.getBySlug(slug);
+        if (pageCurrent) {
+            await database.page.shared.extend(pageCurrent);
+        }
         const pageUpdated = pageCurrent ?? pageData;
         if (!pageUpdated.uuid) {
             pageUpdated.uuid = shared.uuid.create();
@@ -58,21 +61,31 @@ export default async function (pageData, options) {
             }
         }
         if (pageCurrent) {
-            const updated = ["html", "css", "js", "description"].some(function (item) {
-                return pageCurrent[item] !== pageData[item]
+            const updated = Object.keys(pageUpdated).some(function(item) {
+                if (["updated_at", "updated_by"].includes(item)) {
+                    return false
+                }
+                return pageUpdated[item] !== pageData[item]
             });
             if (!updated) {
+                console.log(`no update for ${pageData.slug}`)
                 return
             }
             await database.page.data.update({
                 ...pageCurrent,
                 ...pageData
             });
+            // reverse extended resources so they only contain a uuid array
+            for (const item of database.page.shared.extendableResources) {
+                pageUpdated[item.code] = pageUpdated[item.code]?.map(function(item) {
+                    return item.uuid
+                }) ?? null;
+            }
             await database.resource_has_resource.all.updateExtendableResources("page", pageUpdated, database.page.shared.extendableResources);
-
             await core.cache.core.updateResource("page", pageUpdated.uuid);
         } else {
             await database.page.data.create(pageUpdated);
+            await database.resource_has_resource.all.updateExtendableResources("page", pageUpdated, database.page.shared.extendableResources);
             await core.cache.core.addResource("page", pageUpdated.uuid);
         }
         await locale.dictionary.indexSite("page", pageUpdated);
