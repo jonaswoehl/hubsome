@@ -139,6 +139,7 @@ import setupComplete from "./setup/complete.js";
 import sharedCreate from "./shared/create.js";
 import sharedDelete from "./shared/delete.js";
 import sharedUpdate from "./shared/update.js";
+import sharedInitialize from "./shared/initialize.js";
 import sharedUpdatePassword from "./shared/update-password.js";
 import tagCreate from "./tag/create.js";
 import tagDelete from "./tag/delete.js";
@@ -307,6 +308,7 @@ export default {
     "shared/delete": sharedDelete,
     "shared/update": sharedUpdate,
     "shared/update-password": sharedUpdatePassword,
+    "shared/initialize": sharedInitialize,
     "tag/create": tagCreate,
     "tag/delete": tagDelete,
     "tag/update": tagUpdate,
