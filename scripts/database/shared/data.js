@@ -50,6 +50,20 @@ async function get(resourceUuid, resourceCode) {
 
 /**
  *
+ * @param {import("@hubsome/types").Slug} slug
+ * @param {import("@hubsome/types").ResourceIdentifier} resourceCode
+ * @returns {Promise<object | null>}
+ */
+async function getBySlug(slug, resourceCode) {
+    const [rows] = await connection.query("SELECT * FROM ?? WHERE slug=?", [
+        resourceCode,
+        slug
+    ]);
+    return rows.length > 0 ? rows.at(0) : null;
+}
+
+/**
+ *
  * @param {import("@hubsome/types").ResourceUUID} resourceUuid
  * @param {import("@hubsome/types").ResourceIdentifier} resource
  * @param {string} code
@@ -309,6 +323,7 @@ async function insert(resource, insertObject, ignoreUnknownFields) {
 export {
     create,
     get,
+    getBySlug,
     getParent,
     getChildren,
     remove,
