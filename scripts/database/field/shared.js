@@ -170,7 +170,7 @@ async function updateResourceField(
             await setResourceHasResourceField(
                 resource,
                 resourceUuid,
-                fieldValue,
+                typeof fieldValue === "string" ? fieldValue.split(",") : fieldValue,
                 fieldData
             );
             return;
@@ -189,7 +189,7 @@ async function updateResourceField(
  *
  * @param {import("@hubsome/types").ResourceIdentifier} resource
  * @param {import("@hubsome/types").ResourceUUID} resourceUuid
- * @param {*} fieldValue
+ * @param {import("@hubsome/types").UUID[]} fieldValue
  * @param {import("@hubsome/types").Field} fieldData
  * @returns {Promise<void>}
  */
@@ -201,7 +201,7 @@ async function setResourceHasResourceField(
 ) {
     const dataArray = [];
     if (fieldValue) {
-        for (const uuid of fieldValue.split(",")) {
+        for (const uuid of fieldValue) {
             dataArray.push({
                 target_resource_uuid: uuid,
                 target_resource: fieldData.source_resource
@@ -252,7 +252,7 @@ async function updateResourceFieldByCode(
     fieldCode,
     fieldValue
 ) {
-    const field = await database.field.data.getByCode(fieldCode);
+    const field = await database.field.data.getByCode(fieldCode, resource);
     await connection.query("UPDATE ?? SET ??=? WHERE uuid=?", [
         resource,
         field.code,
