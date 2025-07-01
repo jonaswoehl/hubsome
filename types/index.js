@@ -633,33 +633,34 @@
 
 /**
  * @typedef {object} PageTemplate
- * @property {ID} id
- * @property {UUID} uuid
+ * @property {ID} [id]
+ * @property {UUID} [uuid]
  * @property {Slug} slug
  * @property {string} title
- * @property {string} description
- * @property {string} html
- * @property {string} css
- * @property {string} js
- * @property {string} meta_title
- * @property {string} meta_description
- * @property {boolean} published
- * @property {boolean} restricted
- * @property {boolean} default
- * @property {boolean} search_exclude
- * @property {boolean} sitemap_exclude
- * @property {boolean} param_allow
- * @property {string | object} config
+ * @property {string} [description]
+ * @property {string} [html]
+ * @property {string} [css]
+ * @property {string} [js]
+ * @property {string} [meta_title]
+ * @property {string} [meta_description]
+ * @property {boolean} [published]
+ * @property {boolean} [restricted]
+ * @property {boolean} [default]
+ * @property {boolean} [search_exclude]
+ * @property {boolean} [sitemap_exclude]
+ * @property {boolean} [param_allow]
+ * @property {string | object} [config]
  * @property {string} [created_at]
  * @property {ResourceUUID} [created_by]
  * @property {string} [updated_at]
  * @property {ResourceUUID} [updated_by]
- * @property {string} url
- * @property {string} js_minified
- * @property {string} css_minified
- * @property {"page"} _resource
+ * @property {string} [url]
+ * @property {string} [js_minified]
+ * @property {string} [css_minified]
+ * @property {"page"} [_resource]
  * @property {Field[]} [field]
  * @property {Collection[]} [collection]
+ * @property {Tag[]} tag
  */
 
 /**
@@ -994,24 +995,24 @@
 
 /**
  * @typedef {object} Field
- * @property {ID} id
- * @property {UUID} uuid
+ * @property {ID} [id]
+ * @property {UUID} [uuid]
  * @property {string} code
- * @property {ResourceIdentifier} resource
+ * @property {ResourceIdentifier} [resource]
  * @property {"text" | "html" | "variable" | "decimal" | "decimal_precise" | "integer" | "boolean" | "select" | "select_custom" | "multi_select" | "media" | "file" | "date" | "color"} type
- * @property {ResourceIdentifier} source_resource
- * @property {string[]} source_option
+ * @property {ResourceIdentifier} [source_resource]
+ * @property {string[]} [source_option] the selectable options in case of `type: select custom`
  * @property {string} name
- * @property {string} description
- * @property {string} prefix
- * @property {string} suffix
- * @property {boolean} localize
- * @property {boolean} api_exclude
+ * @property {string} [description]
+ * @property {string} [prefix]
+ * @property {string} [suffix]
+ * @property {boolean} [localize]
+ * @property {boolean} [api_exclude]
  * @property {string} [created_at]
  * @property {ResourceUUID} [created_by]
  * @property {string} [updated_at]
  * @property {ResourceUUID} [updated_by]
- * @property {"field"} _resource
+ * @property {"field"} [_resource]
  */
 
 /**
@@ -1171,20 +1172,20 @@
 
 /**
  * @typedef {object} Resource
- * @property {ID} id
- * @property {UUID} uuid
+ * @property {ID} [id]
+ * @property {UUID} [uuid]
  * @property {string} code
  * @property {string} name
- * @property {string} description
+ * @property {string} [description]
  * @property {ResourceTemplate} template
- * @property {string} identifier
- * @property {boolean} backend_component_hidden
- * @property {ComponentType} backend_component_type
+ * @property {string} [identifier]
+ * @property {boolean} [backend_component_hidden]
+ * @property {ComponentType} [backend_component_type]
  * @property {string} [created_at]
  * @property {ResourceUUID} [created_by]
  * @property {string} [updated_at]
  * @property {ResourceUUID} [updated_by]
- * @property {"resource"} _resource
+ * @property {"resource"} [_resource]
  * @property {Field[]} [field]
  */
 
