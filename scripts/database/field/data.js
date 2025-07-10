@@ -59,7 +59,7 @@ async function create(fieldData) {
             resource,
             type,
             source_resource,
-            source_option,
+            Array.isArray(source_option) ? JSON.stringify(source_option) : source_option,
             code,
             name,
             description,
