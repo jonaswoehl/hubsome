@@ -35,7 +35,7 @@
                 </select>
             {{/has}}
             {{#has type "===" "date"}}
-                <input type="date" name="{{code}}" value="{{lookup ../../this code}}">
+                <input type="date" name="{{code}}" value="{{format "date" "yyyy-mm-dd" (lookup ../../this code)}}">
             {{/has}}
             {{#has type "===" "media"}}
                 <div class="media-upload">
