@@ -182,7 +182,7 @@ export default async function (tables, options) {
                     resource,
                     customConnection
                 );
-                if (!resourceFields || resourceFields.includes(item["Field"])) {
+                if (!resourceFields || resourceFields.includes(item.name)) {
                     continue;
                 }
             }
@@ -196,7 +196,7 @@ export default async function (tables, options) {
             }
             await deleteColumn(
                 resource ?? table,
-                item["Field"],
+                item.name,
                 customConnection
             );
         }
