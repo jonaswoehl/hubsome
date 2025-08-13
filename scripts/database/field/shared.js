@@ -58,7 +58,7 @@ const typeDefault = [
     {
         uuid: "decimal",
         name: "Gleitkomma-Zahl",
-        sql_type: "DECIMAL(10,4)"
+        sql_type: "DECIMAL(20,4)"
     },
     {
         uuid: "decimal_precise",

@@ -1850,7 +1850,7 @@
  * @typedef {object} FieldType
  * @property {string} uuid
  * @property {string} name
- * @property {"TEXT" | "VARCHAR(255)" | "DECIMAL(10,4)" | "DECIMAL(20,8)" | "BIGINT(20)" | "BOOLEAN" | "VARCHAR(50)" | "DATETIME"} sql_type
+ * @property {"TEXT" | "VARCHAR(255)" | "DECIMAL(20,4)" | "DECIMAL(20,8)" | "BIGINT(20)" | "BOOLEAN" | "VARCHAR(50)" | "DATETIME"} sql_type
  */
 
 /**
