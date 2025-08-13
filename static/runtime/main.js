@@ -149,6 +149,9 @@ function initializeAsync(parentElement) {
     socket.emit("register-async", asyncUuid.length > 0 ? asyncUuid : null);
 }
 
+/** @type {boolean} evaluates to true if not site html was yet replaced by listeners */
+let isInitialSiteLoad = true;
+
 /**
  * 
  * @param {string|Element} parentElement 
@@ -184,6 +187,12 @@ function initializeListener(parentElement) {
                     case "init":
                         executeForListener(getListenerForOptions(listener));
                         break;
+                    case "siteload":
+                        if (!isInitialSiteLoad) {
+                            continue;
+                        }
+                        executeListener(getListenerForOptions(listener));
+                        continue;
                     case "drop":
                         listenerTarget.addEventListener("dragover", function(event) {
                             event.preventDefault()
@@ -248,6 +257,12 @@ function initializeListener(parentElement) {
             }
             switch (listenerEvent) {
                 case "init":
+                    executeListener(getListenerForOptions(listener));
+                    continue;
+                case "siteload":
+                    if (!isInitialSiteLoad) {
+                        continue;
+                    }
                     executeListener(getListenerForOptions(listener));
                     continue;
                 case "drop":
@@ -434,6 +449,7 @@ function updateSiteFragment(html, css, js, url, selector) {
      * @param {string} selector 
      */
     function replace(selector) {
+        isInitialSiteLoad = false;
         const replacement = htmlRange.querySelector(selector);
         // replacement.appendChild(script)
         document.querySelector(selector)?.replaceWith(replacement);

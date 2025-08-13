@@ -42,7 +42,8 @@ export default function (event, listener, options) {
             "load",
             "init",
             "mutation",
-            "focus"
+            "focus",
+            "siteload"
         ];
         if (!eventValid.includes(event)) {
             throw "invalid event";
