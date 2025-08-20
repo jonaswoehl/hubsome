@@ -450,13 +450,17 @@ function updateSiteFragment(html, css, js, url, selector) {
      */
     function replace(selector) {
         isInitialSiteLoad = false;
-        const replacement = htmlRange.querySelector(selector);
-        // replacement.appendChild(script)
-        document.querySelector(selector)?.replaceWith(replacement);
+        const replacements = htmlRange.querySelectorAll(selector);
+        let index = 0;
+        for (const item of document.querySelectorAll(selector)) {
+            const replacement = replacements[index];
+            item.replaceWith(replacement);
+            initializeListener(replacement);
+            initializeAsync(replacement);
+            index++;
+        }
         // document.querySelector('script[data-core-type="inject"]').innerHTML = js;
         eval(js)
         // document.querySelector('style[data-core-type="inject"]').innerHTML = css;
-        initializeListener(replacement);
-        initializeAsync(replacement);
     }
 }
