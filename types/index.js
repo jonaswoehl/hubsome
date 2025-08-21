@@ -357,15 +357,28 @@
  */
 
 /**
- * @callback ContextSharedAPI
+ * @callback ContextSharedAPIExecute
  * @param {string} route
  * @param {object} query
  * @param {HTTPMethod} [method]
  */
 
 /**
+ * @callback ContextSharedAPIRegister
+ * @param {string} endpoint
+ * @param {string} action
+ * @param {function} callback
+ * @param {object} options
+ * @param {boolean} options.async
+ * @param {boolean} options.restricted
+ * @param {boolean} options.internal
+ */
+
+/**
  * @typedef {object} ContextShared
- * @property {ContextSharedAPI} api
+ * @property {object} api
+ * @property {ContextSharedAPIExecute} api.execute
+ * @property {ContextSharedAPIRegister} api.register
  * @property {object} core
  * @property {AppConfig} core.app
  * @property {object} database
