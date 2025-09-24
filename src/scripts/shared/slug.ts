@@ -1,0 +1,130 @@
+import type { Setting, Slug } from "@types";
+
+const functional = ["download", "signin", "signout"];
+const frontend = ["index", "share"];
+const statics = ["assets", "media"];
+const routes = ["api", "@hubsome"];
+import { siteMap } from "../../routes/frontend/site.js";
+
+const invalidCharacter = /\s|,|_|\/|\.|[äÄöÖüÜß]/;
+
+import { aliasMap } from "@src/routes/frontend/site.js";
+import core from "@src/scripts/core/index.js";
+
+/**
+ * checks if a given slug is free to use or already taken or invalid
+ */
+export function validate(slug: Slug, whitelist?: string[]): boolean {
+    const setting = core.cache.core.get<Setting>("setting");
+    routes.push(setting.core.link.backend.namespace);
+    const reserved = [...functional, ...frontend, ...statics, ...routes];
+
+    if (!slug) {
+        throw "invalid empty value";
+    }
+
+    if (invalidCharacter.test(slug)) {
+        throw "invalid character";
+    }
+
+    if (
+        reserved.some(function (reservedItem) {
+            return (
+                reservedItem === slug &&
+                ((whitelist && !whitelist.includes(slug)) ?? true)
+            );
+        })
+    ) {
+        throw "reserved";
+    }
+
+    if (siteMap.size > 0) {
+        for (const [key, value] of siteMap.entries()) {
+            if (key !== slug) {
+                continue;
+            }
+            throw `${value._resource} with slug '${key}' already exists`;
+        }
+    }
+
+    if (aliasMap.size > 0) {
+        for (const [key, value] of aliasMap.entries()) {
+            if (key !== slug) {
+                continue;
+            }
+            throw `slug '${key}' already used by resource '${value}'`;
+        }
+    }
+
+    return true;
+}
+
+/**
+ * separates the locale information part of the url from the actual params into an array of the url params
+ */
+export function getRouteItem(
+    requestPath: string,
+    localeAssigned: string
+): string[] | null {
+    // get the requested path with possibly containg locale, collection and slug
+    const regex = new RegExp(
+        `^${localeAssigned}${/\//g.test(requestPath) ? "\/" : ""}`,
+        "g"
+    );
+    // get all others items of the url and cut off the locale string
+    const routeItem = requestPath.replace(regex, "").split("/");
+    return routeItem.length === 1 && routeItem[0] === "" ? null : routeItem;
+}
+
+/**
+ * gets the slug and optional params from an url
+ */
+export function extractFromRouteItem(routeItem: string[] | null): {
+    /** the validated slug associated to the request */
+    slug: Slug | null;
+    /** if the requested slug allows params, an array of the found params is created */
+    param: string[] | null;
+    /** indicates wether the requested slug, if present, is valid; if false, a 404 error should be thrown */
+    valid: boolean;
+} {
+    /** @type {string | null} */
+    let slug = null;
+    let param = null;
+    let valid = true;
+    if (!routeItem) {
+        return {
+            slug,
+            param,
+            valid
+        };
+    }
+    const isDirectSiteCall =
+        routeItem.at(-1) !== undefined &&
+        (siteMap.has(routeItem.at(-1)!) || aliasMap.has(routeItem.at(-1)!));
+    if (isDirectSiteCall) {
+        slug = routeItem.at(-1) ?? null;
+        return {
+            slug,
+            param,
+            valid
+        };
+    }
+    let index = routeItem.length - 1;
+    while (index >= 0) {
+        const siteToFind = siteMap.get(routeItem.at(index) ?? "");
+        if (siteToFind && siteToFind.param_allow) {
+            slug = routeItem.at(index) ?? null;
+            param = routeItem.slice(index + 1);
+            break;
+        }
+        index--;
+    }
+    if (!slug) {
+        valid = false;
+    }
+    return {
+        slug,
+        param,
+        valid
+    };
+}

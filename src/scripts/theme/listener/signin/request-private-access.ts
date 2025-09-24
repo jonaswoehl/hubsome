@@ -1,0 +1,20 @@
+import type {
+    Context,
+    ListenerTarget,
+    SessionCache
+} from "@src/types/index.js";
+
+export default async function (
+    target: ListenerTarget[],
+    options: Record<string, any>,
+    context: SessionCache,
+    utility: Context
+) {
+    const { client, hook, session } = utility;
+    const { value: password } =
+        target.find(function (item) {
+            return item.attributes.name === "password";
+        }) ?? {};
+    await hook["session/private/validate"](session.id, password);
+    client.reload();
+}

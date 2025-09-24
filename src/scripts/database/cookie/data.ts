@@ -1,0 +1,94 @@
+import type {
+    CookieInsert,
+    CookieRaw,
+    CookieUpdate,
+    ResourceUUID
+} from "@types";
+
+import connection from "@src/scripts/database/setup/connection.js";
+import shared from "@src/scripts/shared/index.js";
+
+import { typeValid } from "@src/scripts/database/cookie/shared.js";
+
+export async function get(cookieUuid: ResourceUUID): Promise<CookieRaw | null> {
+    const [rows] = await connection.query<CookieRaw[]>(
+        "SELECT * FROM cookie WHERE uuid=?",
+        [cookieUuid]
+    );
+    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+}
+
+export async function create(cookieData: CookieInsert): Promise<ResourceUUID> {
+    const {
+        uuid = shared.uuid.create(),
+        code,
+        type,
+        name,
+        description = null,
+        business_uuid = null,
+        necessary = false,
+        active = false,
+        created_by
+    } = cookieData;
+    if (
+        !typeValid.some(function (item) {
+            return item.id === type;
+        })
+    ) {
+        throw `invalid type ${type}`;
+    }
+    await connection.query(
+        "INSERT INTO cookie (uuid, code, type, name, description, business_uuid, necessary, active, created_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [
+            uuid,
+            code,
+            type,
+            name,
+            description,
+            business_uuid,
+            necessary,
+            active,
+            created_by
+        ]
+    );
+    return uuid;
+}
+
+export async function update(cookieData: CookieUpdate): Promise<void> {
+    const {
+        uuid,
+        code,
+        type,
+        name,
+        description = null,
+        business_uuid = null,
+        necessary = false,
+        active = false,
+        updated_by
+    } = cookieData;
+    if (
+        !typeValid.some(function (item) {
+            return item.id === type;
+        })
+    ) {
+        throw `invalid type ${type}`;
+    }
+    await connection.query(
+        "UPDATE cookie SET code=?, type=?, name=?, description=?, business_uuid=?, necessary=?, active=?, updated_by=? WHERE uuid=?",
+        [
+            code,
+            type,
+            name,
+            description,
+            business_uuid,
+            necessary,
+            active,
+            updated_by,
+            uuid
+        ]
+    );
+}
+
+export async function remove(cookieUuid: ResourceUUID): Promise<void> {
+    await connection.query("DELETE FROM cookie WHERE uuid=?", [cookieUuid]);
+}

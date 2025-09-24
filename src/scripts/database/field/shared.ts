@@ -1,0 +1,471 @@
+import type {
+    CoreResource,
+    Field,
+    FieldRaw,
+    FieldType,
+    Resource,
+    ResourceIdentifier,
+    ResourceTable,
+    ResourceUUID,
+    SharedTemplate
+} from "@types";
+
+import connection from "@src/scripts/database/setup/connection.js";
+import database from "@src/scripts/database/index.js";
+import core from "@src/scripts/core/index.js";
+import { getColumns } from "@src/scripts/database/setup/initialize.js";
+
+/**
+ * @todo move allowing fields for resource to resource definitions in each individual database/resource/setup file
+ */
+export const resource = [
+    "article",
+    "business",
+    "member",
+    "membership",
+    "order",
+    "page",
+    "post",
+    "promotion",
+    "unit",
+    "user"
+];
+
+export function getResourceValid(): ResourceIdentifier[] {
+    const resources = core.cache.core.get<Resource>("resource");
+    if (!resources) {
+        return resource;
+    }
+    const result = [];
+    result.push(...resource);
+    result.push(
+        ...resources.map(function (item) {
+            return item.code;
+        })
+    );
+    return result;
+}
+
+export const typeDefault: FieldType[] = [
+    {
+        uuid: "text",
+        name: "Text",
+        sql_type: "TEXT"
+    },
+    {
+        uuid: "html",
+        name: "HTML",
+        sql_type: "TEXT"
+    },
+    {
+        uuid: "variable",
+        name: "Allgemein",
+        sql_type: "VARCHAR(255)"
+    },
+    {
+        uuid: "decimal",
+        name: "Gleitkomma-Zahl",
+        sql_type: "DECIMAL(20,4)"
+    },
+    {
+        uuid: "decimal_precise",
+        name: "Gleitkomma-Zahl (hohe Präzision)",
+        sql_type: "DECIMAL(20,8)"
+    },
+    {
+        uuid: "integer",
+        name: "Ganzzahl",
+        sql_type: "BIGINT(20)"
+    },
+    {
+        uuid: "boolean",
+        name: "Checkbox",
+        sql_type: "BOOLEAN"
+    },
+    {
+        uuid: "select",
+        name: "Select",
+        sql_type: "VARCHAR(255)"
+    },
+    {
+        uuid: "select_custom",
+        name: "Select (Individuell)",
+        sql_type: "VARCHAR(255)"
+    },
+    {
+        uuid: "multi_select",
+        name: "Multi Select",
+        sql_type: "TEXT"
+    },
+    {
+        uuid: "media",
+        name: "Bild Upload",
+        sql_type: "VARCHAR(50)"
+    },
+    {
+        uuid: "file",
+        name: "Datei Upload",
+        sql_type: "VARCHAR(50)"
+    },
+    {
+        uuid: "date",
+        name: "Zeitstempel",
+        sql_type: "DATETIME"
+    },
+    {
+        uuid: "color",
+        name: "Farbe",
+        sql_type: "VARCHAR(50)"
+    }
+];
+
+export async function createResourceField(fieldData: Field): Promise<void> {
+    try {
+        const { resource, code, type } = fieldData;
+        for (const key in fieldData) {
+            if (fieldData[key] === undefined) {
+                throw `missing ${key}`;
+            }
+        }
+        const fieldType = typeDefault.find(function (item) {
+            return item.uuid === type;
+        });
+        if (!fieldType) {
+            throw "field type not found";
+        }
+        await insertColumn(resource, code, fieldType.sql_type);
+    } catch (error) {
+        throw error;
+    }
+}
+
+export async function insertColumn(
+    resource: ResourceIdentifier,
+    columnName: string,
+    dataType: FieldType["sql_type"]
+) {
+    await connection.query(`ALTER TABLE ?? ADD ?? ${dataType}`, [
+        resource,
+        columnName
+    ]);
+}
+
+export async function updateResourceField(
+    resource: ResourceIdentifier,
+    resourceUuid: ResourceUUID,
+    fieldValue: any,
+    fieldData: Field | FieldRaw
+): Promise<void> {
+    switch (fieldData.type) {
+        case "multi_select":
+            await setResourceHasResourceField(
+                resource,
+                resourceUuid,
+                typeof fieldValue === "string"
+                    ? fieldValue.split(",")
+                    : fieldValue,
+                fieldData
+            );
+            return;
+        default:
+            await setResourceFieldValue(
+                resource,
+                resourceUuid,
+                fieldValue,
+                fieldData
+            );
+            return;
+    }
+}
+
+export async function setResourceHasResourceField(
+    resource: ResourceIdentifier,
+    resourceUuid: ResourceUUID,
+    fieldValue: any,
+    fieldData: Field | FieldRaw
+): Promise<void> {
+    if (!fieldData.source_resource) {
+        throw `missing source_resource on field with uuid ${fieldData.uuid}`;
+    }
+    const dataArray = [];
+    if (fieldValue) {
+        for (const uuid of fieldValue) {
+            dataArray.push({
+                target_resource_uuid: uuid,
+                target_resource: fieldData.source_resource,
+                config: {}
+            });
+        }
+    }
+    await database.resource_has_resource.all.update(
+        resource,
+        resourceUuid,
+        fieldData.code,
+        dataArray.length > 0 ? dataArray : null
+    );
+}
+
+export async function setResourceFieldValue(
+    resource: ResourceIdentifier,
+    resourceUuid: ResourceUUID,
+    fieldValue: any,
+    fieldData: Field | FieldRaw
+): Promise<void> {
+    await connection.query("UPDATE ?? SET ??=? WHERE uuid=?", [
+        resource,
+        fieldData.code,
+        fieldValue,
+        resourceUuid
+    ]);
+}
+
+export async function updateResourceFieldByCode(
+    resource: ResourceIdentifier,
+    resourceUuid: ResourceUUID,
+    fieldCode: Field["code"],
+    fieldValue: any
+): Promise<void> {
+    const field = await database.field.data.getByCode(fieldCode, resource);
+    if (!field) {
+        throw `field for code: ${fieldCode} and resource: ${resource} not found`;
+    }
+    await connection.query("UPDATE ?? SET ??=? WHERE uuid=?", [
+        resource,
+        field.code,
+        fieldValue,
+        resourceUuid
+    ]);
+}
+
+export async function removeResourceField(
+    fieldUuid: ResourceUUID
+): Promise<void> {
+    const field = await database.field.data.get(fieldUuid);
+    if (!field) {
+        throw `field with uuid ${fieldUuid} not found`;
+    }
+    const resourceColumns = await getColumns(field.resource);
+    if (
+        !resourceColumns.some(function (item) {
+            return item.name === field.code;
+        })
+    ) {
+        throw "column does not exist";
+    }
+    await connection.query("ALTER TABLE ?? DROP COLUMN ??", [
+        field.resource,
+        field.code
+    ]);
+}
+
+type FieldComposed = {
+    value: string;
+    prefix: string | null;
+    suffix: string | null;
+    compiled: string | null;
+};
+
+/**
+ * values of fields that have a prefix and/or suffix are compiled accordingly
+ */
+export function composeField(
+    fieldValue: any,
+    fieldCode: Field["code"],
+    field: Field[]
+): FieldComposed | null {
+    const coreCacheField = field ?? core.cache.core.get<Field>("field");
+    if (!coreCacheField) {
+        throw "no fields found";
+    }
+    const fieldIndex = coreCacheField.findIndex(function (item) {
+        return item.code === fieldCode;
+    });
+    if (fieldIndex === -1) {
+        throw "field not found";
+    }
+    const fieldCurrent = coreCacheField.find(function (item) {
+        return item.code === fieldCode;
+    });
+    if (!fieldCurrent) {
+        throw `no matching field for code ${fieldCode} found`;
+    }
+    let result: FieldComposed | null = null;
+    if (fieldValue === null) {
+        return result;
+    }
+    if (fieldCurrent.prefix === null && fieldCurrent.suffix === null) {
+        return fieldValue;
+    }
+    result = {
+        value: fieldValue,
+        prefix: fieldCurrent.prefix !== null ? fieldCurrent.prefix : null,
+        suffix: fieldCurrent.suffix !== null ? fieldCurrent.suffix : null,
+        compiled: null
+    };
+    let resultString = "";
+    if (result.prefix !== null) {
+        resultString += result.prefix + " ";
+    }
+    resultString += fieldValue;
+    if (result.suffix !== null) {
+        resultString += " " + result.suffix;
+    }
+    result.compiled = resultString;
+    return result;
+}
+
+export function markField(
+    resource: ResourceIdentifier,
+    resourceItem: Record<string, any>,
+    field?: Field[]
+): object | void {
+    if (field) {
+        resourceItem.field = field;
+        return;
+    }
+    resourceItem.field = null;
+    const coreCacheField = core.cache.core.get<Field>("field");
+    if (!coreCacheField) {
+        return;
+    }
+    resourceItem.field = coreCacheField.filter(function (item) {
+        return item.resource === resource;
+    });
+    return resourceItem;
+}
+
+export function segmentField(
+    resource: ResourceIdentifier,
+    resourceItem: Record<string, any>,
+    field?: Field[]
+): object {
+    let fieldResource = null;
+    if (typeof field === undefined) {
+        const coreCacheField = core.cache.core.get<Field>("field");
+        if (!coreCacheField) {
+            throw "no fields found";
+        }
+        fieldResource = coreCacheField.filter(function (item) {
+            return item.resource === resource;
+        });
+    } else {
+        fieldResource = [...(field ?? [])];
+    }
+    for (const item of fieldResource) {
+        const key = item.code;
+        const regexSubdivided = /__/gm;
+        if (regexSubdivided.test(key) === true) {
+            const keyComponent = key.split(regexSubdivided);
+            const keyMain = keyComponent[0];
+            const keyTarget = keyComponent[1];
+            if (!keyMain || !keyTarget) {
+                throw "can not determine key main or target";
+            }
+            // if (keyMain in resourceItem) {
+            //    throw "key already exists"
+            // }
+            if (
+                typeof resourceItem[keyMain] !== "object" ||
+                resourceItem[keyMain] === null
+            ) {
+                resourceItem[keyMain] = {};
+            }
+            resourceItem[keyMain][keyTarget] = composeField(
+                resourceItem[key],
+                key,
+                fieldResource
+            );
+            delete resourceItem[key];
+        }
+    }
+    return resourceItem;
+}
+
+export function extend(fieldItem: FieldRaw): Field {
+    if (fieldItem.source_option) {
+        fieldItem.source_option = JSON.parse(fieldItem.source_option);
+    }
+    fieldItem._resource = "field";
+    return fieldItem as Field;
+}
+
+/**
+ * extend resource fields that link to other resources (e.g. select, multi select) with the according resource data
+ */
+export async function extendFieldData(
+    resourceData: Record<string, any>
+): Promise<object> {
+    const resourceAll = await database.resource.all.get();
+    if (!resourceData.field) {
+        return resourceData;
+    }
+    for (const fieldItem of resourceData.field) {
+        if (!fieldItem.source_resource) {
+            continue;
+        }
+        switch (fieldItem.type) {
+            case "multi_select":
+                const extendedData = [];
+                const linkedResources =
+                    await database.resource_has_resource.all.getBySourceResourceAndCode(
+                        fieldItem.resource,
+                        resourceData.uuid,
+                        fieldItem.code
+                    );
+                if (!linkedResources) {
+                    continue;
+                }
+                for (const uuid of linkedResources) {
+                    try {
+                        if (!fieldItem.source_resource) {
+                            throw `linked uuid found but no source_resource defined for field ${fieldItem.code}`;
+                        }
+                        const data = await database.shared.data.get(
+                            uuid,
+                            fieldItem.source_resource
+                        );
+                        if (!data) {
+                            throw `can not find ${fieldItem.source_resource} with uuid ${uuid}`;
+                        }
+                        const sourceResource =
+                            resourceAll?.find(function (item) {
+                                return item.code === fieldItem.source_resource;
+                            }) ?? null;
+                        if (sourceResource) {
+                            markField(fieldItem.code, data);
+                            data._resource = sourceResource.template;
+                            data._resource_alias = sourceResource.code;
+                        } else {
+                            await database[
+                                fieldItem.source_resource as ResourceTable
+                            ].shared.extend(data as never);
+                        }
+                        extendedData.push(data);
+                    } catch (error) {
+                        continue;
+                    }
+                }
+                resourceData[fieldItem.code] = extendedData;
+                break;
+            case "select":
+                try {
+                    resourceData[fieldItem.code] =
+                        await database.shared.data.get(
+                            resourceData[fieldItem.code],
+                            fieldItem.source_resource
+                        );
+                    if (
+                        !database[fieldItem.source_resource as ResourceTable]
+                            .shared.extend
+                    ) {
+                        break;
+                    }
+                    await database[
+                        fieldItem.source_resource as ResourceTable
+                    ].shared.extend(resourceData[fieldItem.code]);
+                } catch (error) {}
+                break;
+        }
+    }
+    return resourceData;
+}

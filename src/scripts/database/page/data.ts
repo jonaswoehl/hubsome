@@ -1,0 +1,182 @@
+import type {
+    Page,
+    PageInsert,
+    PageRaw,
+    PageTemplate,
+    PageRawTemplate,
+    PageTemplateInsert,
+    PageTemplateUpdate,
+    PageUpdate,
+    ResourceIdentifier,
+    ResourceUUID
+} from "@types";
+
+import connection from "@src/scripts/database/setup/connection.js";
+import { create as createUuid } from "@src/scripts/shared/uuid.js";
+
+export async function create(
+    pageData: PageInsert | PageTemplateInsert,
+    resourceCode?: ResourceIdentifier
+): Promise<ResourceUUID> {
+    const {
+        uuid = createUuid(),
+        slug,
+        title = null,
+        description = null,
+        html = null,
+        css = null,
+        js = null,
+        meta_title = null,
+        meta_description = null,
+        restricted = false,
+        published = false,
+        search_exclude = false,
+        sitemap_exclude = false,
+        param_allow = false,
+        created_by
+    } = pageData;
+    for (const key of ["slug", "created_by"]) {
+        if (
+            pageData[key as keyof (PageInsert | PageTemplateInsert)] ===
+            undefined
+        ) {
+            throw `missing ${key}`;
+        }
+    }
+    await connection.query(
+        "INSERT INTO ?? (uuid, slug, title, html, css, js, description, meta_title, meta_description, restricted, published, search_exclude, sitemap_exclude, param_allow, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [
+            resourceCode ?? "page",
+            uuid,
+            slug,
+            title,
+            html,
+            css,
+            js,
+            description,
+            meta_title,
+            meta_description,
+            restricted,
+            published,
+            search_exclude,
+            sitemap_exclude,
+            param_allow,
+            created_by
+        ]
+    );
+    return uuid;
+}
+
+export async function get(
+    pageUuid: ResourceUUID,
+    resourceCode?: ResourceIdentifier
+): Promise<PageRaw | PageRawTemplate | null> {
+    const [rows] = await connection.query<(Page | PageTemplate)[]>(
+        "SELECT * FROM ?? WHERE uuid=?",
+        [resourceCode ?? "page", pageUuid]
+    );
+    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+}
+
+export async function getBySlug(
+    slug: Page["slug"]
+): Promise<Page | PageTemplate | null> {
+    const [rows] = await connection.query<(Page | PageTemplate)[]>(
+        "SELECT * FROM page WHERE slug=?",
+        [slug]
+    );
+    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+}
+
+export async function update(
+    pageData: PageUpdate | PageTemplateUpdate,
+    resourceCode?: ResourceIdentifier
+): Promise<void> {
+    const {
+        uuid,
+        slug = null,
+        title = null,
+        description = null,
+        html = null,
+        css = null,
+        js = null,
+        meta_title = null,
+        meta_description = null,
+        restricted = false,
+        published = false,
+        search_exclude = false,
+        sitemap_exclude = false,
+        param_allow = false,
+        updated_by
+    } = pageData;
+    await connection.query(
+        "UPDATE ?? SET slug=?, title=?, description=?, html=?, css=?, js=?, meta_title=?, meta_description=?, restricted=?, published=?, search_exclude=?, sitemap_exclude=?, param_allow=?, updated_by=? WHERE uuid=?",
+        [
+            resourceCode ?? "page",
+            slug,
+            title,
+            description,
+            html,
+            css,
+            js,
+            meta_title,
+            meta_description,
+            restricted,
+            published,
+            search_exclude,
+            sitemap_exclude,
+            param_allow,
+            updated_by,
+            uuid
+        ]
+    );
+}
+
+export async function updateHtml(
+    pageUuid: ResourceUUID,
+    html: Page["html"] | null
+): Promise<void> {
+    await connection.query("UPDATE page SET html=? WHERE uuid=?", [
+        html ? html : null,
+        pageUuid
+    ]);
+}
+
+export async function updateCss(
+    pageUuid: ResourceUUID,
+    css: Page["css"] | null
+) {
+    await connection.query("UPDATE page SET css=? WHERE uuid=?", [
+        css ? css : null,
+        pageUuid
+    ]);
+}
+
+export async function updateJs(pageUuid: ResourceUUID, js: string | null) {
+    await connection.query("UPDATE page SET js=? WHERE uuid=?", [
+        js ? js : null,
+        pageUuid
+    ]);
+}
+
+export async function updateProperty(
+    uuid: ResourceUUID,
+    property: string,
+    value: any
+) {
+    await connection.query("UPDATE page SET ??=? WHERE uuid=?", [
+        property,
+        value,
+        uuid
+    ]);
+}
+
+export async function remove(
+    pageUuid: ResourceUUID,
+    resourceCode?: ResourceIdentifier
+): Promise<void> {
+    await connection.query("DELETE FROM ?? WHERE uuid=?", [
+        resourceCode ?? "page",
+        pageUuid
+    ]);
+}

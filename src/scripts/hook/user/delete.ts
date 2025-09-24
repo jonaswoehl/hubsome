@@ -1,0 +1,14 @@
+import type { ResourceUUID } from "@src/types/index.js";
+
+import database from "@src/scripts/database/index.js";
+import core from "@src/scripts/core/index.js";
+import hook from "@src/scripts/hook/index.js";
+
+export default async function (uuid: ResourceUUID): Promise<void> {
+    await database.user.data.remove(uuid);
+    await hook["file/media/delete-for-resource"]("user", uuid);
+    for (const resource of ["file", "role", "user"]) {
+        await core.cache.core.initializeResource(resource);
+    }
+    await core.cache.session.rebuild();
+}

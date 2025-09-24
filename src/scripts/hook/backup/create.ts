@@ -1,0 +1,78 @@
+import * as config from "@src/config.js";
+import core from "@src/scripts/core/index.js";
+import shared from "@src/scripts/shared/index.js";
+
+import fs from "fs/promises";
+import { makePathAbsolute } from "../../file/utility.js";
+
+import database from "../../database/index.js";
+import type {
+    Backup,
+    BackupDataset,
+    BackupInsert,
+    DatabaseResource,
+    SharedTemplateRaw
+} from "@src/types/index.js";
+
+class BackupInit implements BackupDataset {
+    meta: BackupDataset["meta"];
+    data: BackupDataset["data"];
+    constructor(data: Record<string, any>) {
+        this.meta = {
+            created_at: new Date(),
+            app: config.app,
+            database: config.database,
+            ssh: config.ssh2
+        };
+        this.data = data;
+    }
+}
+
+/**
+ * creates a database backup
+ */
+export default async function (backupData: BackupInsert): Promise<Backup> {
+    const uuid = shared.uuid.create();
+    backupData.uuid = uuid;
+    const resources = await database.resource.all.get();
+    const tables = await database.setup.backup.getTableAll();
+    const data: Record<string, any> = {};
+    for (const table of tables) {
+        const resourceAlias = resources?.find(function (item) {
+            return item.code === table;
+        });
+        data[table] = await database.shared.all.get<SharedTemplateRaw>(
+            resourceAlias?.code ?? table
+        );
+    }
+    const backupContent = new BackupInit(data);
+
+    // const fileData = await fileBackupCreate(backupData, backupContent);
+    // backupData.file_uuid = fileData.uuid;
+    const fileUuid = shared.uuid.create();
+    backupData.file_uuid = fileUuid;
+    if (!backupData.name) {
+        backupData.name = new Date().toISOString();
+    }
+    const pathAbsolute = makePathAbsolute(`${backupData.name}.json`, "backup");
+    await fs.writeFile(pathAbsolute, JSON.stringify(backupContent, null, 4), {
+        encoding: "utf-8"
+    });
+    const stat = await fs.stat(pathAbsolute);
+    await database.file.data.create({
+        uuid: fileUuid,
+        name: backupData.name,
+        kind: "backup",
+        type: "file",
+        extension: "json",
+        path: "/",
+        size: stat.size,
+        created_by: backupData.created_by
+    });
+    await core.cache.core.addResource("file", fileUuid);
+
+    await database.backup.data.create(backupData);
+    await core.cache.core.initializeResource("backup");
+    await core.cache.session.rebuild("backend");
+    return core.cache.core.getResourceByKey<Backup>("backup", "uuid", uuid);
+}
