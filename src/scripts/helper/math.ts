@@ -1,12 +1,5 @@
 import type { HelperOptions } from "@types";
 
-/**
- *
- * @param {string} method
- * @param {number | string} input
- * @param {import("@hubsome/types").HelperOptions} options
- * @returns {number}
- */
 export default function (
     method: string,
     input: number | string,

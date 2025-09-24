@@ -3,12 +3,6 @@ import type { HelperOptions } from "@types";
 import { ResourcePagination } from "@src/scripts/route/pagination.js";
 import { sortByQuery } from "@src/scripts/shared/sort.js";
 
-/**
- *
- * @param {any[]} array
- * @param {import("@hubsome/types").HelperOptions} options
- * @returns
- */
 export default function (array: any[], options: HelperOptions): any {
     try {
         let { limit, page, sort } = options.hash;

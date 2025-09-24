@@ -93,12 +93,6 @@ export async function remove(
     ]);
 }
 
-/**
- *
- * @param {import("@hubsome/types").Member | import("@hubsome/types").MemberTemplate} memberData
- * @param {import("@hubsome/types").ResourceIdentifier} [resourceCode]
- * @returns {Promise<void>}
- */
 export async function update(
     memberData: MemberUpdate | MemberTemplateUpdate,
     resourceCode?: ResourceIdentifier

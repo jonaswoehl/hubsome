@@ -1,7 +1,6 @@
 import { validate } from "../../../shared/identifier.js";
 import { ValidationResult } from "../slug/validate.js";
 
-/** @type {import("@hubsome/types").ListenerBackend} */
 export default async function (target, options, utility) {
     const { client, setTempValue } = utility;
     const { value: identifier } = target;

@@ -8,12 +8,6 @@ import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 
-/**
- *
- * @param {import("@hubsome/types").SharedTemplate} sharedData
- * @param {import("@hubsome/types").ResourceIdentifier} resourceCode
- * @returns {Promise<object>}
- */
 export default async function (
     sharedData: SharedTemplateUpdate,
     resourceCode: ResourceIdentifier

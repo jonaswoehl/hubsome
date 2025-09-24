@@ -72,11 +72,6 @@ export async function repair(memberUuid: ResourceUUID): Promise<void> {
     await update(memberUuid, configInit);
 }
 
-/**
- *
- * @param {import("@hubsome/types").ResourceUUID} memberUuid
- * @returns {Promise<Init>}
- */
 export async function get(memberUuid: ResourceUUID): Promise<MemberConfig> {
     const [rows] = await connection.query<(MemberRaw | MemberRawTemplate)[]>(
         "SELECT * FROM member WHERE uuid=?",

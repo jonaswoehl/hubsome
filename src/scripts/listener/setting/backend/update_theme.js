@@ -1,9 +1,7 @@
-/** @type {import("@hubsome/types").ListenerBackend} */
 export default async function (target, options, utility) {
     try {
         const { client, session } = utility;
         const { property } = options;
-        /** @type {import("@hubsome/types").UserConfig} */
         const config = await session.getIssuerConfig();
         switch (property) {
             case "color": {

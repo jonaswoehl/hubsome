@@ -1,8 +1,5 @@
 const history = [];
 
-/**
- * @type {import("@hubsome/types").ListenerBackend}
- */
 export default async function(target, options, utility) {
     const { hook, client, setTempValue } = utility;
     const { length } = options;

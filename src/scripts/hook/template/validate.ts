@@ -4,10 +4,6 @@ import core from "@src/scripts/core/index.js";
 import shared from "@src/scripts/shared/index.js";
 import session from "@src/scripts/session/index.js";
 
-/**
- *
- * @param {import("@hubsome/types").Template} templateData
- */
 export default async function (templateData: Template): Promise<void> {
     switch (templateData.code) {
         case "signin": {

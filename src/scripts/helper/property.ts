@@ -7,12 +7,6 @@ import type {
 
 import { getResourceByKey } from "@src/scripts/core/cache/core.js";
 
-/**
- *
- * @param {object | string} resourceData
- * @param {import("@hubsome/types").HelperOptions} options
- * @returns
- */
 export default function (
     resourceData: SharedTemplate | string,
     options: HelperOptions

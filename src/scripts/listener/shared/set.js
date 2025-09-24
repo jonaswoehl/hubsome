@@ -1,4 +1,3 @@
-/** @type {import("@hubsome/types").ListenerBackend} */
 export default async function (target, options, utility) {
     const { client, setTempValue } = utility;
     setTempValue(options.key, options.value ?? target.value);

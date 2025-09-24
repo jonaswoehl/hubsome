@@ -1,6 +1,5 @@
 import { refreshBrowser, tracePath } from "./navigate-browser.js";
 
-/** @type {import("@hubsome/types").ListenerBackend} */
 export default async function (target, options, utitlity) {
     const { client, setTempValue, getValue, session, hook } = utitlity;
     try {

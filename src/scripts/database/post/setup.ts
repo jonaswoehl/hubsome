@@ -2,7 +2,6 @@ import type { DatabaseTableDefinition } from "@types";
 
 import fieldValidateProperty from "@src/scripts/hook/field/validate-property.js";
 
-/** @type {import("@hubsome/types").DatabaseTableDefinition} */
 const schema: DatabaseTableDefinition = {
     column: {
         id: {

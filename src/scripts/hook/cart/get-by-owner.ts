@@ -4,13 +4,7 @@ import type {
     ResourceIdentifier,
     ResourceUUID
 } from "@src/types/index.js";
-/**
- *
- * @param {import("@hubsome/types").ResourceIdentifier} resource
- * @param {import("@hubsome/types").ResourceUUID} resourceUuid
- * @param {string} identifier
- * @returns {Promise<import("@hubsome/types").Cart>}
- */
+
 export default async function (
     resource: ResourceIdentifier,
     resourceUuid: ResourceUUID,
