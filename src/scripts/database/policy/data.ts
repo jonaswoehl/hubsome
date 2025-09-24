@@ -1,0 +1,54 @@
+import type {
+    PolicyInsert,
+    PolicyRaw,
+    PolicyUpdate,
+    ResourceUUID
+} from "@types";
+
+import connection from "@src/scripts/database/setup/connection.js";
+import { create as createUuid } from "@src/scripts/shared/uuid.js";
+
+export async function create(policyData: PolicyInsert): Promise<ResourceUUID> {
+    const {
+        uuid = createUuid(),
+        code,
+        name,
+        active = false,
+        created_by
+    } = policyData;
+    for (const key of ["name", "created_by"]) {
+        if (policyData[key as keyof PolicyInsert] === undefined) {
+            throw `missing ${key}`;
+        }
+    }
+    await connection.query(
+        "INSERT INTO policy (uuid, code, name, active, created_by) VALUES (?, ?, ?, ?, ?)",
+        [uuid, code, name, active, created_by]
+    );
+    return uuid;
+}
+
+export async function get(policyUuid: ResourceUUID): Promise<PolicyRaw | null> {
+    const [rows] = await connection.query<PolicyRaw[]>(
+        "SELECT * FROM policy WHERE uuid=?",
+        [policyUuid]
+    );
+    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+}
+
+export async function remove(policyUuid: ResourceUUID): Promise<void> {
+    await connection.query("DELETE FROM policy WHERE uuid=?", [policyUuid]);
+}
+
+export async function update(policyData: PolicyUpdate): Promise<void> {
+    const { uuid, code, name, active = false, updated_by } = policyData;
+    for (const key of ["uuid", "code", "name", "updated_by"]) {
+        if (policyData[key as keyof PolicyUpdate] === undefined) {
+            throw `missing ${key}`;
+        }
+    }
+    await connection.query(
+        "UPDATE policy SET code=?, name=?, active=?, updated_by=? WHERE uuid=?",
+        [code, name, active, updated_by, uuid]
+    );
+}

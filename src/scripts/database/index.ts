@@ -1,0 +1,99 @@
+import * as api from "@src/scripts/database/api/index.js";
+import * as article from "@src/scripts/database/article/index.js";
+import * as backup from "@src/scripts/database/backup/index.js";
+import * as business from "@src/scripts/database/business/index.js";
+import * as cart from "@src/scripts/database/cart/index.js";
+import * as collection from "@src/scripts/database/collection/index.js";
+import * as component from "@src/scripts/database/component/index.js";
+import * as cookie from "@src/scripts/database/cookie/index.js";
+import * as country from "@src/scripts/database/country/index.js";
+import * as currency from "@src/scripts/database/currency/index.js";
+import * as extension from "@src/scripts/database/extension/index.js";
+import * as field from "@src/scripts/database/field/index.js";
+import * as file from "@src/scripts/database/file/index.js";
+import * as gender from "@src/scripts/database/gender/index.js";
+import * as global from "@src/scripts/database/global/index.js";
+import * as guest from "@src/scripts/database/guest/index.js";
+import * as event from "@src/scripts/database/event/index.js";
+import * as locale from "@src/scripts/database/locale/index.js";
+import * as mailbox from "@src/scripts/database/mailbox/index.js";
+import * as member from "@src/scripts/database/member/index.js";
+import * as membership from "@src/scripts/database/membership/index.js";
+import * as navigation from "@src/scripts/database/navigation/index.js";
+import * as order from "@src/scripts/database/order/index.js";
+import * as page from "@src/scripts/database/page/index.js";
+import * as payment from "@src/scripts/database/payment/index.js";
+import * as payment_method from "@src/scripts/database/payment_method/index.js";
+import * as policy from "@src/scripts/database/policy/index.js";
+import * as post from "@src/scripts/database/post/index.js";
+import * as promotion from "@src/scripts/database/promotion/index.js";
+import * as resource from "@src/scripts/database/resource/index.js";
+import * as resource_has_resource from "@src/scripts/database/resource_has_resource/index.js";
+import * as role from "@src/scripts/database/role/index.js";
+import * as script from "@src/scripts/database/script/index.js";
+import * as setting from "@src/scripts/database/setting/index.js";
+import * as setup from "@src/scripts/database/setup/index.js";
+import * as share from "@src/scripts/database/share/index.js";
+import * as shared from "@src/scripts/database/shared/index.js";
+import * as section from "@src/scripts/database/section/index.js";
+import * as session from "@src/scripts/database/session/index.js";
+import * as tag from "@src/scripts/database/tag/index.js";
+import * as tax_rate from "@src/scripts/database/tax_rate/index.js";
+import * as template from "@src/scripts/database/template/index.js";
+import * as theme from "@src/scripts/database/theme/index.js";
+import * as token from "@src/scripts/database/token/index.js";
+import * as unit from "@src/scripts/database/unit/index.js";
+import * as user from "@src/scripts/database/user/index.js";
+import * as voucher from "@src/scripts/database/voucher/index.js";
+
+const databases = {
+    api,
+    article,
+    backup,
+    business,
+    cart,
+    collection,
+    component,
+    cookie,
+    country,
+    currency,
+    event,
+    extension,
+    field,
+    file,
+    gender,
+    global,
+    guest,
+    locale,
+    mailbox,
+    member,
+    membership,
+    navigation,
+    order,
+    page,
+    payment,
+    payment_method,
+    policy,
+    post,
+    promotion,
+    resource,
+    resource_has_resource,
+    role,
+    script,
+    section,
+    session,
+    setting,
+    setup,
+    share,
+    shared,
+    tag,
+    tax_rate,
+    template,
+    theme,
+    token,
+    unit,
+    user,
+    voucher
+};
+
+export default databases;

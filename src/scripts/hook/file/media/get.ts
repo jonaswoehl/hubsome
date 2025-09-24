@@ -1,0 +1,437 @@
+import file from "../../../file/index.js";
+import fs from "fs";
+import { get } from "../../../core/cache/core.js";
+const core = {
+    cache: {
+        core: {
+            get
+        }
+    }
+};
+import { createMediaPathRelative } from "../../../file/utility.js";
+import * as config from "../../../../config.js";
+import { filterByQuery } from "../../../shared/filter.js";
+
+import { cacheMedia } from "../../../core/cache/media.js";
+import type {
+    File,
+    FileMedia,
+    MediaFormatValid,
+    ResourceIdentifier,
+    ResourceUUID,
+    SessionCache,
+    Setting
+} from "@src/types/index.js";
+
+const regexPatternMediaPath = "^/.*?/.*?/custom";
+
+type MediaOptions = {
+    context?: SessionCache | null;
+    type?: "avatar" | "banner" | "cover" | "favicon" | "thumbnail" | "custom";
+    format?: string;
+    name?: string;
+    as?:
+        | "uuid"
+        | "exists"
+        | "base64"
+        | "object"
+        | "url"
+        | "picture_element"
+        | "source_element";
+    filter?: string;
+    fn?: Function;
+    output?: "array" | "first" | "index";
+    /** only applies if `output="index"` */
+    at?: number;
+    path?: string;
+    recursive?: boolean;
+    media_breakpoint?: "height" | "width";
+    resource?: ResourceIdentifier;
+    resource_uuid?: ResourceUUID;
+    size?: string;
+};
+
+export default function (
+    fileArray?: File[] | null,
+    options?: MediaOptions
+): File | File[] | string | null | null[] {
+    let result: File[] | null = [];
+    const setting = core.cache.core.get<Setting>("setting");
+    switch (arguments.length) {
+        case 1:
+            options = arguments[0];
+            break;
+    }
+    if (!options) {
+        throw "missing media options";
+    }
+    if (typeof options !== "object") {
+        throw "options must be of type object";
+    }
+    if (!options.type) {
+        options.type = "custom";
+    }
+    if (
+        options.type !== "custom" &&
+        options.format &&
+        !config.file.media.convert.includes(options.format as MediaFormatValid)
+    ) {
+        throw `unsupported format ${options.format} provided, valid formats are ${config.file.media.convert.join(", ")}`;
+    }
+    let context: Record<string, any> | null = null;
+    if (!options.context) {
+        if (!options.resource) {
+            throw "when no context object is provided, a resource must be defined";
+        }
+        if (!options.resource_uuid) {
+            throw "when no context object is provided, a resource_uuid must be defined";
+        }
+        context =
+            core.cache.core
+                .get<Record<string, any>>(options.resource)
+                ?.find(function (item) {
+                    return item.uuid === options.resource_uuid;
+                }) ?? null;
+    }
+    if (!context) {
+        throw "can not determine context";
+    }
+    // get all matching files depending on the input
+    switch (arguments.length) {
+        case 1:
+            {
+                try {
+                    const pathRoot = createMediaPathRelative(
+                        context._resource_alias ?? context._resource,
+                        context.uuid,
+                        options.type
+                    );
+                    result = [...cacheMedia.values()].filter(function (item) {
+                        return (
+                            item.path === pathRoot ||
+                            item.path?.includes(pathRoot)
+                        );
+                    });
+                } catch (error) {}
+                result = filterResults(result);
+            }
+            break;
+        case 2:
+            {
+                if (!Array.isArray(fileArray)) {
+                    throw `expecting array as input`;
+                }
+                result = filterResults(fileArray);
+            }
+            break;
+    }
+
+    // check the results
+    switch (result?.length) {
+        case undefined:
+        case 0:
+            throw `no matching media found`;
+        case 1:
+            const fileFound = result.at(0);
+            if (!fileFound) {
+                throw "error finding file";
+            }
+            result = processResultItem(fileFound);
+            break;
+        default:
+            const resultArray = [];
+
+            /**
+             * creates an array of <source> elements with the according media queries for all versions of the media found
+             */
+            function getSourceTag(): string[] {
+                const sourceString = [];
+                let index = -1;
+                for (const item of result as File[]) {
+                    const mediaUrl = processResultItem(item);
+                    if (!item.config) {
+                        throw `can not find config for file ${item.uuid}`;
+                    }
+                    if (!item.config.width || !item.config.height) {
+                        sourceString.push(`<img src="${mediaUrl}">`);
+                    } else {
+                        const mediaBreakpoint =
+                            options?.media_breakpoint ?? "width";
+                        sourceString.push(
+                            `<source srcset="${mediaUrl}" media="(max-${mediaBreakpoint}: ${item.config[mediaBreakpoint]}px)">`
+                        );
+                    }
+                    index++;
+                }
+                return sourceString;
+            }
+
+            switch (options.as) {
+                case "picture_element":
+                    resultArray.push(
+                        ["<picture>", ...getSourceTag(), "</picture>"].join("")
+                    );
+                    break;
+                case "source_element":
+                    resultArray.push(getSourceTag().join(""));
+                    break;
+                default:
+                    for (const item of result as File[]) {
+                        resultArray.push(processResultItem(item));
+                    }
+                    break;
+            }
+            result = resultArray;
+            break;
+    }
+
+    // bring the result into the requested output format
+    switch (options.output) {
+        case "array":
+            if (Array.isArray(result)) {
+                return result;
+            }
+            return [result];
+        case "first":
+            if (Array.isArray(result)) {
+                return result.at(0) ?? null;
+            }
+            return result;
+        case "index":
+            if (options.at === undefined) {
+                throw "missing at property";
+            }
+            if (!Array.isArray(result)) {
+                throw "result is no array";
+            }
+            if (typeof options.at !== "number") {
+                throw "at must be of type number";
+            }
+            return result.at(options.at) ?? null;
+        default:
+            return result;
+    }
+
+    /**
+     * indicates wether or not all matching items independent of size should be output (e.g. for source maps) or only a specific size
+     */
+    function getAsSourceTag(): boolean {
+        return (
+            options?.as !== undefined &&
+            (["picture_element", "source_element"].includes(options.as) ??
+                false)
+        );
+    }
+
+    function filterResults(result: File[] | null): File[] | null {
+        if (!options) {
+            throw "";
+        }
+        if (!result) {
+            return null;
+        }
+        switch (options.type) {
+            case "banner":
+            case "favicon":
+                result = [...cacheMedia.values()].filter(function (item) {
+                    return item.path === `/core/${options.type}`;
+                });
+                for (const item of result) {
+                    item.internal = true;
+                }
+                switch (options.size) {
+                    case undefined:
+                        result = result.filter(function (item) {
+                            return getAsSourceTag() && options.type
+                                ? item.name.includes(options.type)
+                                : item.name === options.type;
+                        });
+                        break;
+                    default:
+                        result = result.filter(function (item) {
+                            return (
+                                item.name === `${options.type}_${options.size}`
+                            );
+                        });
+                        break;
+                }
+                if (options.type === "banner") {
+                    switch (options.format) {
+                        case undefined:
+                            result = result.filter(function (item) {
+                                return item.extension === "webp";
+                            });
+                            break;
+                        default:
+                            result = result.filter(function (item) {
+                                return item.extension === options.format;
+                            });
+                            break;
+                    }
+                }
+                break;
+            case "avatar":
+            case "cover":
+            case "thumbnail":
+                switch (options.size) {
+                    case undefined:
+                        result = result.filter(function (item) {
+                            return getAsSourceTag() && options.type
+                                ? item.name.includes(options.type)
+                                : item.name === options.type;
+                        });
+                        break;
+                    default:
+                        result = result.filter(function (item) {
+                            return (
+                                item.name === `${options.type}_${options.size}`
+                            );
+                        });
+                        break;
+                }
+                switch (options.format) {
+                    case undefined:
+                        result = result.filter(function (item) {
+                            return item.extension === "webp";
+                        });
+                        break;
+                    default:
+                        result = result.filter(function (item) {
+                            return item.extension === options.format;
+                        });
+                        break;
+                }
+                break;
+            case "custom":
+            default:
+                if (!options.type) {
+                    options.type = "custom";
+                }
+                switch (options.path) {
+                    case undefined:
+                        break;
+                    default:
+                        const regexPath = new RegExp(
+                            regexPatternMediaPath +
+                                "/" +
+                                options.path +
+                                (options.recursive ? "" : "$"),
+                            "i"
+                        );
+                        result = result.filter(function (item) {
+                            return regexPath.test(item.path);
+                        });
+                        break;
+                }
+                switch (options.name) {
+                    case undefined:
+                        break;
+                    default:
+                        result = result.filter(function (item) {
+                            return (
+                                options.name && item.name.includes(options.name)
+                            );
+                        });
+                        break;
+                }
+                switch (options.size) {
+                    case undefined:
+                        break;
+                    case "original":
+                        result = result.filter(function (item) {
+                            return item.name === options.type;
+                        });
+                        break;
+                    default:
+                        result = result.filter(function (item) {
+                            return options.name
+                                ? item.name ===
+                                      `${options.name}_${options.size}`
+                                : new RegExp(
+                                      String.raw`_${options.size}$`,
+                                      "i"
+                                  ).test(item.name);
+                        });
+                        break;
+                }
+                switch (options.format) {
+                    case undefined:
+                        // if automatically resized media is requested, a size property must be present and then the fallback format can be webp
+                        if (options.size) {
+                            result = result.filter(function (item) {
+                                return item.extension === "webp";
+                            });
+                        }
+                        break;
+                    default:
+                        result = result.filter(function (item) {
+                            return item.extension === options.format;
+                        });
+                        break;
+                }
+                break;
+        }
+        switch (options.filter) {
+            case undefined:
+                break;
+            default:
+                result = filterByQuery(result, options.filter);
+                break;
+        }
+        return result;
+    }
+
+    /**
+     *
+     * @param {object} item
+     * @returns
+     */
+    function processResultItem(item: File) {
+        if (!options) {
+            throw "options must be defined";
+        }
+        if (!context) {
+            throw "context must be present";
+        }
+        const resourceMediaPathRelative =
+            options.type === "custom"
+                ? item.path.replace(new RegExp(regexPatternMediaPath), "")
+                : null;
+        const mediaPathRelative = `${item.internal ? item.path : createMediaPathRelative(context._resource_alias ?? context._resource, context.uuid, options.type ?? "")}${resourceMediaPathRelative && /^\//.test(resourceMediaPathRelative) ? "" : "/"}${resourceMediaPathRelative ? resourceMediaPathRelative + "/" : ""}${item.name}.${item.extension}`;
+        const mediaPathPublic = setting.core.link.root.url
+            ? `${setting.core.link.root.url}/media${mediaPathRelative}`
+            : `/media${mediaPathRelative}`;
+        switch (options.as) {
+            case "uuid":
+                return item.uuid;
+            case "exists":
+                return true;
+            case "base64":
+                return (
+                    "data:image/webp;base64, " +
+                    fs.readFileSync(
+                        file.utility.makePathAbsolute(
+                            mediaPathRelative,
+                            "media"
+                        ),
+                        {
+                            encoding: "base64"
+                        }
+                    )
+                );
+            case "object":
+                const output = {
+                    ...item,
+                    url: mediaPathPublic
+                };
+                if (options.fn) {
+                    return options.fn(output);
+                }
+                return output;
+            case undefined:
+            case "url":
+            default:
+                return item.url ?? mediaPathPublic;
+        }
+    }
+}

@@ -1,0 +1,684 @@
+import type {
+    Article,
+    CoreResource,
+    Country,
+    File,
+    ListenerBackendMap,
+    ResourceIdentifier,
+    ResourceUUID,
+    Setting,
+    ResourceBase,
+    ResourceTable,
+    SettingCoreLinkage,
+    SharedTemplate,
+    SettingCoreLanguage
+} from "@types";
+
+import path from "path";
+
+import database from "@src/scripts/database/index.js";
+import * as config from "@src/config.js";
+import locale from "@src/scripts/locale/index.js";
+import { getResourceUrl } from "@src/scripts/route/site.js";
+import { getParent, getChildren } from "@src/scripts/database/shared/data.js";
+import { rebuildAliasMap, rebuildSiteMap } from "@src/routes/frontend/site.js";
+import { getLocalizableResources } from "@src/scripts/locale/shared.js";
+
+import { initializeCache as initializeMediaCache } from "@src/scripts/core/cache/media.js";
+
+export const cache: Map<ResourceIdentifier, any> = new Map();
+const cacheLocalized: Record<string, Map<string, any[]>> = {};
+
+/**
+ * gets all items of a resource from the cache
+ */
+export function get<T>(
+    key: "setting",
+    localeRequested?: string | null,
+    clone?: boolean
+): Setting;
+export function get<T>(
+    key: "listener",
+    localeRequested?: string | null,
+    clone?: boolean
+): ListenerBackendMap;
+export function get<T = ResourceBase>(
+    key: string,
+    localeRequested?: string | null,
+    clone?: boolean
+): T[];
+export function get<T>(
+    key: string,
+    /** e.g. de, en */
+    localeRequested?: string | null,
+    /** wether the found data should be cloned, otherwise a reference to the cache object is returned */
+    clone?: boolean
+): T | T[] | null {
+    if (arguments.length === 2 && typeof arguments[1] === "boolean") {
+        localeRequested = null;
+        clone = arguments[1];
+    }
+    if (localeRequested) {
+        const supported = locale.request.getSupported();
+        if (!supported.includes(localeRequested)) {
+            throw `unsupported locale ${localeRequested} provided`;
+        }
+    }
+    const result =
+        localeRequested && locale.request.getDefault() !== localeRequested
+            ? cacheLocalized[localeRequested]?.get(key)
+            : cache.get(key);
+    if (!result) {
+        return null;
+    }
+    return clone ? structuredClone(result) : result;
+}
+
+/**
+ * gets a specific item from the cache
+ */
+export function getResourceByKey<T>(
+    resource: ResourceIdentifier,
+    key: string,
+    value: any,
+    clone?: boolean
+): T {
+    const cacheCore = get<T>(resource);
+    if (cacheCore === null) {
+        throw "cache is null";
+    }
+    const data = cacheCore.find(function (item) {
+        return item[key as keyof T] === value;
+    });
+    if (!data) {
+        throw "item not found in cache";
+    }
+    return clone ? structuredClone(data) : data;
+}
+
+/**
+ * adds an item of a resource to the cache
+ */
+export function addToResource(
+    resource: ResourceIdentifier,
+    data: ResourceBase
+) {
+    let cacheCore = get(resource);
+    if (!cacheCore) {
+        cacheCore = [];
+    }
+    cacheCore.push(data);
+    cache.set(resource, cacheCore);
+}
+
+/**
+ * overwrites the cache of a specific resource
+ */
+export function set(
+    resource: ResourceIdentifier,
+    data: Record<string, any>[] | null
+): void {
+    if (!resource) {
+        throw "no resource provided";
+    }
+    if (Array.isArray(data) && data.length === 0) {
+        data = null;
+    }
+    cache.set(resource, data);
+}
+
+/**
+ * fully empties the core cache
+ */
+export function clear() {
+    cache.clear();
+}
+
+/**
+ * rebuilds all cached locales
+ */
+export async function buildLocaleCache(): Promise<void> {
+    const resourceToLocalize = getLocalizableResources();
+    for (const resource of resourceToLocalize) {
+        await cacheResourceLocale(resource);
+    }
+}
+
+/**
+ * rebuilds the locale cache for a given resource
+ */
+export async function cacheResourceLocale(
+    resource: ResourceIdentifier
+): Promise<void> {
+    const localeSupported = locale.request.getSupported();
+    for (const localeItem of localeSupported) {
+        const resourceData = get(resource, null, true);
+        if (!resourceData) {
+            return;
+        }
+        if (!cacheLocalized[localeItem]) {
+            cacheLocalized[localeItem] = new Map();
+        }
+        cacheLocalized[localeItem].delete(resource);
+        for (const item of resourceData) {
+            try {
+                locale.localize.resource(item, resource, localeItem);
+            } catch (error) {}
+        }
+        cacheLocalized[localeItem].set(resource, resourceData);
+    }
+}
+
+type AddResourceOptions = {
+    skip_extend?: boolean;
+    resource_alias?: string;
+};
+
+/**
+ * adds a recently created resource data object to the core cache
+ * the resource data is searched by the `uuid` in the database and (if found) written to the cache
+ */
+export async function addResource(
+    resource: ResourceIdentifier,
+    resourceUuid: ResourceUUID,
+    options?: AddResourceOptions
+): Promise<void> {
+    try {
+        let resourcesInCache = cache.get(resource);
+        if (!resourcesInCache) {
+            console.log(`no ${resource} found in core cache`);
+            cache.set(resource, []);
+            resourcesInCache = cache.get(resource);
+        }
+        // const resourceData = await database.shared.data.get(resourceUuid, options?.resource_alias ?? resource);
+        const resourceData = await database[resource as ResourceTable].data.get(
+            resourceUuid,
+            options?.resource_alias ?? undefined
+        );
+        if (!resourceData) {
+            throw `${resource} with uuid ${resourceUuid} not found in database`;
+        }
+        const extended = await database[
+            resource as ResourceTable
+        ].shared.extend(resourceData as never, options);
+        resourcesInCache.push(extended);
+        switch (resource) {
+            case "file":
+                initializeMediaCache();
+                break;
+        }
+    } catch (error) {
+        console.trace(error);
+        throw error;
+    }
+}
+
+type UpdateResourceOptions = {
+    skip_relations?: boolean;
+    resource_alias?: string;
+};
+
+/**^
+ * updates a recently updated resource data object in the core cache
+ */
+export async function updateResource(
+    resource: ResourceIdentifier,
+    resourceUuid: ResourceUUID,
+    options?: UpdateResourceOptions
+): Promise<void> {
+    const resourceToSearch = options?.resource_alias ?? resource;
+    const resourceData = await database[resource as ResourceTable].data.get(
+        resourceUuid,
+        options?.resource_alias
+    );
+    if (!resourceData) {
+        throw `${resourceToSearch} with uuid ${resourceUuid} not found in database`;
+    }
+    if ("extend" in database[resource as ResourceTable].shared) {
+        await database[resource as ResourceTable].shared.extend(
+            resourceData as never
+        );
+    }
+    const resourcesInCache = cache.get(resourceToSearch);
+    const index = resourcesInCache.findIndex(function (item: ResourceBase) {
+        return item.uuid === resourceUuid;
+    });
+    if (index === -1) {
+        throw `${resourceToSearch} with uuid ${resourceUuid} not found in cache`;
+    }
+    resourcesInCache[index] = resourceData;
+    switch (resource) {
+        case "article": {
+            if (options?.skip_relations) {
+                break;
+            }
+            const parent = await getParent<Article>(
+                resourceUuid,
+                resource,
+                "child"
+            );
+            if (parent) {
+                await updateResource(resource, parent.uuid, {
+                    skip_relations: true
+                });
+            }
+            const children = await getChildren<Article>(
+                resourceUuid,
+                resource,
+                "child"
+            );
+            if (children) {
+                for (const { uuid } of children) {
+                    await updateResource(resource, uuid, {
+                        skip_relations: true
+                    });
+                }
+            }
+            break;
+        }
+        case "file": {
+            if (options?.skip_relations) {
+                break;
+            }
+            const children = await getChildren<File>(
+                resourceUuid,
+                resource,
+                "version"
+            );
+            if (children) {
+                for (const { uuid } of children) {
+                    await updateResource(resource, uuid, {
+                        skip_relations: true
+                    });
+                }
+            }
+            break;
+        }
+    }
+    cacheResourceLocale(resource);
+    try {
+        rebuildAliasMap();
+    } catch (error) {}
+}
+
+type RemoveResourceOptions = {
+    skip_relations?: boolean;
+};
+
+/**
+ * removes a resource data object from the core cache
+ */
+export async function removeResource(
+    resource: ResourceIdentifier,
+    resourceUuid: ResourceUUID,
+    options?: RemoveResourceOptions
+): Promise<void> {
+    const resourcesInCache = get(resource);
+    if (!resourcesInCache) {
+        throw `resource ${resource} not found in cache`;
+    }
+    const index = resourcesInCache.findIndex(function (item: any) {
+        return item.uuid === resourceUuid;
+    });
+    if (index === -1) {
+        throw `${resource} with uuid ${resourceUuid} not found in cache`;
+    }
+    resourcesInCache.splice(index, 1);
+
+    switch (resource) {
+        case "article": {
+            if (options?.skip_relations) {
+                break;
+            }
+            const parent = await getParent<Article>(
+                resourceUuid,
+                resource,
+                "child"
+            );
+            if (parent) {
+                await updateResource(resource, parent.uuid, {
+                    skip_relations: true
+                });
+            }
+            const children = await getChildren<Article>(
+                resourceUuid,
+                resource,
+                "child"
+            );
+            if (children) {
+                for (const { uuid } of children) {
+                    await updateResource(resource, uuid, {
+                        skip_relations: true
+                    });
+                }
+            }
+            break;
+        }
+        case "file": {
+            if (options?.skip_relations) {
+                break;
+            }
+            const children = await getChildren<File>(
+                resourceUuid,
+                resource,
+                "version"
+            );
+            if (children) {
+                for (const { uuid } of children) {
+                    await removeResource(resource, uuid, {
+                        skip_relations: true
+                    });
+                }
+            }
+            break;
+        }
+    }
+}
+
+/**
+ * initializes all app listeners and writes them to the core cache
+ */
+async function initializeListener(): Promise<void> {
+    const pathDirectory = path.join(
+        config.app.root,
+        `scripts/listener/index.js`
+    );
+    const listener = await import(pathDirectory);
+    if (!listener.default) {
+        throw "listener index.js is missing default export";
+    }
+    cache.delete("listener");
+    cache.set("listener", listener.default);
+}
+
+type InitializeResourceOptions = {
+    prefer_cache?: boolean;
+};
+
+/**
+ * initializes a given resource to the core cache
+ * if the settings are to be initialized, the settings object is returned, else an array of resource datasets
+ */
+export async function initializeResource<T>(
+    resource: ResourceIdentifier,
+    options?: InitializeResourceOptions
+): Promise<T extends Setting ? Setting : (T | Record<string, any>)[]> {
+    const t0 = performance.now();
+    let resourceData = null;
+    switch (resource) {
+        case "article":
+        case "api":
+        case "backup":
+        case "business":
+        case "cart":
+        case "collection":
+        case "component":
+        case "cookie":
+        case "country":
+        case "currency":
+        case "extension":
+        case "field":
+        case "file":
+        case "gender":
+        case "global":
+        case "guest":
+        case "locale":
+        case "mailbox":
+        case "member":
+        case "membership":
+        case "navigation":
+        case "order":
+        case "page":
+        case "payment":
+        case "payment_method":
+        case "policy":
+        case "post":
+        case "promotion":
+        case "role":
+        case "script":
+        case "share":
+        case "tag":
+        case "tax_rate":
+        case "theme":
+        case "template":
+        case "token":
+        case "unit":
+        case "user": {
+            resourceData = await database[resource as ResourceTable].all.get();
+            let increment = 1;
+            if (
+                resourceData &&
+                "extend" in database[resource as ResourceTable].shared
+            ) {
+                for (const item of resourceData) {
+                    const t0 = performance.now();
+                    await database[resource as ResourceTable].shared.extend(
+                        item as never,
+                        options
+                    );
+                    cache.set(resource, resourceData);
+                    // console.log(
+                    //     `extending ${resource} ${increment++} of ${resourceData.length} took ${performance.now() - t0} ms`
+                    // );
+                }
+            }
+            break;
+        }
+        case "resource": {
+            resourceData = await database.resource.all.get();
+            if (resourceData) {
+                for (const item of resourceData) {
+                    cache.delete(item.code);
+                    database.resource.shared.extend(item);
+                    const resources = await database[item.template].all.get(
+                        item.code
+                    );
+                    if (resources) {
+                        for (const resourceItem of resources) {
+                            try {
+                                await database[
+                                    item.template as ResourceTable
+                                ].shared.extend(resourceItem as never);
+                            } catch (error) {}
+                            database.field.shared.markField(
+                                item.code,
+                                resourceItem
+                            );
+                            await database.field.shared.extendFieldData(
+                                resourceItem
+                            );
+                            try {
+                                const extended = await database[
+                                    item.template as ResourceTable
+                                ].shared.extend(resourceItem as never);
+                                resourceItem.url = getResourceUrl(
+                                    extended as SharedTemplate
+                                );
+                            } catch (error) {}
+                            resourceItem._resource = item.template;
+                            resourceItem._resource_alias = item.code;
+                        }
+                        cache.set(item.code, resources);
+                    }
+                }
+            }
+            break;
+        }
+        case "setting": {
+            const settingCoreAccess = await database.setting.core.access.get();
+            const settingCoreBrand = await database.setting.core.brand.get();
+            if (settingCoreBrand.business.uuid) {
+                const business = await database.business.data.get(
+                    settingCoreBrand.business.uuid
+                );
+                if (!business) {
+                    throw `can not find business with uuid ${settingCoreBrand.business.uuid}`;
+                }
+                const extended =
+                    await database.business.shared.extend(business);
+                settingCoreBrand.business = extended;
+            }
+            const settingCoreLink = await database.setting.core.link.get();
+            const settingCoreArticle =
+                await database.setting.core.article.get();
+            const settingCoreImage = await database.setting.core.image.get();
+            const settingCoreRouter = await database.setting.core.router.get();
+            const settingCoreSecurity =
+                await database.setting.core.security.get();
+            const settingCoreSeo = await database.setting.core.seo.get();
+            const settingCoreSocial = await database.setting.core.social.get();
+            const settingCoreStatus = await database.setting.core.status.get();
+            const settingThemeView = await database.setting.theme.view.get();
+            const settingCoreTerminology =
+                await database.setting.core.terminology.get();
+            resourceData = {
+                core: {
+                    access: settingCoreAccess,
+                    article: settingCoreArticle,
+                    brand: settingCoreBrand,
+                    image: settingCoreImage,
+                    language: await (async () => {
+                        const settingCoreLanguage =
+                            await database.setting.core.language.get();
+                        let available: Country[] | null = null;
+                        if (settingCoreLanguage.available) {
+                            available = [];
+                            for (const uuid of settingCoreLanguage.available) {
+                                const countryData =
+                                    await database.country.data.get(uuid);
+                                if (!countryData) {
+                                    throw `can not find country with uuid ${uuid}`;
+                                }
+                                const extended =
+                                    database.country.shared.extend(countryData);
+                                available.push(extended);
+                            }
+                        }
+                        return {
+                            ...settingCoreLanguage,
+                            available
+                        };
+                    })(),
+                    link: settingCoreLink,
+                    linkage: await (async (): Promise<SettingCoreLinkage> => {
+                        const settingCoreLinkage =
+                            await database.setting.core.linkage.get();
+                        if (!settingCoreLinkage.client) {
+                            return settingCoreLinkage as SettingCoreLinkage;
+                        }
+                        const client: SettingCoreLinkage["client"] = [];
+                        for (const item of settingCoreLinkage.client) {
+                            const api = await database.api.data.get(
+                                item.api_uuid
+                            );
+                            if (!api) {
+                                throw `api with uuid ${item.api_uuid} not found`;
+                            }
+                            const extended =
+                                await database.api.shared.extend(api);
+                            client.push({
+                                ...item,
+                                api: extended
+                            });
+                        }
+                        return {
+                            ...settingCoreLinkage,
+                            client
+                        };
+                    })(),
+                    router: settingCoreRouter,
+                    security: settingCoreSecurity,
+                    seo: settingCoreSeo,
+                    social: settingCoreSocial,
+                    status: settingCoreStatus,
+                    terminology: settingCoreTerminology
+                },
+                theme: {
+                    view: settingThemeView
+                }
+            };
+            break;
+        }
+    }
+    switch (resource) {
+        case "file":
+            initializeMediaCache();
+            break;
+    }
+    try {
+        rebuildAliasMap();
+    } catch (error) {}
+    try {
+        rebuildSiteMap();
+    } catch (error) {}
+    try {
+        await cacheResourceLocale(resource);
+    } catch (error) {}
+    cache.delete(resource);
+    cache.set(resource, resourceData);
+    // console.log(
+    //     `initialized resource ${resource} within ${performance.now() - t0} ms`
+    // );
+    return resourceData as T extends Setting
+        ? Setting
+        : (T | Record<string, any>)[];
+}
+
+/**
+ * initializes the whole core cache
+ */
+export async function initialize(): Promise<void> {
+    await initializeListener();
+
+    for (const resource of [
+        "setting",
+        "field",
+        "article",
+        "api",
+        "backup",
+        "business",
+        "cart",
+        "collection",
+        "component",
+        "cookie",
+        "country",
+        "currency",
+        "extension",
+        "file",
+        "gender",
+        "guest",
+        "global",
+        "locale",
+        "mailbox",
+        "member",
+        "membership",
+        "navigation",
+        "order",
+        "page",
+        "payment",
+        "payment_method",
+        "policy",
+        "post",
+        "promotion",
+        "role",
+        "script",
+        "share",
+        "tag",
+        "tax_rate",
+        "theme",
+        "template",
+        "token",
+        "unit",
+        "user",
+        "resource"
+    ]) {
+        await initializeResource(resource, {
+            prefer_cache: true
+        });
+    }
+
+    await buildLocaleCache();
+
+    rebuildAliasMap();
+    rebuildSiteMap();
+}

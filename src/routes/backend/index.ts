@@ -1,0 +1,198 @@
+import type { Resource, Setting, HTTPRequest, HTTPResponse } from "@types";
+
+import express, { type NextFunction } from "express";
+const router = express.Router();
+
+import core from "@src/scripts/core/index.js";
+import { ContextRequestInformationConnectionInit } from "@src/scripts/route/context.js";
+import database from "@src/scripts/database/index.js";
+import route from "@src/scripts/route/index.js";
+import session from "@src/scripts/session/index.js";
+
+import apiRoute from "./api.js";
+import articleRoute from "./article.js";
+import backupRoute from "./backup.js";
+import businessRoute from "./business.js";
+import cartRoute from "./cart.js";
+import collectionRoute from "./collection.js";
+import cookieRoute from "./cookie.js";
+import countryRoute from "./country.js";
+import fieldRoute from "./field.js";
+import fileRoute from "./file.js";
+import globalRoute from "./global.js";
+import localeRoute from "./locale.js";
+import mailboxRoute from "./mailbox.js";
+import meRoute from "./me.js";
+import memberRoute from "./member.js";
+import membershipRoute from "./membership.js";
+import navigationRoute from "./navigation.js";
+import orderRoute from "./order.js";
+import pageRoute from "./page.js";
+import paymentRoute from "./payment.js";
+import paymentMethodRoute from "./payment_method.js";
+import policyRoute from "./policy.js";
+import postRoute from "./post.js";
+import promotionRoute from "./promotion.js";
+import resourceRoute from "./resource.js";
+import roleRoute from "./role.js";
+import scriptRoute from "./script.js";
+import settingRoute from "./setting.js";
+import setupRoute from "./setup.js";
+import signinRoute from "./signin.js";
+import tagRoute from "./tag.js";
+import taxRateRoute from "./tax_rate.js";
+import templateRoute from "./template.js";
+import unitRoute from "./unit.js";
+import userRoute from "./user.js";
+
+router.use(
+    "/*",
+    function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): void {
+        // initialize the connection object for further access
+        res.locals.connection = new ContextRequestInformationConnectionInit(
+            req
+        );
+        next();
+    }
+);
+
+// check if the user has an active and signed in session
+router.use(function (req: HTTPRequest, res: HTTPResponse, next): void {
+    const setting = core.cache.core.get<Setting>("setting");
+    if (!setting.core.status.setup.complete) {
+        res.locals.session.issuer = {
+            backend: {
+                resource: "setup"
+            }
+        };
+        return next();
+    }
+    // if the user is already signed
+    if (!req.session.user && (req.path === "/" || req.path !== "/signin")) {
+        // ignore special cases to prevent infinite loops
+        // case "/" is when the user filled out the sign in form and was redirected to the email confirmation
+        // case "/signin" is when the user comes from the signin email with the signin link
+        // redirect to the landing page to enforce the sign in
+        return res.redirect(`/${setting.core.link.backend.namespace}/signin`);
+    }
+    next();
+});
+
+router.use(function (req: HTTPRequest, res: HTTPResponse, next) {
+    if (
+        req.session.issuer?.backend?.resource !== "setup" &&
+        req.session.signin?.backend &&
+        req.session.issuer?.backend?.uuid
+    ) {
+        session.registry.register(
+            req.sessionID,
+            req.session.issuer.backend.resource,
+            req.session.issuer.backend.uuid
+        );
+    }
+    next();
+});
+
+router.use(function (req: HTTPRequest, res: HTTPResponse, next) {
+    const contextCached = core.cache.session.get(
+        req.sessionID,
+        "backend",
+        false
+    );
+    if (!contextCached || contextCached._clear) {
+        route.context.getUser(res.locals, req);
+        core.cache.session.set(req.sessionID, res.locals, "backend");
+    } else {
+        contextCached.connection = res.locals.connection;
+        res.locals = contextCached;
+    }
+    if (res.locals._tmp) {
+        delete res.locals._tmp;
+    }
+    next();
+});
+
+router.use(
+    "/*",
+    function (req: HTTPRequest, res: HTTPResponse, next: NextFunction) {
+        const setting = core.cache.core.get<Setting>("setting");
+        if (setting.core.status.setup.complete || req.params[0] === "setup") {
+            return next();
+        }
+        return res.redirect(`/${setting.core.link.backend.namespace}/setup`);
+    }
+);
+
+router.use("/setup", setupRoute);
+
+// dashboard
+router.get("/", async function (req: HTTPRequest, res) {
+    res.render("site/index", {
+        event: await database.event.all.get(),
+        session_active: await database.session.all.get()
+    });
+});
+
+router.use("/article", articleRoute);
+router.use("/api", apiRoute);
+router.use("/business", businessRoute);
+router.use("/backup", backupRoute);
+router.use("/cart", cartRoute);
+router.use("/collection", collectionRoute);
+router.use("/cookie", cookieRoute);
+router.use("/country", countryRoute);
+router.use("/field", fieldRoute);
+router.use("/file", fileRoute);
+router.use("/global", globalRoute);
+router.use("/locale", localeRoute);
+router.use("/mailbox", mailboxRoute);
+router.use("/me", meRoute);
+router.use("/member", memberRoute);
+router.use("/membership", membershipRoute);
+router.use("/navigation", navigationRoute);
+router.use("/order", orderRoute);
+router.use("/page", pageRoute);
+router.use("/payment", paymentRoute);
+router.use("/payment_method", paymentMethodRoute);
+router.use("/policy", policyRoute);
+router.use("/post", postRoute);
+router.use("/promotion", promotionRoute);
+router.use("/resource", resourceRoute);
+router.use("/role", roleRoute);
+router.use("/script", scriptRoute);
+router.use("/signin", signinRoute);
+router.use("/tag", tagRoute);
+router.use("/tax_rate", taxRateRoute);
+router.use("/template", templateRoute);
+router.use("/unit", unitRoute);
+router.use("/user", userRoute);
+router.use("/setting", settingRoute);
+
+router.use(
+    "/:resource/:action?",
+    function (req: HTTPRequest, res: HTTPResponse, next: NextFunction) {
+        const resourceAvailable: Resource[] = core.cache.core.get("resource");
+        const resourceRequest = resourceAvailable.find(function (item) {
+            return item.code === req.params.resource;
+        });
+        if (!resourceRequest) {
+            return next();
+        }
+        switch (req.params.action) {
+            case "edit":
+                res.render(`site/${resourceRequest.template}/edit`, {
+                    _resource: resourceRequest
+                });
+                break;
+            case undefined:
+                res.render(`site/${resourceRequest.template}/index`, {
+                    _resource: resourceRequest
+                });
+                break;
+            default:
+                return next();
+        }
+    }
+);
+
+export default router;

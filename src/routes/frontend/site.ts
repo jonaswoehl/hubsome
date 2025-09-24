@@ -1,0 +1,415 @@
+import type {
+    ResourceIdentifier,
+    Site,
+    Slug,
+    Token,
+    HTTPRequest,
+    HTTPResponse,
+    Article,
+    Business,
+    Member,
+    SharedTemplate,
+    Resource,
+    Page,
+    Post,
+    SessionCache,
+    ResourceTable,
+    ResourceBase,
+    SessionIssuer
+} from "@types";
+
+import express from "express";
+const router = express.Router();
+
+import { Status } from "@src/scripts/shared/status.js";
+import core from "@src/scripts/core/index.js";
+import route from "@src/scripts/route/index.js";
+import shared from "@src/scripts/shared/index.js";
+import theme from "@src/scripts/theme/index.js";
+import { getRenderingSiteLayout } from "@src/scripts/theme/active.js";
+import hook from "@src/scripts/hook/index.js";
+import { getResourceUrl } from "@src/scripts/route/site.js";
+import { getDefault } from "@src/scripts/locale/shared.js";
+
+/**
+ * assigns custom slugs to their according resource/alias
+ */
+export const aliasMap: Map<Slug, ResourceIdentifier> = new Map();
+
+/**
+ * map of all slugs of pages and posts and the according resource data
+ */
+export const siteMap: Map<Slug, Site> = new Map();
+
+/**
+ * initializes the alias map object and extends all applicable resource datasets with an url property
+ */
+export function rebuildAliasMap() {
+    aliasMap.clear();
+    const resourcesToProcess = ["article", "business", "member"];
+    for (const resource of resourcesToProcess) {
+        for (const item of core.cache.core.get<SharedTemplate>(resource) ??
+            []) {
+            if (!item.slug || !item.page_uuid) {
+                continue;
+            }
+            aliasMap.set(item.slug, resource);
+            try {
+                item.url = getResourceUrl(item);
+            } catch (error) {}
+        }
+    }
+    for (const resource of core.cache.core.get<Resource>("resource") ?? []) {
+        for (const resourceItem of core.cache.core.get<SharedTemplate>(
+            resource.code
+        ) ?? []) {
+            if (!resourceItem.slug || !resourceItem.page_uuid) {
+                continue;
+            }
+            aliasMap.set(resourceItem.slug, resource.code);
+            try {
+                resourceItem.url = getResourceUrl(resourceItem);
+            } catch (error) {}
+        }
+    }
+}
+
+/**
+ * intializes the sitemap map object
+ */
+export function rebuildSiteMap() {
+    siteMap.clear();
+    for (const resource of ["page", "post"]) {
+        for (const resourceData of core.cache.core.get<Page | Post>(resource) ??
+            []) {
+            siteMap.set(resourceData.slug, resourceData);
+        }
+    }
+}
+
+/**
+ * checks if the frontend was set to private mode via the backend
+ */
+function accessIsPrivate(req: HTTPRequest, res: HTTPResponse): boolean {
+    const setting = core.cache.core.get("setting");
+    if (
+        !setting.core.access.private.active ||
+        res.locals.session.signin?.private
+    ) {
+        return false;
+    }
+    if (!core.cache.theme.get("view")?.includes("private")) {
+        throw `mising 'private' view`;
+    }
+    res.locals.inject = {
+        header: route.inject.getSiteHeader(),
+        footer: route.inject.getSiteFooter(null, req.sessionID)
+    };
+    return true;
+}
+
+/**
+ * checks, wether the request contains generally valid preview credentials
+ */
+function isPreviewAccess(req: HTTPRequest): boolean {
+    if (!req.query["@hubsome-preview"]) {
+        return false;
+    }
+    const tokens: Token[] = core.cache.core.get("token");
+    if (
+        !tokens?.some(function (item) {
+            return (
+                item.type === "preview" &&
+                item.token === req.query["@hubsome-preview"]
+            );
+        })
+    ) {
+        return false;
+    }
+    return true;
+}
+
+/**
+ * checks, wether the already validated preview credentials match the requested site
+ */
+function isValidPreviewAccess(siteData: Site, req: HTTPRequest): boolean {
+    const tokens: Token[] = core.cache.core.get("token");
+    return tokens?.some(function (item) {
+        return (
+            req.query["@hubsome-preview"] === item.token &&
+            item.resource === siteData._resource &&
+            item.resource_uuid === siteData.uuid
+        );
+    });
+}
+
+type PrivateRenderingOptions = {
+    layout: "private" | "default";
+    title: string;
+};
+
+function getPrivateRenderingOptions(): PrivateRenderingOptions {
+    return {
+        layout: core.cache.theme.get("layout")?.includes("private")
+            ? "private"
+            : "default",
+        title: "Privat"
+    };
+}
+
+router.get("/*", async function (req: HTTPRequest, res: HTTPResponse) {
+    const localeAssigned = res.locals.connection.request.locale;
+    if (!localeAssigned) {
+        throw "no locale assigned";
+    }
+    const routeItem = shared.slug.getRouteItem(req.params["0"], localeAssigned);
+    let { slug, param, valid } = shared.slug.extractFromRouteItem(routeItem);
+    switch (slug) {
+        case "index":
+            return res.redirect(`/${localeAssigned}`);
+        case null:
+            slug = "index";
+            valid = true;
+            break;
+    }
+    const resourceAlias: SharedTemplate | null = (() => {
+        const sessionCache = core.cache.session.get(req.sessionID, "frontend");
+        if (!sessionCache) {
+            return null;
+        }
+        const aliasResource = aliasMap.get(slug);
+        if (!aliasResource) {
+            return null;
+        }
+        return (
+            (sessionCache[aliasResource as ResourceTable]?.find((item) => {
+                return item.slug === slug;
+            }) as SharedTemplate) ?? null
+        );
+    })();
+    let isAliasCall = false;
+    try {
+        if (!valid) {
+            // the request had a slug, but it was invalid
+            throw new Status(404, null, `invalid request slug ${slug}`);
+        }
+        res.locals.connection.request.param = param;
+        // initialize the variable that will hold the compiled html to be insertend in the {{{content}}} block in the view
+        try {
+            const previewAccess = isPreviewAccess(req);
+            if (resourceAlias) {
+                if (!previewAccess && !resourceAlias.active) {
+                    throw new Status(403);
+                }
+                if (!resourceAlias.page_uuid) {
+                    throw new Status(
+                        404,
+                        null,
+                        "no render template uuid defined"
+                    );
+                }
+                isAliasCall = true;
+                const renderPageData = core.cache.core.getResourceByKey<Page>(
+                    "page",
+                    "uuid",
+                    resourceAlias.page_uuid
+                );
+                slug = renderPageData.slug;
+            }
+            const siteData = siteMap.get(slug);
+            if (!siteData) {
+                throw new Status(
+                    404,
+                    null,
+                    `slug ${slug} not existing in internal sitemap`
+                );
+            }
+            const validPreviewAccess = isValidPreviewAccess(siteData, req);
+            if (!validPreviewAccess) {
+                // check the necessary permissions and re-route if necessary
+                processPermission(siteData);
+            }
+            // check if the page belongs to a collection and re-route if necessary
+            processCollection(siteData);
+            // render the page to the client
+            const sessionCache = core.cache.session.get(
+                res.locals.session.id,
+                "frontend"
+            );
+            if (!sessionCache) {
+                throw "";
+            }
+            if (!sessionCache.session.issuer?.frontend?.resource) {
+                throw "";
+            }
+            let siteDataForIssuer = (
+                sessionCache?.session.signin?.frontend && !validPreviewAccess
+                    ? sessionCache.session[
+                          sessionCache.session.issuer.frontend
+                              .resource as SessionIssuer
+                      ]
+                    : sessionCache
+            )?.[siteData._resource].find(function (item: Site) {
+                return item.slug === slug;
+            });
+            if (!isValidPreviewAccess && !siteDataForIssuer) {
+                throw new Status(403);
+            }
+            if (
+                (res.locals.session.locale &&
+                    res.locals.session.locale !== localeAssigned) ||
+                getDefault() !== localeAssigned
+            ) {
+                siteDataForIssuer = core.cache.core
+                    .get<SharedTemplate>(siteData._resource, localeAssigned)
+                    .find(function (item) {
+                        return item.slug === slug;
+                    });
+            }
+            res.locals.connection.request.resource =
+                siteDataForIssuer._resource;
+            res.locals.connection.request.resource_uuid =
+                siteDataForIssuer.uuid;
+            res.locals.connection.request.resource_slug =
+                siteDataForIssuer.slug;
+            res.locals.connection.request.site = siteDataForIssuer;
+            const isPrivate = accessIsPrivate(req, res);
+            if (!validPreviewAccess && isPrivate) {
+                return res.render("private", getPrivateRenderingOptions());
+            }
+            return renderSite(siteDataForIssuer);
+        } catch (error) {
+            throw error;
+        }
+
+        /**
+         * checks with a given page or post dataset, if within the scope of the current request the requester has permission to access the site
+         */
+        function processPermission(siteData: Site) {
+            if (!siteData.published) {
+                throw new Status(404, null, "site not published");
+            }
+            if (!res.locals.session.issuer?.frontend?.resource) {
+                throw "";
+            }
+            const issuerData = core.cache.core.getResourceByKey<ResourceBase>(
+                res.locals.session.issuer?.frontend?.resource,
+                "uuid",
+                res.locals.session.issuer?.frontend?.uuid
+            );
+            const passesPolicy = hook["policy/verify"](siteData, issuerData);
+            if (!passesPolicy) {
+                throw new Status(403);
+            }
+            if (!siteData.restricted) {
+                return true;
+            }
+            // check if the member is already signed in by checking the session store
+            if (req.session.signin?.frontend) {
+                return true;
+            }
+            // check if a signin page is registered in the database
+            if (!siteMap.has("signin")) {
+                throw new Status(
+                    404,
+                    null,
+                    "signin site not found in internal sitemap"
+                );
+            }
+            // redirecting to dedicated signin page
+            if (req.originalUrl !== `/${localeAssigned}/signin`) {
+                let redirectString = `/${localeAssigned}/signin`;
+                if (req.originalUrl !== `/${localeAssigned}`) {
+                    redirectString += `?redirect=${encodeURIComponent(
+                        req.originalUrl
+                    )}`;
+                }
+                return res.redirect(redirectString);
+            }
+        }
+
+        /**
+         * shared function for redirecting to the appropriate collection, if applicable
+         */
+        function processCollection(siteData: Site) {
+            // evaluate wether there are any collections to process
+            // to prevent infinite loops, make sure that a collection redirect is only done
+            if (routeItem && routeItem.length <= 1) {
+                // resolve the actual apge url including possible collections
+                let url = route.site.getUrl(siteData, localeAssigned);
+                if (isAliasCall && resourceAlias) {
+                    url = `/${url.split("/").slice(1, -1).join("/")}/${
+                        resourceAlias.slug
+                    }`;
+                }
+                // check if the final url contains a collection (2 or more "/")
+                if (/\/.*\/.*\//g.test(url)) {
+                    if (req.query) {
+                        url += "?";
+                        for (const key in req.query) {
+                            url += `${key}=${req.query[key]}&`;
+                        }
+                        url = url.replace(/(\&|\?)$/gm, "");
+                    }
+                    // if a collection was detected, redirect to the proper url
+                    return res.redirect(url);
+                }
+            }
+        }
+    } catch (error) {
+        const isPrivate = accessIsPrivate(req, res);
+        if (isPrivate) {
+            return res.render("private", getPrivateRenderingOptions());
+        }
+        const statusSiteData = core.cache.core.getResourceByKey<Page>(
+            "page",
+            "slug",
+            "status"
+        );
+        return await renderSite(statusSiteData, {
+            status: error
+        });
+    }
+
+    /**
+     * shared function for rendering a page using the data from the database
+     */
+    async function renderSite(siteData: Site, context?: any): Promise<void> {
+        res.locals.inject = {
+            header: route.inject.getSiteHeader(siteData, resourceAlias),
+            footer: route.inject.getSiteFooter(siteData, req.sessionID)
+        };
+        core.cache.session.set(req.sessionID, res.locals, "frontend");
+
+        return res.render(
+            theme.active.getRenderingSiteView(siteData),
+            {
+                layout: getRenderingSiteLayout(siteData),
+                slug,
+                compile: {
+                    content: siteData.html ?? ""
+                },
+                data: {
+                    context: isAliasCall ? resourceAlias : siteData
+                },
+                ...context
+            },
+            async function (error, html) {
+                if (error) {
+                    const statusSiteData =
+                        core.cache.core.getResourceByKey<Page>(
+                            "page",
+                            "slug",
+                            "status"
+                        );
+                    return await renderSite(statusSiteData, {
+                        status: error
+                    });
+                }
+                return res.send(html);
+            }
+        );
+    }
+});
+
+export default router;

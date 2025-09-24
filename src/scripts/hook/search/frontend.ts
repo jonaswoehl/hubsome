@@ -1,0 +1,113 @@
+import type {
+    ResourceIdentifier,
+    SearchOptions,
+    SessionCache,
+    SessionData,
+    SessionId
+} from "@src/types/index.js";
+
+import core from "@src/scripts/core/index.js";
+import database from "@src/scripts/database/index.js";
+import shared from "@src/scripts/shared/index.js";
+
+export default async function (
+    sessionId: SessionId,
+    query: string,
+    options?: SearchOptions
+): Promise<Record<string, any>> {
+    if (!query) {
+        throw "no query parameter defined";
+    }
+    const sessionData = await database.session.data.getBySessionId(sessionId);
+    if (!sessionData) {
+        throw `no session data found for session ${sessionId}`;
+    }
+    if (!sessionData.data.issuer?.frontend) {
+        throw "can not determine issuer of frontend session";
+    }
+    const cacheSession = core.cache.session.get(sessionId, "frontend", false);
+    if (!cacheSession) {
+        throw `no session cache for session ${sessionId} found`;
+    }
+    // @ts-ignore
+    const cache: Record<ResourceIdentifier, any> = options?.core
+        ? cacheSession
+        : (cacheSession.session[
+              sessionData.data.issuer.frontend.resource as keyof SessionData
+          ] ?? {});
+    const result: Record<ResourceIdentifier, Set<Record<string, any>>> = {};
+    if (!shared.regex.validSearchCharacter.test(query)) {
+        throw "invalid search query";
+    }
+    for (const parentKey in cache) {
+        if (Array.isArray(cache[parentKey]) === false) {
+            continue;
+        }
+        if (
+            options?.resource &&
+            options?.resource.includes(parentKey) === false
+        ) {
+            continue;
+        }
+        // initialize the set inside the results object
+        // needs to be a set since an item can match for multiple properties (e.g. "name", "description" if they both contain the article name)
+        // may be empty after the filtering if not matches where found
+        result[parentKey] = new Set();
+        // initialize the array that will hold all properties that will be filtered for
+        const targetProperty =
+            options?.property ?? getSearchProperty(parentKey);
+        // iterate over the filterable properties to check for matches
+        for (const targetPropertyItem of targetProperty) {
+            // iterate over all searchable resources
+            if (cache[parentKey] !== null) {
+                for (const cacheItem of cache[parentKey]) {
+                    // check if the desired property is a searchable string and check if the query matches
+                    if (
+                        typeof cacheItem[targetPropertyItem] === "string" &&
+                        cacheItem[targetPropertyItem]
+                            .toLowerCase()
+                            .includes(query.toLowerCase())
+                    ) {
+                        // if a match was found the respective item appended to the result object
+                        result[parentKey].add(cacheItem);
+                    }
+                }
+            }
+        }
+    }
+    let resultSanitized: Record<ResourceIdentifier, Record<string, any>[]> = {};
+    for (const key in result) {
+        resultSanitized[key] = Array.from(result[key] ?? []);
+    }
+    if (options?.limit_resource && options?.resource) {
+        for (const resource of options.resource) {
+            if (!resultSanitized[resource]) {
+                continue;
+            }
+            resultSanitized[resource].length = options.limit_resource;
+        }
+    }
+    return resultSanitized;
+}
+
+function getSearchProperty(resource: ResourceIdentifier): string[] {
+    const property = [];
+    switch (resource) {
+        case "article":
+            property.push("uuid", "reference_number", "name", "description");
+            break;
+        case "business":
+            property.push("uuid", "reference_number", "alias", "name", "city");
+            break;
+        case "file":
+            property.push("uuid", "name", "display_name", "description");
+            break;
+        case "page":
+            property.push("uuid", "url", "title", "html", "slug");
+            break;
+        case "post":
+            property.push("uuid", "url", "title", "html", "slug");
+            break;
+    }
+    return property;
+}

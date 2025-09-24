@@ -1,0 +1,125 @@
+import type { ExtendableResource, Template, TemplateRaw } from "@types";
+
+import fs from "fs/promises";
+import path from "path";
+import url from "url";
+const currentDirectory = url.fileURLToPath(new URL(".", import.meta.url));
+
+import { extend as sharedExtend } from "@src/scripts/database/shared/data.js";
+import shared from "@src/scripts/shared/index.js";
+
+export const typeValid: Template["type"][] = ["view", "layout", "partial"];
+export const kindValid: Template["kind"][] = ["email", "page", "post"];
+
+export const extendableResources: ExtendableResource[] = [
+    {
+        resource: "template",
+        code: "parent"
+    }
+];
+
+export async function extend(templateItem: TemplateRaw): Promise<Template> {
+    await sharedExtend(templateItem, "template", extendableResources);
+    try {
+        if (!templateItem.js) {
+            throw "no js found";
+        }
+        templateItem.js_minified =
+            (await shared.minify.minifyJS(templateItem.js)) ?? null;
+    } catch (error) {
+        templateItem.js_minified = null;
+    }
+    try {
+        if (!templateItem.css) {
+            throw "no css found";
+        }
+        templateItem.css_minified = shared.minify.minifyCSS(templateItem.css);
+    } catch (error) {
+        templateItem.css_minified = null;
+    }
+    templateItem._resource = "template";
+    return templateItem as Template;
+}
+
+export async function getDefault(
+    type: Template["type"],
+    kind: Template["kind"],
+    code: Template["code"]
+): Promise<{
+    type: Template["type"];
+    kind: Template["kind"];
+    code: Template["code"];
+    name: Template["name"];
+    html: Template["html"];
+    css: Template["css"];
+    js: Template["js"];
+    parent: null;
+    inline_css: Template["inline_css"];
+    default: Template["default"];
+}> {
+    const filePathHTML = path.resolve(
+        currentDirectory,
+        `./default/${type}/${kind}/${code}.hbs`
+    );
+    const filePathCSS = path.resolve(
+        currentDirectory,
+        `./default/${type}}/${kind}/${code}.css`
+    );
+    const filePathJS = path.resolve(
+        currentDirectory,
+        `./default/${type}}/${kind}/${code}.js`
+    );
+    try {
+        await fs.access(filePathHTML);
+    } catch (error) {
+        throw `no file found at ${filePathHTML}`;
+    }
+    const html =
+        (await fs.readFile(filePathHTML, { encoding: "utf-8" })) ?? null;
+    let css = null;
+    let js = null;
+    try {
+        css = await fs.readFile(filePathCSS, { encoding: "utf-8" });
+    } catch (error) {}
+    try {
+        js = await fs.readFile(filePathJS, { encoding: "utf-8" });
+    } catch (error) {}
+    let name;
+    switch (code) {
+        case "signin":
+            name = "Anmeldung";
+            break;
+        case "signup":
+            name = "Registrierung";
+            break;
+        case "password_reset":
+            name = "Passwort zurücksetzen";
+            break;
+        case "order_created":
+            name = "Bestellung erstellt";
+            break;
+        case "order_updated":
+            name = "Bestellung aktualisiert";
+            break;
+        case "order_cancelled":
+            name = "Bestellung storniert";
+            break;
+        case "index":
+            name = "Index";
+            break;
+        default:
+            throw `${code} is no default template identifier`;
+    }
+    return {
+        type,
+        kind,
+        code,
+        name,
+        html,
+        css,
+        js,
+        parent: null,
+        inline_css: false,
+        default: true
+    };
+}

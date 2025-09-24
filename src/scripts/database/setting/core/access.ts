@@ -1,0 +1,61 @@
+import type { ResourceUUID, SettingCoreAccess, SettingRaw } from "@types";
+
+import connection from "@src/scripts/database/setup/connection.js";
+import { decrypt, encrypt } from "@src/scripts/shared/password.js";
+
+export class Init implements SettingCoreAccess {
+    frontend: SettingCoreAccess["frontend"];
+    backend: SettingCoreAccess["backend"];
+    private: SettingCoreAccess["private"];
+    constructor() {
+        ((this.frontend = {
+            member: {
+                active: true,
+                filter: null
+            }
+        }),
+            (this.backend = {
+                user: {
+                    active: true,
+                    filter: null
+                }
+            }),
+            (this.private = {
+                active: false,
+                password: null
+            }));
+    }
+}
+
+export async function get(): Promise<SettingCoreAccess> {
+    const [rows] = await connection.query<SettingRaw[]>(
+        "SELECT * FROM setting WHERE kind=? AND type=?",
+        ["core", "access"]
+    );
+    const settingRow = rows.at(0);
+    if (!settingRow?.data || settingRow.type !== "access") {
+        throw "can not find setting data";
+    }
+    const { data } = settingRow;
+    if (data.private.password && Array.isArray(data.private.password)) {
+        for (const item of data.private.password) {
+            item.value = decrypt(item.value);
+        }
+    }
+    return data;
+}
+
+export async function update(
+    data: SettingCoreAccess,
+    userUuid: ResourceUUID
+): Promise<void> {
+    if (data.private.password && Array.isArray(data.private.password)) {
+        for (const item of data.private.password) {
+            item.value = encrypt(item.value);
+        }
+    }
+    await connection.query(
+        "UPDATE setting SET data=?, updated_by=? WHERE kind=? AND type=?",
+        [JSON.stringify(data), userUuid, "core", "access"]
+    );
+}

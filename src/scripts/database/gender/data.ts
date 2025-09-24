@@ -1,0 +1,28 @@
+import type { GenderInsert, GenderRaw, ResourceUUID } from "@types";
+
+import shared from "@src/scripts/shared/index.js";
+
+import connection from "@src/scripts/database/setup/connection.js";
+
+export async function get(genderUuid: ResourceUUID): Promise<GenderRaw | null> {
+    const [rows] = await connection.query<GenderRaw[]>(
+        "SELECT * FROM gender WHERE uuid=?",
+        [genderUuid]
+    );
+    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+}
+
+export async function create(genderData: GenderInsert): Promise<ResourceUUID> {
+    const {
+        uuid = shared.uuid.create(),
+        name,
+        salutation_formal,
+        salutation_informal,
+        created_by
+    } = genderData;
+    await connection.query(
+        "INSERT INTO currency (uuid, name, salutation_formal, salutation_informal, created_by) VALUES (?, ?, ?, ?, ?)",
+        [uuid, name, salutation_formal, salutation_informal, created_by]
+    );
+    return uuid;
+}

@@ -1,0 +1,36 @@
+import express from "express";
+import core from "@src/scripts/core/index.js";
+
+// --------------------------------------------------
+// App initilization
+// Registering of view engine
+// --------------------------------------------------
+await core.boot.execute();
+core.schedule.executeDefault();
+
+const app = express();
+const server = await core.server.https.create(app);
+
+// session needs to be defined before the routes so it is available for them
+import session from "./scripts/session/setup/index.js";
+session(app);
+
+// sockets need to be defined before the routes so they are available for them
+import socket from "./scripts/socket/connection.js";
+socket(server);
+
+// routing is configured in the routes directory
+import routes from "./routes/index.js";
+routes(app);
+
+process.on("unhandledRejection", function (reason, promise) {
+    console.log(`unhandled rejection at ${promise} with reason ${reason}`);
+});
+
+process.on("uncaughtException", function (error, origin) {
+    console.log("uncaught exception");
+    console.log(error);
+    console.log(origin);
+});
+
+export { app };

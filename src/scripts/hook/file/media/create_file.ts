@@ -1,0 +1,345 @@
+import type { File, FileMedia, ResourceUUID } from "@src/types/index.js";
+import type { FormatEnum } from "sharp";
+import type { Stats } from "fs";
+
+import path from "path";
+import fs from "fs/promises";
+
+import core from "@src/scripts/core/index.js";
+import database from "@src/scripts/database/index.js";
+import file from "@src/scripts/file/index.js";
+import shared from "@src/scripts/shared/index.js";
+import { rebuildAliasMap } from "@src/routes/frontend/site.js";
+import * as config from "@src/config.js";
+
+const mediaTypeValid = ["avatar", "cover", "custom", "favicon", "banner"];
+
+export default async function (
+    buffer: Buffer,
+    mediaData: FileMedia,
+    options?: {
+        skip_type_check?: boolean;
+        rebuild_cache?: boolean;
+        source?: string;
+    }
+): Promise<void> {
+    let {
+        type,
+        uuid,
+        resource,
+        name,
+        path: filePath,
+        extension,
+        created_by,
+        resize
+    } = mediaData;
+
+    if (!filePath) {
+        throw "missing path property";
+    }
+
+    if (!options?.skip_type_check) {
+        if (
+            !mediaTypeValid.some(function (item) {
+                return item === type;
+            })
+        ) {
+            throw `media type ${type} is invalid`;
+        }
+    }
+
+    const uuidCreated: ResourceUUID[] = [];
+    const uuidUpdated = [];
+    const mediaRootPath = file.utility.createMediaPathRelative(
+        resource ?? "",
+        uuid ?? "",
+        type
+    );
+    let pathRelative = new RegExp("^" + mediaRootPath, "i").test(filePath)
+        ? filePath
+        : path.join(
+              mediaRootPath,
+              filePath && filePath !== "/" ? filePath : ""
+          );
+    switch (type) {
+        case "favicon": {
+            const sizeFavicon = [
+                {
+                    dimension: 20,
+                    name: "s"
+                },
+                {
+                    dimension: 50,
+                    name: "m"
+                },
+                {
+                    dimension: 100,
+                    name: "l"
+                },
+                {
+                    dimension: 32,
+                    name: "original"
+                }
+            ];
+            for (const { dimension, name } of sizeFavicon) {
+                const bufferFavicon = await file.image.createFavicon(
+                    buffer,
+                    dimension
+                );
+                const fileName = `favicon${name !== "original" ? `_${name}` : ""}`;
+                const pathRelative = "/core/favicon";
+                const pathAbsolute = file.utility.makePathAbsolute(
+                    `${pathRelative}/${fileName}.png`,
+                    "media"
+                );
+                await file.system.writeFile(bufferFavicon, pathAbsolute);
+                const { width, height } =
+                    await file.image.getDimensions(bufferFavicon);
+                if (!width || !height) {
+                    throw "can not determine image dimensions";
+                }
+                const stat = await fs.stat(pathAbsolute);
+                await writeToDatabase({
+                    name: fileName,
+                    extension: "png",
+                    path: pathRelative,
+                    stat,
+                    width,
+                    height
+                });
+            }
+            break;
+        }
+        case "banner":
+            name = "banner";
+            pathRelative = "/core/banner";
+            resize = true;
+        case "custom": {
+            if (resize) {
+                await resizeMedia();
+                break;
+            }
+            if (!name) {
+                throw "no file name provided";
+            }
+            const pathAbsolute = file.utility.makePathAbsolute(
+                path.join(pathRelative, `${name}.${extension}`),
+                "media"
+            );
+            await file.system.writeFile(buffer, pathAbsolute);
+            const stat = await fs.stat(pathAbsolute);
+            const uuid = shared.uuid.create();
+            await writeToDatabase({
+                uuid,
+                name,
+                extension,
+                path: pathRelative,
+                stat
+            });
+            uuidCreated.push(uuid);
+            break;
+        }
+        default: {
+            if (options?.source === "field") {
+                if (resize) {
+                    await resizeMedia();
+                    break;
+                }
+                const pathAbsolute = file.utility.makePathAbsolute(
+                    path.join(pathRelative, `${type}.${extension}`),
+                    "media"
+                );
+                await file.system.writeFile(buffer, pathAbsolute);
+                const stat = await fs.stat(pathAbsolute);
+                const uuid = shared.uuid.create();
+                const fileExisting =
+                    await database.file.data.getByNameExtensionAndPath(
+                        type,
+                        extension,
+                        pathRelative
+                    );
+                await writeToDatabase({
+                    uuid,
+                    name: type,
+                    extension,
+                    path: pathRelative,
+                    stat
+                });
+                if (fileExisting) {
+                    uuidUpdated.push(fileExisting.uuid);
+                } else {
+                    uuidCreated.push(uuid);
+                }
+                break;
+            }
+            await resizeMedia();
+            break;
+        }
+    }
+
+    async function resizeMedia() {
+        const originalFileUuid = shared.uuid.create();
+        const imageConvertSize = await database.setting.core.image.getSize();
+        for (const convertExtension of config.file.media.convert) {
+            const fileNameRoot = type === "custom" ? name : type;
+            if (!fileNameRoot) {
+                throw "can not find file root name";
+            }
+            for (const size of imageConvertSize) {
+                const fileName = `${fileNameRoot}_${size.name}`;
+                const pathAbsolute = file.utility.makePathAbsolute(
+                    path.join(pathRelative, `${fileName}.${convertExtension}`),
+                    "media"
+                );
+                if (!size.width) {
+                    throw "can not find with definition";
+                }
+                const bufferResize = await file.image.resize(
+                    buffer,
+                    extension as keyof FormatEnum,
+                    convertExtension,
+                    size.width
+                );
+                await file.system.writeFile(bufferResize, pathAbsolute);
+                const stat = await fs.stat(pathAbsolute);
+                const { width, height } =
+                    await file.image.getDimensions(bufferResize);
+                if (!width || !height) {
+                    throw "can not determine image dimensions";
+                }
+                await writeToDatabase({
+                    name: fileName,
+                    extension: convertExtension,
+                    path: pathRelative,
+                    stat,
+                    resize: "version",
+                    width,
+                    height
+                });
+            }
+            const pathAbsolute = file.utility.makePathAbsolute(
+                path.join(pathRelative, `${fileNameRoot}.${convertExtension}`),
+                "media"
+            );
+            const bufferConvert = await file.image.convert(
+                buffer,
+                extension as keyof FormatEnum,
+                convertExtension
+            );
+            await file.system.writeFile(bufferConvert, pathAbsolute);
+            const stat = await fs.stat(pathAbsolute);
+            const isOriginal = convertExtension === "png";
+            await writeToDatabase({
+                uuid: isOriginal ? originalFileUuid : null,
+                name: fileNameRoot,
+                extension: convertExtension,
+                path: pathRelative,
+                stat,
+                resize: isOriginal ? "original" : "version"
+            });
+        }
+        uuidCreated.push(originalFileUuid);
+        await database.resource_has_resource.all.update(
+            "file",
+            originalFileUuid,
+            "version",
+            uuidCreated.map(function (item) {
+                return {
+                    target_resource_uuid: item,
+                    target_resource: "file",
+                    config: null
+                };
+            })
+        );
+    }
+
+    async function writeToDatabase(fileData: {
+        uuid?: File["uuid"] | null;
+        name: File["name"];
+        extension: File["extension"];
+        path: File["path"];
+        stat: Stats;
+        resize?: "original" | "version";
+        height?: number;
+        width?: number;
+    }): Promise<void> {
+        const { uuid, name, extension, path, stat, resize, height, width } =
+            fileData;
+        const fileExisting = await database.file.data.getByNameExtensionAndPath(
+            name,
+            extension,
+            path
+        );
+        if (fileExisting) {
+            const fileDataReplacement = {
+                uuid: fileExisting.uuid,
+                name,
+                display_name: fileExisting.display_name,
+                description: fileExisting.description,
+                size: stat.size,
+                config: fileExisting.config,
+                active: fileExisting.active,
+                updated_by: created_by
+            };
+            await database.file.data.replace(fileDataReplacement);
+            uuidUpdated.push(fileExisting.uuid);
+            return;
+        }
+        let config: File["config"] | null = null;
+        const insertUuid = uuid ?? shared.uuid.create();
+        switch (resize) {
+            case "original":
+                config = {
+                    original: true
+                };
+                break;
+            case "version":
+                if (!height) {
+                    throw "missing height";
+                }
+                if (!width) {
+                    throw "missing width";
+                }
+                config = {
+                    hidden: true,
+                    width,
+                    height
+                };
+                uuidCreated.push(insertUuid);
+                break;
+        }
+        await database.file.data.create({
+            uuid: insertUuid,
+            name,
+            kind: "media",
+            type: "file",
+            path,
+            size: stat.size,
+            extension,
+            config: config ?? undefined,
+            created_at: stat.ctime,
+            created_by
+        });
+    }
+
+    // allow control over caching
+    if (
+        !options ||
+        options.rebuild_cache === undefined ||
+        options.rebuild_cache === true
+    ) {
+        if (uuidCreated.length > 0) {
+            for (const uuid of uuidCreated) {
+                await core.cache.core.addResource("file", uuid);
+            }
+        }
+        if (uuidUpdated.length > 0) {
+            for (const uuid of uuidUpdated) {
+                await core.cache.core.updateResource("file", uuid);
+            }
+        }
+        await core.cache.session.rebuild();
+        core.cache.media.initializeCache();
+        rebuildAliasMap();
+    }
+}

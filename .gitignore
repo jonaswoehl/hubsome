@@ -14,3 +14,5 @@ content/media
 *.key*
 # minified files
 *.min.*
+
+dist

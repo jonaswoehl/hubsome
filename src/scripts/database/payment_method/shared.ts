@@ -1,0 +1,102 @@
+import type {
+    InvoicePaymentMethodConfig,
+    PaymentMethod,
+    PaypalPaymentMethodConfig
+} from "@types";
+
+import { decrypt } from "@src/scripts/shared/password.js";
+
+export type TypeValid = {
+    id: PaymentMethod["type"];
+    name: string;
+};
+
+export const typeValid: TypeValid[] = [
+    {
+        id: "invoice",
+        name: "Rechnung"
+    },
+    {
+        id: "pre_payment",
+        name: "Vorkasse"
+    },
+    {
+        id: "cash",
+        name: "Barzahlung"
+    },
+    {
+        id: "paypal",
+        name: "PayPal"
+    }
+];
+
+export class PayPalConfigInit {
+    client_id: PaypalPaymentMethodConfig["client_id"];
+    client_secret: PaypalPaymentMethodConfig["client_secret"];
+    sandbox: PaypalPaymentMethodConfig["sandbox"];
+    button: PaypalPaymentMethodConfig["button"];
+    constructor() {
+        this.client_id = null;
+        this.client_secret = null;
+        this.sandbox = true;
+        this.button = {
+            layout: "vertical",
+            color: "gold",
+            shape: "rect",
+            label: "paypal",
+            tagline: false
+        };
+    }
+
+    getValidValues(
+        styleOption: keyof PaypalPaymentMethodConfig["button"]
+    ): (string | boolean)[] {
+        switch (styleOption) {
+            case "layout":
+                return ["vertical", "horizontal"];
+            case "color":
+                return ["gold", "blue", "silver", "white", "black"];
+            case "shape":
+                return ["rect", "pill"];
+            case "label":
+                return ["paypal", "checkout", "buynow", "pay", "installment"];
+            case "tagline":
+                return [true, false];
+        }
+    }
+
+    validateValue(
+        styleOption: keyof PaypalPaymentMethodConfig["button"],
+        value: string | boolean
+    ) {
+        return this.getValidValues(styleOption).includes(value);
+    }
+}
+
+export class InvoiceConfigInit {
+    payment_period: InvoicePaymentMethodConfig["payment_period"];
+    sconto: InvoicePaymentMethodConfig["sconto"];
+    limit: InvoicePaymentMethodConfig["limit"];
+    constructor() {
+        this.payment_period = 14;
+        this.sconto = 0;
+        this.limit = 0;
+    }
+}
+
+export async function extend(
+    paymentMethodItem: PaymentMethod
+): Promise<PaymentMethod> {
+    switch (paymentMethodItem.type) {
+        case "paypal":
+            if (!paymentMethodItem.config.client_secret) {
+                break;
+            }
+            paymentMethodItem.config.client_secret = decrypt(
+                paymentMethodItem.config.client_secret
+            );
+            break;
+    }
+    paymentMethodItem._resource = "payment_method";
+    return paymentMethodItem;
+}

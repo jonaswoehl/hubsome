@@ -1,0 +1,36 @@
+import type { Template, TemplateUpdate } from "@src/types/index.js";
+
+import database from "@src/scripts/database/index.js";
+import core from "@src/scripts/core/index.js";
+import locale from "@src/scripts/locale/index.js";
+import shared from "@src/scripts/shared/index.js";
+
+export default async function (
+    templateData: TemplateUpdate
+): Promise<Template> {
+    const { uuid, code } = templateData;
+    const templateDataCurrent = await database.template.data.get(uuid);
+    if (!templateDataCurrent) {
+        throw `template with uuid ${uuid} not found in database`;
+    }
+    shared.identifier.validate(code);
+    await database.template.data.update(templateData);
+    await database.resource_has_resource.all.updateExtendableResources(
+        "template",
+        templateData,
+        database.template.shared.extendableResources
+    );
+    await core.cache.core.updateResource("template", uuid);
+    const templateUpdated = core.cache.core.getResourceByKey<Template>(
+        "template",
+        "uuid",
+        uuid
+    );
+    await locale.dictionary.indexSite("template", templateUpdated);
+    await core.cache.core.initializeResource("locale");
+    await core.cache.session.rebuild();
+    if (templateData.type === "partial") {
+        core.engine.initializeFrontend();
+    }
+    return templateUpdated;
+}

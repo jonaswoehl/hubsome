@@ -1,0 +1,40 @@
+import express, { type NextFunction } from "express";
+import bodyParser from "body-parser";
+
+const router = express.Router();
+
+import { sendResponse } from "@src/routes/api/shared.js";
+import { initialize } from "@src/scripts/linkage/client.js";
+import type { HTTPRequest, HTTPResponse } from "@types";
+
+router.post(
+    "/initialize",
+    bodyParser.json(),
+    async function (
+        req: HTTPRequest,
+        res: HTTPResponse,
+        next
+    ): Promise<HTTPResponse> {
+        try {
+            const { resource } = req.body;
+            if (!resource) {
+                throw "no resource provided";
+            }
+            if (Array.isArray(resource)) {
+                for (const item of resource) {
+                    await initialize(item);
+                }
+            } else {
+                await initialize(resource);
+            }
+            return sendResponse(req, res, null);
+        } catch (error) {
+            return res.json({
+                status: "error",
+                error
+            });
+        }
+    }
+);
+
+export default router;
