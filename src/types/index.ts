@@ -7,9 +7,9 @@ import type { CpuInfo } from "os";
 import type { Buffer } from "buffer";
 import type { Request, Response, Router } from "express";
 import type { Stats } from "fs";
-import { Socket } from "net";
 import type { IncomingMessage } from "http";
 import type { Engine } from "@src/scripts/core/engine/index.js";
+import hook from "@src/scripts/hook/index.js";
 
 // =================================================================
 // ### Primitive Type Aliases ###
@@ -229,14 +229,14 @@ export type ClientAddDataAttribute = (
 /**
  * gets a permanently set session value
  */
-export type GetValue = (namespace: keyof SessionCache) => any;
+export type GetValue = (namespace: string) => any;
 
 /**
  * permanently sets a session value
  */
 export type SetValue = (
-    namespace: keyof SessionCache,
-    value: any | null
+    namespace: string,
+    value: any
 ) => void;
 
 /**
@@ -539,7 +539,7 @@ export interface ContextShared {
         localize: Function;
         isSupported: Function;
     };
-    hook: any;
+    hook: typeof hook;
     session: {
         id: SessionId;
         getIssuer: SessionGetIssuer;
