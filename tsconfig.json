@@ -15,6 +15,7 @@
             "node"
         ],
         // Other Outputs
+        "composite": true,
         "sourceMap": true,
         "declaration": true,
         "declarationMap": true,
