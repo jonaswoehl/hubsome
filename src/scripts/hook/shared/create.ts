@@ -1,13 +1,13 @@
-import type { ResourceIdentifier, SharedTemplate } from "@src/types/index.js";
+import type { ResourceIdentifier, SharedTemplate, SharedTemplateInsert } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 
-export default async function (
-    sharedData: SharedTemplate,
+export default async function<T extends SharedTemplateInsert, K extends SharedTemplate> (
+    sharedData: T | SharedTemplateInsert,
     resourceCode: ResourceIdentifier
-): Promise<SharedTemplate> {
+): Promise<K | SharedTemplate> {
     const uuid = await database.shared.data.create(sharedData, resourceCode);
     const fieldsExtracted = await hook["field/extract"](
         resourceCode,

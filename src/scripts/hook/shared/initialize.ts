@@ -9,10 +9,10 @@ import core from "@src/scripts/core/index.js";
 import shared from "@src/scripts/shared/index.js";
 import hook from "@src/scripts/hook/index.js";
 
-export default async function (
-    sharedData: SharedTemplateUpdate,
+export default async function<T extends Record<string,any>> (
+    sharedData: T | SharedTemplateUpdate,
     resourceCode: ResourceIdentifier
-): Promise<SharedTemplate | void> {
+): Promise<T | SharedTemplate | void> {
     const { uuid, slug } = sharedData;
     const dataCurrent = await (async function () {
         if (!uuid && !slug) {
@@ -48,7 +48,7 @@ export default async function (
             {
                 ...dataCurrent,
                 ...sharedData
-            },
+            } as SharedTemplateUpdate,
             resourceCode
         );
     } else {
