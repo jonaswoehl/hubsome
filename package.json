@@ -23,7 +23,7 @@
         "clean": "rimraf dist",
         "build:ts": "tsc",
         "build:assets": "copyfiles -u 1 \"src/**/*.!(ts)\" dist",
-        "build": "npm run clean && tsc && tsc-alias && npm run build:assets",
+        "build": "npm run clean && tsc --build --clean && tsc --build && tsc-alias && npm run build:assets",
         "start": "node --trace-uncaught dist/index.js"
     },
     "dependencies": {
