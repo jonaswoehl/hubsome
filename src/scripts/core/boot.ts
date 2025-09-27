@@ -122,19 +122,19 @@ async function buildCache(): Promise<void> {
     logPerformance("client scripts", "minified");
     linkage.client.initialize();
     logPerformance("linkage", "initialized");
-    // const extension = core.cache.core.get<Extension>("extension");
-    // const extensionAll = await theme.active.getExtension();
-    // if (extension) {
-    //     for (const item of extension) {
-    //         if (!item.config.setting?.core?.callback?.boot) {
-    //             continue;
-    //         }
-    //         extensionAll[item.code]?.[item.config.setting.core.callback.boot](
-    //             await core.context.shared.get(null, "frontend")
-    //         );
-    //     }
-    // }
-    // setMaintenanceStatus("extension");
+    const extension = core.cache.core.get<Extension>("extension");
+    const extensionAll = await theme.active.getExtension();
+    if (extension) {
+        for (const item of extension) {
+            if (!item.config.setting?.core?.callback?.boot) {
+                continue;
+            }
+            extensionAll[item.code]?.[item.config.setting.core.callback.boot](
+                await core.context.shared.get(null, "frontend")
+            );
+        }
+    }
+    setMaintenanceStatus("extension");
     try {
         await hook["setup/complete"]();
     } catch (error) {}
