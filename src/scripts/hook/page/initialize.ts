@@ -1,4 +1,4 @@
-import type { Page, PageInsert, PageRaw, ResourceBase } from "@types";
+import type { Page, PageInsert, ResourceBase } from "@types";
 
 import fs from "fs/promises";
 
@@ -10,11 +10,11 @@ import shared from "@src/scripts/shared/index.js";
 type PageInitializeOptions = {
     file?: {
         /** file path to the html content, utf-8 encoded */
-        html: string;
+        html?: string | undefined;
         /** file path to the css content, utf-8 encoded */
-        css: string;
+        css?: string | undefined;
         /** file path to the js content, utf-8 encoded */
-        js: string;
+        js?: string | undefined;
         /** if true, changes to the file are automatically synced to the database */
         watch: boolean;
     };
@@ -24,7 +24,9 @@ type PageInitializeOptions = {
  * compares the provided page data with the current database version and overwrites it, if changes are detected
  */
 export default async function (
-    pageData: PageInsert,
+    pageData: PageInsert & {
+        tag?: string[] | null;
+    },
     options?: PageInitializeOptions
 ): Promise<void> {
     if (options?.file?.watch) {

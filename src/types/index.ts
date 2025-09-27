@@ -926,7 +926,7 @@ export interface PageRaw extends RowDataPacket {
     uuid: UUID;
     slug: Slug;
     title: string;
-    description: string;
+    description: string | null;
     html: string;
     css: string;
     js: string;
