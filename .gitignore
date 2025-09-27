@@ -14,5 +14,6 @@ content/media
 *.key*
 # minified files
 *.min.*
-
+#typescript
 dist
+*.tsbuildinfo
