@@ -1,10 +1,10 @@
 import type { ResourceIdentifier } from "@src/types/index.js";
 import { get } from "@src/scripts/core/cache/core.js";
 
-export default function (
+export default function<T> (
     resource: ResourceIdentifier,
-    locale: string,
+    locale?: string,
     clone?: boolean
 ) {
-    return get(resource, locale, clone);
+    return get<T>(resource, locale, clone);
 }
