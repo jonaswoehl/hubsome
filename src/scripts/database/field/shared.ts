@@ -1,6 +1,6 @@
 import type {
-    CoreResource,
     Field,
+    FieldInsert,
     FieldRaw,
     FieldType,
     Resource,
@@ -119,24 +119,20 @@ export const typeDefault: FieldType[] = [
     }
 ];
 
-export async function createResourceField(fieldData: Field): Promise<void> {
-    try {
-        const { resource, code, type } = fieldData;
-        for (const key in fieldData) {
-            if (fieldData[key] === undefined) {
-                throw `missing ${key}`;
-            }
+export async function createResourceField(fieldData: Field | FieldInsert): Promise<void> {
+    const { resource, code, type } = fieldData;
+    for (const key in fieldData) {
+        if (fieldData[key as keyof FieldInsert] === undefined) {
+            throw `missing ${key}`;
         }
-        const fieldType = typeDefault.find(function (item) {
-            return item.uuid === type;
-        });
-        if (!fieldType) {
-            throw "field type not found";
-        }
-        await insertColumn(resource, code, fieldType.sql_type);
-    } catch (error) {
-        throw error;
     }
+    const fieldType = typeDefault.find(function (item) {
+        return item.uuid === type;
+    });
+    if (!fieldType) {
+        throw "field type not found";
+    }
+    await insertColumn(resource, code, fieldType.sql_type);
 }
 
 export async function insertColumn(

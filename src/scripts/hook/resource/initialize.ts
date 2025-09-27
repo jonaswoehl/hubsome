@@ -1,4 +1,4 @@
-import type { Resource } from "@src/types/index.js";
+import type { FieldInsert, Resource, ResourceInsert } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import {
@@ -10,10 +10,25 @@ import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
 
-export default async function (resourceData: Resource): Promise<Resource> {
+interface ResourceInsertModified extends Omit<ResourceInsert, "field"> {
+    field?: Omit<FieldInsert, "resource" | "created_by">[];
+}
+
+export default async function (
+    resourceData: ResourceInsertModified
+): Promise<Resource> {
     if (!resourceData.template) {
         throw "missing resource template";
     }
+
+    const fieldDataInsert = resourceData.field?.map(item => {
+        return {
+            ...item,
+            resource: resourceData.code,
+            created_by: resourceData.created_by
+        }
+    }) ?? null;
+
     const {
         default: { column: schema }
     } = await import(`../../database/${resourceData.template}/setup.js`);
@@ -32,8 +47,11 @@ export default async function (resourceData: Resource): Promise<Resource> {
                 ) {
                     continue;
                 }
-                fieldData.resource = resourceData.code;
-                await hook["field/create"](fieldData);
+                await hook["field/create"]({
+                    ...fieldData,
+                    resource: resourceData.code,
+                    created_by: resourceData.created_by
+                });
             }
             await core.cache.core.initializeResource("field");
         }
@@ -44,7 +62,7 @@ export default async function (resourceData: Resource): Promise<Resource> {
             throw `resource with code ${resourceData.code} not found`;
         }
         const updated = Object.keys(resourceData).some(function (item) {
-            return resourceDataCurrent[item] !== resourceData[item];
+            return resourceDataCurrent[item] !== resourceData[item as keyof ResourceInsert];
         });
         if (updated) {
             await database.resource.data.update({
@@ -63,10 +81,13 @@ export default async function (resourceData: Resource): Promise<Resource> {
     await createTable(resourceData.code, schema);
     const uuid = shared.uuid.create();
     resourceData.uuid = uuid;
-    await database.resource.data.create(resourceData);
+    await database.resource.data.create({
+        ...resourceData,
+        field: fieldDataInsert
+    });
     await core.cache.core.initializeResource("resource");
-    if (resourceData.field && resourceData?.field?.length > 0) {
-        for (const fieldData of resourceData.field) {
+    if (fieldDataInsert) {
+        for (const fieldData of fieldDataInsert) {
             if (!fieldData.resource) {
                 fieldData.resource = resourceData.code;
             }

@@ -2255,7 +2255,7 @@ export interface ResourceInsert {
     backend_component_hidden?: Resource["backend_component_hidden"];
     backend_component_type?: Resource["backend_component_type"];
     created_by: Resource["created_by"];
-    field?: Field[] | null;
+    field?: FieldInsert[] | null;
 }
 
 export interface ResourceUpdate {
