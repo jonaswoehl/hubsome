@@ -382,9 +382,6 @@ export function segmentField(
 }
 
 export function extend(fieldItem: FieldRaw): Field {
-    if (fieldItem.source_option) {
-        fieldItem.source_option = JSON.parse(fieldItem.source_option);
-    }
     fieldItem._resource = "field";
     return fieldItem as Field;
 }

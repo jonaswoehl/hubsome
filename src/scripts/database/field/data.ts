@@ -16,7 +16,11 @@ export async function get(fieldUuid: ResourceUUID): Promise<FieldRaw | null> {
         "SELECT * FROM field WHERE uuid=?",
         [fieldUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    const result = rows.at(0) ?? null;
+    if (result && typeof result.source_option === "string") {
+        result.source_option = JSON.parse(result.source_option)
+    }
+    return result;
 }
 
 export async function getByCode(
@@ -27,7 +31,11 @@ export async function getByCode(
         "SELECT * FROM field WHERE code=? AND resource=?",
         [fieldCode, resource]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    const result = rows.at(0) ?? null;
+    if (result && typeof result.source_option === "string") {
+        result.source_option = JSON.parse(result.source_option)
+    }
+    return result;
 }
 
 export async function create(fieldData: FieldInsert): Promise<ResourceUUID> {
@@ -56,9 +64,7 @@ export async function create(fieldData: FieldInsert): Promise<ResourceUUID> {
             resource,
             type,
             source_resource,
-            Array.isArray(source_option)
-                ? JSON.stringify(source_option)
-                : source_option,
+            JSON.stringify(source_option),
             code,
             name,
             description,

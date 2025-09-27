@@ -1752,8 +1752,7 @@ export interface FieldRaw extends RowDataPacket {
         | "color";
     /** the selectable elements for fields of type `multi_select` */
     source_resource?: CoreResource | ResourceIdentifier;
-    /** json */
-    source_option?: string;
+    source_option?: string[];
     name: string;
     description: string;
     prefix: string;

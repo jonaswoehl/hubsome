@@ -4,7 +4,13 @@ import connection from "@src/scripts/database/setup/connection.js";
 
 export async function get(): Promise<FieldRaw[] | null> {
     const [rows] = await connection.query<FieldRaw[]>("SELECT * FROM field");
-    return rows.length > 0 ? rows : null;
+    const result = rows.map((item) => {
+        if (typeof item.source_option === "string") {
+            item.source_option = JSON.parse(item.source_option)
+        }
+        return item
+    });
+    return result.length > 0 ? result : null;
 }
 
 export async function getByResource(
@@ -14,5 +20,11 @@ export async function getByResource(
         "SELECT * FROM field WHERE resource=?",
         [resource]
     );
-    return rows.length > 0 ? rows : null;
+    const result = rows.map((item) => {
+        if (typeof item.source_option === "string") {
+            item.source_option = JSON.parse(item.source_option)
+        }
+        return item
+    });
+    return result.length > 0 ? result : null;
 }
