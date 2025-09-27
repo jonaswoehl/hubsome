@@ -18,6 +18,9 @@ export default async function (
             target.find(function (item) {
                 return item.attributes.name === "email";
             }) ?? {};
+        if (typeof email !== "string") {
+            throw `typeof email must be string but is ${typeof email}`
+        }
         switch (options.method) {
             case "email":
                 const { issuer } = await hook["session/signin/request"](
@@ -35,6 +38,9 @@ export default async function (
                     target.find(function (item) {
                         return item.attributes.name === "password";
                     }) ?? {};
+                if (typeof password !== "string") {
+                    throw `typeof password must be string but is ${typeof password}`
+                }
                 const issuerData = hook["session/signin/validate"](
                     email,
                     password

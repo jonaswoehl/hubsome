@@ -404,7 +404,7 @@ export async function get(
             if (!cacheSession) {
                 throw `can not find session cache for session with id ${sessionId}`;
             }
-            return cacheSession[namespace];
+            return cacheSession[namespace as keyof SessionCache];
         },
         // method for setting or overwriting values in the session cache by namespace
         // may be necessary to restrict access

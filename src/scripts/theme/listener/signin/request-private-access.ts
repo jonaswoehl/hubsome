@@ -15,6 +15,9 @@ export default async function (
         target.find(function (item) {
             return item.attributes.name === "password";
         }) ?? {};
+    if (typeof password !== "string") {
+        throw `password input must be of type string but is ${typeof password}`
+    }
     await hook["session/private/validate"](session.id, password);
     client.reload();
 }
