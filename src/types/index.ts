@@ -11,9 +11,6 @@ import type { IncomingMessage } from "http";
 import type { Engine } from "@src/scripts/core/engine/index.js";
 import hook from "@src/scripts/hook/index.js";
 
-// =================================================================
-// ### Primitive Type Aliases ###
-// =================================================================
 export type ResourceTable =
     | "api"
     | "article"
@@ -97,178 +94,6 @@ export type TokenType = "signin" | "preview" | "access";
 export type ComponentType = "content" | "profile" | "sales";
 export type MediaFormatValid = "webp" | "png" | "jpg";
 
-// =================================================================
-// ### Callback Type Aliases ###
-// =================================================================
-
-/**
- * sets up a function to directly call api routes
- */
-export type APIArguments = (
-    root: string,
-    query: Record<string, any>,
-    method: HTTPMethod
-) => Function;
-
-/**
- * get the resource and resource uuid of the session issuer of the target defined when constructing the context
- */
-export type SessionGetIssuer = () => Record<string, any>;
-
-/**
- * gets the config object of the session issuer of the target defined when constructing the context
- */
-export type SessionGetIssuerConfig = () => Promise<Record<string, any>>;
-
-/**
- * sets the config object of the session issuer of the target defined when constructing the context
- */
-export type SessionSetIssuerConfig = (
-    config: Record<string, any>
-) => Promise<void>;
-
-/**
- * resets the config object of the session issuer of the target defined when constructing the context
- */
-export type SessionResetIssuerConfig = () => Promise<void>;
-
-/**
- * sets the locale of the session
- */
-export type SessionSetLocale = (locale: string) => void;
-
-/**
- * sets a session value
- */
-export type SessionSetValue = (
-    key: keyof SessionDataRaw,
-    value: any | null
-) => void;
-
-/**
- * updates a html segment either by query selector or the root element defined in the theme config.json
- */
-export type ClientRefresh = (querySelector?: string) => Promise<void>;
-
-/**
- * triggers a page reload on the client side
- */
-export type ClientReload = () => void;
-
-/**
- * redirects the client to another site inside the app
- */
-export type ClientRedirect = (slug: Slug) => void;
-
-/**
- * triggers a file download for the client
- */
-export type ClientDownload = (buffer: Buffer, fileName: string) => void;
-
-/**
- * executes any function on the client side
- */
-export type ClientExecute = (method: string, ...parameters: any[]) => void;
-
-/**
- * sets the focus on an input element on the client side
- */
-export type ClientSetFocus = (
-    querySelector: string,
-    focusState: boolean
-) => void;
-
-/**
- * set a url query parameter
- */
-export type ClientSetParam = (
-    key: string,
-    value: string | number | boolean | null
-) => void;
-
-/**
- * clears all paramters set on the client side
- */
-export type ClientClearParams = () => void;
-
-/**
- * deletes one parameter on the client side
- */
-export type ClientDeleteParam = (key: string) => void;
-
-/**
- * sets the value of an input element on the client side
- */
-export type ClientSetValue = (
-    querySelector: string,
-    value: string | number | boolean | null
-) => void;
-
-/**
- * adds a css class to an html element
- */
-export type ClientAddClass = (querySelector: string, className: string) => void;
-
-/**
- * removes a css class from an html element
- */
-export type ClientRemoveClass = (
-    querySelector: string,
-    className: string
-) => void;
-
-/**
- * adds a data attribute to an html element
- */
-export type ClientAddDataAttribute = (
-    querySelector: string,
-    attributeName: string,
-    attributeValue: string | number | boolean | null
-) => void;
-
-/**
- * gets a permanently set session value
- */
-export type GetValue = (namespace: string) => any;
-
-/**
- * permanently sets a session value
- */
-export type SetValue = (
-    namespace: string,
-    value: any
-) => void;
-
-/**
- * sets a session value that lasts until the next session refresh, e.g. following a page reload
- */
-export type SetTempValue = (namespace: string, value: any | null) => void;
-
-/**
- * gets a session value that lasts until the next session refresh, e.g. following a page reload
- */
-export type GetTempValue = (namespace: string) => any;
-
-/**
- * clears a temporarily set session value
- */
-export type ClearTempValue = (namespace: string) => void;
-
-/**
- * Emits a socket event
- */
-export type SocketEmit = (route: string, data: Record<string, any>) => void;
-
-/**
- * Gets data from the store
- */
-export type StoreGet = () => any;
-
-/**
- * Updates data in the store
- */
-export type StoreUpdate = (data: any) => void;
-
 /**
  * Listener for backend events
  */
@@ -284,30 +109,16 @@ export type ListenerBackend = (
 export type ListenerFrontend = (
     target: ListenerTarget[] | null,
     options: Record<string, any> | null,
-    context: Record<string, any>,
-    utility: Context
-) => void;
-
-/**
- * Callback for API calls
- */
-export type APICallback = (
-    options: Record<string, any> | null,
-    context: Record<string, any>,
-    utility: Context
-) => void;
-
-/**
- * Arguments for an extension
- */
-export type ExtensionArguments = (
-    options: Record<string, any> | null,
-    context: Record<string, any>,
+    context: SessionData,
     utility: Context
 ) => void;
 
 export type ExtensionImport = {
-    listeners?: Record<string, ExtensionArguments>;
+    listeners?: Record<string, (
+        options: Record<string, any> | null,
+        context: SessionData,
+        utility: Context
+    ) => void>;
     router?: Router;
     [x: string]: any;
 };
@@ -326,38 +137,6 @@ export interface EmailData {
 export interface RecipientData {
     email: string | string[];
 }
-export type EmailSend = (
-    emailData: EmailData,
-    recipientData: RecipientData,
-    mailboxData?: Mailbox
-) => Promise<void>;
-
-/**
- * ContextShared API Execute function
- */
-export type ContextSharedAPIExecute = (
-    route: string,
-    query: Record<string, any>,
-    method?: HTTPMethod
-) => any;
-
-/**
- * ContextShared API Register function
- */
-export type ContextSharedAPIRegister = (
-    endpoint: string,
-    action: string,
-    callback: Function,
-    options: {
-        async: boolean;
-        restricted: boolean;
-        internal: boolean;
-    }
-) => void;
-
-// =================================================================
-// ### Interfaces and Object Types ###
-// =================================================================
 
 export interface ResourceBase {
     id: number;
@@ -522,8 +301,23 @@ export interface CoreConfig {
 
 export interface ContextShared {
     api: {
-        execute: ContextSharedAPIExecute;
-        register: ContextSharedAPIRegister;
+        /** executes a previously registered api endpoint */
+        execute: (
+            route: string,
+            query?: Record<string, any> | null,
+            method?: HTTPMethod
+        ) => any;
+        /** registers a custom api endpoint */
+        register: (
+            endpoint: string,
+            action: string,
+            callback: Function,
+            options: {
+                async: boolean;
+                restricted: boolean;
+                internal: boolean;
+            }
+        ) => void;
     };
     core: {
         app: AppConfig;
@@ -532,7 +326,11 @@ export interface ContextShared {
         initialize: Function;
     };
     email: {
-        send: EmailSend;
+        send: (
+            emailData: EmailData,
+            recipientData: RecipientData,
+            mailboxData?: Mailbox
+        ) => Promise<void>
     };
     engine: Engine;
     locale: {
@@ -542,12 +340,25 @@ export interface ContextShared {
     hook: typeof hook;
     session: {
         id: SessionId;
-        getIssuer: SessionGetIssuer;
-        getIssuerConfig: SessionGetIssuerConfig;
-        setIssuerConfig: SessionSetIssuerConfig;
-        resetIssuerConfig: SessionResetIssuerConfig;
-        setLocale: SessionSetLocale;
-        setValue: SessionSetValue;
+        /** get the resource and resource uuid of the session issuer of the target defined when constructing the context */
+        getIssuer: () => Record<string, any>;
+        /** gets the config object of the session issuer of the target defined when constructing the context */
+        getIssuerConfig: () => Promise<Record<string, any>>;
+        /** sets the config object of the session issuer of the target defined when constructing the context */
+        setIssuerConfig: (
+            config: Record<string, any>
+        ) => Promise<void>;
+        /** resets the config object of the session issuer of the target defined when constructing the context */
+        resetIssuerConfig: () => Promise<void>;
+        /** sets the locale of the session */
+        setLocale: (
+            locale: string
+        ) => void;
+        /** sets a session value */
+        setValue: (
+            key: keyof SessionDataRaw,
+            value: any | null
+        ) => void;
     };
 }
 
@@ -555,28 +366,90 @@ export type ContextSharedBoot = Omit<ContextShared, "session">;
 
 export interface ContextListener {
     client: {
-        refresh: ClientRefresh;
-        reload: ClientReload;
-        redirect: ClientRedirect;
-        download: ClientDownload;
-        execute: ClientExecute;
-        setFocus: ClientSetFocus;
-        setValue: ClientSetValue;
-        setParam: ClientSetParam;
-        clearParams: ClientClearParams;
-        deleteParam: ClientDeleteParam;
-        addClass: ClientAddClass;
-        removeClass: ClientRemoveClass;
-        addDataAttribute: ClientAddDataAttribute;
+        /** updates a html segment either by query selector or the root element defined in the theme config.json */
+        refresh: (
+            querySelector?: string
+        ) => Promise<void>;
+        /** triggers a page reload on the client side */
+        reload: () => void;
+        /** redirects the client to another site inside the app */
+        redirect: (
+            slug: Slug
+        ) => void;
+        /** triggers a file download for the client */
+        download: (
+            buffer: Buffer,
+            fileName: string
+        ) => void;
+        /** executes any function on the client side */
+        execute: (
+            method: string,
+            ...parameters: any[]
+        ) => void;
+        /** sets the focus on an input element on the client side */
+        setFocus: (
+            querySelector: string,
+            focusState: boolean
+        ) => void;
+        /** sets the value of an input element on the client side */
+        setValue: (
+            querySelector: string,
+            value: string | number | boolean | null
+        ) => void;
+        /** set a url query parameter */
+        setParam: (
+            key: string,
+            value: string | number | boolean | null
+        ) => void;
+        /** lears all paramters set on the client side */
+        clearParams: () => void;
+
+        /** deletes one parameter on the client side */
+        deleteParam: (
+            key: string
+        ) => void;
+        /** adds a css class to an html element */
+        addClass: (
+            querySelector: string,
+            className: string
+        ) => void;
+        /** removes a css class from an html element */
+        removeClass: (
+            querySelector: string,
+            className: string
+        ) => void;
+        /** adds a data attribute to an html element */
+        addDataAttribute: (
+            querySelector: string,
+            attributeName: string,
+            attributeValue: string | number | boolean | null
+        ) => void;
         session_id: SessionId;
         socket: SocketClient | null;
     };
     extension: Record<string, any>;
-    getValue: GetValue;
-    setValue: SetValue;
-    getTempValue: GetTempValue;
-    setTempValue: SetTempValue;
-    clearTempValue: ClearTempValue;
+    /** gets a permanently set session value */
+    getValue: (
+        namespace: string
+    ) => any;
+    /** permanently sets a session value */
+    setValue: (
+        namespace: string,
+        value: any
+    ) => void;
+    /** gets a session value that lasts until the next session refresh, e.g. following a page reload */
+    getTempValue: (
+        namespace: string
+    ) => any;
+    /** sets a session value that lasts until the next session refresh, e.g. following a page reload */
+    setTempValue: (
+        namespace: string,
+        value: any | null
+    ) => void;
+    /** clears a temporarily set session value */
+    clearTempValue: (
+        namespace: string
+    ) => void;
 }
 
 export interface WebSocketExtended extends WebSocket {
@@ -605,13 +478,23 @@ export interface SocketClient {
     };
     namespace: string | null;
     /** issue a file transfer */
-    send: (data: any) => void;
+    send: (
+        data: any
+    ) => void;
     /** register a listener to a socket event */
-    on: (route: string, callback: SocketOnCallback) => void;
+    on: (
+        route: string,
+        callback: SocketOnCallback
+    ) => void;
     /** send a message on a particular route */
-    emit: (route: string, data: any) => void;
+    emit: (
+        route: string,
+        data: any
+    ) => void;
     /** join a room */
-    join: (session_id: SessionId) => void;
+    join: (
+        session_id: SessionId
+    ) => void;
     /** listen to a file transfer */
     receive: (
         route: string,
@@ -619,17 +502,23 @@ export interface SocketClient {
         options: Record<string, any>
     ) => void;
     /** stop listening to a route */
-    off: (route: string) => void;
+    off: (
+        route: string
+    ) => void;
 }
 
 export interface SocketServer {
     /** listen for server events */
     on: (
         route: "connection" | "disconnection",
-        callback: (socket: SocketClient) => void | Promise<void>
+        callback: (
+            socket: SocketClient
+        ) => void | Promise<void>
     ) => void;
     /** only listen to messages in a particular namespace */
-    of: (namespace: string) => SocketServer;
+    of: (
+        namespace: string
+    ) => SocketServer;
     /** register a middleware that runs on every request */
     use: (
         callback: (
@@ -642,7 +531,9 @@ export interface SocketServer {
 
 export type SocketOnCallback = (
     data: any,
-    callback: (...args: any) => void | Promise<void>
+    callback: (
+        ...args: any
+    ) => void | Promise<void>
 ) => void;
 
 export interface ContextExtension {
@@ -651,8 +542,12 @@ export interface ContextExtension {
         emit: SocketClient["emit"];
     } | null;
     store: {
-        get: StoreGet;
-        update: StoreUpdate;
+        /** gets data from the store */
+        get: () => any;
+        /** updates data in the store */
+        update: (
+            data: any
+        ) => void;
     };
 }
 
@@ -1510,13 +1405,13 @@ export interface OrderRaw extends RowDataPacket {
     invoice_postal_code: string;
     invoice_country_uuid: ResourceUUID;
     status:
-        | "pending"
-        | "cancelled"
-        | "confirmed"
-        | "processing"
-        | "shipped"
-        | "delivered"
-        | "closed";
+    | "pending"
+    | "cancelled"
+    | "confirmed"
+    | "processing"
+    | "shipped"
+    | "delivered"
+    | "closed";
     source: "core" | "api" | "extension";
     created_at: Date;
     created_by: ResourceUUID;
@@ -1688,14 +1583,14 @@ export interface CountryRaw extends RowDataPacket {
     name: string;
     language: string;
     continent:
-        | "Europa"
-        | "Asien"
-        | "Nordamerika"
-        | "Südamerika"
-        | "USA"
-        | "Australien"
-        | "Afrika"
-        | "Antarktika";
+    | "Europa"
+    | "Asien"
+    | "Nordamerika"
+    | "Südamerika"
+    | "USA"
+    | "Australien"
+    | "Afrika"
+    | "Antarktika";
     locale: string;
     iso_code_a2: string;
     iso_code_a3: string;
@@ -1736,20 +1631,20 @@ export interface FieldRaw extends RowDataPacket {
     code: string;
     resource: ResourceIdentifier;
     type:
-        | "text"
-        | "html"
-        | "variable"
-        | "decimal"
-        | "decimal_precise"
-        | "integer"
-        | "boolean"
-        | "select"
-        | "select_custom"
-        | "multi_select"
-        | "media"
-        | "file"
-        | "date"
-        | "color";
+    | "text"
+    | "html"
+    | "variable"
+    | "decimal"
+    | "decimal_precise"
+    | "integer"
+    | "boolean"
+    | "select"
+    | "select_custom"
+    | "multi_select"
+    | "media"
+    | "file"
+    | "date"
+    | "color";
     /** the selectable elements for fields of type `multi_select` */
     source_resource?: CoreResource | ResourceIdentifier;
     source_option?: string[];
@@ -1907,7 +1802,7 @@ export type LocaleUpdateData = {
     value: string;
 };
 
-export interface LocaleUpdate {}
+export interface LocaleUpdate { }
 
 export interface NavigationRaw extends RowDataPacket {
     id: ID;
@@ -2062,9 +1957,9 @@ export type PaymentMethodRaw =
 export type PaymentMethod<T = void> = (T extends void
     ? PaymentMethodRaw
     : T) & {
-    _resource: "payment_method";
-    business: Business | null;
-};
+        _resource: "payment_method";
+        business: Business | null;
+    };
 
 export interface PaymentMethodInsertShared {
     uuid?: PaymentMethod["uuid"];
@@ -2637,7 +2532,7 @@ export interface GuestInsert {
     session_id: GuestRaw["session_id"];
 }
 
-export interface GuestUpdate {}
+export interface GuestUpdate { }
 
 export interface GuestConfig {
     custom: Record<string, any> | null;
@@ -2733,7 +2628,7 @@ export interface VoucherInsert {
     created_by: ResourceIdentifier;
 }
 
-export interface VoucherUpdate {}
+export interface VoucherUpdate { }
 
 export interface CartArticleExtendingData {
     amount: number;
@@ -2789,13 +2684,13 @@ export interface TemplateRaw extends RowDataPacket {
     type: "view" | "layout" | "partial";
     kind: "email" | "page" | "post" | "shared";
     code:
-        | "signin"
-        | "signup"
-        | "password_reset"
-        | "order_created"
-        | "order_updated"
-        | "order_cancelled"
-        | string;
+    | "signin"
+    | "signup"
+    | "password_reset"
+    | "order_created"
+    | "order_updated"
+    | "order_cancelled"
+    | string;
     name: string;
     html: string | null;
     css: string | null;
@@ -2942,26 +2837,26 @@ export interface SessionData {
         consent?: Cookie["uuid"][] | null;
     };
     signin?:
-        | {
-              frontend?: boolean;
-              backend?: boolean;
-              private?: boolean;
-          }
-        | undefined;
+    | {
+        frontend?: boolean;
+        backend?: boolean;
+        private?: boolean;
+    }
+    | undefined;
     api?: API | undefined;
     guest?: Guest | undefined;
     member?: Member | undefined;
     user?: User | undefined;
     issuer?:
-        | {
-              frontend?: SessionIssuerResourceFrontend | undefined;
-              backend?:
-                  | { resource: "setup" }
-                  | SessionIssuerResourceBackend
-                  | undefined;
-              api?: SessionIssuerResourceAPI | undefined;
-          }
+    | {
+        frontend?: SessionIssuerResourceFrontend | undefined;
+        backend?:
+        | { resource: "setup" }
+        | SessionIssuerResourceBackend
         | undefined;
+        api?: SessionIssuerResourceAPI | undefined;
+    }
+    | undefined;
     script?: Script[] | null;
 }
 
@@ -3568,14 +3463,14 @@ export interface FieldType {
     uuid: string;
     name: string;
     sql_type:
-        | "TEXT"
-        | "VARCHAR(255)"
-        | "DECIMAL(20,4)"
-        | "DECIMAL(20,8)"
-        | "BIGINT(20)"
-        | "BOOLEAN"
-        | "VARCHAR(50)"
-        | "DATETIME";
+    | "TEXT"
+    | "VARCHAR(255)"
+    | "DECIMAL(20,4)"
+    | "DECIMAL(20,8)"
+    | "BIGINT(20)"
+    | "BOOLEAN"
+    | "VARCHAR(50)"
+    | "DATETIME";
 }
 
 export interface ExtensionConfigApiEndpointDefinition {

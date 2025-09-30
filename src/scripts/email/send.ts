@@ -1,4 +1,4 @@
-import type { EmailData, EmailSend, Mailbox, RecipientData } from "@types";
+import type { EmailData, Mailbox, RecipientData } from "@types";
 
 import { fromMailbox } from "./connection.js";
 import core from "@src/scripts/core/index.js";

@@ -45,11 +45,7 @@ export async function get(
     const engine = await import("../engine/index.js");
     return {
         api: {
-            execute: function (
-                route: string,
-                query: Record<string, any> | null,
-                method?: HTTPMethod
-            ) {
+            execute: (route, query, method) => {
                 if (route in apiContext) {
                     return apiContext[route](sessionId, query);
                 }
@@ -69,7 +65,9 @@ export async function get(
                     false
                 );
             },
-            register: function (resource, method, callback, options) {}
+            register: (endpoint, action, callback, options) => {
+                
+            }
         },
         core: config,
         database: {
