@@ -109,14 +109,14 @@ export type ListenerBackend = (
 export type ListenerFrontend = (
     target: ListenerTarget[] | null,
     options: Record<string, any> | null,
-    context: SessionData,
+    context: SessionCache,
     utility: Context
 ) => void;
 
 export type ExtensionImport = {
     listeners?: Record<string, (
         options: Record<string, any> | null,
-        context: SessionData,
+        context: SessionCache,
         utility: Context
     ) => void>;
     router?: Router;
