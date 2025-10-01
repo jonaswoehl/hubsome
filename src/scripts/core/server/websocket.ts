@@ -319,12 +319,13 @@ export class Server implements SocketServer {
                                 const { webSocket: clientSocket } =
                                     clientRegistry.get(clientUuid) ?? {};
                                 try {
-                                    await executeEvent(
-                                        "connection",
-                                        null,
-                                        [clientSocket],
-                                        null
-                                    );
+                                    /** @todo investigate, if this can be removed in the future */
+                                    // await executeEvent(
+                                    //     "connection",
+                                    //     null,
+                                    //     [clientSocket],
+                                    //     null
+                                    // );
                                     await executeEvent(
                                         "connection",
                                         packetData[0].namespace,
@@ -992,17 +993,27 @@ export class Server implements SocketServer {
             if (!namespaceRegistry.has(namespace)) {
                 namespaceRegistry.set(namespace, new Set());
             }
-            return this;
+            return {
+                on: (route, callback) => {
+                    registerOn(null, null, namespace, route, callback)
+                },
+                use: (callback) => {
+                    const uuid = shared.uuid.create();
+                    useQueue.set(uuid, callback);
+                    const namespaceQueue = namespaceRegistry.get(namespace);
+                    if (!namespaceQueue) {
+                        throw `namespace queue for namespace ${namespace} not found`
+                    }
+                    namespaceQueue.add(uuid)
+                },
+                off: (route) => {
+                    off(route, namespace)
+                }
+            };
         };
 
-        this.on = function (route: string, callback: SocketOnCallback) {
-            let namespace = null;
-            if (arguments.length > 2) {
-                namespace = arguments[0];
-                route = arguments[arguments.length - 2];
-                callback = arguments[arguments.length - 1];
-            }
-            registerOn(null, null, namespace, route, callback);
+        this.on = (route: string, callback: SocketOnCallback) => {
+            registerOn(null, null, null, route, callback);
         };
 
         const registerOn = function (
@@ -1088,20 +1099,8 @@ export class Server implements SocketServer {
         };
 
         this.use = function (callback) {
-            let namespace = null;
-            if (arguments.length > 1) {
-                namespace = arguments[0];
-                callback = arguments[1];
-            }
             const uuid = shared.uuid.create();
             useQueue.set(uuid, callback);
-            if (namespace) {
-                const namespaceQueue = namespaceRegistry.get(namespace);
-                if (!namespaceQueue) {
-                    throw `4 no queue for namespace ${namespace} found`;
-                }
-                namespaceQueue.add(uuid);
-            }
         };
 
         const registerReceive = (

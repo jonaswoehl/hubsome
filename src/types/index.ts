@@ -518,7 +518,7 @@ export interface SocketServer {
     /** only listen to messages in a particular namespace */
     of: (
         namespace: string
-    ) => SocketServer;
+    ) => NamespacedSocketServer;
     /** register a middleware that runs on every request */
     use: (
         callback: (
@@ -526,6 +526,13 @@ export interface SocketServer {
             /** proceed with the next middleware */
             next: (error?: Error) => void
         ) => void
+    ) => void;
+}
+
+export interface NamespacedSocketServer extends Omit<SocketServer, "of"> {
+    /** stops the server from listening to a particular namespace */
+    off: (
+        route: string
     ) => void;
 }
 
