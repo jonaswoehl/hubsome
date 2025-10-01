@@ -41,10 +41,8 @@ function initializePool(): Pool {
     pool.on("release", function (connection) {});
     pool.on("acquire", function (connection) {});
     pool.on("enqueue", function () {
-        console.log("enqueue");
     });
     pool.on("connection", function () {
-        console.log("connection");
     });
     return pool;
 }

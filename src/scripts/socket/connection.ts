@@ -231,7 +231,7 @@ export default function (server: Server, app?: Application) {
         // clearSessionListener(socket.session.session_id, target);
         // unregisterSessionSocket(socket.session.session_id, target);
     });
-
+    
     namespaceFrontend.on("connection", function (socket) {
         // proceed to the actual socket routes
         socketFrontendRoute(socket, socket.session);
@@ -242,7 +242,6 @@ export default function (server: Server, app?: Application) {
     namespaceBackend.use(async (socket, next) => {
         // check if a user object was created and if it contains a uuid
         if (!socket.session.data?.user?.uuid) {
-            console.log("ACCESS DENIED");
             next(new Error("access denied"));
         }
         next();
