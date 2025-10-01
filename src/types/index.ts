@@ -450,6 +450,10 @@ export interface ContextListener {
     clearTempValue: (
         namespace: string
     ) => void;
+    getValueFromTarget: <T>(
+        name: string,
+        target: ListenerTarget | ListenerTarget[]
+    ) => T | ListenerTarget["value"];
 }
 
 export interface WebSocketExtended extends WebSocket {

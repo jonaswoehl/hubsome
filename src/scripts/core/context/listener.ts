@@ -465,6 +465,17 @@ export async function get(
                 return null;
             }
             return namespace ? cacheSession._tmp[namespace] : cacheSession._tmp;
+        },
+        /** extracts the value of a target item by its name */
+        getValueFromTarget: (name, target) => {
+            const targetArray = Array.isArray(target) ? target : [target];
+            const item = targetArray.find((item) => {
+                return item.attributes.name === name
+            });
+            if (!item) {
+                throw `no item with name ${name} found in target object`
+            }
+            return item.value
         }
     };
     return Object.assign(context, contextShared);
