@@ -13,6 +13,10 @@ export const connectionOptions: DatabaseConnectionOptions = {
     user: config.database.connection.user,
     password: config.database.connection.password,
     typeCast: function (field, next) {
+        if (field.type === "DECIMAL" || field.type === "NEWDECIMAL") {
+            const value = field.string();
+            return (value === null) ? null : Number(value);
+        }
         if (field.type === "TINY" && field.length === 1) {
             const value = field.string();
             return value === "1";
