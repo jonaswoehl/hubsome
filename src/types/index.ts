@@ -1665,6 +1665,7 @@ export interface FieldRaw extends RowDataPacket {
     suffix: string;
     localize: boolean;
     api_exclude: boolean;
+    unique: boolean;
     created_at: Date;
     created_by: ResourceUUID;
     updated_at: Date | null;
@@ -1686,6 +1687,7 @@ export interface FieldInsert {
     description?: Field["description"];
     prefix?: Field["prefix"];
     suffix?: Field["suffix"];
+    unique?: Field["unique"];
     localize?: Field["localize"];
     created_by: Field["created_by"];
 }
@@ -1702,6 +1704,7 @@ export interface FieldUpdate {
     prefix?: Field["prefix"];
     suffix?: Field["suffix"];
     localize?: Field["localize"];
+    unique?: Field["unique"];
     updated_by: Field["updated_by"];
 }
 

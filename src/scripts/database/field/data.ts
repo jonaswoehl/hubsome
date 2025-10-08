@@ -51,6 +51,7 @@ export async function create(fieldData: FieldInsert): Promise<ResourceUUID> {
         prefix = null,
         suffix = null,
         localize = false,
+        unique = false,
         created_by
     } = fieldData;
     const resourceValid = getResourceValid();
@@ -58,7 +59,7 @@ export async function create(fieldData: FieldInsert): Promise<ResourceUUID> {
         throw `invalid resource ${resource}`;
     }
     await connection.query(
-        "INSERT INTO field (uuid, resource, type, source_resource, source_option, code, name, description, prefix, suffix, localize, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO field (uuid, resource, type, source_resource, source_option, code, name, description, prefix, suffix, localize, `unique`, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         [
             uuid,
             resource,
@@ -71,6 +72,7 @@ export async function create(fieldData: FieldInsert): Promise<ResourceUUID> {
             prefix,
             suffix,
             localize,
+            unique,
             created_by
         ]
     );
@@ -93,6 +95,7 @@ export async function update(
         prefix = null,
         suffix = null,
         localize = false,
+        unique = false,
         updated_by
     } = fieldData;
     if (!skipResourceValidation) {
@@ -107,7 +110,7 @@ export async function update(
         }
     }
     await connection.query(
-        "UPDATE field SET resource=?, type=?, source_resource=?, source_option=?, code=?, name=?, description=?, prefix=?, suffix=?, localize=?, updated_by=? WHERE uuid=?",
+        "UPDATE field SET resource=?, type=?, source_resource=?, source_option=?, code=?, name=?, description=?, prefix=?, suffix=?, localize=?, `unique`=?, updated_by=? WHERE uuid=?",
         [
             resource,
             type,
@@ -119,6 +122,7 @@ export async function update(
             prefix,
             suffix,
             localize,
+            unique,
             updated_by,
             uuid
         ]

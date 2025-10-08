@@ -3,6 +3,7 @@ import type {
     FieldInsert,
     FieldRaw,
     FieldType,
+    FieldUpdate,
     Resource,
     ResourceIdentifier,
     ResourceTable,
@@ -119,30 +120,58 @@ export const typeDefault: FieldType[] = [
     }
 ];
 
-export async function createResourceField(fieldData: Field | FieldInsert): Promise<void> {
-    const { resource, code, type } = fieldData;
-    for (const key in fieldData) {
-        if (fieldData[key as keyof FieldInsert] === undefined) {
-            throw `missing ${key}`;
-        }
-    }
+function getFieldType(type: string): FieldType {
     const fieldType = typeDefault.find(function (item) {
         return item.uuid === type;
     });
     if (!fieldType) {
         throw "field type not found";
     }
-    await insertColumn(resource, code, fieldType.sql_type);
+    return fieldType
+}
+
+export async function createResourceField(fieldData: Field | FieldInsert): Promise<void> {
+    const { resource, code, unique, type } = fieldData;
+    for (const key in fieldData) {
+        if (fieldData[key as keyof FieldInsert] === undefined) {
+            throw `missing ${key}`;
+        }
+    }
+    const fieldType = getFieldType(type);
+    await insertColumn(resource, code, fieldType.sql_type, unique);
 }
 
 export async function insertColumn(
     resource: ResourceIdentifier,
     columnName: string,
-    dataType: FieldType["sql_type"]
+    dataType: FieldType["sql_type"],
+    unique?: boolean
 ) {
-    await connection.query(`ALTER TABLE ?? ADD ?? ${dataType}`, [
+    let sqlQuery = `ALTER TABLE ?? ADD ?? ${dataType}`;
+    if (unique) {
+        sqlQuery += " UNIQUE";
+    }
+    await connection.query(sqlQuery, [
         resource,
         columnName
+    ]);
+}
+
+export async function updateColumn(fieldData: Field | FieldUpdate) {
+    const { resource, code, unique, type } = fieldData;
+    for (const key in fieldData) {
+        if (fieldData[key as keyof FieldUpdate] === undefined) {
+            throw `missing ${key}`;
+        }
+    }
+    const fieldType = getFieldType(type);
+    let sqlQuery = `ALTER TABLE ?? MODIFY COLUMN ?? ${fieldType.sql_type}`;
+    if (unique) {
+        sqlQuery += ' UNIQUE';
+    }
+    await connection.query(sqlQuery, [
+        resource,
+        code
     ]);
 }
 

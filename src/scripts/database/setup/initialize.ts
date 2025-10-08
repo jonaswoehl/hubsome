@@ -446,7 +446,7 @@ export async function createTable(
  */
 function sanitizeQuery(query: string): string {
     const querySanitized = query.replaceAll(
-        /(?<=^|\s)(default|code)(?=\s)/gm,
+        /(?<=^|\s)(default|code|unique)(?=\s)/gm,
         function (match) {
             return `\`${match}\``;
         }

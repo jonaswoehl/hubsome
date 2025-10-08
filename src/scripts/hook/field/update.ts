@@ -12,6 +12,9 @@ export default async function (fieldData: Field): Promise<Field> {
     if (!fieldDataBefore) {
         throw `can not find field with uuid ${uuid}`;
     }
+    if (fieldData.unique !== undefined && fieldDataBefore.unique !== fieldData.unique) {
+        await database.field.shared.updateColumn(fieldData)
+    }
     await database.field.data.update(fieldData);
     await core.cache.core.updateResource("field", uuid);
     if (fieldDataBefore.localize !== fieldData.localize) {

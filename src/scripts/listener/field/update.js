@@ -15,6 +15,7 @@ export default async function (target, options, utility) {
             source_resource: undefined,
             source_option: undefined,
             localize: undefined,
+            unique: undefined,
             description: undefined,
             updated_by
         };
