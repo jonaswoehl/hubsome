@@ -12,7 +12,7 @@ router.get(
     async function (
         req: HTTPRequest,
         res: HTTPResponse,
-        next
+        next: NextFunction
     ): Promise<HTTPResponse> {
         try {
             if (!res.locals.session.api) {
@@ -44,7 +44,7 @@ router.get(
     async function (
         req: HTTPRequest,
         res: HTTPResponse,
-        next
+        next: NextFunction
     ): Promise<HTTPResponse> {
         try {
             if (!res.locals.session.api) {

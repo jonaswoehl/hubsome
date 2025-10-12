@@ -175,7 +175,7 @@ router.use(
     }
 );
 
-router.use(function (req: HTTPRequest, res: HTTPResponse, next): void {
+router.use(function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): void {
     const regexList = /LIST\((.*)\)/;
     for (const key in req.query) {
         const list = req.query[key]?.toString().match(regexList)?.at(1);
@@ -224,7 +224,7 @@ router.use("/media", routeMedia);
 
 router.get(
     "/:resource/status",
-    function (req: HTTPRequest, res: HTTPResponse, next): HTTPResponse | void {
+    function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): HTTPResponse | void {
         if (!res.locals.restricted) {
             next();
             return;
@@ -255,7 +255,7 @@ router.use(
     async function (
         req: HTTPRequest,
         res: HTTPResponse,
-        next
+        next: NextFunction
     ): Promise<HTTPResponse | void> {
         if (!res.locals.restricted) {
             next();
@@ -317,14 +317,14 @@ const limit = rateLimit({
 });
 
 // initialize the connection object that will hold request information
-router.use("/*", function (req: HTTPRequest, res: HTTPResponse, next): void {
+router.use("/*", function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): void {
     // initialize the connection object for further access
     res.locals.connection =
         new route.context.ContextRequestInformationConnectionInit();
     next();
 });
 
-router.use(async function (req: HTTPRequest, res: HTTPResponse, next) {
+router.use(async function (req: HTTPRequest, res: HTTPResponse, next: NextFunction) {
     if (!res.locals.restricted) {
         next();
         return;
@@ -388,7 +388,7 @@ router.use("/order", routeOrder);
 router.use(
     "/:endpoint/:action",
     bodyParser.json({ limit: "50mb" }),
-    async function (req: HTTPRequest, res: HTTPResponse, next): Promise<void> {
+    async function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): Promise<void> {
         try {
             await api.shared.registerExtensionData(req, res);
         } catch (error) {
@@ -400,7 +400,7 @@ router.use(
 
 router.use(
     "/:endpoint/:action",
-    function (req: HTTPRequest, res: HTTPResponse, next): HTTPResponse {
+    function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): HTTPResponse {
         return res.json({
             status: "error",
             time: api.shared.getExecutionTime(res.locals.execution_start),

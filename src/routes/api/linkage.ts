@@ -13,7 +13,7 @@ router.post(
     async function (
         req: HTTPRequest,
         res: HTTPResponse,
-        next
+        next: NextFunction
     ): Promise<HTTPResponse> {
         try {
             const { resource } = req.body;
