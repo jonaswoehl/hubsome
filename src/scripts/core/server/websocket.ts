@@ -320,12 +320,12 @@ export class Server implements SocketServer {
                                     clientRegistry.get(clientUuid) ?? {};
                                 try {
                                     /** @todo investigate, if this can be removed in the future */
-                                    // await executeEvent(
-                                    //     "connection",
-                                    //     null,
-                                    //     [clientSocket],
-                                    //     null
-                                    // );
+                                    await executeEvent(
+                                        "connection",
+                                        null,
+                                        [clientSocket],
+                                        null
+                                    );
                                     await executeEvent(
                                         "connection",
                                         packetData[0].namespace,
