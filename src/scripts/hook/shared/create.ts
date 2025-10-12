@@ -13,20 +13,24 @@ export default async function<T extends SharedTemplateInsert, K extends SharedTe
         resourceCode,
         sharedData
     );
-    for (const { code, value } of fieldsExtracted ?? []) {
-        const fieldData = await database.field.data.getByCode(
-            code,
-            resourceCode
-        );
-        if (!fieldData) {
-            throw `field with code ${code} not found`;
+    try {
+        for (const { code, value } of fieldsExtracted ?? []) {
+            const fieldData = await database.field.data.getByCode(
+                code,
+                resourceCode
+            );
+            if (!fieldData) {
+                throw `field with code ${code} not found`;
+            }
+            await database.field.shared.updateResourceField(
+                resourceCode,
+                uuid,
+                value,
+                fieldData
+            );
         }
-        await database.field.shared.updateResourceField(
-            resourceCode,
-            uuid,
-            value,
-            fieldData
-        );
+    } catch(error) {
+        await database.shared.data.remove(uuid, resourceCode)
     }
     await core.cache.core.initializeResource("resource");
     await core.cache.session.rebuild();
