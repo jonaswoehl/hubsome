@@ -124,7 +124,7 @@ router.use(async function (req: HTTPRequest, res: HTTPResponse, next) {
         // no context is cached yet, build the cache
         if (!contextCached || contextCached._clear) {
             await route.context.getFrontendPublic(res.locals);
-            await route.context.getShared(res.locals, null, {
+            await route.context.getShared(res.locals, "frontend", {
                 locale: res.locals.connection.request.locale
             });
             // only make the following data available when the member is signed in
@@ -152,7 +152,6 @@ router.use(async function (req: HTTPRequest, res: HTTPResponse, next) {
         if (req.session.issuer?.frontend && res.locals.session.issuer) {
             res.locals.session.issuer.frontend = req.session.issuer
                 .frontend as unknown as SessionIssuerResourceFrontend;
-            // res.locals.session.issuer.frontend = core.cache.core.getResourceByKey(req.session.issuer.frontend.resource, "uuid", req.session.issuer.frontend.uuid);
         }
         res.locals.connection = connection;
         next();

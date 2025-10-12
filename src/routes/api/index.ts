@@ -346,7 +346,7 @@ router.use(async function (req: HTTPRequest, res: HTTPResponse, next: NextFuncti
         res.locals;
         // no context is cached yet, build the cache
         if (!cachedContext) {
-            await route.context.getShared(res.locals);
+            await route.context.getShared(res.locals, "api");
             await route.context.getApi(res.locals);
             // write the compiled context to the cache identified by the session id
             core.cache.session.set(

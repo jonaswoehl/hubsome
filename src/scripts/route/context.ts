@@ -135,12 +135,14 @@ export async function getApi(context: SessionCache): Promise<SessionCache> {
  */
 export async function getShared(
     context: SessionCache,
-    requestTarget?: Environment | null,
+    requestTarget?: "api" | "frontend" | null,
     options?: {
         locale?: string | null;
     }
 ) {
-    context.config = config;
+    context.config = {
+        ...config
+    };
     context.page = null;
     const page = core.cache.core.get<Page>("page", options?.locale);
     if (page) {
@@ -194,7 +196,14 @@ export async function getShared(
         }
     };
 
-    const sessionIssuer = context.session.issuer?.frontend;
+    const sessionIssuer = context.session.issuer?.[requestTarget ?? "frontend"];
+    
+    if (sessionIssuer?.resource === "setup") {
+        throw "session issuer is setup"
+    }
+    if (sessionIssuer && "uuid" in sessionIssuer === false) {
+        throw "session issuer uuid missing in session context object"
+    }
     if (!sessionIssuer?.resource || !sessionIssuer.uuid) {
         throw "can not find session issuer";
     }
