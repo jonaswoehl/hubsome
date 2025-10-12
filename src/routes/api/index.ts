@@ -202,14 +202,6 @@ router.use(async function (
     if (!res.locals.session.api) {
         throw "can not find api data";
     }
-    // if (!req.session.issuer?.api) {
-    //     await session.registry.registerIssuer(
-    //         req.session,
-    //         "api",
-    //         res.locals.session.api.uuid,
-    //         "api"
-    //     );
-    // }
     if (!res.locals.session.issuer?.api) {
         await session.registry.registerIssuer(
             req.session,

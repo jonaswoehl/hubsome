@@ -1325,11 +1325,11 @@ export interface APIRaw extends RowDataPacket {
     id: ID;
     uuid: UUID;
     token_uuid: ResourceUUID;
-    resource: ResourceIdentifier;
-    resource_uuid: ResourceUUID;
+    resource: ResourceIdentifier | null;
+    resource_uuid: ResourceUUID | null;
     name: string;
-    description: string;
-    rate_limit: number;
+    description: string | null;
+    rate_limit: number | null;
     config: string | Record<string, any>;
     active: boolean;
     created_at: Date;
@@ -1376,7 +1376,6 @@ export interface APIInsert {
 
 export interface APIUpdate {
     uuid: API["uuid"];
-    token_uuid: API["token_uuid"];
     name?: API["name"];
     description?: API["description"];
     rate_limit?: API["rate_limit"];
@@ -1385,6 +1384,17 @@ export interface APIUpdate {
     active?: API["active"];
     config: API["config"];
     updated_by: API["updated_by"];
+    article?: UUID[] | null;
+    business?: UUID[] | null;
+    cart?: UUID[] | null;
+    file?: UUID[] | null;
+    member?: UUID[] | null;
+    membership?: UUID[] | null;
+    page?: UUID[] | null;
+    post?: UUID[] | null;
+    role?: UUID[] | null;
+    user?: UUID[] | null;
+    order?: UUID[] | null;
 }
 
 export interface APIProcessResultSuccess {

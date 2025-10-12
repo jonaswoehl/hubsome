@@ -1,29 +1,48 @@
-export default async function (target, options, utility) {
+import type { APIConfigResource, APIUpdate, Context, ListenerTarget, UUID } from "@src/types/index.js";
+
+type ListenerOptions = {
+    uuid: UUID
+}
+
+export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
     const { client, session, hook } = utility;
     try {
         client.execute("toggleLoadingOverlay", true);
         const { uuid } = options;
         const { uuid: updated_by } = session.getIssuer();
-        const apiData = {
+        const apiData: APIUpdate = {
             uuid,
-            name: undefined,
-            description: undefined,
-            rate_limit: undefined,
-            resource: undefined,
-            resource_uuid: undefined,
+            name: "",
+            description: null,
+            rate_limit: null,
+            resource: null,
+            resource_uuid: null,
             config: {
-                permission: {
-                    edit: undefined,
-                    read: undefined,
-                    write: undefined
+                access: {
+                    permission: {
+                        edit: false,
+                        read: false,
+                        write: false
+                    }
                 },
                 property: {
                     exclude: []
                 },
                 resource: {}
             },
-            active: undefined,
-            updated_by
+            active: false,
+            updated_by,
+            article: null,
+            business: null,
+            cart: null,
+            file: null,
+            member: null,
+            membership: null,
+            order: null,
+            page: null,
+            post: null,
+            role: null,
+            user: null
         };
         for (const resource of [
             "article",
@@ -37,17 +56,17 @@ export default async function (target, options, utility) {
             "post",
             "role",
             "user"
-        ]) {
+        ] as const) {
             apiData[resource] = [];
             apiData.config.resource[resource] = {
-                active: undefined,
+                active: false,
                 filter: {
-                    query: undefined
+                    query: null
                 },
                 permission: {
-                    edit: undefined,
-                    read: undefined,
-                    write: undefined
+                    edit: false,
+                    read: false,
+                    write: false
                 }
             };
         }
@@ -57,11 +76,20 @@ export default async function (target, options, utility) {
         const regexResourcePermission = /^resource_permission_/gm;
         const resourceRegex = /^resource_/gm;
         for (const item of target) {
+            if (!item.attributes.name) {
+                continue
+            }
             if (activeRegex.test(item.attributes.name)) {
                 const activeResource = item.attributes.name.replace(
                     activeRegex,
                     ""
                 );
+                if (!apiData.config.resource[activeResource]) {
+                    continue
+                }
+                if (typeof item.value !== "boolean") {
+                    continue
+                }
                 apiData.config.resource[activeResource].active = item.value;
                 continue;
             }
@@ -70,6 +98,12 @@ export default async function (target, options, utility) {
                     filterQueryRegex,
                     ""
                 );
+                if (!apiData.config.resource[filterQueryResource]) {
+                    continue
+                }
+                if (typeof item.value !== "string") {
+                    continue
+                }
                 apiData.config.resource[filterQueryResource].filter.query =
                     item.value !== "" ? item.value : null;
                 continue;
@@ -78,8 +112,25 @@ export default async function (target, options, utility) {
                 const [permission, resource] = item.attributes.name
                     .replace(regexResourcePermission, "")
                     .split("_");
-                apiData.config.resource[resource].permission[permission] =
-                    item.value;
+                if (!resource) {
+                    continue
+                }
+                if (permission === undefined) {
+                    continue
+                }
+                if (!apiData.config.resource[resource]) {
+                    continue
+                }
+                switch (permission) {
+                    case "read":
+                    case "write":
+                    case "edit":
+                        if (typeof item.value !== "boolean") {
+                            continue
+                        }
+                        apiData.config.resource[resource].permission[permission] = item.value;
+                        break;
+                }
                 continue;
             }
             if (regexPermission.test(item.attributes.name)) {
@@ -87,7 +138,16 @@ export default async function (target, options, utility) {
                     regexPermission,
                     ""
                 );
-                apiData.config.permission[permission] = item.value;
+                switch (permission) {
+                    case "read":
+                    case "write":
+                    case "edit":
+                        if (typeof item.value !== "boolean") {
+                            continue
+                        }
+                        apiData.config.access.permission[permission] = item.value;
+                        break;
+                }
             }
             if (
                 resourceRegex.test(item.attributes.name) &&
@@ -100,14 +160,21 @@ export default async function (target, options, utility) {
                 if (!item.value) {
                     continue;
                 }
+                if (typeof item.value !== "string") {
+                    continue
+                }
                 for (const uuid of item.value.split(",")) {
-                    apiData[resource].push(uuid);
+                    if (!apiData[resource as keyof APIUpdate]) {
+                        continue
+                    }
+                    (apiData[resource as keyof APIUpdate] as string[]).push(uuid);
                 }
                 continue;
             }
             if (item.attributes.name in apiData === false) {
                 continue;
             }
+            // @ts-ignore
             apiData[item.attributes.name] = item.value;
         }
         await hook["api/update"](apiData);

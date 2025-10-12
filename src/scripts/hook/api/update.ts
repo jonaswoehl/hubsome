@@ -1,8 +1,8 @@
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
-import type { API } from "@src/types/index.js";
+import type { API, APIUpdate } from "@src/types/index.js";
 
-export default async function (apiData: API): Promise<API> {
+export default async function (apiData: APIUpdate): Promise<API> {
     const { uuid } = apiData;
     await database.api.data.update(apiData);
     await database.resource_has_resource.all.updateExtendableResources(

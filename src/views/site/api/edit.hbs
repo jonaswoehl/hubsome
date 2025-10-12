@@ -41,11 +41,11 @@
                     <section class="tile">
                         <h2>Global</h2>
                         <label for="permission_write">Schreiben</label>
-                        <input type="checkbox" name="permission_write" {{#if config.permission.write}}checked{{/if}}>
+                        <input type="checkbox" name="permission_write" {{#if config.access.permission.write}}checked{{/if}}>
                         <label for="permission_read">Lesen</label>
-                        <input type="checkbox" name="permission_read" {{#if config.permission.read}}checked{{/if}}>
+                        <input type="checkbox" name="permission_read" {{#if config.access.permission.read}}checked{{/if}}>
                         <label for="permission_edit">Bearbeiten</label>
-                        <input type="checkbox" name="permission_edit" {{#if config.permission.edit}}checked{{/if}}>
+                        <input type="checkbox" name="permission_edit" {{#if config.access.permission.edit}}checked{{/if}}>
                     </section>
                 </div>
                 {{!-- Ressourcen --}}
