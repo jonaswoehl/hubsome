@@ -60,6 +60,12 @@ export default function (
     options?: Options
 ): string;
 export default function (
+    method: "color",
+    format: "hex" | "rgb",
+    value: string,
+    options?: Options
+): string;
+export default function (
     method:
         | "currency"
         | "number"
@@ -68,7 +74,8 @@ export default function (
         | "time"
         | "uri"
         | "barcode"
-        | "percent",
+        | "percent"
+        | "color",
     format: FileUnit | string | undefined,
     value: Date | string | number,
     options?: Options | Record<string, any>
@@ -237,6 +244,30 @@ export default function (
                     value = value.toString();
                 }
                 result = `${parseFloat((parseFloat(value) * 100).toFixed(2))} %`;
+                break;
+            case "color":
+                function hexToRgb(hex: string) {
+                    // Expand shorthand form (e.g. "03F") to full form (e.g. "0033FF")
+                    const shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i;
+                    hex = hex.replace(shorthandRegex, function (m, r, g, b) {
+                        return r + r + g + g + b + b;
+                    });
+
+                    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+                    return result ? {
+                        r: parseInt(result[1]!, 16),
+                        g: parseInt(result[2]!, 16),
+                        b: parseInt(result[3]!, 16)
+                    } : null;
+                }
+                switch (format) {
+                    case "rgb":
+                        if (typeof value !== "string") {
+                            throw "hex must be of type string"
+                        }
+                        const components = hexToRgb(value);
+                        return `rgb(${components?.r}, ${components?.g}, ${components?.b})`
+                }
                 break;
             default:
                 throw `unsupported method ${method}`;
