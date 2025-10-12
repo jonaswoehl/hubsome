@@ -31,6 +31,7 @@ import type {
     API,
     HTTPRequest,
     HTTPResponse,
+    SessionIssuerResourceAPI,
     Token
 } from "@src/types/index.js";
 const session = {
@@ -49,7 +50,7 @@ router.use(cors());
 // limit response times
 const speedLimit = slowDown({
     windowMs: 1 * 60 * 1000, // 2 minutes
-    delayAfter: 10,
+    delayAfter: 100,
     delayMs: function (hits) {
         return hits * hits * 100;
     }
@@ -343,7 +344,6 @@ router.use(async function (req: HTTPRequest, res: HTTPResponse, next: NextFuncti
             res.locals.session.api.uuid,
             "api"
         );
-        res.locals;
         // no context is cached yet, build the cache
         if (!cachedContext) {
             await route.context.getShared(res.locals, "api");

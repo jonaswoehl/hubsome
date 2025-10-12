@@ -341,7 +341,10 @@ export interface ContextShared {
     session: {
         id: SessionId;
         /** get the resource and resource uuid of the session issuer of the target defined when constructing the context */
-        getIssuer: () => Record<string, any>;
+        getIssuer: () => {
+            resource: ResourceIdentifier,
+            uuid: ResourceUUID
+        };
         /** gets the config object of the session issuer of the target defined when constructing the context */
         getIssuerConfig: () => Promise<Record<string, any>>;
         /** sets the config object of the session issuer of the target defined when constructing the context */

@@ -1,8 +1,15 @@
 import ExcelJS, { type Workbook } from "exceljs";
 
+export type TableColumnDefinition = {
+    /** the internal column identifier */
+    id: string;
+    /** the name of the column used in the table */
+    name: string
+}
+
 export async function create(
-    column: { id: string; name: string }[],
-    row: object[],
+    column: TableColumnDefinition[],
+    row: Record<string, string | number | boolean>[],
     options?: {
         format?: "xlsx" | "csv";
         sheet_name?: string;

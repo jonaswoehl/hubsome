@@ -6,6 +6,7 @@ import type {
     WorkbookFormat,
     WorkbookTextFormat
 } from "@types";
+import type { TableColumnDefinition } from "@src/scripts/file/table.js";
 
 import core from "@src/scripts/core/index.js";
 import file from "@src/scripts/file/index.js";
@@ -16,10 +17,10 @@ import {
     htmlToPlain
 } from "../../../shared/convert.js";
 
-export default async function <T>(
+export default async function (
     uuidArray: ResourceUUID[],
     resource: ResourceIdentifier,
-    properties: any[],
+    properties: TableColumnDefinition[],
     options: {
         format: WorkbookFormat;
         data_format?: WorkbookDataFormat;
@@ -36,7 +37,7 @@ export default async function <T>(
     if (!validFormats.includes(options.format)) {
         throw `invalid format ${options.format}; valid export formats are ${validFormats.join(", ")}`;
     }
-    let resourceData = [];
+    const resourceData: Record<string,any>[] = [];
     switch (options.data_format) {
         case "raw":
             for (const uuid of uuidArray) {
@@ -44,13 +45,17 @@ export default async function <T>(
                     core.cache.core.getResourceByKey(resource, "uuid", uuid)
                 );
             }
+            const firstItem = resourceData.at(0);
+            if (!firstItem) {
+                throw ""
+            }
             properties = properties.filter(function (item) {
-                return item.id in resourceData.at(0);
+                return item.id in firstItem
             });
             break;
         case "default":
         default:
-            const resourceAll = core.cache.core.get<T>(
+            const resourceAll = core.cache.core.get(
                 resource
             ) as SharedTemplate[];
             if (!resourceAll) {
@@ -87,12 +92,12 @@ export default async function <T>(
                         case "html":
                             try {
                                 item[key] = markdownToHtml(value);
-                            } catch (error) {}
+                            } catch (error) { }
                             break;
                         case "plain":
                             try {
                                 item[key] = htmlToPlain(value);
-                            } catch (error) {}
+                            } catch (error) { }
                             break;
                     }
                 }
