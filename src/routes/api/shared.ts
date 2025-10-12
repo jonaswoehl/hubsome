@@ -21,7 +21,8 @@ import hook from "@src/scripts/hook/index.js";
  */
 export function getExecutionTime(referenceTimestamp?: number): string {
     if (!referenceTimestamp) {
-        throw "no reference timestamp provided";
+        return "failed to calculate"
+        // throw "no reference timestamp provided";
     }
     return `${(performance.now() - referenceTimestamp).toFixed(2)} ms`;
 }
