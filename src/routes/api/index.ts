@@ -215,6 +215,11 @@ router.use(async function (
         "api",
         res.locals.session.api.uuid
     );
+    if (req.session.issuer?.api) {
+        res.locals.session.issuer = {
+            api: req.session.issuer.api as unknown as SessionIssuerResourceAPI
+        }
+    }
     next();
 });
 
