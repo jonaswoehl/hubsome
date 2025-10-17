@@ -25,7 +25,7 @@ router.get(
         }
         robotsString.push(`Sitemap: ${setting.core.link.root.url}/sitemap.xml`);
         res.set("Content-Type", "text/plain");
-        res.send(robotsString.join("\n"));
+        res.status(200).send(robotsString.join("\n"));
     }
 );
 

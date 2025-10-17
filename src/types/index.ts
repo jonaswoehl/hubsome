@@ -1400,15 +1400,20 @@ export interface APIUpdate {
     order?: UUID[] | null;
 }
 
-export interface APIProcessResultSuccess {
-    status: "success";
+export interface APIProcessResult {
+    status: "error" | "success";
     time: string;
+    data?: any;
+    error?: any;
+}
+
+export interface APIProcessResultSuccess extends APIProcessResult {
+    status: "success";
     data: any;
 }
 
-export interface APIProcessResultError {
-    status: "success"; // This seems like a typo in the original JSDoc, should probably be "error"
-    time: string;
+export interface APIProcessResultError extends APIProcessResult {
+    status: "error";
     error: any;
 }
 

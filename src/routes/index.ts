@@ -59,7 +59,7 @@ export default function (app: Application) {
 
     // handles app specific request, e.g. chrome dev tools
     app.use("*/.well-known/appspecific/*", function (req, res, next) {
-        res.json({});
+        res.status(200).json({});
     });
 
     app.set("views", path.join(config.app.root, "views"));

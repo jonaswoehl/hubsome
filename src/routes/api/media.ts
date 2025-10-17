@@ -9,7 +9,7 @@ router.get("/get", function (req: HTTPRequest, res: HTTPResponse, next) {
     try {
         return sendResponse(req, res, hook["file/media/get"](null, req.query));
     } catch (error) {
-        return res.json({
+        return res.status(500).json({
             status: "error",
             error
         });

@@ -110,7 +110,7 @@ router.get("/:uuid", async function (req: HTTPRequest, res: HTTPResponse) {
                 "Content-Disposition",
                 `attachment;filename=${req.query.name}.${fileData.extension}`
             );
-            res.sendFile(pathAbsolute, async function (error) {
+            res.status(200).sendFile(pathAbsolute, async function (error) {
                 if (error) {
                     throw error;
                 }

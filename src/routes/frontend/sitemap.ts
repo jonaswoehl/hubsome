@@ -89,7 +89,7 @@ router.get("/", async function (req: HTTPRequest, res: HTTPResponse) {
         declaration: true
     });
     res.set("Content-Type", "text/xml");
-    res.send(xmlString);
+    res.status(200).send(xmlString);
 });
 
 /**

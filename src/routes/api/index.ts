@@ -167,7 +167,7 @@ router.use(
             next();
         } catch (error) {
             // handling of global error
-            return res.json({
+            return res.status(error instanceof shared.status.Status ? error.code : 500).json({
                 status: "error",
                 time: api.shared.getExecutionTime(res.locals.execution_start),
                 error
@@ -244,7 +244,7 @@ router.get(
         }
         const { permission, active } =
             res.locals.session.api.config.resource[resource];
-        return res.json({
+        return res.status(200).json({
             status: "success",
             time: api.shared.getExecutionTime(res.locals.execution_start),
             data: {
@@ -283,17 +283,17 @@ router.use(
                 }
                 // write a record to the database for statistics
                 // await database.event.data.create("api", res.locals.session.api.uuid, "request_error-permission");
-                throw `permission to resource ${req.params.resource} denied`;
+                throw new shared.status.Status(403, `permission to resource ${req.params.resource} denied`)
             }
             // write a record to the database for statistics
             // database.event.data.create("api", res.locals.session.api.uuid, "request");
             next();
         } catch (error) {
             // handling of global error
-            return res.json({
+            return res.status(error instanceof shared.status.Status ? error.code : 500).json({
                 status: "error",
                 time: api.shared.getExecutionTime(res.locals.execution_start),
-                error: error
+                error
             });
         }
     }
@@ -377,10 +377,10 @@ router.use("/:resource/*", async function(req, res, next) {
         next();
     } catch(error) {
         // handling of global error
-        res.json({
+        res.status(500).json({
             status: "error",
             time: api.shared.getExecutionTime(res.locals.execution_start),
-            error: error
+            error
         })
     }
 })
@@ -406,7 +406,7 @@ router.use(
 router.use(
     "/:endpoint/:action",
     function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): HTTPResponse {
-        return res.json({
+        return res.status(403).json({
             status: "error",
             time: api.shared.getExecutionTime(res.locals.execution_start),
             error: res.locals?.status ?? "no matching endpoint found"

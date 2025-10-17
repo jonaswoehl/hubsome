@@ -186,7 +186,7 @@ export async function registerExtensionData(
         );
         return sendResponse(req, res, result);
     } catch (error) {
-        return res.json({
+        return res.status(500).json({
             status: "error",
             time: getExecutionTime(res.locals.execution_start),
             error
@@ -219,5 +219,5 @@ export function sendResponse(
         req.query,
         executionStart
     );
-    return res.json(result);
+    return res.status(200).json(result);
 }

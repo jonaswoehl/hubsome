@@ -64,16 +64,16 @@ router.post(
                 path.join(viewDirectory, viewName),
                 { ...cache, ...context }
             );
-            return res.send(html);
+            return res.status(200).send(html);
         } catch (error) {
             const html = await core.engine[target].renderViewFromFile(
                 path.join(viewDirectory, viewName),
                 {
                     status: error,
-                    error: error
+                    error
                 }
             );
-            return res.send(html);
+            return res.status(403).send(html);
         }
     }
 );

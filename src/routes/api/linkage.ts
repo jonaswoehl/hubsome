@@ -29,7 +29,7 @@ router.post(
             }
             return sendResponse(req, res, null);
         } catch (error) {
-            return res.json({
+            return res.status(500).json({
                 status: "error",
                 error
             });

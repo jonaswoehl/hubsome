@@ -26,7 +26,7 @@ router.get(
             // send the request result
             return sendResponse(req, res, result);
         } catch (error) {
-            return res.json({
+            return res.status(500).json({
                 status: "error",
                 time: getExecutionTime(res.locals.execution_start),
                 error: error
@@ -54,7 +54,7 @@ router.get(
             // send the request result
             return sendResponse(req, res, result);
         } catch (error) {
-            return res.json({
+            return res.status(500).json({
                 status: "error",
                 time: getExecutionTime(res.locals.execution_start),
                 error: error

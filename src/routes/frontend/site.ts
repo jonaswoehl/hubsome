@@ -406,7 +406,7 @@ router.get("/*", async function (req: HTTPRequest, res: HTTPResponse) {
                         status: error
                     });
                 }
-                return res.send(html);
+                return res.status(200).send(html);
             }
         );
     }

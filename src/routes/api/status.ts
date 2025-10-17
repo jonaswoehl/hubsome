@@ -17,7 +17,7 @@ router.get(
             );
             return sendResponse(req, res, data);
         } catch (error) {
-            return res.json({
+            return res.status(500).json({
                 status: "error",
                 error
             });
@@ -36,7 +36,7 @@ router.get(
             const data = await hook["api/route/status/system"]();
             return sendResponse(req, res, data);
         } catch (error) {
-            return res.json({
+            return res.status(500).json({
                 status: "error",
                 error
             });
