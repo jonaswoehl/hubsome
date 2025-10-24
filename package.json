@@ -20,11 +20,11 @@
         "media_initialize": "node ./dist/scripts/database/setup/media-initialize.js",
         "heap_snapshot": "node ./dist/scripts/core/debug/heap_snapshot.js",
         "theme_initialize": "node ./dist/scripts/database/setup/theme-initialize.js",
-        "clean": "rimraf dist",
+        "clean": "rimraf app/dist",
         "build:ts": "tsc",
-        "build:assets": "copyfiles -u 1 \"src/**/*.!(ts)\" dist",
+        "build:assets": "copyfiles -u 2 \"app/src/**/*.!(ts)\" app/dist",
         "build": "npm run clean && tsc --build --clean && tsc --build && tsc-alias && npm run build:assets",
-        "start": "node --trace-uncaught dist/index.js"
+        "start": "node --trace-uncaught app/dist/index.js"
     },
     "dependencies": {
         "@google/genai": "^1.5.1",
