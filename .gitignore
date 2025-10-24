@@ -6,12 +6,10 @@
 node_modules
 package-lock.json
 # content
-content/backup
-content/debug
-content/files
-content/media
-# ssh keys
-*.key*
+content/**
+!content/**/
+!content/**/README.md
+!content/themes/default-theme
 # minified files
 *.min.*
 #typescript
