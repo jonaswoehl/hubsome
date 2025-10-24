@@ -34,10 +34,6 @@ export default async function (
         resize
     } = mediaData;
 
-    if (!filePath) {
-        throw "missing path property";
-    }
-
     if (!options?.skip_type_check) {
         if (
             !mediaTypeValid.some(function (item) {
@@ -55,7 +51,7 @@ export default async function (
         uuid ?? "",
         type
     );
-    let pathRelative = new RegExp("^" + mediaRootPath, "i").test(filePath)
+    let pathRelative = filePath && new RegExp("^" + mediaRootPath, "i").test(filePath)
         ? filePath
         : path.join(
               mediaRootPath,
@@ -294,17 +290,15 @@ export default async function (
                 };
                 break;
             case "version":
-                if (!height) {
-                    throw "missing height";
-                }
-                if (!width) {
-                    throw "missing width";
-                }
                 config = {
-                    hidden: true,
-                    width,
-                    height
+                    hidden: true
                 };
+                if (width) {
+                    config.width = width
+                }
+                if (height) {
+                    config.height = height
+                }
                 uuidCreated.push(insertUuid);
                 break;
         }
