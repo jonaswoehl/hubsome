@@ -79,7 +79,9 @@ export default function (
         throw `unsupported format ${options.format} provided, valid formats are ${config.file.media.convert.join(", ")}`;
     }
     let context: Record<string, any> | null = null;
-    if (!options.context) {
+    if (options.context) {
+        context = options.context
+    } else {
         if (!options.resource) {
             throw "when no context object is provided, a resource must be defined";
         }
