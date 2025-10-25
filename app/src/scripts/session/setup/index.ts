@@ -1,4 +1,4 @@
-import * as session from "express-session";
+import session from "express-session";
 import MySQLSession, { type MySQLStore } from "express-mysql-session";
 
 const SessionStore = MySQLSession(session);
@@ -37,7 +37,7 @@ export default function (app: Application) {
     const setting = core.cache.core.get<Setting>("setting");
     // set the session on every request
     app.use(
-        session.default({
+        session({
             name: setting.core.security.session.general.key,
             secret: setting.core.security.session.general.secret,
             store: sessionStore,
