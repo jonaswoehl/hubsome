@@ -224,7 +224,6 @@ export async function getExtension(
         config.app.theme.path_absolute,
         `${themeActive.file.name}/extensions/index.js`
     );
-    console.log(pathDirectory)
     const extension = await import(pathDirectory);
     return extension;
 }
