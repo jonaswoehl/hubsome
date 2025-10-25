@@ -9,6 +9,7 @@ package-lock.json
 content/**
 !content/**/
 !content/**/README.md
+content/themes/*
 !content/themes/default-theme
 # minified files
 *.min.*
