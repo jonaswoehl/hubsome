@@ -199,15 +199,15 @@ export async function getShared(
     if (sessionIssuer && "uuid" in sessionIssuer === false) {
         throw "session issuer uuid missing in session context object"
     }
-    if (!sessionIssuer?.resource || !sessionIssuer.uuid) {
-        console.log(sessionIssuer)
-        console.log(context.session)
-        throw "can not find session issuer";
-    }
 
     const file = core.cache.core.get<File>("file");
     const issuerData = (() => {
         try {
+            if (!sessionIssuer?.resource || !sessionIssuer.uuid) {
+                console.log(sessionIssuer)
+                console.log(context.session)
+                throw "no issuer resource and/or uuid defined"
+            }
             return core.cache.core.getResourceByKey<SessionIssuerResourceFrontend>(
                 sessionIssuer.resource,
                 "uuid",
