@@ -15,6 +15,7 @@ import locale from "@src/scripts/locale/index.js";
 import core from "@src/scripts/core/index.js";
 import shared from "@src/scripts/shared/index.js";
 import database from "@src/scripts/database/index.js";
+import hook from "@src/scripts/hook/index.js";
 import * as extension from "@src/scripts/extension/index.js";
 import session from "@src/scripts/session/index.js";
 import siteRoute from "@src/routes/frontend/site.js";
@@ -67,7 +68,7 @@ router.use(async function (req: HTTPRequest, res: HTTPResponse, next) {
         );
         const guestUuid = guestData?.uuid ?? shared.uuid.create();
         if (!guestData) {
-            await database.guest.data.create({
+            await hook["guest/create"]({
                 uuid: guestUuid,
                 session_id: req.sessionID
             });

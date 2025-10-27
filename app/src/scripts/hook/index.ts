@@ -66,6 +66,9 @@ import fileThemeCreate from "./file/theme/create.js";
 import globalCreate from "./global/create.js";
 import globalDelete from "./global/delete.js";
 import globalUpdate from "./global/update.js";
+import guestCreate from "./guest/create.js";
+import guestDelete from "./guest/delete.js";
+import guestUpdate from "./guest/update.js";
 import importResourceCreate from "./import/resource/create.js";
 import importResourceValidate from "./import/resource/validate.js";
 import linkageRefresh from "./linkage/refresh.js";
@@ -236,6 +239,9 @@ export default {
     "global/create": globalCreate,
     "global/delete": globalDelete,
     "global/update": globalUpdate,
+    "guest/create": guestCreate,
+    "guest/delete": guestDelete,
+    "guest/update": guestUpdate,
     "import/resource/create": importResourceCreate,
     "import/resource/validate": importResourceValidate,
     "linkage/refresh": linkageRefresh,

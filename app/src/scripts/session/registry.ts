@@ -12,6 +12,7 @@ import type {
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
+import hook from "@src/scripts/hook/index.js";
 
 const resourceRegistry: Map<SessionId, ResourceRegistryDataset> = new Map();
 
@@ -129,7 +130,11 @@ async function registerSignin(
         sessionObject.signin[target] = true;
     }
     if (target === "frontend" && "guest" in sessionObject) {
-        await database.guest.data.clearBySessionId(sessionObject.id);
+        const guestData = await database.guest.data.getBySessionId(sessionObject.id);
+        if (!guestData) {
+            throw `can not find guest for session id ${sessionObject.id}`
+        }
+        await hook["guest/delete"](guestData.uuid);
         delete sessionObject.guest;
     }
     return sessionObject;

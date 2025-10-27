@@ -2582,7 +2582,16 @@ export interface GuestInsert {
     session_id: GuestRaw["session_id"];
 }
 
-export interface GuestUpdate { }
+export interface GuestUpdate {
+    uuid: GuestRaw["uuid"];
+    gender_uuid?: GuestRaw["gender_uuid"];
+    first_name?: GuestRaw["first_name"];
+    last_name?: GuestRaw["last_name"];
+    email?: GuestRaw["email"];
+    config?: Guest["config"];
+    session_id: GuestRaw["session_id"];
+    updated_by: GuestRaw["updated_by"];
+}
 
 export interface GuestConfig {
     custom: Record<string, any> | null;

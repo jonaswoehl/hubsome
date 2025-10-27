@@ -98,7 +98,11 @@ router.get("/:token", async function (req, res) {
         );
         const target = resource === "user" ? "backend" : "frontend";
         if (target === "frontend" && "guest" in req.session) {
-            await database.guest.data.clearBySessionId(req.sessionID);
+            const guestData = await database.guest.data.getBySessionId(req.sessionID);
+            if (!guestData) {
+                throw `can not find guest for session id ${req.sessionID}`
+            }
+            await hook["guest/delete"](guestData.uuid);
             delete req.session.guest;
         }
         await session.registry.registerIssuer(
