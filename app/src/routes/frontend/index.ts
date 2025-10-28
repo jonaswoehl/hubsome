@@ -1,9 +1,8 @@
 import type {
     Extension,
+    Guest,
     HTTPRequest,
     HTTPResponse,
-    SessionIssuer,
-    SessionIssuerFrontend,
     SessionIssuerResourceFrontend
 } from "@types";
 
@@ -14,9 +13,7 @@ import route from "@src/scripts/route/index.js";
 import locale from "@src/scripts/locale/index.js";
 import core from "@src/scripts/core/index.js";
 import shared from "@src/scripts/shared/index.js";
-import database from "@src/scripts/database/index.js";
 import hook from "@src/scripts/hook/index.js";
-import * as extension from "@src/scripts/extension/index.js";
 import session from "@src/scripts/session/index.js";
 import siteRoute from "@src/routes/frontend/site.js";
 import shareRoute from "@src/routes/frontend/share.js";
@@ -63,22 +60,27 @@ router.use(
 
 router.use(async function (req: HTTPRequest, res: HTTPResponse, next) {
     if (!req.session.signin?.frontend && !req.session.guest) {
-        const guestData = await database.guest.data.getBySessionId(
-            req.sessionID
-        );
-        const guestUuid = guestData?.uuid ?? shared.uuid.create();
-        if (!guestData) {
+        try {
+            const guestData = core.cache.core.getResourceByKey<Guest>("guest", "session_id", req.sessionID);
+            await session.registry.registerIssuer(
+                req.session,
+                "guest",
+                guestData.uuid,
+                "frontend"
+            );
+        } catch(error) {
+            const uuid = shared.uuid.create();
             await hook["guest/create"]({
-                uuid: guestUuid,
+                uuid,
                 session_id: req.sessionID
             });
+            await session.registry.registerIssuer(
+                req.session,
+                "guest",
+                uuid,
+                "frontend"
+            );
         }
-        await session.registry.registerIssuer(
-            req.session,
-            "guest",
-            guestUuid,
-            "frontend"
-        );
     }
     next();
 });
