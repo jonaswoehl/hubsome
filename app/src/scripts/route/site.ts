@@ -4,7 +4,8 @@ import type {
     Collection,
     Page,
     SharedTemplate,
-    Site
+    Site,
+    Slug
 } from "@src/types/index.js";
 
 /**
@@ -61,7 +62,10 @@ export function getUrl(
 /**
  * gets the url including collection params for a given resource
  */
-export function getResourceUrl(resourceData: SharedTemplate, locale?: string) {
+export function getResourceUrl(resourceData: {
+    slug?: Slug;
+    page_uuid?: string;
+}, locale?: string) {
     if (!resourceData.slug) {
         throw "no slug defined";
     }

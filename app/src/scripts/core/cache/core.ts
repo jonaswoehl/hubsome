@@ -162,7 +162,7 @@ export async function cacheResourceLocale(
         for (const item of resourceData) {
             try {
                 locale.localize.resource(item, resource, localeItem);
-            } catch (error) {}
+            } catch (error) { }
         }
         cacheLocalized[localeItem].set(resource, resourceData);
     }
@@ -297,7 +297,7 @@ export async function updateResource(
     cacheResourceLocale(resource);
     try {
         rebuildAliasMap();
-    } catch (error) {}
+    } catch (error) { }
 }
 
 type RemoveResourceOptions = {
@@ -478,7 +478,7 @@ export async function initializeResource<T>(
                                 await database[
                                     item.template as ResourceTable
                                 ].shared.extend(resourceItem as never);
-                            } catch (error) {}
+                            } catch (error) { }
                             database.field.shared.markField(
                                 item.code,
                                 resourceItem
@@ -487,13 +487,11 @@ export async function initializeResource<T>(
                                 resourceItem
                             );
                             try {
-                                const extended = await database[
-                                    item.template as ResourceTable
-                                ].shared.extend(resourceItem as never);
-                                resourceItem.url = getResourceUrl(
-                                    extended as SharedTemplate
-                                );
-                            } catch (error) {}
+                                resourceItem.url = getResourceUrl({
+                                    slug: resourceItem.slug,
+                                    page_uuid: resourceItem.page_uuid
+                                });
+                            } catch (error) { }
                             resourceItem._resource = item.template;
                             resourceItem._resource_alias = item.code;
                         }
@@ -606,13 +604,13 @@ export async function initializeResource<T>(
     }
     try {
         rebuildAliasMap();
-    } catch (error) {}
+    } catch (error) { }
     try {
         rebuildSiteMap();
-    } catch (error) {}
+    } catch (error) { }
     try {
         await cacheResourceLocale(resource);
-    } catch (error) {}
+    } catch (error) { }
     cache.delete(resource);
     cache.set(resource, resourceData);
     // console.log(

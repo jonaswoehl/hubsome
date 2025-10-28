@@ -44,7 +44,10 @@ function getSiteHeader(siteData?: Site, resourceData?: SharedTemplate | null) {
         for (const item of setting.core.language
             .available as unknown as Country[]) {
             head.push(
-                `<link rel="alternate" href="${setting.core.link.root.url}${resourceData ? getResourceUrl(resourceData, item.locale) : getUrl(siteData, item.locale, siteData._resource)}" hreflang="${item.locale}-${item.iso_code_a2}">`
+                `<link rel="alternate" href="${setting.core.link.root.url}${resourceData?.slug && resourceData?.page_uuid ? getResourceUrl({
+                    slug: resourceData.slug,
+                    page_uuid: resourceData.page_uuid
+                }, item.locale) : getUrl(siteData, item.locale, siteData._resource)}" hreflang="${item.locale}-${item.iso_code_a2}">`
             );
         }
         if (siteData.css_minified) {

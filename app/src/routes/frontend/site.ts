@@ -55,7 +55,10 @@ export function rebuildAliasMap() {
             }
             aliasMap.set(item.slug, resource);
             try {
-                item.url = getResourceUrl(item);
+                item.url = getResourceUrl({
+                    slug: item.slug,
+                    page_uuid: item.page_uuid
+                });
             } catch (error) {}
         }
     }
@@ -68,7 +71,10 @@ export function rebuildAliasMap() {
             }
             aliasMap.set(resourceItem.slug, resource.code);
             try {
-                resourceItem.url = getResourceUrl(resourceItem);
+                resourceItem.url = getResourceUrl({
+                    slug: resourceItem.slug,
+                    page_uuid: resourceItem.page_uuid
+                });
             } catch (error) {}
         }
     }
