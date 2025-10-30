@@ -1,0 +1,67 @@
+import type { Context, ListenerTarget } from "@src/types/index.js";
+
+type ListenerOptions = {
+    type: ViewMapping["type"];
+}
+
+type ViewMapping = {
+    type: "view" | "layout";
+    tag_uuid: string;
+    view: string;
+}
+
+export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
+    const { client, hook } = utility;
+    try {
+        client.execute("toggleLoadingOverlay", true);
+        const { type } = options;
+        const viewMapping = [];
+        let viewMappingData: ViewMapping = {
+            type,
+            tag_uuid: "",
+            view: ""
+        };
+        for (const item of target) {
+            switch (item.attributes.name) {
+                case "tag_internal":
+                    if (typeof item.value !== "string") {
+                        throw ""
+                    }
+                    viewMappingData.tag_uuid = item.value;
+                    break;
+                case "view":
+                    if (item.value !== "view" && item.value !== "layout") {
+                        throw ""
+                    }
+                    viewMappingData.view = item.value;
+                    break;
+                default:
+                    continue;
+            }
+            if (viewMappingData.tag_uuid && viewMappingData.view) {
+                viewMapping.push(viewMappingData);
+                viewMappingData = {
+                    type,
+                    tag_uuid: "",
+                    view: ""
+                };
+            }
+        }
+        await hook["setting/theme/update-view-mapping"](viewMapping, type);
+        await client.refresh();
+        client.execute("toggleLoadingOverlay", false);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Theme-Einstellungen für View-mapping erfolgreich aktualisiert.`
+        );
+    } catch (error) {
+        client.execute("toggleLoadingOverlay", false);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Aktualisierung der Theme-Einstellungen: ${error}`
+        );
+        throw error;
+    }
+}

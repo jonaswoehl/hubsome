@@ -13,10 +13,7 @@ export default async function (
         })
     ) {
         throw `invalid payment_method type ${paymentMethodData.type}; valid types are ${database.payment_method.shared.typeValid
-            .map(function (item: TypeValid) {
-                return item.id;
-            })
-            .join(", ")}`;
+            .map((item) => item.id).join(", ")}`;
     }
     const uuid = await database.payment_method.data.create(paymentMethodData);
     await core.cache.core.addResource("payment_method", uuid);

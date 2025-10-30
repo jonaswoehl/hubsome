@@ -1,10 +1,10 @@
-import type { File } from "@types";
+import type { File, FileUpdate } from "@types";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import file from "@src/scripts/file/index.js";
 
-export default async function (fileData: File): Promise<File> {
+export default async function (fileData: FileUpdate): Promise<File> {
     const fileDataCurrent = await database.file.data.get(fileData.uuid);
     if (!fileDataCurrent) {
         throw `file with uuid ${fileData.uuid} not found`;

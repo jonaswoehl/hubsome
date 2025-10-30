@@ -66,6 +66,8 @@
                         </option>
                     {{/foreach}}
                 </select>
+                <label for="tagline">Tagline anzeigen</label>
+                <input type="checkbox" name="tagline" {{#if config.button.tagline}}checked{{/if}}>
             </section>
         {{/has}}
         {{#has type "===" "pre_payment"}}
@@ -83,4 +85,4 @@
     </form>
 {{else}}
     {{> resource-not-found resource="payment_method"}}
-{{/get}}{{/get}}
+{{/get}}

@@ -7,6 +7,7 @@ import type {
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
+import hook from "@src/scripts/hook/index.js";
 
 export default async function (
     memberData: MemberUpdate,
@@ -14,22 +15,21 @@ export default async function (
 ): Promise<Member | MemberTemplate> {
     const { uuid } = memberData;
     await database.member.data.update(memberData, resourceCode);
-    if (memberData.field && memberData.field.length > 0) {
-        for (const { code, value } of memberData.field) {
-            const fieldData = await database.field.data.getByCode(
-                code,
-                "member"
-            );
-            if (!fieldData) {
-                throw `field with code ${code} not found`;
-            }
-            await database.field.shared.updateResourceField(
-                resourceCode ?? "member",
-                uuid,
-                value,
-                fieldData
-            );
+    const fieldExtracted = await hook["field/extract"](resourceCode ?? "member", memberData);
+    for (const { code, value } of fieldExtracted ?? []) {
+        const fieldData = await database.field.data.getByCode(
+            code,
+            resourceCode ?? "member"
+        );
+        if (!fieldData) {
+            throw `field with code ${code} not found`;
         }
+        await database.field.shared.updateResourceField(
+            resourceCode ?? "member",
+            uuid,
+            value,
+            fieldData
+        );
     }
     await core.cache.core.updateResource(
         "member",

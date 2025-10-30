@@ -11,7 +11,7 @@ import core from "@src/scripts/core/index.js";
 import { typeValid } from "@src/scripts/database/payment_method/shared.js";
 
 export default async function (
-    paymentMethodData: PaymentMethod<PaymentMethodPaypalRaw>
+    paymentMethodData: PaymentMethodUpdate
 ): Promise<PaymentMethod> {
     const { uuid } = paymentMethodData;
     if (
@@ -25,19 +25,23 @@ export default async function (
             })
             .join(", ")}`;
     }
-    const { validateValue, getValidValues } =
-        new database.payment_method.shared.PayPalConfigInit();
-    for (const [key, value] of Object.entries(
-        paymentMethodData.config.button
-    )) {
-        if (
-            !validateValue(
-                key as keyof PaypalPaymentMethodConfig["button"],
-                value
-            )
-        ) {
-            throw `invalid value ${value} for ${key}; valid options are ${getValidValues(key as keyof PaypalPaymentMethodConfig["button"]).join(", ")}`;
-        }
+    switch (paymentMethodData.type) {
+        case "paypal":
+            const { validateValue, getValidValues } =
+                new database.payment_method.shared.PayPalConfigInit();
+            for (const [key, value] of Object.entries(
+                paymentMethodData.config.button
+            )) {
+                if (
+                    !validateValue(
+                        key as keyof PaypalPaymentMethodConfig["button"],
+                        value
+                    )
+                ) {
+                    throw `invalid value ${value} for ${key}; valid options are ${getValidValues(key as keyof PaypalPaymentMethodConfig["button"]).join(", ")}`;
+                }
+            }
+            break;
     }
     await database.payment_method.data.update(paymentMethodData);
     await core.cache.core.updateResource("payment_method", uuid);

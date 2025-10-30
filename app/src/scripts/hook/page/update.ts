@@ -4,6 +4,7 @@ import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import locale from "@src/scripts/locale/index.js";
 import shared from "@src/scripts/shared/index.js";
+import hook from "@src/scripts/hook/index.js";
 
 export default async function (pageData: PageUpdate) {
     const pageCurrent = await database.page.data.get(pageData.uuid);
@@ -23,19 +24,18 @@ export default async function (pageData: PageUpdate) {
         pageData,
         database.page.shared.extendableResources
     );
-    if (pageData.field && pageData.field.length > 0) {
-        for (const { code, value } of pageData.field) {
-            const fieldData = await database.field.data.getByCode(code, "page");
-            if (!fieldData) {
-                throw `field with code ${code} not found`;
-            }
-            await database.field.shared.updateResourceField(
-                "page",
-                uuid,
-                value,
-                fieldData
-            );
+    const fieldExtracted = await hook["field/extract"]("page", pageData);
+    for (const { code, value } of fieldExtracted ?? []) {
+        const fieldData = await database.field.data.getByCode(code, "page");
+        if (!fieldData) {
+            throw `field with code ${code} not found`;
         }
+        await database.field.shared.updateResourceField(
+            "page",
+            uuid,
+            value,
+            fieldData
+        );
     }
     await core.cache.core.updateResource("page", pageData.uuid);
     const pageUpdated = core.cache.core.getResourceByKey<Page>(

@@ -1,0 +1,70 @@
+import type { Context, ListenerTarget, PromotionUpdate, ResourceUUID } from "@src/types/index.js";
+
+type ListenerOptions = {
+    uuid: ResourceUUID;
+}
+
+export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
+    const { client, session, hook, getValueFromTarget } = utility;
+    try {
+        client.execute("toggleLoadingOverlay", true);
+        const { uuid: updated_by } = session.getIssuer();
+        const { uuid } = options;
+        const promotionData: PromotionUpdate = {
+            uuid,
+            title: getValueFromTarget("title", target, "string"),
+            description: getValueFromTarget("description", target, "string"),
+            disclaimer: getValueFromTarget("description", target, "string"),
+            start_at: new Date(getValueFromTarget<string>("start_at", target, "string")),
+            end_at: new Date(getValueFromTarget<string>("end_at", target, "string")),
+            active: getValueFromTarget("active", target, "boolean"),
+            article: getValueFromTarget<string | null>("article", target, "string")?.split(",") ?? null,
+            tag: (() => {
+                let internal: string[] | null = null;
+                let external: string[] | null = null;
+                try {
+                    internal = getValueFromTarget<string | null>("tag_internal", target, "string")?.split(",") ?? null
+                } catch(error) {}
+                try {
+                    external = getValueFromTarget<string | null>("tag_external", target, "string")?.split(",") ?? null
+                } catch(error) {}
+                if (!internal && !external) {
+                    return null
+                }
+                return [...(internal ?? []), ...(external ?? [])]
+            })(),
+            updated_by
+        };
+        for (const item of target) {
+            if (!item.attributes.name) {
+                continue
+            }
+            if (item.attributes.name in promotionData) {
+                continue
+            }
+            if (!promotionData.field) {
+                promotionData.field = []
+            }
+            promotionData.field.push({
+                code: item.attributes.name,
+                value: item.value
+            })
+        }
+        await hook["promotion/update"](promotionData);
+        await client.refresh();
+        client.execute("toggleLoadingOverlay", false);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Verkaufsaktion ${promotionData.title} erfolgreich aktualisiert.`
+        );
+    } catch (error) {
+        client.execute("toggleLoadingOverlay", false);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Aktualisieren der Verkaufsaktion: ${error}`
+        );
+        throw error;
+    }
+}

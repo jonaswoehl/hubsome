@@ -10,7 +10,6 @@ import type {
     Backup,
     BackupDataset,
     BackupInsert,
-    DatabaseResource,
     SharedTemplateRaw
 } from "@src/types/index.js";
 

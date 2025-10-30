@@ -1,4 +1,4 @@
-import type { File } from "@types";
+import type { File, FileInsert } from "@types";
 
 import fs from "fs/promises";
 import path from "path";
@@ -7,7 +7,7 @@ import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import file from "@src/scripts/file/index.js";
 
-export default async function (buffer: Buffer, fileData: File): Promise<File> {
+export default async function (buffer: Buffer, fileData: FileInsert): Promise<File> {
     let { name, path: filePath, extension } = fileData;
 
     for (const property of ["name", "path", "created_by", "extension"]) {
@@ -23,8 +23,6 @@ export default async function (buffer: Buffer, fileData: File): Promise<File> {
     const stat = await fs.stat(pathTarget);
     const uuid = await database.file.data.create({
         ...fileData,
-        kind: "file",
-        type: "file",
         size: stat.size
     });
     const fileDataCreated = await database.file.data.get(uuid);
@@ -32,7 +30,7 @@ export default async function (buffer: Buffer, fileData: File): Promise<File> {
         throw `can not find file with uuid ${uuid}`;
     }
     const fileDataExtended = await database.file.shared.extend(fileDataCreated);
-    await core.cache.core.addResource("file", fileData.uuid);
+    await core.cache.core.addResource("file", uuid);
     try {
         const thumbNailUuids = await file.system.generateThumbnail(
             buffer,

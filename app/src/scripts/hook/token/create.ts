@@ -5,7 +5,7 @@ import core from "@src/scripts/core/index.js";
 import shared from "@src/scripts/shared/index.js";
 
 export default async function (
-    tokenData: TokenInsert,
+    tokenData: Omit<TokenInsert, "token">,
     validity?: number
 ): Promise<Token> {
     let length;

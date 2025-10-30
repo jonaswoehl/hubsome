@@ -1,10 +1,10 @@
-import type { API, Setting } from "@src/types/index.js";
+import type { API, APIInsert, Setting } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import shared from "@src/scripts/shared/index.js";
 import core from "@src/scripts/core/index.js";
 
-export default async function (apiData: API): Promise<API> {
+export default async function (apiData: APIInsert): Promise<API> {
     const uuid = shared.uuid.create();
     apiData.uuid = uuid;
     const setting = core.cache.core.get<Setting>("setting");

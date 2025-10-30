@@ -16,6 +16,10 @@ export const extendableResources: ExtendableResource[] = [
     {
         resource: "policy",
         code: "policy"
+    },
+    {
+        resource: "tag",
+        code: "tag"
     }
 ];
 

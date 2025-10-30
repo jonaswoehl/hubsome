@@ -39,7 +39,7 @@
             {{/has}}
             {{#has type "===" "media"}}
                 <div class="media-upload">
-                    <div class="file-dropzone" {{on "init" "field/media/initialize" option-field=this option-resource=../../this}}>
+                    <div class="file-dropzone" {{on "init" "field/file/initialize" option-kind="media" option-field=this option-resource=../../this}}>
                         <input type="file" class="hidden" {{on "input" type="transfer" name="field_media"}}>
                     </div>
                     <div class="icons">
@@ -53,7 +53,7 @@
             {{/has}}
             {{#has type "===" "file"}}
                 <div class="media-upload">
-                    <div class="file-dropzone" {{on "init" "field/file/initialize" option-field=this option-resource=../../this}}>
+                    <div class="file-dropzone" {{on "init" "field/file/initialize" option-kind="file" option-field=this option-resource=../../this}}>
                         <input type="file" class="hidden" {{on "input" type="transfer" name="field_file"}}>
                     </div>
                     <div class="icons">

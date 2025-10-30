@@ -4,6 +4,7 @@ import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import locale from "@src/scripts/locale/index.js";
 import shared from "@src/scripts/shared/index.js";
+import hook from "@src/scripts/hook/index.js";
 
 export default async function (postData: PostUpdate): Promise<Post> {
     const { uuid, slug } = postData;
@@ -20,19 +21,18 @@ export default async function (postData: PostUpdate): Promise<Post> {
         postData,
         database.post.shared.extendableResources
     );
-    if (postData.field && postData.field.length > 0) {
-        for (const { code, value } of postData.field) {
-            const fieldData = await database.field.data.getByCode(code, "post");
-            if (!fieldData) {
-                throw `field with code ${code} not found`;
-            }
-            await database.field.shared.updateResourceField(
-                "post",
-                uuid,
-                value,
-                fieldData
-            );
+    const fieldExtracted = await hook["field/extract"]("post", postData);
+    for (const { code, value } of fieldExtracted ?? []) {
+        const fieldData = await database.field.data.getByCode(code, "post");
+        if (!fieldData) {
+            throw `field with code ${code} not found`;
         }
+        await database.field.shared.updateResourceField(
+            "post",
+            uuid,
+            value,
+            fieldData
+        );
     }
     await core.cache.core.updateResource("post", uuid);
     const postUpdated = core.cache.core.getResourceByKey<Post>(

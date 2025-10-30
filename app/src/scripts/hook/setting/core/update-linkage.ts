@@ -1,14 +1,15 @@
 import type {
     ResourceUUID,
     Setting,
-    SettingCoreLinkage
+    SettingCoreLinkage,
+    SettingCoreLinkageRaw
 } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 
 export default async function (
-    linkageData: SettingCoreLinkage,
+    linkageData: SettingCoreLinkageRaw,
     updatedby: ResourceUUID
 ): Promise<SettingCoreLinkage> {
     await database.setting.core.linkage.updateClient(

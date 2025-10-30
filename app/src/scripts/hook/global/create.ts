@@ -1,10 +1,10 @@
-import type { Global } from "@types";
+import type { Global, GlobalInsert } from "@types";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 
 export default async function (
-    globalData: Global,
+    globalData: GlobalInsert,
     options?: {
         /** skip rebuilding the core cache, can be helpful for performance improvements when batch creating */
         cache_rebuild?: boolean;

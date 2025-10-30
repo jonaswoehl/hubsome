@@ -1,10 +1,10 @@
-import type { Collection } from "@src/types/index.js";
+import type { Collection, CollectionUpdate } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 
 export default async function (
-    collectionData: Collection
+    collectionData: CollectionUpdate
 ): Promise<Collection> {
     const { uuid } = collectionData;
     await database.collection.data.update(collectionData);

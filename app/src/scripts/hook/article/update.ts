@@ -2,6 +2,7 @@ import type { Article, ArticleUpdate } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
+import hook from "@src/scripts/hook/index.js";
 
 import { indexArticle } from "../../locale/dictionary.js";
 const locale = {
@@ -13,7 +14,7 @@ const locale = {
 import linkage from "@src/scripts/linkage/index.js";
 import { rebuildAliasMap } from "@src/routes/frontend/site.js";
 
-export default async function (articleData: Article): Promise<Article> {
+export default async function (articleData: ArticleUpdate): Promise<Article> {
     if (!articleData) {
         throw "no article data provided";
     }
@@ -27,22 +28,21 @@ export default async function (articleData: Article): Promise<Article> {
         articleData,
         database.article.shared.extendableResources
     );
-    if (articleData.field && articleData?.field?.length > 0) {
-        for (const { code, value } of articleData.field) {
-            const fieldData = await database.field.data.getByCode(
-                code,
-                "article"
-            );
-            if (!fieldData) {
-                throw `field with code ${code} not found`;
-            }
-            await database.field.shared.updateResourceField(
-                "article",
-                uuid,
-                value,
-                fieldData
-            );
+    const fieldsExtracted = await hook["field/extract"]("article", articleData);
+    for (const { code, value } of fieldsExtracted ?? []) {
+        const fieldData = await database.field.data.getByCode(
+            code,
+            "article"
+        );
+        if (!fieldData) {
+            throw `field with code ${code} not found`;
         }
+        await database.field.shared.updateResourceField(
+            "article",
+            uuid,
+            value,
+            fieldData
+        );
     }
     await core.cache.core.updateResource("article", uuid);
     const articleDataUpdated = core.cache.core.getResourceByKey<Article>(

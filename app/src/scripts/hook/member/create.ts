@@ -17,7 +17,7 @@ export default async function (
     const uuid = await database.member.data.create(memberData, resourceCode);
     const fieldsExtracted = await hook["field/extract"](resource, memberData);
     for (const { code, value } of fieldsExtracted ?? []) {
-        const fieldData = await database.field.data.getByCode(code, "member");
+        const fieldData = await database.field.data.getByCode(code, resourceCode ?? "member");
         if (!fieldData) {
             throw `field with code ${code} not found`;
         }

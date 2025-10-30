@@ -48,9 +48,9 @@ export class PayPalConfigInit {
         };
     }
 
-    getValidValues(
+    public getValidValues = (
         styleOption: keyof PaypalPaymentMethodConfig["button"]
-    ): (string | boolean)[] {
+    ): (string | boolean)[] => {
         switch (styleOption) {
             case "layout":
                 return ["vertical", "horizontal"];
@@ -65,10 +65,10 @@ export class PayPalConfigInit {
         }
     }
 
-    validateValue(
+    public validateValue = (
         styleOption: keyof PaypalPaymentMethodConfig["button"],
         value: string | boolean
-    ) {
+    ) => {
         return this.getValidValues(styleOption).includes(value);
     }
 }

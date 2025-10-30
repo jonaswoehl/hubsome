@@ -1,11 +1,11 @@
-import type { Field } from "@src/types/index.js";
+import type { Field, FieldUpdate } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import locale from "@src/scripts/locale/index.js";
 import shared from "@src/scripts/shared/index.js";
 
-export default async function (fieldData: Field): Promise<Field> {
+export default async function (fieldData: FieldUpdate): Promise<Field> {
     const { uuid, resource, code } = fieldData;
     shared.field.validate(code);
     const fieldDataBefore = await database.field.data.get(uuid);

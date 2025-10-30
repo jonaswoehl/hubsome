@@ -16,10 +16,10 @@
         <form id="overlay-{{instanceOf this}}-delete" class="overlay-static overlay-confirm hidden" {{on "submit" (concat (instanceOf this) "/delete") option-uuid=uuid option-resource_alias=(instanceOf this type="prefer_alias") target="input" name=(concat (instanceOf this) "-delete")}}>
             <h2>Möchten Sie {{terminology type="resource" term=(instanceOf this) alias=resource_alias}} wirklich löschen?</h2>
             <p>Das Löschen kann im Anschluss nicht mehr rückgänig gemacht werden.</p>
-            {{#has (instanceOf this) "regex" "api|article|business|cookie|field|global|navigation|resource|role|script|tag|tax_rate|template|unit"}}
+            {{#has (instanceOf this) "regex" "api|article|business|cookie|country|field|global|navigation|policy|resource|role|script|tag|tax_rate|template|unit"}}
                 <input type="text" name="name" placeholder="Geben Sie zur Bestätigung '{{name}}' ein.">
             {{/has}}
-            {{#has (instanceOf this) "regex" "page|post"}}
+            {{#has (instanceOf this) "regex" "collection|page|post"}}
                 <input type="text" name="slug" placeholder="Geben Sie zur Bestätigung '{{slug}}' ein.">
             {{/has}}
             {{#has (instanceOf this) "regex" "promotion"}}

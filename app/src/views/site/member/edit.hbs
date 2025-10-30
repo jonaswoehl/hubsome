@@ -17,8 +17,8 @@
                 <div>
                     <div>
                         <section class="tile">
-                            <label for="gender">Geschlecht</label>
-                            <select name="gender">
+                            <label for="gender_uuid">Geschlecht</label>
+                            <select name="gender_uuid">
                                 {{#foreach @root.gender}}
                                     <option value="{{uuid}}" {{#has uuid "===" ../gender_uuid}}selected{{/has}}>{{name}}</option>
                                 {{/foreach}}
@@ -31,8 +31,8 @@
                             <input type="text" name="email" value="{{email}}" placeholder="E-Mail">
                         </section>
                         <section class="tile">
-                            <label for="business">Unternehmen</label>
-                            <select name="business">
+                            <label for="business_uuid">Unternehmen</label>
+                            <select name="business_uuid">
                                 {{#foreach @root.business}}
                                     <option value="{{uuid}}" {{#has uuid "===" ../business_uuid}}selected{{/has}}>{{name}}</option>
                                 {{/foreach}}

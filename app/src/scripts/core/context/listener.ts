@@ -2,6 +2,7 @@ import type {
     ClientUUID,
     ContextListener,
     Environment,
+    ListenerTarget,
     Page,
     SessionCache,
     SessionId
@@ -466,8 +467,7 @@ export async function get(
             }
             return namespace ? cacheSession._tmp[namespace] : cacheSession._tmp;
         },
-        /** extracts the value of a target item by its name */
-        getValueFromTarget: (name, target) => {
+        getValueFromTarget: <T extends ListenerTarget["value"]>(name: string, target: ListenerTarget | ListenerTarget[], type?: "string" | "number" | "object" | "boolean"): T => {
             const targetArray = Array.isArray(target) ? target : [target];
             const item = targetArray.find((item) => {
                 return item.attributes.name === name
@@ -475,7 +475,12 @@ export async function get(
             if (!item) {
                 throw `no item with name ${name} found in target object`
             }
-            return item.value
+            if (type && item.value !== null) {
+                if (typeof item.value !== type) {
+                    throw `type of value does not match ${type} but is ${typeof item.value} instead`
+                }
+            }
+            return item.value as T
         }
     };
     return Object.assign(context, contextShared);

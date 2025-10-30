@@ -23,7 +23,7 @@ export class Client implements LinkageClientRaw {
     domain: LinkageClient["domain"];
     api_uuid: LinkageClient["api_uuid"];
     active: LinkageClient["active"];
-    constructor(domain: string, apiUuid: ResourceUUID, active: boolean) {
+    constructor(domain: string, apiUuid: ResourceUUID, active?: boolean) {
         this.domain = /^https\:\/\//gm.test(domain)
             ? domain
             : `https://${domain}`;
@@ -37,7 +37,7 @@ export class Server implements LinkageServer {
     token: LinkageServer["token"];
     overwrite: LinkageServer["overwrite"];
     active: LinkageServer["active"];
-    constructor(domain: string, token: string, active: boolean) {
+    constructor(domain: string, token: string, active?: boolean) {
         this.domain = /^https\:\/\//gm.test(domain)
             ? domain
             : `https://${domain}`;

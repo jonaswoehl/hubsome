@@ -104,14 +104,14 @@
                 <div>
                     <section class="tile">
                         <h1>Preisgestaltung</h1>
-                        <label for="currency_uuid">Währung</label>
-                        <select name="currency_uuid">
+                        <label for="currency">Währung</label>
+                        <select name="currency">
                             {{#foreach @root.currency}}
                                 <option value="{{uuid}}" {{#has ../currency_uuid "===" uuid}}selected{{/has}}>{{name}} ({{symbol}})</option>
                             {{/foreach}}
                         </select>
-                        <label for="tax_rate_uuid">Umsatzsteuer</label>
-                        <select name="tax_rate_uuid">
+                        <label for="tax_rate">Umsatzsteuer</label>
+                        <select name="tax_rate">
                             {{#foreach @root.tax_rate sort="rate:ascending"}}
                                 <option value="{{uuid}}" {{#has ../tax_rate_uuid "===" uuid}}selected{{/has}}>{{rate}} % ({{name}})</option>
                             {{/foreach}}
@@ -122,8 +122,8 @@
                         <input type="number" step="0.01" name="price_sales" {{#if price_sales}}value="{{price_sales}}"{{else}}{{#if parent}}placeholder="{{parent.price_sales}}"{{else}}value="0.00"{{/if}}{{/if}}>
                         <label for="stock">Lagerbestand</label>
                         <input type="number" step="0.01" name="stock" value="{{stock}}">
-                        <label for="unit_uuid">Einheit</label>
-                        <select name="unit_uuid">
+                        <label for="unit">Einheit</label>
+                        <select name="unit">
                             {{#foreach @root.unit}}
                                 <option value="{{uuid}}" {{#has ../unit_uuid "===" uuid}}selected{{/has}}>{{name}} ({{symbol}})</option>
                             {{/foreach}}

@@ -8,6 +8,7 @@ import type { Application } from "express";
 import type {
     ClientUUID,
     SocketClient,
+    SocketClientReceiveOptions,
     SocketClientRegistryDataset,
     SocketOnCallback,
     SocketServer,
@@ -179,7 +180,7 @@ export class Server implements SocketServer {
                 this.receive = (
                     route: string,
                     callback: Function,
-                    options: Record<string, any>
+                    options?: SocketClientReceiveOptions
                 ) => {
                     registerReceive(
                         clientUuid,
@@ -861,18 +862,18 @@ export class Server implements SocketServer {
             buffer: Readable;
             status: "pending";
             progress: number;
-            options: Record<string, any>;
+            options: SocketClientReceiveOptions | null;
             constructor(
                 clientUuid: ClientUUID,
                 callback: Function,
-                options: Record<string, any>
+                options?: SocketClientReceiveOptions
             ) {
                 this.client_uuid = clientUuid;
                 this.callback = callback;
                 this.buffer = new Readable();
                 this.status = "pending";
                 this.progress = 0;
-                this.options = options;
+                this.options = options ?? null;
 
                 this.buffer._read = function (size) {};
             }
@@ -1109,7 +1110,7 @@ export class Server implements SocketServer {
             namespace: string | null,
             route: string,
             callback: Function,
-            options: Record<string, any>
+            options?: SocketClientReceiveOptions
         ) => {
             if (!receiveQueue.has(route)) {
                 receiveQueue.set(route, new Map());

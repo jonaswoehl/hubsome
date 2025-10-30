@@ -40,7 +40,7 @@
         <label for="email">E-Mail</label>
         <input type="text" name="email" value="{{user.[0].email}}" placeholder="E-Mail" required>
         <label for="gender_uuid">Geschlecht</label>
-        <select name="gender_uuid">
+        <select name="gender">
             {{#foreach gender}}
                 <option value="{{uuid}}" {{#has ../user.[0].gender_uuid "===" uuid}}selected{{/has}}>{{name}}</option>
             {{/foreach}}

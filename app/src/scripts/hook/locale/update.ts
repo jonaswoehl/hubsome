@@ -10,7 +10,7 @@ const helper = {
     }
 };
 
-export default async function (localeData: LocaleUpdateData): Promise<void> {
+export default async function (localeData: LocaleUpdateData | LocaleUpdateData[]): Promise<void> {
     if (Array.isArray(localeData)) {
         for (const item of localeData) {
             await database.locale.data.update(item);

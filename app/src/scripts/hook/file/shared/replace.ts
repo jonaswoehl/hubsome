@@ -1,4 +1,4 @@
-import type { File } from "@types";
+import type { File, FileRaw, FileReplace } from "@types";
 
 import database from "@src/scripts/database/index.js";
 import file from "@src/scripts/file/index.js";
@@ -8,7 +8,7 @@ import hook from "@src/scripts/hook/index.js";
 import path from "path";
 import fs from "fs/promises";
 
-export default async function (buffer: Buffer, fileData: File): Promise<File> {
+export default async function (buffer: Buffer, fileData: FileReplace): Promise<File> {
     await file.system.remove(fileData.uuid);
     const pathAbsolute = file.utility.makePathAbsolute(
         path.join(fileData.path, `${fileData.name}.${fileData.extension}`),
@@ -27,7 +27,8 @@ export default async function (buffer: Buffer, fileData: File): Promise<File> {
                 type: mediaType,
                 resource,
                 resize: fileData.config?.resize ?? false,
-                extension: fileData.extension ?? ""
+                extension: fileData.extension ?? "",
+                created_by: fileData.updated_by
             };
             if (!fileData.extension) {
                 throw "missing file extension";
@@ -37,8 +38,10 @@ export default async function (buffer: Buffer, fileData: File): Promise<File> {
         case "file":
             await file.system.writeFile(buffer, pathAbsolute);
             const stat = await fs.stat(pathAbsolute);
-            fileData.size = stat.size;
-            await database.file.data.replace(fileData);
+            await database.file.data.replace({
+                ...fileData,
+                size: stat.size
+            });
             const fileDataCreated = await database.file.data.get(fileData.uuid);
             if (!fileDataCreated) {
                 throw `can not find file with uuid ${fileData.uuid}`;

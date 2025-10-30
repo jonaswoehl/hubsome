@@ -1,0 +1,63 @@
+import type { ArticleUpdate, Context, ListenerTarget, ResourceUUID } from "@src/types/index.js";
+
+type ListenerOptions = {
+    uuid: ResourceUUID;
+}
+
+export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
+    const { client, session, hook, getValueFromTarget } = utility;
+    try {
+        client.execute("toggleLoadingOverlay", true);
+        const { uuid } = options;
+        const { uuid: updated_by } = session.getIssuer();
+        const articleData: ArticleUpdate = {
+            uuid,
+            reference_number: getValueFromTarget("reference_number", target, "string"),
+            name: getValueFromTarget("name", target, "string"),
+            slug: getValueFromTarget("slug", target, "string"),
+            page_uuid: getValueFromTarget("page_uuid", target, "string"),
+            sitemap_exclude: getValueFromTarget("sitemap_exclude", target, "boolean"),
+            version: getValueFromTarget("version", target, "boolean"),
+            active: getValueFromTarget("active", target, "boolean"),
+            description: getValueFromTarget("description", target, "string"),
+            price_cost: getValueFromTarget("price_cost", target, "number"),
+            price_sales: getValueFromTarget("price_sales", target, "number"),
+            stock: getValueFromTarget("stock", target, "number"),
+            currency_uuid: getValueFromTarget("currency", target, "string"),
+            unit_uuid:getValueFromTarget("unit", target, "string"),
+            tax_rate_uuid: getValueFromTarget("tax_rate", target, "string"),
+            vendor_uuid: getValueFromTarget("vendor", target, "string"),
+            updated_by,
+            tag: (() => {
+                let internal: string[] | null = null;
+                let external: string[] | null = null;
+                try {
+                    internal = getValueFromTarget<string | null>("tag_internal", target, "string")?.split(",") ?? null
+                } catch(error) {}
+                try {
+                    external = getValueFromTarget<string | null>("tag_external", target, "string")?.split(",") ?? null
+                } catch(error) {}
+                if (!internal && !external) {
+                    return null
+                }
+                return [...(internal ?? []), ...(external ?? [])]
+            })(),
+            child: getValueFromTarget<string | null>("child", target, "string")?.split(",") ?? null
+        };
+        await hook["article/update"](articleData);
+        await client.refresh();
+        client.execute("toggleLoadingOverlay", false);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-success",
+            `Artikel ${articleData.name} erfolgreich aktualisiert.`
+        );
+    } catch (error) {
+        client.execute("toggleLoadingOverlay", false);
+        client.execute(
+            "displayStatusOverlay",
+            "#overlay-status-error",
+            `Fehler beim Aktualisieren des Artikels: ${error}`
+        );
+    }
+}

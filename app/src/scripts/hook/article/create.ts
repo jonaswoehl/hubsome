@@ -1,10 +1,10 @@
-import type { Article } from "@src/types/index.js";
+import type { Article, ArticleInsert } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import shared from "@src/scripts/shared/index.js";
 
-export default async function (articleData: Article): Promise<Article> {
+export default async function (articleData: ArticleInsert): Promise<Article> {
     if (!articleData) {
         throw "not article data provided";
     }

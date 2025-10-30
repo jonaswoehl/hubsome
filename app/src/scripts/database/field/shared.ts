@@ -236,6 +236,7 @@ export async function setResourceFieldValue(
     fieldValue: any,
     fieldData: Field | FieldRaw
 ): Promise<void> {
+    console.log(arguments)
     await connection.query("UPDATE ?? SET ??=? WHERE uuid=?", [
         resource,
         fieldData.code,

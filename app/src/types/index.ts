@@ -389,7 +389,7 @@ export interface ContextListener {
     client: {
         /** updates a html segment either by query selector or the root element defined in the theme config.json */
         refresh: (
-            querySelector?: string
+            querySelector?: string | null
         ) => Promise<void>;
         /** triggers a page reload on the client side */
         reload: () => void;
@@ -471,10 +471,29 @@ export interface ContextListener {
     clearTempValue: (
         namespace: string
     ) => void;
-    getValueFromTarget: <T>(
+    /** extracts the value of a list of listeners targets  
+     * only works for inputs that have a set `name` attribute
+     */
+    getValueFromTarget<T extends ListenerTarget["value"]>(
         name: string,
-        target: ListenerTarget | ListenerTarget[]
-    ) => T | ListenerTarget["value"];
+        target: ListenerTarget | ListenerTarget[],
+        type?: "string" | "number" | "boolean"
+    ): T;
+    getValueFromTarget<T extends string>(
+        name: string,
+        target: ListenerTarget | ListenerTarget[],
+        type?: "string"
+    ): T;
+    getValueFromTarget<T extends number>(
+        name: string,
+        target: ListenerTarget | ListenerTarget[],
+        type?: "number"
+    ): T | number;
+    getValueFromTarget<T extends boolean>(
+        name: string,
+        target: ListenerTarget | ListenerTarget[],
+        type?: "boolean"
+    ): T | boolean;
 }
 
 export interface WebSocketExtended extends WebSocket {
@@ -523,13 +542,25 @@ export interface SocketClient {
     /** listen to a file transfer */
     receive: (
         route: string,
-        callback: Function,
-        options: Record<string, any>
+        callback: (
+            meta: {
+                progress: number,
+                status: "done" | "in_progress"
+            },
+            buffer: Buffer,
+            /** optional data that can be passed from the frontend */
+            data: any
+        ) => void,
+        options?: SocketClientReceiveOptions
     ) => void;
     /** stop listening to a route */
     off: (
         route: string
     ) => void;
+}
+
+export type SocketClientReceiveOptions = {
+    output: "stream" | "buffer"
 }
 
 export interface SocketServer {
@@ -595,21 +626,21 @@ export interface ContextSession {
 export interface ArticleRaw extends RowDataPacket {
     id: ID;
     uuid: UUID;
-    reference_number: string | number;
+    reference_number: string | null;
     name: string;
-    slug: Slug;
-    page_uuid: ResourceUUID;
+    slug: Slug | null;
+    page_uuid: ResourceUUID | null;
     sitemap_exclude: boolean;
     version: boolean;
     active: boolean;
-    description: string;
+    description: string | null;
     price_cost: number;
     price_sales: number;
     stock: number;
     currency_uuid: ResourceUUID;
-    unit_uuid: ResourceUUID;
+    unit_uuid: ResourceUUID | null;
     tax_rate_uuid: ResourceUUID;
-    vendor_uuid: ResourceUUID;
+    vendor_uuid: ResourceUUID | null;
     created_at: Date;
     created_by: ResourceUUID;
     updated_at: Date | null;
@@ -618,12 +649,13 @@ export interface ArticleRaw extends RowDataPacket {
 
 export interface Article extends ArticleRaw {
     parent: Record<string, any>;
-    child: any[];
     vendor: Record<string, any>;
     currency: Record<string, any>;
     unit: Record<string, any>;
     tax_rate: Record<string, any>;
     field?: Field[] | null;
+    tag?: Tag[] | null;
+    child?: Article[] | null;
     _resource: "article";
 }
 
@@ -664,6 +696,8 @@ export interface ArticleUpdate {
     currency_uuid?: Article["currency_uuid"];
     unit_uuid?: Article["unit_uuid"];
     tax_rate_uuid?: Article["tax_rate_uuid"];
+    tag?: ResourceUUID[] | null;
+    child?: ResourceUUID[] | null;
     updated_by: Article["created_by"];
 }
 
@@ -690,10 +724,11 @@ export interface BusinessRaw extends RowDataPacket {
 }
 
 export interface Business extends BusinessRaw {
-    country?: Record<string, any>;
-    order?: any[];
-    api?: any[];
-    field?: any[];
+    country?: Country;
+    order?: Order[] | null;
+    api?: API[] | null;
+    field?: Field[] | null;
+    tag?: Tag[] | null;
     _resource: "business";
 }
 
@@ -733,6 +768,8 @@ export interface BusinessUpdate {
     active?: Business["active"];
     email_update?: Business["email_update"];
     updated_by: Business["created_by"];
+    tag?: ResourceUUID[] | null;
+    field?: ResourceFieldUpdate[] | null;
 }
 
 export interface FileRaw extends RowDataPacket {
@@ -796,10 +833,22 @@ export interface FileUpdate {
     config?: File["config"];
     active?: File["active"];
     updated_by: File["updated_by"];
+    tag?: ResourceUUID[] | null;
+    policy?: ResourceUUID[] | null;
+}
+
+export interface FileReplace {
+    uuid: File["uuid"];
+    path: File["path"];
+    name: File["name"];
+    extension: File["extension"];
+    kind: File["kind"];
+    config?: File["config"];
+    updated_by: ResourceUUID;
 }
 
 export interface FileMedia {
-    uuid: UUID;
+    uuid?: UUID;
     type: MediaType;
     name?: string;
     path?: string;
@@ -808,10 +857,22 @@ export interface FileMedia {
     resize?: boolean | "original" | "version";
     resource?: ResourceIdentifier;
     resource_uuid?: ResourceUUID;
-    created_at: Date;
+    created_at?: Date;
     created_by: ResourceUUID;
-    updated_at: Date | null;
-    updated_by: string | null;
+    updated_at?: Date | null;
+    updated_by?: string | null;
+}
+
+export interface DirectoryMedia {
+    uuid?: UUID;
+    name: string;
+    path?: string;
+    resource?: ResourceIdentifier;
+    resource_uuid?: ResourceUUID;
+    created_at?: Date;
+    created_by: ResourceUUID;
+    updated_at?: Date | null;
+    updated_by?: string | null;
 }
 
 export interface CollectionRaw extends RowDataPacket {
@@ -846,6 +907,7 @@ export interface CollectionUpdate {
     type: Collection["type"];
     active?: Collection["active"];
     updated_by: Collection["updated_by"];
+    policy?: ResourceUUID[];
 }
 
 export interface PageRaw extends RowDataPacket {
@@ -943,7 +1005,10 @@ export interface PageUpdate {
     sitemap_exclude?: Page["sitemap_exclude"];
     param_allow?: Page["param_allow"];
     updated_by: Page["updated_by"];
-    field?: Page["field"] | null;
+    tag?: ResourceUUID[] | null;
+    policy?: ResourceUUID[] | null;
+    collection?: ResourceUUID[] | null;
+    field?: ResourceFieldUpdate[] | null;
 }
 
 export type PageTemplateUpdate = PageUpdate;
@@ -1021,7 +1086,10 @@ export interface PostUpdate {
     param_allow?: Post["param_allow"];
     published_at?: Post["published_at"];
     updated_by: Post["updated_by"];
-    field?: Field[] | null;
+    tag?: ResourceUUID[] | null;
+    policy?: ResourceUUID[] | null;
+    collection?: ResourceUUID[] | null;
+    field?: ResourceFieldUpdate[] | null;
 }
 
 export type Site = Page | Post;
@@ -1037,7 +1105,7 @@ export interface MailboxRaw extends RowDataPacket {
     email: string;
     server: string;
     user: string;
-    password: string;
+    password: string | null;
     secure: boolean;
     /** defaults to `465` */
     port: number;
@@ -1063,7 +1131,7 @@ export interface MailboxInsert {
     user?: Mailbox["user"];
     password?: Mailbox["password"];
     secure?: Mailbox["secure"];
-    port: Mailbox["port"];
+    port?: Mailbox["port"];
     default?: Mailbox["default"];
     active?: Mailbox["active"];
     created_by: Mailbox["created_by"];
@@ -1084,6 +1152,8 @@ export interface MailboxUpdate {
     active?: Mailbox["active"];
     updated_by: Mailbox["created_by"];
 }
+
+export type MailboxConnectionInformation = Pick<Mailbox, "server" | "secure" | "port" | "user" | "password">;
 
 export interface TokenRaw extends RowDataPacket {
     id: ID;
@@ -1114,16 +1184,15 @@ export interface TokenInsert {
 export interface MemberRaw extends RowDataPacket {
     id: ID;
     uuid: UUID;
-    business_uuid: ResourceUUID;
+    business_uuid: ResourceUUID | null;
     gender_uuid: ResourceUUID;
-    gender: Gender;
     first_name: string;
     last_name: string;
     email: string;
-    password: string;
+    password: string | null;
     active: boolean;
-    slug: Slug;
-    page_uuid: ResourceUUID;
+    slug: Slug | null;
+    page_uuid: ResourceUUID | null;
     sitemap_exclude: boolean;
     config: MemberConfig;
     created_at: Date;
@@ -1136,6 +1205,7 @@ export interface Member extends MemberRaw {
     business?: Business | null;
     event?: Event[] | null;
     field?: Field[] | null;
+    gender: Gender;
     _resource: "member";
 }
 
@@ -1193,7 +1263,7 @@ export interface MemberUpdate {
     config?: Member["config"];
     active?: Member["active"];
     updated_by: Member["updated_by"];
-    field?: Field[] | null;
+    field?: ResourceFieldUpdate[] | null;
 }
 
 export interface MemberTemplateUpdate {
@@ -1257,7 +1327,7 @@ export interface MembershipUpdate {
 export interface UserRaw extends RowDataPacket {
     id: ID;
     uuid: UUID;
-    business_uuid: ResourceUUID;
+    business_uuid: ResourceUUID | null;
     role_uuid: ResourceUUID;
     gender_uuid: ResourceUUID;
     first_name: string;
@@ -1269,10 +1339,6 @@ export interface UserRaw extends RowDataPacket {
     created_by: ResourceUUID;
     updated_at: Date | null;
     updated_by: string | null;
-    _resource: "user";
-    business: Business;
-    gender: Gender | null;
-    role: Role;
 }
 
 export interface User extends UserRaw {
@@ -1541,7 +1607,7 @@ export interface OrderArticleSnapshot {
     tax_rate: number;
     currency: string;
     name: string;
-    reference_number: number | string;
+    reference_number: Article["reference_number"];
     comment: string;
 }
 
@@ -1565,7 +1631,7 @@ export interface BackupInsert {
     uuid?: Backup["uuid"];
     file_uuid: Backup["file_uuid"];
     name: Backup["name"];
-    resource: Backup["resource"];
+    resource?: Backup["resource"];
     created_by: Backup["created_by"];
 }
 
@@ -1576,8 +1642,16 @@ export interface BackupDataset {
         database: DatabaseConfig;
         ssh: SSH2Config;
     };
+    /** indicates during restoring a backup, that items have been deleted from the cached backup dataset since they were excluded by the user from restoring */
+    modified?: boolean;
     /** a copy of all selected database datasets grouped by table name */
     data: Record<string, any[]>;
+}
+
+export interface BackupRestoreOptions {
+    behavior: "overwrite" | "merge";
+    clear_timestamp: boolean;
+    ignore_unknown_fields: boolean;
 }
 
 export interface CookieRaw extends RowDataPacket {
@@ -1693,12 +1767,12 @@ export interface FieldRaw extends RowDataPacket {
     | "date"
     | "color";
     /** the selectable elements for fields of type `multi_select` */
-    source_resource?: CoreResource | ResourceIdentifier;
-    source_option?: string[];
+    source_resource?: CoreResource | ResourceIdentifier | null;
+    source_option?: string[] | null;
     name: string;
-    description: string;
-    prefix: string;
-    suffix: string;
+    description: string | null;
+    prefix: string | null;
+    suffix: string | null;
     localize: boolean;
     api_exclude: boolean;
     unique: boolean;
@@ -1742,6 +1816,11 @@ export interface FieldUpdate {
     localize?: Field["localize"];
     unique?: Field["unique"];
     updated_by: Field["updated_by"];
+}
+
+export interface ResourceFieldUpdate {
+    code: Field["code"];
+    value: Field["value"];
 }
 
 export interface ThemeRaw extends RowDataPacket {
@@ -1888,7 +1967,7 @@ export interface NavigationUpdate {
     name: Navigation["name"];
     title?: Navigation["title"];
     updated_by: Navigation["updated_by"];
-    section?: Navigation["section"] | null;
+    section?: SectionNavigationUpdate[] | null;
 }
 
 export interface SectionRaw extends RowDataPacket {
@@ -1922,6 +2001,19 @@ export interface SectionUpdate {
     subdivided?: Section["subdivided"];
     position?: Section["position"];
     updated_by: Section["updated_by"];
+}
+
+export interface SectionNavigationUpdate {
+    uuid?: Section["uuid"];
+    title?: Section["title"];
+    subdivided?: Section["subdivided"];
+    position?: Section["position"];
+    created_by?: Section["created_by"];
+    updated_by?: Section["updated_by"];
+    item?: {
+        uuid: ResourceUUID;
+        resource: "page" | "post";
+    }[] | null;
 }
 
 export interface PaymentRaw extends RowDataPacket {
@@ -2021,14 +2113,14 @@ export interface PaymentMethodInsertShared {
     created_by: PaymentMethod["created_by"];
 }
 
-interface PaymentMethodInvoiceInsert extends PaymentMethodInsertShared {
+export interface PaymentMethodInvoiceInsert extends PaymentMethodInsertShared {
     type: "invoice";
-    config: InvoicePaymentMethodConfig;
+    // config: InvoicePaymentMethodConfig;
 }
 
-interface PaymentMethodPaypalInsert extends PaymentMethodInsertShared {
+export interface PaymentMethodPaypalInsert extends PaymentMethodInsertShared {
     type: "paypal";
-    config: PaypalPaymentMethodConfig;
+    // config: PaypalPaymentMethodConfig;
 }
 
 export type PaymentMethodInsert =
@@ -2045,12 +2137,12 @@ export interface PaymentMethodUpdateShared {
     updated_by: PaymentMethod["updated_by"];
 }
 
-interface PaymentMethodInvoiceUpdate extends PaymentMethodUpdateShared {
+export interface PaymentMethodInvoiceUpdate extends PaymentMethodUpdateShared {
     type: "invoice";
     config: InvoicePaymentMethodConfig;
 }
 
-interface PaymentMethodPaypalUpdate extends PaymentMethodUpdateShared {
+export interface PaymentMethodPaypalUpdate extends PaymentMethodUpdateShared {
     type: "paypal";
     config: PaypalPaymentMethodConfig;
 }
@@ -2118,18 +2210,18 @@ export interface PolicyUpdate {
     item?: {
         resource: PolicyResource;
         resource_uuid: ResourceUUID[];
-    }[];
+    }[] | null;
 }
 
 export interface PromotionRaw extends RowDataPacket {
     id: ID;
     uuid: UUID;
     title: string;
-    description: string;
-    disclaimer: string;
-    start_at: string | Date;
-    end_at: string | Date;
-    published_at: string | Date;
+    description: string | null;
+    disclaimer: string | null;
+    start_at: Date | null;
+    end_at: Date | null;
+    published_at: string | Date | null;
     active: boolean;
     created_at: Date;
     created_by: ResourceUUID;
@@ -2166,7 +2258,9 @@ export interface PromotionUpdate {
     published_at?: Promotion["published_at"];
     active?: Promotion["active"];
     updated_by: Promotion["updated_by"];
-    field?: Field[] | null;
+    field?: ResourceFieldUpdate[] | null;
+    article?: ResourceUUID[] | null;
+    tag?: ResourceUUID[] | null;
 }
 
 export interface ResourceRaw extends RowDataPacket {
@@ -2246,6 +2340,7 @@ export interface RoleUpdate {
     code: Role["code"];
     name: Role["name"];
     updated_by: Role["updated_by"];
+    component?: ResourceUUID[] | null;
 }
 
 export interface ComponentRaw extends RowDataPacket {
@@ -2279,11 +2374,11 @@ export interface ScriptRaw extends RowDataPacket {
     uuid: UUID;
     name: string;
     code: string;
-    description: string;
-    source: string;
+    description: string | null;
+    source: string | null;
     defer: boolean;
     async: boolean;
-    js: string;
+    js: string | null;
     active: boolean;
     created_at: Date;
     created_by: ResourceUUID;
@@ -2321,6 +2416,8 @@ export interface ScriptUpdate {
     js?: Script["js"];
     active?: Script["active"];
     updated_by: Script["updated_by"];
+    page?: ResourceUUID[] | null;
+    cookie?: ResourceUUID[] | null;
 }
 
 export interface SharedTemplateRaw extends RowDataPacket {
@@ -2359,14 +2456,15 @@ export interface SharedTemplateUpdate {
     sitemap_exclude?: SharedTemplate["sitemap_exclude"];
     active?: SharedTemplate["active"];
     updated_by: ResourceUUID;
+    [x: string]: any;
 }
 
 export interface TagRaw extends RowDataPacket {
     id: ID;
     uuid: UUID;
-    slug: Slug;
+    slug: Slug | null;
     name: string;
-    description: string;
+    description: string | null;
     internal: boolean;
     active: boolean;
     created_at: Date;
@@ -3037,7 +3135,7 @@ export interface ExtendableResource {
 
 export interface SettingCoreAccessPrivatePasswordDataset {
     value: string;
-    description?: string;
+    description?: string | null;
 }
 
 export type SettingKind = "core" | "theme";
@@ -3621,3 +3719,9 @@ export type TableColumnDefinition = {
 export type TableRowDefinition = {
     [x: string]: string | number | boolean;
 };
+
+export interface ResourceExportOptions {
+    format: WorkbookFormat;
+    data_format?: WorkbookDataFormat;
+    text_format?: WorkbookTextFormat;
+}

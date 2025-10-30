@@ -1,10 +1,10 @@
-import type { Country } from "@src/types/index.js";
+import type { Country, CountryInsert } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 
 export default async function (
-    countryData: Country,
+    countryData: CountryInsert,
     options?: {
         /** skip rebuilding the core cache, can be helpful for performance improvements when batch creating */
         cache_rebuild?: boolean;

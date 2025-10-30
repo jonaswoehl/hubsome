@@ -2,10 +2,8 @@ import type {
     ResourceIdentifier,
     ResourceUUID,
     SharedTemplate,
-    WorkbookDataFormat,
-    WorkbookFormat,
-    WorkbookTextFormat,
-    TableColumnDefinition
+    TableColumnDefinition,
+    ResourceExportOptions
 } from "@types";
 
 import core from "@src/scripts/core/index.js";
@@ -21,11 +19,7 @@ export default async function (
     uuidArray: ResourceUUID[],
     resource: ResourceIdentifier,
     properties: TableColumnDefinition[],
-    options: {
-        format: WorkbookFormat;
-        data_format?: WorkbookDataFormat;
-        text_format?: WorkbookTextFormat;
-    }
+    options: ResourceExportOptions
 ): Promise<Buffer> {
     if (!uuidArray) {
         throw "missing resource data";

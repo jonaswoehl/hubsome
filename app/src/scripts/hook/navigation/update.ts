@@ -20,11 +20,15 @@ export default async function (
     if (navigationData.section) {
         for (const section of navigationData.section) {
             if (section.uuid) {
-                section.updated_by = navigationData.updated_by;
-                await hook["section/update"](section);
+                await hook["section/update"]({
+                    uuid: section.uuid,
+                    updated_by: navigationData.updated_by,
+                    ...section
+                });
             } else {
-                section.created_by = navigationData.updated_by;
-                await hook["section/create"](section, navigationData.uuid);
+                await hook["section/create"]({
+                    created_by: navigationData.updated_by
+                }, navigationData.uuid);
             }
         }
     }

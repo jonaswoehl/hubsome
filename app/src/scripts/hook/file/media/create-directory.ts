@@ -1,4 +1,4 @@
-import type { FileMedia } from "@src/types/index.js";
+import type { DirectoryMedia, File } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
@@ -6,7 +6,7 @@ import file from "@src/scripts/file/index.js";
 
 import path from "path";
 
-export default async function (fileData: FileMedia): Promise<File> {
+export default async function (fileData: DirectoryMedia): Promise<File> {
     if (!fileData.path) {
         throw "missing file path";
     }

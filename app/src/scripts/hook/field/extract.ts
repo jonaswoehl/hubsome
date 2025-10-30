@@ -1,7 +1,6 @@
 import type {
-    Field,
-    FieldInsert,
-    ResourceIdentifier
+    ResourceIdentifier,
+    ResourceFieldUpdate
 } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
@@ -11,33 +10,26 @@ import database from "@src/scripts/database/index.js";
  */
 export default async function (
     resource: ResourceIdentifier,
-    resourceData: Record<string, any>
-): Promise<
-    | {
-          code: string;
-          value: any;
-      }[]
-    | null
-> {
+    resourceData: {
+        [x: string]: any;
+        field?: ResourceFieldUpdate[] | null;
+    }
+): Promise<ResourceFieldUpdate[] | null> {
+    if (resourceData.field) {
+        return resourceData.field
+    }
     const fieldResource = await database.field.all.getByResource(resource);
     if (!fieldResource) {
         return null;
     }
-    const fields = [];
+    const fields: ResourceFieldUpdate[] = [];
     for (const item of fieldResource) {
-        const inFieldArray = resourceData.field?.some(function (item: Field) {
-            return item.code === item.code;
-        });
-        if (!resourceData[item.code] && !inFieldArray) {
+        if (item.code in resourceData === false) {
             continue;
         }
         fields.push({
             code: item.code,
-            value: inFieldArray
-                ? resourceData.field.find(function (fieldItem: FieldInsert) {
-                      return fieldItem.code === item.code;
-                  })
-                : resourceData[item.code]
+            value: resourceData[item.code]
         });
     }
     return fields.length > 0 ? fields : null;

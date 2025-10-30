@@ -22,10 +22,7 @@ export default function (this: any, options: Options): string | null {
         const { _resource_alias } = this;
         switch (options.hash.type) {
             case "resource":
-                if (!resource) {
-                    throw "no resources found";
-                }
-                if (!setting.core.terminology.resource[options.hash.term]) {
+                if (!setting.core.terminology.resource[options.hash.term] && resource) {
                     const resourceAliasData = resource.find(function (item) {
                         return (
                             item.code ===
@@ -44,6 +41,7 @@ export default function (this: any, options: Options): string | null {
                 throw "invalid type";
         }
     } catch (error) {
+        console.log(error)
         return null;
     }
 }
