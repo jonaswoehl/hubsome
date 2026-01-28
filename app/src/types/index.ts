@@ -214,6 +214,8 @@ export interface AppConfig {
         http: number;
         https: number;
     };
+    url: string;
+    name: string;
     version: string;
     root: string;
     asset: {

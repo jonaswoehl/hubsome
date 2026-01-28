@@ -31,6 +31,8 @@ export const app: AppConfig = {
         http: parseInt(process.env.APP_PORT_HTTP || "3001"),
         https: parseInt(process.env.APP_PORT_HTTPS || "3000")
     },
+    url: process.env.APP_URL || "https://localhost",
+    name: process.env.APP_NAME || "hubsome",
     version: packageJson.default.version,
     root: __dirname,
     asset: {

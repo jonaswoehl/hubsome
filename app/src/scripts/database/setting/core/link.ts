@@ -1,5 +1,6 @@
 import type { SettingCoreLink, SettingRaw } from "@types";
 
+import * as config from "@src/config.js";
 import connection from "@src/scripts/database/setup/connection.js";
 
 export class Init implements SettingCoreLink {
@@ -7,8 +8,8 @@ export class Init implements SettingCoreLink {
     backend: SettingCoreLink["backend"];
     constructor() {
         this.root = {
-            name: "hubsome",
-            url: "https://localhost:3000"
+            name: config.app.name,
+            url: config.app.url !== "https://localhost" ? config.app.url : `${config.app.url}:${config.app.port.https}`
         };
         this.backend = {
             namespace: "@hubsome"
