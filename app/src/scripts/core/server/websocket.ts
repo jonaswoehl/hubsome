@@ -15,55 +15,8 @@ import type {
     UUID,
     WebSocketExtended
 } from "@src/types/index.js";
-import { ClientRequest, type IncomingMessage } from "http";
+import type { IncomingMessage } from "http";
 import { getSessionIdFromSocket } from "@src/scripts/socket/connection.js";
-
-type PacketType = {
-    0: "connection";
-    1: "disconnection";
-    2: "heartbeat";
-    3: "handshake";
-    4: "event";
-    5: "callback";
-    6: "error";
-    7: "transfer";
-};
-
-type PacketErrorType = {
-    0: "connection";
-    1: "handshake";
-    2: "namespace";
-};
-
-interface Packet {
-    type: keyof PacketType;
-    uuid?: UUID;
-    data?: any;
-}
-
-interface PacketIncoming extends Packet {
-    received_at: Date;
-}
-
-interface PacketOutgoing extends Packet {
-    sent_at: Date;
-}
-
-interface CallbackPacket extends Packet {
-    type: 5;
-}
-
-interface EventPacketOutgoing extends Packet {
-    type: 4;
-    route: string;
-}
-
-interface ReceiveProgressPacket extends Packet {
-    type: 7;
-    route: string;
-    progres: number;
-    received: boolean;
-}
 
 type EmitQueueDataset = {
     client_uuid: ClientUUID;
@@ -92,7 +45,7 @@ export class Server implements SocketServer {
         const useQueue: Map<UUID, Function> = new Map();
         const roomRegistry = new Map();
 
-        const packetType = {
+        const packetTypeMap = {
             0: "connection",
             1: "disconnection",
             2: "heartbeat",
@@ -101,23 +54,51 @@ export class Server implements SocketServer {
             5: "callback",
             6: "error",
             7: "transfer"
-        };
+        } as const;
 
-        const packetErrorType = {
+        type PacketType = typeof packetTypeMap;
+        type PacketTypeId = keyof PacketType;
+        type PacketTypeName = PacketType[keyof PacketType];
+
+        interface PacketOutgoing {
+            type: PacketTypeId;
+            uuid?: UUID;
+            data?: any;
+        }
+
+        interface CallbackPacket extends PacketOutgoing {
+            type: 5;
+        }
+
+        interface EventPacketOutgoing extends PacketOutgoing {
+            type: 4;
+            route: string;
+        }
+
+        interface ReceiveProgressPacket extends PacketOutgoing {
+            type: 7;
+            route: string;
+            progress: number;
+            received: boolean;
+        }
+
+        const packetErrorTypeMap = {
             0: "connection",
             1: "handshake",
             2: "namespace"
-        };
+        } as const;
 
-        webSocketServer.on("headers", function (headers) {});
+        type PacketErrorType = typeof packetErrorTypeMap;
 
-        webSocketServer.on("close", function () {});
+        webSocketServer.on("headers", function (headers) { });
 
-        webSocketServer.on("error", function (error) {});
+        webSocketServer.on("close", function () { });
 
-        webSocketServer.on("listening", function () {});
+        webSocketServer.on("error", function (error) { });
 
-        webSocketServer.on("wsClientError", function (error) {});
+        webSocketServer.on("listening", function () { });
+
+        webSocketServer.on("wsClientError", function (error) { });
 
         /**
          *
@@ -284,26 +265,138 @@ export class Server implements SocketServer {
                         data: packetData,
                         progress: packetProgress
                     } = packet;
-                    // check if the route is not an event
-                    if (packetType !== 4) {
-                        switch (packetType) {
-                            // connection
-                            case 0:
+
+
+                    if (!clientRegistry.has(clientUuid)) {
+                        throw new SocketStatus(6, "client_not_found");
+                    }
+                    const { webSocket: clientSocket } =
+                        clientRegistry.get(clientUuid) ?? {};
+                    if (!clientSocket) {
+                        throw "no client socket found";
+                    }
+                    // check if there is a listener on the requested namespace
+                    if (
+                        clientSocket.namespace &&
+                        !namespaceRegistry.has(clientSocket.namespace)
+                    ) {
+                        throw new SocketStatus(6, "no_namespace");
+                    }
+                    // check if namespaces where registerted and get them, if so
+                    const namespaceQueue = clientSocket.namespace
+                        ? namespaceRegistry.get(clientSocket.namespace)
+                        : null;
+                    const processUse = async () => {
+                        const useQueueRequest: Function[] = [];
+
+                        switch (useQueue.size) {
+                            case 0: {
+                                // If there's no middleware, just execute the event and return.
+                                try {
+                                    // make sure a consumable event is only published when the packet type is an event
+                                    if (packetType !== "event" || !packetRoute) {
+                                        return
+                                    }
+                                    await executeEvent(
+                                        packetRoute,
+                                        clientSocket.namespace,
+                                        packetData,
+                                        clientUuid
+                                    );
+                                } catch (error) {
+                                    console.log(error);
+                                }
                                 break;
-                            // disconnection
-                            case 1:
+                            }
+                            default: {
+                                // Collect all applicable middleware functions for this request.
+                                for (const [
+                                    useUuid,
+                                    useCallback
+                                ] of useQueue.entries()) {
+                                    let useIsNamespaceDependent = false;
+                                    for (const namespaceQueue of namespaceRegistry.values()) {
+                                        if (namespaceQueue.has(useUuid)) {
+                                            useIsNamespaceDependent = true;
+                                            break;
+                                        }
+                                    }
+
+                                    if (
+                                        clientSocket.namespace &&
+                                        useIsNamespaceDependent &&
+                                        !namespaceQueue?.has(useUuid)
+                                    ) {
+                                        continue;
+                                    }
+                                    useQueueRequest.push(useCallback);
+                                }
+
+                                // Create a dispatch function to step through the middleware chain.
+                                let index = 0;
+                                const next = async (error?: Error) => {
+                                    if (error && error instanceof Error) {
+                                        throw new SocketStatus(
+                                            6,
+                                            "error",
+                                            error.message
+                                        )
+                                    }
+                                    // If we have processed all middlewares, execute the final event handler.
+                                    if (index >= useQueueRequest.length) {
+                                        try {
+                                            // make sure a consumable event is only published when the packet type is an event
+                                            if (packetType !== "event" || !packetRoute) {
+                                                return
+                                            }
+                                            await executeEvent(
+                                                packetRoute,
+                                                clientSocket.namespace,
+                                                packetData,
+                                                clientUuid
+                                            );
+                                        } catch (error) {
+                                            console.log(error);
+                                        }
+                                        // end the chain
+                                        return;
+                                    }
+
+                                    // Get the current middleware and increment the index for the next call.
+                                    const currentMiddleware = useQueueRequest.at(index);
+                                    if (!currentMiddleware) {
+                                        throw "no current middleware";
+                                    }
+                                    index++;
+
+                                    // Execute the current middleware, passing it the "next" function, so it can interrupt or continue the chain
+                                    await currentMiddleware(clientSocket, next);
+                                };
+
+                                // Start the middleware chain.
+                                await next();
+                                break;
+                            }
+                        }
+                        
+                    };
+
+                    // check if the route is not an event
+                    if (packetType !== "event") {
+                        switch (packetType) {
+                            case "connection":
+                                break;
+                            case "disconnection":
                                 await executeDisconnection();
                                 break;
-                            // heartbeat
-                            case 2:
+                            case "heartbeat":
                                 registerEmit(
                                     clientUuid,
                                     new HeartbeatPacket(),
                                     true
                                 );
                                 break;
-                            // handshake
-                            case 3:
+                            case "handshake":
                                 const { webSocket: webSocketBeforeHandshake } =
                                     clientRegistry.get(clientUuid) ?? {};
                                 if (!webSocketBeforeHandshake) {
@@ -320,13 +413,7 @@ export class Server implements SocketServer {
                                 const { webSocket: clientSocket } =
                                     clientRegistry.get(clientUuid) ?? {};
                                 try {
-                                    /** @todo investigate, if this can be removed in the future */
-                                    await executeEvent(
-                                        "connection",
-                                        null,
-                                        [clientSocket],
-                                        null
-                                    );
+                                    await processUse();
                                     await executeEvent(
                                         "connection",
                                         packetData[0].namespace,
@@ -342,8 +429,7 @@ export class Server implements SocketServer {
                                     true
                                 );
                                 break;
-                            // transfer
-                            case 7:
+                            case "transfer":
                                 if (!packetData) {
                                     throw new SocketStatus(
                                         6,
@@ -445,122 +531,14 @@ export class Server implements SocketServer {
                         }
                         return;
                     }
-                    if (!clientRegistry.has(clientUuid)) {
-                        throw new SocketStatus(6, "client_not_found");
-                    }
-                    const { webSocket: clientSocket } =
-                        clientRegistry.get(clientUuid) ?? {};
-                    if (!clientSocket) {
-                        throw "no client socket found";
-                    }
+
                     const { handshake_complete: handshakeComplete } =
                         clientRegistry.get(clientUuid) ?? {};
                     if (!handshakeComplete) {
                         throw new SocketStatus(6, "handshake_incomplete");
                     }
-                    // check if there is a listener on the requested namespace
-                    if (
-                        clientSocket.namespace &&
-                        !namespaceRegistry.has(clientSocket.namespace)
-                    ) {
-                        throw new SocketStatus(6, "no_namespace");
-                    }
-                    // check if namespaces where registerted and get them, if so
-                    const namespaceQueue = clientSocket.namespace
-                        ? namespaceRegistry.get(clientSocket.namespace)
-                        : null;
-                    const processUse = async () => {
-                        const useQueueRequest: Function[] = [];
 
-                        // If there's no middleware, just execute the event and return.
-                        if (useQueue.size === 0) {
-                            try {
-                                if (!packetRoute) {
-                                    throw new SocketStatus(
-                                        6,
-                                        "invalid_packet",
-                                        "packet is missing route"
-                                    );
-                                }
-                                await executeEvent(
-                                    packetRoute,
-                                    clientSocket.namespace,
-                                    packetData,
-                                    clientUuid
-                                );
-                            } catch (error) {
-                                console.log(error);
-                            }
-                            return;
-                        }
-
-                        // Collect all applicable middleware functions for this request.
-                        for (const [
-                            useUuid,
-                            useCallback
-                        ] of useQueue.entries()) {
-                            let useIsNamespaceDependent = false;
-                            for (const nsQueue of namespaceRegistry.values()) {
-                                if (nsQueue.has(useUuid)) {
-                                    useIsNamespaceDependent = true;
-                                    break;
-                                }
-                            }
-
-                            if (
-                                clientSocket.namespace &&
-                                useIsNamespaceDependent &&
-                                !namespaceQueue?.has(useUuid)
-                            ) {
-                                continue;
-                            }
-                            useQueueRequest.push(useCallback);
-                        }
-
-                        // Create a dispatch function to step through the middleware chain.
-                        let index = 0;
-                        const next = async () => {
-                            // If we have processed all middlewares, execute the final event handler.
-                            if (index >= useQueueRequest.length) {
-                                try {
-                                    if (!packetRoute) {
-                                        throw new SocketStatus(
-                                            6,
-                                            "invalid_packet",
-                                            "packet is missing route"
-                                        );
-                                    }
-                                    // This is the ONLY place executeEvent should be called.
-                                    await executeEvent(
-                                        packetRoute,
-                                        clientSocket.namespace,
-                                        packetData,
-                                        clientUuid
-                                    );
-                                } catch (error) {
-                                    console.log(error);
-                                }
-                                return; // End the chain
-                            }
-
-                            // Get the current middleware and increment the index for the next call.
-                            const currentMiddleware = useQueueRequest[index];
-                            if (!currentMiddleware) {
-                                throw "no current middleware";
-                            }
-                            index++;
-
-                            // Execute the current middleware, passing it the 'next' function
-                            // so it can continue the chain.
-                            await currentMiddleware(clientSocket, next);
-                        };
-
-                        // Start the middleware chain.
-                        await next();
-                    };
-
-                    // Now, just call your refactored function.
-                    processUse();
+                    await processUse();
                 } catch (error) {
                     console.trace(error);
                     if (error instanceof SocketStatus) {
@@ -574,10 +552,10 @@ export class Server implements SocketServer {
                 }
             });
 
-            webSocket.on("error", function (error) {});
+            webSocket.on("error", function (error) { });
         });
 
-        webSocketServer.on("connection", (webSocket, request) => {});
+        webSocketServer.on("connection", (webSocket, request) => { });
 
         class SocketStatus {
             type: 6;
@@ -590,12 +568,12 @@ export class Server implements SocketServer {
             }
         }
 
-        class SocketPacketIncoming implements PacketIncoming {
+        class SocketPacketIncoming {
             uuid: UUID;
-            type: keyof PacketType;
+            type: PacketTypeName;
             data: any;
-            route: string | null;
-            progress: number | undefined;
+            route: EventPacketOutgoing["route"] | null;
+            progress: ReceiveProgressPacket["progress"] | undefined;
             received_at: Date;
             constructor(rawData: WebSocket.RawData) {
                 this.uuid = shared.uuid.create();
@@ -616,19 +594,19 @@ export class Server implements SocketServer {
                         ? string.replace(regexPacketHeader, "")
                         : null;
 
-                this.type = parseInt(
+                this.type = packetTypeMap[parseInt(
                     packetHeader.match(regexType)?.[0] ?? ""
-                ) as keyof PacketType;
+                ) as keyof PacketType];
                 this.route = null;
 
                 switch (this.type) {
-                    case 3:
+                    case "handshake":
                         if (!packetContent) {
                             throw "no packet content found";
                         }
                         this.data = JSON.parse(packetContent);
                         break;
-                    case 4:
+                    case "event":
                         if (!packetContent) {
                             throw "no packet content found";
                         }
@@ -675,7 +653,7 @@ export class Server implements SocketServer {
                                             item[key] &&
                                             typeof item[key] === "object" &&
                                             Object.keys(item[key]).length ===
-                                                2 &&
+                                            2 &&
                                             item[key].type &&
                                             item[key].type === "Buffer" &&
                                             item[key].data
@@ -711,7 +689,7 @@ export class Server implements SocketServer {
                             return packetData;
                         }
                         break;
-                    case 7:
+                    case "transfer":
                         this.route = packetHeader.replace(/^\d+,\d+/gm, "");
                         this.progress = parseInt(
                             packetHeader.replace(/^.*,|[a-zA-Z]/gm, "")
@@ -742,7 +720,7 @@ export class Server implements SocketServer {
             type: 7;
             route: string;
             progress: number;
-            received: true;
+            received: boolean;
             constructor(route: string, progress: number) {
                 this.type = 7;
                 this.route = route;
@@ -833,19 +811,25 @@ export class Server implements SocketServer {
         class OnQueueDataset {
             client_uuid: ClientUUID | null;
             callback: Function;
-            constructor(clientUuid: ClientUUID | null, callback: Function) {
+            namespace: string | null;
+            constructor(
+                clientUuid: ClientUUID | null,
+                callback: Function,
+                namespace: string | null
+            ) {
                 this.client_uuid = clientUuid;
                 this.callback = callback;
+                this.namespace = namespace;
             }
         }
 
         class EmitQueueDataset implements EmitQueueDataset {
             client_uuid: ClientUUID;
-            packet: Packet;
+            packet: PacketOutgoing;
             once?: boolean;
             constructor(
                 clientUuid: ClientUUID,
-                packet: Packet,
+                packet: PacketOutgoing,
                 once?: boolean
             ) {
                 this.client_uuid = clientUuid;
@@ -875,7 +859,7 @@ export class Server implements SocketServer {
                 this.progress = 0;
                 this.options = options ?? null;
 
-                this.buffer._read = function (size) {};
+                this.buffer._read = function (size) { };
             }
         }
 
@@ -939,7 +923,7 @@ export class Server implements SocketServer {
             }
         };
 
-        const encodePacket = (packet: Packet) => {
+        const encodePacket = (packet: PacketOutgoing) => {
             let { type, data } = packet;
             if (!type) {
                 throw "no packet type provided";
@@ -978,7 +962,7 @@ export class Server implements SocketServer {
 
         const registerEmit = (
             clientUuid: ClientUUID,
-            packet: Packet,
+            packet: PacketOutgoing,
             once?: boolean
         ) => {
             const emitUuid = shared.uuid.create();
@@ -1015,7 +999,7 @@ export class Server implements SocketServer {
 
         this.on = (route: string, callback: SocketOnCallback) => {
             registerOn(null, null, null, route, callback);
-        };
+        }
 
         const registerOn = function (
             clientUuid: ClientUUID | null,
@@ -1046,7 +1030,10 @@ export class Server implements SocketServer {
             if (!uuid) {
                 uuid = shared.uuid.create();
             }
-            routeQueue.set(uuid, new OnQueueDataset(clientUuid, callback));
+            routeQueue.set(
+                uuid,
+                new OnQueueDataset(clientUuid, callback, namespace)
+            );
             onQueue.set(route, routeQueue);
             if (namespace) {
                 const namespaceQueue = namespaceRegistry.get(namespace);
@@ -1054,10 +1041,6 @@ export class Server implements SocketServer {
                     throw `2 no queue for namespace ${namespace} found`;
                 }
                 namespaceQueue.add(uuid);
-            } else {
-                for (const item of namespaceRegistry.values()) {
-                    item.add(uuid);
-                }
             }
         };
 
@@ -1175,11 +1158,14 @@ export class Server implements SocketServer {
             // iterate over all listeners for this route
             for (const [onUuid, onDataset] of routeOnQueue.entries()) {
                 // if namespaces are used, check if the route listener uuid is part of the namespace, the request originates from
-                if (
-                    packetNamespace &&
-                    namespaceQueue &&
-                    !namespaceQueue.has(onUuid)
-                ) {
+                if (packetNamespace) {
+                    if (
+                        onDataset.namespace &&
+                        onDataset.namespace !== packetNamespace
+                    ) {
+                        continue;
+                    }
+                } else if (onDataset.namespace) {
                     continue;
                 }
                 if (clientUuid && clientUuid !== onDataset.client_uuid) {

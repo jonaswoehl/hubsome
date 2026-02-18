@@ -6,23 +6,16 @@ import type {
     ClientUUID,
     Environment,
     ListenerBackendMap,
+    ListenerData,
+    ListenerDataset,
     ListenerEvent,
-    ListenerTarget,
     Session,
-    SessionData,
     SessionId,
     SocketClient,
     UUID
 } from "@src/types/index.js";
 import type { Application } from "express";
 import type { Server } from "https";
-
-type ListenerDataset = {
-    name: string | null;
-    event: ListenerEvent;
-    data: any | null;
-    options: Record<string, any> | null;
-};
 
 export const socketExtension: Map<
     SessionId,
@@ -80,21 +73,15 @@ export const sessionClient: Map<SessionId, Set<ClientUUID>> = new Map();
 
 export default function (server: Server, app?: Application) {
     const socket = new core.server.websocket.Server(server, app);
-    const namespaceFrontend = socket.of("/");
 
-    socket.on("connection", async function (socket) {
+    socket.on("connection", async (socket) => {
         socket.session = await getSessionDataFromSocket(socket);
         const target = socket.namespace === "/backend" ? "backend" : "frontend";
         registerSessionSocket(socket, target);
         registerClient(socket);
         socket.on(
             "listener",
-            async function (listenerData: {
-                uuid: UUID;
-                target: ListenerTarget[];
-                self: UUID;
-                trigger: UUID;
-            }) {
+            async (listenerData: ListenerData) => {
                 try {
                     if (!clientListener.has(socket.handshake.client_uuid)) {
                         throw `client uuid not found in client listener map`;
@@ -173,7 +160,7 @@ export default function (server: Server, app?: Application) {
                 }
             }
         );
-        socket.on("register-listener", function (listenerArray) {
+        socket.on("register-listener", (listenerArray: UUID[]) => {
             const {
                 handshake: { client_uuid },
                 session: { session_id }
@@ -197,7 +184,7 @@ export default function (server: Server, app?: Application) {
             clientListener.set(client_uuid, clientListenerMap);
         });
 
-        socket.on("register-async", function (asyncArray) {
+        socket.on("register-async", (asyncArray: UUID[]) => {
             const {
                 handshake: { client_uuid },
                 session: { session_id }
@@ -227,29 +214,25 @@ export default function (server: Server, app?: Application) {
         });
     });
 
-    socket.on("disconnection", function (socket) {
+    socket.on("disconnection", (socket) => {
         // unregisterClient(socket);
         // clearSessionListener(socket.session.session_id, target);
         // unregisterSessionSocket(socket.session.session_id, target);
     });
-    
-    namespaceFrontend.on("connection", function (socket) {
+
+
+    const namespaceFrontend = socket.of("/");
+    namespaceFrontend.on("connection", (socket) => {
         // proceed to the actual socket routes
         socketFrontendRoute(socket, socket.session);
     });
 
     const namespaceBackend = socket.of("/backend");
-    // middleware for doing the authorization
-    namespaceBackend.use(async (socket, next) => {
-        // check if a user object was created and if it contains a uuid
+    namespaceBackend.on("connection", async (socket) => {
+        // make sure, that the requesting session has a signed in user
         if (!socket.session.data?.user?.uuid) {
-            next(new Error("access denied"));
+            return
         }
-        next();
-    });
-    // routing
-    namespaceBackend.on("connection", async function (socket) {
-        // const sessionData = await getSessionDataFromSocket(socket);
         socketBackendRoute(socket, socket.session);
     });
 }
@@ -294,7 +277,7 @@ function registerClient(socket: SocketClient): void {
         ?.add(socket.handshake.client_uuid);
     try {
         executeClientCallback(socket.handshake.client_uuid);
-    } catch (error) {}
+    } catch (error) { }
 }
 
 function unregisterClient(socket: SocketClient): void {

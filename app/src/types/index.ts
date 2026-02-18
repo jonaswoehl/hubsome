@@ -164,6 +164,20 @@ export interface ListenerTarget {
     value: string | number | boolean | null;
 }
 
+export interface ListenerData {
+    uuid: UUID;
+    target: ListenerTarget[];
+    self: UUID;
+    trigger: UUID;
+}
+
+export interface ListenerDataset {
+    name: string | null;
+    event: ListenerEvent;
+    data: any | null;
+    options: Record<string, any> | null;
+}
+
 export interface HelperOptions extends HandlebarsHelperOptions {
     hash: Record<string, any>;
     fn: TemplateDelegate;
