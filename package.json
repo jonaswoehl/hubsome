@@ -24,7 +24,7 @@
         "clean": "rimraf app/dist",
         "build:ts": "tsc",
         "build:assets": "copyfiles -u 2 \"app/src/**/*.!(ts)\" app/dist",
-        "build": "npm run clean && tsc --build --clean && tsc --build && tsc-alias && npm run build:assets",
+        "build": "npm run clean && tsc --build --clean && tsc --build && tsc-alias -p tsconfig.server.json && tsc-alias -p tsconfig.client.json && npm run build:assets",
         "start": "node --trace-uncaught app/dist/index.js"
     },
     "dependencies": {

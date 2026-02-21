@@ -1,0 +1,30 @@
+{
+    "compilerOptions": {
+        "rootDir": "./app/src",
+        "outDir": "./app/dist",
+        "module": "nodenext",
+        "target": "esnext",
+        "composite": true,
+        "sourceMap": true,
+        "declaration": true,
+        "declarationMap": true,
+        "noUncheckedIndexedAccess": true,
+        "exactOptionalPropertyTypes": true,
+        "strict": true,
+        "verbatimModuleSyntax": true,
+        "isolatedModules": true,
+        "noUncheckedSideEffectImports": true,
+        "moduleDetection": "force",
+        "skipLibCheck": true,
+        "baseUrl": "./app/src",
+        "paths": {
+            "@src/*": [
+                "*"
+            ],
+            "@types": [
+                "types/index.ts"
+            ]
+        }
+    },
+    "exclude": ["./app/dist"]
+}

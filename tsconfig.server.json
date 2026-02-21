@@ -1,0 +1,17 @@
+{
+    "extends": "./tsconfig.base.json",
+    "compilerOptions": {
+        "lib": [
+            "esnext"
+        ],
+        "types": [
+            "node"
+        ]
+    },
+    "include": [
+        "app/src/**/*.ts"
+    ],
+    "exclude": [
+        "app/src/static/runtime/**/*"
+    ]
+}
