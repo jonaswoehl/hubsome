@@ -10,9 +10,10 @@
     <title>Hubsome - Setup</title>
     {{{insert.head}}}
     {{{insert.style}}}
-    <script type="text/javascript" src="/@hubsome/socket.js"></script>
-    <script type="text/javascript">
-        const socket = new SocketClient("/backend");
+    <script type="module" src="/@hubsome/socket.js"></script>
+    <script type="module">
+        import { SocketClient } from "./socket.js";
+        window.socket = new SocketClient("/backend");
     </script>
 </head>
 
@@ -30,7 +31,7 @@
         Deine Seite basiert auf <a href="https://hubsome.dev" target="_blank" class="external">hubsome</a> - einer flexiblen und individualisierbaren Platform zum Bauen von Awesome Hubs.
     </footer>
     {{!-- scripts --}}
-    <script type="text/javascript" src="/@hubsome/main.js"></script>
+    <script type="module" src="/@hubsome/main.js"></script>
     {{{insert.script}}}
 </body>
 

@@ -10,6 +10,7 @@ import type { Stats } from "fs";
 import type { IncomingMessage } from "http";
 import type { Engine } from "@src/scripts/core/engine/index.js";
 import hook from "@src/scripts/hook/index.js";
+import { eventValid } from "@src/scripts/helper/on.js";
 
 export type ResourceTable =
     | "api"
@@ -76,20 +77,7 @@ export type SessionId = string;
 export type ClientUUID = string;
 export type Environment = "frontend" | "backend" | "api";
 export type HTTPMethod = "get" | "post" | "put";
-export type ListenerEvent =
-    | "input"
-    | "click"
-    | "hover"
-    | "mouseover"
-    | "mousein"
-    | "mouseout"
-    | "intersect"
-    | "dragenter"
-    | "drop"
-    | "submit"
-    | "load"
-    | "init"
-    | "mutation";
+export type ListenerEvent = (typeof eventValid)[number];
 export type TokenType = "signin" | "preview" | "access";
 export type ComponentType = "content" | "profile" | "sales";
 export type MediaFormatValid = "webp" | "png" | "jpg";
@@ -150,6 +138,13 @@ export interface ResourceBase {
     _resource: ResourceIdentifier;
     field?: Field[] | null;
     policy?: Policy[] | null;
+}
+
+interface ListenerTargetValueFile {
+    buffer: ArrayBuffer;
+    name: string;
+    size: number;
+    type: string;
 }
 
 export interface ListenerTarget {

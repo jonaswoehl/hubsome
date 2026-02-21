@@ -8,9 +8,10 @@
     <title>{{setting.core.link.root.name}} - Backend</title>
     {{{insert.head}}}
     {{{insert.style}}}
-    <script type="text/javascript" src="/@hubsome/socket.js"></script>
-    <script type="text/javascript">
-        const socket = new SocketClient("/backend");
+    <script type="module" src="/@hubsome/socket.js"></script>
+    <script type="module">
+        import { SocketClient } from "./socket.js";
+        window.socket = new SocketClient("/backend");
     </script>
 </head>
 <body>
@@ -19,7 +20,7 @@
     <main>
         {{{view}}}
     </main>
-    <script type="text/javascript" src="/@hubsome/main.js"></script>
+    <script type="module" src="/@hubsome/main.js"></script>
     {{{insert.script}}}
 </body>
 </html>

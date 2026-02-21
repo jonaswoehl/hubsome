@@ -10,10 +10,10 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.15.6/min/vs/loader.js"></script>
 {{/insert}}
 
-<script>
+<script type="module">
     require.config({ paths: { 'vs': 'https://unpkg.com/monaco-editor@0.8.3/min/vs' } });
     window.MonacoEnvironment = { getWorkerUrl: () => URL.createObjectURL(new Blob([`self.MonacoEnvironment = { baseUrl: 'https://unpkg.com/monaco-editor@0.41.0/min/' }; importScripts('https://unpkg.com/monaco-editor@0.41.0/min/vs/base/worker/workerMain.js');`], { type: 'text/javascript' })) };
-    socket.emit("editor/raw", {
+    window.socket.emit("editor/raw", {
         resource: "{{#if resource_overwrite}}{{resource_overwrite}}{{else}}{{#if resource}}{{instanceOf resource}}{{else}}{{instanceOf this}}{{/if}}{{/if}}",
         uuid: "{{#if resource}}{{resource.uuid}}{{else}}{{uuid}}{{/if}}",
         property: "{{name}}"

@@ -7,6 +7,24 @@ import core from "@src/scripts/core/index.js";
 import { addSessionListener } from "@src/scripts/socket/connection.js";
 import { getDataFromHash } from "@src/scripts/helper/shared.js";
 
+export const eventValid = [
+    "input",
+    "click",
+    "hover",
+    "mouseover",
+    "mousein",
+    "mouseout",
+    "intersect",
+    "dragenter",
+    "drop",
+    "submit",
+    "load",
+    "init",
+    "mutation",
+    "focus",
+    "siteload"
+] as const;
+
 /**
  * constructs the data attributes needed for the client listener functionality
  */
@@ -31,23 +49,7 @@ export default function (
         if (listener && listener in listenerTheme === false) {
             throw "listener not found in theme";
         }
-        const eventValid = [
-            "input",
-            "click",
-            "hover",
-            "mouseover",
-            "mousein",
-            "mouseout",
-            "intersect",
-            "dragenter",
-            "drop",
-            "submit",
-            "load",
-            "init",
-            "mutation",
-            "focus",
-            "siteload"
-        ];
+
         if (!eventValid.includes(event)) {
             throw "invalid event";
         }
