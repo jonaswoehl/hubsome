@@ -172,9 +172,9 @@ router.use(
     "/:resource/:action?",
     function (req: HTTPRequest, res: HTTPResponse, next: NextFunction) {
         const resourceAvailable: Resource[] = core.cache.core.get("resource");
-        const resourceRequest = resourceAvailable.find(function (item) {
+        const resourceRequest = resourceAvailable?.find(function (item) {
             return item.code === req.params.resource;
-        });
+        }) ?? null;
         if (!resourceRequest) {
             return next();
         }
