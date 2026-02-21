@@ -53,6 +53,9 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             if (item.attributes.name in pageData) {
                 continue
             }
+            if (/tag_internal|tag_external/gm.test(item.attributes.name)) {
+                continue
+            }
             if (!pageData.field) {
                 pageData.field = []
             }

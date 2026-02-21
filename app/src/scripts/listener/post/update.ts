@@ -58,6 +58,9 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             if (!postData.field) {
                 postData.field = []
             }
+            if (/tag_internal|tag_external/gm.test(item.attributes.name)) {
+                continue
+            }
             postData.field.push({
                 code: item.attributes.name,
                 value: item.value
