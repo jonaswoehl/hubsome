@@ -107,9 +107,7 @@ function getSiteFooter(siteData: Site | null, sessionId: SessionId) {
     script.push(
         `<script type="module">
             import { SocketClient } from "${socketUrl}";
-            const socket = new SocketClient("/");
-            console.log(socket)
-            window.socket = socket;
+            window.socket = new SocketClient("/");
         </script>`
     );
     script.push(
