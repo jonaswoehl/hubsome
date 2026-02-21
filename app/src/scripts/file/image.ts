@@ -57,7 +57,7 @@ export async function resize(
                     });
                 break;
             case "pdf":
-                const pngBuffer = await pdfToPng(buffer, {
+                const pngBuffer = await pdfToPng(buffer as unknown as string, {
                     pagesToProcess: [1]
                 });
                 if (!pngBuffer?.[0]) {
