@@ -165,9 +165,9 @@ export async function registerExtensionData(
     res: HTTPResponse
 ): Promise<HTTPResponse> {
     try {
-        if (!res.locals.session.api) {
-            throw "no api found in session";
-        }
+        // if (!res.locals.session.api) {
+        //     throw "no api found in session";
+        // }
         const { endpoint, action } = req.params;
         const options =
             req.method === "POST"
@@ -177,7 +177,7 @@ export async function registerExtensionData(
                   }
                 : req.query;
         const result = await hook["api/route/registered"](
-            res.locals.session.api?.uuid,
+            res.locals.session.api?.uuid ?? null,
             endpoint,
             action,
             options,
