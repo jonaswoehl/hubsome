@@ -27,6 +27,11 @@
         "build": "npm run clean && tsc --build --clean && tsc --build && tsc-alias -p tsconfig.server.json && tsc-alias -p tsconfig.client.json && npm run build:assets",
         "start": "node --trace-uncaught app/dist/index.js"
     },
+    "plugins": [
+        "@semantic-release/commit-analyzer",
+        "@semantic-release/release-notes-generator",
+        "@semantic-release/gitlab"
+    ],
     "dependencies": {
         "@google/genai": "^1.5.1",
         "@googlemaps/google-maps-services-js": "^3.4.2",
