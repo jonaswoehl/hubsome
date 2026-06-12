@@ -1,0 +1,14 @@
+stages:
+    - test
+    - release
+
+release_job:
+    stage: release
+    image: node:20-alpine
+    before_script:
+        - apk add --no-cache git openssh-client
+        - npm install -g semantic-release @semantic-release/gitlab @semantic-release/commit-analyzer @semantic-release/release-notes-generator
+    script:
+        - npx semantic-release
+    rules:
+        - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
