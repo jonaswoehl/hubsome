@@ -217,7 +217,7 @@ type UpdateResourceOptions = {
     resource_alias?: string;
 };
 
-/**^
+/**
  * updates a recently updated resource data object in the core cache
  */
 export async function updateResource(

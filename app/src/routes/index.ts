@@ -1,5 +1,5 @@
 import type { Application } from "express";
-import type { Page, Post, ResourceBase, Setting } from "@types";
+import type { HTTPRequest, HTTPResponse, Page, Post, ResourceBase, Setting } from "@types";
 
 import express from "express";
 import path from "path";
@@ -64,8 +64,9 @@ export default function (app: Application) {
 
     app.set("views", path.join(config.app.root, "views"));
     app.set("trust proxy", 1);
-    app.use(function (req, res, next) {
+    app.use(function (req: HTTPRequest, res: HTTPResponse, next) {
         // create a shallow copy of the session object to prevent overloading the session store with the extended information
+        // @ts-ignore
         res.locals.session = structuredClone(req.session);
         next();
     });

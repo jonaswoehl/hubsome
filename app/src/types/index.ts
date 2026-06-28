@@ -375,7 +375,7 @@ export interface ContextShared {
             uuid: ResourceUUID
         };
         /** gets the config object of the session issuer of the target defined when constructing the context */
-        getIssuerConfig: () => Promise<Record<string, any>>;
+        getIssuerConfig: () => Promise<Record<string, any> | null>;
         /** sets the config object of the session issuer of the target defined when constructing the context */
         setIssuerConfig: (
             config: Record<string, any>
@@ -1206,6 +1206,7 @@ export interface MemberRaw extends RowDataPacket {
     page_uuid: ResourceUUID | null;
     sitemap_exclude: boolean;
     config: MemberConfig;
+    data: Record<string,any> | null;
     created_at: Date;
     created_by: ResourceUUID;
     updated_at: Date | null;
@@ -1300,7 +1301,6 @@ export type MemberConfig = {
             share: boolean;
         };
     };
-    custom: Record<string, any> | null;
 };
 
 export interface MembershipRaw extends RowDataPacket {
@@ -2670,7 +2670,7 @@ export interface GuestRaw extends RowDataPacket {
     last_name?: string;
     email?: string;
     session_id: SessionId;
-    config: GuestConfig;
+    data: Record<string,any> | null;
     created_at: Date;
     created_by: "core";
     updated_at: Date | null;
@@ -2687,7 +2687,7 @@ export interface GuestInsert {
     first_name?: GuestRaw["first_name"];
     last_name?: GuestRaw["last_name"];
     email?: GuestRaw["email"];
-    config?: Guest["config"];
+    data?: Guest["data"];
     session_id: GuestRaw["session_id"];
 }
 
@@ -2700,10 +2700,6 @@ export interface GuestUpdate {
     config?: Guest["config"];
     session_id: GuestRaw["session_id"];
     updated_by: GuestRaw["updated_by"];
-}
-
-export interface GuestConfig {
-    custom: Record<string, any> | null;
 }
 
 export interface CartTotal {
@@ -3073,10 +3069,11 @@ declare module "express-serve-static-core" {
 
 export type SessionIssuerFrontend = "guest" | "member";
 export type SessionIssuerBackend = "user";
+export type SessionIssuerAPI = "api";
 export type SessionIssuer =
     | SessionIssuerFrontend
     | SessionIssuerBackend
-    | "api";
+    | SessionIssuerAPI;
 export type SessionIssuerResourceFrontend = Guest | Member;
 export type SessionIssuerResourceBackend = User;
 export type SessionIssuerResource =
