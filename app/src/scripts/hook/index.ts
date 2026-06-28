@@ -69,6 +69,7 @@ import globalUpdate from "./global/update.js";
 import guestCreate from "./guest/create.js";
 import guestDelete from "./guest/delete.js";
 import guestUpdate from "./guest/update.js";
+import guestSetData from "./guest/set-data.js";
 import importResourceCreate from "./import/resource/create.js";
 import importResourceValidate from "./import/resource/validate.js";
 import linkageRefresh from "./linkage/refresh.js";
@@ -242,6 +243,7 @@ export default {
     "guest/create": guestCreate,
     "guest/delete": guestDelete,
     "guest/update": guestUpdate,
+    "guest/set-data": guestSetData,
     "import/resource/create": importResourceCreate,
     "import/resource/validate": importResourceValidate,
     "linkage/refresh": linkageRefresh,

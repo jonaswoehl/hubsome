@@ -9,6 +9,9 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         const { client, session, getValueFromTarget } = utility;
         const { property } = options;
         const config = await session.getIssuerConfig();
+        if (!config) {
+            throw "no user config found"
+        }
         switch (property) {
             case "color": {
                 const value = getValueFromTarget<string>("theme", target, "string");

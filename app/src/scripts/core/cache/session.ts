@@ -85,7 +85,7 @@ type RebuildOptions = {
     locale?: string;
     reissue_session?: boolean;
     /** the updated data object stored in the database */
-    session_data_updated?: SessionDataRaw;
+    session_data_updated?: SessionDataRaw | null;
 };
 
 export async function rebuild(

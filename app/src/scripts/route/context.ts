@@ -246,6 +246,7 @@ export async function getShared(
     context.locale = core.cache.core.get<Locale>("locale");
 
     if (context.session.guest) {
+        context.session.guest = core.cache.core.getResourceByKey<Guest>("guest", "uuid", context.session.guest.uuid);
         context.session.guest.cart =
             core.cache.core.get<Cart>("cart")?.filter(function (cartItem) {
                 return (
@@ -351,39 +352,26 @@ export class ContextRequestInformationConnectionInit
     }
 }
 
+/**
+ * transfers the most recent session data from the request object to the context object (typically res.locals)
+ */
 function updateSessionData(context: SessionCache, req: HTTPRequest) {
     context.session = {
+        ...context.session,
         ...{
             id: req.session.id,
             locale: req.session.locale,
             cookie_consent: req.session.cookie_consent,
-            signin: req.session.signin,
-            issuer: {
-                frontend: req.session.issuer?.frontend
-                    ? core.cache.core.getResourceByKey(
-                        req.session.issuer.frontend.resource,
-                        "uuid",
-                        req.session.issuer.frontend.uuid
-                    )
-                    : undefined,
-                backend: req.session.issuer?.backend
-                    ? core.cache.core.getResourceByKey(
-                        req.session.issuer.backend.resource,
-                        "uuid",
-                        req.session.issuer.backend.uuid
-                    )
-                    : undefined,
-                api: req.session.issuer?.api
-                    ? core.cache.core.getResourceByKey(
-                        req.session.issuer.api.resource,
-                        "uuid",
-                        req.session.issuer.api.uuid
-                    )
-                    : undefined
-            }
-        },
-        ...context.session
+            signin: req.session.signin
+        }
     };
+    context.session.issuer = {};
+    for (const target of ["frontend", "backend", "api"] as const) {
+        if (!req.session.issuer?.[target]) {
+            continue
+        }
+        context.session.issuer[target] = core.cache.core.getResourceByKey(req.session.issuer[target].resource, "uuid", req.session.issuer[target].uuid)
+    }
     return context;
 }
 

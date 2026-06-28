@@ -28,46 +28,6 @@ export default async function (
         );
         return member;
     }
-    // --------------------------------------------------
-    // routes
-    // --------------------------------------------------
-    socket.on("member/config/get", async function () {
-        try {
-            const member = await getSessionMember();
-            if (!member) {
-                throw "can not find session member";
-            }
-            const config = await database.member.config.getCustom(member.uuid);
-            socket.emit("member/config/get", {
-                status: "success",
-                config: config
-            });
-        } catch (error) {
-            socket.emit("member/config/get", {
-                status: "error",
-                error
-            });
-        }
-    });
-    socket.on("member/config/update", async function (data: MemberConfig) {
-        try {
-            const member = await getSessionMember();
-            if (!member) {
-                throw "can not find session member";
-            }
-            if (typeof data == "object") {
-                await database.member.config.updateCustom(data, member.uuid);
-            }
-            socket.emit("member/config/update", {
-                status: "success"
-            });
-        } catch (error) {
-            socket.emit("member/config/update", {
-                status: "error",
-                error
-            });
-        }
-    });
 
     // --------------------------------------------------
     // paypal

@@ -10,7 +10,6 @@ import theme from "@src/scripts/theme/index.js";
 
 export class Init implements MemberConfig {
     email: MemberConfig["email"];
-    custom: MemberConfig["custom"];
     constructor() {
         this.email = {
             update: {
@@ -18,7 +17,6 @@ export class Init implements MemberConfig {
                 share: true
             }
         };
-        this.custom = {};
     }
 }
 
@@ -29,7 +27,6 @@ export function validateConfig(config: MemberConfig): boolean {
     try {
         const configBlueprint = new Init();
         for (let key in configBlueprint) {
-            if (key !== "custom") {
                 if (key in config === false) {
                     throw "main key not found";
                 }
@@ -59,7 +56,6 @@ export function validateConfig(config: MemberConfig): boolean {
                         return;
                     }
                 }
-            }
         }
         return true;
     } catch (error) {
@@ -86,32 +82,6 @@ export async function get(memberUuid: ResourceUUID): Promise<MemberConfig> {
     }
     await repair(memberUuid);
     return new Init();
-}
-
-export async function getCustom(
-    memberUuid: ResourceUUID
-): Promise<MemberConfig["custom"]> {
-    const config = await get(memberUuid);
-    return config.custom ?? null;
-}
-
-export async function resetCustom(guestUuid: ResourceUUID): Promise<void> {
-    const themeActive = await theme.active.get();
-    const themeConfigInit =
-        themeActive.config.setting?.member?.config?.init ?? null;
-    await updateCustom(themeConfigInit, guestUuid);
-}
-
-export async function updateCustom(
-    configCustom: MemberConfig["custom"] | null,
-    memberUuid: ResourceUUID
-): Promise<void> {
-    const config = await get(memberUuid);
-    config.custom = configCustom;
-    await connection.query("UPDATE member SET config=? WHERE uuid=?", [
-        JSON.stringify(config),
-        memberUuid
-    ]);
 }
 
 export async function update(

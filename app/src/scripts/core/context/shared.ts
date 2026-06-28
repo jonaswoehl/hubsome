@@ -5,6 +5,7 @@ import type {
     SessionId,
     SessionIssuerBackend,
     SessionIssuerFrontend,
+    SessionIssuerResourceFrontend,
     User,
     UserConfig
 } from "@types";
@@ -63,7 +64,7 @@ export async function get(
                 );
             },
             register: (endpoint, action, callback, options) => {
-                
+
             }
         },
         cache: {
@@ -84,212 +85,183 @@ export async function get(
         hook,
         session: sessionId
             ? {
-                  id: sessionId,
-                  getIssuer: function () {
-                      const issuer = session.registry.getIssuer(
-                          sessionId,
-                          target
-                      );
-                      if (!issuer) {
-                          throw "can not find session issuer";
-                      }
-                      return issuer;
-                  },
-                  getIssuerConfig: async function () {
-                      const issuer = session.registry.getIssuer(
-                          sessionId,
-                          target
-                      );
-                      if (!issuer) {
-                          throw "can not get session issuer";
-                      }
-                      switch (target) {
-                          case "frontend": {
-                              const config = await database[
-                                  issuer.resource as SessionIssuerFrontend
-                              ].config.getCustom(issuer.uuid);
-                              if (!config) {
-                                  throw "can not get config";
-                              }
-                              return config;
-                          }
-                          case "backend": {
-                              const config = await database.user.config.get(
-                                  issuer.uuid
-                              );
-                              if (!config) {
-                                  throw "can not get config";
-                              }
-                              return config;
-                          }
-                      }
-                  },
-                  setIssuerConfig: async function (config) {
-                      const issuer = session.registry.getIssuer(
-                          sessionId,
-                          target
-                      );
-                      if (!issuer) {
-                          throw "can not get session issuer";
-                      }
-                      switch (target) {
-                          case "frontend": {
-                              const cacheSession = core.cache.session.get(
-                                  sessionId,
-                                  "frontend",
-                                  false
-                              );
-                              if (!cacheSession) {
-                                  throw `can not get session cache for session ${sessionId}`;
-                              }
-                              if (
-                                  !cacheSession.session[issuer.resource]?.config
-                              ) {
-                                  await this.resetIssuerConfig();
-                              }
-                              await database[
-                                  issuer.resource as SessionIssuerFrontend
-                              ].config.updateCustom(config, issuer.uuid);
-
-                              const sessionObject =
-                                  cacheSession.session[
-                                      issuer.resource as SessionIssuerFrontend
-                                  ];
-                              if (sessionObject?.config.custom) {
-                                  sessionObject.config.custom = config;
-                              }
-                              if (cacheSession.session.issuer?.frontend) {
-                                  cacheSession.session.issuer.frontend.config.custom =
-                                      config;
-                              }
-                              break;
-                          }
-                          case "backend": {
-                              await database.user.config.update(
-                                  issuer.uuid,
-                                  config as UserConfig
-                              );
-                              const cacheSession = core.cache.session.get(
-                                  sessionId,
-                                  "backend",
-                                  false
-                              );
-                              if (!cacheSession?.session.user) {
-                                  throw "no user object found in session";
-                              }
-                              cacheSession.session.user.config =
-                                  config as UserConfig;
-                              if (
-                                  !cacheSession.session.issuer?.backend ||
-                                  cacheSession.session.issuer.backend
-                                      .resource === "setup"
-                              ) {
-                                  throw "no user object found as session issuer";
-                              }
-                              (
-                                  cacheSession.session.issuer["backend"] as User
-                              ).config = config as UserConfig;
-                              break;
-                          }
-                      }
-                  },
-                  resetIssuerConfig: async function () {
-                      const issuer = session.registry.getIssuer(
-                          sessionId,
-                          target
-                      );
-                      if (!issuer) {
-                          throw "";
-                      }
-                      switch (target) {
-                          case "backend":
-                              await database[
-                                  issuer.resource as SessionIssuerBackend
-                              ].config.reset(issuer.uuid);
-                              break;
-                          case "frontend":
-                              await database[
-                                  issuer.resource as SessionIssuerFrontend
-                              ].config.resetCustom(issuer.uuid);
-                              break;
-                      }
-                      const cacheSession = core.cache.session.get(
-                          sessionId,
-                          "frontend",
-                          false
-                      );
-                      if (!cacheSession) {
-                          throw "";
-                      }
-                      const configUpdated = await database[
-                          issuer.resource as
-                              | SessionIssuerFrontend
-                              | SessionIssuerBackend
-                      ].config.get(issuer.uuid);
-                      if (!configUpdated) {
-                          throw "";
-                      }
-                      const sessionCacheResource =
-                          cacheSession.session[
-                              issuer.resource as
-                                  | SessionIssuerFrontend
-                                  | SessionIssuerBackend
-                          ];
-                      if (!sessionCacheResource) {
-                          throw "";
-                      }
-                      sessionCacheResource.config = configUpdated;
-
-                      const sessionCacheIssuer =
-                          cacheSession.session.issuer?.[target];
-                      if (!sessionCacheIssuer) {
-                          throw "target session issuer not found.";
-                      }
-                      if (
-                          sessionCacheIssuer.resource === "setup" ||
-                          "config" in sessionCacheIssuer === false
-                      ) {
-                          throw "cannot configure a 'setup' resource.";
-                      }
-                      sessionCacheIssuer.config = configUpdated;
-                  },
-                  setLocale: async function (localeRequested) {
-                      if (
-                          locale.request.isLocaleSupported(localeRequested) ===
-                          false
-                      ) {
-                          throw `locale ${localeRequested} is not supported`;
-                      }
-                      const sessionData =
-                          await database.session.data.getBySessionId(sessionId);
-                      if (!sessionData) {
-                          throw `can not find session data for session ${sessionId}`;
-                      }
-                      sessionData.data.locale = localeRequested;
-                      await database.session.data.updateData(
-                          sessionId,
-                          sessionData.data
-                      );
-                      await core.cache.session.rebuild(target, sessionId, {
-                          locale: localeRequested
-                      });
-                      return true;
-                  },
-                  setValue: async function (namespace, data) {
-                      const sessionData =
-                          await database.session.data.getBySessionId(sessionId);
-                      if (!sessionData) {
-                          throw `can not find session data for session ${sessionId}`;
-                      }
-                      sessionData.data[namespace] = data;
-                      await database.session.data.updateData(
-                          sessionId,
-                          sessionData.data
-                      );
-                      await core.cache.session.rebuild(target, sessionId);
-                      return true;
-                  }
-              }
+                id: sessionId,
+                getIssuer: function () {
+                    const issuer = session.registry.getIssuer(
+                        sessionId,
+                        target
+                    );
+                    if (!issuer) {
+                        throw "can not find session issuer";
+                    }
+                    return issuer;
+                },
+                getIssuerConfig: async function () {
+                    const issuer = session.registry.getIssuer(
+                        sessionId,
+                        target
+                    );
+                    if (!issuer) {
+                        throw "can not get session issuer";
+                    }
+                    switch (target) {
+                        case "frontend": {
+                            const issuerData = await database[issuer.resource as SessionIssuerFrontend].data.get(issuer.uuid);
+                            if (!issuerData) {
+                                throw `unable to find ${issuer.resource} with uuid ${issuer.uuid}`
+                            }
+                            return issuerData.data
+                        }
+                        case "backend": {
+                            const config = await database.user.config.get(
+                                issuer.uuid
+                            );
+                            if (!config) {
+                                throw "can not get config";
+                            }
+                            return config;
+                        }
+                    }
+                },
+                setIssuerConfig: async function (config) {
+                    const issuer = session.registry.getIssuer(
+                        sessionId,
+                        target
+                    );
+                    if (!issuer) {
+                        throw "can not get session issuer";
+                    }
+                    switch (target) {
+                        case "frontend": {
+                            switch (issuer.resource) {
+                                case "guest":
+                                    await hook["guest/set-data"](issuer.uuid, config);
+                                    break;
+                                case "member":
+                                    await database.member.data.setData(issuer.uuid, config);
+                                    break;
+                            }
+                            break;
+                        }
+                        case "backend": {
+                            await database.user.config.update(
+                                issuer.uuid,
+                                config as UserConfig
+                            );
+                            const cacheSession = core.cache.session.get(
+                                sessionId,
+                                "backend",
+                                false
+                            );
+                            if (!cacheSession?.session.user) {
+                                throw "no user object found in session";
+                            }
+                            cacheSession.session.user.config =
+                                config as UserConfig;
+                            if (
+                                !cacheSession.session.issuer?.backend ||
+                                cacheSession.session.issuer.backend
+                                    .resource === "setup"
+                            ) {
+                                throw "no user object found as session issuer";
+                            }
+                            (
+                                cacheSession.session.issuer["backend"] as User
+                            ).config = config as UserConfig;
+                            break;
+                        }
+                    }
+                },
+                resetIssuerConfig: async function () {
+                    const issuer = session.registry.getIssuer(
+                        sessionId,
+                        target
+                    );
+                    if (!issuer) {
+                        throw "no issuer found";
+                    }
+                    const cacheSession = core.cache.session.get(
+                        sessionId,
+                        "frontend",
+                        false
+                    );
+                    if (!cacheSession) {
+                        throw "no cache session found";
+                    }
+                    const sessionCacheResource =
+                        cacheSession.session[
+                        issuer.resource as
+                        | SessionIssuerFrontend
+                        | SessionIssuerBackend
+                        ];
+                    if (!sessionCacheResource) {
+                        console.log("no session cache resource", issuer, cacheSession.session)
+                        throw "no session cache resource";
+                    }
+                    const sessionCacheIssuer =
+                        cacheSession.session.issuer?.[target];
+                    if (!sessionCacheIssuer) {
+                        throw "target session issuer not found.";
+                    }
+                    switch (target) {
+                        case "backend":
+                            if (
+                                sessionCacheIssuer.resource === "setup" ||
+                                "config" in sessionCacheIssuer === false
+                            ) {
+                                throw "cannot configure a 'setup' resource.";
+                            }
+                            await database[
+                                issuer.resource as SessionIssuerBackend
+                            ].config.reset(issuer.uuid);
+                            const configUpdated = await database[issuer.resource as SessionIssuerBackend].config.get(issuer.uuid);
+                            sessionCacheResource.config = configUpdated;
+                            sessionCacheIssuer.config = configUpdated;
+                            break;
+                        case "frontend":
+                            await database[issuer.resource as SessionIssuerFrontend].data.setData(issuer.uuid, null);
+                            sessionCacheResource.data = null;
+                            (sessionCacheIssuer as SessionIssuerResourceFrontend).data = null;
+                            break;
+                    }
+                },
+                setLocale: async function (localeRequested) {
+                    if (
+                        locale.request.isLocaleSupported(localeRequested) ===
+                        false
+                    ) {
+                        throw `locale ${localeRequested} is not supported`;
+                    }
+                    const sessionData =
+                        await database.session.data.getBySessionId(sessionId);
+                    if (!sessionData) {
+                        throw `can not find session data for session ${sessionId}`;
+                    }
+                    sessionData.data.locale = localeRequested;
+                    await database.session.data.updateData(
+                        sessionId,
+                        sessionData.data
+                    );
+                    await core.cache.session.rebuild(target, sessionId, {
+                        locale: localeRequested
+                    });
+                    return true;
+                },
+                setValue: async function (namespace, data) {
+                    const sessionData =
+                        await database.session.data.getBySessionId(sessionId);
+                    if (!sessionData) {
+                        throw `can not find session data for session ${sessionId}`;
+                    }
+                    sessionData.data[namespace] = data;
+                    await database.session.data.updateData(
+                        sessionId,
+                        sessionData.data
+                    );
+                    await core.cache.session.rebuild(target, sessionId);
+                    return true;
+                }
+            }
             : undefined
     };
 }

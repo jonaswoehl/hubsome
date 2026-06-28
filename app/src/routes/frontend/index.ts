@@ -52,8 +52,7 @@ router.use(
     "/*",
     function (req: HTTPRequest, res: HTTPResponse, next: NextFunction) {
         // initialize the connection object for further access
-        res.locals.connection =
-            new route.context.ContextRequestInformationConnectionInit(req);
+        res.locals.connection = new route.context.ContextRequestInformationConnectionInit(req);
         next();
     }
 );
@@ -69,15 +68,13 @@ router.use(async function (req: HTTPRequest, res: HTTPResponse, next) {
                 "frontend"
             );
         } catch(error) {
-            const uuid = shared.uuid.create();
-            await hook["guest/create"]({
-                uuid,
+            const guestData = await hook["guest/create"]({
                 session_id: req.sessionID
             });
             await session.registry.registerIssuer(
                 req.session,
                 "guest",
-                uuid,
+                guestData.uuid,
                 "frontend"
             );
         }
@@ -114,8 +111,10 @@ router.use(
 
 // --------------------------------------------------
 // data defined in res.locals is available in every route from here
+// data in req.session should not be used anymore from here
 // --------------------------------------------------
 router.use(async function (req: HTTPRequest, res: HTTPResponse, next) {
+    res.locals.session = Object.assign(res.locals.session, req.session);
     try {
         const { connection } = res.locals;
         // get the cached context for the session id of the request

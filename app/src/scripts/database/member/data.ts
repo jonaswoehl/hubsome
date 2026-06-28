@@ -149,3 +149,13 @@ export async function verifyEmail(email: Member["email"]): Promise<void> {
         throw `member with email ${email} not found`;
     }
 }
+
+export async function setData(memberUuid: ResourceUUID, data: MemberRaw["data"]): Promise<void> {
+    await connection.query(
+        "UPDATE member SET data=? WHERE uuid=?", 
+        [
+            JSON.stringify(data),
+            memberUuid
+        ]
+    )
+}

@@ -4,6 +4,9 @@ export default async function (target: ListenerTarget, options: Record<string, a
     const { session } = utility;
     try {
         const config = await session.getIssuerConfig();
+        if (!config) {
+            throw "no user config found"
+        }
         config.layout.navigation.open = !config.layout.navigation.open;
         await session.setIssuerConfig(config);
     } catch (error) { }

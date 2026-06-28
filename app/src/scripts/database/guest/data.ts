@@ -10,21 +10,21 @@ export async function create(guestData: GuestInsert): Promise<ResourceUUID> {
         first_name = null,
         last_name = null,
         email = null,
-        config = null,
+        data = null,
         session_id
     } = guestData;
     if (!session_id || typeof session_id !== "string") {
         throw "no or invalid session id provided";
     }
     await connection.query(
-        "INSERT INTO guest (uuid, gender_uuid, first_name, last_name, email, config, session_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO guest (uuid, gender_uuid, first_name, last_name, email, data, session_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
         [
             uuid,
             gender_uuid,
             first_name,
             last_name,
             email,
-            JSON.stringify(config),
+            data ? JSON.stringify(data) : null,
             session_id
         ]
     );
@@ -55,4 +55,14 @@ export async function clear(guestUuid: ResourceUUID): Promise<void> {
 
 export async function clearBySessionId(sessionId: SessionId): Promise<void> {
     await connection.query("DELETE FROM guest WHERE session_id=?", [sessionId]);
+}
+
+export async function setData(guestUuid: ResourceUUID, data: GuestRaw["data"]): Promise<void> {
+    await connection.query(
+        "UPDATE guest SET data=? WHERE uuid=?", 
+        [
+            data ? JSON.stringify(data) : null,
+            guestUuid
+        ]
+    )
 }

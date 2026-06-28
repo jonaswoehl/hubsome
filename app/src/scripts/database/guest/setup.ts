@@ -30,7 +30,7 @@ const schema: DatabaseTableDefinition = {
             type: "VARCHAR(255)",
             default: null
         },
-        config: {
+        data: {
             type: "TEXT",
             default: null
         },

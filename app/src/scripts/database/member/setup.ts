@@ -61,6 +61,10 @@ const schema: DatabaseTableDefinition = {
             type: "TEXT",
             default: null
         },
+        data: {
+            type: "TEXT",
+            default: null
+        },
         created_at: {
             type: "TIMESTAMP",
             default: "CURRENT_TIMESTAMP"
