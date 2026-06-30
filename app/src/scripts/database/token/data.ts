@@ -7,7 +7,7 @@ import type {
 
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
-import type { RowDataPacket } from "mysql2";
+import type { RowDataPacket } from "@types";
 
 export async function destroy(
     resource: ResourceIdentifier,

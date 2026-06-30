@@ -1,5 +1,5 @@
 import type { ResourceIdentifier } from "@types";
-import type { RowDataPacket } from "mysql2";
+import type { RowDataPacket } from "@types";
 
 import connection from "@src/scripts/database/setup/connection.js";
 

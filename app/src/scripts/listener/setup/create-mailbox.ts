@@ -16,7 +16,9 @@ export default async function (target: ListenerTarget[], options: Record<string,
             active: true,
             created_by: "setup"
         };
+        console.log(mailboxData)
         const mailboxCreated = await hook["mailbox/create"](mailboxData);
+        console.log(mailboxCreated)
         try {
             await email.connection.verify(mailboxCreated);
         } catch (error) {

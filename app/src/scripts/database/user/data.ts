@@ -29,7 +29,7 @@ export async function create(userData: UserInsert): Promise<ResourceUUID> {
         }
     }
     await connection.query(
-        "INSERT INTO user (uuid, gender_uuid, first_name, last_name, email, business_uuid, role_uuid, active, config, created_by) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO `user` (uuid, gender_uuid, first_name, last_name, email, business_uuid, role_uuid, active, config, created_by) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         [
             uuid,
             gender_uuid,
@@ -48,7 +48,7 @@ export async function create(userData: UserInsert): Promise<ResourceUUID> {
 
 export async function get(userUuid: ResourceUUID): Promise<UserRaw | null> {
     const [rows] = await connection.query<UserRaw[]>(
-        "SELECT * FROM user WHERE uuid=?",
+        "SELECT * FROM `user` WHERE uuid=?",
         [userUuid]
     );
     return rows.length > 0 ? (rows.at(0) ?? null) : null;
@@ -58,14 +58,14 @@ export async function getUuid(
     userEmail: User["email"]
 ): Promise<ResourceUUID | null> {
     const [rows] = await connection.query<UserRaw[]>(
-        "SELECT uuid FROM user WHERE email=?",
+        "SELECT uuid FROM `user` WHERE email=?",
         [userEmail]
     );
     return rows.length > 0 ? (rows.at(0)?.uuid ?? null) : null;
 }
 
 export async function remove(userUuid: ResourceUUID): Promise<void> {
-    await connection.query("DELETE FROM user WHERE uuid=?", [userUuid]);
+    await connection.query("DELETE FROM `user` WHERE uuid=?", [userUuid]);
 }
 
 export async function update(userData: UserUpdate): Promise<void> {
@@ -86,7 +86,7 @@ export async function update(userData: UserUpdate): Promise<void> {
         }
     }
     await connection.query(
-        "UPDATE user SET gender_uuid=?, first_name=?, last_name=?, email=?, business_uuid=?, role_uuid=?, active=?, updated_by=? WHERE uuid=?",
+        "UPDATE `user` SET gender_uuid=?, first_name=?, last_name=?, email=?, business_uuid=?, role_uuid=?, active=?, updated_by=? WHERE uuid=?",
         [
             gender_uuid,
             first_name,
@@ -103,7 +103,7 @@ export async function update(userData: UserUpdate): Promise<void> {
 
 export async function verifyEmail(userEmail: string): Promise<void> {
     const [rows] = await connection.query<UserRaw[]>(
-        "SELECT * FROM user WHERE email=?",
+        "SELECT * FROM `user` WHERE email=?",
         [userEmail]
     );
     if (rows.length === 0) {

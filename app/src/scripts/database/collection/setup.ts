@@ -8,12 +8,14 @@ class Insert {
     type: Collection["type"];
     default: Collection["default"];
     active: Collection["active"];
+    created_by: Collection["created_by"];
     constructor(slug: Slug, type: Collection["type"]) {
         this.uuid = create();
         this.slug = slug;
         this.type = type;
         this.default = true;
         this.active = true;
+        this.created_by = "setup";
     }
 }
 

@@ -5,11 +5,11 @@ import connection from "@src/scripts/database/setup/connection.js";
 export async function getBySessionId(
     sessionId: SessionId
 ): Promise<Session | null> {
-    const [rows] = await connection.query<Session[]>(
-        "SELECT * FROM session WHERE session_id=?",
+    const [rows] = await connection.query<any[]>(
+        "SELECT sid AS session_id, sess AS data, expire AS expires_at, created_at, updated_at FROM session WHERE sid=?",
         [sessionId]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return rows.length > 0 ? (rows.at(0) as Session ?? null) : null;
 }
 
 export async function updateCookieConsent(
@@ -32,14 +32,14 @@ export async function updateData(
     sessionId: SessionId,
     data: SessionDataRaw
 ): Promise<void> {
-    await connection.query("UPDATE session SET data=? WHERE session_id=?", [
+    await connection.query("UPDATE session SET sess=? WHERE sid=?", [
         JSON.stringify(data),
         sessionId
     ]);
 }
 
 export async function remove(sessionId: SessionId): Promise<void> {
-    await connection.query("DELETE FROM session WHERE session_id=?", [
+    await connection.query("DELETE FROM session WHERE sid=?", [
         sessionId
     ]);
 }

@@ -36,7 +36,7 @@ export async function create(
         created_by
     } = mailboxData;
     await connection.query(
-        "INSERT INTO mailbox (uuid, title, description, name, email, server, user, password, secure, port, `default`, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO mailbox (uuid, title, description, name, email, server, `user`, password, secure, port, `default`, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         [
             uuid,
             title,

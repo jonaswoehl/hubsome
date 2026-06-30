@@ -13,12 +13,12 @@ export const uuidSet: Set<UUID> = new Set();
 
 class Insert implements ComponentInsert {
     uuid: string;
-    code: string;
+    code: ComponentInsert["code"];
     name: string;
     kind: ComponentInsert["kind"];
     type: ComponentInsert["type"];
     created_by: ComponentInsert["created_by"];
-    constructor(code: string, name: string, kind: Component["kind"]) {
+    constructor(code: ComponentInsert["code"], name: ComponentInsert["name"], kind: ComponentInsert["kind"]) {
         let type: ComponentType | null = null;
         if (kind === "site") {
             switch (code) {
@@ -72,8 +72,7 @@ const schema: DatabaseTableDefinition = {
             required: true
         },
         type: {
-            type: "VARCHAR(50)",
-            required: true
+            type: "VARCHAR(50)"
         },
         code: {
             type: "VARCHAR(50)",

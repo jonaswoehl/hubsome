@@ -2,7 +2,7 @@ import type { DatabaseTableSizeDataset } from "@types";
 
 import connection from "@src/scripts/database/setup/connection.js";
 import * as config from "@src/config.js";
-import type { RowDataPacket } from "mysql2";
+import type { RowDataPacket } from "@types";
 
 export async function getColumn(
     tableName: string

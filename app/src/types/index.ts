@@ -2,7 +2,13 @@ import type {
     HelperOptions as HandlebarsHelperOptions,
     TemplateDelegate
 } from "handlebars";
-import type { RowDataPacket, TypeCast } from "mysql2";
+export type RowDataPacket = Record<string, any>;
+export interface ResultSetHeader {
+    affectedRows: number;
+    insertId?: number;
+}
+export type OkPacket = ResultSetHeader;
+
 import type { CpuInfo } from "os";
 import type { Buffer } from "buffer";
 import type { Request, Response, Router } from "express";
@@ -3089,7 +3095,7 @@ export interface DatabaseConnectionOptions {
     port: number;
     user: string;
     password: string;
-    typeCast: TypeCast;
+    typeCast: any;
 }
 
 export interface DatabaseColumnDefinition {

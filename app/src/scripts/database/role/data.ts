@@ -10,7 +10,7 @@ import type {
 
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
-import type { RowDataPacket } from "mysql2";
+import type { RowDataPacket } from "@types";
 
 export async function create(roleData: RoleInsert): Promise<ResourceUUID> {
     const { uuid = shared.uuid.create(), code, name, created_by } = roleData;

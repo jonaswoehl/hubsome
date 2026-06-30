@@ -21,11 +21,11 @@ const schema: DatabaseTableDefinition = {
             required: true
         },
         description: {
-            type: "LONGTEXT",
+            type: "TEXT",
             default: null
         },
         disclaimer: {
-            type: "LONGTEXT",
+            type: "TEXT",
             default: null
         },
         start_at: {

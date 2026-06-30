@@ -32,11 +32,11 @@ const schema: DatabaseTableDefinition = {
             default: null
         },
         data: {
-            type: "LONGTEXT",
+            type: "TEXT",
             default: null
         },
         config: {
-            type: "LONGTEXT",
+            type: "TEXT",
             default: null
         },
         active: {

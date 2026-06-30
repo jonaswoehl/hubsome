@@ -8,7 +8,7 @@ import type {
 
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
-import type { OkPacket, ResultSetHeader } from "mysql2";
+import type { OkPacket, ResultSetHeader } from "@types";
 
 export async function create(fileData: FileInsert): Promise<ResourceUUID> {
     const {

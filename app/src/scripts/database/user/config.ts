@@ -30,7 +30,7 @@ export class Init implements UserConfig {
 
 export async function get(userUuid: ResourceUUID): Promise<UserConfig> {
     const [rows] = await connection.query<UserRaw[]>(
-        "SELECT config FROM user WHERE uuid=?",
+        "SELECT config FROM `user` WHERE uuid=?",
         [userUuid]
     );
     if (rows.length === 0) {
@@ -43,7 +43,7 @@ export async function update(
     userUuid: ResourceUUID,
     config: UserConfig
 ): Promise<void> {
-    await connection.query("UPDATE user SET config=? WHERE uuid=?", [
+    await connection.query("UPDATE `user` SET config=? WHERE uuid=?", [
         JSON.stringify(config),
         userUuid
     ]);
@@ -55,7 +55,7 @@ export async function reset(userUuid: ResourceUUID): Promise<UserConfig> {
         throw `user with uuid ${userUuid} not found`;
     }
     const init = new Init();
-    await connection.query("UPDATE user SET config=? WHERE uuid=?", [
+    await connection.query("UPDATE `user` SET config=? WHERE uuid=?", [
         JSON.stringify(init),
         userUuid
     ]);

@@ -32,16 +32,16 @@ const schema: DatabaseTableDefinition = {
             localize: true
         },
         html: {
-            type: "LONGTEXT",
+            type: "TEXT",
             default: null,
             localize: true
         },
         css: {
-            type: "LONGTEXT",
+            type: "TEXT",
             default: null
         },
         js: {
-            type: "LONGTEXT",
+            type: "TEXT",
             default: null
         },
         meta_title: {
