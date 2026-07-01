@@ -66,6 +66,7 @@ router.post(
             );
             return res.status(200).send(html);
         } catch (error) {
+            console.log(error)
             const html = await core.engine[target].renderViewFromFile(
                 path.join(viewDirectory, viewName),
                 {
@@ -96,6 +97,7 @@ router.get("/:token", async function (req, res) {
             req.sessionID,
             req.params.token
         );
+        console.log("VERIFIED")
         const target = resource === "user" ? "backend" : "frontend";
         if (target === "frontend" && "guest" in req.session) {
             const guestData = await database.guest.data.getBySessionId(req.sessionID);
@@ -119,7 +121,9 @@ router.get("/:token", async function (req, res) {
                 return res.redirect(token.config?.redirect ?? "/");
         }
     } catch (error) {
+        console.trace(error)
         if (error instanceof Status) {
+            console.log(theme.active.getStatusRenderingView(error.code))
             return res.render(theme.active.getStatusRenderingView(error.code), {
                 status: error
             });

@@ -1,7 +1,9 @@
+import type { Client } from "pg";
+
 import type {
     CoreResource,
     DatabaseColumnDefinition,
-    DatabaseConnectionOptions,
+    DatabasePoolConnectionOptions,
     DatabaseCoreTableDefinition,
     DatabaseCoreTableDefinitionList,
     DatabaseFormat,
@@ -15,6 +17,8 @@ import type {
     ResourceTemplate
 } from "@types";
 
+import format from "pg-format";
+
 import connection, {
     connectionOptions,
     createConnection
@@ -22,15 +26,11 @@ import connection, {
 import * as config from "@src/config.js";
 import database from "@src/scripts/database/index.js";
 
-interface DBConn {
-    query<T = any>(sql: string, values?: any[]): Promise<[T, any]>;
-}
-
 export default async function (
     tables: DatabaseCoreTableDefinitionList,
     options: {
         simulate?: boolean;
-        connection?: DatabaseConnectionOptions;
+        connection?: DatabasePoolConnectionOptions;
         internal: true;
         throw?: boolean;
     }
@@ -39,7 +39,7 @@ export default async function (
     tables: DatabaseTableDefinitionList,
     options: {
         simulate?: boolean;
-        connection: DatabaseConnectionOptions;
+        connection: DatabasePoolConnectionOptions;
         internal?: boolean;
         throw?: boolean;
     }
@@ -48,7 +48,7 @@ export default async function (
     tables: DatabaseCoreTableDefinitionList | DatabaseTableDefinitionList,
     options?: {
         simulate?: boolean;
-        connection?: DatabaseConnectionOptions;
+        connection?: DatabasePoolConnectionOptions;
         internal?: boolean;
         throw?: boolean;
     }
@@ -247,10 +247,10 @@ export default async function (
             defaultInsertCheck &&
             typeof defaultInsertCheck === "function"
         ) {
-            const [records] = (await getAllRecords(
+            const records = await getAllRecords(
                 resource ?? table,
                 customConnection
-            )) ?? [null, null];
+            );
             const [insertArray, deleteArray] =
                 await defaultInsertCheck(records);
             if (insertArray) {
@@ -278,7 +278,7 @@ export default async function (
 
 async function getCustomResources(
     tables: DatabaseTableDefinitionList | DatabaseCoreTableDefinitionList,
-    customConnection?: any
+    customConnection?: Client
 ): Promise<string[]> {
     const tablesExisting = await getAllTables(customConnection);
     return tablesExisting.filter(function (item) {
@@ -288,25 +288,25 @@ async function getCustomResources(
 
 async function getCustomResourceData(
     resource: ResourceIdentifier,
-    customConnection?: any
+    customConnection?: Client
 ): Promise<ResourceRaw | null> {
-    const [rows] = await ((customConnection ?? connection) as DBConn).query<ResourceRaw[]>(
-        "SELECT * FROM resource WHERE code=?",
+    const result = await ((customConnection ?? connection)).query<ResourceRaw>(
+        "SELECT * FROM resource WHERE code = $1",
         [resource]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 async function getCustomFields(
     resource: ResourceIdentifier,
-    customConnection?: any
+    customConnection?: Client
 ): Promise<FieldRaw["code"][] | null> {
-    const [rows] = await ((customConnection ?? connection) as DBConn).query<FieldRaw[]>(
-        "SELECT * FROM field WHERE resource=?",
+    const result = await ((customConnection ?? connection)).query<FieldRaw>(
+        "SELECT * FROM field WHERE resource = $1",
         [resource]
     );
-    return rows.length > 0
-        ? rows.map(function (item: FieldRaw) {
+    return result.rows.length > 0
+        ? result.rows.map(function (item: FieldRaw) {
               return item.code;
           })
         : null;
@@ -314,13 +314,13 @@ async function getCustomFields(
 
 export async function tableExists(
     tableName: string,
-    customConnection?: any
+    customConnection?: Client
 ): Promise<boolean> {
-    const [rows] = await ((customConnection ?? connection) as DBConn).query<any[]>(
+    const result = await ((customConnection ?? connection)).query<any>(
         `SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name = $1`,
         [tableName]
     );
-    return rows.length === 1;
+    return result.rows.length === 1;
 }
 
 async function createDatabase(
@@ -338,7 +338,7 @@ async function createDatabase(
 
 async function getDatabaseFormat(
     name: string,
-    customConnection?: any
+    customConnection?: Client
 ): Promise<DatabaseFormat> {
     return {
         character_set: config.database.format.character_set,
@@ -348,7 +348,7 @@ async function getDatabaseFormat(
 
 async function updateDatabaseFormat(
     name: string,
-    customConnection?: any
+    customConnection?: Client
 ): Promise<void> {
     console.log("character set and collation are up to date");
 }
@@ -356,12 +356,12 @@ async function updateDatabaseFormat(
 async function createUpdateTrigger(
     tableName: string,
     columnName: string,
-    customConnection?: any
+    customConnection?: Client
 ): Promise<void> {
     const triggerFnName = `update_${tableName}_${columnName}_fn`;
     const triggerName = `update_${tableName}_${columnName}_trg`;
     
-    await ((customConnection ?? connection) as DBConn).query(`
+    await ((customConnection ?? connection)).query(`
         CREATE OR REPLACE FUNCTION ${triggerFnName}()
         RETURNS TRIGGER AS $$
         BEGIN
@@ -371,11 +371,11 @@ async function createUpdateTrigger(
         $$ language 'plpgsql';
     `);
     
-    await ((customConnection ?? connection) as DBConn).query(`
+    await ((customConnection ?? connection)).query(`
         DROP TRIGGER IF EXISTS ${triggerName} ON "${tableName}";
     `);
     
-    await ((customConnection ?? connection) as DBConn).query(`
+    await ((customConnection ?? connection)).query(`
         CREATE TRIGGER ${triggerName}
         BEFORE UPDATE ON "${tableName}"
         FOR EACH ROW
@@ -386,7 +386,7 @@ async function createUpdateTrigger(
 export async function createTable(
     tableName: string,
     columns: Record<string, DatabaseColumnDefinition>,
-    customConnection?: any
+    customConnection?: Client
 ): Promise<void> {
     const primaryKey: string[] = [];
     const uniqueKey: string[] = [];
@@ -458,7 +458,7 @@ export async function createTable(
         lines.push(`UNIQUE (${uniqueKey.map(k => `"${k}"`).join(", ")})`);
     }
     const queryCompiled = `CREATE TABLE "${tableName}" (\n` + lines.join(`,\n`) + "\n)";
-    await ((customConnection ?? connection) as DBConn).query(queryCompiled);
+    await ((customConnection ?? connection)).query(queryCompiled);
 
     for (const col of onUpdateColumns) {
         await createUpdateTrigger(tableName, col, customConnection);
@@ -468,18 +468,30 @@ export async function createTable(
 async function createDefaultInsert(
     table: string,
     insertObject: Record<string, any>,
-    customConnection?: any
+    customConnection?: Client
 ): Promise<void> {
-    await ((customConnection ?? connection) as DBConn).query("INSERT INTO ?? SET ?", [
-        table,
-        insertObject
-    ]);
+        // 1. Spaltennamen extrahieren
+    const keys = Object.keys(insertObject);
+    
+    // 2. Die Werte als Array in der gleichen Reihenfolge extrahieren
+    const values = Object.values(insertObject);
+
+    // 3. Das SQL-Statement mit pg-format bauen
+    // %I formatiert die Tabelle und die Spaltenliste sicher
+    // %L formatiert die Werte-Liste sicher
+    const sql = format(
+        "INSERT INTO %I (%I) VALUES (%L)", 
+        table, 
+        keys, 
+        values
+    );
+    await (customConnection ?? connection).query(sql);
 }
 
 async function createColumn(
     tableName: string,
     columnData: DatabaseColumnDefinition,
-    customConnection?: any
+    customConnection?: Client
 ) {
     if (!columnData.name) {
         throw "column name not found";
@@ -531,7 +543,7 @@ async function createColumn(
     if (columnData.unique) {
         queryString += ` UNIQUE`;
     }
-    await ((customConnection ?? connection) as DBConn).query(queryString);
+    await ((customConnection ?? connection)).query(queryString);
 
     if (columnData.on_update === "CURRENT_TIMESTAMP") {
         await createUpdateTrigger(tableName, columnData.name, customConnection);
@@ -540,21 +552,21 @@ async function createColumn(
 
 export async function getColumns(
     tableName: string,
-    customConnection?: any
+    customConnection?: Client
 ): Promise<
     {
         name: string;
         type: string;
     }[]
 > {
-    const [rows] = await ((customConnection ?? connection) as DBConn).query<any[]>(
+    const result = await ((customConnection ?? connection)).query<any>(
         `SELECT column_name AS "Field", data_type AS "Type" FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $1`,
         [tableName]
     );
-    if (rows.length === 0) {
+    if (result.rows.length === 0) {
         throw "no columns found";
     }
-    return rows.map(function (item: any) {
+    return result.rows.map(function (item: any) {
         return {
             name: item["Field"],
             type: item["Type"]
@@ -565,9 +577,9 @@ export async function getColumns(
 async function deleteColumn(
     tableName: string,
     columnName: string,
-    customConnection?: any
+    customConnection?: Client
 ): Promise<void> {
-    await ((customConnection ?? connection) as DBConn).query(
+    await ((customConnection ?? connection)).query(
         `ALTER TABLE "${tableName}" DROP COLUMN "${columnName}" CASCADE`
     );
 }
@@ -576,61 +588,55 @@ async function deleteDefaultInsert(
     tableName: string,
     columnIdentifier: string,
     valueIdentifier: any,
-    customConnection?: any
+    customConnection?: Client
 ): Promise<void> {
-    await ((customConnection ?? connection) as DBConn).query("DELETE FROM ?? WHERE ??=?", [
-        tableName,
-        columnIdentifier,
-        valueIdentifier
-    ]);
+    await ((customConnection ?? connection)).query(format("DELETE FROM %I WHERE %I = $1", tableName, columnIdentifier), [valueIdentifier]);
 }
 
 async function columnExists(
     tableName: string,
     columnData: DatabaseColumnDefinition,
-    customConnection?: any
+    customConnection?: Client
 ): Promise<boolean> {
-    const [rows] = await ((customConnection ?? connection) as DBConn).query<any[]>(
+    const result = await ((customConnection ?? connection)).query<any[]>(
         `SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $1 AND column_name = $2`,
         [tableName, columnData.name]
     );
-    return rows.length === 1;
+    return result.rows.length === 1;
 }
 
 async function getAllRecords(
     tableName: string,
-    customConnection?: any
-): Promise<[Record<string, any>[], Record<string, any>[]] | null> {
-    const [rows, fields] = await ((customConnection ?? connection) as DBConn).query<any[]>(
+    customConnection?: Client
+): Promise<Record<string, any>[] | null> {
+    const result = await ((customConnection ?? connection)).query<Record<string,any>>(
         `SELECT * FROM "${tableName.replace(/"/g, '""')}"`
     );
-    return rows.length > 0 ? [rows, fields] : null;
+    return result.rows.length > 0 ? result.rows : null;
 }
 
-async function getAllTables(customConnection?: any): Promise<string[]> {
-    const [rows] = await ((customConnection ?? connection) as DBConn).query<any[]>(
+async function getAllTables(customConnection?: Client): Promise<string[]> {
+    const result = await ((customConnection ?? connection)).query<{ table_name: string }>(
         `SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'`
     );
-    return rows.map(function (item: any) {
-        return Object.values(item).at(0) as string;
-    });
+    return result.rows.map(item => item.table_name);
 }
 
 export async function renameTable(
     nameOld: string,
     nameNew: string,
-    customConnection?: any
+    customConnection?: Client
 ): Promise<void> {
-    await ((customConnection ?? connection) as DBConn).query(
+    await ((customConnection ?? connection)).query(
         `ALTER TABLE "${nameOld.replace(/"/g, '""')}" RENAME TO "${nameNew.replace(/"/g, '""')}"`
     );
 }
 
 export async function deleteTable(
     tableName: string,
-    customConnection?: any
+    customConnection?: Client
 ): Promise<void> {
-    await ((customConnection ?? connection) as DBConn).query(
-        `DROP TABLE "${tableName.replace(/"/g, '""')}" CASCADE`
+    await ((customConnection ?? connection)).query(
+        `DROP TABLE "${tableName.replace(/"/g, '""')}"`
     );
 }

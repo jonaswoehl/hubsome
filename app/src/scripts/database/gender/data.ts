@@ -5,11 +5,11 @@ import shared from "@src/scripts/shared/index.js";
 import connection from "@src/scripts/database/setup/connection.js";
 
 export async function get(genderUuid: ResourceUUID): Promise<GenderRaw | null> {
-    const [rows] = await connection.query<GenderRaw[]>(
-        "SELECT * FROM gender WHERE uuid=?",
+    const result = await connection.query<GenderRaw>(
+        "SELECT * FROM gender WHERE uuid = $1",
         [genderUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function create(genderData: GenderInsert): Promise<ResourceUUID> {
@@ -21,7 +21,7 @@ export async function create(genderData: GenderInsert): Promise<ResourceUUID> {
         created_by
     } = genderData;
     await connection.query(
-        "INSERT INTO currency (uuid, name, salutation_formal, salutation_informal, created_by) VALUES (?, ?, ?, ?, ?)",
+        "INSERT INTO currency (uuid, name, salutation_formal, salutation_informal, created_by) VALUES ($1, $2, $3, $4, $5)",
         [uuid, name, salutation_formal, salutation_informal, created_by]
     );
     return uuid;

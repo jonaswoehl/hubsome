@@ -22,11 +22,11 @@ const continentValid: Country["continent"][] = [
 export async function get(
     countryUuid: ResourceUUID
 ): Promise<CountryRaw | null> {
-    const [rows] = await connection.query<CountryRaw[]>(
-        "SELECT * FROM country WHERE uuid=?",
+    const result = await connection.query<CountryRaw>(
+        "SELECT * FROM country WHERE uuid = $1",
         [countryUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function create(
@@ -46,7 +46,7 @@ export async function create(
         throw "invalid continent provided";
     }
     await connection.query(
-        "INSERT INTO country (uuid, name, continent, language, locale, iso_code_a2, iso_code_a3, currency_uuid) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO country (uuid, name, continent, language, locale, iso_code_a2, iso_code_a3, currency_uuid) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
         [
             uuid,
             name,
@@ -76,7 +76,7 @@ export async function update(countryData: CountryUpdate): Promise<void> {
         throw "invalid continent provided";
     }
     await connection.query(
-        "UPDATE country SET name=?, continent=?, language=?, locale=?, iso_code_a2=?, iso_code_a3=?, currency_uuid=? WHERE uuid=?",
+        "UPDATE country SET name = $1, continent = $2, language = $3, locale = $4, iso_code_a2 = $5, iso_code_a3 = $6, currency_uuid = $7 WHERE uuid = $8",
         [
             name,
             continent,
@@ -91,5 +91,5 @@ export async function update(countryData: CountryUpdate): Promise<void> {
 }
 
 export async function remove(countryUuid: ResourceUUID): Promise<void> {
-    await connection.query("DELETE FROM country WHERE uuid=?", [countryUuid]);
+    await connection.query("DELETE FROM country WHERE uuid = $1", [countryUuid]);
 }

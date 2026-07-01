@@ -21,7 +21,7 @@ export async function create(
         created_by
     } = navigationData;
     await connection.query(
-        "INSERT INTO navigation (uuid, type, code, name, title, created_by) VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT INTO navigation (uuid, type, code, name, title, created_by) VALUES ($1, $2, $3, $4, $5, $6)",
         [uuid, type, code, name, title, created_by]
     );
     return uuid;
@@ -30,25 +30,25 @@ export async function create(
 export async function get(
     navigationUuid: ResourceUUID
 ): Promise<NavigationRaw | null> {
-    const [rows] = await connection.query<NavigationRaw[]>(
-        "SELECT * FROM navigation WHERE uuid=?",
+    const result = await connection.query<NavigationRaw>(
+        "SELECT * FROM navigation WHERE uuid = $1",
         [navigationUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function getByCode(
     code: Navigation["code"]
 ): Promise<NavigationRaw | null> {
-    const [rows] = await connection.query<NavigationRaw[]>(
-        "SELECT * FROM navigation WHERE code=?",
+    const result = await connection.query<NavigationRaw>(
+        "SELECT * FROM navigation WHERE code = $1",
         [code]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function remove(navigationUuid: ResourceUUID): Promise<void> {
-    await connection.query("DELETE FROM navigation WHERE uuid=?", [
+    await connection.query("DELETE FROM navigation WHERE uuid = $1", [
         navigationUuid
     ]);
 }
@@ -56,7 +56,7 @@ export async function remove(navigationUuid: ResourceUUID): Promise<void> {
 export async function update(navigationData: NavigationUpdate): Promise<void> {
     const { uuid, type, code, name, title = null, updated_by } = navigationData;
     await connection.query(
-        "UPDATE navigation SET type=?, code=?, name=?, title=?, updated_by=? WHERE uuid=?",
+        "UPDATE navigation SET type = $1, code = $2, name = $3, title = $4, updated_by = $5 WHERE uuid = $6",
         [type, code, name, title, updated_by, uuid]
     );
 }

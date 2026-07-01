@@ -17,7 +17,7 @@ export async function create(guestData: GuestInsert): Promise<ResourceUUID> {
         throw "no or invalid session id provided";
     }
     await connection.query(
-        "INSERT INTO guest (uuid, gender_uuid, first_name, last_name, email, data, session_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO guest (uuid, gender_uuid, first_name, last_name, email, data, session_id) VALUES ($1, $2, $3, $4, $5, $6, $7)",
         [
             uuid,
             gender_uuid,
@@ -32,34 +32,34 @@ export async function create(guestData: GuestInsert): Promise<ResourceUUID> {
 }
 
 export async function get(guestUuid: ResourceUUID): Promise<GuestRaw | null> {
-    const [rows] = await connection.query<GuestRaw[]>(
-        "SELECT * FROM guest WHERE uuid=?",
+    const result = await connection.query<GuestRaw>(
+        "SELECT * FROM guest WHERE uuid = $1",
         [guestUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function getBySessionId(
     sessionId: SessionId
 ): Promise<GuestRaw | null> {
-    const [rows] = await connection.query<GuestRaw[]>(
-        "SELECT * FROM guest WHERE session_id=?",
+    const result = await connection.query<GuestRaw>(
+        "SELECT * FROM guest WHERE session_id = $1",
         [sessionId]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function clear(guestUuid: ResourceUUID): Promise<void> {
-    await connection.query("DELETE FROM guest WHERE uuid=?", [guestUuid]);
+    await connection.query("DELETE FROM guest WHERE uuid = $1", [guestUuid]);
 }
 
 export async function clearBySessionId(sessionId: SessionId): Promise<void> {
-    await connection.query("DELETE FROM guest WHERE session_id=?", [sessionId]);
+    await connection.query("DELETE FROM guest WHERE session_id = $1", [sessionId]);
 }
 
 export async function setData(guestUuid: ResourceUUID, data: GuestRaw["data"]): Promise<void> {
     await connection.query(
-        "UPDATE guest SET data=? WHERE uuid=?", 
+        "UPDATE guest SET data = $1 WHERE uuid = $2", 
         [
             data ? JSON.stringify(data) : null,
             guestUuid

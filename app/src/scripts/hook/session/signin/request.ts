@@ -1,9 +1,6 @@
 import type {
-    CoreResource,
     Environment,
     MemberTemplate,
-    ResourceBase,
-    ResourceTable,
     SessionId,
     SessionIssuer,
     Setting
@@ -44,13 +41,11 @@ export default async function (
     if (!uuid) {
         throw `can not get ${resource} uuid for email ${emailAddress}`;
     }
-    const recipientData =
-        core.cache.core.get<MemberTemplate>(resource)?.find(function (item) {
-            return item.uuid === uuid;
-        }) ?? null;
+    const recipientData = core.cache.core.get<MemberTemplate>(resource)?.find(item => item.uuid === uuid) ?? null;
     if (!recipientData) {
         throw new shared.status.Status(404);
     }
+    console.log(recipientData)
     if (!recipientData.active) {
         throw new shared.status.Status(403, "resource is inactive");
     }

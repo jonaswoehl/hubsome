@@ -3,16 +3,16 @@ import type { Cookie, CookieRaw } from "@types";
 import connection from "@src/scripts/database/setup/connection.js";
 
 export async function get(): Promise<CookieRaw[] | null> {
-    const [rows] = await connection.query<CookieRaw[]>("SELECT * FROM cookie");
-    return rows.length > 0 ? rows : null;
+    const result = await connection.query<CookieRaw>("SELECT * FROM cookie");
+    return result.rows.length > 0 ? result.rows : null;
 }
 
 export async function getByType(
     type: Cookie["type"]
 ): Promise<CookieRaw[] | null> {
-    const [rows] = await connection.query<CookieRaw[]>(
-        "SELECT * FROM cookie WHERE type=?",
+    const result = await connection.query<CookieRaw>(
+        "SELECT * FROM cookie WHERE type = $1",
         [type]
     );
-    return rows.length > 0 ? rows : null;
+    return result.rows.length > 0 ? result.rows : null;
 }

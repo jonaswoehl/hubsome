@@ -19,18 +19,18 @@ export async function create(eventData: EventInsert): Promise<ResourceUUID> {
         event
     } = eventData;
     await connection.query(
-        "INSERT INTO event (uuid, resource, resource_uuid, event) VALUES (?, ?, ?, ?)",
+        "INSERT INTO event (uuid, resource, resource_uuid, event) VALUES ($1, $2, $3, $4)",
         [uuid, resource, resource_uuid, event]
     );
     return uuid;
 }
 
 export async function get(uuid: ResourceUUID): Promise<EventRaw | null> {
-    const [rows] = await connection.query<EventRaw[]>(
-        "SELECT * FROM event WHERE uuid=?",
+    const result = await connection.query<EventRaw>(
+        "SELECT * FROM event WHERE uuid = $1",
         [uuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function getByResource(
@@ -47,14 +47,14 @@ export async function getByResource(
     resourceUuid: ResourceUUID,
     groupBy?: GroupByValid
 ): Promise<EventRaw[] | Record<string, EventRaw[]> | null> {
-    const [rows] = await connection.query<EventRaw[]>(
-        "SELECT * FROM event WHERE resource=? AND resource_uuid=?",
+    const result = await connection.query<EventRaw>(
+        "SELECT * FROM event WHERE resource = $1 AND resource_uuid = $2",
         [resource, resourceUuid]
     );
-    return rows.length > 0
+    return result.rows.length > 0
         ? groupBy
-            ? shared.date.group<EventRaw>(rows, groupBy)
-            : rows
+            ? shared.date.group<EventRaw>(result.rows, groupBy)
+            : result.rows
         : null;
 }
 
@@ -87,13 +87,13 @@ export async function getByResourceAndDate(
                 "YEAR(created_at) = YEAR(CURRENT_DATE) AND MONTH(created_at) = MONTH(CURRENT_DATE)";
             break;
     }
-    const [rows] = await connection.query<EventRaw[]>(
-        `SELECT * FROM event WHERE resource=? AND resource_uuid=? AND ${timeQuery}`,
+    const result = await connection.query<EventRaw>(
+        `SELECT * FROM event WHERE resource = $1 AND resource_uuid = $2 AND ${timeQuery}`,
         [resource, resourceUuid]
     );
-    return rows.length > 0
+    return result.rows.length > 0
         ? groupBy
-            ? shared.date.group(rows, groupBy)
-            : rows
+            ? shared.date.group(result.rows, groupBy)
+            : result.rows
         : null;
 }

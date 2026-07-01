@@ -2,13 +2,8 @@ import type {
     HelperOptions as HandlebarsHelperOptions,
     TemplateDelegate
 } from "handlebars";
-export type RowDataPacket = Record<string, any>;
-export interface ResultSetHeader {
-    affectedRows: number;
-    insertId?: number;
-}
-export type OkPacket = ResultSetHeader;
 
+import type { QueryResultRow } from "pg";
 import type { CpuInfo } from "os";
 import type { Buffer } from "buffer";
 import type { Request, Response, Router } from "express";
@@ -640,7 +635,7 @@ export interface ContextSession {
     session: SessionData;
 }
 
-export interface ArticleRaw extends RowDataPacket {
+export interface ArticleRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     reference_number: string | null;
@@ -718,7 +713,7 @@ export interface ArticleUpdate {
     updated_by: Article["created_by"];
 }
 
-export interface BusinessRaw extends RowDataPacket {
+export interface BusinessRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     reference_number: string | number;
@@ -789,7 +784,7 @@ export interface BusinessUpdate {
     field?: ResourceFieldUpdate[] | null;
 }
 
-export interface FileRaw extends RowDataPacket {
+export interface FileRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     name: string;
@@ -892,7 +887,7 @@ export interface DirectoryMedia {
     updated_by?: string | null;
 }
 
-export interface CollectionRaw extends RowDataPacket {
+export interface CollectionRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     slug: Slug;
@@ -927,7 +922,7 @@ export interface CollectionUpdate {
     policy?: ResourceUUID[];
 }
 
-export interface PageRaw extends RowDataPacket {
+export interface PageRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     slug: Slug;
@@ -1030,7 +1025,7 @@ export interface PageUpdate {
 
 export type PageTemplateUpdate = PageUpdate;
 
-export interface PostRaw extends RowDataPacket {
+export interface PostRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     slug: Slug;
@@ -1111,7 +1106,7 @@ export interface PostUpdate {
 
 export type Site = Page | Post;
 
-export interface MailboxRaw extends RowDataPacket {
+export interface MailboxRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     /** the identifier of the mailbox */
@@ -1172,7 +1167,7 @@ export interface MailboxUpdate {
 
 export type MailboxConnectionInformation = Pick<Mailbox, "server" | "secure" | "port" | "user" | "password">;
 
-export interface TokenRaw extends RowDataPacket {
+export interface TokenRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     resource: ResourceIdentifier;
@@ -1198,7 +1193,7 @@ export interface TokenInsert {
     expires_at?: Date;
 }
 
-export interface MemberRaw extends RowDataPacket {
+export interface MemberRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     business_uuid: ResourceUUID | null;
@@ -1309,7 +1304,7 @@ export type MemberConfig = {
     };
 };
 
-export interface MembershipRaw extends RowDataPacket {
+export interface MembershipRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     name: string;
@@ -1341,7 +1336,7 @@ export interface MembershipUpdate {
     updated_by: Membership["updated_by"];
 }
 
-export interface UserRaw extends RowDataPacket {
+export interface UserRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     business_uuid: ResourceUUID | null;
@@ -1425,7 +1420,7 @@ export interface APIConfigResource {
     permission: APIConfigPermission;
 }
 
-export interface APIRaw extends RowDataPacket {
+export interface APIRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     token_uuid: ResourceUUID;
@@ -1518,7 +1513,7 @@ export interface APIProcessResultError extends APIProcessResult {
     error: any;
 }
 
-export interface OrderRaw extends RowDataPacket {
+export interface OrderRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     reference_number: string;
@@ -1628,7 +1623,7 @@ export interface OrderArticleSnapshot {
     comment: string;
 }
 
-export interface BackupRaw extends RowDataPacket {
+export interface BackupRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     file_uuid: ResourceUUID;
@@ -1671,7 +1666,7 @@ export interface BackupRestoreOptions {
     ignore_unknown_fields: boolean;
 }
 
-export interface CookieRaw extends RowDataPacket {
+export interface CookieRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     code: string;
@@ -1715,7 +1710,7 @@ export interface CookieUpdate {
     updated_by: Cookie["created_by"];
 }
 
-export interface CountryRaw extends RowDataPacket {
+export interface CountryRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     name: string;
@@ -1763,7 +1758,7 @@ export interface CountryUpdate {
     currency_uuid: Country["currency_uuid"];
 }
 
-export interface FieldRaw extends RowDataPacket {
+export interface FieldRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     code: string;
@@ -1840,7 +1835,7 @@ export interface ResourceFieldUpdate {
     value: Field["value"];
 }
 
-export interface ThemeRaw extends RowDataPacket {
+export interface ThemeRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     file_uuid: ResourceUUID;
@@ -1878,7 +1873,7 @@ export interface ThemeInsert {
     created_by: Theme["created_by"];
 }
 
-export interface GlobalRaw extends RowDataPacket {
+export interface GlobalRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     code: string;
@@ -1919,7 +1914,7 @@ export interface GlobalUpdate {
     updated_by: Global["updated_by"];
 }
 
-export interface LocaleRaw extends RowDataPacket {
+export interface LocaleRaw extends QueryResultRow {
     id: ID;
     uuid: ResourceUUID;
     resource: ResourceIdentifier;
@@ -1950,7 +1945,7 @@ export type LocaleUpdateData = {
 
 export interface LocaleUpdate { }
 
-export interface NavigationRaw extends RowDataPacket {
+export interface NavigationRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     code: string;
@@ -1987,7 +1982,7 @@ export interface NavigationUpdate {
     section?: SectionNavigationUpdate[] | null;
 }
 
-export interface SectionRaw extends RowDataPacket {
+export interface SectionRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     title: string | null;
@@ -2033,7 +2028,7 @@ export interface SectionNavigationUpdate {
     }[] | null;
 }
 
-export interface PaymentRaw extends RowDataPacket {
+export interface PaymentRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     payment_method_uuid: ResourceUUID;
@@ -2073,7 +2068,7 @@ export interface PaypalPaymentConfig {
     payment_id: string;
 }
 
-interface PaymentMethodRawShared extends RowDataPacket {
+interface PaymentMethodRawShared extends QueryResultRow {
     id: ID;
     uuid: UUID;
     code: string;
@@ -2189,7 +2184,7 @@ export interface InvoicePaymentMethodConfig {
 
 export type PolicyResource = "business" | "member" | "membership";
 
-export interface PolicyRaw extends RowDataPacket {
+export interface PolicyRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     code: string;
@@ -2230,7 +2225,7 @@ export interface PolicyUpdate {
     }[] | null;
 }
 
-export interface PromotionRaw extends RowDataPacket {
+export interface PromotionRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     title: string;
@@ -2280,7 +2275,7 @@ export interface PromotionUpdate {
     tag?: ResourceUUID[] | null;
 }
 
-export interface ResourceRaw extends RowDataPacket {
+export interface ResourceRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     code: string;
@@ -2326,7 +2321,7 @@ export interface ResourceUpdate {
     updated_by: Resource["updated_by"];
 }
 
-export interface RoleRaw extends RowDataPacket {
+export interface RoleRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     code: string;
@@ -2360,7 +2355,7 @@ export interface RoleUpdate {
     component?: ResourceUUID[] | null;
 }
 
-export interface ComponentRaw extends RowDataPacket {
+export interface ComponentRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     kind: "site" | "group";
@@ -2386,7 +2381,7 @@ export interface ComponentInsert {
     created_by: Component["created_by"];
 }
 
-export interface ScriptRaw extends RowDataPacket {
+export interface ScriptRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     name: string;
@@ -2437,7 +2432,7 @@ export interface ScriptUpdate {
     cookie?: ResourceUUID[] | null;
 }
 
-export interface SharedTemplateRaw extends RowDataPacket {
+export interface SharedTemplateRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     slug: Slug | null;
@@ -2476,7 +2471,7 @@ export interface SharedTemplateUpdate {
     [x: string]: any;
 }
 
-export interface TagRaw extends RowDataPacket {
+export interface TagRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     slug: Slug | null;
@@ -2514,7 +2509,7 @@ export interface TagUpdate {
     updated_by: Tag["updated_by"];
 }
 
-export interface TaxRateRaw extends RowDataPacket {
+export interface TaxRateRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     name: string;
@@ -2543,7 +2538,7 @@ export interface TaxRateUpdate {
     updated_by: TaxRate["updated_by"];
 }
 
-export interface UnitRaw extends RowDataPacket {
+export interface UnitRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     type: "Gewicht" | "Menge" | "Volumen";
@@ -2575,7 +2570,7 @@ export interface UnitUpdate {
     updated_by: Unit["updated_by"];
 }
 
-export interface CurrencyRaw extends RowDataPacket {
+export interface CurrencyRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     name: string;
@@ -2596,7 +2591,7 @@ export interface CurrencyInsert {
     created_by: ResourceUUID;
 }
 
-export interface GenderRaw extends RowDataPacket {
+export interface GenderRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     code: string;
@@ -2619,7 +2614,7 @@ export interface GenderInsert {
     created_by: ResourceIdentifier;
 }
 
-export interface ShareRaw extends RowDataPacket {
+export interface ShareRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     name: string;
@@ -2648,7 +2643,7 @@ export interface ShareInsert {
     created_by: Share["created_by"];
 }
 
-export interface EventRaw extends RowDataPacket {
+export interface EventRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     resource: ResourceIdentifier;
@@ -2668,7 +2663,7 @@ export interface EventInsert {
     event: Event["event"];
 }
 
-export interface GuestRaw extends RowDataPacket {
+export interface GuestRaw extends QueryResultRow {
     id: ID;
     uuid: ResourceUUID;
     gender_uuid?: ResourceUUID;
@@ -2720,7 +2715,7 @@ export interface CartTotal {
     };
 }
 
-export interface CartRaw extends RowDataPacket {
+export interface CartRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     resource: ResourceIdentifier;
@@ -2745,7 +2740,7 @@ export interface CartInsert {
     resource_uuid: Cart["resource_uuid"];
 }
 
-export interface ResourceHasResourceRaw extends RowDataPacket {
+export interface ResourceHasResourceRaw extends QueryResultRow {
     id: ID;
     code: string;
     source_resource_uuid: ResourceUUID;
@@ -2764,7 +2759,7 @@ export interface ResourceHasResourceInsert {
     code: ResourceHasResource["code"];
 }
 
-export interface VoucherRaw extends RowDataPacket {
+export interface VoucherRaw extends QueryResultRow {
     id: ID;
     uuid: ResourceUUID;
     code: string;
@@ -2818,7 +2813,7 @@ export interface CartArticleExtendingData {
 
 export type CartArticle = Article & CartArticleExtendingData;
 
-export interface ExtensionRaw extends RowDataPacket {
+export interface ExtensionRaw extends QueryResultRow {
     id: ID;
     uuid: ResourceUUID;
     code: string;
@@ -2848,7 +2843,7 @@ export interface ExtensionInsert {
     active: Extension["active"];
 }
 
-export interface TemplateRaw extends RowDataPacket {
+export interface TemplateRaw extends QueryResultRow {
     id: ID;
     uuid: ResourceUUID;
     type: "view" | "layout" | "partial";
@@ -2939,7 +2934,7 @@ export type HTTPResponse = Response<any, ResLocals>;
 //     }
 // }
 
-export interface Session extends RowDataPacket {
+export interface Session extends QueryResultRow {
     id: number;
     session_id: SessionId;
     data: SessionDataRaw;
@@ -3088,15 +3083,16 @@ export type SessionIssuerResource =
     | SessionIssuerResourceBackend;
 export type SessionIssuerResourceAPI = API;
 
-export interface DatabaseConnectionOptions {
-    connectionLimit: number;
+export interface DatabasePoolConnectionOptions {
+    max: number;
     host: string;
     database: string;
     port: number;
     user: string;
     password: string;
-    typeCast: any;
 }
+
+export type DatabaseClientConnectionOptions = Omit<DatabasePoolConnectionOptions, "max">
 
 export interface DatabaseColumnDefinition {
     type: string;
@@ -3173,7 +3169,7 @@ export type SettingThemeType = "view";
 
 export type SettingType = SettingCoreType | SettingThemeType;
 
-export interface SettingRawShared extends RowDataPacket {
+export interface SettingRawShared extends QueryResultRow {
     id: number;
     updated_at: Date | null;
     updated_by: string;
@@ -3684,7 +3680,7 @@ export interface InputValidationResult {
     error: string;
 }
 
-export interface DatabaseTableSizeDataset extends RowDataPacket {
+export interface DatabaseTableSizeDataset extends QueryResultRow {
     name: string;
     size: number;
     amount: number;

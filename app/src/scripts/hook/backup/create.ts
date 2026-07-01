@@ -34,7 +34,7 @@ export default async function (backupData: BackupInsert): Promise<Backup> {
     const uuid = shared.uuid.create();
     backupData.uuid = uuid;
     const resources = await database.resource.all.get();
-    const tables = await database.setup.backup.getTableAll();
+    const tables = await database.setup.utility.getTableAll();
     const data: Record<string, any> = {};
     for (const table of tables) {
         const resourceAlias = resources?.find(function (item) {

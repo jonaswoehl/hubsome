@@ -16,7 +16,7 @@ export async function create(
         created_by
     } = componentData;
     await connection.query(
-        "INSERT INTO component (uuid, code, name, kind, type, created_by) VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT INTO component (uuid, code, name, kind, type, created_by) VALUES ($1, $2, $3, $4, $5, $6)",
         [uuid, code, name, kind, type, created_by]
     );
     return uuid;
@@ -25,9 +25,9 @@ export async function create(
 export async function get(
     componentUuid: ResourceUUID
 ): Promise<ComponentRaw | null> {
-    const [rows] = await connection.query<ComponentRaw[]>(
-        "SELECT * FROM component WHERE uuid=?",
+    const result = await connection.query<ComponentRaw>(
+        "SELECT * FROM component WHERE uuid = $1",
         [componentUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }

@@ -69,14 +69,14 @@ export async function repair(memberUuid: ResourceUUID): Promise<void> {
 }
 
 export async function get(memberUuid: ResourceUUID): Promise<MemberConfig> {
-    const [rows] = await connection.query<(MemberRaw | MemberRawTemplate)[]>(
-        "SELECT * FROM member WHERE uuid=?",
+    const result = await connection.query<(MemberRaw | MemberRawTemplate)>(
+        "SELECT * FROM member WHERE uuid = $1",
         [memberUuid]
     );
-    if (rows.length === 0) {
+    if (result.rows.length === 0) {
         throw `member with uuid ${memberUuid} not found`;
     }
-    const { config } = rows.at(0) ?? {};
+    const { config } = result.rows.at(0) ?? {};
     if (config && validateConfig(config)) {
         return config;
     }
@@ -88,7 +88,7 @@ export async function update(
     memberUuid: ResourceUUID,
     configUpdated: MemberConfig
 ) {
-    await connection.query("UPDATE member SET config=? WHERE uuid=?", [
+    await connection.query("UPDATE member SET config = $1 WHERE uuid = $2", [
         JSON.stringify(configUpdated),
         memberUuid
     ]);

@@ -159,12 +159,17 @@ export async function rebuild(
                             await buildForApi(context);
                             break;
                         default:
+                            console.log(sessionCache.session)
                             throw `invalid session issuer ${sessionCache.session.issuer?.[target]?.resource}`;
                     }
                     set(sessionId, context, target);
-                } catch (error) {}
+                } catch (error) {
+                    console.trace(error)
+                }
             }
-        } catch (error) {}
+        } catch (error) {
+            console.trace(error)
+        }
     }
     emitter.emit("rebuild", {
         target: targetToRebuild,

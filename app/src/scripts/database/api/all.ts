@@ -3,17 +3,17 @@ import type { APIRaw, ResourceIdentifier, ResourceUUID } from "@types";
 import connection from "@src/scripts/database/setup/connection.js";
 
 export async function get(): Promise<APIRaw[] | null> {
-    const [rows] = await connection.query<APIRaw[]>("SELECT * FROM api");
-    return rows.length > 0 ? rows : null;
+    const result = await connection.query<APIRaw>("SELECT * FROM api");
+    return result.rows.length > 0 ? result.rows : null;
 }
 
 export async function getByResource(
     resource: ResourceIdentifier,
     resourceUuid: ResourceUUID
 ): Promise<APIRaw[] | null> {
-    const [rows] = await connection.query<APIRaw[]>(
-        "SELECT * FROM api WHERE resource=? AND resource_uuid=?",
+    const result = await connection.query<APIRaw>(
+        "SELECT * FROM api WHERE resource = $1 AND resource_uuid = $2",
         [resource, resourceUuid]
     );
-    return rows.length > 0 ? rows : null;
+    return result.rows.length > 0 ? result.rows : null;
 }

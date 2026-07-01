@@ -3,17 +3,17 @@ import type { CartRaw, ResourceIdentifier, ResourceUUID } from "@types";
 import connection from "@src/scripts/database/setup/connection.js";
 
 export async function get(): Promise<CartRaw[] | null> {
-    const [rows] = await connection.query<CartRaw[]>("SELECT * FROM cart");
-    return rows.length > 0 ? rows : null;
+    const result = await connection.query<CartRaw>("SELECT * FROM cart");
+    return result.rows.length > 0 ? result.rows : null;
 }
 
 export async function getByResource(
     resource: ResourceIdentifier,
     resourceUuid: ResourceUUID
 ): Promise<CartRaw[] | null> {
-    const [rows] = await connection.query<CartRaw[]>(
-        "SELECT * FROM cart WHERE resource=? AND resource_uuid=?",
+    const result = await connection.query<CartRaw>(
+        "SELECT * FROM cart WHERE resource = $1 AND resource_uuid = $2",
         [resource, resourceUuid]
     );
-    return rows.length > 0 ? rows : null;
+    return result.rows.length > 0 ? result.rows : null;
 }

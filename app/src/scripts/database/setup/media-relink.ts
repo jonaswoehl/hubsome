@@ -54,9 +54,9 @@ try {
  * gets an array of all media files that were previously initialized via media-initalize
  */
 async function getMedia(): Promise<FileRaw[]> {
-    const [rows] = await connection.query<FileRaw[]>(
-        "SELECT * FROM file WHERE kind=? AND created_by=?",
+    const result = await connection.query<FileRaw>(
+        "SELECT * FROM file WHERE kind = $1 AND created_by = $2",
         ["media", "import"]
     );
-    return rows;
+    return result.rows;
 }

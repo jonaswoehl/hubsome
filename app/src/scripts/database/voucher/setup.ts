@@ -36,7 +36,7 @@ const schema: DatabaseTableDefinition = {
             default: 0
         },
         config: {
-            type: "TEXT",
+            type: "JSONB",
             default: null
         },
         start_at: {

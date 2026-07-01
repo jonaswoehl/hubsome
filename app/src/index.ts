@@ -24,6 +24,7 @@ import routes from "./routes/index.js";
 routes(app);
 
 process.on("unhandledRejection", function (reason, promise) {
+    console.log(promise)
     console.log(`unhandled rejection at ${promise} with reason ${reason}`);
 });
 

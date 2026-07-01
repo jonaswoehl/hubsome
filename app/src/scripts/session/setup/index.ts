@@ -3,17 +3,17 @@ import pgSession from "connect-pg-simple";
 
 const SessionStore = pgSession(session);
 
-import { pgPool } from "@src/scripts/database/setup/connection.js";
-import * as config from "@src/config.js";
+import pool from "@src/scripts/database/setup/connection.js";
 import core from "@src/scripts/core/index.js";
 import type { Application } from "express";
 import type { Setting } from "@src/types/index.js";
 
 // store the session data inside the main database
 export const sessionStore = new SessionStore({
-    pool: pgPool,
+    pool,
     tableName: "session",
-    createTableIfMissing: false
+    createTableIfMissing: false,
+
 });
 
 export default function (app: Application) {
@@ -24,7 +24,7 @@ export default function (app: Application) {
             name: setting.core.security.session.general.key,
             secret: setting.core.security.session.general.secret,
             store: sessionStore,
-            resave: true,
+            resave: false,
             rolling: true,
             saveUninitialized: true,
             cookie: {

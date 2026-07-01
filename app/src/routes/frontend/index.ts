@@ -130,13 +130,11 @@ router.use(async function (req: HTTPRequest, res: HTTPResponse, next) {
                 locale: res.locals.connection.request.locale
             });
             // only make the following data available when the member is signed in
-            if (req.session.signin) {
-                if (req.session.member) {
-                    await route.context.getMember(
-                        req.session.member.uuid,
-                        res.locals
-                    );
-                }
+            if (req.session.signin && req.session.member) {
+                await route.context.getMember(
+                    req.session.member.uuid,
+                    res.locals
+                );
             }
             // write the compiled context to the cache identified by the session id
             core.cache.session.set(req.sessionID, res.locals, "frontend");
@@ -151,10 +149,6 @@ router.use(async function (req: HTTPRequest, res: HTTPResponse, next) {
         }
         // update the cache with request specific information
         await route.context.getRequestInformation(res.locals, req, res);
-        if (req.session.issuer?.frontend && res.locals.session.issuer) {
-            res.locals.session.issuer.frontend = req.session.issuer
-                .frontend as unknown as SessionIssuerResourceFrontend;
-        }
         res.locals.connection = connection;
         next();
     } catch (error) {

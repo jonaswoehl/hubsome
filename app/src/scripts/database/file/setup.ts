@@ -79,7 +79,7 @@ const schema: DatabaseTableDefinition = {
             default: null
         },
         config: {
-            type: "TEXT",
+            type: "JSONB",
             default: null
         },
         active: {

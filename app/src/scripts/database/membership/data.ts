@@ -19,7 +19,7 @@ export async function create(
         created_by
     } = membershipData;
     await connection.query(
-        "INSERT INTO membership (uuid, name, description_external, description_internal, created_by) VALUES (?, ?, ?, ?, ?)",
+        "INSERT INTO membership (uuid, name, description_external, description_internal, created_by) VALUES ($1, $2, $3, $4, $5)",
         [uuid, name, description_external, description_internal, created_by]
     );
     return uuid;
@@ -28,11 +28,11 @@ export async function create(
 export async function get(
     membershipUuid: ResourceUUID
 ): Promise<MembershipRaw | null> {
-    const [rows] = await connection.query<MembershipRaw[]>(
-        "SELECT * FROM membership WHERE uuid=?",
+    const result = await connection.query<MembershipRaw>(
+        "SELECT * FROM membership WHERE uuid = $1",
         [membershipUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function update(membershipData: MembershipUpdate) {
@@ -44,7 +44,7 @@ export async function update(membershipData: MembershipUpdate) {
         updated_by
     } = membershipData;
     await connection.query(
-        "UPDATE membership SET name=?, description_external=?, description_internal=?, updated_by=? WHERE uuid=?",
+        "UPDATE membership SET name = $1, description_external = $2, description_internal = $3, updated_by = $4 WHERE uuid = $5",
         [name, description_external, description_internal, updated_by, uuid]
     );
 }

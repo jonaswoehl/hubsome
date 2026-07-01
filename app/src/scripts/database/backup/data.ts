@@ -12,16 +12,16 @@ export async function create(backupData: BackupInsert): Promise<ResourceUUID> {
         created_by
     } = backupData;
     await connection.query(
-        "INSERT INTO backup (uuid, file_uuid, name, resource, created_by) VALUES (?, ?, ?, ?, ?)",
+        "INSERT INTO backup (uuid, file_uuid, name, resource, created_by) VALUES ($1, $2, $3, $4, $5)",
         [uuid, file_uuid, name, resource, created_by]
     );
     return uuid;
 }
 
 export async function get(backupUuid: ResourceUUID): Promise<BackupRaw | null> {
-    const [rows] = await connection.query<BackupRaw[]>(
-        "SELECT * FROM backup WHERE uuid=?",
+    const result = await connection.query<BackupRaw>(
+        "SELECT * FROM backup WHERE uuid = $1",
         [backupUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }

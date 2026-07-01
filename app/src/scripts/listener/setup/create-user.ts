@@ -15,7 +15,6 @@ export default async function (target: ListenerTarget[], options: Record<string,
             active: true,
             created_by: "setup"
         };
-        console.log(userData)
         await hook["user/create"](userData);
         try {
             await hook["setup/complete"]();

@@ -356,22 +356,32 @@ export class ContextRequestInformationConnectionInit
  * transfers the most recent session data from the request object to the context object (typically res.locals)
  */
 function updateSessionData(context: SessionCache, req: HTTPRequest) {
+    console.log(context.session)
     context.session = {
-        ...context.session,
         ...{
             id: req.session.id,
             locale: req.session.locale,
             cookie_consent: req.session.cookie_consent,
             signin: req.session.signin
-        }
+        },
+        ...context.session
     };
-    context.session.issuer = {};
-    for (const target of ["frontend", "backend", "api"] as const) {
-        if (!req.session.issuer?.[target]) {
-            continue
-        }
-        context.session.issuer[target] = core.cache.core.getResourceByKey(req.session.issuer[target].resource, "uuid", req.session.issuer[target].uuid)
-    }
+    // for (const target of ["frontend", "backend", "api"] as const) {
+    //     if (!context.session.issuer?.[target]) {
+    //         context.session.issuer = {
+    //             ...context.session.issuer,
+    //             ...{
+    //                 [target]: null
+    //             }
+    //         }
+    //     }
+    //     // check if the resource type and identifier are stored in the session object
+    //     // only does not apply in setup mode, if the frontend site was not opened yet
+    //     if (!req.session.issuer?.[target]) {
+    //         continue
+    //     }
+    //     // context.session.issuer[target] = core.cache.core.getResourceByKey(req.session.issuer[target].resource, "uuid", req.session.issuer[target].uuid)
+    // }
     return context;
 }
 

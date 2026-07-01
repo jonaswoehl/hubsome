@@ -32,7 +32,7 @@ const schema: DatabaseTableDefinition = {
             unique: true
         },
         config: {
-            type: "TEXT",
+            type: "JSONB",
             default: null
         },
         created_at: {

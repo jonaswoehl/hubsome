@@ -82,6 +82,7 @@ export function getResourceByKey<T>(
     value: any,
     clone?: boolean
 ): T {
+    console.log(arguments)
     const cacheCore = get<T>(resource);
     if (cacheCore === null) {
         throw "cache is null";

@@ -21,11 +21,11 @@ export class Init implements SettingCoreLanguageRaw {
 }
 
 export async function get(): Promise<SettingCoreLanguageRaw> {
-    const [rows] = await connection.query<SettingRaw[]>(
-        "SELECT * FROM setting WHERE kind=? AND type=?",
+    const result = await connection.query<SettingRaw>(
+        "SELECT * FROM setting WHERE kind = $1 AND type = $2",
         ["core", "language"]
     );
-    const settingRow = rows.at(0);
+    const settingRow = result.rows.at(0);
     if (!settingRow?.data || settingRow.type !== "language") {
         throw "can not find setting data";
     }
@@ -53,8 +53,8 @@ export async function update(
     languageData: SettingCoreLanguageRaw
 ): Promise<void> {
     await connection.query(
-        "UPDATE setting SET data=? WHERE kind=? AND type=?",
-        [JSON.stringify(languageData), "core", "language"]
+        "UPDATE setting SET data = $1 WHERE kind = $2 AND type = $3",
+        [languageData, "core", "language"]
     );
 }
 

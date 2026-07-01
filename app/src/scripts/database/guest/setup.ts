@@ -31,7 +31,7 @@ const schema: DatabaseTableDefinition = {
             default: null
         },
         data: {
-            type: "TEXT",
+            type: "JSONB",
             default: null
         },
         session_id: {

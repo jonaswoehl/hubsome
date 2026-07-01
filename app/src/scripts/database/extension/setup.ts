@@ -32,11 +32,11 @@ const schema: DatabaseTableDefinition = {
             default: null
         },
         data: {
-            type: "TEXT",
+            type: "JSONB",
             default: null
         },
         config: {
-            type: "TEXT",
+            type: "JSONB",
             default: null
         },
         active: {

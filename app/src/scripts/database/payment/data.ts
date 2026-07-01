@@ -19,7 +19,7 @@ export async function create(
         created_by
     } = paymentData;
     await connection.query(
-        "INSERT INTO payment (uuid, payment_method_uuid, amount, config, created_by) VALUES (?, ?, ?, ?, ?)",
+        "INSERT INTO payment (uuid, payment_method_uuid, amount, config, created_by) VALUES ($1, $2, $3, $4, $5)",
         [
             uuid,
             payment_method_uuid,
@@ -34,11 +34,11 @@ export async function create(
 export async function get(
     paymentUuid: ResourceUUID
 ): Promise<PaymentRaw | null> {
-    const [rows] = await connection.query<PaymentRaw[]>(
-        "SELECT * FROM payment WHERE uuid=?",
+    const result = await connection.query<PaymentRaw>(
+        "SELECT * FROM payment WHERE uuid = $1",
         [paymentUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function update(paymentData: PaymentUpdate): Promise<void> {
@@ -50,7 +50,7 @@ export async function update(paymentData: PaymentUpdate): Promise<void> {
         updated_by
     } = paymentData;
     await connection.query(
-        "UPDATE payment SET payment_method_uuid=?, amount=?, config=?, updated_by=? WHERE uuid=?",
+        "UPDATE payment SET payment_method_uuid = $1, amount = $2, config = $3, updated_by = $4 WHERE uuid = $5",
         [
             payment_method_uuid,
             amount,

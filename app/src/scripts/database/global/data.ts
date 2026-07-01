@@ -10,11 +10,11 @@ import { create as createUuid } from "@src/scripts/shared/uuid.js";
 import { encrypt } from "@src/scripts/shared/password.js";
 
 export async function get(globalUuid: ResourceUUID): Promise<GlobalRaw | null> {
-    const [rows] = await connection.query<GlobalRaw[]>(
-        "SELECT * FROM global WHERE uuid=?",
+    const result = await connection.query<GlobalRaw>(
+        "SELECT * FROM global WHERE uuid = $1",
         [globalUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function update(globalData: GlobalUpdate): Promise<void> {
@@ -29,7 +29,7 @@ export async function update(globalData: GlobalUpdate): Promise<void> {
         updated_by
     } = globalData;
     await connection.query(
-        "UPDATE global SET code=?, value=?, name=?, description=?, localize=?, encrypt=?, updated_by=? WHERE uuid=?",
+        "UPDATE global SET code = $1, value = $2, name = $3, description = $4, localize = $5, encrypt = $6, updated_by = $7 WHERE uuid = $8",
         [
             code,
             encryptValue && value ? encrypt(value) : value,
@@ -55,7 +55,7 @@ export async function create(globalData: GlobalInsert): Promise<ResourceUUID> {
         created_by
     } = globalData;
     await connection.query(
-        "INSERT INTO global (uuid, code, value, name, description, localize, encrypt, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO global (uuid, code, value, name, description, localize, encrypt, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
         [
             uuid,
             code,
@@ -71,5 +71,5 @@ export async function create(globalData: GlobalInsert): Promise<ResourceUUID> {
 }
 
 export async function remove(globalUuid: ResourceUUID): Promise<void> {
-    await connection.query("DELETE FROM global WHERE uuid=?", [globalUuid]);
+    await connection.query("DELETE FROM global WHERE uuid = $1", [globalUuid]);
 }

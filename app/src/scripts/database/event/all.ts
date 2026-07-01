@@ -5,8 +5,8 @@ import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 
 export async function get(): Promise<EventRaw[] | null> {
-    const [rows] = await connection.query<EventRaw[]>("SELECT * FROM event");
-    return rows.length > 0 ? rows : null;
+    const result = await connection.query<EventRaw>("SELECT * FROM event");
+    return result.rows.length > 0 ? result.rows : null;
 }
 
 export async function getByResource(
@@ -23,14 +23,14 @@ export async function getByResource(
     event: Event["event"],
     groupBy?: string
 ): Promise<EventRaw[] | Record<string, EventRaw[]> | null> {
-    const [rows] = await connection.query<EventRaw[]>(
-        "SELECT * FROM event WHERE resource=? AND event=?",
+    const result = await connection.query<EventRaw>(
+        "SELECT * FROM event WHERE resource = $1 AND event = $2",
         [resource, event]
     );
-    return rows.length > 0
+    return result.rows.length > 0
         ? groupBy
-            ? shared.date.group<EventRaw>(rows, "day")
-            : rows
+            ? shared.date.group<EventRaw>(result.rows, "day")
+            : result.rows
         : null;
 }
 
@@ -64,13 +64,13 @@ export async function getByResourceAndDate(
                 "YEAR(created_at) = YEAR(CURRENT_DATE) AND MONTH(created_at) = MONTH(CURRENT_DATE)";
             break;
     }
-    const [rows] = await connection.query<EventRaw[]>(
-        `SELECT * FROM event WHERE resource=? AND event=? AND ${timeQuery}`,
+    const result = await connection.query<EventRaw>(
+        `SELECT * FROM event WHERE resource = $1 AND event = $2 AND ${timeQuery}`,
         [resource, event]
     );
-    return rows.length > 0 && groupBy
-        ? shared.date.group<EventRaw>(rows, groupBy)
-        : rows.length > 0
-          ? rows
+    return result.rows.length > 0 && groupBy
+        ? shared.date.group<EventRaw>(result.rows, groupBy)
+        : result.rows.length > 0
+          ? result.rows
           : null;
 }

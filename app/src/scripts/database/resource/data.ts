@@ -13,21 +13,21 @@ import { typeValid } from "@src/scripts/database/component/shared.js";
 export async function get(
     resourceUuid: ResourceUUID
 ): Promise<ResourceRaw | null> {
-    const [rows] = await connection.query<ResourceRaw[]>(
-        "SELECT * FROM resource WHERE uuid=?",
+    const result = await connection.query<ResourceRaw>(
+        "SELECT * FROM resource WHERE uuid = $1",
         [resourceUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function getByCode(
     resourceCode: Resource["code"]
 ): Promise<ResourceRaw | null> {
-    const [rows] = await connection.query<ResourceRaw[]>(
-        "SELECT * FROM resource WHERE code=?",
+    const result = await connection.query<ResourceRaw>(
+        "SELECT * FROM resource WHERE code = $1",
         [resourceCode]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function update(resourceData: ResourceUpdate): Promise<void> {
@@ -46,7 +46,7 @@ export async function update(resourceData: ResourceUpdate): Promise<void> {
         throw `invalid backend component type, valid types are ${typeValid.join(", ")}`;
     }
     await connection.query(
-        "UPDATE resource SET code=?, name=?, description=?, template=?, identifier=?, backend_component_hidden=?, backend_component_type=?, updated_by=? WHERE uuid=?",
+        "UPDATE resource SET code = $1, name = $2, description = $3, template = $4, identifier = $5, backend_component_hidden = $6, backend_component_type = $7, updated_by = $8 WHERE uuid = $9",
         [
             code,
             name,
@@ -79,7 +79,7 @@ export async function create(
         throw `invalid backend component type, valid types are ${typeValid.join(", ")}`;
     }
     await connection.query(
-        "INSERT INTO resource (uuid, code, name, description, template, identifier, backend_component_hidden, backend_component_type, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO resource (uuid, code, name, description, template, identifier, backend_component_hidden, backend_component_type, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
         [
             uuid,
             code,
@@ -96,5 +96,5 @@ export async function create(
 }
 
 export async function remove(resourceUuid: ResourceUUID): Promise<void> {
-    await connection.query("DELETE FROM resource WHERE uuid=?", [resourceUuid]);
+    await connection.query("DELETE FROM resource WHERE uuid = $1", [resourceUuid]);
 }

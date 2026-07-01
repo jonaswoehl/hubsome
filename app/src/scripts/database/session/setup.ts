@@ -15,7 +15,7 @@ const schema: DatabaseTableDefinition = {
             unique: true
         },
         sess: {
-            type: "TEXT",
+            type: "JSONB",
             required: true
         },
         created_at: {

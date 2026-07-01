@@ -1,5 +1,7 @@
 import type { Locale, LocaleRaw } from "@types";
 
+import format from "pg-format";
+
 import fs from "fs/promises";
 import database from "../index.js";
 import connection from "./connection.js";
@@ -41,9 +43,9 @@ async function getLocaleExisting(
     locale: string,
     value: string
 ): Promise<LocaleRaw | null> {
-    const [rows] = await connection.query<LocaleRaw[]>(
-        "SELECT * FROM locale WHERE ??=?",
-        [locale, value]
+    const result = await connection.query<LocaleRaw>(
+        format("SELECT * FROM locale WHERE %I = $1", locale),
+        [value]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
