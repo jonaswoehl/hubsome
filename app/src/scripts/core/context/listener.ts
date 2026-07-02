@@ -82,7 +82,7 @@ export async function get(
                         querySelector ??
                         core.cache.theme.get("data")?.config.setting?.client
                             ?.root_query_selector ??
-                        "main"
+                        "body"
                 };
                 switch (target) {
                     case "frontend":

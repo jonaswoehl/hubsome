@@ -496,7 +496,9 @@ function readFile(item: HTMLInputElement) {
  * 
  */
 function updateSiteFragment(html: string, css: string, js: string, url: string, selector: string) {
-    const htmlRange = document.createRange().createContextualFragment(html);
+    const parser = new DOMParser();
+    const documentUpdated = parser.parseFromString(html, "text/html");
+    document.head.replaceWith(documentUpdated.head);
     const regex = /\,\s/gm;
     if (regex.test(selector)) {
         for (const target of selector.split(regex)) {
@@ -511,7 +513,7 @@ function updateSiteFragment(html: string, css: string, js: string, url: string, 
      */
     function replace(selector: string) {
         isInitialSiteLoad = false;
-        const replacements: HTMLElement[] = Array.from(htmlRange.querySelectorAll(selector));
+        const replacements: HTMLElement[] = Array.from(documentUpdated.querySelectorAll(selector));
         let index = 0;
         for (const item of Array.from(document.querySelectorAll(selector))) {
             const replacement = replacements.at(index);
