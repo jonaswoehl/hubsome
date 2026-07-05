@@ -59,7 +59,7 @@ export async function create(fieldData: FieldInsert): Promise<ResourceUUID> {
         throw `invalid resource ${resource}`;
     }
     await connection.query(
-        "INSERT INTO field (uuid, resource, type, source_resource, source_option, code, name, description, prefix, suffix, localize, `unique`, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)",
+        'INSERT INTO field (uuid, resource, type, source_resource, source_option, code, name, description, prefix, suffix, localize, "unique", created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)',
         [
             uuid,
             resource,

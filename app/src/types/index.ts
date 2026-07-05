@@ -3635,7 +3635,7 @@ export interface FieldType {
     | "VARCHAR(255)"
     | "DECIMAL(20,4)"
     | "DECIMAL(20,8)"
-    | "BIGINT(20)"
+    | "BIGINT"
     | "BOOLEAN"
     | "VARCHAR(50)"
     | "DATETIME";

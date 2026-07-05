@@ -280,5 +280,5 @@ export async function insert(
                 break;
         }
     }
-    await connection.query(format("INSERT INTO %I SET $1", resource), [insertObject]);
+    await connection.query(format("INSERT INTO %I (%I) VALUES (%L)", resource, Object.keys(insertObject), Object.values(insertObject)));
 }

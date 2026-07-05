@@ -78,7 +78,7 @@ export const typeDefault: FieldType[] = [
     {
         uuid: "integer",
         name: "Ganzzahl",
-        sql_type: "BIGINT(20)"
+        sql_type: "BIGINT"
     },
     {
         uuid: "boolean",
@@ -149,7 +149,7 @@ export async function insertColumn(
     dataType: FieldType["sql_type"],
     unique?: boolean
 ) {
-    await connection.query(format("ALTER TABLE %I ADD %I %I", resource, columnName, dataType) + (unique ? " UNIQUE" : ""));
+    await connection.query(format("ALTER TABLE %I ADD COLUMN %I %s", resource, columnName, dataType) + (unique ? " UNIQUE" : ""));
 }
 
 export async function updateColumn(fieldData: Field | FieldUpdate) {
@@ -160,7 +160,7 @@ export async function updateColumn(fieldData: Field | FieldUpdate) {
         }
     }
     const fieldType = getFieldType(type);
-    await connection.query(format("ALTER TABLE %I MODIFY COLUMN %I %I", resource, code, fieldType.sql_type) + unique ? " UNIQUE" : "");
+    await connection.query(format("ALTER TABLE %I MODIFY COLUMN %I %s%s", resource, code, fieldType.sql_type) + unique ? " UNIQUE" : "");
 }
 
 export async function updateResourceField(
