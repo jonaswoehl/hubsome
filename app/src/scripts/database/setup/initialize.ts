@@ -563,10 +563,10 @@ export async function getColumns(
         `SELECT column_name AS "Field", data_type AS "Type" FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $1`,
         [tableName]
     );
-    if (result.rows.length === 0) {
-        throw "no columns found";
-    }
-    return result.rows.map(function (item: any) {
+    // if (result.rows.length === 0) {
+    //     throw "no columns found";
+    // }
+    return result.rows.map(item => {
         return {
             name: item["Field"],
             type: item["Type"]
