@@ -9,8 +9,6 @@ import type {
     ResourceBase,
     ResourceTable,
     SettingCoreLinkage,
-    SharedTemplate,
-    SettingCoreLanguage
 } from "@types";
 
 import path from "path";

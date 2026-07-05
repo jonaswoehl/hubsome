@@ -254,11 +254,7 @@ export async function removeResourceField(
         throw `field with uuid ${fieldUuid} not found`;
     }
     const resourceColumns = await getColumns(field.resource);
-    if (
-        !resourceColumns.some(function (item) {
-            return item.name === field.code;
-        })
-    ) {
+    if (!resourceColumns.some(item => item.name === field.code)) {
         throw "column does not exist";
     }
     await connection.query(format("ALTER TABLE %I DROP COLUMN %I", field.resource, field.code));

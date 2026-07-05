@@ -41,9 +41,7 @@ export default async function (
                         fieldData.code,
                         resourceData.code
                     )) &&
-                    columns.some(function (item) {
-                        return item.name === fieldData.code;
-                    })
+                    columns.some(item => item.name === fieldData.code)
                 ) {
                     continue;
                 }

@@ -260,11 +260,7 @@ export async function insert(
     ignoreUnknownFields?: boolean
 ): Promise<void> {
     if (ignoreUnknownFields) {
-        const columnsPresent = (await getColumns(resource)).map(
-            function (item) {
-                return item.name;
-            }
-        );
+        const columnsPresent = (await getColumns(resource)).map(item => item.name);
         for (const key in insertObject) {
             if (columnsPresent.includes(key)) {
                 continue;
