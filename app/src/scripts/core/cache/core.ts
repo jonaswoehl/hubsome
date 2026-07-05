@@ -82,7 +82,6 @@ export function getResourceByKey<T>(
     value: any,
     clone?: boolean
 ): T {
-    console.log(arguments)
     const cacheCore = get<T>(resource);
     if (cacheCore === null) {
         throw "cache is null";
@@ -91,6 +90,7 @@ export function getResourceByKey<T>(
         return item[key as keyof T] === value;
     });
     if (!data) {
+        console.log(arguments)
         throw "item not found in cache";
     }
     return clone ? structuredClone(data) : data;

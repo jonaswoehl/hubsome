@@ -205,7 +205,6 @@ export async function getShared(
         try {
             if (!sessionIssuer?.resource || !sessionIssuer.uuid) {
                 console.log(sessionIssuer)
-                console.log(context.session)
                 throw "no issuer resource and/or uuid defined"
             }
             return core.cache.core.getResourceByKey<SessionIssuerResourceFrontend>(
@@ -356,7 +355,6 @@ export class ContextRequestInformationConnectionInit
  * transfers the most recent session data from the request object to the context object (typically res.locals)
  */
 function updateSessionData(context: SessionCache, req: HTTPRequest) {
-    console.log(context.session)
     context.session = {
         ...{
             id: req.session.id,

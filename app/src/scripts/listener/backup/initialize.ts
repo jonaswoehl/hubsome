@@ -1,7 +1,7 @@
 import type { Context, ListenerTarget } from "@src/types/index.js";
 
 export default async function (target: ListenerTarget, options: Record<string,any>, utility: Context) {
-    const { client, hook, session, setTempValue, clearTempValue } = utility;
+    const { client,setTempValue } = utility;
     try {
         client.socket?.receive(
             "backup_restore_initialize",
@@ -16,13 +16,7 @@ export default async function (target: ListenerTarget, options: Record<string,an
                     return;
                 }
                 const backupData = JSON.parse(buffer.toString());
-                const resources = Object.keys(backupData.data).filter(
-                    function (item) {
-                        return !["resource_has_resource", "field"].includes(
-                            item
-                        );
-                    }
-                );
+                const resources = Object.keys(backupData.data).filter(item => !["resource", "resource_has_resource", "field"].includes(item));
                 setTempValue("backup_validation", {
                     backup: backupData,
                     resource: resources

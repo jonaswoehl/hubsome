@@ -97,7 +97,6 @@ router.get("/:token", async function (req, res) {
             req.sessionID,
             req.params.token
         );
-        console.log("VERIFIED")
         const target = resource === "user" ? "backend" : "frontend";
         if (target === "frontend" && "guest" in req.session) {
             const guestData = await database.guest.data.getBySessionId(req.sessionID);
