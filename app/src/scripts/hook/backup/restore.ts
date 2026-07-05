@@ -1,7 +1,7 @@
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import hook from "@src/scripts/hook/index.js";
-import type { Backup, BackupDataset, Field } from "@src/types/index.js";
+import type { BackupDataset, FieldRaw, ResourceRaw } from "@src/types/index.js";
 
 export default async function (
     backupData: BackupDataset,
@@ -14,7 +14,9 @@ export default async function (
         clear_timestamp?: boolean;
     }
 ): Promise<void> {
+    const currentTables = await database.setup.utility.getTableAll();
     for (const [key, value] of Object.entries(backupData.data)) {
+        const tableExists = currentTables.includes(key);
         switch (key) {
             // skip functional database tables
             case "resource_has_resource":
@@ -23,12 +25,15 @@ export default async function (
             default:
                 switch (options?.behavior) {
                     case "overwrite":
-                        await database.shared.all.clear(key);
+                        if (tableExists) {
+                            await database.shared.all.clear(key);
+                        }
                         break;
                     case "merge":
                     default:
                         break;
                 }
+                // skip undefined or empty resources
                 if (!value || !Array.isArray(value)) {
                     continue;
                 }
@@ -57,14 +62,29 @@ export default async function (
                                 default:
                                     break;
                             }
-                            for (const item of backupData.data.field?.filter(
-                                function (item: Field) {
-                                    return item.resource === key;
+                            if (!tableExists) {
+                                const resource: ResourceRaw = backupData.data.resource?.find((item: ResourceRaw) => item.code === key);
+                                if (!resource) {
+                                    throw "can not find resource"
                                 }
-                            ) ?? []) {
+                                const created = await hook["resource/create"]({
+                                    code: resource.code,
+                                    name: resource.name,
+                                    template: resource.template,
+                                    backend_component_hidden: resource.backend_component_hidden,
+                                    backend_component_type: resource.backend_component_type,
+                                    description: resource.description,
+                                    identifier: resource.identifier,
+                                    uuid: resource.uuid,
+                                    created_by: "backup_restore"
+                                });
+                            }
+                            for (const item of backupData.data.field?.filter((item: FieldRaw) => item.resource === key) as FieldRaw[] ?? []) {
                                 await hook["field/create"](item);
                             }
-                        } catch (error) {}
+                        } catch (error) {
+                            console.log(error)
+                        }
                         break;
                 }
                 for (const item of value) {
@@ -84,11 +104,7 @@ export default async function (
                     );
                 }
                 // may contain references to missing resources, should be cleaned up on initialize
-                for (const element of backupData.data.resource_has_resource?.filter(
-                    function (item) {
-                        return item.source_resource === key;
-                    }
-                ) ?? []) {
+                for (const element of backupData.data.resource_has_resource?.filter(item => item.source_resource === key) ?? []) {
                     await database.shared.data.insert(
                         "resource_has_resource",
                         element
