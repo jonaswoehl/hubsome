@@ -1,4 +1,5 @@
-import type { Backup, BackupDataset, BackupRestoreOptions, Context, ListenerTarget } from "@src/types/index.js";
+import type { BackupDataset, BackupRestoreOptions, Context, ListenerTarget } from "@src/types/index.js";
+import { tablesToSkip } from "./initialize.js";
 
 type ListenerOptions = {
     backup: BackupDataset
@@ -33,17 +34,15 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         let restoredResources = 0;
         let restoredItems = 0;
         for (const key in backupData.data) {
-            switch (key) {
-                case "resource_has_resource":
-                case "field":
-                    continue;
+            if (tablesToSkip.includes(key)) {
+                continue
             }
             restoredResources++;
             restoredItems = restoredItems + (backupData.data[key]?.length ?? 0)
         }
         clearTempValue("backup_validation");
         setTempValue("backup_restored", {
-            options: backupOptions,
+            backup: backupData,
             resources: restoredResources,
             items: restoredItems
         });

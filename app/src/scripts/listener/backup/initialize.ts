@@ -1,4 +1,5 @@
 import type { Context, ListenerTarget } from "@src/types/index.js";
+export const tablesToSkip = ["resource", "resource_has_resource", "field"];
 
 export default async function (target: ListenerTarget, options: Record<string,any>, utility: Context) {
     const { client,setTempValue } = utility;
@@ -16,7 +17,7 @@ export default async function (target: ListenerTarget, options: Record<string,an
                     return;
                 }
                 const backupData = JSON.parse(buffer.toString());
-                const resources = Object.keys(backupData.data).filter(item => !["resource", "resource_has_resource", "field"].includes(item));
+                const resources = Object.keys(backupData.data).filter(item => !tablesToSkip.includes(item));
                 setTempValue("backup_validation", {
                     backup: backupData,
                     resource: resources
