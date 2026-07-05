@@ -90,7 +90,9 @@ export function getResourceByKey<T>(
         return item[key as keyof T] === value;
     });
     if (!data) {
-        console.log(arguments)
+        if (config.app.log_level === "debug") {
+            console.log(arguments)
+        }
         throw "item not found in cache";
     }
     return clone ? structuredClone(data) : data;

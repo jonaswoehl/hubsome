@@ -228,6 +228,7 @@ export interface AppConfig {
     name: string;
     version: string;
     root: string;
+    log_level: "quiet" | "debug";
     asset: {
         path: string;
         path_absolute: string;

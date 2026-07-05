@@ -35,6 +35,7 @@ export const app: AppConfig = {
     name: process.env.APP_NAME || "hubsome",
     version: packageJson.default.version,
     root: __dirname,
+    log_level: process.env.LOG_LEVEL as AppConfig["log_level"] || "quiet",
     asset: {
         path: "static",
         directory: "assets",
