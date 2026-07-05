@@ -33,7 +33,7 @@ const schema: DatabaseTableDefinition = {
         },
         description: {
             type: "VARCHAR(255)",
-            required: true
+            required: false
         },
         rate_limit: {
             type: "SMALLINT(5)",
