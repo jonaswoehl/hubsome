@@ -18,7 +18,6 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         for (const item of target) {
             const regexAttributeName = /^resource_/;
             if (!item.attributes.name || item.attributes.type !== "checkbox" || !regexAttributeName.test(item.attributes.name)) {
-                console.log(item)
                 continue
             }
             const currentResource = item.attributes.name.replace(regexAttributeName, "");
@@ -50,6 +49,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute("toggleLoadingOverlay", false);
         client.execute("toggleProgressOverlay", false);
     } catch (error) {
+        console.log(error)
         client.execute("toggleLoadingOverlay", false);
         client.execute("toggleProgressOverlay", false);
         client.execute("displayStatusOverlay", "#overlay-status-error", error);
