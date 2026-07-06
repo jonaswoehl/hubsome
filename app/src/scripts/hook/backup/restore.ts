@@ -1,7 +1,8 @@
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
+import { addLocaleColumn } from "@src/scripts/database/locale/data.js";
 import hook from "@src/scripts/hook/index.js";
-import type { BackupDataset, FieldRaw, ResourceRaw } from "@src/types/index.js";
+import type { BackupDataset, CountryRaw, FieldRaw, ResourceRaw } from "@src/types/index.js";
 
 export default async function (
     backupData: BackupDataset,
@@ -15,7 +16,29 @@ export default async function (
     }
 ): Promise<void> {
     const currentTables = await database.setup.utility.getTableAll();
+
+
     for (const [key, value] of Object.entries(backupData.data)) {
+        // resource specific pre-processing
+        switch (key) {
+            case "locale":
+                // create locale columns in advance to prevent database.shared.data.insert() to fail on locales
+                if (backupData.data.setting && backupData.data.country) {
+                    for (const item of backupData.data.setting.find(item => item.type === "language")?.data.available ?? []) {
+                        const countryData = backupData.data.country.find((country: CountryRaw) => country.uuid === item);
+                        if (!countryData) {
+                            console.log(`can not find country with uuid ${item}`)
+                            continue
+                        }
+                        try {
+                            await addLocaleColumn(countryData.locale)
+                        } catch(error) {
+                            console.log(error)
+                        }
+                    }
+                }
+                break;
+        }
         const tableExists = currentTables.includes(key);
         switch (key) {
             // skip functional database tables
@@ -63,11 +86,11 @@ export default async function (
                                     break;
                             }
                             if (!tableExists) {
-                                const resource: ResourceRaw = backupData.data.resource?.find((item: ResourceRaw) => item.code === key);
+                                const resource = backupData.data.resource?.find((item: ResourceRaw) => item.code === key);
                                 if (!resource) {
                                     throw "can not find resource"
                                 }
-                                const created = await hook["resource/create"]({
+                                await hook["resource/create"]({
                                     code: resource.code,
                                     name: resource.name,
                                     template: resource.template,
@@ -90,18 +113,30 @@ export default async function (
                 for (const item of value) {
                     switch (options?.clear_timestamp) {
                         case true:
-                            item.created_at = new Date();
-                            item.updated_at = new Date();
+                            // not all resources have created_at and updated_at columns (e.g. country)
+                            for (const property of ["created_at", "updated_at"]) {
+                                if (!(property in item)) {
+                                    continue
+                                }
+                                item[property] = new Date();
+                            }
                             break;
                     }
                     // avoid unique index conflicts
                     delete item.id;
-                    item.created_by = "backup_restore";
-                    await database.shared.data.insert(
-                        key,
-                        item,
-                        options?.ignore_unknown_fields
-                    );
+                    // not all resources have a created_by column (e.g. country)
+                    if ("created_by" in item) {
+                        item.created_by = "backup_restore";
+                    }
+                    try {
+                        await database.shared.data.insert(
+                            key,
+                            item,
+                            options?.ignore_unknown_fields
+                        );
+                    } catch(error) {
+                        console.log(error)
+                    }
                 }
                 // may contain references to missing resources, should be cleaned up on initialize
                 for (const element of backupData.data.resource_has_resource?.filter(item => item.source_resource === key) ?? []) {
