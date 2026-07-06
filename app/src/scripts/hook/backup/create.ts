@@ -16,7 +16,7 @@ import type {
 class BackupInit implements BackupDataset {
     meta: BackupDataset["meta"];
     data: BackupDataset["data"];
-    constructor(data: Record<string, any>) {
+    constructor(data: BackupDataset["data"]) {
         this.meta = {
             created_at: new Date(),
             app: config.app,
@@ -35,7 +35,8 @@ export default async function (backupData: BackupInsert): Promise<Backup> {
     backupData.uuid = uuid;
     const resources = await database.resource.all.get();
     const tables = await database.setup.utility.getTableAll();
-    const data: Record<string, any> = {};
+    // @ts-ignore
+    const data: BackupDataset["data"] = {};
     for (const table of tables) {
         const resourceAlias = resources?.find(function (item) {
             return item.code === table;

@@ -1658,7 +1658,54 @@ export interface BackupDataset {
     /** indicates during restoring a backup, that items have been deleted from the cached backup dataset since they were excluded by the user from restoring */
     modified?: boolean;
     /** a copy of all selected database datasets grouped by table name */
-    data: Record<string, any[]>;
+    data: {
+        [x: ResourceIdentifier]: any;
+        api?: APIRaw | null;
+        article?: ArticleRaw[]| null;
+        backup?: BackupRaw[] | null;
+        business?: BusinessRaw[] | null;
+        cart?: CartRaw[] | null;
+        collection?: CollectionRaw[] | null;
+        component?: ComponentRaw[] | null;
+        cookie?: CookieRaw[] | null;
+        country?: CountryRaw[] | null;
+        currency?: CurrencyRaw[] | null;
+        event?: EventRaw[] | null;
+        extension?: ExtensionRaw[] | null;
+        field: FieldRaw[] | null;
+        file?: FileRaw[] | null;
+        gender?: GenderRaw[] | null;
+        global?: GlobalRaw[] | null;
+        guest?: GuestRaw[] | null;
+        locale?: LocaleRaw[] | null;
+        mailbox?: MailboxRaw[] | null;
+        member?: MemberRaw[] | null;
+        membership?: MembershipRaw[] | null;
+        navigation?: NavigationRaw[] | null;
+        order?: OrderRaw[] | null;
+        page?: PageRaw[] | null;
+        payment?: PaymentRaw[] | null;
+        payment_method?: PaymentMethodRaw[] | null;
+        policy?: PolicyRaw[] | null;
+        post?: PostRaw[] | null;
+        promotion?: PromotionRaw[] | null;
+        resource: ResourceRaw[] | null;
+        resource_has_resource: ResourceHasResourceRaw[] | null;
+        role?: RoleRaw[] | null;
+        script?: ScriptRaw[] | null;
+        section?: SectionRaw[] | null;
+        session?: null;
+        setting?: SettingRaw[];
+        share?: ShareRaw[] | null;
+        tag?: TagRaw[] | null;
+        tax_rate?: TaxRateRaw[] | null;
+        template?: TemplateRaw[] | null;
+        theme?: ThemeRaw[] | null;
+        token?: TokenRaw[] | null;
+        unit?: UnitRaw[] | null;
+        user?: UserRaw[] | null;
+        voucher?: VoucherRaw[] | null;
+    };
 }
 
 export interface BackupRestoreOptions {
