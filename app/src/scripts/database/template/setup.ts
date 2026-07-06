@@ -75,16 +75,16 @@ const schema: DatabaseTableDefinition = {
             unique: true
         },
         html: {
-            type: "LONGTEXT",
+            type: "TEXT",
             default: null,
             localize: true
         },
         css: {
-            type: "LONGTEXT",
+            type: "TEXT",
             default: null
         },
         js: {
-            type: "LONGTEXT",
+            type: "TEXT",
             default: null
         },
         inline_css: {

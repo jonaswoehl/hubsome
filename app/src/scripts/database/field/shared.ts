@@ -11,6 +11,8 @@ import type {
     SharedTemplate
 } from "@types";
 
+import format from "pg-format";
+
 import connection from "@src/scripts/database/setup/connection.js";
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
@@ -76,7 +78,7 @@ export const typeDefault: FieldType[] = [
     {
         uuid: "integer",
         name: "Ganzzahl",
-        sql_type: "BIGINT(20)"
+        sql_type: "BIGINT"
     },
     {
         uuid: "boolean",
@@ -147,14 +149,7 @@ export async function insertColumn(
     dataType: FieldType["sql_type"],
     unique?: boolean
 ) {
-    let sqlQuery = `ALTER TABLE ?? ADD ?? ${dataType}`;
-    if (unique) {
-        sqlQuery += " UNIQUE";
-    }
-    await connection.query(sqlQuery, [
-        resource,
-        columnName
-    ]);
+    await connection.query(format("ALTER TABLE %I ADD COLUMN %I %s", resource, columnName, dataType) + (unique ? " UNIQUE" : ""));
 }
 
 export async function updateColumn(fieldData: Field | FieldUpdate) {
@@ -165,14 +160,7 @@ export async function updateColumn(fieldData: Field | FieldUpdate) {
         }
     }
     const fieldType = getFieldType(type);
-    let sqlQuery = `ALTER TABLE ?? MODIFY COLUMN ?? ${fieldType.sql_type}`;
-    if (unique) {
-        sqlQuery += ' UNIQUE';
-    }
-    await connection.query(sqlQuery, [
-        resource,
-        code
-    ]);
+    await connection.query(format("ALTER TABLE %I MODIFY COLUMN %I %s%s", resource, code, fieldType.sql_type) + unique ? " UNIQUE" : "");
 }
 
 export async function updateResourceField(
@@ -236,10 +224,7 @@ export async function setResourceFieldValue(
     fieldValue: any,
     fieldData: Field | FieldRaw
 ): Promise<void> {
-    console.log(arguments)
-    await connection.query("UPDATE ?? SET ??=? WHERE uuid=?", [
-        resource,
-        fieldData.code,
+    await connection.query(format("UPDATE %I SET %I = $1 WHERE uuid = $2", resource, fieldData.code), [
         fieldValue,
         resourceUuid
     ]);
@@ -255,9 +240,7 @@ export async function updateResourceFieldByCode(
     if (!field) {
         throw `field for code: ${fieldCode} and resource: ${resource} not found`;
     }
-    await connection.query("UPDATE ?? SET ??=? WHERE uuid=?", [
-        resource,
-        field.code,
+    await connection.query(format("UPDATE %I SET %I = $1 WHERE uuid = $2", resource, field.code), [
         fieldValue,
         resourceUuid
     ]);
@@ -271,17 +254,10 @@ export async function removeResourceField(
         throw `field with uuid ${fieldUuid} not found`;
     }
     const resourceColumns = await getColumns(field.resource);
-    if (
-        !resourceColumns.some(function (item) {
-            return item.name === field.code;
-        })
-    ) {
+    if (!resourceColumns.some(item => item.name === field.code)) {
         throw "column does not exist";
     }
-    await connection.query("ALTER TABLE ?? DROP COLUMN ??", [
-        field.resource,
-        field.code
-    ]);
+    await connection.query(format("ALTER TABLE %I DROP COLUMN %I", field.resource, field.code));
 }
 
 type FieldComposed = {

@@ -22,22 +22,22 @@ export async function create(policyData: PolicyInsert): Promise<ResourceUUID> {
         }
     }
     await connection.query(
-        "INSERT INTO policy (uuid, code, name, active, created_by) VALUES (?, ?, ?, ?, ?)",
+        "INSERT INTO policy (uuid, code, name, active, created_by) VALUES ($1, $2, $3, $4, $5)",
         [uuid, code, name, active, created_by]
     );
     return uuid;
 }
 
 export async function get(policyUuid: ResourceUUID): Promise<PolicyRaw | null> {
-    const [rows] = await connection.query<PolicyRaw[]>(
-        "SELECT * FROM policy WHERE uuid=?",
+    const result = await connection.query<PolicyRaw>(
+        "SELECT * FROM policy WHERE uuid = $1",
         [policyUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function remove(policyUuid: ResourceUUID): Promise<void> {
-    await connection.query("DELETE FROM policy WHERE uuid=?", [policyUuid]);
+    await connection.query("DELETE FROM policy WHERE uuid = $1", [policyUuid]);
 }
 
 export async function update(policyData: PolicyUpdate): Promise<void> {
@@ -48,7 +48,7 @@ export async function update(policyData: PolicyUpdate): Promise<void> {
         }
     }
     await connection.query(
-        "UPDATE policy SET code=?, name=?, active=?, updated_by=? WHERE uuid=?",
+        "UPDATE policy SET code = $1, name = $2, active = $3, updated_by = $4 WHERE uuid = $5",
         [code, name, active, updated_by, uuid]
     );
 }

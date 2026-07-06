@@ -1,7 +1,7 @@
 {{#has status.type "==" "error"}}
     <div class="">
         <h1>Fehler</h1>
-        <p>{{error.message}}</p>
+        <p>{{status.message}}</p>
     </div>
 {{/has}}
 {{#has status.code "==" 200}}

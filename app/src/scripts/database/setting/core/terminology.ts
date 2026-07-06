@@ -55,11 +55,11 @@ export class Init implements SettingCoreTerminology {
 }
 
 export async function get(): Promise<SettingCoreTerminology> {
-    const [rows] = await connection.query<SettingRaw[]>(
-        "SELECT * FROM setting WHERE kind=? AND type=?",
+    const result = await connection.query<SettingRaw>(
+        "SELECT * FROM setting WHERE kind = $1 AND type = $2",
         ["core", "terminology"]
     );
-    const settingRow = rows.at(0);
+    const settingRow = result.rows.at(0);
     if (!settingRow?.data || settingRow.type !== "terminology") {
         throw "can not find setting data";
     }
@@ -77,7 +77,7 @@ export async function updateResource(
 
 async function update(data: SettingCoreTerminology): Promise<void> {
     await connection.query(
-        "UPDATE setting SET data=? WHERE kind=? AND type=?",
-        [JSON.stringify(data), "core", "terminology"]
+        "UPDATE setting SET data = $1 WHERE kind = $2 AND type = $3",
+        [data, "core", "terminology"]
     );
 }

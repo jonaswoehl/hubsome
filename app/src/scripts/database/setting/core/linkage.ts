@@ -48,11 +48,11 @@ export class Server implements LinkageServer {
 }
 
 export async function get(): Promise<SettingCoreLinkageRaw> {
-    const [rows] = await connection.query<SettingRaw[]>(
-        "SELECT * FROM setting WHERE kind=? AND type=?",
+    const result = await connection.query<SettingRaw>(
+        "SELECT * FROM setting WHERE kind = $1 AND type = $2",
         ["core", "linkage"]
     );
-    const settingRow = rows.at(0);
+    const settingRow = result.rows.at(0);
     if (!settingRow?.data || settingRow.type !== "linkage") {
         throw "can not find setting data";
     }
@@ -65,8 +65,8 @@ export async function update(
     userUuid: ResourceUUID
 ): Promise<void> {
     await connection.query(
-        "UPDATE setting SET data=?, updated_by=? WHERE kind=? AND type=?",
-        [JSON.stringify(data), userUuid, "core", "linkage"]
+        "UPDATE setting SET data = $1, updated_by = $2 WHERE kind = $3 AND type = $4",
+        [data, userUuid, "core", "linkage"]
     );
 }
 

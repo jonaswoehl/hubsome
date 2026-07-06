@@ -6,34 +6,34 @@ import connection from "@src/scripts/database/setup/connection.js";
 import database from "@src/scripts/database/index.js";
 
 export async function get(): Promise<FileRaw[] | null> {
-    const [rows] = await connection.query<FileRaw[]>("SELECT * FROM file");
-    return rows.length > 0 ? rows : null;
+    const result = await connection.query<FileRaw>("SELECT * FROM file");
+    return result.rows.length > 0 ? result.rows : null;
 }
 
 export async function getByKind(kind: File["kind"]): Promise<FileRaw[] | null> {
-    const [rows] = await connection.query<FileRaw[]>(
-        "SELECT * FROM file WHERE kind=?",
+    const result = await connection.query<FileRaw>(
+        "SELECT * FROM file WHERE kind = $1",
         [kind]
     );
-    return rows.length > 0 ? rows : null;
+    return result.rows.length > 0 ? result.rows : null;
 }
 
 export async function getByPath(path: File["path"]): Promise<FileRaw[] | null> {
-    const [rows] = await connection.query<FileRaw[]>(
-        "SELECT * FROM file WHERE path=? ORDER BY type ASC, name ASC",
+    const result = await connection.query<FileRaw>(
+        "SELECT * FROM file WHERE path = $1 ORDER BY type ASC, name ASC",
         [path]
     );
-    return rows.length > 0 ? rows : null;
+    return result.rows.length > 0 ? result.rows : null;
 }
 
 export async function getByPathRegex(
     pathRegex: string
 ): Promise<FileRaw[] | null> {
-    const [rows] = await connection.query<FileRaw[]>(
-        "SELECT * FROM file WHERE path REGEXP ? ORDER BY type ASC, path ASC, name ASC",
+    const result = await connection.query<FileRaw>(
+        "SELECT * FROM file WHERE path REGEXP $1 ORDER BY type ASC, path ASC, name ASC",
         [pathRegex]
     );
-    return rows.length > 0 ? rows : null;
+    return result.rows.length > 0 ? result.rows : null;
 }
 
 export async function getRecurring(

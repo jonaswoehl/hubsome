@@ -35,7 +35,7 @@ export async function create(
         throw "missing created_by";
     }
     await connection.query(
-        "INSERT INTO business (uuid, name, alias, slug, page_uuid, sitemap_exclude, street, street_number, postal_code, city, country_uuid, reference_number, active, email_update, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO business (uuid, name, alias, slug, page_uuid, sitemap_exclude, street, street_number, postal_code, city, country_uuid, reference_number, active, email_update, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)",
         [
             uuid,
             name,
@@ -60,25 +60,25 @@ export async function create(
 export async function get(
     businessUuid: ResourceUUID
 ): Promise<BusinessRaw | null> {
-    const [rows] = await connection.query<BusinessRaw[]>(
-        "SELECT * FROM business WHERE uuid=?",
+    const result = await connection.query<BusinessRaw>(
+        "SELECT * FROM business WHERE uuid = $1",
         [businessUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function getByReferenceNumber(
     referenceNumber: string | number
 ): Promise<BusinessRaw | null> {
-    const [rows] = await connection.query<BusinessRaw[]>(
-        "SELECT * FROM business WHERE reference_number=?",
+    const result = await connection.query<BusinessRaw>(
+        "SELECT * FROM business WHERE reference_number = $1",
         [referenceNumber]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function remove(businessUuid: ResourceUUID): Promise<void> {
-    await connection.query("DELETE FROM business WHERE uuid=?", [businessUuid]);
+    await connection.query("DELETE FROM business WHERE uuid = $1", [businessUuid]);
 }
 
 export async function update(businessData: BusinessUpdate): Promise<void> {
@@ -107,7 +107,7 @@ export async function update(businessData: BusinessUpdate): Promise<void> {
         throw "missing updated_by";
     }
     await connection.query(
-        "UPDATE business SET name=?, alias=?, slug=?, page_uuid=?, sitemap_exclude=?, street=?, street_number=?, postal_code=?, city=?, country_uuid=?, reference_number=?, website=?, email_update=?, active=?, updated_by=? WHERE uuid=?",
+        "UPDATE business SET name = $1, alias = $2, slug = $3, page_uuid = $4, sitemap_exclude = $5, street = $6, street_number = $7, postal_code = $8, city = $9, country_uuid = $10, reference_number = $11, website = $12, email_update = $13, active = $14, updated_by = $15 WHERE uuid = $16",
         [
             name,
             alias,

@@ -11,11 +11,11 @@ import shared from "@src/scripts/shared/index.js";
 import { typeValid } from "@src/scripts/database/cookie/shared.js";
 
 export async function get(cookieUuid: ResourceUUID): Promise<CookieRaw | null> {
-    const [rows] = await connection.query<CookieRaw[]>(
-        "SELECT * FROM cookie WHERE uuid=?",
+    const result = await connection.query<CookieRaw>(
+        "SELECT * FROM cookie WHERE uuid = $1",
         [cookieUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function create(cookieData: CookieInsert): Promise<ResourceUUID> {
@@ -38,7 +38,7 @@ export async function create(cookieData: CookieInsert): Promise<ResourceUUID> {
         throw `invalid type ${type}`;
     }
     await connection.query(
-        "INSERT INTO cookie (uuid, code, type, name, description, business_uuid, necessary, active, created_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO cookie (uuid, code, type, name, description, business_uuid, necessary, active, created_by) VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9)",
         [
             uuid,
             code,
@@ -74,7 +74,7 @@ export async function update(cookieData: CookieUpdate): Promise<void> {
         throw `invalid type ${type}`;
     }
     await connection.query(
-        "UPDATE cookie SET code=?, type=?, name=?, description=?, business_uuid=?, necessary=?, active=?, updated_by=? WHERE uuid=?",
+        "UPDATE cookie SET code = $1, type = $2, name = $3, description = $4, business_uuid = $5, necessary = $6, active = $7, updated_by = $8 WHERE uuid = $9",
         [
             code,
             type,
@@ -90,5 +90,5 @@ export async function update(cookieData: CookieUpdate): Promise<void> {
 }
 
 export async function remove(cookieUuid: ResourceUUID): Promise<void> {
-    await connection.query("DELETE FROM cookie WHERE uuid=?", [cookieUuid]);
+    await connection.query("DELETE FROM cookie WHERE uuid = $1", [cookieUuid]);
 }

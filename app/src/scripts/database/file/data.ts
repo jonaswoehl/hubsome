@@ -8,7 +8,6 @@ import type {
 
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
-import type { OkPacket, ResultSetHeader } from "mysql2";
 
 export async function create(fileData: FileInsert): Promise<ResourceUUID> {
     const {
@@ -42,7 +41,7 @@ export async function create(fileData: FileInsert): Promise<ResourceUUID> {
         throw "missing created_by";
     }
     await connection.query(
-        "INSERT INTO file (uuid, name, display_name, description, kind, type, path, extension, size, config, active, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO file (uuid, name, display_name, description, kind, type, path, extension, size, config, active, created_at, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)",
         [
             uuid,
             name,
@@ -63,11 +62,11 @@ export async function create(fileData: FileInsert): Promise<ResourceUUID> {
 }
 
 export async function get(fileUuid: ResourceUUID): Promise<FileRaw | null> {
-    const [rows] = await connection.query<FileRaw[]>(
-        "SELECT * FROM file WHERE uuid=?",
+    const result = await connection.query<FileRaw>(
+        "SELECT * FROM file WHERE uuid = $1",
         [fileUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function getPathLevel(
@@ -99,22 +98,22 @@ export async function getPathLevel(
 export async function getByPath(
     pathName: File["path"]
 ): Promise<FileRaw[] | null> {
-    const [rows] = await connection.query<FileRaw[]>(
-        "SELECT * FROM file WHERE path=?",
+    const result = await connection.query<FileRaw>(
+        "SELECT * FROM file WHERE path = $1",
         [pathName]
     );
-    return rows.length > 0 ? rows : null;
+    return result.rows.length > 0 ? result.rows : null;
 }
 
 export async function getByNameAndPath(
     name: File["name"],
     pathName: File["path"]
 ): Promise<FileRaw | null> {
-    const [rows] = await connection.query<FileRaw[]>(
-        "SELECT * FROM file WHERE name=? AND path=?",
+    const result = await connection.query<FileRaw>(
+        "SELECT * FROM file WHERE name = $1 AND path = $2",
         [name, pathName]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function getByNameExtensionAndPath(
@@ -122,16 +121,16 @@ export async function getByNameExtensionAndPath(
     extension: File["extension"],
     pathName: File["path"]
 ): Promise<FileRaw | null> {
-    const [rows] = await connection.query<FileRaw[]>(
-        "SELECT * FROM file WHERE name=? AND extension=? AND path=?",
+    const result = await connection.query<FileRaw>(
+        "SELECT * FROM file WHERE name = $1 AND extension = $2 AND path = $3",
         [name, extension, pathName]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function remove(fileUuid: ResourceUUID): Promise<void> {
     const fileDataBefore = await get(fileUuid);
-    await connection.query("DELETE FROM file WHERE uuid=?", [fileUuid]);
+    await connection.query("DELETE FROM file WHERE uuid = $1", [fileUuid]);
     if (fileDataBefore?.type === "directory") {
         await removeNestedFilePath(
             `${fileDataBefore.path}${fileDataBefore.path === "/" ? "" : "/"}${fileDataBefore.name}`
@@ -162,8 +161,8 @@ export async function replace(fileData: FileUpdate): Promise<void> {
         active,
         updated_by
     } = fileData;
-    const [rows] = await connection.query<ResultSetHeader>(
-        "UPDATE file SET name=?, display_name=?, description=?, size=?, config=?, active=?, updated_by=? WHERE uuid=?",
+    const result = await connection.query(
+        "UPDATE file SET name = $1, display_name = $2, description = $3, size = $4, config = $5, active = $6, updated_by = $7 WHERE uuid = $8",
         [
             name,
             display_name,
@@ -175,10 +174,10 @@ export async function replace(fileData: FileUpdate): Promise<void> {
             uuid
         ]
     );
-    if (typeof rows === "object" && rows.affectedRows == 1) {
+    if (result.rowCount === 1) {
         // a row was matched, but all data is the same (e.g. avatar replacement with exact same file sizes)
         await connection.query(
-            "UPDATE file SET updated_at=NOW(), updated_by=? WHERE uuid=?",
+            "UPDATE file SET updated_at=NOW(), updated_by = $1 WHERE uuid = $2",
             [updated_by, uuid]
         );
     }
@@ -200,7 +199,7 @@ export async function update(fileData: FileUpdate): Promise<void> {
         throw "original file not found";
     }
     await connection.query(
-        "UPDATE file SET name=?, display_name=?, description=?, size=?, config=?, active=?, updated_by=? WHERE uuid=?",
+        "UPDATE file SET name = $1, display_name = $2, description = $3, size = $4, config = $5, active = $6, updated_by = $7 WHERE uuid = $8",
         [
             name,
             display_name,
@@ -234,7 +233,7 @@ export async function updatePath(
     if (!fileDataBefore) {
         throw "file not found";
     }
-    await connection.query("UPDATE file SET path=? WHERE uuid=?", [
+    await connection.query("UPDATE file SET path = $1 WHERE uuid = $2", [
         pathNew,
         fileUuid
     ]);

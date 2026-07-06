@@ -7,6 +7,7 @@ class Insert {
     type: Unit["type"];
     name: Unit["name"];
     symbol: Unit["symbol"];
+    created_by: Unit["created_by"];
     constructor(
         type: Unit["type"],
         name: Unit["name"],
@@ -16,6 +17,7 @@ class Insert {
         this.type = type;
         this.name = name;
         this.symbol = symbol;
+        this.created_by = "setup";
     }
 }
 

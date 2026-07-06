@@ -12,6 +12,8 @@ import type {
     ExtendIssuer
 } from "@types";
 
+import format from "pg-format";
+
 import connection from "@src/scripts/database/setup/connection.js";
 import database from "@src/scripts/database/index.js";
 import { getResourceByKey } from "@src/scripts/core/cache/core.js";
@@ -31,9 +33,8 @@ export async function create(
         created_by
     } = resourceData;
     await connection.query(
-        "INSERT INTO ?? (uuid, slug, page_uuid, sitemap_exclude, active, created_by) VALUES (?, ?, ?, ?, ?, ?)",
+        format("INSERT INTO %I (uuid, slug, page_uuid, sitemap_exclude, active, created_by) VALUES ($1, $2, $3, $4, $5, $6)", resourceCode),
         [
-            resourceCode,
             uuid,
             slug,
             page_uuid,
@@ -49,22 +50,22 @@ export async function get(
     resourceUuid: ResourceUUID,
     resourceCode: ResourceIdentifier
 ): Promise<SharedTemplateRaw | null> {
-    const [rows] = await connection.query<SharedTemplateRaw[]>(
-        "SELECT * FROM ?? WHERE uuid=?",
-        [resourceCode, resourceUuid]
+    const result = await connection.query<SharedTemplateRaw>(
+        format("SELECT * FROM %I WHERE uuid = $1", resourceCode),
+        [resourceUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function getBySlug(
     slug: Slug,
     resourceCode: ResourceIdentifier
 ): Promise<SharedTemplateRaw | null> {
-    const [rows] = await connection.query<SharedTemplateRaw[]>(
-        "SELECT * FROM ?? WHERE slug=?",
-        [resourceCode, slug]
+    const result = await connection.query<SharedTemplateRaw>(
+        format("SELECT * FROM %I WHERE slug = $1", resourceCode),
+        [slug]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function getParentUuid(
@@ -72,11 +73,11 @@ export async function getParentUuid(
     resource: ResourceIdentifier,
     code: string
 ): Promise<ResourceUUID | null> {
-    const [rows] = await connection.query<ResourceHasResourceRaw[]>(
-        "SELECT * FROM resource_has_resource WHERE target_resource_uuid=? AND target_resource=? AND code=?",
+    const result = await connection.query<ResourceHasResourceRaw>(
+        "SELECT * FROM resource_has_resource WHERE target_resource_uuid = $1 AND target_resource = $2 AND code = $3",
         [resourceUuid, resource, code]
     );
-    return rows.length > 0 ? (rows.at(0)?.source_resource_uuid ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0)?.source_resource_uuid ?? null) : null;
 }
 
 export async function getParent<T>(
@@ -104,12 +105,12 @@ export async function getChildrenUuid(
     resource: ResourceIdentifier,
     code: string
 ): Promise<ResourceUUID[] | null> {
-    const [rows] = await connection.query<ResourceHasResourceRaw[]>(
-        "SELECT * FROM resource_has_resource WHERE source_resource_uuid=? AND target_resource=? AND code=?",
+    const result = await connection.query<ResourceHasResourceRaw>(
+        "SELECT * FROM resource_has_resource WHERE source_resource_uuid = $1 AND target_resource = $2 AND code = $3",
         [resourceUuid, resource, code]
     );
-    return rows.length > 0
-        ? rows.map(function (item) {
+    return result.rows.length > 0
+        ? result.rows.map(function (item) {
               return item.target_resource_uuid;
           })
         : null;
@@ -143,10 +144,7 @@ export async function remove(
     resourceUuid: ResourceUUID,
     resourceCode: ResourceIdentifier
 ): Promise<void> {
-    await connection.query("DELETE FROM ?? WHERE uuid=?", [
-        resourceCode,
-        resourceUuid
-    ]);
+    await connection.query(format("DELETE FROM %I WHERE uuid = $1", resourceCode), [resourceUuid]);
     await database.resource_has_resource.all.clearBySourceResourceAndUuid(
         resourceCode,
         resourceUuid
@@ -160,9 +158,8 @@ export async function update(
     const { uuid, slug, page_uuid, sitemap_exclude, active, updated_by } =
         resourceData;
     await connection.query(
-        "UPDATE ?? SET updated_by=?, slug=?, page_uuid=?, sitemap_exclude=?, active=? WHERE uuid=?",
+        format("UPDATE %I SET updated_by = $1, slug = $2, page_uuid = $3, sitemap_exclude = $4, active = $5 WHERE uuid = $6", resourceCode),
         [
-            resourceCode,
             updated_by,
             slug,
             page_uuid,
@@ -179,9 +176,7 @@ export async function updateProperty(
     property: string,
     value: any
 ) {
-    await connection.query("UPDATE ?? SET ??=? WHERE uuid=?", [
-        resource,
-        property,
+    await connection.query(format("UPDATE %I SET %I = $1 WHERE uuid = $2", resource, property), [
         value,
         uuid
     ]);
@@ -265,11 +260,7 @@ export async function insert(
     ignoreUnknownFields?: boolean
 ): Promise<void> {
     if (ignoreUnknownFields) {
-        const columnsPresent = (await getColumns(resource)).map(
-            function (item) {
-                return item.name;
-            }
-        );
+        const columnsPresent = (await getColumns(resource)).map(item => item.name);
         for (const key in insertObject) {
             if (columnsPresent.includes(key)) {
                 continue;
@@ -285,5 +276,5 @@ export async function insert(
                 break;
         }
     }
-    await connection.query("INSERT INTO ?? SET ?", [resource, insertObject]);
+    await connection.query(format("INSERT INTO %I (%I) VALUES (%L)", resource, Object.keys(insertObject), Object.values(insertObject)));
 }

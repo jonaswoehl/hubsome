@@ -14,20 +14,20 @@ export async function create(shareData: ShareInsert): Promise<ResourceUUID> {
         created_by
     } = shareData;
     await connection.query(
-        "INSERT INTO share (uuid, name, resource, resource_uuid, message, token_uuid, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO share (uuid, name, resource, resource_uuid, message, token_uuid, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7)",
         [uuid, name, resource, resource_uuid, message, token_uuid, created_by]
     );
     return uuid;
 }
 
 export async function get(shareUuid: ResourceUUID): Promise<ShareRaw | null> {
-    const [rows] = await connection.query<ShareRaw[]>(
-        "SELECT * FROM share WHERE uuid=?",
+    const result = await connection.query<ShareRaw>(
+        "SELECT * FROM share WHERE uuid = $1",
         [shareUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function remove(shareUuid: ResourceUUID): Promise<void> {
-    await connection.query("DELETE FROM share WHERE uuid=?", [shareUuid]);
+    await connection.query("DELETE FROM share WHERE uuid = $1", [shareUuid]);
 }

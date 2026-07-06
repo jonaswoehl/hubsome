@@ -11,6 +11,8 @@ import type {
     ResourceUUID
 } from "@types";
 
+import format from "pg-format";
+
 import connection from "@src/scripts/database/setup/connection.js";
 import { create as createUuid } from "@src/scripts/shared/uuid.js";
 
@@ -44,9 +46,8 @@ export async function create(
         }
     }
     await connection.query(
-        "INSERT INTO ?? (uuid, slug, title, html, css, js, description, meta_title, meta_description, restricted, published, search_exclude, sitemap_exclude, param_allow, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        format("INSERT INTO %I (uuid, slug, title, html, css, js, description, meta_title, meta_description, restricted, published, search_exclude, sitemap_exclude, param_allow, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)", resourceCode ?? "page"),
         [
-            resourceCode ?? "page",
             uuid,
             slug,
             title,
@@ -71,21 +72,21 @@ export async function get(
     pageUuid: ResourceUUID,
     resourceCode?: ResourceIdentifier
 ): Promise<PageRaw | PageRawTemplate | null> {
-    const [rows] = await connection.query<(Page | PageTemplate)[]>(
-        "SELECT * FROM ?? WHERE uuid=?",
-        [resourceCode ?? "page", pageUuid]
+    const result = await connection.query<(Page | PageTemplate)>(
+        format("SELECT * FROM %I WHERE uuid = $1", resourceCode ?? "page"),
+        [pageUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function getBySlug(
     slug: Page["slug"]
 ): Promise<Page | PageTemplate | null> {
-    const [rows] = await connection.query<(Page | PageTemplate)[]>(
-        "SELECT * FROM page WHERE slug=?",
+    const result = await connection.query<(Page | PageTemplate)>(
+        "SELECT * FROM page WHERE slug = $1",
         [slug]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function update(
@@ -110,9 +111,8 @@ export async function update(
         updated_by
     } = pageData;
     await connection.query(
-        "UPDATE ?? SET slug=?, title=?, description=?, html=?, css=?, js=?, meta_title=?, meta_description=?, restricted=?, published=?, search_exclude=?, sitemap_exclude=?, param_allow=?, updated_by=? WHERE uuid=?",
+        format("UPDATE %I SET slug = $1, title = $2, description = $3, html = $4, css = $5, js = $6, meta_title = $7, meta_description = $8, restricted = $9, published = $10, search_exclude = $11, sitemap_exclude = $12, param_allow = $13, updated_by = $14 WHERE uuid = $15", resourceCode ?? "page"),
         [
-            resourceCode ?? "page",
             slug,
             title,
             description,
@@ -136,8 +136,8 @@ export async function updateHtml(
     pageUuid: ResourceUUID,
     html: Page["html"] | null
 ): Promise<void> {
-    await connection.query("UPDATE page SET html=? WHERE uuid=?", [
-        html ? html : null,
+    await connection.query("UPDATE page SET html = $1 WHERE uuid = $2", [
+        html ?? null,
         pageUuid
     ]);
 }
@@ -146,15 +146,15 @@ export async function updateCss(
     pageUuid: ResourceUUID,
     css: Page["css"] | null
 ) {
-    await connection.query("UPDATE page SET css=? WHERE uuid=?", [
-        css ? css : null,
+    await connection.query("UPDATE page SET css = $1 WHERE uuid = $2", [
+        css ?? null,
         pageUuid
     ]);
 }
 
 export async function updateJs(pageUuid: ResourceUUID, js: string | null) {
-    await connection.query("UPDATE page SET js=? WHERE uuid=?", [
-        js ? js : null,
+    await connection.query("UPDATE page SET js = $1 WHERE uuid = $2", [
+        js ?? null,
         pageUuid
     ]);
 }
@@ -164,8 +164,7 @@ export async function updateProperty(
     property: string,
     value: any
 ) {
-    await connection.query("UPDATE page SET ??=? WHERE uuid=?", [
-        property,
+    await connection.query(format("UPDATE page SET %I = $1 WHERE uuid = $2", property), [
         value,
         uuid
     ]);
@@ -175,8 +174,5 @@ export async function remove(
     pageUuid: ResourceUUID,
     resourceCode?: ResourceIdentifier
 ): Promise<void> {
-    await connection.query("DELETE FROM ?? WHERE uuid=?", [
-        resourceCode ?? "page",
-        pageUuid
-    ]);
+    await connection.query(format("DELETE FROM %I WHERE uuid = $1", resourceCode ?? "page"), [pageUuid]);
 }

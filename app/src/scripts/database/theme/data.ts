@@ -1,5 +1,7 @@
 import type { ResourceUUID, Theme, ThemeInsert, ThemeRaw } from "@types";
 
+import format from "pg-format";
+
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 
@@ -17,7 +19,7 @@ export async function create(themeData: ThemeInsert): Promise<ResourceUUID> {
         created_by
     } = themeData;
     await connection.query(
-        "INSERT INTO theme (uuid, file_uuid, name, version, description, author, license, config, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO theme (uuid, file_uuid, name, version, description, author, license, config, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
         [
             uuid,
             file_uuid,
@@ -35,37 +37,37 @@ export async function create(themeData: ThemeInsert): Promise<ResourceUUID> {
 }
 
 export async function get(uuid: ResourceUUID): Promise<ThemeRaw | null> {
-    const [rows] = await connection.query<ThemeRaw[]>(
-        "SELECT * FROM theme WHERE uuid=?",
+    const result = await connection.query<ThemeRaw>(
+        "SELECT * FROM theme WHERE uuid = $1",
         [uuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function getActive(): Promise<ThemeRaw | null> {
-    const [rows] = await connection.query<ThemeRaw[]>(
-        "SELECT * FROM theme WHERE active=?",
+    const result = await connection.query<ThemeRaw>(
+        "SELECT * FROM theme WHERE active = $1",
         [true]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function getDefault(): Promise<ThemeRaw | null> {
-    const [rows] = await connection.query<ThemeRaw[]>(
-        "SELECT * FROM theme WHERE ??=?",
-        ["default", true]
+    const result = await connection.query<ThemeRaw>(
+        'SELECT * FROM theme WHERE "default" = $1',
+        [true]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function getConfig(
     themeUuid: ResourceUUID
 ): Promise<Theme["config"] | null> {
-    const [rows] = await connection.query<ThemeRaw[]>(
-        "SELECT * FROM theme WHERE uuid=?",
+    const result = await connection.query<ThemeRaw>(
+        "SELECT * FROM theme WHERE uuid = $1",
         [themeUuid]
     );
-    return rows.length > 0 ? (rows.at(0)?.config ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0)?.config ?? null) : null;
 }
 
 export async function updateConfig(
@@ -74,7 +76,7 @@ export async function updateConfig(
     userUuid: ResourceUUID
 ): Promise<void> {
     await connection.query(
-        "UPDATE theme SET config=?, updated_by=? WHERE uuid=?",
+        "UPDATE theme SET config = $1, updated_by = $2 WHERE uuid = $3",
         [JSON.stringify(config), userUuid, themeUuid]
     );
 }
@@ -83,7 +85,7 @@ export async function setActive(
     themeUuid: ResourceUUID,
     active: boolean
 ): Promise<void> {
-    await connection.query("UPDATE theme SET active=? WHERE uuid=?", [
+    await connection.query("UPDATE theme SET active = $1 WHERE uuid = $2", [
         active,
         themeUuid
     ]);

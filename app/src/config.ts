@@ -35,6 +35,7 @@ export const app: AppConfig = {
     name: process.env.APP_NAME || "hubsome",
     version: packageJson.default.version,
     root: __dirname,
+    log_level: process.env.LOG_LEVEL as AppConfig["log_level"] || "quiet",
     asset: {
         path: "static",
         directory: "assets",
@@ -112,7 +113,7 @@ export const app: AppConfig = {
 export const database: DatabaseConfig = {
     connection: {
         host: process.env.DATABASE_HOST || "127.0.0.1",
-        port: parseInt(process.env.DATABASE_PORT || "3306"),
+        port: parseInt(process.env.DATABASE_PORT || "5432"),
         name: process.env.DATABASE_NAME || "hubsome",
         user: process.env.DATABASE_USER || "root",
         password: process.env.DATABASE_PASSWORD || ""

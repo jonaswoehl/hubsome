@@ -1,59 +1,37 @@
 import type { DatabaseTableSizeDataset } from "@types";
 
+import format from "pg-format";
+
 import connection from "@src/scripts/database/setup/connection.js";
 import * as config from "@src/config.js";
-import type { RowDataPacket } from "mysql2";
+import type { QueryResult } from "pg";
 
 export async function getColumn(
     tableName: string
-): Promise<Record<string, any>[]> {
-    const [rows] = await connection.query<RowDataPacket[]>(
-        "SHOW COLUMNS FROM ??",
-        [tableName]
-    );
-    return rows;
+): Promise<string[]> {
+    const result = await connection.query<{ column_name: string }>("SELECT column_name FROM information_schema.columns WHERE table_name = $1 AND table_schema = 'public", [tableName]);
+    return result.rows.map(item => item.column_name)
 }
 
-export async function getTableAll(): Promise<Record<string, any>[] | null> {
-    const [rows] = await connection.query<RowDataPacket[]>("SHOW TABLES");
-    return rows.length > 0 ? rows : null;
-}
-
-export async function getPropertyAll(): Promise<string[]> {
-    const tableAll = await getTableAll();
-    const propertyResource = ["file", "membership", "tag"];
-    const propertyRelationship = ["children", "parent"];
-    const property = [...propertyResource, ...propertyRelationship];
-    if (!tableAll) {
-        throw "no tables found";
-    }
-    for (const table of tableAll) {
-        const tableName = Object.values(table)[0];
-        if (!tableName) {
-            throw "table name not found";
-        }
-        const column = await getColumn(tableName);
-        for (const item of column) {
-            property.push(item.Field);
-        }
-    }
-    return [...new Set(property)];
+export async function getTableAll(): Promise<string[]> {
+    const result = await connection.query<{ table_name: string }>("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'");
+    return result.rows.map(item => item.table_name);
 }
 
 export async function getTableSize(
     tableName: string
 ): Promise<DatabaseTableSizeDataset[] | null> {
-    const [rows] = await connection.query<DatabaseTableSizeDataset[]>(
-        "SELECT TABLE_NAME AS ?, ROUND(DATA_LENGTH + INDEX_LENGTH) AS ? FROM information_schema.TABLES WHERE TABLE_SCHEMA=? AND TABLE_NAME=?",
+    const result = await connection.query<DatabaseTableSizeDataset>(
+        "SELECT TABLE_NAME AS $1, ROUND(DATA_LENGTH + INDEX_LENGTH) AS $2 FROM information_schema.TABLES WHERE TABLE_SCHEMA = $3 AND TABLE_NAME = $4",
         ["name", "size", config.database.connection.name, tableName]
     );
-    return rows.length > 0 ? rows : null;
+    return result.rows.length > 0 ? result.rows : null;
 }
 
 export async function getTableAllSize(): Promise<DatabaseTableSizeDataset[]> {
-    const [rows] = await connection.query<DatabaseTableSizeDataset[]>(
-        "SELECT TABLE_NAME AS ?, ROUND(DATA_LENGTH + INDEX_LENGTH) AS ?, TABLE_ROWS AS ? FROM information_schema.TABLES WHERE TABLE_SCHEMA=?",
+    const result = await connection.query<DatabaseTableSizeDataset>(
+        "SELECT TABLE_NAME AS $1, ROUND(DATA_LENGTH + INDEX_LENGTH) AS $2, TABLE_ROWS AS $3 FROM information_schema.TABLES WHERE TABLE_SCHEMA = $4",
         ["name", "size", "amount", config.database.connection.name]
     );
-    return rows;
+    return result.rows;
 }

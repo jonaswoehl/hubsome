@@ -54,7 +54,7 @@ const schema: DatabaseTableDefinition = {
             required: true
         },
         config: {
-            type: "TEXT",
+            type: "JSONB",
             default: null
         }
     },

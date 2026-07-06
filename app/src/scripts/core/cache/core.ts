@@ -9,8 +9,6 @@ import type {
     ResourceBase,
     ResourceTable,
     SettingCoreLinkage,
-    SharedTemplate,
-    SettingCoreLanguage
 } from "@types";
 
 import path from "path";
@@ -90,6 +88,9 @@ export function getResourceByKey<T>(
         return item[key as keyof T] === value;
     });
     if (!data) {
+        if (config.app.log_level === "debug") {
+            console.log(arguments)
+        }
         throw "item not found in cache";
     }
     return clone ? structuredClone(data) : data;

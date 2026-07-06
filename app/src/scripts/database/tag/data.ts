@@ -35,26 +35,26 @@ export async function create(tagData: TagInsert): Promise<ResourceUUID> {
         }
     }
     await connection.query(
-        "INSERT INTO tag (uuid, name, slug, description, internal, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO tag (uuid, name, slug, description, internal, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7)",
         [uuid, name, slug, description, internal, active, created_by]
     );
     return uuid;
 }
 
 export async function get(tagUuid: ResourceUUID): Promise<TagRaw | null> {
-    const [rows] = await connection.query<TagRaw[]>(
-        "SELECT * FROM tag WHERE uuid=?",
+    const result = await connection.query<TagRaw>(
+        "SELECT * FROM tag WHERE uuid = $1",
         [tagUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function getBySlug(slug: Slug): Promise<TagRaw | null> {
-    const [rows] = await connection.query<TagRaw[]>(
-        "SELECT * FROM tag WHERE slug=?",
+    const result = await connection.query<TagRaw>(
+        "SELECT * FROM tag WHERE slug = $1",
         [slug]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function update(tagData: TagUpdate): Promise<void> {
@@ -68,11 +68,11 @@ export async function update(tagData: TagUpdate): Promise<void> {
         updated_by
     } = tagData;
     await connection.query(
-        "UPDATE tag SET name=?, slug=?, description=?, internal=?, active=?, updated_by=? WHERE uuid=?",
+        "UPDATE tag SET name = $1, slug = $2, description = $3, internal = $4, active = $5, updated_by = $6 WHERE uuid = $7",
         [name, slug, description, internal, active, updated_by, uuid]
     );
 }
 
 export async function remove(uuid: ResourceUUID): Promise<void> {
-    await connection.query("DELETE FROM tag WHERE uuid=?", [uuid]);
+    await connection.query("DELETE FROM tag WHERE uuid = $1", [uuid]);
 }

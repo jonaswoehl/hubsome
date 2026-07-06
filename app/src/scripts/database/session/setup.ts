@@ -9,22 +9,22 @@ const schema: DatabaseTableDefinition = {
             unsigned: true,
             auto_increment: true
         },
-        session_id: {
+        sid: {
             type: "VARCHAR(255)",
             required: true,
             unique: true
         },
-        data: {
-            type: "TEXT",
+        sess: {
+            type: "JSONB",
             required: true
         },
         created_at: {
             type: "TIMESTAMP",
             default: "CURRENT_TIMESTAMP"
         },
-        expires_at: {
-            type: "INT(11)",
-            unsigned: true
+        expire: {
+            type: "TIMESTAMP",
+            required: true
         },
         updated_at: {
             type: "DATETIME",

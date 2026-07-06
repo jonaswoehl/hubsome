@@ -19,7 +19,7 @@ export async function create(
         created_by
     } = sectionData;
     await connection.query(
-        "INSERT INTO section (uuid, title, subdivided, position, created_by) VALUES (?, ?, ?, ?, ?)",
+        "INSERT INTO section (uuid, title, subdivided, position, created_by) VALUES ($1, $2, $3, $4, $5)",
         [uuid, title, subdivided, position, created_by]
     );
     return uuid;
@@ -28,11 +28,11 @@ export async function create(
 export async function get(
     sectionUuid: ResourceUUID
 ): Promise<SectionRaw | null> {
-    const [rows] = await connection.query<SectionRaw[]>(
-        "SELECT * FROM section WHERE uuid=?",
+    const result = await connection.query<SectionRaw>(
+        "SELECT * FROM section WHERE uuid = $1",
         [sectionUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function update(sectionData: SectionUpdate): Promise<void> {
@@ -44,11 +44,11 @@ export async function update(sectionData: SectionUpdate): Promise<void> {
         updated_by
     } = sectionData;
     await connection.query(
-        "UPDATE section SET title=?, subdivided=?, position=?, updated_by=? WHERE uuid=?",
+        "UPDATE section SET title = $1, subdivided = $2, position = $3, updated_by = $4 WHERE uuid = $5",
         [title, subdivided, position, updated_by, uuid]
     );
 }
 
 export async function remove(sectionUuid: ResourceUUID): Promise<void> {
-    await connection.query("DELETE FROM section WHERE uuid=?", [sectionUuid]);
+    await connection.query("DELETE FROM section WHERE uuid = $1", [sectionUuid]);
 }

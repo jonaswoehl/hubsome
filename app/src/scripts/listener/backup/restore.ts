@@ -1,4 +1,5 @@
-import type { Backup, BackupDataset, BackupRestoreOptions, Context, ListenerTarget } from "@src/types/index.js";
+import type { BackupDataset, BackupRestoreOptions, Context, ListenerTarget } from "@src/types/index.js";
+import { tablesToSkip } from "./initialize.js";
 
 type ListenerOptions = {
     backup: BackupDataset
@@ -16,40 +17,32 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         };
         for (const item of target) {
             const regexAttributeName = /^resource_/;
-            if (
-                item.attributes.name &&
-                item.attributes.type === "checkbox" &&
-                regexAttributeName.test(item.attributes.name)
-            ) {
-                const currentResource = item.attributes.name.replace(
-                    regexAttributeName,
-                    ""
-                );
-                if (currentResource in backupData.data === false) {
-                    throw `provided backup data and selected resource not matching at resource ${currentResource}`;
-                }
-                if (item.value === false) {
-                    backupData.modified = true;
-                    delete backupData.data[currentResource];
-                }
+            if (!item.attributes.name || item.attributes.type !== "checkbox" || !regexAttributeName.test(item.attributes.name)) {
+                console.log(item)
+                continue
             }
-            break;
+            const currentResource = item.attributes.name.replace(regexAttributeName, "");
+            if (currentResource in backupData.data === false) {
+                throw `provided backup data and selected resource not matching at resource ${currentResource}`;
+            }
+            if (item.value === false) {
+                backupData.modified = true;
+                delete backupData.data[currentResource];
+            }
         }
         await hook["backup/restore"](backupData, backupOptions);
         let restoredResources = 0;
         let restoredItems = 0;
         for (const key in backupData.data) {
-            switch (key) {
-                case "resource_has_resource":
-                case "field":
-                    continue;
+            if (tablesToSkip.includes(key)) {
+                continue
             }
             restoredResources++;
             restoredItems = restoredItems + (backupData.data[key]?.length ?? 0)
         }
         clearTempValue("backup_validation");
         setTempValue("backup_restored", {
-            options: backupOptions,
+            backup: backupData,
             resources: restoredResources,
             items: restoredItems
         });

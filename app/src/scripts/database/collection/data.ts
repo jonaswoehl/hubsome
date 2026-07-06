@@ -22,7 +22,7 @@ export async function create(
         created_by
     } = collectionData;
     await connection.query(
-        "INSERT INTO collection (uuid, slug, type, active, `default`, created_by) VALUES (?, ?, ?, ?, ?, ?)",
+        'INSERT INTO collection (uuid, slug, type, active, "default", created_by) VALUES ($1, $2, $3, $4, $5, $6)',
         [uuid, slug, type, active, false, created_by]
     );
     return uuid;
@@ -31,31 +31,31 @@ export async function create(
 export async function get(
     collectionUuid: ResourceUUID
 ): Promise<CollectionRaw | null> {
-    const [rows] = await connection.query<CollectionRaw[]>(
-        "SELECT * FROM collection WHERE uuid=?",
+    const result = await connection.query<CollectionRaw>(
+        "SELECT * FROM collection WHERE uuid = $1",
         [collectionUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function getBySlug(slug: Slug): Promise<CollectionRaw | null> {
-    const [rows] = await connection.query<CollectionRaw[]>(
-        "SELECT * FROM collection WHERE slug=?",
+    const result = await connection.query<CollectionRaw>(
+        "SELECT * FROM collection WHERE slug = $1",
         [slug]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function update(collectionData: CollectionUpdate) {
     const { uuid, slug, type, active = true, updated_by } = collectionData;
     await connection.query(
-        "UPDATE collection SET slug=?, type=?, active=?, updated_by=? WHERE uuid=?",
+        "UPDATE collection SET slug = $1, type = $2, active = $3, updated_by = $4 WHERE uuid = $5",
         [slug, type, active, updated_by, uuid]
     );
 }
 
 export async function remove(collectionUuid: ResourceUUID): Promise<void> {
-    await connection.query("DELETE FROM collection WHERE uuid=?", [
+    await connection.query("DELETE FROM collection WHERE uuid = $1", [
         collectionUuid
     ]);
 }

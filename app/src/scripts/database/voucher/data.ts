@@ -7,11 +7,11 @@ import connection from "@src/scripts/database/setup/connection.js";
 export async function get(
     voucherUuid: ResourceUUID
 ): Promise<VoucherRaw | null> {
-    const [rows] = await connection.query<VoucherRaw[]>(
-        "SELECT * FROM voucher WHERE uuid=?",
+    const result = await connection.query<VoucherRaw>(
+        "SELECT * FROM voucher WHERE uuid = $1",
         [voucherUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function create(
@@ -30,7 +30,7 @@ export async function create(
         created_by
     } = voucherData;
     await connection.query(
-        "INSERT INTO voucher (uuid, code, type, value, description, active, config, start_at, end_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO voucher (uuid, code, type, value, description, active, config, start_at, end_at, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
         [
             uuid,
             code,

@@ -12,11 +12,11 @@ import shared from "@src/scripts/shared/index.js";
 export async function get(
     promotionUuid: ResourceUUID
 ): Promise<PromotionRaw | null> {
-    const [rows] = await connection.query<PromotionRaw[]>(
-        "SELECT * FROM promotion WHERE uuid=?",
+    const result = await connection.query<PromotionRaw>(
+        "SELECT * FROM promotion WHERE uuid = $1",
         [promotionUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function update(promotionData: PromotionUpdate): Promise<void> {
@@ -37,7 +37,7 @@ export async function update(promotionData: PromotionUpdate): Promise<void> {
         }
     }
     await connection.query(
-        "UPDATE promotion SET title=?, description=?, disclaimer=?, start_at=?, end_at=?, published_at=?, active=?, updated_by=? WHERE uuid=?",
+        "UPDATE promotion SET title = $1, description = $2, disclaimer = $3, start_at = $4, end_at = $5, published_at = $6, active = $7, updated_by = $8 WHERE uuid = $9",
         [
             title,
             description,
@@ -72,7 +72,7 @@ export async function create(
         }
     }
     await connection.query(
-        "INSERT INTO promotion (uuid, title, description, disclaimer, start_at, end_at, published_at, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO promotion (uuid, title, description, disclaimer, start_at, end_at, published_at, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
         [
             uuid,
             title,
@@ -89,7 +89,7 @@ export async function create(
 }
 
 export async function remove(promotionUuid: ResourceUUID): Promise<void> {
-    await connection.query("DELETE FROM promotion WHERE uuid=?", [
+    await connection.query("DELETE FROM promotion WHERE uuid = $1", [
         promotionUuid
     ]);
 }

@@ -56,11 +56,11 @@ function validate(viewSetting: SettingThemeView): boolean {
 }
 
 export async function get(): Promise<SettingThemeView> {
-    const [rows] = await connection.query<SettingRaw[]>(
-        "SELECT * FROM setting WHERE kind=? AND type=?",
+    const result = await connection.query<SettingRaw>(
+        "SELECT * FROM setting WHERE kind = $1 AND type = $2",
         ["theme", "view"]
     );
-    const settingRow = rows.at(0);
+    const settingRow = result.rows.at(0);
     if (!settingRow?.data || settingRow.type !== "view") {
         throw "can not find setting data";
     }
@@ -77,7 +77,7 @@ export async function get(): Promise<SettingThemeView> {
 export async function update(viewSetting: SettingThemeView): Promise<void> {
     validate(viewSetting);
     await connection.query(
-        "UPDATE setting SET data=? WHERE kind=? AND type=?",
-        [JSON.stringify(viewSetting), "theme", "view"]
+        "UPDATE setting SET data = $1 WHERE kind = $2 AND type = $3",
+        [viewSetting, "theme", "view"]
     );
 }

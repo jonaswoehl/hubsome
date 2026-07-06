@@ -36,11 +36,11 @@ const statusValid: { code: Order["status"] }[] = [
 const sourceValid: Order["source"][] = ["core", "api", "extension"];
 
 export async function get(orderUuid: ResourceUUID): Promise<OrderRaw | null> {
-    const [rows] = await connection.query<OrderRaw[]>(
-        "SELECT * FROM `order` WHERE uuid=?",
+    const result = await connection.query<OrderRaw>(
+        'SELECT * FROM "order" WHERE uuid = $1',
         [orderUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function create(orderData: OrderInsert): Promise<ResourceUUID> {
@@ -66,7 +66,7 @@ export async function create(orderData: OrderInsert): Promise<ResourceUUID> {
     //     throw "source is not valid"
     // }
     await connection.query(
-        "INSERT INTO `order` (uuid, reference_number, resource_uuid, resource, shipment_street, shipment_street_number, shipment_city, shipment_postal_code, shipment_country_uuid, invoice_street, invoice_street_number, invoice_city, invoice_postal_code, invoice_country_uuid, status, source, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        'INSERT INTO "order" (uuid, reference_number, resource_uuid, resource, shipment_street, shipment_street_number, shipment_city, shipment_postal_code, shipment_country_uuid, invoice_street, invoice_street_number, invoice_city, invoice_postal_code, invoice_country_uuid, status, source, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)',
         [
             uuid,
             reference_number,
@@ -109,7 +109,7 @@ export async function update(orderData: OrderUpdate): Promise<void> {
         status = "pending"
     } = orderData;
     await connection.query(
-        "UPDATE `order` SET reference_number=?, resource_uuid=?, resource=?, shipment_street=?, shipment_street_number=?, shipment_city=?, shipment_postal_code=?, shipment_country_uuid=?, invoice_street=?, invoice_street_number=?, invoice_city=?, invoice_postal_code=?, invoice_country_uuid=?, status=?, created_by=? WHERE uuid=?",
+        'UPDATE "order" SET reference_number = $1, resource_uuid = $2, resource = $3, shipment_street = $4, shipment_street_number = $5, shipment_city = $6, shipment_postal_code = $7, shipment_country_uuid = $8, invoice_street = $9, invoice_street_number = $10, invoice_city = $11, invoice_postal_code = $12, invoice_country_uuid = $13, status = $14, created_by = $15 WHERE uuid = $16',
         [
             reference_number,
             resource_uuid,

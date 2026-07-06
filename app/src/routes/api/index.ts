@@ -128,7 +128,7 @@ router.use(
                         if (!token) {
                             throw "token not found in authorization header";
                         }
-                        await database.token.data.verify(token, "api");
+                        await database.token.data.verify(token);
                     } catch (error) {
                         throw new shared.status.Status(403, error as string);
                     }

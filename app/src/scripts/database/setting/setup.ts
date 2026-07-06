@@ -38,7 +38,7 @@ class Insert implements SettingInsert {
     ) {
         this.kind = kind;
         this.type = type;
-        this.data = JSON.stringify(data);
+        this.data = data;
     }
 }
 
@@ -84,7 +84,7 @@ const schema: DatabaseTableDefinition<SettingRaw, SettingInsert> = {
             required: true
         },
         data: {
-            type: "TEXT",
+            type: "JSONB",
             default: null
         },
         updated_at: {

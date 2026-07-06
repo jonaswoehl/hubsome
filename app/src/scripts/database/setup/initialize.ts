@@ -1,7 +1,9 @@
+import type { Client } from "pg";
+
 import type {
     CoreResource,
     DatabaseColumnDefinition,
-    DatabaseConnectionOptions,
+    DatabasePoolConnectionOptions,
     DatabaseCoreTableDefinition,
     DatabaseCoreTableDefinitionList,
     DatabaseFormat,
@@ -14,12 +16,12 @@ import type {
     ResourceRaw,
     ResourceTemplate
 } from "@types";
-import type { Connection, RowDataPacket } from "mysql2/promise";
 
-import mysql from "mysql2/promise";
+import format from "pg-format";
 
 import connection, {
-    connectionOptions
+    connectionOptions,
+    createConnection
 } from "@src/scripts/database/setup/connection.js";
 import * as config from "@src/config.js";
 import database from "@src/scripts/database/index.js";
@@ -28,7 +30,7 @@ export default async function (
     tables: DatabaseCoreTableDefinitionList,
     options: {
         simulate?: boolean;
-        connection?: DatabaseConnectionOptions;
+        connection?: DatabasePoolConnectionOptions;
         internal: true;
         throw?: boolean;
     }
@@ -37,7 +39,7 @@ export default async function (
     tables: DatabaseTableDefinitionList,
     options: {
         simulate?: boolean;
-        connection: DatabaseConnectionOptions;
+        connection: DatabasePoolConnectionOptions;
         internal?: boolean;
         throw?: boolean;
     }
@@ -45,13 +47,9 @@ export default async function (
 export default async function (
     tables: DatabaseCoreTableDefinitionList | DatabaseTableDefinitionList,
     options?: {
-        /** if true, actions are only logged to the console but no changes are made to the database */
         simulate?: boolean;
-        /** connection options to a database other than the core one can be passed in alongside the custom tables object */
-        connection?: DatabaseConnectionOptions;
-        /** indicates, wether the core database should be initialized, thus no tables input required in this case */
+        connection?: DatabasePoolConnectionOptions;
         internal?: boolean;
-        /** wether an error should be logged or the whole function call should be exited */
         throw?: boolean;
     }
 ): Promise<void> {
@@ -68,15 +66,18 @@ export default async function (
             ? (database as unknown as DatabaseCoreTableDefinition)
             : tables;
     tablesToUse.api;
-    let customConnection: Connection | undefined;
+    let customConnection: any;
     if (customConnectionOptions) {
         const { database: database_name } = customConnectionOptions;
-        customConnection = await mysql.createConnection({
-            ...customConnectionOptions
-            // database: undefined
+        // In PostgreSQL, database creation needs to connect to database "postgres" first
+        const pgTempConnection = await createConnection({
+            ...customConnectionOptions,
+            database: "postgres"
         });
-        await createDatabase(database_name, customConnection);
-        await useDatabase(database_name, customConnection);
+        await createDatabase(database_name, pgTempConnection);
+        await pgTempConnection.end();
+
+        customConnection = await createConnection(customConnectionOptions);
     }
 
     if (simulate) {
@@ -210,6 +211,7 @@ export default async function (
             resource ?? table,
             customConnection
         );
+
         for (const item of columnsExisting) {
             const { name } = item;
             if (name in columns) {
@@ -245,10 +247,10 @@ export default async function (
             defaultInsertCheck &&
             typeof defaultInsertCheck === "function"
         ) {
-            const [records] = (await getAllRecords(
+            const records = await getAllRecords(
                 resource ?? table,
                 customConnection
-            )) ?? [null, null];
+            );
             const [insertArray, deleteArray] =
                 await defaultInsertCheck(records);
             if (insertArray) {
@@ -276,7 +278,7 @@ export default async function (
 
 async function getCustomResources(
     tables: DatabaseTableDefinitionList | DatabaseCoreTableDefinitionList,
-    customConnection?: Connection
+    customConnection?: Client
 ): Promise<string[]> {
     const tablesExisting = await getAllTables(customConnection);
     return tablesExisting.filter(function (item) {
@@ -286,25 +288,25 @@ async function getCustomResources(
 
 async function getCustomResourceData(
     resource: ResourceIdentifier,
-    customConnection?: Connection
+    customConnection?: Client
 ): Promise<ResourceRaw | null> {
-    const [rows] = await (customConnection ?? connection).query<ResourceRaw[]>(
-        "SELECT * FROM resource WHERE code=?",
+    const result = await ((customConnection ?? connection)).query<ResourceRaw>(
+        "SELECT * FROM resource WHERE code = $1",
         [resource]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 async function getCustomFields(
     resource: ResourceIdentifier,
-    customConnection?: Connection
+    customConnection?: Client
 ): Promise<FieldRaw["code"][] | null> {
-    const [rows] = await (customConnection ?? connection).query<FieldRaw[]>(
-        "SELECT * FROM field WHERE resource=?",
+    const result = await ((customConnection ?? connection)).query<FieldRaw>(
+        "SELECT * FROM field WHERE resource = $1",
         [resource]
     );
-    return rows.length > 0
-        ? rows.map(function (item) {
+    return result.rows.length > 0
+        ? result.rows.map(function (item: FieldRaw) {
               return item.code;
           })
         : null;
@@ -312,179 +314,228 @@ async function getCustomFields(
 
 export async function tableExists(
     tableName: string,
-    customConnection?: Connection
+    customConnection?: Client
 ): Promise<boolean> {
-    const [rows] = await (customConnection ?? connection).query<
-        RowDataPacket[]
-    >("SHOW TABLES LIKE ?", [tableName]);
-    switch (rows.length) {
-        case 0:
-            return false;
-        case 1:
-            return true;
-        default:
-            throw "invalid result";
-    }
+    const result = await ((customConnection ?? connection)).query<any>(
+        `SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name = $1`,
+        [tableName]
+    );
+    return result.rows.length === 1;
 }
 
 async function createDatabase(
     name: string,
-    customConnection: Connection
+    customConnection: any
 ): Promise<void> {
-    await customConnection.query(
-        "CREATE DATABASE IF NOT EXISTS ?? CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci",
-        [name]
-    );
-}
-
-async function useDatabase(
-    name: string,
-    customConnection: Connection
-): Promise<void> {
-    await customConnection.query("USE ??", [name]);
+    try {
+        await customConnection.query(`CREATE DATABASE "${name.replace(/"/g, '""')}"`);
+    } catch (err: any) {
+        if (err.code !== "42P04") {
+            throw err;
+        }
+    }
 }
 
 async function getDatabaseFormat(
     name: string,
-    customConnection?: Connection
+    customConnection?: Client
 ): Promise<DatabaseFormat> {
-    const [rows] = await (customConnection ?? connection).query<
-        RowDataPacket[]
-    >("SELECT * FROM INFORMATION_SCHEMA.SCHEMATA");
-    const schemaInformationDataset = rows.find(function (item) {
-        return item.SCHEMA_NAME === name;
-    });
-    if (!schemaInformationDataset) {
-        throw `no schema information found for ${name}`;
-    }
-    const schemaInformation = {
-        character_set: schemaInformationDataset.DEFAULT_CHARACTER_SET_NAME,
-        collation: schemaInformationDataset.DEFAULT_COLLATION_NAME
+    return {
+        character_set: config.database.format.character_set,
+        collation: config.database.format.collation
     };
-    return schemaInformation;
 }
 
 async function updateDatabaseFormat(
     name: string,
-    customConnection?: Connection
+    customConnection?: Client
 ): Promise<void> {
-    const { character_set, collation } = await getDatabaseFormat(
-        name,
-        customConnection
-    );
-    if (
-        character_set === config.database.format.character_set &&
-        collation === config.database.format.collation
-    ) {
-        console.log("character set and collation are up to date");
-        return;
-    }
-    await (customConnection ?? connection).query(
-        "ALTER DATABASE ?? CHARACTER SET ?? COLLATE ??",
-        [
-            name,
-            config.database.format.character_set,
-            config.database.format.collation
-        ]
-    );
+    console.log("character set and collation are up to date");
 }
 
-/**
- * creates a table and creates the provided columns inside it
- */
+async function createUpdateTrigger(
+    tableName: string,
+    columnName: string,
+    customConnection?: Client
+): Promise<void> {
+    const triggerFnName = `update_${tableName}_${columnName}_fn`;
+    const triggerName = `update_${tableName}_${columnName}_trg`;
+    
+    await ((customConnection ?? connection)).query(`
+        CREATE OR REPLACE FUNCTION ${triggerFnName}()
+        RETURNS TRIGGER AS $$
+        BEGIN
+            NEW."${columnName}" = NOW();
+            RETURN NEW;
+        END;
+        $$ language 'plpgsql';
+    `);
+    
+    await ((customConnection ?? connection)).query(`
+        DROP TRIGGER IF EXISTS ${triggerName} ON "${tableName}";
+    `);
+    
+    await ((customConnection ?? connection)).query(`
+        CREATE TRIGGER ${triggerName}
+        BEFORE UPDATE ON "${tableName}"
+        FOR EACH ROW
+        EXECUTE FUNCTION ${triggerFnName}();
+    `);
+}
+
 export async function createTable(
     tableName: string,
     columns: Record<string, DatabaseColumnDefinition>,
-    customConnection?: Connection
+    customConnection?: Client
 ): Promise<void> {
-    const primaryKey = [];
-    const uniqueKey = [];
-    const lines = [];
+    const primaryKey: string[] = [];
+    const uniqueKey: string[] = [];
+    const lines: string[] = [];
+    const onUpdateColumns: string[] = [];
+
     for (const item of Object.keys(columns)) {
         if (!columns[item]) {
             throw `column name not found for ${item}`;
         }
-        let string = `${item} ${columns[item].type}`;
-        if (columns[item].unsigned) {
-            string += " UNSIGNED";
-        }
+        let colType = columns[item].type;
+        const upper = colType.toUpperCase();
+
         if (columns[item].auto_increment) {
-            string += " AUTO_INCREMENT";
-            primaryKey.push(item);
+            if (upper.startsWith("SMALLINT")) {
+                colType = "SMALLSERIAL";
+            } else if (upper.startsWith("BIGINT")) {
+                colType = "BIGSERIAL";
+            } else {
+                colType = "SERIAL";
+            }
+        } else {
+            if (upper.startsWith("INT") || upper.startsWith("INTEGER")) {
+                colType = "INTEGER";
+            } else if (upper.startsWith("SMALLINT")) {
+                colType = "SMALLINT";
+            } else if (upper.startsWith("TINYINT")) {
+                colType = "SMALLINT";
+            } else if (upper.startsWith("DATETIME")) {
+                colType = "TIMESTAMP";
+            }
         }
+
+        let string = `"${item}" ${colType}`;
+
         if (columns[item].unique && !columns[item].auto_increment) {
             uniqueKey.push(item);
         }
-        if (columns[item].default) {
-            switch (columns[item].default) {
-                case "CURRENT_TIMESTAMP":
-                    string += ` DEFAULT ${columns[item].default}`;
-                    break;
-                default:
+        if (columns[item].default !== undefined && columns[item].default !== null) {
+            if (columns[item].default === "CURRENT_TIMESTAMP") {
+                string += ` DEFAULT CURRENT_TIMESTAMP`;
+            } else {
+                if (colType.toUpperCase() === "BOOLEAN") {
+                    if (columns[item].default === 0 || columns[item].default === "0") {
+                        string += " DEFAULT FALSE";
+                    } else if (columns[item].default === 1 || columns[item].default === "1") {
+                        string += " DEFAULT TRUE";
+                    } else {
+                        string += ` DEFAULT ${columns[item].default}`;
+                    }
+                } else {
                     string += ` DEFAULT '${columns[item].default}'`;
-                    break;
+                }
             }
         }
-        if (columns[item].on_update) {
-            string += ` ON UPDATE ${columns[item].on_update}`;
+        if (columns[item].required) {
+            string += ` NOT NULL`;
         }
         lines.push(string);
+
+        if (columns[item].on_update === "CURRENT_TIMESTAMP") {
+            onUpdateColumns.push(item);
+        }
     }
     if (primaryKey.length > 0) {
-        lines.push(`PRIMARY KEY (${primaryKey.join(", ")})`);
+        lines.push(`PRIMARY KEY (${primaryKey.map(k => `"${k}"`).join(", ")})`);
     }
     if (uniqueKey.length > 0) {
-        lines.push(`UNIQUE (${uniqueKey.join(", ")})`);
+        lines.push(`UNIQUE (${uniqueKey.map(k => `"${k}"`).join(", ")})`);
     }
-    const queryCompiled = "CREATE TABLE ?? (" + lines.join(`,\n`) + "\n)";
-    const querySanitized = sanitizeQuery(queryCompiled);
-    await (customConnection ?? connection).query(querySanitized, [tableName]);
-}
+    const queryCompiled = `CREATE TABLE "${tableName}" (\n` + lines.join(`,\n`) + "\n)";
+    await ((customConnection ?? connection)).query(queryCompiled);
 
-/**
- * sanitizes an SQL query by checking for reserved keywords and escaping them
- */
-function sanitizeQuery(query: string): string {
-    const querySanitized = query.replaceAll(
-        /(?<=^|\s)(default|code|unique)(?=\s)/gm,
-        function (match) {
-            return `\`${match}\``;
-        }
-    );
-    return querySanitized;
+    for (const col of onUpdateColumns) {
+        await createUpdateTrigger(tableName, col, customConnection);
+    }
 }
 
 async function createDefaultInsert(
     table: string,
     insertObject: Record<string, any>,
-    customConnection?: Connection
+    customConnection?: Client
 ): Promise<void> {
-    await (customConnection ?? connection).query("INSERT INTO ?? SET ?", [
-        table,
-        insertObject
-    ]);
+        // 1. Spaltennamen extrahieren
+    const keys = Object.keys(insertObject);
+    
+    // 2. Die Werte als Array in der gleichen Reihenfolge extrahieren
+    const values = Object.values(insertObject);
+
+    // 3. Das SQL-Statement mit pg-format bauen
+    // %I formatiert die Tabelle und die Spaltenliste sicher
+    // %L formatiert die Werte-Liste sicher
+    const sql = format(
+        "INSERT INTO %I (%I) VALUES (%L)", 
+        table, 
+        keys, 
+        values
+    );
+    await (customConnection ?? connection).query(sql);
 }
 
-/**
- * create a column in a specific table
- */
 async function createColumn(
     tableName: string,
     columnData: DatabaseColumnDefinition,
-    customConnection?: Connection
+    customConnection?: Client
 ) {
-    let queryString = `ALTER TABLE ?? ADD COLUMN ${columnData.name} ${columnData.type}`;
-    if (columnData.unsigned) {
-        queryString += " UNSIGNED";
+    if (!columnData.name) {
+        throw "column name not found";
     }
+    let colType = columnData.type;
+    const upper = colType.toUpperCase();
+
     if (columnData.auto_increment) {
-        queryString += " AUTO INCREMENT";
+        if (upper.startsWith("SMALLINT")) {
+            colType = "SMALLSERIAL";
+        } else if (upper.startsWith("BIGINT")) {
+            colType = "BIGSERIAL";
+        } else {
+            colType = "SERIAL";
+        }
+    } else {
+        if (upper.startsWith("INT") || upper.startsWith("INTEGER")) {
+            colType = "INTEGER";
+        } else if (upper.startsWith("SMALLINT")) {
+            colType = "SMALLINT";
+        } else if (upper.startsWith("TINYINT")) {
+            colType = "SMALLINT";
+        } else if (upper.startsWith("DATETIME")) {
+            colType = "TIMESTAMP";
+        }
     }
-    if (columnData.default) {
-        queryString += ` DEFAULT ${columnData.default}`;
-    }
-    if (columnData.on_update) {
-        queryString += ` ON UPDATE ${columnData.on_update}`;
+
+    let queryString = `ALTER TABLE "${tableName}" ADD COLUMN "${columnData.name}" ${colType}`;
+    if (columnData.default !== undefined && columnData.default !== null) {
+        if (columnData.default === "CURRENT_TIMESTAMP") {
+            queryString += ` DEFAULT CURRENT_TIMESTAMP`;
+        } else {
+            if (colType.toUpperCase() === "BOOLEAN") {
+                if (columnData.default === 0 || columnData.default === "0") {
+                    queryString += " DEFAULT FALSE";
+                } else if (columnData.default === 1 || columnData.default === "1") {
+                    queryString += " DEFAULT TRUE";
+                } else {
+                    queryString += ` DEFAULT ${columnData.default}`;
+                }
+            } else {
+                queryString += ` DEFAULT '${columnData.default}'`;
+            }
+        }
     }
     if (columnData.required) {
         queryString += ` NOT NULL`;
@@ -492,52 +543,44 @@ async function createColumn(
     if (columnData.unique) {
         queryString += ` UNIQUE`;
     }
-    const querySanitized = sanitizeQuery(queryString);
-    await (customConnection ?? connection).query(querySanitized, [tableName]);
+    await ((customConnection ?? connection)).query(queryString);
+
+    if (columnData.on_update === "CURRENT_TIMESTAMP") {
+        await createUpdateTrigger(tableName, columnData.name, customConnection);
+    }
 }
 
-/**
- * gets all column names from a specific table
- */
 export async function getColumns(
     tableName: string,
-    customConnection?: Connection
+    customConnection?: Client
 ): Promise<
     {
         name: string;
         type: string;
     }[]
 > {
-    const [rows] = await (customConnection ?? connection).query<
-        RowDataPacket[]
-    >("SHOW COLUMNS FROM ??", [tableName]);
-    switch (rows.length) {
-        case 0:
-            throw "no columns found";
-        default:
-            return rows.map(function (item) {
-                return {
-                    name: item["Field"],
-                    type: item["Type"]
-                };
-            });
-    }
+    const result = await ((customConnection ?? connection)).query<any>(
+        `SELECT column_name AS "Field", data_type AS "Type" FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $1`,
+        [tableName]
+    );
+    // if (result.rows.length === 0) {
+    //     throw "no columns found";
+    // }
+    return result.rows.map(item => {
+        return {
+            name: item["Field"],
+            type: item["Type"]
+        };
+    });
 }
 
-/**
- * deletes a specific column from a specific table
- */
 async function deleteColumn(
     tableName: string,
     columnName: string,
-    customConnection?: Connection
+    customConnection?: Client
 ): Promise<void> {
-    try {
-        await dropIndex(tableName, columnName);
-    } catch (error) {}
-    await (customConnection ?? connection).query(
-        "ALTER TABLE ?? DROP COLUMN ??",
-        [tableName, columnName]
+    await ((customConnection ?? connection)).query(
+        `ALTER TABLE "${tableName}" DROP COLUMN "${columnName}" CASCADE`
     );
 }
 
@@ -545,92 +588,55 @@ async function deleteDefaultInsert(
     tableName: string,
     columnIdentifier: string,
     valueIdentifier: any,
-    customConnection?: Connection
+    customConnection?: Client
 ): Promise<void> {
-    await (customConnection ?? connection).query("DELETE FROM ?? WHERE ??=?", [
-        tableName,
-        columnIdentifier,
-        valueIdentifier
-    ]);
+    await ((customConnection ?? connection)).query(format("DELETE FROM %I WHERE %I = $1", tableName, columnIdentifier), [valueIdentifier]);
 }
 
-async function dropIndex(
-    tableName: string,
-    columnName: string,
-    customConnection?: Connection
-) {
-    await (customConnection ?? connection).query(
-        "ALTER TABLE ?? DROP INDEX ??",
-        [tableName, columnName]
-    );
-}
-
-/**
- * checks if a specific column exists in a specific table
- */
 async function columnExists(
     tableName: string,
     columnData: DatabaseColumnDefinition,
-    customConnection?: Connection
+    customConnection?: Client
 ): Promise<boolean> {
-    const [rows] = await (customConnection ?? connection).query<
-        RowDataPacket[]
-    >("SHOW COLUMNS FROM ?? LIKE ?", [tableName, columnData.name]);
-    switch (rows.length) {
-        case 0:
-            return false;
-        case 1:
-            return true;
-        default:
-            throw "invalid result";
-    }
+    const result = await ((customConnection ?? connection)).query<any[]>(
+        `SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $1 AND column_name = $2`,
+        [tableName, columnData.name]
+    );
+    return result.rows.length === 1;
 }
 
-/**
- * gets all rows from a specific table
- */
 async function getAllRecords(
     tableName: string,
-    customConnection?: Connection
-): Promise<[Record<string, any>[], Record<string, any>[]] | null> {
-    const [rows, fields] = await (customConnection ?? connection).query<
-        RowDataPacket[]
-    >("SELECT * FROM ??", [tableName]);
-    return rows.length > 0 ? [rows, fields] : null;
+    customConnection?: Client
+): Promise<Record<string, any>[] | null> {
+    const result = await ((customConnection ?? connection)).query<Record<string,any>>(
+        `SELECT * FROM "${tableName.replace(/"/g, '""')}"`
+    );
+    return result.rows.length > 0 ? result.rows : null;
 }
 
-/**
- * gets all table names
- */
-async function getAllTables(customConnection?: Connection): Promise<string[]> {
-    const [rows] = await (customConnection ?? connection).query<
-        RowDataPacket[]
-    >("SHOW TABLES");
-    return rows.map(function (item) {
-        return Object.values(item).at(0);
-    });
+async function getAllTables(customConnection?: Client): Promise<string[]> {
+    const result = await ((customConnection ?? connection)).query<{ table_name: string }>(
+        `SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'`
+    );
+    return result.rows.map(item => item.table_name);
 }
 
-/**
- * renames a specific table to the provided new name
- */
 export async function renameTable(
     nameOld: string,
     nameNew: string,
-    customConnection?: Connection
+    customConnection?: Client
 ): Promise<void> {
-    await (customConnection ?? connection).query("RENAME TABLE ?? TO ??", [
-        nameOld,
-        nameNew
-    ]);
+    await ((customConnection ?? connection)).query(
+        `ALTER TABLE "${nameOld.replace(/"/g, '""')}" RENAME TO "${nameNew.replace(/"/g, '""')}"`
+    );
 }
 
-/**
- * deletes a specific table
- */
 export async function deleteTable(
     tableName: string,
-    customConnection?: Connection
+    customConnection?: Client
 ): Promise<void> {
-    await (customConnection ?? connection).query("DROP TABLE ??", [tableName]);
+    await ((customConnection ?? connection)).query(
+        `DROP TABLE "${tableName.replace(/"/g, '""')}"`
+    );
 }

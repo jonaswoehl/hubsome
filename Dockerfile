@@ -22,8 +22,8 @@ RUN npm --version
 RUN npm install
 RUN npm update
 # ----------
-RUN apt install mariadb-server mariadb-client -y
-RUN mariadb --version
+RUN apt install postgresql -y
+RUN psql --version
 # ----------
 EXPOSE 3000
 CMD ["node", "index.js"]

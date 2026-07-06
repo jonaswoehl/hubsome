@@ -10,11 +10,11 @@ import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 
 export async function get(unitUuid: ResourceUUID): Promise<UnitRaw | null> {
-    const [rows] = await connection.query<UnitRaw[]>(
-        "SELECT * FROM unit WHERE uuid=?",
+    const result = await connection.query<UnitRaw>(
+        "SELECT * FROM unit WHERE uuid = $1",
         [unitUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function create(unitData: UnitInsert): Promise<ResourceUUID> {
@@ -26,7 +26,7 @@ export async function create(unitData: UnitInsert): Promise<ResourceUUID> {
         created_by
     } = unitData;
     await connection.query(
-        "INSERT INTO unit (uuid, name, type, symbol, created_by) VALUES (?, ?, ?, ?, ?)",
+        "INSERT INTO unit (uuid, name, type, symbol, created_by) VALUES ($1, $2, $3, $4, $5)",
         [uuid, name, type, symbol, created_by]
     );
     return uuid;
@@ -35,11 +35,11 @@ export async function create(unitData: UnitInsert): Promise<ResourceUUID> {
 export async function update(unitData: UnitUpdate): Promise<void> {
     const { uuid, name, type, symbol, updated_by } = unitData;
     await connection.query(
-        "UPDATE unit SET name=?, type=?, symbol=?, updated_by=? WHERE uuid=?",
+        "UPDATE unit SET name = $1, type = $2, symbol = $3, updated_by = $4 WHERE uuid = $5",
         [name, type, symbol, updated_by, uuid]
     );
 }
 
 export async function remove(uuid: ResourceUUID): Promise<void> {
-    await connection.query("DELETE FROM unit WHERE uuid=?", [uuid]);
+    await connection.query("DELETE FROM unit WHERE uuid = $1", [uuid]);
 }

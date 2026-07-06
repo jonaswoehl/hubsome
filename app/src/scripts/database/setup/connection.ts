@@ -1,57 +1,41 @@
-import type { DatabaseConnectionOptions } from "@types";
-import type { Pool, PoolConnection } from "mysql2/promise";
+import type { DatabasePoolConnectionOptions, DatabaseClientConnectionOptions } from "@types";
+import pg, { Client, Pool, type PoolClient } from "pg";
+import format from "pg-format";
 
-import mysql from "mysql2/promise";
+import * as config from "@src/config.js";
 
-import * as config from "../../../config.js";
-
-export const connectionOptions: DatabaseConnectionOptions = {
-    connectionLimit: 5,
+export const connectionOptions: DatabasePoolConnectionOptions = {
+    max: 5,
     host: config.database.connection.host,
     database: config.database.connection.name,
     port: config.database.connection.port,
     user: config.database.connection.user,
-    password: config.database.connection.password,
-    typeCast: function (field, next) {
-        if (field.type === "DECIMAL" || field.type === "NEWDECIMAL") {
-            const value = field.string();
-            return (value === null) ? null : Number(value);
-        }
-        if (field.type === "TINY" && field.length === 1) {
-            const value = field.string();
-            return value === "1";
-        }
-        if (field.type === "BLOB" && ["config", "data"].includes(field.name)) {
-            const string = field.string();
-            if (string) {
-                return JSON.parse(string);
-            }
-            return null;
-        }
-        return next();
-    }
+    password: config.database.connection.password
 };
 
 let pool: Pool | null = null;
 
-/**
- * creates the database connection pool if it doesn't exist
- */
-function initializePool(): Pool {
+function initializePool() {
     if (pool) {
-        return pool;
+        return pool
     }
-    pool = mysql.createPool(connectionOptions);
-    pool.on("release", function (connection) {});
-    pool.on("acquire", function (connection) {});
-    pool.on("enqueue", function () {
+    pool = new pg.Pool({
+        max: 5,
+        host: config.database.connection.host,
+        database: config.database.connection.name,
+        port: config.database.connection.port,
+        user: config.database.connection.user,
+        password: config.database.connection.password
     });
-    pool.on("connection", function () {
-    });
-    return pool;
+    return pool
 }
 
 export default initializePool();
+
+// Parse decimals/numerics to JS numbers instead of strings
+pg.types.setTypeParser(1700, function (val) {
+    return val === null ? null : parseFloat(val);
+});
 
 /**
  * attempts to reconnect to the database (on an existing pool)
@@ -59,11 +43,11 @@ export default initializePool();
 export function reconnect(): Pool | null {
     const currentPool = initializePool();
     try {
-        currentPool.query("USE ??;", [config.database.connection.name]);
-        return currentPool;
-    } catch (error) {
-        console.error("Error during reconnect:", error);
-        return null;
+        currentPool.query(format("USE %I", config.database.connection.name));
+        return currentPool
+    } catch(error) {
+        console.log("error during pool reconnect", error);
+        return null
     }
 }
 
@@ -71,9 +55,17 @@ export function reconnect(): Pool | null {
  * gets a connection from the pool
  * must be released after use
  */
-export async function connect(): Promise<PoolConnection> {
+export async function connect(): Promise<PoolClient> {
     const currentPool = initializePool();
-    return await currentPool.getConnection();
+    return await currentPool.connect();
+}
+
+/**
+ * creates a single database client connection
+ */
+export async function createConnection(connectionOptions: DatabaseClientConnectionOptions): Promise<Client> {
+    const connection = new pg.Client(connectionOptions);
+    return await connection.connect();
 }
 
 /**

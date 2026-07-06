@@ -5,24 +5,26 @@ import type {
     ResourceUUID
 } from "@types";
 
+import format from "pg-format";
+
 import connection from "@src/scripts/database/setup/connection.js";
 
 export async function get(): Promise<ResourceHasResourceRaw[] | null> {
-    const [rows] = await connection.query<ResourceHasResourceRaw[]>(
+    const result = await connection.query<ResourceHasResourceRaw>(
         "SELECT * FROM resource_has_resource"
     );
-    return rows.length > 0 ? rows : null;
+    return result.rows.length > 0 ? result.rows : null;
 }
 
 export async function getBySourceResource(
     sourceResource: ResourceIdentifier,
     sourceResourceUuid: ResourceUUID
 ): Promise<ResourceHasResourceRaw[] | null> {
-    const [rows] = await connection.query<ResourceHasResourceRaw[]>(
-        "SELECT * FROM resource_has_resource WHERE source_resource=? AND source_resource_uuid=?",
+    const result = await connection.query<ResourceHasResourceRaw>(
+        "SELECT * FROM resource_has_resource WHERE source_resource = $1 AND source_resource_uuid = $2",
         [sourceResource, sourceResourceUuid]
     );
-    return rows.length > 0 ? rows : null;
+    return result.rows.length > 0 ? result.rows : null;
 }
 
 export async function getBySourceResourceAndCode(
@@ -43,17 +45,17 @@ export async function getBySourceResourceAndCode(
     /** if `true`, object representations of the full inserts are returned, else only the target resource uuid; defaults to `false` */
     fullDataset?: boolean
 ): Promise<ResourceUUID[] | ResourceHasResourceRaw[] | null> {
-    const [rows] = await connection.query<ResourceHasResourceRaw[]>(
-        "SELECT * FROM resource_has_resource WHERE source_resource=? AND source_resource_uuid=? AND code=?",
+    const result = await connection.query<ResourceHasResourceRaw>(
+        "SELECT * FROM resource_has_resource WHERE source_resource = $1 AND source_resource_uuid = $2 AND code = $3",
         [sourceResource, sourceResourceUuid, code]
     );
-    if (rows.length === 0) {
+    if (result.rows.length === 0) {
         return null;
     }
     if (fullDataset) {
-        return rows;
+        return result.rows;
     }
-    return rows.map(function (item) {
+    return result.rows.map(function (item) {
         return item.target_resource_uuid;
     });
 }
@@ -62,11 +64,11 @@ export async function getByTargetResource(
     targetResource: ResourceIdentifier,
     targetResourceUuid: ResourceUUID
 ): Promise<ResourceHasResourceRaw[] | null> {
-    const [rows] = await connection.query<ResourceHasResourceRaw[]>(
-        "SELECT * FROM resource_has_resource WHERE target_resource=? AND target_resource_uuid=?",
+    const result = await connection.query<ResourceHasResourceRaw>(
+        "SELECT * FROM resource_has_resource WHERE target_resource = $1 AND target_resource_uuid = $2",
         [targetResource, targetResourceUuid]
     );
-    return rows.length > 0 ? rows : null;
+    return result.rows.length > 0 ? result.rows : null;
 }
 
 export type UpdateData = {
@@ -102,8 +104,7 @@ export async function update(
         ]);
     }
     await connection.query(
-        "INSERT INTO resource_has_resource (code, source_resource_uuid, source_resource, target_resource_uuid, target_resource, config) VALUES ?",
-        [insertArray]
+        format("INSERT INTO resource_has_resource (code, source_resource_uuid, source_resource, target_resource_uuid, target_resource, config) VALUES %L", insertArray)
     );
 }
 
@@ -138,7 +139,7 @@ export async function clearBySourceResourceAndUuidAndCode(
     code: string
 ): Promise<void> {
     await connection.query(
-        "DELETE FROM resource_has_resource WHERE source_resource=? AND source_resource_uuid=? AND code=?",
+        "DELETE FROM resource_has_resource WHERE source_resource = $1 AND source_resource_uuid = $2 AND code = $3",
         [sourceResource, sourceResourceUuid, code]
     );
 }
@@ -148,7 +149,7 @@ export async function clearBySourceResourceAndUuid(
     sourceResourceUuid: ResourceUUID
 ): Promise<void> {
     await connection.query(
-        "DELETE FROM resource_has_resource WHERE source_resource=? AND source_resource_uuid=?",
+        "DELETE FROM resource_has_resource WHERE source_resource = $1 AND source_resource_uuid = $2",
         [sourceResource, sourceResourceUuid]
     );
 }
@@ -158,7 +159,7 @@ export async function clearByTargetResourceAndUuid(
     targetResourceUuid: ResourceUUID
 ): Promise<void> {
     await connection.query(
-        "DELETE FROM resource_has_resource WHERE target_resource=? AND target_resource_uuid=?",
+        "DELETE FROM resource_has_resource WHERE target_resource = $1 AND target_resource_uuid = $2",
         [targetResource, targetResourceUuid]
     );
 }
@@ -168,7 +169,7 @@ export async function removeResource(
     resourceUuid: ResourceUUID
 ): Promise<void> {
     await connection.query(
-        "DELETE FROM resource_has_resource WHERE (source_resource=? AND source_resource_uuid=?) OR (target_resource=? AND target_resource_uuid=?)",
+        "DELETE FROM resource_has_resource WHERE (source_resource = $1 AND source_resource_uuid = $2) OR (target_resource = $3 AND target_resource_uuid = $4)",
         [resource, resourceUuid, resource, resourceUuid]
     );
 }

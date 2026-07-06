@@ -10,7 +10,6 @@ import type {
 
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
-import type { RowDataPacket } from "mysql2";
 
 export async function create(roleData: RoleInsert): Promise<ResourceUUID> {
     const { uuid = shared.uuid.create(), code, name, created_by } = roleData;
@@ -20,38 +19,38 @@ export async function create(roleData: RoleInsert): Promise<ResourceUUID> {
         }
     }
     await connection.query(
-        "INSERT INTO role (uuid, code, name, created_by) VALUES (?, ?, ?, ?)",
+        "INSERT INTO role (uuid, code, name, created_by) VALUES ($1, $2, $3, $4)",
         [uuid, code, name, created_by]
     );
     return uuid;
 }
 
 export async function get(roleUuid: ResourceUUID): Promise<RoleRaw | null> {
-    const [rows] = await connection.query<RoleRaw[]>(
-        "SELECT * FROM role WHERE uuid=?",
+    const result = await connection.query<RoleRaw>(
+        "SELECT * FROM role WHERE uuid = $1",
         [roleUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function getUser(
     roleUuid: ResourceUUID
 ): Promise<UserRaw[] | null> {
-    const [rows] = await connection.query<UserRaw[]>(
-        "SELECT * FROM user WHERE role_uuid=?",
+    const result = await connection.query<UserRaw>(
+        'SELECT * FROM "user" WHERE role_uuid = $1',
         [roleUuid]
     );
-    return rows.length > 0 ? rows : null;
+    return result.rows.length > 0 ? result.rows : null;
 }
 
 export async function getUserCount(
     roleUuid: ResourceUUID
 ): Promise<number | null> {
-    const [rows] = await connection.query<RowDataPacket[]>(
-        "SELECT COUNT(*) FROM user WHERE role_uuid=?",
+    const result = await connection.query(
+        'SELECT COUNT(*) FROM "user" WHERE role_uuid = $1',
         [roleUuid]
     );
-    return rows.length > 0 ? rows.at(0)?.["COUNT(*)"] : null;
+    return result.rows.length > 0 ? result.rows.at(0)?.["COUNT(*)"] : null;
 }
 
 export async function update(roleData: RoleUpdate): Promise<void> {
@@ -62,11 +61,11 @@ export async function update(roleData: RoleUpdate): Promise<void> {
         }
     }
     await connection.query(
-        "UPDATE role SET code=?, name=?, updated_by=? WHERE uuid=?",
+        "UPDATE role SET code = $1, name = $2, updated_by = $3 WHERE uuid = $4",
         [code, name, updated_by, uuid]
     );
 }
 
 export async function remove(uuid: ResourceUUID): Promise<void> {
-    await connection.query("DELETE FROM role WHERE uuid=?", [uuid]);
+    await connection.query("DELETE FROM role WHERE uuid = $1", [uuid]);
 }

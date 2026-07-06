@@ -32,16 +32,16 @@ const schema: DatabaseTableDefinition = {
             localize: true
         },
         html: {
-            type: "LONGTEXT",
+            type: "TEXT",
             default: null,
             localize: true
         },
         css: {
-            type: "LONGTEXT",
+            type: "TEXT",
             default: null
         },
         js: {
-            type: "LONGTEXT",
+            type: "TEXT",
             default: null
         },
         meta_title: {
@@ -79,7 +79,7 @@ const schema: DatabaseTableDefinition = {
             default: 0
         },
         config: {
-            type: "TEXT",
+            type: "JSONB",
             default: null
         },
         created_at: {

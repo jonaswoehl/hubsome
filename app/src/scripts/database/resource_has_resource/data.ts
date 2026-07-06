@@ -11,7 +11,7 @@ export async function add(
     config?: object | null
 ): Promise<void> {
     await connection.query(
-        "INSERT INTO resource_has_resource (code, source_resource_uuid, source_resource, target_resource_uuid, target_resource, config) VALUES (?, ?, ?, ?, ?, ?)",
+        "INSERT INTO resource_has_resource (code, source_resource_uuid, source_resource, target_resource_uuid, target_resource, config) VALUES ($1, $2, $3, $4, $5, $6)",
         [
             code,
             sourceResourceUuid,
@@ -32,14 +32,13 @@ export async function remove(
     limit?: number
 ): Promise<void> {
     await connection.query(
-        `DELETE FROM resource_has_resource WHERE source_resource_uuid=? AND source_resource=? AND target_resource_uuid=? AND target_resource=? AND code=?${limit ? ` LIMIT ${limit}` : ""}`,
+        "DELETE FROM resource_has_resource WHERE source_resource_uuid = $1 AND source_resource = $2 AND target_resource_uuid = $3 AND target_resource = $4 AND code = $5" + limit ? ` LIMIT ${limit}` : "",
         [
             sourceResourceUuid,
             sourceResource,
             targetResourceUuid,
             targetResource,
-            code,
-            limit
+            code
         ]
     );
 }

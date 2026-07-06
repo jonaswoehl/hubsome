@@ -1,4 +1,4 @@
-<details class="tile" data-complete="{{#if setting.core.link.root.url}}true{{else}}false{{/if}}" {{#unless setting.core.link.root.url}}open{{/unless}}>
+<details id="link" class="tile" data-complete="{{#if setting.core.link.root.url}}true{{else}}false{{/if}}" {{#unless setting.core.link.root.url}}open{{/unless}}>
     <summary>
         <h2>
             <span>Erreichbarkeit</span>
@@ -22,7 +22,7 @@
         </button>
     </form>
 </details>
-<details class="tile" data-complete="{{#if user}}true{{else}}false{{/if}}" {{#unless user}}open{{/unless}}>
+<details id="user" class="tile" data-complete="{{#if user}}true{{else}}false{{/if}}" {{#unless user}}open{{/unless}}>
     <summary>
         <h2>
             <span>{{terminology type="resource" term="user"}}</span>
@@ -51,7 +51,7 @@
         </button>
     </form>
 </details>
-<details class="tile" data-complete="{{#if mailbox}}true{{else}}false{{/if}}" {{#unless mailbox}}open{{/unless}}>
+<details id="mailbox" class="tile" data-complete="{{#if mailbox}}true{{else}}false{{/if}}" {{#unless mailbox}}open{{/unless}}>
     <summary>
         <h2>
             <span>Postfach</span>

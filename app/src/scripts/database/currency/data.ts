@@ -15,7 +15,7 @@ export async function create(
         created_by
     } = currencyData;
     await connection.query(
-        "INSERT INTO currency (uuid, name, iso_code, symbol, created_by) VALUES (?, ?, ?, ?, ?)",
+        "INSERT INTO currency (uuid, name, iso_code, symbol, created_by) VALUES ($1, $2, $3, $4, $5)",
         [uuid, name, iso_code, symbol, created_by]
     );
     return uuid;
@@ -24,9 +24,9 @@ export async function create(
 export async function get(
     currencyUuid: ResourceUUID
 ): Promise<CurrencyRaw | null> {
-    const [rows] = await connection.query<CurrencyRaw[]>(
-        "SELECT * FROM currency WHERE uuid=?",
+    const result = await connection.query<CurrencyRaw>(
+        "SELECT * FROM currency WHERE uuid = $1",
         [currencyUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }

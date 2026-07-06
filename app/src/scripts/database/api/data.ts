@@ -101,11 +101,11 @@ export class InitConfig {
 }
 
 export async function get(apiUuid: ResourceUUID): Promise<APIRaw | null> {
-    const [rows] = await connection.query<APIRaw[]>(
-        "SELECT * FROM api WHERE uuid=?",
+    const result = await connection.query<APIRaw>(
+        "SELECT * FROM api WHERE uuid = $1",
         [apiUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function create(apiData: APIInsert): Promise<ResourceUUID> {
@@ -126,7 +126,7 @@ export async function create(apiData: APIInsert): Promise<ResourceUUID> {
         }
     }
     await connection.query(
-        "INSERT INTO api (uuid, token_uuid, name, description, rate_limit, resource, resource_uuid, config, active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO api (uuid, token_uuid, name, description, rate_limit, resource, resource_uuid, config, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
         [
             uuid,
             token_uuid,
@@ -162,7 +162,7 @@ export async function update(apiData: APIUpdate): Promise<void> {
         config.property.exclude = null;
     }
     await connection.query(
-        "UPDATE api SET name=?, description=?, rate_limit=?, resource=?, resource_uuid=?, config=?, active=?, updated_by=? WHERE uuid=?",
+        "UPDATE api SET name = $1, description = $2, rate_limit = $3, resource = $4, resource_uuid = $5, config = $6, active = $7, updated_by = $8 WHERE uuid = $9",
         [
             name,
             description,
@@ -180,11 +180,11 @@ export async function update(apiData: APIUpdate): Promise<void> {
 export async function updateToken(apiData: API): Promise<void> {
     const { uuid, token_uuid, updated_by } = apiData;
     await connection.query(
-        "UPDATE api SET token_uuid=?, updated_by=? WHERE uuid=?",
+        "UPDATE api SET token_uuid = $1, updated_by = $2 WHERE uuid = $3",
         [token_uuid, updated_by, uuid]
     );
 }
 
 export async function remove(apiUuid: ResourceUUID): Promise<void> {
-    await connection.query("DELETE FROM api WHERE uuid=?", [apiUuid]);
+    await connection.query("DELETE FROM api WHERE uuid = $1", [apiUuid]);
 }

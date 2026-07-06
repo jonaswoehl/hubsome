@@ -6,12 +6,8 @@ import type {
     Setting
 } from "@types";
 
-import * as databaseFile from "@src/scripts/database/file/index.js";
-import * as databaseSetting from "@src/scripts/database/setting/index.js";
-import * as databaseBusiness from "@src/scripts/database/business/index.js";
-import * as databaseCurrency from "@src/scripts/database/currency/index.js";
-import * as databaseTaxRate from "@src/scripts/database/tax_rate/index.js";
-import * as databaseUnit from "@src/scripts/database/unit/index.js";
+import database from "@src/scripts/database/index.js";
+
 import {
     extend as sharedExtend,
     getParent as sharedGetParent
@@ -21,14 +17,6 @@ import {
     markField
 } from "@src/scripts/database/field/shared.js";
 import { get } from "@src/scripts/core/cache/core.js";
-const database = {
-    business: databaseBusiness,
-    currency: databaseCurrency,
-    tax_rate: databaseTaxRate,
-    unit: databaseUnit,
-    file: databaseFile,
-    setting: databaseSetting
-};
 
 export const extendableResources: ExtendableResource[] = [
     {

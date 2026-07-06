@@ -24,11 +24,11 @@ export class Init implements SettingCoreSocial {
 }
 
 export async function get(): Promise<SettingCoreSocial> {
-    const [rows] = await connection.query<SettingRaw[]>(
-        "SELECT * FROM setting WHERE kind=? AND type=?",
+    const result = await connection.query<SettingRaw>(
+        "SELECT * FROM setting WHERE kind = $1 AND type = $2",
         ["core", "social"]
     );
-    const settingRow = rows.at(0);
+    const settingRow = result.rows.at(0);
     if (!settingRow?.data || settingRow.type !== "social") {
         throw "can not find setting data";
     }
@@ -38,7 +38,7 @@ export async function get(): Promise<SettingCoreSocial> {
 
 export async function update(socialData: SettingCoreSocial): Promise<void> {
     await connection.query(
-        "UPDATE setting SET data=? WHERE kind=? AND type=?",
-        [JSON.stringify(socialData), "core", "social"]
+        "UPDATE setting SET data = $1 WHERE kind = $2 AND type = $3",
+        [socialData, "core", "social"]
     );
 }

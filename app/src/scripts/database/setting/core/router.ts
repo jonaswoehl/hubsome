@@ -12,11 +12,11 @@ export class Init implements SettingCoreRouter {
 }
 
 export async function get(): Promise<SettingCoreRouter> {
-    const [rows] = await connection.query<SettingRaw[]>(
-        "SELECT * FROM setting WHERE kind=? AND type=?",
+    const result = await connection.query<SettingRaw>(
+        "SELECT * FROM setting WHERE kind = $1 AND type = $2",
         ["core", "router"]
     );
-    const settingRow = rows.at(0);
+    const settingRow = result.rows.at(0);
     if (!settingRow?.data || settingRow.type !== "router") {
         throw "can not find setting data";
     }

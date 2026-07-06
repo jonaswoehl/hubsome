@@ -9,11 +9,11 @@ import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 
 export async function get(cartUuid: ResourceUUID): Promise<CartRaw | null> {
-    const [rows] = await connection.query<CartRaw[]>(
-        "SELECT * FROM cart WHERE uuid=?",
+    const result = await connection.query<CartRaw>(
+        "SELECT * FROM cart WHERE uuid = $1",
         [cartUuid]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function getByResource(
@@ -21,11 +21,11 @@ export async function getByResource(
     resourceUuid: ResourceUUID,
     identifier?: string
 ): Promise<CartRaw | null> {
-    const [rows] = await connection.query<CartRaw[]>(
-        "SELECT * FROM cart WHERE resource=? AND resource_uuid=? AND identifier=?",
+    const result = await connection.query<CartRaw>(
+        "SELECT * FROM cart WHERE resource = $1 AND resource_uuid = $2 AND identifier = $3",
         [resource, resourceUuid, identifier ?? null]
     );
-    return rows.length > 0 ? (rows.at(0) ?? null) : null;
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
 export async function create(cartData: CartInsert): Promise<ResourceUUID> {
@@ -36,18 +36,18 @@ export async function create(cartData: CartInsert): Promise<ResourceUUID> {
         resource_uuid
     } = cartData;
     await connection.query(
-        "INSERT INTO cart (uuid, identifier, resource_uuid, resource) VALUES (?, ?, ?, ?)",
+        "INSERT INTO cart (uuid, identifier, resource_uuid, resource) VALUES ($1, $2, $3, $4)",
         [uuid, identifier, resource_uuid, resource]
     );
     return uuid;
 }
 
 export async function updateTimestamp(uuid: ResourceUUID): Promise<void> {
-    await connection.query("UPDATE cart SET updated_at=NOW() WHERE uuid=?", [
+    await connection.query("UPDATE cart SET updated_at=NOW() WHERE uuid = $1", [
         uuid
     ]);
 }
 
 export async function remove(cartUuid: ResourceUUID): Promise<void> {
-    await connection.query("DELETE FROM cart WHERE uuid=?", [cartUuid]);
+    await connection.query("DELETE FROM cart WHERE uuid = $1", [cartUuid]);
 }

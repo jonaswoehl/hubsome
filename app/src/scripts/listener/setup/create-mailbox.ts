@@ -27,5 +27,7 @@ export default async function (target: ListenerTarget[], options: Record<string,
             await hook["setup/complete"]();
         } catch (error) {}
         await client.refresh();
-    } catch (error) {}
+    } catch (error) {
+        console.log(error)
+    }
 }

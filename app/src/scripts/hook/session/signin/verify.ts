@@ -22,18 +22,12 @@ export default async function (
     resource: ResourceIdentifier;
     token: Token;
 }> {
-    // verify the token
-    // if it is invalid, throw an error
-    try {
-        await database.token.data.verify(token);
-    } catch (error) {
-        throw new shared.status.Status(403);
-    }
     const tokenData = await database.token.data.getByToken(token);
     if (!tokenData) {
-        throw `can not find token ${token}`;
+        // no token was found, so the request is invalid
+        throw new shared.status.Status(403, "invalid token");
     }
-    const tokenExtended = await database.token.shared.extend(tokenData);
+    const tokenExtended = database.token.shared.extend(tokenData);
     // avoid tracking of signin event if the token was generated as part of the impersonation from the backend
     if (
         tokenExtended.config === null ||
