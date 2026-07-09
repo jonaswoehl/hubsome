@@ -19,6 +19,7 @@ import core from "@src/scripts/core/index.js";
 
 import routeArticle from "./article.js";
 import routeStatus from "./status.js";
+import routeHealth from "./health.js";
 import routeOrder from "./order.js";
 import routeBusiness from "./business.js";
 import routeLinkage from "./linkage.js";
@@ -56,6 +57,10 @@ const speedLimit = slowDown({
     }
 });
 router.use(speedLimit);
+
+// public
+// does not require an auth bearer token
+router.use("/health", routeHealth);
 
 // ----------
 // permissions
