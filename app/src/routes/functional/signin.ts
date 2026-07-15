@@ -27,14 +27,14 @@ import { Status } from "@src/scripts/shared/status.js";
  * user: <form action="/signin/user" method="post"></form>
  */
 router.post(
-    "/:target?",
+    "/",
     bodyParser.urlencoded({ extended: true }),
-    async function (req: HTTPRequest, res: HTTPResponse, next: NextFunction) {
+    async function (req: HTTPRequest<{}, {}, { email: string }, { target: Exclude<Environment, "api">, redirect?: string }>, res: HTTPResponse, next: NextFunction) {
         const themeActive = core.cache.theme.get("data");
         if (!themeActive) {
             throw "can not get active theme";
         }
-        const target: "frontend" | "backend" = req.params.target ?? "frontend";
+        const target: "frontend" | "backend" = req.query.target ?? "frontend";
         const viewDirectory =
             target === "backend"
                 ? "views"
@@ -90,12 +90,15 @@ router.post(
  * member: https://[domain]/signin/[token]
  * user: https://[domain]/signin/[token]
  */
-router.get("/:token", async function (req, res) {
+router.get("/", async function (req: HTTPRequest<{}, {}, {}, { token: string }>, res) {
     try {
+        if (!req.query.token) {
+            throw "no token provided"
+        }
         const setting = core.cache.core.get<Setting>("setting");
         const { issuer, resource, token } = await hook["session/signin/verify"](
             req.sessionID,
-            req.params.token
+            req.query.token
         );
         const target = resource === "user" ? "backend" : "frontend";
         if (target === "frontend" && "guest" in req.session) {

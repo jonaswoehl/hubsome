@@ -7,6 +7,7 @@ import type { QueryResultRow } from "pg";
 import type { CpuInfo } from "os";
 import type { Buffer } from "buffer";
 import type { Request, Response, Router } from "express";
+import type { ParamsDictionary, Query } from "express-serve-static-core";
 import type { Stats } from "fs";
 import type { IncomingMessage } from "http";
 import type { Engine } from "@src/scripts/core/engine/index.js";
@@ -2951,7 +2952,13 @@ export interface TemplateUpdate {
     updated_by: Template["updated_by"];
 }
 
-export type HTTPRequest = Request<any, any, any, any>;
+export type HTTPRequest<
+  P = ParamsDictionary,
+  ResBody = any,
+  ReqBody = any,
+  ReqQuery = Query,
+  Locals extends Record<string, any> = Record<string, any>
+> = Request<P, ResBody, ReqBody, ReqQuery, Locals>;
 
 // export interface HTTPRequest extends Request {
 //     sessionID: SessionId;
