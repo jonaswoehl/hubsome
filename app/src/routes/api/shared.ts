@@ -161,7 +161,7 @@ export async function extendExtensionData(
 }
 
 export async function registerExtensionData(
-    req: HTTPRequest,
+    req: HTTPRequest<{ endpoint: string, action: string }>,
     res: HTTPResponse
 ): Promise<HTTPResponse> {
     try {

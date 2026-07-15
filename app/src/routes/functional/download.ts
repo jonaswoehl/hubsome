@@ -12,7 +12,7 @@ import file from "@src/scripts/file/index.js";
 import hook from "@src/scripts/hook/index.js";
 import { getResourceByKey } from "@src/scripts/core/cache/core.js";
 
-router.get("/:uuid", async function (req: HTTPRequest, res: HTTPResponse) {
+router.get("/:uuid", async function (req: HTTPRequest<{ uuid: string }>, res: HTTPResponse) {
     try {
         // get the data for the requested file from the database
         const fileData = await database.file.data.get(req.params.uuid);

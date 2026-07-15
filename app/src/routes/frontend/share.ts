@@ -9,7 +9,7 @@ import database from "@src/scripts/database/index.js";
 import shared from "@src/scripts/shared/index.js";
 import core from "@src/scripts/core/index.js";
 
-router.get("/:token", async function (req: HTTPRequest, res: HTTPResponse) {
+router.get("/:token", async function (req: HTTPRequest<{ token: string }, {}, {}, { path?: string }>, res: HTTPResponse) {
     const themeActive = core.cache.theme.get("data");
     if (!themeActive) {
         throw "no active theme found";
@@ -42,6 +42,9 @@ router.get("/:token", async function (req: HTTPRequest, res: HTTPResponse) {
         let resourceDataPathTree;
         if (pathRequest !== null && pathRequest !== "/") {
             const fileName = pathRequest.split("/").pop();
+            if (!fileName) {
+                throw "unable to get file name"
+            }
             const filePathRequest = path.join(
                 resourceData.path,
                 resourceData.name,

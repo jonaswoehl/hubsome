@@ -168,7 +168,7 @@ router.get("/*", async function (req: HTTPRequest, res: HTTPResponse) {
     if (!localeAssigned) {
         throw "no locale assigned";
     }
-    const routeItem = shared.slug.getRouteItem(req.params["0"], localeAssigned);
+    const routeItem = shared.slug.getRouteItem(req.params["0"] ?? "", localeAssigned);
     let { slug, param, valid } = shared.slug.extractFromRouteItem(routeItem);
     switch (slug) {
         case "index":

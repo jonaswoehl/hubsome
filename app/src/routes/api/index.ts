@@ -16,6 +16,7 @@ import shared from "@src/scripts/shared/index.js";
 import * as apiShared from "@src/routes/api/shared.js";
 import route from "@src/scripts/route/index.js";
 import core from "@src/scripts/core/index.js";
+import locale from "@src/scripts/locale/index.js";
 
 import routeArticle from "./article.js";
 import routeStatus from "./status.js";
@@ -69,7 +70,7 @@ router.use("/health", routeHealth);
 router.use(
     "/:endpoint/:action?",
     async function (
-        req: HTTPRequest,
+        req: HTTPRequest<{ endpoint: string, action?: string }>,
         res: HTTPResponse,
         next: NextFunction
     ): Promise<HTTPResponse | void> {
@@ -235,7 +236,7 @@ router.use("/media", routeMedia);
 
 router.get(
     "/:resource/status",
-    function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): HTTPResponse | void {
+    function (req: HTTPRequest< { resource: string }>, res: HTTPResponse, next: NextFunction): HTTPResponse | void {
         if (!res.locals.restricted) {
             next();
             return;
@@ -264,7 +265,7 @@ router.get(
 router.use(
     "/:resource/*",
     async function (
-        req: HTTPRequest,
+        req: HTTPRequest<{ resource: string }>,
         res: HTTPResponse,
         next: NextFunction
     ): Promise<HTTPResponse | void> {
@@ -373,8 +374,7 @@ router.use(async function (req: HTTPRequest, res: HTTPResponse, next: NextFuncti
 
 router.use(limit);
 
-/*
-router.use("/:resource/*", async function(req, res, next) {
+router.use("/:resource/*", async function(req: HTTPRequest<{}, {}, {}, { locale?: string }>, res, next) {
     try {
         if (req.query.locale && !locale.request.isLocaleSupported(req.query.locale)) {
             throw "locale is not supported"
@@ -389,7 +389,6 @@ router.use("/:resource/*", async function(req, res, next) {
         })
     }
 })
-*/
 
 router.use("/article", routeArticle);
 router.use("/business", routeBusiness);
@@ -398,7 +397,7 @@ router.use("/order", routeOrder);
 router.use(
     "/:endpoint/:action",
     bodyParser.json({ limit: "50mb" }),
-    async function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): Promise<void> {
+    async function (req: HTTPRequest<{ endpoint: string, action: string }>, res: HTTPResponse, next: NextFunction): Promise<void> {
         try {
             await api.shared.registerExtensionData(req, res);
         } catch (error) {
