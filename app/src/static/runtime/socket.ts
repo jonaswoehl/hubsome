@@ -122,7 +122,9 @@ export class SocketClient {
                         this.data = this.parsePacket(packetContent)
                         break;
                     case 5:
-                        this.uuid = packetHeader.replace(regexType, "").replace(/^,/gm, "");
+                        const [ uuid, route ] = packetHeader.replace(regexType, "").split(",").slice(1);
+                        this.uuid = uuid;
+                        this.route = route;
                         this.data = this.parsePacket(packetContent)
                         break;
                     case 7:
@@ -257,9 +259,9 @@ export class SocketClient {
                 for (const callback of this.onAnyQueue.values()) {
                     setTimeout(function () {
                         if (packetData) {
-                            callback(...packetData)
+                            callback(packetRoute, ...packetData)
                         } else {
-                            callback()
+                            callback(packetRoute)
                         }
                     }, 0);
                 };

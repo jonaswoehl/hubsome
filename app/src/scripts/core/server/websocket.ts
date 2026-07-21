@@ -764,10 +764,12 @@ export class Server implements SocketServer {
             type: 5;
             uuid: UUID;
             data: any;
-            constructor(callbackUuid: UUID, callbackData: any) {
+            route: string;
+            constructor(callbackUuid: UUID, route: string, callbackData: any) {
                 this.type = 5;
                 this.uuid = callbackUuid;
                 this.data = callbackData;
+                this.route = route;
             }
         }
 
@@ -864,6 +866,7 @@ export class Server implements SocketServer {
         }
 
         const processCallbackArguments = (
+            route: string,
             data: any,
             clientUuid?: ClientUUID | null
         ) => {
@@ -877,6 +880,7 @@ export class Server implements SocketServer {
                     dataProcessed.push(
                         function (...data: any) {
                             emitCallback(
+                                route,
                                 clientUuid,
                                 item.replace(regexCallback, ""),
                                 data
@@ -902,11 +906,12 @@ export class Server implements SocketServer {
         };
 
         const emitCallback = (
+            route: string,
             clientUuid: ClientUUID,
             callbackUuid: UUID,
             data: any
         ) => {
-            registerEmit(clientUuid, new CallbackPacket(callbackUuid, data));
+            registerEmit(clientUuid, new CallbackPacket(callbackUuid, route, data));
         };
 
         const executeEmit = (emitUuid: UUID) => {
@@ -940,7 +945,7 @@ export class Server implements SocketServer {
                     if (!(packet instanceof CallbackPacket)) {
                         throw "";
                     }
-                    result += `,${packet.uuid}`;
+                    result += `,${packet.uuid},${packet.route}`;
                     break;
                 case 7:
                     if (!(packet instanceof ReceiveProgressPacket)) {
@@ -1144,6 +1149,7 @@ export class Server implements SocketServer {
                 : null;
             // process and prepare the arguments for the server-side "on" listener
             const callbackArguments = processCallbackArguments(
+                route,
                 data,
                 clientUuid
             );
