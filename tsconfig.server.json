@@ -12,6 +12,6 @@
         "app/src/**/*.ts"
     ],
     "exclude": [
-        "app/src/static/runtime/**/*"
+        "app/src/static/**/*"
     ]
 }

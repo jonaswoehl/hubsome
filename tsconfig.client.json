@@ -2,15 +2,16 @@
     "extends": "./tsconfig.base.json",
     "compilerOptions": {
         "lib": [
-            "esnext",
-            "dom"
+            "DOM",
+            "DOM.Iterable",
+            "ESNext"
         ],
         "types": [],
         "declarationMap": false,
         "sourceMap": false
     },
     "include": [
-        "app/src/static/runtime/**/*.ts"
+        "app/src/static/**/*.ts"
     ],
     "references": [
         {
