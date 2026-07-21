@@ -1,0 +1,319 @@
+.editor {
+    /* background-color: var(--color-primary-shade-1);
+    padding: 1rem;
+    border-radius: var(--border-radius-regular);
+    overflow-y: scroll; */
+
+    &>.input {
+        display: grid;
+        grid-template-columns: 2rem 1fr;
+        gap: 0.5rem;
+    }
+
+    .editor-card-select {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 1rem 2rem;
+        width: fit-content;
+        box-shadow: var(--box-shadow-regular);
+        border-radius: var(--border-radius-regular);
+        position: fixed;
+        background-color: var(--color-primary-light);
+        z-index: 3;
+
+        &.hidden {
+            display: none;
+        }
+
+        & section {
+
+            & .title {
+                font-size: 0.8rem;
+                font-weight: 200;
+                text-transform: uppercase;
+            }
+
+            & ul {
+                list-style-type: none;
+
+                & li {
+                    cursor: pointer;
+                }
+            }
+        }
+    }
+
+    .editor-card-container {
+        display: grid;
+        grid-template-columns: subgrid;
+        grid-column: 1 / -1;
+        position: relative;
+
+        &>svg {
+            grid-column: 1;
+            max-height: 1rem;
+            width: 100%;
+            opacity: 0.5;
+            margin-bottom: 1rem;
+        }
+
+
+
+        & > .actions {
+            display: flex;
+            flex-direction: row;
+            gap: 0.25rem;
+            background-color: var(--color-primary-light);
+            padding: 0.25rem 1rem;
+            border-radius: var(--border-radius-regular);
+            position: absolute;
+            bottom: calc(100% + 0rem);
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: opacity var(--transition-regular);
+            pointer-events: none;
+            color: var(--color-primary-dark);
+            box-shadow: var(--box-shadow-regular);
+
+            & button {
+                padding: 0.25rem;
+                border-radius: unset;
+                border: unset;
+
+                &.hidden {
+                    display: none;
+                }
+            }
+        }
+
+        &:hover .actions, .actions:hover {
+            opacity: 1;
+            pointer-events: unset;
+        }
+
+        & .editor-card {
+            --padding: 1rem;
+            margin: 0.2rem 0;
+            padding: var(--padding);
+            border-radius: var(--border-radius-regular);
+            grid-column: 2;
+            position: relative;
+            transition: opacity var(--transition-regular);
+            
+            &.minimized {
+                max-height: 2rem;
+                overflow-y: scroll;
+                opacity: 0.25;
+            }
+
+            &[data-type="separator"] {
+                padding: calc(var(--padding) / 2) 0;
+            }
+
+            /* &[data-type="markdown"] {
+                padding: calc(var(--padding) / 2) 0;
+            } */
+
+            &[data-kind="code"] .preview {
+                & .hl-comment {
+                    color: hsl(0, 0%, 25%);
+                }
+            }
+
+            &[data-type="html"] .preview {
+                & .hl-tag {
+                    color: hsl(221, 68%, 34%);
+                }
+
+                & .hl-attribute-key {
+                    color: green;
+                }
+
+                & .hl-attribute-value {
+                    color: green;
+                }
+
+                & .hl-handlebars {
+                    color: yellow;
+                }
+            }
+
+            &[data-type="css"] .preview {
+                & .hl-tag {
+                    color: hsl(221, 68%, 34%);
+                }
+
+                & .hl-attribute-key {
+                    color: green;
+                }
+
+                & .hl-attribute-value {
+                    color: green;
+                }
+
+                & .hl-handlebars {
+                    color: yellow;
+                }
+
+                & .hl-pseudo {
+                    color: hsl(280, 70%, 60%); /* Ein schönes Lila, oder deine Wunschfarbe */
+                }
+            }
+
+            &[data-type="js"] .preview {
+                & .hl-function {
+                    color: hsl(221, 68%, 34%);
+                }
+
+                & .hl-string {
+                    color: green;
+                }
+
+                & .hl-number {
+                    color: green;
+                }
+
+                & .hl-keyword {
+                    color: yellow;
+                }
+
+                & .hl-variable {
+                    color: red;
+                }
+            }
+
+            &[data-type="markdown"] .preview {
+                & .hl-heading {
+                    color: hsl(221, 68%, 34%);
+                    font-weight: bold;
+                }
+                
+                & .hl-bold {
+                    font-weight: bold;
+                    color: var(--color-primary-dark);
+                }
+                
+                & .hl-italic {
+                    font-style: italic;
+                }
+                
+                & .hl-code-block, 
+                & .hl-code-inline {
+                    color: hsl(250, 60%, 50%); /* Lila für Code */
+                }
+                
+                & .hl-quote {
+                    color: hsl(0, 0%, 50%);
+                    font-style: italic;
+                }
+                
+                & .hl-list {
+                    color: hsl(221, 68%, 34%);
+                }
+                
+                & .hl-link-text {
+                    color: hsl(200, 80%, 40%);
+                }
+                
+                & .hl-link-url {
+                    color: hsl(0, 0%, 60%);
+                }
+            }
+
+            &:focus {
+                outline: none;
+            }
+
+            &[data-kind="code"] {
+                background-color: var(--color-primary-dark);
+                color: var(--color-primary-light);
+            }
+
+            & textarea {
+                resize: none;
+                padding: unset;
+                border: unset;
+                caret-color: var(--color-primary-dark);
+                outline: unset;
+                field-sizing: content;
+            }
+
+            &:not([data-type="separator"]) {
+
+                & .content,
+                .preview {
+                    /* Verhindert, dass aufeinanderfolgende Leerzeichen zu einem kollabieren */
+                    /* und respektiert Zeilenumbrüche strikt */
+                    white-space: pre-wrap;
+                    word-wrap: break-word;
+
+                    /* Wichtig für Code-Editoren: Eine Schriftart mit fester Breite */
+                    font-family: monospace;
+
+                    /* Optional: Falls sie übereinander liegen, müssen beide exakt gleiche Line-Heights haben */
+                    line-height: 1.5;
+                    font-size: 0.8rem;
+                }
+
+                & .content:focus {
+                    outline: none;
+                }
+
+                & .preview {
+                    position: absolute;
+                    top: var(--padding);
+                    left: var(--padding);
+                    pointer-events: none;
+                }
+
+                /* --- NEU: Styles für aktivierte Zeilennummern --- */
+                & .line-numbers {
+                    display: none;
+                }
+
+                &.has-line-numbers {
+
+                    & .content,
+                    & .preview {
+                        /* Das linke Padding erhöhen, um Platz für die Leiste zu machen */
+                        padding-left: 3rem;
+                    }
+
+                    & .line-numbers {
+                        display: block;
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        bottom: 0;
+                        width: 2.5rem;
+
+                        /* Das Padding oben und unten muss identisch zu .content und .preview sein (1rem)! */
+                        padding: var(--padding) calc(var(--padding) / 2) var(--padding) 0;
+
+                        text-align: right;
+                        color: #6e7681;
+                        /* Eine dezente graue Farbe für die Zahlen */
+                        border-right: 1px solid rgba(255, 255, 255, 0.1);
+                        /* Optionaler Trennstrich */
+
+                        /* Typografie muss EXAKT der Typografie des Codes entsprechen */
+                        font-family: monospace;
+                        line-height: 1.5;
+                        font-size: 0.8rem;
+
+                        /* Verhindert, dass man die Zahlen markieren kann */
+                        user-select: none;
+                        pointer-events: none;
+                        z-index: 3;
+                        overflow: hidden;
+                    }
+                }
+            }
+        }
+    }
+
+}

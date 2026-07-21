@@ -72,14 +72,17 @@ export default async function (
             throw "page is missing slug";
         }
         if (options?.file) {
+            pageUpdated.content = [];
             for (const property of ["html", "css", "js"] as const) {
                 if (!options.file[property]) {
                     continue;
                 }
-                pageUpdated[property] =
-                    (await fs.readFile(options.file[property], {
+                pageUpdated.content.push({
+                    type: property,
+                    data: (await fs.readFile(options.file[property], {
                         encoding: "utf-8"
-                    })) ?? null;
+                    })) ?? null
+                })
             }
         }
         if (pageCurrent) {

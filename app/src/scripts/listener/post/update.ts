@@ -17,9 +17,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             uuid,
             slug: getValueFromTarget("slug", target, "string"),
             title: getValueFromTarget("title", target, "string"),
-            html: getValueFromTarget("html", target, "string"),
-            css: getValueFromTarget("css", target, "string"),
-            js: getValueFromTarget("js", target, "string"),
+            content: JSON.parse(getValueFromTarget("content", target, "string")),
             meta_title: getValueFromTarget("meta_title", target, "string"),
             meta_description: getValueFromTarget("meta_description", target, "string"),
             excerpt: getValueFromTarget("excerpt", target, "string"),
@@ -46,7 +44,8 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                 return [...(internal ?? []), ...(external ?? [])]
             })(),
             policy: getValueFromTarget<string | null>("policy", target, "string")?.split(",") ?? null,
-            collection: getValueFromTarget<string | null>("collection", target, "string")?.split(",") ?? null
+            collection: getValueFromTarget<string | null>("collection", target, "string")?.split(",") ?? null,
+            author: getValueFromTarget<string | null>("author", target, "string")?.split(",") ?? null
         };
         for (const item of target) {
             if (!item.attributes.name) {

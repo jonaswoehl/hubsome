@@ -636,11 +636,6 @@ summary {
     }
 }
 
-/* --- site editor */
-.editor {
-    height: 50vh;
-}
-
 input[type="checkbox"] {
     appearance: none;
     padding: unset;

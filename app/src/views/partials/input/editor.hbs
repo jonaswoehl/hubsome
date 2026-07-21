@@ -1,0 +1,107 @@
+<script type="module" src="{{asset (concat "scripts/editor.js?identifier=" identifier "&name=" name)}}"></script>
+<link rel="stylesheet" href="{{asset "stylesheets/editor.css"}}">
+
+<div id="{{identifier}}" class="editor">
+    <div class="input">
+        {{#if content}}
+            {{#foreach content}}
+                {{> (concat "card-" type)}}
+            {{/foreach}}
+        {{else}}
+            {{> card-markdown}}
+        {{/if}}
+    </div>
+    <input type="hidden" name="{{name}}">
+    {{!-- templates --}}
+    <template class="editor-card-template" data-type="html">
+        {{> card-html}}
+    </template>
+    <template class="editor-card-template" data-type="css">
+        {{> card-css}}
+    </template>
+    <template class="editor-card-template" data-type="js">
+        {{> card-js}}
+    </template>
+    <template class="editor-card-template" data-type="markdown">
+        {{> card-markdown}}
+    </template>
+    <template class="editor-card-template" data-type="separator">
+        {{> card-separator}}
+    </template>
+</div>
+
+{{#*inline "card-html"}}
+    <div class="editor-card-container">
+        {{{svg "icons/html.svg"}}}
+        {{> card-actions kind="code"}}
+        <div class="editor-card has-line-numbers" data-type="html" data-kind="code">
+            <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
+            <div class="preview"></div>
+            <input type="hidden" name="data-card" value="{{{string "raw" data}}}">
+        </div>
+    </div>
+{{/inline}}
+
+{{#*inline "card-css"}}
+    <div class="editor-card-container">
+        {{{svg "icons/css.svg"}}}
+        {{> card-actions kind="code"}}
+        <div class="editor-card has-line-numbers" data-type="css" data-kind="code">
+            <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
+            <div class="preview"></div>
+            <input type="hidden" name="data-card" value="{{{string "raw" data}}}">
+        </div>
+    </div>
+{{/inline}}
+
+{{#*inline "card-js"}}
+    <div class="editor-card-container">
+        {{{svg "icons/js.svg"}}}
+        {{> card-actions kind="code"}}
+        <div class="editor-card has-line-numbers" data-type="js" data-kind="code">
+            <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
+            <div class="preview"></div>
+            <input type="hidden" name="data-card" value="{{{string "raw" data}}}">
+        </div>
+    </div>
+{{/inline}}
+
+{{#*inline "card-markdown"}}
+    <div class="editor-card-container">
+        {{{svg "icons/markdown.svg"}}}
+        {{> card-actions}}
+        <div class="editor-card" data-type="markdown">
+            <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
+            <div class="preview"></div>
+            <input type="hidden" name="data-card" value="{{{string "raw" data}}}">
+        </div>
+    </div>
+{{/inline}}
+
+{{#*inline "card-separator"}}
+    <div class="editor-card-container">
+        {{{svg "icons/separator.svg"}}}
+        {{> card-actions}}
+        <div class="editor-card" data-type="separator">
+            <div class="content">
+                <hr>
+            </div>
+            <div class="preview"></div>
+            <input type="hidden" name="data-card">
+        </div>
+    </div>
+{{/inline}}
+
+{{#*inline "card-actions"}}
+    <div class="actions">
+        {{#has kind "===" "code"}}
+            <button type="button" data-action="toggle-line-numbers">{{{svg "icons/list-numbered.svg"}}}</button>
+        {{/has}}
+        <button type="button" data-action="minimize">{{{svg "icons/minimize.svg"}}}</button>
+        <button type="button" data-action="maximize">{{{svg "icons/maximize.svg"}}}</button>
+        <button type="button" data-action="add-card" data-option="before">{{{svg "icons/insert-before.svg"}}}</button>
+        <button type="button" data-action="add-card" data-option="after">{{{svg "icons/insert-after.svg"}}}</button>
+        <button type="button" data-action="drag-drop">{{{svg "icons/drag-drop.svg"}}}</button>
+        <button type="button" data-action="delete-card">{{{svg "icons/bin.svg"}}}</button>
+    </div>
+{{/inline}}

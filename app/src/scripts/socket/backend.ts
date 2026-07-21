@@ -3,7 +3,8 @@ import type {
     ResourceTable,
     ResourceUUID,
     SocketClient,
-    User
+    User,
+    EditorCard
 } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
@@ -28,6 +29,42 @@ export default function (
         }
         return await database.user.shared.extend(user);
     }
+
+    socket.on("editor/get-cards", (callback) => {
+        const cards: EditorCard[] = [
+            {
+                type: "html",
+                kind: "code",
+                title: "HTML",
+                editable: true
+            },
+            {
+                type: "css",
+                kind: "code",
+                title: "CSS",
+                editable: true
+            },
+            {
+                type: "js",
+                kind: "code",
+                title: "Javscript",
+                editable: true
+            },
+            {
+                type: "markdown",
+                kind: "text",
+                title: "Markdown",
+                editable: true
+            },
+            {
+                type: "separator",
+                kind: "element",
+                title: "Separator",
+                editable: false
+            }
+        ]
+        callback(cards)
+    })
 
     socket.on("editor/raw", async function (data, callback) {
         try {

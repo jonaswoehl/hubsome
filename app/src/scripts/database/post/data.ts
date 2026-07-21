@@ -18,9 +18,7 @@ export async function create(postData: PostInsert): Promise<ResourceUUID> {
         slug,
         title = null,
         excerpt = null,
-        html = null,
-        css = null,
-        js = null,
+        content = null,
         meta_title = null,
         meta_description = null,
         published = false,
@@ -33,14 +31,12 @@ export async function create(postData: PostInsert): Promise<ResourceUUID> {
         created_by
     } = postData;
     await connection.query(
-        "INSERT INTO post (uuid, slug, title, html, css, js, meta_title, meta_description, excerpt, published, featured, restricted, search_exclude, sitemap_exclude, param_allow, published_at, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)",
+        "INSERT INTO post (uuid, slug, title, content, meta_title, meta_description, excerpt, published, featured, restricted, search_exclude, sitemap_exclude, param_allow, published_at, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)",
         [
             uuid,
             slug,
             title,
-            html,
-            css,
-            js,
+            JSON.stringify(content),
             meta_title,
             meta_description,
             excerpt,
@@ -79,9 +75,7 @@ export async function update(postData: PostUpdate): Promise<void> {
         slug,
         title = null,
         excerpt = null,
-        html = null,
-        css = null,
-        js = null,
+        content = null,
         meta_title = null,
         meta_description = null,
         published = false,
@@ -94,13 +88,11 @@ export async function update(postData: PostUpdate): Promise<void> {
         updated_by
     } = postData;
     await connection.query(
-        "UPDATE post SET slug = $1, title = $2, html = $3, css = $4, js = $5, meta_title = $6, meta_description = $7, excerpt = $8, published = $9, restricted = $10, featured = $11, search_exclude = $12, sitemap_exclude = $13, param_allow = $14, published_at = $15, updated_by = $16 WHERE uuid = $17",
+        "UPDATE post SET slug = $1, title = $2, content = $3, meta_title = $4, meta_description = $5, excerpt = $6, published = $7, restricted = $8, featured = $9, search_exclude = $10, sitemap_exclude = $11, param_allow = $12, published_at = $13, updated_by = $14 WHERE uuid = $15",
         [
             slug,
             title,
-            html,
-            css,
-            js,
+            JSON.stringify(content),
             meta_title,
             meta_description,
             excerpt,

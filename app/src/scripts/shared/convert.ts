@@ -3,6 +3,7 @@ import { marked } from "marked";
 import prettier from "prettier";
 import { convert } from "html-to-text";
 import escapeHtml from "escape-html";
+import type { Page, Post } from "@src/types/index.js";
 
 /**
  * conerts an html string into markdownn
@@ -63,4 +64,55 @@ export async function prettify(input: string, format: "html"): Promise<string> {
             break;
     }
     return await prettier.format(input, options);
+}
+
+/**
+ * 
+ */
+export function compileSiteContent(content: (Page | Post)["content"]): {
+    html: string | null,
+    css: string | null,
+    js: string | null
+} {
+    if (!content) {
+        return {
+            html: null,
+            css: null,
+            js: null
+        }
+    }
+
+    let html: string[] = [];
+    let css: string[] = [];
+    let js: string[] = [];
+
+    for (const item of content) {
+        switch (item.type) {
+            case "html":
+                if (!item.data) continue
+                html.push(item.data);
+                break;
+            case "markdown":
+                if (!item.data) continue
+                html.push(markdownToHtml(item.data));
+                break;
+            case "css":
+                if (!item.data) continue
+                css.push(item.data);
+                break;
+            case "js":
+                if (!item.data) continue
+                js.push(item.data);
+                break;
+            case "separator":
+                html.push("<hr>");
+                break;
+        }
+    }
+
+    return {
+        html: html.length === 0 ? null : html.join("\n"),
+        css: html.length === 0 ? null : css.join("\n"),
+        js: html.length === 0 ? null : js.join("\n"),
+    }
 }

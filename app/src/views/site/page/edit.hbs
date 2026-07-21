@@ -1,5 +1,5 @@
 {{#get @root.page (concat "uuid:" connection.request.query.uuid)}}
-    <form {{on "submit" "page/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query])"}}>
+    <form {{on "submit" "page/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query], [name=data-card])"}}>
         {{> resource-edit-header}}
         {{> text/site_tips}}
         <div class="content-slider">
@@ -14,20 +14,7 @@
             <div>
                 <div>
                     <section class="tile">
-                        <div class="site-editor">
-                            <details open>
-                                <summary>HTML</summary>
-                                {{> input/editor-code name="html" language="html"}}
-                            </details>
-                            <details {{#has @root.connection.request.query.editor-css-open "===" "true"}}open{{/has}}>
-                                <summary>JS</summary>
-                                {{> input/editor-code name="js" language="js"}}
-                            </details>
-                            <details {{#has @root.connection.request.query.editor-css-open "===" "true"}}open{{/has}}>
-                                <summary>CSS</summary>
-                                {{> input/editor-code name="css" language="css"}}
-                            </details>
-                        </div>
+                        {{> input/editor identifier="page" name="content"}}
                     </section>
                     <section>
                         {{> locale-list}}

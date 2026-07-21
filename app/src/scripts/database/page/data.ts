@@ -25,9 +25,7 @@ export async function create(
         slug,
         title = null,
         description = null,
-        html = null,
-        css = null,
-        js = null,
+        content = null,
         meta_title = null,
         meta_description = null,
         restricted = false,
@@ -46,14 +44,12 @@ export async function create(
         }
     }
     await connection.query(
-        format("INSERT INTO %I (uuid, slug, title, html, css, js, description, meta_title, meta_description, restricted, published, search_exclude, sitemap_exclude, param_allow, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)", resourceCode ?? "page"),
+        format("INSERT INTO %I (uuid, slug, title, content, description, meta_title, meta_description, restricted, published, search_exclude, sitemap_exclude, param_allow, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)", resourceCode ?? "page"),
         [
             uuid,
             slug,
             title,
-            html,
-            css,
-            js,
+            JSON.stringify(content),
             description,
             meta_title,
             meta_description,
@@ -98,9 +94,7 @@ export async function update(
         slug = null,
         title = null,
         description = null,
-        html = null,
-        css = null,
-        js = null,
+        content = null,
         meta_title = null,
         meta_description = null,
         restricted = false,
@@ -111,14 +105,12 @@ export async function update(
         updated_by
     } = pageData;
     await connection.query(
-        format("UPDATE %I SET slug = $1, title = $2, description = $3, html = $4, css = $5, js = $6, meta_title = $7, meta_description = $8, restricted = $9, published = $10, search_exclude = $11, sitemap_exclude = $12, param_allow = $13, updated_by = $14 WHERE uuid = $15", resourceCode ?? "page"),
+        format("UPDATE %I SET slug = $1, title = $2, description = $3, content = $4, meta_title = $5, meta_description = $6, restricted = $7, published = $8, search_exclude = $9, sitemap_exclude = $10, param_allow = $11, updated_by = $12 WHERE uuid = $13", resourceCode ?? "page"),
         [
             slug,
             title,
             description,
-            html,
-            css,
-            js,
+            JSON.stringify(content),
             meta_title,
             meta_description,
             restricted,

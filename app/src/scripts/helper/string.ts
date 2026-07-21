@@ -11,7 +11,8 @@ export default function (
         | "slice"
         | "uppercase"
         | "lowercase"
-        | "limit",
+        | "limit"
+        | "raw",
     string: string,
     options: HelperOptions
 ): string | string[] | SafeString {
@@ -93,6 +94,8 @@ export default function (
                     break;
             }
             break;
+        case "raw":
+            return Handlebars.Utils.escapeExpression(string).replace(/\r?\n/g, '&#10;')
         default:
             throw "invalid method";
     }

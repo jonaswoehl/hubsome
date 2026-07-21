@@ -39,9 +39,7 @@ export function getLocalizeProperties(resource: string): string[] | null {
     if (!(resource in database)) {
         const resourceData = core.cache.core
             .get<Resource>("resource")
-            ?.find(function (item) {
-                return item.code === resource;
-            });
+            ?.find((item) => item.code === resource);
         if (!resourceData) {
             throw `no resource found for identifier ${resource}`;
         }
@@ -59,10 +57,16 @@ export function getLocalizeProperties(resource: string): string[] | null {
     for (const [key, value] of Object.entries(
         database[resourceToUse]?.setup?.column ?? {}
     )) {
-        if (!value.localize) {
-            continue;
+        switch (key) {
+            case "content":
+                if (!value.localize) continue
+                property.push("html")
+                break;
+            default:
+                if (!value.localize) continue
+                property.push(key);
+                break;
         }
-        property.push(key);
     }
     if (property.length === 0) {
         return null;

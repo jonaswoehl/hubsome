@@ -20,11 +20,19 @@ export const extendableResources: ExtendableResource[] = [
     {
         resource: "tag",
         code: "tag"
+    },
+    {
+        resource: "member",
+        code: "author"
     }
 ];
 
 export async function extend(postItem: PostRaw): Promise<Post> {
     await sharedExtend(postItem, "post", extendableResources);
+    const { html, css, js } = shared.convert.compileSiteContent(postItem.content);
+    postItem.html = html;
+    postItem.css = css;
+    postItem.js = js;
     try {
         postItem.js_minified = postItem.js
             ? await shared.minify.minifyJS(postItem.js)

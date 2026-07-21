@@ -547,7 +547,8 @@ export interface SocketClient {
     /** send a message on a particular route */
     emit: (
         route: string,
-        data: any
+        data: any,
+        callback?: (...data: any) => void
     ) => void;
     /** join a room */
     join: (
@@ -930,9 +931,7 @@ export interface PageRaw extends QueryResultRow {
     slug: Slug;
     title: string;
     description: string | null;
-    html: string;
-    css: string;
-    js: string;
+    content: EditorContent[];
     meta_title: string;
     meta_description: string;
     published: boolean;
@@ -954,6 +953,9 @@ export interface PageRawTemplate extends PageRaw {
 
 export interface Page extends PageRaw {
     url: string;
+    html: string;
+    css: string;
+    js: string;
     js_minified: string | null;
     css_minified: string | null;
     field: Field[] | null;
@@ -972,9 +974,7 @@ export interface PageInsert {
     slug: Page["slug"];
     title: Page["title"];
     description?: Page["description"];
-    html?: Page["html"];
-    css?: Page["css"];
-    js?: Page["js"];
+    content?: Page["content"];
     meta_title?: Page["meta_title"];
     meta_description?: Page["meta_description"];
     restricted?: Page["restricted"];
@@ -990,9 +990,7 @@ export interface PageTemplateInsert {
     slug: Page["slug"];
     title?: Page["title"];
     description?: Page["description"];
-    html?: Page["html"];
-    css?: Page["css"];
-    js?: Page["js"];
+    content?: Page["content"];
     meta_title?: Page["meta_title"];
     meta_description?: Page["meta_description"];
     restricted?: Page["restricted"];
@@ -1008,9 +1006,7 @@ export interface PageUpdate {
     slug?: Page["slug"];
     title?: Page["title"];
     description?: Page["description"];
-    html?: Page["html"];
-    css?: Page["css"];
-    js?: Page["js"];
+    content?: Page["content"];
     meta_title?: Page["meta_title"];
     meta_description?: Page["meta_description"];
     restricted?: Page["restricted"];
@@ -1033,9 +1029,7 @@ export interface PostRaw extends QueryResultRow {
     slug: Slug;
     title: string;
     excerpt: string | null;
-    html: string | null;
-    css: string | null;
-    js: string | null;
+    content: EditorContent[] | null;
     meta_title: string | null;
     meta_description: string | null;
     published: boolean;
@@ -1054,12 +1048,16 @@ export interface PostRaw extends QueryResultRow {
 
 export interface Post extends PostRaw {
     url: string;
+    html: string | null;
+    css: string | null;
+    js: string | null;
     js_minified: string | null;
     css_minified: string | null;
     _resource: "post";
     collection?: Collection[];
     field?: Field[] | null;
     tag?: Tag[] | null;
+    author?: Member[] | null;
 }
 
 export interface PostInsert {
@@ -1067,9 +1065,7 @@ export interface PostInsert {
     slug: Post["slug"];
     title?: Post["title"];
     excerpt?: Post["excerpt"];
-    html?: Post["html"];
-    css?: Post["css"];
-    js?: Post["js"];
+    content?: Post["content"];
     meta_title?: Post["meta_title"];
     meta_description?: Post["meta_description"];
     published?: Post["published"];
@@ -1087,9 +1083,7 @@ export interface PostUpdate {
     slug: Post["slug"];
     title?: Post["title"];
     excerpt?: Post["excerpt"];
-    html?: Post["html"];
-    css?: Post["css"];
-    js?: Post["js"];
+    content?: Post["content"];
     meta_title?: Post["meta_title"];
     meta_description?: Post["meta_description"];
     published?: Post["published"];
@@ -1102,6 +1096,7 @@ export interface PostUpdate {
     updated_by: Post["updated_by"];
     tag?: ResourceUUID[] | null;
     policy?: ResourceUUID[] | null;
+    author?: ResourceUUID[] | null;
     collection?: ResourceUUID[] | null;
     field?: ResourceFieldUpdate[] | null;
 }
@@ -3789,4 +3784,16 @@ export interface ResourceExportOptions {
     format: WorkbookFormat;
     data_format?: WorkbookDataFormat;
     text_format?: WorkbookTextFormat;
+}
+
+export type EditorContent = {
+    type: "html" | "css" | "js" | "markdown" | "separator";
+    data?: string | null;
+}
+
+export type EditorCard = {
+    type: EditorContent["type"];
+    kind: "code" | "text" | "element";
+    title: string;
+    editable: boolean;
 }

@@ -33,6 +33,10 @@ export async function extend(
     pageItem: PageRaw | PageRawTemplate
 ): Promise<Page | PageTemplate> {
     await sharedExtend(pageItem, "page", extendableResources);
+    const { html, css, js } = shared.convert.compileSiteContent(pageItem.content);
+    pageItem.html = html;
+    pageItem.css = css;
+    pageItem.js = js;
     try {
         pageItem.js_minified = pageItem.js
             ? await shared.minify.minifyJS(pageItem.js)

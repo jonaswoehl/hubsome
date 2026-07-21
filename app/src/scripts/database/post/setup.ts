@@ -31,18 +31,10 @@ const schema: DatabaseTableDefinition = {
             default: null,
             localize: true
         },
-        html: {
-            type: "TEXT",
+        content: {
+            type: "JSONB",
             default: null,
             localize: true
-        },
-        css: {
-            type: "TEXT",
-            default: null
-        },
-        js: {
-            type: "TEXT",
-            default: null
         },
         meta_title: {
             type: "TEXT",
