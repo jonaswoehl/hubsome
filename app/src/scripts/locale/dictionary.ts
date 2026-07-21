@@ -110,38 +110,35 @@ export async function indexSite(
     const localeDefault = locale.shared.getDefault();
     const propertytoLocalize = locale.shared.getLocalizeProperties(resource);
     for (const property of propertytoLocalize ?? []) {
-        if (item[property] !== null && item[property] !== "") {
-            const terms = extractTermsFromString(item[property]);
-            for (const term of terms) {
-                const existingLocale =
-                    await database.locale.data.getByResourceAndLocale(
-                        resource,
-                        item.uuid,
-                        property,
-                        localeDefault,
-                        term
-                    );
-                if (existingLocale) {
-                    const exists = localeExistingMap
-                        ? [...localeExistingMap.values()].find(function (item) {
-                              return (
-                                  item[localeDefault as keyof Locale] === term
-                              );
-                          })
-                        : false;
-                    if (exists && localeExistingMap) {
-                        localeExistingMap.delete(exists);
-                        continue;
-                    }
-                }
-                await database.locale.data.create({
+        if (!item[property]) {
+            continue
+        }
+        const terms = extractTermsFromString(item[property]);
+        for (const term of terms) {
+            const existingLocale =
+                await database.locale.data.getByResourceAndLocale(
                     resource,
-                    resource_uuid: item.uuid,
-                    resource_property: property,
-                    locale: localeDefault,
+                    item.uuid,
+                    property,
+                    localeDefault,
                     term
-                });
+                );
+            if (existingLocale) {
+                const exists = localeExistingMap
+                    ? [...localeExistingMap.values()].find((item) => item[localeDefault as keyof Locale] === term)
+                    : false;
+                if (exists && localeExistingMap) {
+                    localeExistingMap.delete(exists);
+                    continue;
+                }
             }
+            await database.locale.data.create({
+                resource,
+                resource_uuid: item.uuid,
+                resource_property: property,
+                locale: localeDefault,
+                term
+            });
         }
     }
     if (!fieldAll || !localeExistingMap) {
