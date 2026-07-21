@@ -558,7 +558,7 @@
         const buttonResourceCreate = document.querySelector("#toggle-{{resource_string}}-create");
         const overlayResourceCreate = document.querySelector("#overlay-{{resource_string}}-create");
         buttonResourceCreate.addEventListener("click", function() {
-            toggleOverlay(overlayResourceCreate, true)
+            window.toggleOverlay(overlayResourceCreate, true)
         });
         const buttonResourceImport = document.querySelector("#toggle-{{resource_string}}-import");
         if (buttonResourceImport) {
