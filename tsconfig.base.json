@@ -16,13 +16,12 @@
         "noUncheckedSideEffectImports": true,
         "moduleDetection": "force",
         "skipLibCheck": true,
-        "baseUrl": "./app/src",
         "paths": {
             "@src/*": [
-                "*"
+                "./app/src/*"
             ],
             "@types": [
-                "types/index.ts"
+                "./app/src/types/index.ts"
             ]
         }
     },
