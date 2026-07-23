@@ -1,9 +1,4 @@
 .editor {
-    /* background-color: var(--color-primary-shade-1);
-    padding: 1rem;
-    border-radius: var(--border-radius-regular);
-    overflow-y: scroll; */
-
     &>.input {
         display: grid;
         grid-template-columns: 2rem 1fr;
@@ -61,7 +56,7 @@
 
 
 
-        & > .actions {
+        &>.actions {
             display: flex;
             flex-direction: row;
             gap: 0.25rem;
@@ -103,7 +98,8 @@
             opacity: 0.4;
         }
 
-        &:hover .actions, .actions:hover {
+        &:hover .actions,
+        .actions:hover {
             opacity: 1;
             pointer-events: unset;
         }

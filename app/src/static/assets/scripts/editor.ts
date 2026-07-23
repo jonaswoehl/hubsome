@@ -397,7 +397,7 @@ function updateDeleteButtons() {
     const deleteAllowed = cards.length > 1;
     for (const item of cards) {
         const editorCardContainer = item.closest<HTMLDivElement>(".editor-card-container");
-    if (!editorCardContainer) throw "editor card container not found"
+        if (!editorCardContainer) throw "editor card container not found"
         const buttonDelete = editorCardContainer.querySelector<HTMLButtonElement>("button[data-action=delete-card]")
         if (!buttonDelete) throw "no delete button found"
         if (deleteAllowed) {
@@ -747,7 +747,6 @@ function enableHTMLAutoReplace(editorCardElement: HTMLDivElement) {
             '[': ']',
         };
 
-        // Fall A: Einfache Paare wie Anführungszeichen oder normale Klammern
         if (pairs[event.key] !== undefined) {
             event.preventDefault();
 
@@ -825,18 +824,21 @@ function enableHTMLSyntaxHighlighting(editorCardElement: HTMLDivElement) {
     });
 }
 
+/**
+ * 
+ */
 function enableHTMLAutoCloseTags(editorCardElement: HTMLDivElement) {
     const content = editorCardElement.querySelector<HTMLTextAreaElement>(".content");
     if (!content) return;
 
     content.addEventListener("input", (e) => {
         const event = e as InputEvent;
-        
+
         // only react when an opening tag name was fully written
         if (event.data === ">") {
             const cursorPosition = content.selectionStart;
             const textBeforeCursor = content.value.substring(0, cursorPosition);
-            
+
             const match = textBeforeCursor.match(/<([a-zA-Z0-9\-]+)[^>]*>$/);
             const voidElements = ["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"];
 
@@ -928,8 +930,7 @@ function enableCSSAutoReplace(editorElement: HTMLDivElement) {
     content.addEventListener("keydown", (e) => {
         const event = e as KeyboardEvent;
 
-        // indentation with spaces
-        if (event.key === "Tab" && !event.shiftKey) {
+        if (event.key === "Tab") {
             event.preventDefault();
 
             const start = content.selectionStart;
@@ -1528,9 +1529,9 @@ function enableMarkdownAutoReplace(editorElement: HTMLDivElement) {
                 content.selectionStart = newCursorPos;
                 content.selectionEnd = newCursorPos;
 
-            content.dispatchEvent(new Event("input", { bubbles: true }));
-            return;
-        }
+                content.dispatchEvent(new Event("input", { bubbles: true }));
+                return;
+            }
         }
     });
 }
@@ -1541,23 +1542,24 @@ function enableWysiwygMarkdown(editorCard: HTMLDivElement) {
 
     if (!content || !hiddenInput) return;
 
-    // --- NEU: Enter-Key-Reset (Verhindert das Vererben von Bold/Italic in die nächste Zeile) ---
-    content.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-            // Wir warten kurz, bis der Browser die neue Zeile erstellt hat...
+    // enter key reset handling
+    content.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+            // wait for the browser to create the new line
             setTimeout(() => {
                 const selection = window.getSelection();
                 if (!selection || !selection.focusNode) return;
 
                 // Den neu erstellten DIV-Block finden
                 const node = selection.focusNode;
-                const block = node.nodeType === Node.TEXT_NODE ? node.parentElement?.closest('div') : (node as HTMLElement).closest?.('div');
+                const block = node.nodeType === Node.TEXT_NODE ? node.parentElement?.closest("div") : (node as HTMLElement).closest?.("div");
 
                 if (block && block !== content) {
-                    // Wenn die Zeile (bis auf versteckte Leerzeichen) komplett leer ist, löschen wir alle vererbten Tags
+                    // delete all inherited tags if the line is completly empty (besides hidden space characters)
                     const text = block.textContent?.replace(/\u200B/g, '').trim();
                     if (!text) {
-                        block.innerHTML = '<br>'; // Setzt die Zeile auf reinen Text zurück
+                        // reset the line to pure text
+                        block.innerHTML = "<br>";
 
                         const range = document.createRange();
                         range.selectNodeContents(block);
@@ -1597,7 +1599,6 @@ function enableWysiwygMarkdown(editorCard: HTMLDivElement) {
         html = html.replace(/<\/ul>\s*<ul>/g, '');
         html = html.replace(/(<\/(h[1-6]|ul|ol|blockquote)>)[ \t]*\n/g, '$1');
         html = html.replace(/\n[ \t]*(<(h[1-6]|ul|ol|blockquote)>)/g, '$1');
-        // <hr> hat kein schließendes Tag und wird daher von den Regeln oben nicht erfasst
         html = html.replace(/(<hr\s*\/?>)[ \t]*\n/g, '$1');
         html = html.replace(/\n[ \t]*(<hr\s*\/?>)/g, '$1');
         return html.replace(/\n/g, '<br>');
@@ -1663,7 +1664,6 @@ function enableWysiwygMarkdown(editorCard: HTMLDivElement) {
             const text = node.textContent || '';
             const parent = node.parentElement;
 
-            // --- NEU: Manuelles Verlassen von Formaten ---
             if (parent && parent !== content && parent.tagName !== 'DIV') {
                 const tagName = parent.tagName;
                 const textContent = parent.textContent || '';
@@ -1675,10 +1675,8 @@ function enableWysiwygMarkdown(editorCard: HTMLDivElement) {
                 else if (tagName === 'CODE' && textContent.endsWith('`')) charsToRemove = 1;
 
                 if (charsToRemove > 0) {
-                    // Markdown-Zeichen löschen
                     parent.textContent = textContent.slice(0, -charsToRemove);
 
-                    // Cursor nach rechts aus dem Tag auswerfen
                     const spaceNode = document.createTextNode('\u200B');
                     parent.parentNode?.insertBefore(spaceNode, parent.nextSibling);
 
@@ -1692,20 +1690,16 @@ function enableWysiwygMarkdown(editorCard: HTMLDivElement) {
                 }
             }
 
-            // --- KORRIGIERTE Block-Erkennung (Zerstört das content-Element nicht mehr) ---
             let blockElement: HTMLElement | null = parent;
             let elementToReplace: Node = node;
 
-            // Wir wandern den DOM-Baum nach oben, bis wir einen echten Block (DIV, P, LI) finden 
-            // ODER bis wir beim .content-Element selbst ankommen.
             while (blockElement && blockElement !== content && blockElement.tagName !== 'DIV' && blockElement.tagName !== 'P' && !/^H[1-6]$/.test(blockElement.tagName) && blockElement.tagName !== 'LI') {
-                elementToReplace = blockElement; // Wir merken uns das höchste Element VOR dem Block
+                // remember the highest element before the block
+                elementToReplace = blockElement;
                 blockElement = blockElement.parentElement;
             }
 
             if (blockElement) {
-                // Wenn wir direkt im content-Element sind, lesen wir nur den Text des aktuellen Knotens.
-                // Ansonsten lesen wir den Text der gesamten Zeile (des DIV-Blocks).
                 const blockText = (blockElement === content ? elementToReplace.textContent : blockElement.textContent) || '';
 
                 const headingMatch = blockText.match(/^(#{1,6})\s+(.+)/);
@@ -1713,8 +1707,6 @@ function enableWysiwygMarkdown(editorCard: HTMLDivElement) {
                 const listMatch = blockText.match(/^(\s*)-\s+(.+)/);
                 const hrMatch = blockText.match(/^-{3,}$/);
 
-                // Das ist der entscheidende Schutz: Wenn blockElement === content ist,
-                // ersetzen wir nur den Text-Knoten (elementToReplace) innerhalb von content!
                 const targetToReplace = blockElement === content ? elementToReplace : blockElement;
                 const parentOfTarget = blockElement === content ? content : blockElement.parentElement;
 
@@ -1733,11 +1725,9 @@ function enableWysiwygMarkdown(editorCard: HTMLDivElement) {
 
                     const range = document.createRange();
                     if (hr.nextSibling) {
-                        // Es folgt bereits Inhalt (z.B. der Trenner wurde mitten im Text eingefügt) -
-                        // keine zusätzliche leere Zeile erzeugen, sonst entsteht eine ungewollte Leerzeile
                         range.setStartAfter(hr);
                     } else {
-                        // Trenner ist das letzte Element: neue leere Zeile einfügen, damit der Cursor weiterschreiben kann
+                        // divider is the last element, set cursor to next line
                         const newLine = document.createElement('div');
                         newLine.innerHTML = '<br>';
                         hr.after(newLine);
@@ -1775,7 +1765,6 @@ function enableWysiwygMarkdown(editorCard: HTMLDivElement) {
                 }
             }
 
-            // Inline Regeln (bleiben identisch)
             const inlineRules = [
                 { regex: /\*\*(.+?)\*\*/, tag: 'b' },
                 { regex: /__(.+?)__/, tag: 'b' },
@@ -1825,7 +1814,6 @@ function enableWysiwygMarkdown(editorCard: HTMLDivElement) {
         syncToMarkdown();
     });
 
-    // Helper ...
     function replaceWithBlockElement(tagName: string, innerText: string, node: Node, parent: HTMLElement | null, selection: Selection) {
         const element = document.createElement(tagName);
         element.textContent = innerText;
@@ -1880,7 +1868,7 @@ function enableWysiwygMarkdown(editorCard: HTMLDivElement) {
 }
 
 /**
- * Ermöglicht Tab-Einrückungen im WYSIWYG-Editor (unterstützt normalen Text und Listen)
+ * 
  */
 function enableWysiwygAutoReplace(editorElement: HTMLDivElement, indentSpaces: number = 4) {
     const content = editorElement.querySelector<HTMLDivElement>('.content[contenteditable="true"]');
@@ -1930,7 +1918,6 @@ function enableWysiwygAutoReplace(editorElement: HTMLDivElement, indentSpaces: n
                 selection.addRange(range);
             }
             else if (event.shiftKey) {
-                // Reguläre Text-Logik (entfernt Leerzeichen am Zeilen/Block-Anfang)
                 let blockElement: HTMLElement | null = node.nodeType === Node.TEXT_NODE ? node.parentElement : (node as HTMLElement);
                 while (blockElement && blockElement !== content && blockElement.parentElement !== content && blockElement.tagName !== 'DIV' && blockElement.tagName !== 'P' && !/^H[1-6]$/.test(blockElement.tagName)) {
                     blockElement = blockElement.parentElement;
@@ -1960,14 +1947,13 @@ function enableWysiwygAutoReplace(editorElement: HTMLDivElement, indentSpaces: n
                 }
             }
 
-            // Manuelles Input-Event triggern, damit das versteckte <input> mit dem Markdown-String aktualisiert wird
             content.dispatchEvent(new Event("input", { bubbles: true }));
         }
     });
 }
 
 /**
- * Schließt Klammern und Markdown-Tags, ohne Textknoten zu fragmentieren
+ * 
  */
 function enableWysiwygAutoCloseTags(editorElement: HTMLDivElement) {
     const content = editorElement.querySelector<HTMLDivElement>('.content[contenteditable="true"]');
@@ -1999,7 +1985,6 @@ function enableWysiwygAutoCloseTags(editorElement: HTMLDivElement) {
         if (!selection || selection.rangeCount === 0) return;
 
         const node = selection.focusNode;
-        // WICHTIG: Nur reine Textknoten manipulieren!
         if (!node || node.nodeType !== Node.TEXT_NODE) return;
 
         isAutoClosing = true;
@@ -2007,18 +1992,15 @@ function enableWysiwygAutoCloseTags(editorElement: HTMLDivElement) {
         const offset = selection.focusOffset;
         const text = node.textContent || '';
 
-        // Textknoten direkt manipulieren statt insertNode zu nutzen.
-        // Das verhindert das Zersplittern des Knotens.
         node.textContent = text.slice(0, offset) + closingChar + text.slice(offset);
 
-        // Cursor wieder genau zwischen das getippte und das auto-generierte Zeichen setzen
+        // places cursor in between auto closed tags
         const range = document.createRange();
         range.setStart(node, offset);
         range.setEnd(node, offset);
         selection.removeAllRanges();
         selection.addRange(range);
 
-        // Manuell das input-Event feuern, damit das Markdown-Highlighting anspringt
         content.dispatchEvent(new Event("input", { bubbles: true }));
 
         isAutoClosing = false;
@@ -2068,7 +2050,7 @@ function loadMermaid(): Promise<MermaidLib> {
 let mermaidDiagramCounter = 0;
 
 /**
- * rendert den Inhalt einer Mermaid-Card live als SVG-Diagramm in die Vorschau
+ * renders mermaid content as svg
  */
 function enableMermaidPreview(editorCardElement: HTMLDivElement) {
     const content = editorCardElement.querySelector<HTMLTextAreaElement>(".content");
@@ -2090,11 +2072,7 @@ function enableMermaidPreview(editorCardElement: HTMLDivElement) {
         try {
             const mermaid = await loadMermaid();
             const id = `mermaid-diagram-${mermaidDiagramCounter++}`;
-            // Container explizit angeben, da Mermaid ohne dieses Argument ein
-            // Render-Hilfselement direkt an document.body haengt - bei einem
-            // Fehler bleibt dessen Fehlergrafik dort haengen, statt in der Card zu landen
             const { svg } = await mermaid.render(id, definition, preview);
-            // verwerfen, falls währenddessen bereits weitergetippt wurde
             if (currentToken !== renderToken) return;
             preview.classList.remove("mermaid-error");
             preview.innerHTML = svg;
