@@ -672,10 +672,72 @@ function enableHTMLAutoReplace(editorCardElement: HTMLDivElement) {
             content.dispatchEvent(new Event("input", { bubbles: true }));
             return;
         }
-        else if (event.key === "Tab" && event.shiftKey) {
-            // block to maintain focus in the editor
-            event.preventDefault();
+
+        if (event.key === "Enter") {
+            const start = content.selectionStart;
+            const end = content.selectionEnd;
+            const text = content.value;
+
+            const textBefore = text.substring(0, start);
+            const textAfter = text.substring(end);
+
+            const beforeMatchBrace = textBefore.match(/\{[ \t]*$/);
+            const afterMatchBrace = textAfter.match(/^[ \t]*\}/);
+
+            const beforeMatchTag = textBefore.match(/<([a-zA-Z0-9\-]+)[^>]*>[ \t]*$/);
+            const afterMatchTag = textAfter.match(/^[ \t]*<\/([a-zA-Z0-9\-]+)>/);
+
+            if ((beforeMatchBrace && afterMatchBrace) || (beforeMatchTag && afterMatchTag && beforeMatchTag[1] === afterMatchTag[1])) {
+                event.preventDefault();
+
+                const lineBeforeCursor = textBefore.substring(textBefore.lastIndexOf("\n") + 1);
+                const currentIndentMatch = lineBeforeCursor.match(/^[ \t]*/);
+                const currentIndent = currentIndentMatch ? currentIndentMatch[0] : "";
+
+                const contentIndent = currentIndent + " ".repeat(indentSpaces);
+                const closingIndent = currentIndent;
+
+                let replaceStart = start;
+                let replaceEnd = end;
+
+                if (beforeMatchBrace && afterMatchBrace) {
+                    replaceStart = start - (beforeMatchBrace[0].length - 1);
+                    replaceEnd = end + (afterMatchBrace[0].length - 1);
+                } else if (beforeMatchTag && afterMatchTag) {
+                    replaceStart = start - (beforeMatchTag[0].length - beforeMatchTag[0].lastIndexOf(">") - 1);
+                    replaceEnd = end + (afterMatchTag[0].indexOf("</"));
+                }
+
+                const replacement = "\n" + contentIndent + "\n" + closingIndent;
+                content.setRangeText(replacement, replaceStart, replaceEnd, "end");
+
+                const newCursorPos = replaceStart + 1 + contentIndent.length;
+                content.selectionStart = newCursorPos;
+                content.selectionEnd = newCursorPos;
+
+                content.dispatchEvent(new Event("input", { bubbles: true }));
+                return;
+            }
+
+            const lineBeforeCursor = textBefore.substring(textBefore.lastIndexOf("\n") + 1);
+            const leadingSpacesMatch = lineBeforeCursor.match(/^[ \t]+/);
+            if (leadingSpacesMatch) {
+                event.preventDefault();
+                const indent = leadingSpacesMatch[0];
+                const replacement = "\n" + indent;
+                content.setRangeText(replacement, start, end, "end");
+
+                const newCursorPos = start + replacement.length;
+                content.selectionStart = newCursorPos;
+                content.selectionEnd = newCursorPos;
+
+                content.dispatchEvent(new Event("input", { bubbles: true }));
+                return;
+            }
         }
+
+        const start = content.selectionStart;
+        const end = content.selectionEnd;
 
         const pairs: Record<string, string> = {
             '"': '"',
@@ -912,12 +974,56 @@ function enableCSSAutoReplace(editorElement: HTMLDivElement) {
             return;
         }
 
-            const spaces = new Array(indentSpaces).fill(" ").join("");
-            content.setRangeText(spaces, content.selectionStart, content.selectionEnd, "end");
-        }
-        else if (event.key === "Tab" && event.shiftKey) {
-            // block to maintain focus in the editor
-            event.preventDefault();
+        if (event.key === "Enter") {
+            const start = content.selectionStart;
+            const end = content.selectionEnd;
+            const text = content.value;
+
+            const textBefore = text.substring(0, start);
+            const textAfter = text.substring(end);
+
+            const beforeMatch = textBefore.match(/\{[ \t]*$/);
+            const afterMatch = textAfter.match(/^[ \t]*\}/);
+
+            if (beforeMatch && afterMatch) {
+                event.preventDefault();
+
+                const openBraces = (textBefore.match(/\{/g) || []).length;
+                const closeBraces = (textBefore.match(/\}/g) || []).length;
+                const level = Math.max(1, openBraces - closeBraces);
+
+                const contentIndent = " ".repeat(level * indentSpaces);
+                const closingIndent = " ".repeat(Math.max(0, level - 1) * indentSpaces);
+
+                const replaceStart = start - (beforeMatch[0].length - 1);
+                const replaceEnd = end + (afterMatch[0].length - 1);
+
+                const replacement = "\n" + contentIndent + "\n" + closingIndent;
+                content.setRangeText(replacement, replaceStart, replaceEnd, "end");
+
+                const newCursorPos = replaceStart + 1 + contentIndent.length;
+                content.selectionStart = newCursorPos;
+                content.selectionEnd = newCursorPos;
+
+                content.dispatchEvent(new Event("input", { bubbles: true }));
+                return;
+            }
+
+            const lineBeforeCursor = textBefore.substring(textBefore.lastIndexOf("\n") + 1);
+            const leadingSpacesMatch = lineBeforeCursor.match(/^[ \t]+/);
+            if (leadingSpacesMatch) {
+                event.preventDefault();
+                const indent = leadingSpacesMatch[0];
+                const replacement = "\n" + indent;
+                content.setRangeText(replacement, start, end, "end");
+
+                const newCursorPos = start + replacement.length;
+                content.selectionStart = newCursorPos;
+                content.selectionEnd = newCursorPos;
+
+                content.dispatchEvent(new Event("input", { bubbles: true }));
+                return;
+            }
         }
     });
 }
@@ -1102,6 +1208,57 @@ function enableJSAutoReplace(editorCardElement: HTMLDivElement) {
             content.dispatchEvent(new Event("input", { bubbles: true }));
             return;
         }
+
+        if (event.key === "Enter") {
+            const start = content.selectionStart;
+            const end = content.selectionEnd;
+            const text = content.value;
+
+            const textBefore = text.substring(0, start);
+            const textAfter = text.substring(end);
+
+            const beforeMatch = textBefore.match(/\{[ \t]*$/);
+            const afterMatch = textAfter.match(/^[ \t]*\}/);
+
+            if (beforeMatch && afterMatch) {
+                event.preventDefault();
+
+                const openBraces = (textBefore.match(/\{/g) || []).length;
+                const closeBraces = (textBefore.match(/\}/g) || []).length;
+                const level = Math.max(1, openBraces - closeBraces);
+
+                const contentIndent = " ".repeat(level * indentSpaces);
+                const closingIndent = " ".repeat(Math.max(0, level - 1) * indentSpaces);
+
+                const replaceStart = start - (beforeMatch[0].length - 1);
+                const replaceEnd = end + (afterMatch[0].length - 1);
+
+                const replacement = "\n" + contentIndent + "\n" + closingIndent;
+                content.setRangeText(replacement, replaceStart, replaceEnd, "end");
+
+                const newCursorPos = replaceStart + 1 + contentIndent.length;
+                content.selectionStart = newCursorPos;
+                content.selectionEnd = newCursorPos;
+
+                content.dispatchEvent(new Event("input", { bubbles: true }));
+                return;
+            }
+
+            const lineBeforeCursor = textBefore.substring(textBefore.lastIndexOf("\n") + 1);
+            const leadingSpacesMatch = lineBeforeCursor.match(/^[ \t]+/);
+            if (leadingSpacesMatch) {
+                event.preventDefault();
+                const indent = leadingSpacesMatch[0];
+                const replacement = "\n" + indent;
+                content.setRangeText(replacement, start, end, "end");
+
+                const newCursorPos = start + replacement.length;
+                content.selectionStart = newCursorPos;
+                content.selectionEnd = newCursorPos;
+
+                content.dispatchEvent(new Event("input", { bubbles: true }));
+                return;
+            }
         }
     });
 }
@@ -1277,6 +1434,57 @@ function enableMarkdownAutoReplace(editorElement: HTMLDivElement) {
                     content.setRangeText(spaces, start, end, "end");
                 }
             }
+
+            content.dispatchEvent(new Event("input", { bubbles: true }));
+            return;
+        }
+
+        if (event.key === "Enter") {
+            const start = content.selectionStart;
+            const end = content.selectionEnd;
+            const text = content.value;
+
+            const textBefore = text.substring(0, start);
+            const textAfter = text.substring(end);
+
+            const beforeMatch = textBefore.match(/\{[ \t]*$/);
+            const afterMatch = textAfter.match(/^[ \t]*\}/);
+
+            if (beforeMatch && afterMatch) {
+                event.preventDefault();
+
+                const openBraces = (textBefore.match(/\{/g) || []).length;
+                const closeBraces = (textBefore.match(/\}/g) || []).length;
+                const level = Math.max(1, openBraces - closeBraces);
+
+                const contentIndent = " ".repeat(level * indentSpaces);
+                const closingIndent = " ".repeat(Math.max(0, level - 1) * indentSpaces);
+
+                const replaceStart = start - (beforeMatch[0].length - 1);
+                const replaceEnd = end + (afterMatch[0].length - 1);
+
+                const replacement = "\n" + contentIndent + "\n" + closingIndent;
+                content.setRangeText(replacement, replaceStart, replaceEnd, "end");
+
+                const newCursorPos = replaceStart + 1 + contentIndent.length;
+                content.selectionStart = newCursorPos;
+                content.selectionEnd = newCursorPos;
+
+                content.dispatchEvent(new Event("input", { bubbles: true }));
+                return;
+            }
+
+            const lineBeforeCursor = textBefore.substring(textBefore.lastIndexOf("\n") + 1);
+            const leadingSpacesMatch = lineBeforeCursor.match(/^[ \t]+/);
+            if (leadingSpacesMatch) {
+                event.preventDefault();
+                const indent = leadingSpacesMatch[0];
+                const replacement = "\n" + indent;
+                content.setRangeText(replacement, start, end, "end");
+
+                const newCursorPos = start + replacement.length;
+                content.selectionStart = newCursorPos;
+                content.selectionEnd = newCursorPos;
 
             content.dispatchEvent(new Event("input", { bubbles: true }));
             return;
