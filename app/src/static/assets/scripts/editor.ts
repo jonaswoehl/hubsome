@@ -782,28 +782,44 @@ function enableHTMLSyntaxHighlighting(editorCardElement: HTMLDivElement) {
     content.addEventListener("input", () => {
         const rawText = content.value;
 
+        // also supports multi line comments
+        const comments: string[] = [];
+        const extractComment = (match: string) => {
+            const escaped = match
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+            comments.push(`<span class='hl-comment'>${escaped}</span>`);
+            return `\u0000${comments.length - 1}\u0000`;
+        };
+        const textWithoutComments = rawText
+            .replace(/\{\{!--[\s\S]*?--\}\}/g, extractComment)
+            .replace(/<!--[\s\S]*?-->/g, extractComment);
+
         // escape html entities
-        let html = rawText
+        let html = textWithoutComments
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;');
 
         // html
-        html = html.replace(/&lt;(\/?)([a-zA-Z0-9\-]+)(.*?)&gt;/g, (match, slash, tagName, rest) => {
+        html = html.replace(/&lt;(\/?)([a-zA-Z0-9\-]+)(.*?)&gt;/g, (_match, slash, tagName, rest) => {
             // attributes and values
             const coloredRest = rest.replace(/([a-zA-Z0-9\-]+)\s*=\s*(&quot;|".*?"|'.*?')/g,
                 "<span class='hl-attribute-key'>$1=</span><span class='hl-attribute-value'>$2</span>"
             );
-            return `<span class='hl-tag'>&lt;${slash}${tagName}${coloredRest}&gt;</span>`;
+            const openBracket = `<span class='hl-tag-bracket hl-tag-open'>&lt;</span>`;
+            const closeBracket = `<span class='hl-tag-bracket hl-tag-close'>&gt;</span>`;
+            const formattedSlash = slash ? `<span class='hl-tag-slash'>${slash}</span>` : '';
+
+            return `${openBracket}<span class='hl-tag'>${formattedSlash}${tagName}</span>${coloredRest}${closeBracket}`;
         });
 
         // handlebars ({{ }} or {{{ }}})
         html = html.replace(/(\{\{[\s\S]*?\}\})/g, "<span class='hl-handlebars'>$1</span>");
 
-        // comments (<!-- -->)
-        html = html.replace(/(&lt;!--.*?--&gt;)/g, "<span class='hl-comment'>$1</span>");
-        // handlebars comments ({{!-- --}})
-        html = html.replace(/({{!--.*?--}})/g, "<span class='hl-comment'>$1</span>");
+        // replace place holder characters
+        html = html.replace(/\u0000(\d+)\u0000/g, (_match, index) => comments[Number(index)] ?? '');
 
         preview.innerHTML = html;
     });
@@ -863,9 +879,18 @@ function enableCSSSyntaxHighlighting(editorCardElement: HTMLDivElement) {
         css = css.replace(/([^\n\r\{]+)(\s*\{)/g, (match, selector, brace) => {
             // skip already processed properties
             if (selector.includes('<span')) return match;
+
+            let coloredSelector = selector;
             // pseudo classes (:) and elements (::)
-            const coloredSelector = selector.replace(/(::?[a-zA-Z0-9\-]+)/g, "<span class='hl-pseudo'>$1</span>");
-            return `<span class='hl-tag'>${coloredSelector}</span>${brace}`;
+            coloredSelector = coloredSelector.replace(/(::?[a-zA-Z0-9\-]+)/g, "<span class='hl-pseudo'>$1</span>");
+            // class selectors (.class-name)
+            coloredSelector = coloredSelector.replace(/(\.[a-zA-Z_\-][a-zA-Z0-9_\-]*)/g, "<span class='hl-class-selector'>$1</span>");
+            // id selectors (#id-name)
+            coloredSelector = coloredSelector.replace(/(#[a-zA-Z_\-][a-zA-Z0-9_\-]*)/g, "<span class='hl-id-selector'>$1</span>");
+            // element selectors (div, section, ...), excluding parts already wrapped above
+            coloredSelector = coloredSelector.replace(/(?<![.#:])(?![^<]*>)\b([a-zA-Z][a-zA-Z0-9\-]*)\b/g, "<span class='hl-tag'>$1</span>");
+
+            return coloredSelector + brace;
         });
 
         preview.innerHTML = css;
@@ -1051,21 +1076,38 @@ function enableJSSyntaxHighlighting(editorCardElement: HTMLDivElement) {
         js = js.replace(/(\/\/[^\n]*)/g, "<span class='hl-comment'>$1</span>");
 
         // strings ('' and "")
-        js = js.replace(/(&quot;|&#39;|"|'|`)(.*?)\1/g, "<span class='hl-string'>$1$2$1</span>");
+        js = js.replace(/(?![^<]*>)(&quot;|&#39;|"|'|`)(.*?)\1/g, "<span class='hl-string'>$1$2$1</span>");
+
+        // booleans (true / false)
+        js = js.replace(/(?![^<]*>)\b(true|false)\b/g, "<span class='hl-boolean'>$1</span>");
 
         // reserved keywords
         const keywords = "const|let|var|function|return|if|else|for|while|class|new|import|export|true|false|null|undefined|switch|case|break|default|async|await";
+        // true/false are already highlighted separately as hl-boolean above
+        const highlightKeywords = keywords.split("|").filter(keyword => keyword !== "true" && keyword !== "false").join("|");
 
         const varNames = new Set<string>();
+        const constVarNames = new Set<string>();
 
         // searches for variable names after const, let and var
         const declarationRegex = /\b(const|let|var)\s+([a-zA-Z_$][0-9a-zA-Z_$]*)\b/g;
         let match;
         while ((match = declarationRegex.exec(rawText)) !== null) {
+            const kind = match[1];
             const varName = match[2];
             if (!varName) continue
             // prevents reserved keywords being treated as variable names
-            if (!keywords.includes(varName)) varNames.add(varName)
+            if (keywords.includes(varName)) continue
+            if (kind === "const") {
+                constVarNames.add(varName)
+            } else {
+                varNames.add(varName)
+            }
+        }
+
+        if (constVarNames.size > 0) {
+            const constVarRegex = new RegExp(`(?![^<]*>)\\b(${Array.from(constVarNames).join('|')})\\b`, "g");
+            js = js.replace(constVarRegex, "<span class='hl-const-variable'>$1</span>");
         }
 
         if (varNames.size > 0) {
@@ -1079,7 +1121,7 @@ function enableJSSyntaxHighlighting(editorCardElement: HTMLDivElement) {
         });
 
         // reserved keywords
-        const keywordRegex = new RegExp(`(?![^<]*>)\\b(${keywords})\\b`, "g");
+        const keywordRegex = new RegExp(`(?![^<]*>)\\b(${highlightKeywords})\\b`, "g");
         js = js.replace(keywordRegex, "<span class='hl-keyword'>$1</span>");
 
         // numbers

@@ -137,65 +137,78 @@
                 }
             }
 
+            --hl-green-base: hsl(135, 100%, 50%);
+            --hl-blue-base: hsl(221, 100%, 50%);
+            --hl-red-base: hsl(10, 100%, 50%);
+            --hl-orange-base: hsl(43, 100%, 50%);
+
             &[data-type="html"] .preview {
                 & .hl-tag {
-                    color: hsl(221, 68%, 34%);
+                    color: hsl(from var(--hl-green-base) h s 50%);
+                }
+
+                & .hl-tag-bracket {
+                    color: inherit
+                }
+
+                & .hl-tag-slash {
+                    color: inherit
                 }
 
                 & .hl-attribute-key {
-                    color: green;
+                    color: hsl(from var(--hl-blue-base) h s 65%);
                 }
 
                 & .hl-attribute-value {
-                    color: green;
+                    color: hsl(from var(--hl-blue-base) h s 75%);
                 }
 
                 & .hl-handlebars {
-                    color: yellow;
+                    color: hsl(from var(--hl-orange-base) h s 50%);
                 }
             }
 
             &[data-type="css"] .preview {
                 & .hl-tag {
-                    color: hsl(221, 68%, 34%);
+                    color: hsl(from var(--hl-green-base) h s 50%);
                 }
 
                 & .hl-attribute-key {
-                    color: green;
+                    color: hsl(from var(--hl-blue-base) h s 75%);
                 }
 
                 & .hl-attribute-value {
-                    color: green;
-                }
-
-                & .hl-handlebars {
-                    color: yellow;
+                    color: hsl(from var(--hl-blue-base) h s 75%);
                 }
 
                 & .hl-pseudo {
-                    color: hsl(280, 70%, 60%); /* Ein schönes Lila, oder deine Wunschfarbe */
+                    color: hsl(from var(--hl-blue-base) h s 95%);
+                }
+
+                & .hl-id-selector, .hl-class-selector {
+                    color: hsl(from var(--hl-blue-base) h s 75%);
                 }
             }
 
             &[data-type="js"] .preview {
                 & .hl-function {
-                    color: hsl(221, 68%, 34%);
+                    color: hsl(from var(--hl-blue-base) h s 65%);
                 }
 
-                & .hl-string {
-                    color: green;
-                }
-
-                & .hl-number {
-                    color: green;
+                & .hl-string, .hl-number, .hl-boolean {
+                    color: hsl(from var(--hl-blue-base) h s 85%);
                 }
 
                 & .hl-keyword {
-                    color: yellow;
+                    color: hsl(from var(--hl-red-base) h s 50%);
                 }
 
                 & .hl-variable {
-                    color: red;
+                    color: var(--color-primary-light);
+                }
+
+                & .hl-const-variable {
+                    color: hsl(from var(--hl-blue-base) h s 65%);
                 }
             }
 
@@ -204,34 +217,35 @@
                     color: hsl(221, 68%, 34%);
                     font-weight: bold;
                 }
-                
+
                 & .hl-bold {
                     font-weight: bold;
                     color: var(--color-primary-dark);
                 }
-                
+
                 & .hl-italic {
                     font-style: italic;
                 }
-                
-                & .hl-code-block, 
+
+                & .hl-code-block,
                 & .hl-code-inline {
-                    color: hsl(250, 60%, 50%); /* Lila für Code */
+                    color: hsl(250, 60%, 50%);
+                    /* Lila für Code */
                 }
-                
+
                 & .hl-quote {
                     color: hsl(0, 0%, 50%);
                     font-style: italic;
                 }
-                
+
                 & .hl-list {
                     color: hsl(221, 68%, 34%);
                 }
-                
+
                 & .hl-link-text {
                     color: hsl(200, 80%, 40%);
                 }
-                
+
                 & .hl-link-url {
                     color: hsl(0, 0%, 60%);
                 }
@@ -365,19 +379,25 @@
                 outline: none;
             }
 
-            &[data-kind="code"] {
-                background-color: var(--color-primary-dark);
-                color: var(--color-primary-light);
-            }
-
             & textarea {
                 resize: none;
                 padding: unset;
                 border: unset;
+                color: transparent;
                 caret-color: var(--color-primary-dark);
                 outline: unset;
                 field-sizing: content;
             }
+
+            &[data-kind="code"] {
+                background-color: var(--color-highlight);
+                color: var(--color-primary-light);
+
+                & textarea {
+                    caret-color: var(--color-primary-light);
+                }
+            }
+
             &[data-type="mermaid"] {
                 & textarea.content {
                     color: var(--color-primary-light);
