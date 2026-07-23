@@ -552,14 +552,42 @@ function enableLineNumbers(editorCardElement: HTMLDivElement) {
     lineNumbersDiv.classList.add("line-numbers");
     editorCardElement.prepend(lineNumbersDiv);
 
+    // hidden element to match line numbers to line breaks in text input
+    const measurer = document.createElement("div");
+    measurer.classList.add("measurer");
+    editorCardElement.appendChild(measurer);
+
     const updateLineNumbers = () => {
-        // amount of line breaks
-        const lines = content.value.split('\n').length;
-        lineNumbersDiv.innerHTML = Array.from({ length: lines === 1 ? lines : lines - 1 }, (_, i) => i + 1).join('<br>');
+        const computed = getComputedStyle(content);
+        const lineHeight = parseFloat(computed.lineHeight) || parseFloat(computed.fontSize) * 1.2;
+        measurer.style.font = `${computed.fontStyle} ${computed.fontWeight} ${computed.fontSize}/${computed.lineHeight} ${computed.fontFamily}`;
+        measurer.style.width = `${content.clientWidth - parseFloat(computed.paddingLeft) - parseFloat(computed.paddingRight)}px`;
+
+        measurer.innerHTML = "";
+        const lineDivs = content.value.split('\n').map(line => {
+            const div = document.createElement('div');
+            div.textContent = line.length > 0 ? line : "";
+            measurer.appendChild(div);
+            return div;
+        });
+
+        const numberLines: string[] = [];
+        lineDivs.forEach((div, index) => {
+            const wrappedRows = Math.max(1, Math.round(div.getBoundingClientRect().height / lineHeight));
+            numberLines.push(String(index + 1));
+            for (let i = 1; i < wrappedRows; i++) {
+                numberLines.push('');
+            }
+        });
+        lineNumbersDiv.innerHTML = numberLines.join('<br>');
     };
 
     updateLineNumbers();
     content.addEventListener("input", updateLineNumbers);
+
+    // recalculate on resizing of window
+    const resizeObserver = new ResizeObserver(() => updateLineNumbers());
+    resizeObserver.observe(content);
 
     // scroll with content
     content.addEventListener("scroll", () => lineNumbersDiv.scrollTop = content.scrollTop);
