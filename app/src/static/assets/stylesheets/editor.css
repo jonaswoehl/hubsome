@@ -106,13 +106,14 @@
 
         & .editor-card {
             --padding: 1rem;
+            padding-left: var(--padding);
+            padding-right: var(--padding);
             margin: 0.2rem 0;
-            padding: var(--padding);
             border-radius: var(--border-radius-regular);
             grid-column: 2;
             position: relative;
             transition: opacity var(--transition-regular);
-            
+
             &.minimized {
                 max-height: 2rem;
                 overflow-y: scroll;
@@ -127,9 +128,14 @@
                 padding: calc(var(--padding) / 2) 0;
             } */
 
-            &[data-kind="code"] .preview {
-                & .hl-comment {
-                    color: hsl(0, 0%, 25%);
+            &[data-kind="code"] {
+                padding-top: var(--padding);
+                padding-bottom: var(--padding);
+
+                & .preview {
+                    & .hl-comment {
+                        color: hsl(0, 0%, 80%);
+                    }
                 }
             }
 
