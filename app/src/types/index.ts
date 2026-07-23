@@ -3787,13 +3787,16 @@ export interface ResourceExportOptions {
 }
 
 export type EditorContent = {
-    type: "html" | "css" | "js" | "markdown" | "separator";
+    type: "html" | "css" | "js" | "markdown" | "markdown-wysiwyg" | "mermaid" | "separator";
     data?: string | null;
 }
 
 export type EditorCard = {
     type: EditorContent["type"];
-    kind: "code" | "text" | "element";
+    /** used for grouping editor cards */
+    kind: "code" | "text" | "element" | "visual";
     title: string;
     editable: boolean;
 }
+
+export type MermaidCDNURL = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js";

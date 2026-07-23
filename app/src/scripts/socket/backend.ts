@@ -51,9 +51,9 @@ export default function (
                 editable: true
             },
             {
-                type: "markdown",
-                kind: "text",
-                title: "Markdown",
+                type: "mermaid",
+                kind: "visual",
+                title: "Mermaid Diagramm",
                 editable: true
             },
             {

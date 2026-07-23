@@ -241,6 +241,36 @@
                 outline: unset;
                 field-sizing: content;
             }
+            &[data-type="mermaid"] {
+                & textarea.content {
+                    color: var(--color-primary-light);
+                }
+
+                & .mermaid-preview {
+                    margin-top: 0.5rem;
+                    padding: 1rem;
+                    border-radius: var(--border-radius-regular);
+                    overflow-x: auto;
+
+                    &:empty {
+                        display: none;
+                    }
+
+                    & svg {
+                        max-width: 100%;
+                        height: auto;
+                        margin: auto;
+                        display: block;
+                    }
+
+                    &.mermaid-error {
+                        color: hsl(0, 70%, 55%);
+                        font-family: monospace;
+                        font-size: 0.8rem;
+                        white-space: pre-wrap;
+                    }
+                }
+            }
 
             &:not([data-type="separator"]) {
 

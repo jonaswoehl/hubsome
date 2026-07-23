@@ -1,4 +1,4 @@
-import type { EditorCard, EditorContent } from "@src/types/index.js";
+import type { EditorCard, EditorContent, MermaidCDNURL } from "@src/types/index.js";
 
 const { socket } = window;
 
@@ -104,6 +104,7 @@ function initializeEditorCard(editorCardElement: HTMLDivElement) {
         case "css":
         case "js":
         case "markdown":
+        case "mermaid":
             const content = editorCardElement.querySelector<HTMLDivElement>(".content");
             if (!content) return
             const data = editorCardElement.querySelector<HTMLInputElement>("input[name=data-card]");
@@ -326,6 +327,7 @@ function buildData() {
             case "css":
             case "js":
             case "markdown":
+            case "mermaid":
                 const value = item.querySelector<HTMLInputElement>("input[name=data-card]")?.value;
                 data.push({
                     type,
@@ -395,6 +397,13 @@ function setupEditableEditorCard(editorCardElement: HTMLDivElement, lineNumbers:
             enableMarkdownAutoCloseTags(editorCardElement);
             enableMarkdownSyntaxHighlighting(editorCardElement);
             enableMarkdownAutoReplace(editorCardElement);
+            editorCardElement.addEventListener("input", () => setEditorCardData(editorCardElement));
+            break;
+        case "mermaid":
+            if (lineNumbers) {
+                enableLineNumbers(editorCardElement)
+            }
+            enableMermaidPreview(editorCardElement);
             editorCardElement.addEventListener("input", () => setEditorCardData(editorCardElement));
             break;
     }
@@ -884,4 +893,95 @@ function enableMarkdownAutoReplace(editorElement: HTMLDivElement) {
             event.preventDefault();
         }
     });
+}
+
+type MermaidLib = {
+    initialize: (config: Record<string, unknown>) => void;
+    render: (id: string, definition: string, container?: Element) => Promise<{ svg: string }>;
+};
+
+declare global {
+    interface Window {
+        mermaid?: MermaidLib;
+    }
+}
+
+let mermaidLoadPromise: Promise<MermaidLib> | null = null;
+
+/**
+ * reloads the mermaid lib once via a cdn script
+ */
+function loadMermaid(): Promise<MermaidLib> {
+    if (window.mermaid) {
+        return Promise.resolve(window.mermaid);
+    }
+    if (!mermaidLoadPromise) {
+        mermaidLoadPromise = new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            const mermaidCdnUrl: MermaidCDNURL = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js";
+            script.src = mermaidCdnUrl;
+            script.addEventListener("load", () => {
+                if (!window.mermaid) {
+                    reject(new Error("Mermaid-Bibliothek konnte nicht initialisiert werden"));
+                    return;
+                }
+                window.mermaid.initialize({ startOnLoad: false });
+                resolve(window.mermaid);
+            });
+            script.addEventListener("error", () => reject(new Error("Mermaid-Bibliothek konnte nicht geladen werden")));
+            document.head.appendChild(script);
+        });
+    }
+    return mermaidLoadPromise;
+}
+
+let mermaidDiagramCounter = 0;
+
+/**
+ * rendert den Inhalt einer Mermaid-Card live als SVG-Diagramm in die Vorschau
+ */
+function enableMermaidPreview(editorCardElement: HTMLDivElement) {
+    const content = editorCardElement.querySelector<HTMLTextAreaElement>(".content");
+    const preview = editorCardElement.querySelector<HTMLDivElement>(".mermaid-preview");
+    if (!content || !preview) return;
+
+    let renderToken = 0;
+
+    const render = async () => {
+        const definition = content.value.trim();
+        const currentToken = ++renderToken;
+
+        if (!definition) {
+            preview.classList.remove("mermaid-error");
+            preview.innerHTML = "";
+            return;
+        }
+
+        try {
+            const mermaid = await loadMermaid();
+            const id = `mermaid-diagram-${mermaidDiagramCounter++}`;
+            // Container explizit angeben, da Mermaid ohne dieses Argument ein
+            // Render-Hilfselement direkt an document.body haengt - bei einem
+            // Fehler bleibt dessen Fehlergrafik dort haengen, statt in der Card zu landen
+            const { svg } = await mermaid.render(id, definition, preview);
+            // verwerfen, falls währenddessen bereits weitergetippt wurde
+            if (currentToken !== renderToken) return;
+            preview.classList.remove("mermaid-error");
+            preview.innerHTML = svg;
+        } catch (error) {
+            if (currentToken !== renderToken) return;
+            preview.classList.add("mermaid-error");
+            preview.textContent = error instanceof Error ? error.message : String(error);
+        }
+    };
+
+    let debounceTimeout: ReturnType<typeof setTimeout> | null = null;
+    content.addEventListener("input", () => {
+        if (debounceTimeout) {
+            clearTimeout(debounceTimeout);
+        }
+        debounceTimeout = setTimeout(render, 300);
+    });
+
+    render();
 }

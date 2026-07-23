@@ -25,6 +25,9 @@
     <template class="editor-card-template" data-type="markdown">
         {{> card-markdown}}
     </template>
+    <template class="editor-card-template" data-type="mermaid">
+        {{> card-mermaid}}
+    </template>
     <template class="editor-card-template" data-type="separator">
         {{> card-separator}}
     </template>
@@ -73,6 +76,17 @@
         <div class="editor-card" data-type="markdown">
             <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
             <div class="preview"></div>
+            <input type="hidden" name="data-card" value="{{{string "raw" data}}}">
+        </div>
+    </div>
+{{/inline}}
+{{#*inline "card-mermaid"}}
+    <div class="editor-card-container">
+        {{{svg "icons/diagram.svg"}}}
+        {{> card-actions kind="code"}}
+        <div class="editor-card has-line-numbers" data-type="mermaid" data-kind="code">
+            <textarea translate="no" spellcheck="false" autocomplete="off" class="content"></textarea>
+            <div class="mermaid-preview"></div>
             <input type="hidden" name="data-card" value="{{{string "raw" data}}}">
         </div>
     </div>

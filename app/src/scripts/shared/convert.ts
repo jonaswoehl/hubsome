@@ -3,7 +3,7 @@ import { marked } from "marked";
 import prettier from "prettier";
 import { convert } from "html-to-text";
 import escapeHtml from "escape-html";
-import type { Page, Post } from "@src/types/index.js";
+import type { MermaidCDNURL, Page, Post } from "@src/types/index.js";
 
 /**
  * conerts an html string into markdownn
@@ -86,6 +86,9 @@ export function compileSiteContent(content: (Page | Post)["content"]): {
     let css: string[] = [];
     let js: string[] = [];
 
+    /** indicates, wether the mermaid runtime was already added to the document */
+    let mermaidBootstrapAdded = false;
+
     for (const item of content) {
         switch (item.type) {
             case "html":
@@ -93,6 +96,7 @@ export function compileSiteContent(content: (Page | Post)["content"]): {
                 html.push(item.data);
                 break;
             case "markdown":
+            case "markdown-wysiwyg":
                 if (!item.data) continue
                 html.push(markdownToHtml(item.data));
                 break;
@@ -103,6 +107,31 @@ export function compileSiteContent(content: (Page | Post)["content"]): {
             case "js":
                 if (!item.data) continue
                 js.push(item.data);
+                break;
+            case "mermaid":
+                if (!item.data) continue
+                html.push(`<pre class="mermaid">${htmlToSafeString(item.data)}</pre>`);
+                if (!mermaidBootstrapAdded) {
+                    const mermaidCDNURL: MermaidCDNURL = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js";
+                    js.push(`
+                        (() => {
+                            function run() {
+                                if (window.mermaid) window.mermaid.run()
+                            }
+                            if (window.mermaid) return run()
+                            const script = document.createElement("script");
+                            script.src = "${mermaidCDNURL}";
+                            script.addEventListener("load", () => {
+                                window.mermaid.initialize({
+                                    startOnLoad:false
+                                });
+                                run();
+                            });
+                            document.head.appendChild(script);
+                        })();
+                    `);
+                    mermaidBootstrapAdded = true;
+                }
                 break;
             case "separator":
                 html.push("<hr>");
