@@ -602,15 +602,74 @@ function enableHTMLAutoReplace(editorCardElement: HTMLDivElement) {
 
     content.addEventListener("keydown", (e) => {
         const event = e as KeyboardEvent;
-        
-        // Aktuelle Cursor-Position(en) auslesen
-        const start = content.selectionStart;
-        const end = content.selectionEnd;
 
-        if (event.key === "Tab" && !event.shiftKey) {
+        if (event.key === "Tab") {
             event.preventDefault();
-            const spaces = new Array(indentSpaces).fill(" ").join("");
-            content.setRangeText(spaces, start, end, "end");
+
+            const start = content.selectionStart;
+            const end = content.selectionEnd;
+            const text = content.value;
+
+            // determine line boundaries for selection
+            const lineStart = start === 0 ? 0 : text.lastIndexOf("\n", start - 1) + 1;
+
+            let effectiveEnd = end;
+            if (end > start && text[end - 1] === "\n") {
+                effectiveEnd = end - 1;
+            }
+            const nextNewline = text.indexOf("\n", effectiveEnd);
+            const lineEnd = nextNewline === -1 ? text.length : nextNewline;
+
+            const selectedText = text.substring(lineStart, lineEnd);
+            const lines = selectedText.split("\n");
+
+            if (event.shiftKey) {
+                // outdent (shift + tab)
+                let firstLineRemoved = 0;
+                let totalRemoved = 0;
+
+                const newLines = lines.map((line, index) => {
+                    let removeCount = 0;
+                    if (line.startsWith("\t")) {
+                        removeCount = 1;
+                    } else {
+                        while (removeCount < indentSpaces && (line[removeCount] === " " || line[removeCount] === "\u00A0")) {
+                            removeCount++;
+                        }
+                    }
+                    if (index === 0) {
+                        firstLineRemoved = removeCount;
+                    }
+                    totalRemoved += removeCount;
+                    return line.slice(removeCount);
+                });
+
+                const replacement = newLines.join("\n");
+                content.setRangeText(replacement, lineStart, lineEnd, "end");
+
+                const newStart = Math.max(lineStart, start - firstLineRemoved);
+                const newEnd = Math.max(newStart, end - totalRemoved);
+                content.selectionStart = newStart;
+                content.selectionEnd = newEnd;
+            } else {
+                // indent (tab)
+                if (start !== end && lines.length > 1) {
+                    // multi-line indent
+                    const indentStr = " ".repeat(indentSpaces);
+                    const newLines = lines.map(line => indentStr + line);
+                    const replacement = newLines.join("\n");
+                    content.setRangeText(replacement, lineStart, lineEnd, "end");
+
+                    content.selectionStart = start + indentSpaces;
+                    content.selectionEnd = end + (lines.length * indentSpaces);
+                } else {
+                    // single cursor or single line selection indent
+                    const spaces = " ".repeat(indentSpaces);
+                    content.setRangeText(spaces, start, end, "end");
+                }
+            }
+
+            content.dispatchEvent(new Event("input", { bubbles: true }));
             return;
         }
         else if (event.key === "Tab" && event.shiftKey) {
@@ -785,6 +844,74 @@ function enableCSSAutoReplace(editorElement: HTMLDivElement) {
         // indentation with spaces
         if (event.key === "Tab" && !event.shiftKey) {
             event.preventDefault();
+
+            const start = content.selectionStart;
+            const end = content.selectionEnd;
+            const text = content.value;
+
+            // determine line boundaries for selection
+            const lineStart = start === 0 ? 0 : text.lastIndexOf("\n", start - 1) + 1;
+
+            let effectiveEnd = end;
+            if (end > start && text[end - 1] === "\n") {
+                effectiveEnd = end - 1;
+            }
+            const nextNewline = text.indexOf("\n", effectiveEnd);
+            const lineEnd = nextNewline === -1 ? text.length : nextNewline;
+
+            const selectedText = text.substring(lineStart, lineEnd);
+            const lines = selectedText.split("\n");
+
+            if (event.shiftKey) {
+                // outdent (shift + tab)
+                let firstLineRemoved = 0;
+                let totalRemoved = 0;
+
+                const newLines = lines.map((line, index) => {
+                    let removeCount = 0;
+                    if (line.startsWith("\t")) {
+                        removeCount = 1;
+                    } else {
+                        while (removeCount < indentSpaces && line[removeCount] === " ") {
+                            removeCount++;
+                        }
+                    }
+                    if (index === 0) {
+                        firstLineRemoved = removeCount;
+                    }
+                    totalRemoved += removeCount;
+                    return line.slice(removeCount);
+                });
+
+                const replacement = newLines.join("\n");
+                content.setRangeText(replacement, lineStart, lineEnd, "end");
+
+                const newStart = Math.max(lineStart, start - firstLineRemoved);
+                const newEnd = Math.max(newStart, end - totalRemoved);
+                content.selectionStart = newStart;
+                content.selectionEnd = newEnd;
+            } else {
+                // indent (tab)
+                if (start !== end && lines.length > 1) {
+                    // multi-line indent
+                    const indentStr = " ".repeat(indentSpaces);
+                    const newLines = lines.map(line => indentStr + line);
+                    const replacement = newLines.join("\n");
+                    content.setRangeText(replacement, lineStart, lineEnd, "end");
+
+                    content.selectionStart = start + indentSpaces;
+                    content.selectionEnd = end + (lines.length * indentSpaces);
+                } else {
+                    // single cursor or single line selection indent
+                    const spaces = " ".repeat(indentSpaces);
+                    content.setRangeText(spaces, start, end, "end");
+                }
+            }
+
+            content.dispatchEvent(new Event("input", { bubbles: true }));
+            return;
+        }
+
             const spaces = new Array(indentSpaces).fill(" ").join("");
             content.setRangeText(spaces, content.selectionStart, content.selectionEnd, "end");
         }
@@ -906,15 +1033,75 @@ function enableJSAutoReplace(editorCardElement: HTMLDivElement) {
     content.addEventListener("keydown", (e) => {
         const event = e as KeyboardEvent;
 
-        // indentation with spaces
-        if (event.key === "Tab" && !event.shiftKey) {
+        if (event.key === "Tab") {
             event.preventDefault();
-            const spaces = new Array(indentSpaces).fill(" ").join("");
-            content.setRangeText(spaces, content.selectionStart, content.selectionEnd, "end");
+
+            const start = content.selectionStart;
+            const end = content.selectionEnd;
+            const text = content.value;
+
+            // determine line boundaries for selection
+            const lineStart = start === 0 ? 0 : text.lastIndexOf("\n", start - 1) + 1;
+
+            let effectiveEnd = end;
+            if (end > start && text[end - 1] === "\n") {
+                effectiveEnd = end - 1;
+            }
+            const nextNewline = text.indexOf("\n", effectiveEnd);
+            const lineEnd = nextNewline === -1 ? text.length : nextNewline;
+
+            const selectedText = text.substring(lineStart, lineEnd);
+            const lines = selectedText.split("\n");
+
+            if (event.shiftKey) {
+                // outdent (shift + tab)
+                let firstLineRemoved = 0;
+                let totalRemoved = 0;
+
+                const newLines = lines.map((line, index) => {
+                    let removeCount = 0;
+                    if (line.startsWith("\t")) {
+                        removeCount = 1;
+                    } else {
+                        while (removeCount < indentSpaces && line[removeCount] === " ") {
+                            removeCount++;
+                        }
+                    }
+                    if (index === 0) {
+                        firstLineRemoved = removeCount;
+                    }
+                    totalRemoved += removeCount;
+                    return line.slice(removeCount);
+                });
+
+                const replacement = newLines.join("\n");
+                content.setRangeText(replacement, lineStart, lineEnd, "end");
+
+                const newStart = Math.max(lineStart, start - firstLineRemoved);
+                const newEnd = Math.max(newStart, end - totalRemoved);
+                content.selectionStart = newStart;
+                content.selectionEnd = newEnd;
+            } else {
+                // indent (tab)
+                if (start !== end && lines.length > 1) {
+                    // multi-line indent
+                    const indentStr = " ".repeat(indentSpaces);
+                    const newLines = lines.map(line => indentStr + line);
+                    const replacement = newLines.join("\n");
+                    content.setRangeText(replacement, lineStart, lineEnd, "end");
+
+                    content.selectionStart = start + indentSpaces;
+                    content.selectionEnd = end + (lines.length * indentSpaces);
+                } else {
+                    // single cursor or single line selection indent
+                    const spaces = " ".repeat(indentSpaces);
+                    content.setRangeText(spaces, start, end, "end");
+                }
+            }
+
+            content.dispatchEvent(new Event("input", { bubbles: true }));
+            return;
         }
-        else if (event.key === "Tab" && event.shiftKey) {
-            // block to maintain focus in the editor
-            event.preventDefault();
         }
     });
 }
@@ -1025,15 +1212,75 @@ function enableMarkdownAutoReplace(editorElement: HTMLDivElement) {
     content.addEventListener("keydown", (e) => {
         const event = e as KeyboardEvent;
 
-        // indentation with spaces
-        if (event.key === "Tab" && !event.shiftKey) {
+        if (event.key === "Tab") {
             event.preventDefault();
-            const spaces = new Array(indentSpaces).fill(" ").join("");
-            content.setRangeText(spaces, content.selectionStart, content.selectionEnd, "end");
-        } 
-        else if (event.key === "Tab" && event.shiftKey) {
-            // block to maintain focus in the editor
-            event.preventDefault();
+
+            const start = content.selectionStart;
+            const end = content.selectionEnd;
+            const text = content.value;
+
+            // determine line boundaries for selection
+            const lineStart = start === 0 ? 0 : text.lastIndexOf("\n", start - 1) + 1;
+
+            let effectiveEnd = end;
+            if (end > start && text[end - 1] === "\n") {
+                effectiveEnd = end - 1;
+            }
+            const nextNewline = text.indexOf("\n", effectiveEnd);
+            const lineEnd = nextNewline === -1 ? text.length : nextNewline;
+
+            const selectedText = text.substring(lineStart, lineEnd);
+            const lines = selectedText.split("\n");
+
+            if (event.shiftKey) {
+                // outdent (shift + tab)
+                let firstLineRemoved = 0;
+                let totalRemoved = 0;
+
+                const newLines = lines.map((line, index) => {
+                    let removeCount = 0;
+                    if (line.startsWith("\t")) {
+                        removeCount = 1;
+                    } else {
+                        while (removeCount < indentSpaces && (line[removeCount] === " " || line[removeCount] === "\u00A0")) {
+                            removeCount++;
+                        }
+                    }
+                    if (index === 0) {
+                        firstLineRemoved = removeCount;
+                    }
+                    totalRemoved += removeCount;
+                    return line.slice(removeCount);
+                });
+
+                const replacement = newLines.join("\n");
+                content.setRangeText(replacement, lineStart, lineEnd, "end");
+
+                const newStart = Math.max(lineStart, start - firstLineRemoved);
+                const newEnd = Math.max(newStart, end - totalRemoved);
+                content.selectionStart = newStart;
+                content.selectionEnd = newEnd;
+            } else {
+                // indent (tab)
+                if (start !== end && lines.length > 1) {
+                    // multi-line indent
+                    const indentStr = " ".repeat(indentSpaces);
+                    const newLines = lines.map(line => indentStr + line);
+                    const replacement = newLines.join("\n");
+                    content.setRangeText(replacement, lineStart, lineEnd, "end");
+
+                    content.selectionStart = start + indentSpaces;
+                    content.selectionEnd = end + (lines.length * indentSpaces);
+                } else {
+                    // single cursor or single line selection indent
+                    const spaces = " ".repeat(indentSpaces);
+                    content.setRangeText(spaces, start, end, "end");
+                }
+            }
+
+            content.dispatchEvent(new Event("input", { bubbles: true }));
+            return;
+        }
         }
     });
 }
