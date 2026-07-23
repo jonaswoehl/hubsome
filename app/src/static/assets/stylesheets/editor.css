@@ -49,6 +49,7 @@
         grid-template-columns: subgrid;
         grid-column: 1 / -1;
         position: relative;
+        transition: transform var(--transition-regular);
 
         &>svg {
             grid-column: 1;
@@ -87,7 +88,19 @@
                 &.hidden {
                     display: none;
                 }
+
+                &[data-action="drag-drop"] {
+                    cursor: grab;
+
+                    &:active {
+                        cursor: grabbing;
+                    }
+                }
             }
+        }
+
+        &.dragging {
+            opacity: 0.4;
         }
 
         &:hover .actions, .actions:hover {

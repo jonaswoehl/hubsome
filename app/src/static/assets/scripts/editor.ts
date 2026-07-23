@@ -44,6 +44,61 @@ editorInput.addEventListener("keydown", (e) => {
     setCardSelectVisibility(false);
 })
 
+editorInput.addEventListener("dragover", (e) => {
+    const event = e as DragEvent;
+    event.preventDefault();
+    if (event.dataTransfer) {
+        event.dataTransfer.dropEffect = "move";
+    }
+    const draggingContainer = editorInput.querySelector<HTMLDivElement>(".editor-card-container.dragging");
+    if (!draggingContainer) return;
+
+    const afterElement = getDragAfterElement(editorInput as HTMLElement, event.clientY);
+    // skip if the dragged card is already at the target position
+    if (draggingContainer.nextElementSibling === afterElement) return;
+
+    animateReorder(editorInput as HTMLElement, () => {
+        if (afterElement == null) {
+            editorInput.appendChild(draggingContainer);
+        } else {
+            editorInput.insertBefore(draggingContainer, afterElement);
+        }
+    });
+});
+
+/**
+ * Reorders the cards using a FLIP (First, Last, Invert, Play) animation
+ * so cards slide into their new position instead of jumping.
+ */
+function animateReorder(container: HTMLElement, mutate: () => void) {
+    const items = Array.from(container.querySelectorAll<HTMLDivElement>(".editor-card-container"));
+    const previousRects = new Map<HTMLDivElement, DOMRect>();
+    for (const item of items) {
+        previousRects.set(item, item.getBoundingClientRect());
+    }
+
+    mutate();
+
+    for (const item of items) {
+        const previousRect = previousRects.get(item);
+        if (!previousRect) continue;
+        const currentRect = item.getBoundingClientRect();
+        const deltaX = previousRect.left - currentRect.left;
+        const deltaY = previousRect.top - currentRect.top;
+        if (deltaX === 0 && deltaY === 0) continue;
+
+        item.style.transition = "none";
+        item.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                item.style.transition = "";
+                item.style.transform = "";
+            });
+        });
+    }
+}
+
 initializeExistingCards();
 
 /**
@@ -149,6 +204,59 @@ function initializeEditorCard(editorCardElement: HTMLDivElement) {
         })
 
     }
+
+    const buttonDragDrop = editorCardContainer.querySelector<HTMLButtonElement>(".actions button[data-action=drag-drop]");
+    if (buttonDragDrop) {
+        setupCardDragDrop(editorCardContainer, buttonDragDrop);
+    }
+}
+
+function setupCardDragDrop(editorCardContainer: HTMLDivElement, buttonDragDrop: HTMLButtonElement) {
+    const enableDraggable = () => {
+        editorCardContainer.setAttribute("draggable", "true");
+    };
+
+    const disableDraggable = () => {
+        editorCardContainer.removeAttribute("draggable");
+    };
+
+    buttonDragDrop.addEventListener("mousedown", enableDraggable);
+    buttonDragDrop.addEventListener("mouseup", disableDraggable);
+    window.addEventListener("mouseup", disableDraggable);
+
+    editorCardContainer.addEventListener("dragstart", (e) => {
+        const event = e as DragEvent;
+        if (event.dataTransfer) {
+            event.dataTransfer.effectAllowed = "move";
+            event.dataTransfer.setData("text/plain", "");
+        }
+        editorCardContainer.classList.add("dragging");
+    });
+
+    editorCardContainer.addEventListener("dragend", () => {
+        disableDraggable();
+        editorCardContainer.classList.remove("dragging");
+        buildData();
+    });
+}
+
+function getDragAfterElement(container: HTMLElement, y: number): HTMLDivElement | null {
+    const draggableElements = Array.from(
+        container.querySelectorAll<HTMLDivElement>(".editor-card-container:not(.dragging)")
+    );
+
+    return draggableElements.reduce<{ offset: number; element: HTMLDivElement | null }>(
+        (closest, child) => {
+            const box = child.getBoundingClientRect();
+            const offset = y - box.top - box.height / 2;
+            if (offset < 0 && offset > closest.offset) {
+                return { offset, element: child };
+            } else {
+                return closest;
+            }
+        },
+        { offset: Number.NEGATIVE_INFINITY, element: null }
+    ).element;
 }
 
 function setCardSelectPosition(top: number, left: number) {
