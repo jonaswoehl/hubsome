@@ -104,6 +104,7 @@ function initializeEditorCard(editorCardElement: HTMLDivElement) {
         case "css":
         case "js":
         case "markdown":
+        case "markdown-wysiwyg":
         case "mermaid":
             const content = editorCardElement.querySelector<HTMLDivElement>(".content");
             if (!content) return
@@ -327,6 +328,7 @@ function buildData() {
             case "css":
             case "js":
             case "markdown":
+            case "markdown-wysiwyg":
             case "mermaid":
                 const value = item.querySelector<HTMLInputElement>("input[name=data-card]")?.value;
                 data.push({
@@ -398,6 +400,11 @@ function setupEditableEditorCard(editorCardElement: HTMLDivElement, lineNumbers:
             enableMarkdownSyntaxHighlighting(editorCardElement);
             enableMarkdownAutoReplace(editorCardElement);
             editorCardElement.addEventListener("input", () => setEditorCardData(editorCardElement));
+            break;
+        case "markdown-wysiwyg":
+            enableWysiwygAutoCloseTags(editorCardElement);
+            enableWysiwygMarkdown(editorCardElement);
+            enableWysiwygAutoReplace(editorCardElement);
             break;
         case "mermaid":
             if (lineNumbers) {
@@ -892,6 +899,496 @@ function enableMarkdownAutoReplace(editorElement: HTMLDivElement) {
             // block to maintain focus in the editor
             event.preventDefault();
         }
+    });
+}
+
+function enableWysiwygMarkdown(editorCard: HTMLDivElement) {
+    const content = editorCard.querySelector<HTMLDivElement>('.content[contenteditable="true"]');
+    const hiddenInput = editorCard.querySelector<HTMLInputElement>('input[name="data-card"]');
+
+    if (!content || !hiddenInput) return;
+
+    // --- NEU: Enter-Key-Reset (Verhindert das Vererben von Bold/Italic in die nächste Zeile) ---
+    content.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            // Wir warten kurz, bis der Browser die neue Zeile erstellt hat...
+            setTimeout(() => {
+                const selection = window.getSelection();
+                if (!selection || !selection.focusNode) return;
+
+                // Den neu erstellten DIV-Block finden
+                const node = selection.focusNode;
+                const block = node.nodeType === Node.TEXT_NODE ? node.parentElement?.closest('div') : (node as HTMLElement).closest?.('div');
+
+                if (block && block !== content) {
+                    // Wenn die Zeile (bis auf versteckte Leerzeichen) komplett leer ist, löschen wir alle vererbten Tags
+                    const text = block.textContent?.replace(/\u200B/g, '').trim();
+                    if (!text) {
+                        block.innerHTML = '<br>'; // Setzt die Zeile auf reinen Text zurück
+
+                        const range = document.createRange();
+                        range.selectNodeContents(block);
+                        range.collapse(true);
+                        selection.removeAllRanges();
+                        selection.addRange(range);
+                    }
+                }
+            }, 0);
+        }
+    });
+
+    const renderMarkdownToHtml = (md: string) => {
+        let html = md
+            .replace(/^######\s+(.+)$/gm, '<h6>$1</h6>')
+            .replace(/^#####\s+(.+)$/gm, '<h5>$1</h5>')
+            .replace(/^####\s+(.+)$/gm, '<h4>$1</h4>')
+            .replace(/^###\s+(.+)$/gm, '<h3>$1</h3>')
+            .replace(/^##\s+(.+)$/gm, '<h2>$1</h2>')
+            .replace(/^#\s+(.+)$/gm, '<h1>$1</h1>')
+            .replace(/^>\s+(.+)$/gm, '<blockquote>$1</blockquote>')
+            .replace(/^-{3,}$/gm, '<hr>')
+            .replace(/^(\s*)-\s+(.+)$/gm, (match, spaces, text) => {
+                const depth = Math.floor(spaces.length / 4);
+                const ulOpen = '<ul>'.repeat(depth + 1);
+                const ulClose = '</ul>'.repeat(depth + 1);
+                return `${ulOpen}<li>${text}</li>${ulClose}`;
+            })
+            .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+            .replace(/__(.+?)__/g, '<b>$1</b>')
+            .replace(/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g, '<i>$1</i>')
+            .replace(/(?<!_)_(?!_)(.+?)(?<!_)_(?!_)/g, '<i>$1</i>')
+            .replace(/~~(.+?)~~/g, '<del>$1</del>')
+            .replace(/`(.+?)`/g, '<code>$1</code>')
+            .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+
+        html = html.replace(/<\/ul>\s*<ul>/g, '');
+        html = html.replace(/(<\/(h[1-6]|ul|ol|blockquote)>)[ \t]*\n/g, '$1');
+        html = html.replace(/\n[ \t]*(<(h[1-6]|ul|ol|blockquote)>)/g, '$1');
+        // <hr> hat kein schließendes Tag und wird daher von den Regeln oben nicht erfasst
+        html = html.replace(/(<hr\s*\/?>)[ \t]*\n/g, '$1');
+        html = html.replace(/\n[ \t]*(<hr\s*\/?>)/g, '$1');
+        return html.replace(/\n/g, '<br>');
+    };
+
+    const syncToMarkdown = () => {
+        const clone = content.cloneNode(true) as HTMLDivElement;
+        const listItems = clone.querySelectorAll('li');
+
+        listItems.forEach(li => {
+            let depth = -1;
+            let current = li.parentElement;
+            while (current && current !== clone) {
+                if (current.tagName === 'UL' || current.tagName === 'OL') depth++;
+                current = current.parentElement;
+            }
+            const indentSpaces = '    '.repeat(Math.max(0, depth));
+            li.innerHTML = `${indentSpaces}- ${li.innerHTML}`;
+        });
+
+        // Bei Heading/Blockquote/Trenner direkt gefolgt von einem <div>: dessen eigenes
+        // führendes \n reicht als Trennung aus, sonst würde sich die Leerzeile verdoppeln.
+        // Nur wenn danach kein <div> folgt (z.B. am Ende oder vor einem weiteren Block-Tag),
+        // wird ein eigenes \n angehängt, damit die Blöcke beim Rendern nicht verschmelzen.
+        let md = clone.innerHTML
+            .replace(/<h([1-6])>(.*?)<\/h\1>(?=<div>)/gi, (_match, level, text) => '#'.repeat(Number(level)) + ' ' + text)
+            .replace(/<h([1-6])>(.*?)<\/h\1>/gi, (_match, level, text) => '#'.repeat(Number(level)) + ' ' + text + '\n')
+            .replace(/<blockquote>(.*?)<\/blockquote>(?=<div>)/gi, '> $1')
+            .replace(/<blockquote>(.*?)<\/blockquote>/gi, '> $1\n')
+            .replace(/<hr\s*\/?>(?=<div>)/gi, '---')
+            .replace(/<hr\s*\/?>/gi, '---\n')
+            .replace(/<li>(.*?)<\/li>/gi, '$1\n')
+            .replace(/<\/?(ul|ol)>/gi, '')
+            .replace(/<(b|strong)>(.*?)<\/\1>/gi, '**$2**')
+            .replace(/<(i|em)>(.*?)<\/\1>/gi, '*$2*')
+            .replace(/<(del|s)>(.*?)<\/\1>/gi, '~~$2~~')
+            .replace(/<code>(.*?)<\/code>/gi, '`$1`')
+            .replace(/<a href="(.*?)".*?>(.*?)<\/a>/gi, '[$2]($1)')
+            .replace(/<br\s*\/?>\s*<\/div>/gi, '</div>')
+            .replace(/<div>\s*<\/div>/gi, '\n')
+            .replace(/<div>(.*?)<\/div>/gi, '\n$1')
+            .replace(/<br\s*\/?>/gi, '\n')
+            .replace(/&nbsp;/gi, ' ');
+
+        hiddenInput.value = md.trim();
+    };
+
+    if (hiddenInput.value) {
+        content.innerHTML = renderMarkdownToHtml(hiddenInput.value);
+    }
+
+    content.addEventListener('input', () => {
+        const selection = window.getSelection();
+        if (!selection || !selection.focusNode || !content.contains(selection.focusNode)) {
+            syncToMarkdown();
+            content.innerHTML = renderMarkdownToHtml(hiddenInput.value);
+            return;
+        }
+
+        const node = selection.focusNode;
+
+        if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.textContent || '';
+            const parent = node.parentElement;
+
+            // --- NEU: Manuelles Verlassen von Formaten ---
+            if (parent && parent !== content && parent.tagName !== 'DIV') {
+                const tagName = parent.tagName;
+                const textContent = parent.textContent || '';
+                let charsToRemove = 0;
+
+                if ((tagName === 'B' || tagName === 'STRONG') && (textContent.endsWith('**') || textContent.endsWith('__'))) charsToRemove = 2;
+                else if ((tagName === 'I' || tagName === 'EM') && (textContent.endsWith('*') || textContent.endsWith('_')) && !textContent.endsWith('**') && !textContent.endsWith('__')) charsToRemove = 1;
+                else if (tagName === 'DEL' && textContent.endsWith('~~')) charsToRemove = 2;
+                else if (tagName === 'CODE' && textContent.endsWith('`')) charsToRemove = 1;
+
+                if (charsToRemove > 0) {
+                    // Markdown-Zeichen löschen
+                    parent.textContent = textContent.slice(0, -charsToRemove);
+
+                    // Cursor nach rechts aus dem Tag auswerfen
+                    const spaceNode = document.createTextNode('\u200B');
+                    parent.parentNode?.insertBefore(spaceNode, parent.nextSibling);
+
+                    const range = document.createRange();
+                    range.setStartAfter(spaceNode);
+                    range.collapse(true);
+                    selection.removeAllRanges();
+                    selection.addRange(range);
+
+                    syncToMarkdown(); return;
+                }
+            }
+
+            // --- KORRIGIERTE Block-Erkennung (Zerstört das content-Element nicht mehr) ---
+            let blockElement: HTMLElement | null = parent;
+            let elementToReplace: Node = node;
+
+            // Wir wandern den DOM-Baum nach oben, bis wir einen echten Block (DIV, P, LI) finden 
+            // ODER bis wir beim .content-Element selbst ankommen.
+            while (blockElement && blockElement !== content && blockElement.tagName !== 'DIV' && blockElement.tagName !== 'P' && !/^H[1-6]$/.test(blockElement.tagName) && blockElement.tagName !== 'LI') {
+                elementToReplace = blockElement; // Wir merken uns das höchste Element VOR dem Block
+                blockElement = blockElement.parentElement;
+            }
+
+            if (blockElement) {
+                // Wenn wir direkt im content-Element sind, lesen wir nur den Text des aktuellen Knotens.
+                // Ansonsten lesen wir den Text der gesamten Zeile (des DIV-Blocks).
+                const blockText = (blockElement === content ? elementToReplace.textContent : blockElement.textContent) || '';
+
+                const headingMatch = blockText.match(/^(#{1,6})\s+(.+)/);
+                const quoteMatch = blockText.match(/^>\s+(.+)/);
+                const listMatch = blockText.match(/^(\s*)-\s+(.+)/);
+                const hrMatch = blockText.match(/^-{3,}$/);
+
+                // Das ist der entscheidende Schutz: Wenn blockElement === content ist,
+                // ersetzen wir nur den Text-Knoten (elementToReplace) innerhalb von content!
+                const targetToReplace = blockElement === content ? elementToReplace : blockElement;
+                const parentOfTarget = blockElement === content ? content : blockElement.parentElement;
+
+                if (headingMatch && parentOfTarget) {
+                    const level = headingMatch[1]!.length;
+                    replaceWithBlockElement(`h${level}`, headingMatch[2]!, targetToReplace, parentOfTarget, selection);
+                    syncToMarkdown(); return;
+                }
+                else if (quoteMatch && parentOfTarget) {
+                    replaceWithBlockElement('blockquote', quoteMatch[1]!, targetToReplace, parentOfTarget, selection);
+                    syncToMarkdown(); return;
+                }
+                else if (hrMatch && parentOfTarget) {
+                    const hr = document.createElement('hr');
+                    parentOfTarget.replaceChild(hr, targetToReplace);
+
+                    const range = document.createRange();
+                    if (hr.nextSibling) {
+                        // Es folgt bereits Inhalt (z.B. der Trenner wurde mitten im Text eingefügt) -
+                        // keine zusätzliche leere Zeile erzeugen, sonst entsteht eine ungewollte Leerzeile
+                        range.setStartAfter(hr);
+                    } else {
+                        // Trenner ist das letzte Element: neue leere Zeile einfügen, damit der Cursor weiterschreiben kann
+                        const newLine = document.createElement('div');
+                        newLine.innerHTML = '<br>';
+                        hr.after(newLine);
+                        range.selectNodeContents(newLine);
+                    }
+                    range.collapse(true);
+                    selection.removeAllRanges();
+                    selection.addRange(range);
+
+                    syncToMarkdown(); return;
+                }
+                else if (listMatch && parentOfTarget) {
+                    const depth = Math.floor((listMatch[1] || '').length / 4);
+
+                    let topElement = document.createElement('ul');
+                    let currentUl = topElement;
+                    for (let i = 0; i < depth; i++) {
+                        const newUl = document.createElement('ul');
+                        currentUl.appendChild(newUl);
+                        currentUl = newUl;
+                    }
+                    const li = document.createElement('li');
+                    li.textContent = listMatch[2] ?? "";
+                    currentUl.appendChild(li);
+
+                    parentOfTarget.replaceChild(topElement, targetToReplace);
+
+                    const range = document.createRange();
+                    range.selectNodeContents(li);
+                    range.collapse(false);
+                    selection.removeAllRanges();
+                    selection.addRange(range);
+
+                    syncToMarkdown(); return;
+                }
+            }
+
+            // Inline Regeln (bleiben identisch)
+            const inlineRules = [
+                { regex: /\*\*(.+?)\*\*/, tag: 'b' },
+                { regex: /__(.+?)__/, tag: 'b' },
+                { regex: /(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/, tag: 'i' },
+                { regex: /(?<!_)_(?!_)(.+?)(?<!_)_(?!_)/, tag: 'i' },
+                { regex: /~~(.+?)~~/, tag: 'del' },
+                { regex: /`(.+?)`/, tag: 'code' }
+            ];
+
+            for (const rule of inlineRules) {
+                const match = text.match(rule.regex);
+                if (match) {
+                    replaceInlineElement(rule.tag, match[0], match[1]!, node, selection);
+                    syncToMarkdown(); return;
+                }
+            }
+
+            const linkMatch = text.match(/\[(.+?)\]\((.+?)\)/);
+            if (linkMatch) {
+                const matchText = linkMatch[0];
+                const linkText = linkMatch[1];
+                const linkUrl = linkMatch[2];
+
+                const range = selection.getRangeAt(0);
+                const matchIndex = text.indexOf(matchText);
+
+                range.setStart(node, matchIndex);
+                range.setEnd(node, matchIndex + matchText.length);
+                range.deleteContents();
+
+                const aElement = document.createElement('a');
+                aElement.textContent = linkText ?? "";
+                aElement.href = linkUrl ?? "";
+                aElement.target = '_blank';
+                aElement.rel = 'noopener noreferrer';
+
+                range.insertNode(aElement);
+                range.setStartAfter(aElement);
+                range.collapse(true);
+                selection.removeAllRanges();
+                selection.addRange(range);
+
+                syncToMarkdown(); return;
+            }
+        }
+
+        syncToMarkdown();
+    });
+
+    // Helper ...
+    function replaceWithBlockElement(tagName: string, innerText: string, node: Node, parent: HTMLElement | null, selection: Selection) {
+        const element = document.createElement(tagName);
+        element.textContent = innerText;
+        if (parent) {
+            parent.replaceChild(element, node);
+        } else if (node.parentNode) {
+            node.parentNode.replaceChild(element, node);
+        }
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        range.collapse(false);
+        selection.removeAllRanges();
+        selection.addRange(range);
+    }
+
+    function replaceInlineElement(tagName: string, matchText: string, innerText: string, node: Node, selection: Selection) {
+        const text = node.textContent || '';
+        const range = selection.getRangeAt(0);
+
+        const cursorOffset = range.startOffset;
+        const matchIndex = text.indexOf(matchText);
+
+        range.setStart(node, matchIndex);
+        range.setEnd(node, matchIndex + matchText.length);
+        range.deleteContents();
+
+        const element = document.createElement(tagName);
+        element.textContent = innerText;
+        range.insertNode(element);
+
+        const prefixLength = (matchText.length - innerText.length) / 2;
+        const isCursorInside = cursorOffset > matchIndex && cursorOffset < matchIndex + matchText.length;
+
+        if (isCursorInside) {
+            const innerCursorPos = cursorOffset - matchIndex - prefixLength;
+            const clampedPos = Math.max(0, Math.min(innerText.length, innerCursorPos));
+
+            if (!element.firstChild) {
+                element.appendChild(document.createTextNode(''));
+            }
+            range.setStart(element.firstChild!, clampedPos);
+        } else {
+            const spaceNode = document.createTextNode('\u200B');
+            element.parentNode?.insertBefore(spaceNode, element.nextSibling);
+            range.setStartAfter(spaceNode);
+        }
+
+        range.collapse(true);
+        selection.removeAllRanges();
+        selection.addRange(range);
+    }
+}
+
+/**
+ * Ermöglicht Tab-Einrückungen im WYSIWYG-Editor (unterstützt normalen Text und Listen)
+ */
+function enableWysiwygAutoReplace(editorElement: HTMLDivElement, indentSpaces: number = 4) {
+    const content = editorElement.querySelector<HTMLDivElement>('.content[contenteditable="true"]');
+    if (!content) return;
+
+    content.addEventListener("keydown", (e) => {
+        const event = e as KeyboardEvent;
+
+        if (event.key === "Tab") {
+            // Verhindert in jedem Fall den Fokus-Verlust aus dem Editor
+            event.preventDefault();
+
+            const selection = window.getSelection();
+            if (!selection || selection.rangeCount === 0) return;
+
+            const node = selection.focusNode;
+            if (!node) return;
+
+            // Prüfen, ob sich der Cursor innerhalb eines Listenelements (<li>) befindet
+            const parentElement = node.nodeType === Node.TEXT_NODE ? node.parentElement : node as HTMLElement;
+            const closestLi = parentElement?.closest('li');
+
+            // Sicherstellen, dass das gefundene <li> auch wirklich Teil unseres Editors ist
+            const isInsideList = closestLi && content.contains(closestLi);
+
+            if (isInsideList) {
+                // Listen-Logik (verschachtelt die Liste eine Ebene tiefer oder holt sie zurück)
+                if (!event.shiftKey) {
+                    document.execCommand('indent', false);
+                } else {
+                    document.execCommand('outdent', false);
+                }
+            }
+            else if (!event.shiftKey) {
+                // Reguläre Text-Logik (fügt Leerzeichen ein)
+                const range = selection.getRangeAt(0);
+                range.deleteContents();
+
+                const spaces = " ".repeat(indentSpaces);
+                const textNode = document.createTextNode(spaces);
+
+                range.insertNode(textNode);
+                range.setStartAfter(textNode);
+                range.collapse(true);
+
+                selection.removeAllRanges();
+                selection.addRange(range);
+            }
+            else if (event.shiftKey) {
+                // Reguläre Text-Logik (entfernt Leerzeichen am Zeilen/Block-Anfang)
+                let blockElement: HTMLElement | null = node.nodeType === Node.TEXT_NODE ? node.parentElement : (node as HTMLElement);
+                while (blockElement && blockElement !== content && blockElement.parentElement !== content && blockElement.tagName !== 'DIV' && blockElement.tagName !== 'P' && !/^H[1-6]$/.test(blockElement.tagName)) {
+                    blockElement = blockElement.parentElement;
+                }
+
+                const targetNode = (blockElement && blockElement !== content ? blockElement : node) as HTMLElement;
+
+                const findFirstTextNode = (n: Node): Text | null => {
+                    if (n.nodeType === Node.TEXT_NODE) return n as Text;
+                    for (let i = 0; i < n.childNodes.length; i++) {
+                        const res = findFirstTextNode(n.childNodes[i]!);
+                        if (res) return res;
+                    }
+                    return null;
+                };
+
+                const firstText = findFirstTextNode(targetNode);
+                if (firstText && firstText.textContent) {
+                    const rawText = firstText.textContent;
+                    let removeCount = 0;
+                    while (removeCount < indentSpaces && (rawText[removeCount] === ' ' || rawText[removeCount] === '\u00A0')) {
+                        removeCount++;
+                    }
+                    if (removeCount > 0) {
+                        firstText.textContent = rawText.slice(removeCount);
+                    }
+                }
+            }
+
+            // Manuelles Input-Event triggern, damit das versteckte <input> mit dem Markdown-String aktualisiert wird
+            content.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+    });
+}
+
+/**
+ * Schließt Klammern und Markdown-Tags, ohne Textknoten zu fragmentieren
+ */
+function enableWysiwygAutoCloseTags(editorElement: HTMLDivElement) {
+    const content = editorElement.querySelector<HTMLDivElement>('.content[contenteditable="true"]');
+    if (!content) return;
+
+    let isAutoClosing = false;
+
+    content.addEventListener("input", (e) => {
+        if (isAutoClosing) return;
+
+        const event = e as InputEvent;
+        if (!event.data) return;
+
+        const closingPairs: { [key: string]: string } = {
+            "{": "}",
+            "(": ")",
+            "[": "]",
+            '"': '"',
+            "'": "'",
+            "`": "`",
+            "*": "*",
+            "_": "_"
+        };
+
+        const closingChar = closingPairs[event.data];
+        if (!closingChar) return;
+
+        const selection = window.getSelection();
+        if (!selection || selection.rangeCount === 0) return;
+
+        const node = selection.focusNode;
+        // WICHTIG: Nur reine Textknoten manipulieren!
+        if (!node || node.nodeType !== Node.TEXT_NODE) return;
+
+        isAutoClosing = true;
+
+        const offset = selection.focusOffset;
+        const text = node.textContent || '';
+
+        // Textknoten direkt manipulieren statt insertNode zu nutzen.
+        // Das verhindert das Zersplittern des Knotens.
+        node.textContent = text.slice(0, offset) + closingChar + text.slice(offset);
+
+        // Cursor wieder genau zwischen das getippte und das auto-generierte Zeichen setzen
+        const range = document.createRange();
+        range.setStart(node, offset);
+        range.setEnd(node, offset);
+        selection.removeAllRanges();
+        selection.addRange(range);
+
+        // Manuell das input-Event feuern, damit das Markdown-Highlighting anspringt
+        content.dispatchEvent(new Event("input", { bubbles: true }));
+
+        isAutoClosing = false;
     });
 }
 

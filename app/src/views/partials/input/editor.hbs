@@ -8,7 +8,7 @@
                 {{> (concat "card-" type)}}
             {{/foreach}}
         {{else}}
-            {{> card-markdown}}
+            {{> card-markdown-wysiwyg}}
         {{/if}}
     </div>
     <input type="hidden" name="{{name}}">
@@ -24,6 +24,9 @@
     </template>
     <template class="editor-card-template" data-type="markdown">
         {{> card-markdown}}
+    </template>
+    <template class="editor-card-template" data-type="markdown-wysiwyg">
+        {{> card-markdown-wysiwyg}}
     </template>
     <template class="editor-card-template" data-type="mermaid">
         {{> card-mermaid}}
@@ -80,6 +83,18 @@
         </div>
     </div>
 {{/inline}}
+
+{{#*inline "card-markdown-wysiwyg"}}
+    <div class="editor-card-container">
+        {{{svg "icons/markdown.svg"}}}
+        {{> card-actions}}
+        <div class="editor-card" data-type="markdown-wysiwyg">
+            <div class="content" contenteditable="true" spellcheck="false"></div>
+            <input type="hidden" name="data-card" value="{{{string "raw" data}}}">
+        </div>
+    </div>
+{{/inline}}
+
 {{#*inline "card-mermaid"}}
     <div class="editor-card-container">
         {{{svg "icons/diagram.svg"}}}

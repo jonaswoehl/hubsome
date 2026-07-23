@@ -224,6 +224,130 @@
                 }
             }
 
+            &[data-type="markdown-wysiwyg"] {
+                .content[contenteditable="true"] {
+                    outline: none;
+                    /* Verhindert den blauen Rahmen beim Klicken */
+                    white-space: pre-wrap;
+                    word-wrap: break-word;
+
+                    /* Direkte Darstellung der HTML-Elemente */
+                    h1 {
+                        font-size: 1.6em;
+                        font-weight: 700;
+                        margin: 0.4em 0 0.2em 0;
+                    }
+
+                    h2 {
+                        font-size: 1.4em;
+                        font-weight: 700;
+                        margin: 0.4em 0 0.2em 0;
+                    }
+
+                    h3 {
+                        font-size: 1.2em;
+                        font-weight: 700;
+                        margin: 0.4em 0 0.2em 0;
+                    }
+
+                    h4 {
+                        font-size: 1.1em;
+                        font-weight: 700;
+                        margin: 0.4em 0 0.2em 0;
+                    }
+
+                    h5,
+                    h6 {
+                        font-size: 1em;
+                        font-weight: 700;
+                        margin: 0.4em 0 0.2em 0;
+                    }
+
+                    b,
+                    strong {
+                        font-weight: bold;
+                    }
+
+                    i,
+                    em {
+                        font-style: italic;
+                    }
+
+                    del,
+                    s {
+                        text-decoration: line-through;
+                        opacity: 0.75;
+                    }
+
+                    /* Listen & Verschachtelungen/Einrückungen */
+                    ul,
+                    ol {
+                        margin: 0.3em 0;
+                        padding-left: 1.5rem;
+
+                        ul {
+                            list-style-type: circle;
+                            margin: 0.1em 0;
+                            padding-left: 1.25rem;
+
+                            ul {
+                                list-style-type: square;
+                            }
+                        }
+
+                        ol {
+                            margin: 0.1em 0;
+                            padding-left: 1.25rem;
+                        }
+                    }
+
+                    ul {
+                        list-style-type: disc;
+                    }
+
+                    ol {
+                        list-style-type: decimal;
+                    }
+
+                    li {
+                        margin: 0.15em 0;
+                        line-height: 1.5;
+                    }
+
+                    /* Blockquotes */
+                    blockquote {
+                        margin: 0.5em 0;
+                        padding: 0.25em 0.75em;
+                        border-left: 3px solid var(--color-primary-dark);
+                        opacity: 0.85;
+                        font-style: italic;
+                    }
+
+                    /* Trenner (---) */
+                    hr {
+                        border: none;
+                        border-top: 1px solid var(--color-primary-dark);
+                        opacity: 0.35;
+                        margin: 0.75em 0;
+                    }
+
+                    /* Code & Inline-Code */
+                    code {
+                        font-family: monospace;
+                        background-color: rgba(0, 0, 0, 0.06);
+                        padding: 0.15em 0.3em;
+                        border-radius: var(--border-radius-regular, 3px);
+                        font-size: 0.9em;
+                    }
+
+                    /* Links */
+                    a {
+                        color: hsl(200, 80%, 40%);
+                        text-decoration: underline;
+                    }
+                }
+            }
+
             &:focus {
                 outline: none;
             }

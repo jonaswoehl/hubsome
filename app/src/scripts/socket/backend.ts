@@ -33,6 +33,18 @@ export default function (
     socket.on("editor/get-cards", (callback) => {
         const cards: EditorCard[] = [
             {
+                type: "markdown-wysiwyg",
+                kind: "text",
+                title: "Markdown WYSIWYG",
+                editable: true
+            },
+            {
+                type: "markdown",
+                kind: "text",
+                title: "Markdown",
+                editable: true
+            },
+            {
                 type: "html",
                 kind: "code",
                 title: "HTML",
