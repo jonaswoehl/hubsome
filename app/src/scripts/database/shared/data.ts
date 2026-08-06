@@ -274,6 +274,9 @@ export async function insert(
             case "updated_at":
                 insertObject[key] = new Date(insertObject[key]);
                 break;
+            case "content":
+                insertObject[key] = JSON.stringify(insertObject[key]);
+                break;
         }
     }
     await connection.query(format("INSERT INTO %I (%I) VALUES (%L)", resource, Object.keys(insertObject), Object.values(insertObject)));
