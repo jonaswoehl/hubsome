@@ -33,7 +33,7 @@ export async function extend(
     pageItem: PageRaw | PageRawTemplate
 ): Promise<Page | PageTemplate> {
     await sharedExtend(pageItem, "page", extendableResources);
-    const { html, css, js } = shared.convert.compileSiteContent(pageItem.content);
+    const { html, css, js } = await shared.convert.compileEditorContent(pageItem.content);
     pageItem.html = html;
     pageItem.css = css;
     pageItem.js = js;

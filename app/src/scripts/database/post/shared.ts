@@ -29,7 +29,7 @@ export const extendableResources: ExtendableResource[] = [
 
 export async function extend(postItem: PostRaw): Promise<Post> {
     await sharedExtend(postItem, "post", extendableResources);
-    const { html, css, js } = shared.convert.compileSiteContent(postItem.content);
+    const { html, css, js } = await shared.convert.compileEditorContent(postItem.content);
     postItem.html = html;
     postItem.css = css;
     postItem.js = js;

@@ -3,7 +3,8 @@ import { marked } from "marked";
 import prettier from "prettier";
 import { convert } from "html-to-text";
 import escapeHtml from "escape-html";
-import type { MermaidCDNURL, Page, Post } from "@src/types/index.js";
+import { Engine } from "@src/scripts/core/engine/index.js";
+import type { EditorContent, MermaidCDNURL } from "@src/types/index.js";
 
 /**
  * conerts an html string into markdownn
@@ -66,14 +67,16 @@ export async function prettify(input: string, format: "html"): Promise<string> {
     return await prettier.format(input, options);
 }
 
+const engine = new Engine();
+
 /**
  * 
  */
-export function compileSiteContent(content: (Page | Post)["content"]): {
+export async function compileEditorContent(content: EditorContent[]): Promise<{
     html: string | null,
     css: string | null,
     js: string | null
-} {
+}> {
     if (!content) {
         return {
             html: null,
@@ -93,12 +96,13 @@ export function compileSiteContent(content: (Page | Post)["content"]): {
         switch (item.type) {
             case "html":
                 if (!item.data) continue
-                html.push(item.data);
+                html.push(item.render_template ? await engine.renderString(item.render_template, { content: item.data }) : item.data);
                 break;
             case "markdown":
             case "markdown-wysiwyg":
                 if (!item.data) continue
-                html.push(markdownToHtml(item.data));
+                const markdownRendered = markdownToHtml(item.data);
+                html.push(item.render_template ? await engine.renderString(item.render_template, { content: markdownRendered }) : markdownRendered);
                 break;
             case "css":
                 if (!item.data) continue
@@ -110,7 +114,8 @@ export function compileSiteContent(content: (Page | Post)["content"]): {
                 break;
             case "mermaid":
                 if (!item.data) continue
-                html.push(`<pre class="mermaid">${htmlToSafeString(item.data)}</pre>`);
+                const mermaidElement = `<pre class="mermaid">${htmlToSafeString(item.data)}</pre>`;
+                html.push(item.render_template ? await engine.renderString(item.render_template, { content: mermaidElement }) : mermaidElement);
                 if (!mermaidBootstrapAdded) {
                     const mermaidCDNURL: MermaidCDNURL = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js";
                     js.push(`

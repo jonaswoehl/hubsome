@@ -314,11 +314,8 @@ class Engine {
             }
         };
 
-        if (this.config.partial_directory === undefined) {
-            throw "no partial directory provided";
-        }
         // build the file cache
-        if (this.cache.partial.file.size === 0) {
+        if (this.config.partial_directory && this.cache.partial.file.size === 0) {
             await getPartialsByPath(this.config.partial_directory);
 
             await compileAllPartials();

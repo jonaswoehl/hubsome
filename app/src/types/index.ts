@@ -1029,7 +1029,7 @@ export interface PostRaw extends QueryResultRow {
     slug: Slug;
     title: string;
     excerpt: string | null;
-    content: EditorContent[] | null;
+    content: EditorContent[];
     meta_title: string | null;
     meta_description: string | null;
     published: boolean;
@@ -3789,6 +3789,8 @@ export interface ResourceExportOptions {
 export type EditorContent = {
     type: "html" | "css" | "js" | "markdown" | "markdown-wysiwyg" | "mermaid" | "separator";
     data?: string | null;
+    /** uses the `{{{content}}}` variable */
+    render_template?: string | null;
 }
 
 export type EditorCard = {
