@@ -23,3 +23,31 @@ export function compareRecursive(
         return false;
     }
 }
+
+type DeepWithoutUndefined<T> = T extends (infer U)[]
+    ? DeepWithoutUndefined<U>[]
+    : T extends object
+    ? { [K in keyof T]-?: DeepWithoutUndefined<Exclude<T[K], undefined>> }
+    : T;
+
+/**
+ * recursively removes keys with an `undefined` value so "not provided" doesn't
+ * get sent as an explicit override to insert/update calls (exactOptionalPropertyTypes
+ * treats an explicit `undefined` differently from a missing key)
+ */
+export function stripUndefined<T>(input: T): DeepWithoutUndefined<T> {
+    if (Array.isArray(input)) {
+        return input.map(stripUndefined) as DeepWithoutUndefined<T>;
+    }
+    if (input && typeof input === "object") {
+        for (const key in input as Record<string, any>) {
+            const value = (input as Record<string, any>)[key];
+            if (value === undefined) {
+                delete (input as Record<string, any>)[key];
+            } else {
+                (input as Record<string, any>)[key] = stripUndefined(value);
+            }
+        }
+    }
+    return input as DeepWithoutUndefined<T>;
+}
