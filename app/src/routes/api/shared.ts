@@ -9,12 +9,59 @@ import type {
     ResourceTable,
     HTTPMethod,
     ResourceBase,
-    SharedTemplate
+    SharedTemplate,
+    Token
 } from "@types";
 
 import core from "@src/scripts/core/index.js";
+import database from "@src/scripts/database/index.js";
 import * as extension from "@src/scripts/extension/index.js";
 import hook from "@src/scripts/hook/index.js";
+import shared from "@src/scripts/shared/index.js";
+
+/**
+ * verifies a `Bearer` authorization header against the token/api resources and
+ * returns the associated, active API resource
+ */
+export async function authenticateBearerToken(
+    authorizationHeader: string | undefined
+): Promise<API> {
+    if (!authorizationHeader) {
+        throw new shared.status.Status(
+            401,
+            "no authorization header provided"
+        );
+    }
+    if (authorizationHeader.split(" ")[0] !== "Bearer") {
+        throw new shared.status.Status(401, "token must be provided as Bearer");
+    }
+    const token = authorizationHeader.split(" ").at(1);
+    if (!token) {
+        throw new shared.status.Status(
+            401,
+            "token not found in authorization header"
+        );
+    }
+    try {
+        await database.token.data.verify(token);
+    } catch (error) {
+        throw new shared.status.Status(403, error as string);
+    }
+    const tokenData = core.cache.core.getResourceByKey<Token>(
+        "token",
+        "token",
+        token
+    );
+    const apiData = core.cache.core.getResourceByKey<API>(
+        "api",
+        "uuid",
+        tokenData.resource_uuid
+    );
+    if (!apiData.active) {
+        throw new shared.status.Status(403, "token suspended");
+    }
+    return apiData;
+}
 
 /**
  * gets a string representing the execution time in ms with an accuracy of two digits
@@ -97,7 +144,7 @@ export async function extendExtensionData(
             try {
                 if (
                     !extensionItem.config.setting?.core?.api?.extend?.[
-                        resource as ResourceTable
+                    resource as ResourceTable
                     ]
                 ) {
                     throw "no methods available";
@@ -152,7 +199,7 @@ export async function extendExtensionData(
                         resourceData[extendItem.id] = null;
                     }
                 }
-            } catch (error) {}
+            } catch (error) { }
         }
         return resourceData;
     } catch (error) {
@@ -172,9 +219,9 @@ export async function registerExtensionData(
         const options =
             req.method === "POST"
                 ? {
-                      ...req.body,
-                      ...req.query
-                  }
+                    ...req.body,
+                    ...req.query
+                }
                 : req.query;
         const result = await hook["api/route/registered"](
             res.locals.session.api?.uuid ?? null,

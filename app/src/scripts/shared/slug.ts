@@ -3,8 +3,9 @@ import type { Setting, Slug } from "@types";
 const functional = ["download", "signin", "signout"];
 const frontend = ["index", "share"];
 const statics = ["assets", "media"];
-const routes = ["api", "@hubsome"];
-import { siteMap } from "../../routes/frontend/site.js";
+const routes = ["api", "mcp", "@hubsome"];
+
+import { siteMap } from "@src/routes/frontend/site.js";
 
 const invalidCharacter = /\s|,|_|\/|\.|[äÄöÖüÜß]/;
 
@@ -87,8 +88,7 @@ export function extractFromRouteItem(routeItem: string[] | null): {
     /** indicates wether the requested slug, if present, is valid; if false, a 404 error should be thrown */
     valid: boolean;
 } {
-    /** @type {string | null} */
-    let slug = null;
+    let slug: string | null = null;
     let param = null;
     let valid = true;
     if (!routeItem) {

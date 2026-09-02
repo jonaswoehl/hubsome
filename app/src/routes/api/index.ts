@@ -11,7 +11,6 @@ import cors from "cors";
 const router = express.Router();
 
 import * as config from "@src/config.js";
-import database from "@src/scripts/database/index.js";
 import shared from "@src/scripts/shared/index.js";
 import * as apiShared from "@src/routes/api/shared.js";
 import route from "@src/scripts/route/index.js";
@@ -30,11 +29,9 @@ import { getApiCustomEndpoint } from "@src/scripts/theme/active.js";
 
 import { registerIssuer, register } from "@src/scripts/session/registry.js";
 import type {
-    API,
     HTTPRequest,
     HTTPResponse,
-    SessionIssuerResourceAPI,
-    Token
+    SessionIssuerResourceAPI
 } from "@src/types/index.js";
 const session = {
     registry: {
@@ -130,38 +127,11 @@ router.use(
                     if (!res.locals.restricted) {
                         break;
                     }
-                    try {
-                        if (!token) {
-                            throw "token not found in authorization header";
-                        }
-                        await database.token.data.verify(token);
-                    } catch (error) {
-                        throw new shared.status.Status(403, error as string);
-                    }
-                    const tokenData = core.cache.core.getResourceByKey<Token>(
-                        "token",
-                        "token",
-                        token
+                    const apiData = await api.shared.authenticateBearerToken(
+                        req.headers.authorization
                     );
-                    if (!token) {
-                        throw `token ${token} not found in cache`;
-                    }
-                    // get the api rights linked to the request token
-                    const apiData = core.cache.core.getResourceByKey<API>(
-                        "api",
-                        "uuid",
-                        tokenData.resource_uuid
-                    );
-                    if (!apiData) {
-                        throw "error finding api";
-                    }
-                    if (!apiData.active) {
-                        // write a record to the database for statistics
-                        // await database.event.data.create("api", apiData.uuid, "request_error-inactive");
-                        // api access is not marked as "active"
-                        // hand an error message to the global error
-                        throw "token suspended";
-                    }
+                    // additional, /api-specific permission check on top of the
+                    // shared token/api validation above
                     if (!apiData.config.access.permission.read) {
                         // write a record to the database for statistics
                         // await database.event.data.create("api", apiData.uuid, "request_error-permission");

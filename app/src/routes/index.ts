@@ -12,6 +12,7 @@ import { getResourceByKey } from "@src/scripts/core/cache/core.js";
 import backendRoute from "@src/routes/backend/index.js";
 import frontendRoute from "@src/routes/frontend/index.js";
 import apiRoute from "@src/routes/api/index.js";
+import mcpRoute from "@src/routes/mcp/index.js";
 import signinRoute from "@src/routes/functional/signin.js";
 import signoutRoute from "@src/routes/functional/signout.js";
 import downloadRoute from "@src/routes/functional/download.js";
@@ -165,6 +166,7 @@ export default function (app: Application) {
     app.use("/download", downloadRoute);
     app.use("/error", errorRoute);
     app.use("/api", apiRoute);
+    app.use("/mcp", mcpRoute);
 
     initializeBackendEngine(app);
     // ----------
