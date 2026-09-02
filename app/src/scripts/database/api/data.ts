@@ -10,9 +10,10 @@ export class InitConfig {
     constructor() {
         this.access = {
             permission: {
-                edit: false,
+                create: false,
                 read: false,
-                write: false
+                update: false,
+                delete: false
             }
         };
         this.property = {
@@ -25,42 +26,34 @@ export class InitConfig {
                     query: null
                 },
                 permission: {
-                    edit: true,
+                    create: true,
                     read: true,
-                    write: true
+                    update: true,
+                    delete: true
                 }
             },
-            business: {
+            backup: {
                 active: false,
                 filter: {
                     query: null
                 },
                 permission: {
-                    edit: true,
+                    create: true,
                     read: true,
-                    write: true
+                    update: true,
+                    delete: true
                 }
             },
-            member: {
+            order: {
                 active: false,
                 filter: {
                     query: null
                 },
                 permission: {
-                    edit: true,
+                    create: true,
                     read: true,
-                    write: true
-                }
-            },
-            membership: {
-                active: false,
-                filter: {
-                    query: null
-                },
-                permission: {
-                    edit: true,
-                    read: true,
-                    write: true
+                    update: true,
+                    delete: true
                 }
             },
             page: {
@@ -69,9 +62,10 @@ export class InitConfig {
                     query: null
                 },
                 permission: {
-                    edit: true,
+                    create: true,
                     read: true,
-                    write: true
+                    update: true,
+                    delete: true
                 }
             },
             post: {
@@ -80,20 +74,10 @@ export class InitConfig {
                     query: null
                 },
                 permission: {
-                    edit: true,
+                    create: true,
                     read: true,
-                    write: true
-                }
-            },
-            tag: {
-                active: false,
-                filter: {
-                    query: null
-                },
-                permission: {
-                    edit: true,
-                    read: true,
-                    write: true
+                    update: true,
+                    delete: true
                 }
             }
         };
@@ -125,6 +109,8 @@ export async function create(apiData: APIInsert): Promise<ResourceUUID> {
             throw `missing ${key}`;
         }
     }
+    const config = new InitConfig();
+    console.log(config)
     await connection.query(
         "INSERT INTO api (uuid, token_uuid, name, description, rate_limit, resource, resource_uuid, config, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
         [
@@ -135,7 +121,7 @@ export async function create(apiData: APIInsert): Promise<ResourceUUID> {
             rate_limit,
             resource,
             resource_uuid,
-            JSON.stringify(new InitConfig()),
+            JSON.stringify(config),
             active,
             created_by
         ]

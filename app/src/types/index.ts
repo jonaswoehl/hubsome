@@ -1404,9 +1404,10 @@ export interface UserConfig {
 }
 
 export interface APIConfigPermission {
-    edit: boolean;
+    create: boolean;
     read: boolean;
-    write: boolean;
+    update: boolean;
+    delete: boolean;
 }
 
 export interface APIConfigResource {

@@ -40,12 +40,14 @@
                     </section>
                     <section class="tile">
                         <h2>Global</h2>
-                        <label for="permission_write">Schreiben</label>
-                        <input type="checkbox" name="permission_write" {{#if config.access.permission.write}}checked{{/if}}>
+                        <label for="permission_create">Erstellen</label>
+                        <input type="checkbox" name="permission_create" {{#if config.access.permission.create}}checked{{/if}}>
                         <label for="permission_read">Lesen</label>
                         <input type="checkbox" name="permission_read" {{#if config.access.permission.read}}checked{{/if}}>
-                        <label for="permission_edit">Bearbeiten</label>
-                        <input type="checkbox" name="permission_edit" {{#if config.access.permission.edit}}checked{{/if}}>
+                        <label for="permission_update">Bearbeiten</label>
+                        <input type="checkbox" name="permission_update" {{#if config.access.permission.update}}checked{{/if}}>
+                        <label for="permission_delete">Löschen</label>
+                        <input type="checkbox" name="permission_delete" {{#if config.access.permission.delete}}checked{{/if}}>
                     </section>
                 </div>
                 {{!-- Ressourcen --}}
@@ -55,16 +57,10 @@
                         <div id="api-resource-config">
                             <nav>
                                 {{> nav-item resource="article"}}
-                                {{> nav-item resource="business"}}
-                                {{> nav-item resource="cart"}}
-                                {{> nav-item resource="file"}}
-                                {{> nav-item resource="member"}}
-                                {{> nav-item resource="membership"}}
+                                {{> nav-item resource="backup"}}
                                 {{> nav-item resource="order"}}
                                 {{> nav-item resource="page"}}
                                 {{> nav-item resource="post"}}
-                                {{> nav-item resource="role"}}
-                                {{> nav-item resource="user"}}
                                 {{#*inline "nav-item"}}
                                     <div class="item icon-toggle">{{terminology type="resource" term=resource}}</div>
                                     <input type="checkbox" name="{{concat "active_" resource}}" {{#if (lookup (lookup config.resource resource) "active")}}checked{{/if}}>
@@ -72,16 +68,10 @@
                             </nav>
                             <div>
                                 {{> resource-item resource="article"}}
-                                {{> resource-item resource="business"}}
-                                {{> resource-item resource="cart"}}
-                                {{> resource-item resource="file"}}
-                                {{> resource-item resource="member"}}
-                                {{> resource-item resource="membership"}}
+                                {{> resource-item resource="backup"}}
                                 {{> resource-item resource="order"}}
                                 {{> resource-item resource="page"}}
                                 {{> resource-item resource="post"}}
-                                {{> resource-item resource="role"}}
-                                {{> resource-item resource="user"}}
                                 {{#*inline "resource-item"}}
                                     {{#async loading=true}}
                                         {{#if @loading}}
@@ -94,12 +84,14 @@
                                                 <label for="{{concat "filter_query_" resource}}">Filter Query</label>
                                                 <input type="text" name={{concat "filter_query_" resource}} value="{{#with (lookup config.resource resource)}}{{filter.query}}{{/with}}">
                                                 {{#with (lookup config.resource resource)}}
-                                                    <label for="{{concat "resource_permission_edit_" resource}}">Bearbeiten</label>
-                                                    <input type="checkbox" name="{{concat "resource_permission_edit_" ../resource}}"{{#if permission.edit}}checked{{/if}}>
+                                                    <label for="{{concat "resource_permission_create_" resource}}">Erstellen</label>
+                                                    <input type="checkbox" name="{{concat "resource_permission_create_" ../resource}}"{{#if permission.create}}checked{{/if}}>
                                                     <label for="{{concat "resource_permission_read_" resource}}">Lesen</label>
                                                     <input type="checkbox" name="{{concat "resource_permission_read_" ../resource}}" {{#if permission.read}}checked{{/if}}>
-                                                    <label for="{{concat "resource_permission_write_" resource}}">Schreiben</label>
-                                                    <input type="checkbox" name="{{concat "resource_permission_write_" ../resource}}" {{#if permission.write}}checked{{/if}}>
+                                                    <label for="{{concat "resource_permission_update_" resource}}">Bearbeiten</label>
+                                                    <input type="checkbox" name="{{concat "resource_permission_update_" ../resource}}" {{#if permission.update}}checked{{/if}}>
+                                                    <label for="{{concat "resource_permission_delete_" resource}}">Löschen</label>
+                                                    <input type="checkbox" name="{{concat "resource_permission_delete_" ../resource}}" {{#if permission.delete}}checked{{/if}}>
                                                 {{/with}}
                                             </div>
                                         {{/if}}

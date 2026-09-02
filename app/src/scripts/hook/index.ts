@@ -4,8 +4,10 @@ import apiUpdate from "./api/update.js";
 import apiRefreshToken from "./api/refresh-token.js";
 import apiRouteArticleGet from "./api/route/article/get.js";
 import apiRouteArticleList from "./api/route/article/list.js";
-import apiRouteBusinessGet from "./api/route/business/get.js";
-import apiRouteBusinessList from "./api/route/business/list.js";
+import apiRouteBackupGet from "./api/route/backup/get.js";
+import apiRouteBackupList from "./api/route/backup/list.js";
+import apiRouteBackupCreate from "./api/route/backup/create.js";
+import apiRouteBackupDelete from "./api/route/backup/delete.js";
 import apiRouteOrderCreate from "./api/route/order/create.js";
 import apiRouteProcessResult from "./api/route/process-result.js";
 import apiRouteRegistered from "./api/route/registered.js";
@@ -15,6 +17,7 @@ import articleCreate from "./article/create.js";
 import articleDelete from "./article/delete.js";
 import articleUpdate from "./article/update.js";
 import backupCreate from "./backup/create.js";
+import backupDelete from "./backup/delete.js";
 import backupRestore from "./backup/restore.js";
 import businessCreate from "./business/create.js";
 import businessDelete from "./business/delete.js";
@@ -177,8 +180,10 @@ export default {
     "api/refresh-token": apiRefreshToken,
     "api/route/article/get": apiRouteArticleGet,
     "api/route/article/list": apiRouteArticleList,
-    "api/route/business/get": apiRouteBusinessGet,
-    "api/route/business/list": apiRouteBusinessList,
+    "api/route/backup/get": apiRouteBackupGet,
+    "api/route/backup/list": apiRouteBackupList,
+    "api/route/backup/create": apiRouteBackupCreate,
+    "api/route/backup/delete": apiRouteBackupDelete,
     "api/route/order/create": apiRouteOrderCreate,
     "api/route/status/connection": apiRouteStatusAccess,
     "api/route/status/system": apiRouteStatusSystem,
@@ -188,6 +193,7 @@ export default {
     "article/delete": articleDelete,
     "article/update": articleUpdate,
     "backup/create": backupCreate,
+    "backup/delete": backupDelete,
     "backup/restore": backupRestore,
     "business/create": businessCreate,
     "business/delete": businessDelete,

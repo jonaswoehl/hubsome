@@ -25,3 +25,7 @@ export async function get(backupUuid: ResourceUUID): Promise<BackupRaw | null> {
     );
     return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
+
+export async function remove(backupUuid: ResourceUUID): Promise<void> {
+    await connection.query("DELETE FROM backup WHERE uuid = $1", [backupUuid]);
+}

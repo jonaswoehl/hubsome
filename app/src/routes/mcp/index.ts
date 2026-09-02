@@ -317,7 +317,7 @@ function registerTools(server: McpServer, apiData: API): void {
             }
         },
         async (input) => {
-            assertResourcePermission(apiData, "page", "write");
+            assertResourcePermission(apiData, "page", "create");
             const page = await hook["page/create"](
                 shared.object.stripUndefined({
                     ...input,
@@ -354,7 +354,7 @@ function registerTools(server: McpServer, apiData: API): void {
             }
         },
         async ({ uuid, ...overrides }) => {
-            assertResourcePermission(apiData, "page", "write");
+            assertResourcePermission(apiData, "page", "update");
             const current = core.cache.core.getResourceByKey<Page>(
                 "page",
                 "uuid",
@@ -388,7 +388,7 @@ function registerTools(server: McpServer, apiData: API): void {
             }
         },
         async ({ uuid }) => {
-            assertResourcePermission(apiData, "page", "write");
+            assertResourcePermission(apiData, "page", "delete");
             await hook["page/delete"](uuid);
             return {
                 content: [{ type: "text", text: `page ${uuid} deleted` }]
@@ -477,7 +477,7 @@ function registerTools(server: McpServer, apiData: API): void {
             }
         },
         async (input) => {
-            assertResourcePermission(apiData, "post", "write");
+            assertResourcePermission(apiData, "post", "create");
             const post = await hook["post/create"](
                 shared.object.stripUndefined({
                     ...input,
@@ -516,7 +516,7 @@ function registerTools(server: McpServer, apiData: API): void {
             }
         },
         async ({ uuid, ...overrides }) => {
-            assertResourcePermission(apiData, "post", "write");
+            assertResourcePermission(apiData, "post", "update");
             const current = core.cache.core.getResourceByKey<Post>(
                 "post",
                 "uuid",
@@ -550,7 +550,7 @@ function registerTools(server: McpServer, apiData: API): void {
             }
         },
         async ({ uuid }) => {
-            assertResourcePermission(apiData, "post", "write");
+            assertResourcePermission(apiData, "post", "delete");
             await hook["post/delete"](uuid);
             return {
                 content: [{ type: "text", text: `post ${uuid} deleted` }]

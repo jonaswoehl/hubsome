@@ -18,10 +18,10 @@ import core from "@src/scripts/core/index.js";
 import locale from "@src/scripts/locale/index.js";
 
 import routeArticle from "./article.js";
+import routeBackup from "./backup.js";
 import routeStatus from "./status.js";
 import routeHealth from "./health.js";
 import routeOrder from "./order.js";
-import routeBusiness from "./business.js";
 import routeLinkage from "./linkage.js";
 import routeMedia from "./media.js";
 
@@ -361,7 +361,7 @@ router.use("/:resource/*", async function(req: HTTPRequest<{}, {}, {}, { locale?
 })
 
 router.use("/article", routeArticle);
-router.use("/business", routeBusiness);
+router.use("/backup", routeBackup);
 router.use("/order", routeOrder);
 
 router.use(

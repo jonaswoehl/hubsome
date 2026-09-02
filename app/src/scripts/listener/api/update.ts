@@ -1,4 +1,5 @@
 import type { APIConfigResource, APIUpdate, Context, ListenerTarget, UUID } from "@src/types/index.js";
+import { InitConfig } from "@src/scripts/database/api/data.js";
 
 type ListenerOptions = {
     uuid: UUID
@@ -10,6 +11,8 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         client.execute("toggleLoadingOverlay", true);
         const { uuid } = options;
         const { uuid: updated_by } = session.getIssuer();
+        // config is rebuilt from InitConfig
+        const configTemplate = new InitConfig();
         const apiData: APIUpdate = {
             uuid,
             name: "",
@@ -20,15 +23,13 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             config: {
                 access: {
                     permission: {
-                        edit: false,
-                        read: false,
-                        write: false
+                        ...configTemplate.access.permission
                     }
                 },
                 property: {
                     exclude: []
                 },
-                resource: {}
+                resource: structuredClone(configTemplate.resource)
             },
             active: false,
             updated_by,
@@ -44,6 +45,8 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             role: null,
             user: null
         };
+        // resources that can be scoped to specific entities via a multi-select in the form;
+        // unrelated to config.resource above, which tracks the permission flags per resource
         for (const resource of [
             "article",
             "business",
@@ -58,17 +61,6 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             "user"
         ] as const) {
             apiData[resource] = [];
-            apiData.config.resource[resource] = {
-                active: false,
-                filter: {
-                    query: null
-                },
-                permission: {
-                    edit: false,
-                    read: false,
-                    write: false
-                }
-            };
         }
         const activeRegex = /^active_/gm;
         const filterQueryRegex = /^filter_query_/gm;
@@ -123,8 +115,9 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                 }
                 switch (permission) {
                     case "read":
-                    case "write":
-                    case "edit":
+                    case "create":
+                    case "update":
+                    case "delete":
                         if (typeof item.value !== "boolean") {
                             continue
                         }
@@ -140,8 +133,9 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                 );
                 switch (permission) {
                     case "read":
-                    case "write":
-                    case "edit":
+                    case "create":
+                    case "update":
+                    case "delete":
                         if (typeof item.value !== "boolean") {
                             continue
                         }
