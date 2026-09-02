@@ -70,7 +70,6 @@ export async function verify(
         "SELECT * FROM token WHERE token = $1",
         [token]
     );
-    console.log(result)
     if (result.rows.length === 0) {
         throw `token not found for resource`;
     }
