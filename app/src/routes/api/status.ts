@@ -7,7 +7,7 @@ import type { HTTPRequest, HTTPResponse } from "@src/types/index.js";
 
 router.get(
     "/access",
-    function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): HTTPResponse {
+    (req: HTTPRequest, res: HTTPResponse, next: NextFunction): HTTPResponse => {
         try {
             if (!res.locals.session.api) {
                 throw "no api found in session";
@@ -27,11 +27,11 @@ router.get(
 
 router.get(
     "/system",
-    async function (
+    async (
         req: HTTPRequest,
         res: HTTPResponse,
         next: NextFunction
-    ): Promise<HTTPResponse> {
+    ): Promise<HTTPResponse> => {
         try {
             const data = await hook["api/route/status/system"]();
             return sendResponse(req, res, data);

@@ -5,7 +5,7 @@ import { sendResponse } from "@src/routes/api/shared.js";
 import hook from "@src/scripts/hook/index.js";
 import type { HTTPRequest, HTTPResponse } from "@src/types/index.js";
 
-router.get("/get", function (req: HTTPRequest, res: HTTPResponse, next) {
+router.get("/get", (req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
     try {
         return sendResponse(req, res, hook["file/media/get"](null, req.query));
     } catch (error) {

@@ -10,11 +10,11 @@ import type { HTTPRequest, HTTPResponse } from "@types";
 router.post(
     "/initialize",
     bodyParser.json(),
-    async function (
+    async (
         req: HTTPRequest,
         res: HTTPResponse,
         next: NextFunction
-    ): Promise<HTTPResponse> {
+    ): Promise<HTTPResponse> => {
         try {
             const { resource } = req.body;
             if (!resource) {
