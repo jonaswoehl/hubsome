@@ -3,18 +3,18 @@ import bodyParser from "body-parser";
 
 const router = express.Router();
 
-import { sendResponse } from "@src/routes/api/shared.js";
+import { getExecutionTime, sendResponse } from "@src/routes/api/shared.js";
 import hook from "@src/scripts/hook/index.js";
 import type { HTTPRequest, HTTPResponse } from "@src/types/index.js";
 
 router.post(
-    "/create",
+    "/",
     bodyParser.json(),
-    async function (
+    async (
         req: HTTPRequest,
         res: HTTPResponse,
         next: NextFunction
-    ): Promise<HTTPResponse> {
+    ): Promise<HTTPResponse> => {
         try {
             if (!res.locals.session.api) {
                 throw "no api found in session";
@@ -26,7 +26,11 @@ router.post(
             );
             return sendResponse(req, res, orderData);
         } catch (error) {
-            return res.status(500);
+            return res.status(500).json({
+                status: "error",
+                time: getExecutionTime(res.locals.execution_start),
+                error: error
+            });
         }
     }
 );
