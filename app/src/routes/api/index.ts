@@ -22,10 +22,11 @@ import routeBackup from "./backup.js";
 import routeStatus from "./status.js";
 import routeHealth from "./health.js";
 import routeOrder from "./order.js";
+import routeResource from "./resource.js";
 import routeLinkage from "./linkage.js";
 import routeMedia from "./media.js";
 
-import { getApiCustomEndpoint, matchApiCustomEndpoint } from "@src/scripts/theme/active.js";
+import { matchApiCustomEndpoint } from "@src/scripts/theme/active.js";
 
 import { registerIssuer, register } from "@src/scripts/session/registry.js";
 import type {
@@ -248,11 +249,6 @@ router.use(
             }
             // evaluate wether the token was given the necessary permissions in the backend
             if (!res.locals.session.api.config.resource[req.params.resource]?.active) {
-                const customEndpoint = getApiCustomEndpoint();
-                if (customEndpoint?.some(item => item.path.split("/").filter(Boolean).at(0) === req.params.resource)) {
-                    next();
-                    return;
-                }
                 // write a record to the database for statistics
                 // await database.event.data.create("api", res.locals.session.api.uuid, "request_error-permission");
                 throw new shared.status.Status(403, `permission to resource ${req.params.resource} denied`)
@@ -363,6 +359,7 @@ router.use(["/:resource", "/:resource/*"], async function(req: HTTPRequest<{}, {
 router.use("/article", routeArticle);
 router.use("/backup", routeBackup);
 router.use("/order", routeOrder);
+router.use("/:resource", routeResource);
 
 router.use(
     bodyParser.json({ limit: "50mb" }),

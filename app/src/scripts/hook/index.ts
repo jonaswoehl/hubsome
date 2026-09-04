@@ -9,6 +9,10 @@ import apiRouteBackupList from "./api/route/backup/list.js";
 import apiRouteBackupCreate from "./api/route/backup/create.js";
 import apiRouteBackupDelete from "./api/route/backup/delete.js";
 import apiRouteOrderCreate from "./api/route/order/create.js";
+import apiRouteResourceGet from "./api/route/resource/get.js";
+import apiRouteResourceList from "./api/route/resource/list.js";
+import apiRouteResourceCreate from "./api/route/resource/create.js";
+import apiRouteResourceDelete from "./api/route/resource/delete.js";
 import apiRouteProcessResult from "./api/route/process-result.js";
 import apiRouteRegistered from "./api/route/registered.js";
 import apiRouteStatusAccess from "./api/route/status/access.js";
@@ -185,6 +189,10 @@ export default {
     "api/route/backup/create": apiRouteBackupCreate,
     "api/route/backup/delete": apiRouteBackupDelete,
     "api/route/order/create": apiRouteOrderCreate,
+    "api/route/resource/get": apiRouteResourceGet,
+    "api/route/resource/list": apiRouteResourceList,
+    "api/route/resource/create": apiRouteResourceCreate,
+    "api/route/resource/delete": apiRouteResourceDelete,
     "api/route/status/connection": apiRouteStatusAccess,
     "api/route/status/system": apiRouteStatusSystem,
     "api/route/process-result": apiRouteProcessResult,
