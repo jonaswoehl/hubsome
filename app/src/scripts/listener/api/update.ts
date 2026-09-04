@@ -1,5 +1,7 @@
-import type { APIConfigResource, APIUpdate, Context, ListenerTarget, UUID } from "@src/types/index.js";
-import { InitConfig } from "@src/scripts/database/api/data.js";
+import type { APIConfigResource, APIUpdate, Context, ListenerTarget, Resource, UUID } from "@src/types/index.js";
+import { InitConfig, mergeAllResourcesDefault, mergeResourceDefault } from "@src/scripts/database/api/data.js";
+import { getApiCustomEndpointResourceKeyAll } from "@src/scripts/theme/active.js";
+import core from "@src/scripts/core/index.js";
 
 type ListenerOptions = {
     uuid: UUID
@@ -13,6 +15,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         const { uuid: updated_by } = session.getIssuer();
         // config is rebuilt from InitConfig
         const configTemplate = new InitConfig();
+        mergeAllResourcesDefault(configTemplate.resource);
         const apiData: APIUpdate = {
             uuid,
             name: "",
@@ -61,6 +64,10 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             "user"
         ] as const) {
             apiData[resource] = [];
+        }
+        // custom resources can also be scoped to specific entities the same way
+        for (const resourceItem of core.cache.core.get<Resource>("resource") ?? []) {
+            apiData[resourceItem.code] = [];
         }
         const activeRegex = /^active_/gm;
         const filterQueryRegex = /^filter_query_/gm;

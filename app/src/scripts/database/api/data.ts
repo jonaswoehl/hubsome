@@ -1,7 +1,10 @@
-import type { API, APIInsert, APIRaw, APIUpdate, ResourceUUID } from "@types";
+import type { API, APIInsert, APIRaw, APIUpdate, Resource, ResourceUUID } from "@types";
 
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
+import core from "@src/scripts/core/index.js";
+
+import { getApiCustomEndpointResourceKeyAll } from "@src/scripts/theme/active.js";
 
 export class InitConfig {
     access: API["config"]["access"];
@@ -10,10 +13,10 @@ export class InitConfig {
     constructor() {
         this.access = {
             permission: {
-                create: false,
-                read: false,
-                update: false,
-                delete: false
+                create: true,
+                read: true,
+                update: true,
+                delete: true
             }
         };
         this.property = {
@@ -21,7 +24,7 @@ export class InitConfig {
         };
         this.resource = {
             article: {
-                active: false,
+                active: true,
                 filter: {
                     query: null
                 },
@@ -33,7 +36,7 @@ export class InitConfig {
                 }
             },
             backup: {
-                active: false,
+                active: true,
                 filter: {
                     query: null
                 },
@@ -45,7 +48,7 @@ export class InitConfig {
                 }
             },
             order: {
-                active: false,
+                active: true,
                 filter: {
                     query: null
                 },
@@ -57,7 +60,7 @@ export class InitConfig {
                 }
             },
             page: {
-                active: false,
+                active: true,
                 filter: {
                     query: null
                 },
@@ -69,7 +72,7 @@ export class InitConfig {
                 }
             },
             post: {
-                active: false,
+                active: true,
                 filter: {
                     query: null
                 },
@@ -82,6 +85,46 @@ export class InitConfig {
             }
         };
     }
+}
+
+/**
+ * fills in a default, fully-active resource permission entry for every given resource key, 
+ * e.g. for resource keys derived from custom api endpoints
+ */
+export function mergeResourceDefault(
+    resource: API["config"]["resource"],
+    resourceKeyAll: string[]
+): API["config"]["resource"] {
+    for (const key of resourceKeyAll) {
+        if (resource[key]) {
+            continue;
+        }
+        resource[key] = {
+            active: true,
+            filter: {
+                query: null
+            },
+            permission: {
+                create: true,
+                read: true,
+                update: true,
+                delete: true
+            }
+        };
+    }
+    return resource;
+}
+
+/**
+ * fills in all fully-active resource permission entries for all default and custom resources
+ */
+export function mergeAllResourcesDefault(
+    resource: API["config"]["resource"]
+): API["config"]["resource"] {
+    return mergeResourceDefault(resource, [
+        ...getApiCustomEndpointResourceKeyAll(),
+        ...(core.cache.core.get<Resource>("resource")?.map(item => item.code) ?? [])
+    ]);
 }
 
 export async function get(apiUuid: ResourceUUID): Promise<APIRaw | null> {
@@ -109,8 +152,7 @@ export async function create(apiData: APIInsert): Promise<ResourceUUID> {
             throw `missing ${key}`;
         }
     }
-    const config = new InitConfig();
-    console.log(config)
+    const config = apiData.config ?? new InitConfig();
     await connection.query(
         "INSERT INTO api (uuid, token_uuid, name, description, rate_limit, resource, resource_uuid, config, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
         [

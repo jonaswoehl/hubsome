@@ -2,7 +2,9 @@ import express from "express";
 const router = express.Router();
 
 import database from "@src/scripts/database/index.js";
-import type { HTTPRequest, HTTPResponse } from "@src/types/index.js";
+import type { HTTPRequest, HTTPResponse, Resource } from "@src/types/index.js";
+import { getApiCustomEndpointResourceKeyAll } from "@src/scripts/theme/active.js";
+import core from "@src/scripts/core/index.js";
 
 router.get("/", function (req, res) {
     res.render("site/api/index", {});
@@ -31,7 +33,9 @@ router.get(
             api_event: {
                 current: apiEvent,
                 previous: apiEventPrevious
-            }
+            },
+            api_custom_endpoint_resource: getApiCustomEndpointResourceKeyAll(),
+            api_resource_code_all: core.cache.core.get<Resource>("resource")?.map(item => item.code) ?? []
         });
     }
 );

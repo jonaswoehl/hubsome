@@ -1,4 +1,5 @@
 import type {
+    APIConfigPermission,
     Extension,
     ExtensionImport,
     HTTPMethod,
@@ -418,7 +419,9 @@ type ApiCustomEndpointDefinition = {
     /** an express-style path relative to /api, e.g. "/report/:uuid" */
     path: string;
     url: string;
-    callback: string;
+    /** a string key looked up on the extension's module namespace, or a direct function
+     * reference for programmatically registered api endpoints */
+    callback: string | Function;
     internal: boolean;
     restricted: boolean;
     /** wraps the response data in an object under this key, e.g. { [id]: data } */
@@ -427,17 +430,57 @@ type ApiCustomEndpointDefinition = {
 };
 
 /**
- * gets a flat list of all custom API endpoints registered by extensions, each with its own
- * http method and path - the path may use any number of static and ":param" dynamic segments,
- * it is not limited to the fixed two-segment "endpoint/action" shape used previously
+ * all endpoints either registered at runtime or declared statically in an extension's config.json.
+ */
+const apiCustomEndpointRegistered: ApiCustomEndpointDefinition[] = [];
+
+/**
+ * programmatically registers a custom api endpoint for the given extension
+ */
+export function registerApiCustomEndpoint(
+    extensionCode: string,
+    path: string,
+    method: HTTPMethod,
+    callback: Function,
+    options: { restricted: boolean; internal: boolean }
+): void {
+    const setting = core.cache.core.get<Setting>("setting");
+    const extensionItem = core.cache.core.getResourceByKey<Extension>(
+        "extension",
+        "code",
+        extensionCode
+    );
+    apiCustomEndpointRegistered.push({
+        path,
+        url: `${setting.core.link.root.url}/api${path}`,
+        method,
+        callback,
+        internal: options.internal,
+        restricted: options.restricted,
+        id: null,
+        extension_uuid: extensionItem.uuid
+    });
+}
+
+/**
+ * clears all programmatically-registered custom api endpoints
+ */
+export function clearApiCustomEndpointRegistered(): void {
+    apiCustomEndpointRegistered.length = 0;
+}
+
+/**
+ * gets a flat list of all custom API endpoints registered by extensions
  */
 export function getApiCustomEndpoint(): ApiCustomEndpointDefinition[] | null {
     const setting = core.cache.core.get<Setting>("setting");
     const extension = core.cache.core.get<Extension>("extension");
+    const definitionAll: ApiCustomEndpointDefinition[] = [
+        ...apiCustomEndpointRegistered
+    ];
     if (!extension) {
-        return null;
+        return definitionAll.length > 0 ? definitionAll : null;
     }
-    const definitionAll: ApiCustomEndpointDefinition[] = [];
     for (const item of extension) {
         if (!item.config.setting?.core?.api?.register) {
             continue;
@@ -517,4 +560,52 @@ export function matchApiCustomEndpoint(
         }
     }
     return null;
+}
+
+/**
+ * derives the resource key used for api-key permission scoping from a custom endpoint's path,  
+ * e.g. "/report/:uuid" -> "report"
+ */
+export function getApiCustomEndpointResourceKey(
+    definition: Pick<ApiCustomEndpointDefinition, "path">
+): string {
+    const key = definition.path.split("/").filter(Boolean).at(0);
+    if (!key) {
+        throw `unable to derive resource key from path ${definition.path}`;
+    }
+    return key;
+}
+
+/**
+ * maps an http method to the action used for api-key permission checks
+ */
+export function getApiCustomEndpointAction(
+    method: HTTPMethod
+): keyof APIConfigPermission {
+    switch (method.toLowerCase() as HTTPMethod) {
+        case "get":
+            return "read";
+        case "post":
+            return "create";
+        case "put":
+        case "patch":
+            return "update";
+        case "delete":
+            return "delete";
+    }
+}
+
+/**
+ * gets the deduplicated list of resource keys of all currently registered custom endpoints
+ */
+export function getApiCustomEndpointResourceKeyAll(): string[] {
+    const definitionAll = getApiCustomEndpoint();
+    if (!definitionAll) {
+        return [];
+    }
+    const keySet = new Set<string>();
+    for (const definition of definitionAll) {
+        keySet.add(getApiCustomEndpointResourceKey(definition));
+    }
+    return Array.from(keySet);
 }

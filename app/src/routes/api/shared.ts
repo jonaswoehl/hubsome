@@ -223,6 +223,7 @@ export async function registerExtensionData(
                 }
                 : req.query;
         const result = await hook["api/route/registered"](
+            res.locals.session.api ?? null,
             res.locals.session.api?.uuid ?? null,
             req.path,
             options,

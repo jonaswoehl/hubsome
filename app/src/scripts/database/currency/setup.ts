@@ -2,17 +2,20 @@ import type { Currency, CurrencyInsert, DatabaseTableDefinition } from "@types";
 
 import { create } from "@src/scripts/shared/uuid.js";
 
+export const euroUUID = create();
+
 class Insert {
     uuid: Currency["uuid"];
     name: CurrencyInsert["name"];
     iso_code: CurrencyInsert["iso_code"];
     symbol: CurrencyInsert["symbol"];
     constructor(
+        uuid: CurrencyInsert["uuid"] | null,
         name: CurrencyInsert["name"],
         iso_code: CurrencyInsert["iso_code"],
         symbol: CurrencyInsert["symbol"]
     ) {
-        this.uuid = create();
+        this.uuid = uuid ?? create();
         this.name = name;
         this.iso_code = iso_code;
         this.symbol = symbol;
@@ -49,8 +52,8 @@ const schema: DatabaseTableDefinition = {
         }
     },
     insert: [
-        new Insert("Euro", "eur", "€"),
-        new Insert("Dollar (US)", "usd", "$")
+        new Insert(euroUUID, "Euro", "eur", "€"),
+        new Insert(null, "Dollar (US)", "usd", "$")
     ]
 };
 

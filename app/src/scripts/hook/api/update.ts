@@ -8,7 +8,7 @@ export default async function (apiData: APIUpdate): Promise<API> {
     await database.resource_has_resource.all.updateExtendableResources(
         "api",
         apiData,
-        database.api.shared.extendableResources
+        database.api.shared.getExtendableResources()
     );
     await core.cache.core.updateResource("api", apiData.uuid);
     await core.cache.session.rebuild();

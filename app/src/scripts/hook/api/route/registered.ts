@@ -1,4 +1,4 @@
-import type { Extension, HTTPMethod, SessionId } from "@src/types/index.js";
+import type { API, Extension, HTTPMethod, SessionId } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
 import { processData } from "./process-result.js";
@@ -6,12 +6,17 @@ import { processData } from "./process-result.js";
 import { Status } from "@src/scripts/shared/status.js";
 
 import * as extension from "@src/scripts/extension/index.js";
-import { matchApiCustomEndpoint } from "@src/scripts/theme/active.js";
+import {
+    getApiCustomEndpointAction,
+    getApiCustomEndpointResourceKey,
+    matchApiCustomEndpoint
+} from "@src/scripts/theme/active.js";
 
 /**
  * allows the execution of externally registered api routes
  */
 export default async function (
+    apiData: API | null,
     sessionId: SessionId | null,
     /** the request path relative to /api, e.g. "/resource/action/:identifier" - matched against the path */
     path: string,
@@ -90,6 +95,13 @@ export default async function (
     if (definition.internal && externalCall) {
         throw new Status(403);
     }
+    if (apiData) {
+        const resourceKey = getApiCustomEndpointResourceKey(definition);
+        const action = getApiCustomEndpointAction(httpMethod);
+        if (!apiData.config.resource[resourceKey]?.permission[action]) {
+            throw `permission for action '${action}' on resource '${resourceKey}' not found`;
+        }
+    }
     const extensionItem = core.cache.core.get<Extension>("extension")?.find(item => item.uuid === definition.extension_uuid);
     if (!extensionItem) {
         return null;
@@ -104,7 +116,12 @@ export default async function (
         : null;
     // named path segments (e.g. ":uuid") are merged in alongside the query/body options
     const optionsWithParam = { ...options, ...param };
-    const responseData = await extensionObject[definition.callback](
+    // distinguish, wether a custom api definition was provided via a hook or as json extension config
+    const callback =
+        typeof definition.callback === "function"
+            ? definition.callback
+            : extensionObject[definition.callback];
+    const responseData = await callback(
         optionsWithParam,
         contextSession,
         contextExtension

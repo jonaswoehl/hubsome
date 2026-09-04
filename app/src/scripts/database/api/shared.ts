@@ -1,6 +1,7 @@
-import type { API, APIRaw, ExtendableResource } from "@types";
+import type { API, APIRaw, ExtendableResource, Resource } from "@types";
 
 import database from "@src/scripts/database/index.js";
+import core from "@src/scripts/core/index.js";
 
 export const extendableResources: ExtendableResource[] = [
     {
@@ -41,8 +42,27 @@ export const extendableResources: ExtendableResource[] = [
     }
 ];
 
+/**
+ * returns all default extendable resources plus every currently registered custom resource to enable entity-scoping also for custom resources
+ */
+export function getExtendableResources(): ExtendableResource[] {
+    const resourceAll = core.cache.core.get<Resource>("resource");
+    if (!resourceAll) {
+        return extendableResources;
+    }
+    return [
+        ...extendableResources,
+        ...resourceAll.map(item => {
+            return { 
+                resource: item.code, 
+                code: item.code 
+            };
+        })
+    ];
+}
+
 export async function extend(apiItem: APIRaw): Promise<API> {
-    await database.shared.data.extend(apiItem, "api", extendableResources);
+    await database.shared.data.extend(apiItem, "api", getExtendableResources());
     if (apiItem.token_uuid) {
         apiItem.token = await database.token.data.get(apiItem.token_uuid);
     }

@@ -123,12 +123,13 @@ async function buildCache(): Promise<void> {
     linkage.client.initialize();
     logPerformance("linkage", "initialized");
     const extensionAll = await theme.active.getExtension();
+    theme.active.clearApiCustomEndpointRegistered();
     for (const key in extensionAll) {
         if (!extensionAll[key]?.init) {
             continue
         }
         await extensionAll[key].init(
-            await core.context.shared.get(null, "frontend")
+            await core.context.shared.get(null, "frontend", key)
         )
     };
     setMaintenanceStatus("extension");

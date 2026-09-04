@@ -30,6 +30,7 @@ export default function (
                     );
                 } else {
                     result = await hook["api/route/registered"](
+                        null,
                         options.data.root.session.id,
                         `/${route}`,
                         getDataFromHash(options.hash, "query"),

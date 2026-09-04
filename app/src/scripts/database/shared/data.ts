@@ -186,7 +186,7 @@ export async function extend<R extends Record<string, any>, T extends R>(
     resourceData: R,
     resource: ResourceIdentifier,
     resourcesToExtend: {
-        resource: ResourceTable;
+        resource: ResourceIdentifier;
         code: string;
     }[],
     options?: {
@@ -229,12 +229,16 @@ export async function extend<R extends Record<string, any>, T extends R>(
                     }
                 } catch (error) {}
             }
-            const data = await database[item].data.get(uuid);
+            // built-in resources are statically-imported `database` modules; a custom
+            // resource's code is never one of those, so its instances are read through
+            // the generic table-name-parameterized shared data layer instead
+            const databaseModule = database as Record<string, any>;
+            const data = item in database ? await databaseModule[item].data.get(uuid) : await database.shared.data.get(uuid, item);
             if (!data) {
                 continue;
             }
-            if (!options?.skip_extend) {
-                await database[item].shared.extend(data as never, {
+            if (!options?.skip_extend && item in database) {
+                await databaseModule[item].shared.extend(data as never, {
                     issuer: options?.issuer ?? "shared_extend",
                     prefer_cache: options?.prefer_cache
                 });

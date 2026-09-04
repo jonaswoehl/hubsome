@@ -54,51 +54,111 @@
                 <div>
                     <section class="tile">
                         <h2>Ressourcen</h2>
-                        <div id="api-resource-config">
-                            <nav>
-                                {{> nav-item resource="article"}}
-                                {{> nav-item resource="backup"}}
-                                {{> nav-item resource="order"}}
-                                {{> nav-item resource="page"}}
-                                {{> nav-item resource="post"}}
-                                {{#*inline "nav-item"}}
-                                    <div class="item icon-toggle">{{terminology type="resource" term=resource}}</div>
-                                    <input type="checkbox" name="{{concat "active_" resource}}" {{#if (lookup (lookup config.resource resource) "active")}}checked{{/if}}>
-                                {{/inline}}
-                            </nav>
-                            <div>
-                                {{> resource-item resource="article"}}
-                                {{> resource-item resource="backup"}}
-                                {{> resource-item resource="order"}}
-                                {{> resource-item resource="page"}}
-                                {{> resource-item resource="post"}}
-                                {{#*inline "resource-item"}}
-                                    {{#async loading=true}}
-                                        {{#if @loading}}
-                                            {{> loading/table}}
-                                        {{else}}
-                                            <div>
-                                                <h3>{{terminology type="resource" term=resource}}</h3>
-                                                <label for="{{concat "resource_" resource}}">Ressourcen</label>
-                                                {{> input/multi-select name=(concat "resource_" resource) option=(lookup @root resource) result=(lookup this resource)}}
-                                                <label for="{{concat "filter_query_" resource}}">Filter Query</label>
-                                                <input type="text" name={{concat "filter_query_" resource}} value="{{#with (lookup config.resource resource)}}{{filter.query}}{{/with}}">
-                                                {{#with (lookup config.resource resource)}}
-                                                    <label for="{{concat "resource_permission_create_" resource}}">Erstellen</label>
-                                                    <input type="checkbox" name="{{concat "resource_permission_create_" ../resource}}"{{#if permission.create}}checked{{/if}}>
-                                                    <label for="{{concat "resource_permission_read_" resource}}">Lesen</label>
-                                                    <input type="checkbox" name="{{concat "resource_permission_read_" ../resource}}" {{#if permission.read}}checked{{/if}}>
-                                                    <label for="{{concat "resource_permission_update_" resource}}">Bearbeiten</label>
-                                                    <input type="checkbox" name="{{concat "resource_permission_update_" ../resource}}" {{#if permission.update}}checked{{/if}}>
-                                                    <label for="{{concat "resource_permission_delete_" resource}}">Löschen</label>
-                                                    <input type="checkbox" name="{{concat "resource_permission_delete_" ../resource}}" {{#if permission.delete}}checked{{/if}}>
-                                                {{/with}}
-                                            </div>
-                                        {{/if}}
-                                    {{/async}}
-                                {{/inline}}
-                            </div>
-                        </div>
+                        <table>
+                            <tr>
+                                <th>Ressource</th>
+                                <th>Aktiv</th>
+                                <th>Erstellen</th>
+                                <th>Lesen</th>
+                                <th>Bearbeiten</th>
+                                <th>Löschen</th>
+                                <th>Filter Query</th>
+                                <th>Ressourcen</th>
+                            </tr>
+                            {{> resource-row resource="article"}}
+                            {{> resource-row resource="backup"}}
+                            {{> resource-row resource="order"}}
+                            {{> resource-row resource="page"}}
+                            {{> resource-row resource="post"}}
+                            {{#*inline "resource-row"}}
+                                <tr>
+                                    <td>{{terminology type="resource" term=resource}}</td>
+                                    <td><input type="checkbox" name="{{concat "active_" resource}}" {{#if (lookup (lookup config.resource resource) "active")}}checked{{/if}}></td>
+                                    {{#with (lookup config.resource resource)}}
+                                        <td><input type="checkbox" name="{{concat "resource_permission_create_" ../resource}}" {{#if permission.create}}checked{{/if}}></td>
+                                        <td><input type="checkbox" name="{{concat "resource_permission_read_" ../resource}}" {{#if permission.read}}checked{{/if}}></td>
+                                        <td><input type="checkbox" name="{{concat "resource_permission_update_" ../resource}}" {{#if permission.update}}checked{{/if}}></td>
+                                        <td><input type="checkbox" name="{{concat "resource_permission_delete_" ../resource}}" {{#if permission.delete}}checked{{/if}}></td>
+                                        <td><input type="text" name="{{concat "filter_query_" ../resource}}" value="{{filter.query}}"></td>
+                                    {{/with}}
+                                    <td>{{> input/multi-select name=(concat "resource_" resource) option=(lookup @root resource) result=(lookup this resource)}}</td>
+                                </tr>
+                            {{/inline}}
+                        </table>
+                    </section>
+                    <section class="tile">
+                        <h2>Custom Endpoints</h2>
+                        <table>
+                            <tr>
+                                <th>Ressource</th>
+                                <th>Aktiv</th>
+                                <th>Erstellen</th>
+                                <th>Lesen</th>
+                                <th>Bearbeiten</th>
+                                <th>Löschen</th>
+                                <th>Filter Query</th>
+                            </tr>
+                            {{#foreach @root.api_custom_endpoint_resource}}
+                                {{> resource-row-custom resource=this config=../config}}
+                            {{/foreach}}
+                            {{#*inline "resource-row-custom"}}
+                                <tr>
+                                    <td>{{resource}}</td>
+                                    <td><input type="checkbox" name="{{concat "active_" resource}}" {{#if (lookup (lookup config.resource resource) "active")}}checked{{/if}}></td>
+                                    {{#with (lookup config.resource resource)}}
+                                        <td><input type="checkbox" name="{{concat "resource_permission_create_" ../resource}}" {{#if permission.create}}checked{{/if}}></td>
+                                        <td><input type="checkbox" name="{{concat "resource_permission_read_" ../resource}}" {{#if permission.read}}checked{{/if}}></td>
+                                        <td><input type="checkbox" name="{{concat "resource_permission_update_" ../resource}}" {{#if permission.update}}checked{{/if}}></td>
+                                        <td><input type="checkbox" name="{{concat "resource_permission_delete_" ../resource}}" {{#if permission.delete}}checked{{/if}}></td>
+                                        <td><input type="text" name="{{concat "filter_query_" ../resource}}" value="{{filter.query}}"></td>
+                                    {{else}}
+                                        <td><input type="checkbox" name="{{concat "resource_permission_create_" resource}}"></td>
+                                        <td><input type="checkbox" name="{{concat "resource_permission_read_" resource}}"></td>
+                                        <td><input type="checkbox" name="{{concat "resource_permission_update_" resource}}"></td>
+                                        <td><input type="checkbox" name="{{concat "resource_permission_delete_" resource}}"></td>
+                                        <td><input type="text" name="{{concat "filter_query_" resource}}"></td>
+                                    {{/with}}
+                                </tr>
+                            {{/inline}}
+                        </table>
+                    </section>
+                    <section class="tile">
+                        <h2>Custom Resources</h2>
+                        <table>
+                            <tr>
+                                <th>Ressource</th>
+                                <th>Aktiv</th>
+                                <th>Erstellen</th>
+                                <th>Lesen</th>
+                                <th>Bearbeiten</th>
+                                <th>Löschen</th>
+                                <th>Filter Query</th>
+                                <th>Ressourcen</th>
+                            </tr>
+                            {{#foreach @root.api_resource_code_all}}
+                                {{> resource-row-resource resource=this config=../config api=../this}}
+                            {{/foreach}}
+                            {{#*inline "resource-row-resource"}}
+                                <tr>
+                                    <td>{{resource}}</td>
+                                    <td><input type="checkbox" name="{{concat "active_" resource}}" {{#if (lookup (lookup config.resource resource) "active")}}checked{{/if}}></td>
+                                    {{#with (lookup config.resource resource)}}
+                                        <td><input type="checkbox" name="{{concat "resource_permission_create_" ../resource}}" {{#if permission.create}}checked{{/if}}></td>
+                                        <td><input type="checkbox" name="{{concat "resource_permission_read_" ../resource}}" {{#if permission.read}}checked{{/if}}></td>
+                                        <td><input type="checkbox" name="{{concat "resource_permission_update_" ../resource}}" {{#if permission.update}}checked{{/if}}></td>
+                                        <td><input type="checkbox" name="{{concat "resource_permission_delete_" ../resource}}" {{#if permission.delete}}checked{{/if}}></td>
+                                        <td><input type="text" name="{{concat "filter_query_" ../resource}}" value="{{filter.query}}"></td>
+                                    {{else}}
+                                        <td><input type="checkbox" name="{{concat "resource_permission_create_" resource}}"></td>
+                                        <td><input type="checkbox" name="{{concat "resource_permission_read_" resource}}"></td>
+                                        <td><input type="checkbox" name="{{concat "resource_permission_update_" resource}}"></td>
+                                        <td><input type="checkbox" name="{{concat "resource_permission_delete_" resource}}"></td>
+                                        <td><input type="text" name="{{concat "filter_query_" resource}}"></td>
+                                    {{/with}}
+                                    <td>{{> input/multi-select name=(concat "resource_" resource) option=(lookup @root resource) result=(lookup api resource)}}</td>
+                                </tr>
+                            {{/inline}}
+                        </table>
                     </section>
                 </div>
                 {{!-- Kategorisierung --}}
@@ -147,36 +207,6 @@
 
 {{#insert "style"}}
     <style>
-        #api-resource-config {
-            display: grid;
-            grid-template-columns: auto 1fr;
-            gap: 2rem;
-            height: 50vh;
-            overflow: hidden;
-        }
-
-        #api-resource-config > * {
-            height: 100%;
-        }
-
-        #api-resource-config > nav {
-            display: grid;
-            grid-template-columns: 1fr auto;
-            gap: 0.5rem 2rem;
-            align-content: start;
-        }
-
-        #api-resource-config > div {
-            display: grid;
-            grid-auto-flow: row;
-            grid-auto-rows: 100%;
-            transition: all var(--transition-regular);
-        }
-
-        #api-resource-config > nav .item.active {
-            font-weight: 600;
-        }
-
         .input-action-container {
             position: relative;
         }
@@ -194,27 +224,10 @@
         .input-action-container .action .icon-toggle * {
             stroke: var(--color-primary-dark);
         }
+
+        table tr:has(input[type="checkbox"][name*="active_"]:not(:checked)) input[type="checkbox"][name*="resource_permission_"] {
+            opacity: 0.25;
+        }
     </style>
 {{/insert}}
 
-{{#insert "script"}}
-    <script>
-        const apiResurceConfig = document.querySelector("#api-resource-config");
-        const navItem = apiResurceConfig.querySelectorAll("nav > .item");
-        const content = apiResurceConfig.querySelector(":scope > div");
-        let index = 0;
-        for (const item of navItem) {
-            if (index === 0) {
-                item.classList.add("active")
-            }
-            item.addEventListener("click", function() {
-                content.style.transform = `translateY(${-1 * 100 * this}%)`;
-                for (const item of navItem) {
-                    item.classList.remove("active")
-                }
-                item.classList.add("active");
-            }.bind(index))
-            index++;
-        }
-    </script>
-{{/insert}}

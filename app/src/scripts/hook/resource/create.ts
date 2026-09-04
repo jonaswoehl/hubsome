@@ -2,6 +2,7 @@ import type { Resource, ResourceInsert } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import { createTable } from "@src/scripts/database/setup/initialize.js";
+import { mergeResourceDefault } from "@src/scripts/database/api/data.js";
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 
@@ -27,6 +28,26 @@ export default async function (
             await hook["field/create"](fieldData);
         }
         await core.cache.core.initializeResource("field");
+    }
+    // add custom resource permission definition to all existing apis
+    const apiAll = await database.api.all.get();
+    if (apiAll) {
+        for (const item of apiAll) {
+            const { config } = item;
+            mergeResourceDefault(config.resource, [resourceData.code]);
+            await database.api.data.update({
+                uuid: item.uuid,
+                name: item.name,
+                description: item.description,
+                rate_limit: item.rate_limit,
+                resource: item.resource,
+                resource_uuid: item.resource_uuid,
+                config,
+                active: item.active,
+                updated_by: resourceData.created_by
+            });
+        }
+        await core.cache.core.initializeResource("api");
     }
     await core.cache.session.rebuild();
     return core.cache.core.getResourceByKey("resource", "uuid", uuid);

@@ -1426,7 +1426,7 @@ export interface APIRaw extends QueryResultRow {
     name: string;
     description: string | null;
     rate_limit: number | null;
-    config: string | Record<string, any>;
+    config: API["config"];
     active: boolean;
     created_at: Date;
     created_by: ResourceUUID;
@@ -1491,6 +1491,8 @@ export interface APIUpdate {
     role?: UUID[] | null;
     user?: UUID[] | null;
     order?: UUID[] | null;
+    /** entity-scoping selections for custom resources, keyed by resource code */
+    [key: string]: any;
 }
 
 export interface APIProcessResult {
@@ -3190,7 +3192,7 @@ export type DatabaseTablesDefinition = Record<
 >;
 
 export interface ExtendableResource {
-    resource: ResourceTable;
+    resource: ResourceIdentifier;
     code: string;
 }
 

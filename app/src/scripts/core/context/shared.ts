@@ -17,12 +17,16 @@ import database from "@src/scripts/database/index.js";
 import hook from "@src/scripts/hook/index.js";
 import session from "@src/scripts/session/index.js";
 import core from "@src/scripts/core/index.js";
+import { registerApiCustomEndpoint } from "@src/scripts/theme/active.js";
 
 import { emitter } from "../cache/session.js";
 
 export async function get(
     sessionId: null,
-    target: "frontend"
+    target: "frontend",
+    /** the code of the extension this context is being handed to  
+     * required for `api.register` to be able to attribute the endpoint to an extension */
+    extensionCode?: string
 ): Promise<ContextSharedBoot>;
 export async function get(
     sessionId: SessionId,
@@ -30,7 +34,8 @@ export async function get(
 ): Promise<ContextShared>;
 export async function get(
     sessionId: SessionId | null,
-    target: "frontend" | "backend"
+    target: "frontend" | "backend",
+    extensionCode?: string
 ): Promise<ContextSharedBoot | ContextShared> {
     const apiContext: Record<string, any> = {};
     const regex = /api\/route\//gm;
@@ -49,6 +54,7 @@ export async function get(
                 }
                 const path = route.startsWith("/") ? route : `/${route}`;
                 return hook["api/route/registered"](
+                    null,
                     sessionId,
                     path,
                     query,
@@ -57,7 +63,16 @@ export async function get(
                 );
             },
             register: (endpoint, action, callback, options) => {
-
+                if (!extensionCode) {
+                    throw "registering a custom api endpoint requires an extension code, but none was provided to context.shared.get()";
+                }
+                registerApiCustomEndpoint(
+                    extensionCode,
+                    endpoint,
+                    action.toLowerCase() as HTTPMethod,
+                    callback,
+                    options
+                );
             }
         },
         cache: {
