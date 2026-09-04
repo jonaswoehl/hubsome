@@ -404,7 +404,8 @@ export async function initializeExtensionToDatabase(
                 name: config.information.name,
                 version: config.information.version,
                 config,
-                active: true
+                active: true,
+                created_by: "setup"
             });
         } catch (error) {
             console.log(error);

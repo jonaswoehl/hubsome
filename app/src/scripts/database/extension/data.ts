@@ -18,11 +18,12 @@ export async function create(
         version,
         config,
         data = null,
-        active
+        active,
+        created_by
     } = extensionData;
     await connection.query(
-        "INSERT INTO extension (uuid, code, name, version, config, data, active) VALUES ($1, $2, $3, $4, $5, $6, $7)",
-        [uuid, code, name, version, JSON.stringify(config), data, active]
+        "INSERT INTO extension (uuid, code, name, version, config, data, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+        [uuid, code, name, version, JSON.stringify(config), data, active, created_by]
     );
     return uuid;
 }

@@ -2885,6 +2885,7 @@ export interface ExtensionInsert {
     config: Extension["config"];
     data?: Extension["data"];
     active: Extension["active"];
+    created_by: Extension["created_by"];
 }
 
 export interface TemplateRaw extends QueryResultRow {
