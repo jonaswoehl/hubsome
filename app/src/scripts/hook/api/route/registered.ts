@@ -6,16 +6,15 @@ import { processData } from "./process-result.js";
 import { Status } from "@src/scripts/shared/status.js";
 
 import * as extension from "@src/scripts/extension/index.js";
+import { matchApiCustomEndpoint } from "@src/scripts/theme/active.js";
 
 /**
  * allows the execution of externally registered api routes
  */
 export default async function (
     sessionId: SessionId | null,
-    /** the first parameter after the /api namespace: https://{{app_url}}/api/{{endpoint}}/{{action}} */
-    endpoint: string,
-    /** the second parameter after the /api namespace: https://{{app_url}}/api/{{endpoint}}/{{action}} */
-    action: string,
+    /** the request path relative to /api, e.g. "/resource/action/:identifier" - matched against the path */
+    path: string,
     /** the query paramters for get requests or the body for post requests */
     options?: Record<string, any> | null,
     httpMethod?: HTTPMethod,
@@ -83,61 +82,36 @@ export default async function (
             }
         }
     }
-    const cacheExtension = core.cache.core.get<Extension>("extension");
-    if (!cacheExtension) {
+    const customEndpoint = matchApiCustomEndpoint(httpMethod, path);
+    if (!customEndpoint) {
         return null;
     }
-    let result: Record<string, any> | null = null;
-    for (const extensionItem of cacheExtension) {
-        if (!extensionItem.config.setting?.core?.api?.register?.[endpoint]) {
-            continue;
-        }
-        if (!extensionItem.config.setting.core.api.register[endpoint][action]) {
-            throw new Status(
-                404,
-                `action ${action} not defined for api endpoint ${endpoint}`
-            );
-        }
-        const { callback, method, id, async, internal } =
-            extensionItem.config.setting.core.api.register[endpoint][action];
-        if (method.toLowerCase() !== httpMethod) {
-            throw new Status(
-                404,
-                `no ${httpMethod} api ${action} action found for endpoint ${endpoint}`
-            );
-        }
-        if (internal && externalCall) {
-            throw new Status(403);
-        }
-        const extensionObject = await extension.get(extensionItem.code);
-        const contextExtension = await core.context.extension.get(
-            extensionItem.code,
-            sessionId
-        );
-        const contextSession = sessionId
-            ? core.cache.session.get(
-                  sessionId,
-                  externalCall ? "api" : "frontend"
-              )
-            : null;
-        const responseData = async
-            ? await extensionObject[callback](
-                  options,
-                  contextSession,
-                  contextExtension
-              )
-            : extensionObject[callback](
-                  options,
-                  contextSession,
-                  contextExtension
-              );
-        const dataProcessed = processData(responseData, options);
-        if (id) {
-            result = {};
-            result[id] = dataProcessed;
-        } else {
-            result = dataProcessed;
-        }
+    const { definition, param } = customEndpoint;
+    if (definition.internal && externalCall) {
+        throw new Status(403);
     }
-    return result;
+    const extensionItem = core.cache.core.get<Extension>("extension")?.find(item => item.uuid === definition.extension_uuid);
+    if (!extensionItem) {
+        return null;
+    }
+    const extensionObject = await extension.get(extensionItem.code);
+    const contextExtension = await core.context.extension.get(
+        extensionItem.code,
+        sessionId
+    );
+    const contextSession = sessionId
+        ? core.cache.session.get(sessionId, externalCall ? "api" : "frontend")
+        : null;
+    // named path segments (e.g. ":uuid") are merged in alongside the query/body options
+    const optionsWithParam = { ...options, ...param };
+    const responseData = await extensionObject[definition.callback](
+        optionsWithParam,
+        contextSession,
+        contextExtension
+    );
+    const dataProcessed = processData(responseData, optionsWithParam);
+    if (definition.id) {
+        return { [definition.id]: dataProcessed };
+    }
+    return dataProcessed;
 }

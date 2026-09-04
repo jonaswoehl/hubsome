@@ -78,7 +78,7 @@ export type MediaType = "avatar" | "banner" | "custom" | "favicon" | string;
 export type SessionId = string;
 export type ClientUUID = string;
 export type Environment = "frontend" | "backend" | "api";
-export type HTTPMethod = "get" | "post" | "put";
+export type HTTPMethod = "get" | "post" | "put" | "patch" | "delete";
 export type ListenerEvent = (typeof eventValid)[number];
 export type TokenType = "signin" | "preview" | "access";
 export type ComponentType = "content" | "profile" | "sales";
@@ -341,7 +341,6 @@ export interface ContextShared {
             action: string,
             callback: Function,
             options: {
-                async: boolean;
                 restricted: boolean;
                 internal: boolean;
             }
@@ -3694,8 +3693,10 @@ export interface FieldType {
 
 export interface ExtensionConfigApiEndpointDefinition {
     method: HTTPMethod;
+    /** an express-style path relative to /api, supporting any number of static
+     * and ":param" dynamic segments, e.g. "/report", "/report/:uuid", "/order/:uuid/refund" */
+    path: string;
     callback: string;
-    async: boolean;
     restricted: boolean;
     internal: boolean;
     id: string | null;
@@ -3712,10 +3713,7 @@ export interface ExtensionConfig {
     setting: {
         core: {
             api: {
-                register: Record<
-                    string,
-                    Record<string, ExtensionConfigApiEndpointDefinition>
-                >;
+                register: ExtensionConfigApiEndpointDefinition[];
                 extend: Record<ResourceTable, any>;
             };
             callback: {

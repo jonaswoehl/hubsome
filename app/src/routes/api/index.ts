@@ -25,10 +25,11 @@ import routeOrder from "./order.js";
 import routeLinkage from "./linkage.js";
 import routeMedia from "./media.js";
 
-import { getApiCustomEndpoint } from "@src/scripts/theme/active.js";
+import { getApiCustomEndpoint, matchApiCustomEndpoint } from "@src/scripts/theme/active.js";
 
 import { registerIssuer, register } from "@src/scripts/session/registry.js";
 import type {
+    HTTPMethod,
     HTTPRequest,
     HTTPResponse,
     SessionIssuerResourceAPI
@@ -65,36 +66,33 @@ router.use("/health", routeHealth);
 // ----------
 // verify that the request is authorized
 router.use(
-    "/:endpoint/:action?",
+    // no path pattern here on purpose: a wildcard mount like "/*" makes express trim
+    // req.path down to "/" for the duration of this handler (the matched prefix - which
+    // for a "*" segment is the whole path - gets stripped before the layer runs), which
+    // broke every request with "no endpoint provided"; an unpathed .use() runs for every
+    // request without touching req.path
     async function (
-        req: HTTPRequest<{ endpoint: string, action?: string }>,
+        req: HTTPRequest,
         res: HTTPResponse,
         next: NextFunction
     ): Promise<HTTPResponse | void> {
         // get the current timestamp for calculating the execution time
         res.locals.execution_start = performance.now();
-        const { endpoint } = req.params;
-        if (!endpoint) {
-            throw "no endpoint provided";
-        }
-        res.locals.restricted = (function () {
-            const customEndpoint = getApiCustomEndpoint();
-            if (!customEndpoint) {
-                return true;
-            }
-            if (!(req.params.endpoint in customEndpoint)) {
-                return true;
-            }
-            const apiCustomDefinition =
-                customEndpoint[req.params.endpoint]?.find(function (item) {
-                    return item.action === req.params.action;
-                }) ?? null;
-            if (!apiCustomDefinition) {
-                return true;
-            }
-            return apiCustomDefinition.restricted;
-        })();
         try {
+            // the first path segment, e.g. "article", "backup", "linkage" - built-in
+            // resources are always identified this way, custom endpoints may use any
+            // number of additional segments after it (see matchApiCustomEndpoint)
+            const endpoint = req.path.split("/").filter(Boolean).at(0);
+            if (!endpoint) {
+                throw "no endpoint provided";
+            }
+            res.locals.restricted = (function () {
+                const match = matchApiCustomEndpoint(
+                    req.method.toLowerCase() as HTTPMethod,
+                    req.path
+                );
+                return match ? match.definition.restricted : true;
+            })();
             if (res.locals.restricted) {
                 if (!req.headers.authorization) {
                     throw new shared.status.Status(
@@ -233,7 +231,8 @@ router.get(
 );
 
 router.use(
-    "/:resource/*",
+    // matches both the resource collection root (e.g. /backup) and any nested path (e.g. /backup/:uuid)
+    ["/:resource", "/:resource/*"],
     async function (
         req: HTTPRequest<{ resource: string }>,
         res: HTTPResponse,
@@ -248,12 +247,9 @@ router.use(
                 throw "can not find api data";
             }
             // evaluate wether the token was given the necessary permissions in the backend
-            if (
-                !res.locals.session.api.config.resource[req.params.resource]
-                    ?.active
-            ) {
+            if (!res.locals.session.api.config.resource[req.params.resource]?.active) {
                 const customEndpoint = getApiCustomEndpoint();
-                if (customEndpoint && req.params.resource in customEndpoint) {
+                if (customEndpoint?.some(item => item.path.split("/").filter(Boolean).at(0) === req.params.resource)) {
                     next();
                     return;
                 }
@@ -274,6 +270,7 @@ router.use(
         }
     }
 );
+
 const limit = rateLimit({
     windowMs: config.api.rate_limit.default_window,
     max: function (req: Request, res: Response): number {
@@ -331,8 +328,11 @@ router.use(async function (req: HTTPRequest, res: HTTPResponse, next: NextFuncti
                 "api"
             );
         } else {
-            // res.locals needs to have priority in order to reflect request level information, e.g. locale
+            // res.locals needs to have priority in order to reflect request level information
+            const { execution_start, connection } = res.locals;
             res.locals = cachedContext;
+            res.locals.execution_start = execution_start as number;
+            res.locals.connection = connection;
         }
         next();
     } catch (error) {
@@ -344,7 +344,7 @@ router.use(async function (req: HTTPRequest, res: HTTPResponse, next: NextFuncti
 
 router.use(limit);
 
-router.use("/:resource/*", async function(req: HTTPRequest<{}, {}, {}, { locale?: string }>, res, next) {
+router.use(["/:resource", "/:resource/*"], async function(req: HTTPRequest<{}, {}, {}, { locale?: string }>, res, next) {
     try {
         if (req.query.locale && !locale.request.isLocaleSupported(req.query.locale)) {
             throw "locale is not supported"
@@ -365,10 +365,14 @@ router.use("/backup", routeBackup);
 router.use("/order", routeOrder);
 
 router.use(
-    "/:endpoint/:action",
     bodyParser.json({ limit: "50mb" }),
-    async function (req: HTTPRequest<{ endpoint: string, action: string }>, res: HTTPResponse, next: NextFunction): Promise<void> {
+    async function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): Promise<void> {
         try {
+            // check if there is a matching custom api endpoint definition
+            if (!matchApiCustomEndpoint(req.method.toLowerCase() as HTTPMethod, req.path)) {
+                next();
+                return;
+            }
             await api.shared.registerExtensionData(req, res);
         } catch (error) {
             res.locals.status = error;
@@ -378,7 +382,6 @@ router.use(
 );
 
 router.use(
-    "/:endpoint/:action",
     function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): HTTPResponse {
         return res.status(403).json({
             status: "error",

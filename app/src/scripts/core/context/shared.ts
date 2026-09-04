@@ -47,17 +47,10 @@ export async function get(
                 if (route in apiContext) {
                     return apiContext[route](sessionId, query);
                 }
-                const [endpoint, action] = route.split("/");
-                if (!endpoint) {
-                    throw "can not determine endpoint";
-                }
-                if (!action) {
-                    throw "can not determine action";
-                }
+                const path = route.startsWith("/") ? route : `/${route}`;
                 return hook["api/route/registered"](
                     sessionId,
-                    endpoint,
-                    action,
+                    path,
                     query,
                     (method ?? "GET").toLowerCase() as HTTPMethod,
                     false

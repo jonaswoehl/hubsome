@@ -208,14 +208,13 @@ export async function extendExtensionData(
 }
 
 export async function registerExtensionData(
-    req: HTTPRequest<{ endpoint: string, action: string }>,
+    req: HTTPRequest,
     res: HTTPResponse
 ): Promise<HTTPResponse> {
     try {
         // if (!res.locals.session.api) {
         //     throw "no api found in session";
         // }
-        const { endpoint, action } = req.params;
         const options =
             req.method === "POST"
                 ? {
@@ -225,8 +224,7 @@ export async function registerExtensionData(
                 : req.query;
         const result = await hook["api/route/registered"](
             res.locals.session.api?.uuid ?? null,
-            endpoint,
-            action,
+            req.path,
             options,
             req.method.toLowerCase() as HTTPMethod,
             true

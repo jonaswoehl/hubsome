@@ -414,78 +414,106 @@ export async function initializeExtensionToDatabase(
 
 type ApiCustomEndpointDefinition = {
     method: HTTPMethod;
-    endpoint: string;
-    action: string;
-    route: string;
+    /** an express-style path relative to /api, e.g. "/report/:uuid" */
+    path: string;
     url: string;
     callback: string;
     internal: boolean;
     restricted: boolean;
-    async: boolean;
+    /** wraps the response data in an object under this key, e.g. { [id]: data } */
+    id: string | null;
     extension_uuid: ResourceUUID;
 };
 
 /**
- * gets a list of all custom defined API endpoints by extensions
+ * gets a flat list of all custom API endpoints registered by extensions, each with its own
+ * http method and path - the path may use any number of static and ":param" dynamic segments,
+ * it is not limited to the fixed two-segment "endpoint/action" shape used previously
  */
-export function getApiCustomEndpoint(): Record<
-    string,
-    ApiCustomEndpointDefinition[]
-> | null {
+export function getApiCustomEndpoint(): ApiCustomEndpointDefinition[] | null {
     const setting = core.cache.core.get<Setting>("setting");
     const extension = core.cache.core.get<Extension>("extension");
     if (!extension) {
         return null;
     }
-    const endpoint: Record<string, ApiCustomEndpointDefinition[]> = {};
+    const definitionAll: ApiCustomEndpointDefinition[] = [];
     for (const item of extension) {
         if (!item.config.setting?.core?.api?.register) {
             continue;
         }
-        for (const key in item.config.setting.core.api.register) {
-            if (!item.config.setting.core.api.register[key]) {
-                continue;
+        for (const registered of item.config.setting.core.api.register) {
+            const {
+                method,
+                path,
+                callback,
+                internal = false,
+                restricted = true,
+                id = null
+            } = registered;
+            if (!method) {
+                throw "undefined http method";
             }
-            endpoint[key] = [];
-            for (const endpointAction in item.config.setting.core.api.register[
-                key
-            ]) {
-                if (
-                    !item.config.setting.core.api.register[key]?.[
-                        endpointAction
-                    ]
-                ) {
-                    throw "";
-                }
-                const {
-                    method,
-                    callback,
-                    async = false,
-                    internal = false,
-                    restricted = true
-                } = item.config.setting.core.api.register[key]?.[
-                    endpointAction
-                ];
-                if (!method) {
-                    throw "undefined http method";
-                }
-                if (!callback) {
-                    throw "undefined callback";
-                }
-                endpoint[key].push({
-                    endpoint: key,
-                    action: endpointAction,
-                    route: `${key}/${endpointAction}`,
-                    url: `${setting.core.link.root.url}/api/${key}/${endpointAction}`,
-                    method,
-                    callback,
-                    async,
-                    internal,
-                    restricted,
-                    extension_uuid: item.uuid
-                });
+            if (!path) {
+                throw "undefined path";
             }
+            if (!callback) {
+                throw "undefined callback";
+            }
+            definitionAll.push({
+                path,
+                url: `${setting.core.link.root.url}/api${path}`,
+                method,
+                callback,
+                internal,
+                restricted,
+                id,
+                extension_uuid: item.uuid
+            });
         }
     }
-    return Object.keys(endpoint).length > 0 ? endpoint : null;
+    return definitionAll.length > 0 ? definitionAll : null;
+}
+
+export type ApiCustomEndpointMatch = {
+    definition: ApiCustomEndpointDefinition;
+    /** named ":param" segments extracted from the request path */
+    param: Record<string, string>;
+};
+
+/**
+ * finds the custom endpoint definition (if any) matching the given http method and request path (relative to /api, e.g. "/report/abc123")
+ * extracting any named ":param" segments
+ */
+export function matchApiCustomEndpoint(
+    method: HTTPMethod,
+    path: string
+): ApiCustomEndpointMatch | null {
+    const definitionAll = getApiCustomEndpoint();
+    if (!definitionAll) {
+        return null;
+    }
+    const pathSegment = path.split("/").filter(Boolean);
+    for (const definition of definitionAll) {
+        if (definition.method.toLowerCase() !== method.toLowerCase()) {
+            continue;
+        }
+        const definitionSegment = definition.path.split("/").filter(Boolean);
+        if (definitionSegment.length !== pathSegment.length) {
+            continue;
+        }
+        const param: Record<string, string> = {};
+        const matched = definitionSegment.every((segment, index) => {
+            if (segment.startsWith(":")) {
+                param[segment.slice(1)] = decodeURIComponent(
+                    pathSegment[index] ?? ""
+                );
+                return true;
+            }
+            return segment === pathSegment[index];
+        });
+        if (matched) {
+            return { definition, param };
+        }
+    }
+    return null;
 }

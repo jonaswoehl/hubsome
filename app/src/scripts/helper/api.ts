@@ -29,17 +29,9 @@ export default function (
                         getDataFromHash(options.hash, "query")
                     );
                 } else {
-                    const [endpoint, action] = route.split("/");
-                    if (!endpoint) {
-                        throw "can not determine endpoint";
-                    }
-                    if (!action) {
-                        throw "can not determine action";
-                    }
                     result = await hook["api/route/registered"](
                         options.data.root.session.id,
-                        endpoint,
-                        action,
+                        `/${route}`,
                         getDataFromHash(options.hash, "query"),
                         options.hash.method,
                         false
