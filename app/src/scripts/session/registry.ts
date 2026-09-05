@@ -1,9 +1,9 @@
 import type {
+    BrowserEnvironment,
     Environment,
     HTTPRequest,
     ResourceIdentifier,
     ResourceUUID,
-    SessionData,
     SessionDataRaw,
     SessionId,
     SessionIssuer,
@@ -145,47 +145,48 @@ async function registerSignin(
  */
 export async function deregister(req: HTTPRequest): Promise<void> {
     return new Promise(function (resolve, reject) {
-        try {
-            if (!req.session.signin) {
-                throw "no signed in resource in session";
-            }
-            if (!req.session.issuer) {
-                throw "can not detect session issuer";
+        if (!req.session.signin) {
+            throw "no signed in resource in session";
+        }
+        if (!req.session.issuer) {
+            throw "can not detect session issuer";
+        }
+        // determine the target from the session itself
+        const signedInTargets = (["backend", "frontend"] as BrowserEnvironment[]).filter(item => Boolean(req.session.issuer?.[item]));
+        const target: BrowserEnvironment = (() => {
+            const [ signedInTarget ] = signedInTargets;
+            if (signedInTargets.length === 1 && signedInTarget) {
+                return signedInTarget
             }
             const setting = core.cache.core.get<Setting>("setting");
-            const regexBackend = new RegExp(
-                `/${setting.core.link.backend.namespace}`,
-                "gm"
-            );
-            const target =
-                req.headers.referer &&
-                regexBackend.test(req.headers.referer) === true
-                    ? "backend"
-                    : "frontend";
-            delete req.session.signin[target];
-            delete req.session.issuer[target];
-            const registryData = resourceRegistry.get(req.sessionID);
-            if (!registryData) {
-                throw `session id ${req.sessionID} not found in the session registry`;
-            }
-            registryData[target] = null;
-            resourceRegistry.set(req.sessionID, registryData);
-            switch (target) {
-                case "frontend":
-                    core.cache.session.clearBySession(req.sessionID);
-                    break;
-            }
-            if (Object.keys(req.session.signin).length === 0) {
-                resourceRegistry.delete(req.sessionID);
-                req.session.destroy(function (error) {
-                    if (error) {
-                        throw error;
-                    }
-                    resolve();
-                });
-            }
-        } catch (error) {
-            reject(error);
+            const regexBackend = new RegExp(`/${setting.core.link.backend.namespace}`);
+            return req.headers.referer && regexBackend.test(req.headers.referer) === true
+                ? "backend"
+                : "frontend";
+        })();
+        delete req.session.signin[target];
+        delete req.session.issuer[target];
+        const registryData = resourceRegistry.get(req.sessionID);
+        if (!registryData) {
+            throw `session id ${req.sessionID} not found in the session registry`;
+        }
+        registryData[target] = null;
+        resourceRegistry.set(req.sessionID, registryData);
+        switch (target) {
+            case "frontend":
+                core.cache.session.clearBySession(req.sessionID);
+                break;
+        }
+        if (Object.keys(req.session.signin).length === 0) {
+            resourceRegistry.delete(req.sessionID);
+            req.session.destroy(error => {
+                if (error) {
+                    return reject(error);
+                }
+                resolve();
+            });
+        } else {
+            resolve();
         }
     });
 }
