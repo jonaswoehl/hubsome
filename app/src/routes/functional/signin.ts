@@ -133,4 +133,62 @@ router.get("/", async function (req: HTTPRequest<{}, {}, {}, { token: string }>,
     }
 });
 
+/**
+ * generates the WebAuthn authentication options (challenge) for the signin via passkey,
+ */
+router.post(
+    "/webauthn/options",
+    bodyParser.json(),
+    async (req: HTTPRequest<{}, {}, {}>, res: HTTPResponse) => {
+        try {
+            const options = await hook["session/signin/webauthn/options"]();
+            return res.status(200).json(options);
+        } catch (error) {
+            const status =
+                error instanceof Status
+                    ? error
+                    : new shared.status.Status(
+                          403,
+                          typeof error === "string" ? error : "invalid request"
+                      );
+            return res.status(status.code).json({ message: status.message });
+        }
+    }
+);
+
+/**
+ * verifies the WebAuthn assertion for the signin via passkey and registers the session,
+ */
+router.post(
+    "/webauthn/verify",
+    bodyParser.json(),
+    async (
+        req: HTTPRequest<{}, {}, { challenge: string; credential: any }>,
+        res: HTTPResponse
+    ) => {
+        try {
+            const setting = core.cache.core.get<Setting>("setting");
+            const { issuer, resource } = await hook["session/signin/webauthn/verify"](req.sessionID, req.body.challenge, req.body.credential);
+            await session.registry.registerIssuer(
+                req.session,
+                resource as SessionIssuer,
+                issuer.uuid,
+                "backend"
+            );
+            return res.status(200).json({
+                redirect: `/${setting.core.link.backend.namespace}`
+            });
+        } catch (error) {
+            const status =
+                error instanceof Status
+                    ? error
+                    : new shared.status.Status(
+                          403,
+                          typeof error === "string" ? error : "invalid request"
+                      );
+            return res.status(status.code).json({ message: status.message });
+        }
+    }
+);
+
 export default router;

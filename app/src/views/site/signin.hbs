@@ -24,12 +24,18 @@
         <p class="meta">
             {{#with setting.core.link.root}}Backend für <a class="external" href="{{url}}" target="_blank">{{name}}</a>{{/with}}
         </p>
-        <h1>Login-Link anfragen</h1>
+        <h1>Anmelden</h1>
         <input type="email" name="email" placeholder="Deine E-Mail-Adresse" autofocus>
         <button type="submit" class="icon-toggle">
             {{{svg "icons/check.svg" class="icon icon-check"}}}
             <span>Login-Link anfordern</span>
         </button>
+        <div class="text-separator"><span>oder</span></div>
+        <button type="button" id="signin-webauthn" class="icon-toggle">
+            {{{svg "icons/passkey.svg" class="icon icon-passkey"}}}
+            <span>Mit Passkey anmelden</span>
+        </button>
+        <div id="signin-webauthn-message" class="system-message" data-type="error" hidden></div>
     {{/with}}
 </form>
 
@@ -59,6 +65,7 @@
         gap: 1rem;
         max-width: 500px;
         margin: auto;
+        text-align: center;
 
         & h1 {
             margin-bottom: unset;

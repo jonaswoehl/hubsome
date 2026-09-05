@@ -98,6 +98,9 @@ import pageCreate from "./page/create.js";
 import pageDelete from "./page/delete.js";
 import pageUpdate from "./page/update.js";
 import pageInitialize from "./page/initialize.js";
+import passkeyDelete from "./passkey/delete.js";
+import passkeyRegistrationOptions from "./passkey/registration/options.js";
+import passkeyRegistrationVerify from "./passkey/registration/verify.js";
 import paymentCreate from "./payment/create.js";
 import paymentUpdate from "./payment/update.js";
 import paymentDelete from "./payment/delete.js";
@@ -143,6 +146,8 @@ import sessionSigninExecute from "./session/signin/execute.js";
 import sessionSigninRequest from "./session/signin/request.js";
 import sessionSigninValidate from "./session/signin/validate.js";
 import sessionSigninVerify from "./session/signin/verify.js";
+import sessionSigninWebauthnOptions from "./session/signin/webauthn/options.js";
+import sessionSigninWebauthnVerify from "./session/signin/webauthn/verify.js";
 import settingCoreUpdateAccess from "./setting/core/update-access.js";
 import settingCoreUpdateBrand from "./setting/core/update-brand.js";
 import settingCoreUpdateLanguage from "./setting/core/update-language.js";
@@ -275,6 +280,9 @@ export default {
     "order/create": orderCreate,
     "order/create-from-cart": orderCreateFromCart,
     "order/update": orderUpdate,
+    "passkey/delete": passkeyDelete,
+    "passkey/registration/options": passkeyRegistrationOptions,
+    "passkey/registration/verify": passkeyRegistrationVerify,
     "page/create": pageCreate,
     "page/delete": pageDelete,
     "page/update": pageUpdate,
@@ -327,6 +335,8 @@ export default {
     "session/signin/request": sessionSigninRequest,
     "session/signin/validate": sessionSigninValidate,
     "session/signin/verify": sessionSigninVerify,
+    "session/signin/webauthn/options": sessionSigninWebauthnOptions,
+    "session/signin/webauthn/verify": sessionSigninWebauthnVerify,
     "setting/core/update-access": settingCoreUpdateAccess,
     "setting/core/update-brand": settingCoreUpdateBrand,
     "setting/core/update-language": settingCoreUpdateLanguage,

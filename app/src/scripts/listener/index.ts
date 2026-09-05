@@ -61,6 +61,7 @@ import orderUpdate from "./order/update.js";
 import pageCreate from "./page/create.js";
 import pageDelete from "./page/delete.js";
 import pageUpdate from "./page/update.js";
+import passkeyDelete from "./passkey/delete.js";
 import paymentMethodCreate from "./payment_method/create.js";
 import paymentMethodUpdate from "./payment_method/update.js";
 import paymentMethodDelete from "./payment_method/delete.js";
@@ -201,6 +202,7 @@ export default {
     "page/create": pageCreate,
     "page/delete": pageDelete,
     "page/update": pageUpdate,
+    "passkey/delete": passkeyDelete,
     "payment_method/create": paymentMethodCreate,
     "payment_method/update": paymentMethodUpdate,
     "payment_method/delete": paymentMethodDelete,

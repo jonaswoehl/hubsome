@@ -78,9 +78,11 @@ export type MediaType = "avatar" | "banner" | "custom" | "favicon" | string;
 export type SessionId = string;
 export type ClientUUID = string;
 export type Environment = "frontend" | "backend" | "api";
+export type BrowserEnvironment = Exclude<Environment, "api">
 export type HTTPMethod = "get" | "post" | "put" | "patch" | "delete";
 export type ListenerEvent = (typeof eventValid)[number];
-export type TokenType = "signin" | "preview" | "access";
+export type TokenType = "signin" | "preview" | "access" | "webauthn_signin" | "webauthn_registration";
+export type PasskeyDeviceType = "singleDevice" | "multiDevice";
 export type ComponentType = "content" | "profile" | "sales";
 export type MediaFormatValid = "webp" | "png" | "jpg";
 
@@ -1187,6 +1189,39 @@ export interface TokenInsert {
     token: Token["token"];
     config?: Token["config"];
     expires_at?: Date;
+}
+
+export interface PasskeyRaw extends QueryResultRow {
+    id: ID;
+    uuid: UUID;
+    resource: ResourceIdentifier;
+    resource_uuid: ResourceUUID;
+    credential_id: string;
+    public_key: string;
+    counter: number;
+    device_type: PasskeyDeviceType;
+    backed_up: boolean;
+    transports: string[] | null;
+    name: string | null;
+    created_at: Date;
+    last_used_at: string | null;
+}
+
+export interface Passkey extends PasskeyRaw {
+    _resource: "passkey";
+}
+
+export interface PasskeyInsert {
+    uuid?: Passkey["uuid"];
+    resource: Passkey["resource"];
+    resource_uuid: Passkey["resource_uuid"];
+    credential_id: Passkey["credential_id"];
+    public_key: Passkey["public_key"];
+    counter: Passkey["counter"];
+    device_type: Passkey["device_type"];
+    backed_up: Passkey["backed_up"];
+    transports?: Passkey["transports"];
+    name?: Passkey["name"];
 }
 
 export interface MemberRaw extends QueryResultRow {

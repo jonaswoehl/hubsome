@@ -1,5 +1,10 @@
 import type { SocketClient } from "@src/types/index.js";
 
+import {
+    encodeRegistrationCredential,
+    decodeCreationOptions
+} from "./webauthn.js";
+
 declare global {
     interface Window {
         socket: SocketClient;
@@ -684,4 +689,86 @@ for (const sortableItem of sortable) {
     function getDropzones() {
         return sortableItem.querySelectorAll<HTMLDivElement>(".dropzone");
     }
+}
+
+type SocketCallbackResult = { status: "success" | "error"; data?: any; error?: any };
+
+const passkeyMessage = document.querySelector<HTMLElement>("#passkey-message");
+const passkeyRegisterButton = document.querySelector<HTMLButtonElement>("[data-action=passkey-register]");
+const passkeyNameInput = document.querySelector<HTMLInputElement>("[name=passkey-name]");
+
+if (passkeyRegisterButton) {
+    passkeyRegisterButton.addEventListener("click", async () => {
+        hidePasskeyMessage();
+        passkeyRegisterButton.disabled = true;
+        try {
+            const options = await new Promise<Record<string, any>>((resolve, reject) => {
+                socket.emit("passkey/registration-options", null, (result: SocketCallbackResult) =>
+                    result.status === "success"
+                        ? resolve(result.data)
+                        : reject(result.error)
+                );
+            });
+            const credential = await navigator.credentials.create(
+                decodeCreationOptions(options)
+            );
+            if (!credential) {
+                throw "Passkey-Registrierung abgebrochen.";
+            }
+            await new Promise<void>((resolve, reject) => {
+                socket.emit(
+                    "passkey/registration-verify",
+                    {
+                        challenge: options.challenge,
+                        credential: encodeRegistrationCredential(
+                            credential as PublicKeyCredential
+                        ),
+                        name: passkeyNameInput?.value.trim() || null
+                    },
+                    (result: SocketCallbackResult) =>
+                        result.status === "success"
+                            ? resolve()
+                            : reject(result.error)
+                );
+            });
+            window.location.reload();
+        } catch (error) {
+            console.error(error);
+            showPasskeyMessage(
+                getPasskeyErrorMessage(error, "Passkey-Registrierung fehlgeschlagen.")
+            );
+        } finally {
+            passkeyRegisterButton.disabled = false;
+        }
+    });
+}
+
+function getPasskeyErrorMessage(error: unknown, fallback: string): string {
+    if (typeof error === "string") {
+        return error;
+    }
+    if (
+        error &&
+        typeof error === "object" &&
+        "message" in error &&
+        typeof (error as { message: unknown }).message === "string"
+    ) {
+        return (error as { message: string }).message;
+    }
+    return fallback;
+}
+
+function showPasskeyMessage(message: string) {
+    if (!passkeyMessage) {
+        return;
+    }
+    passkeyMessage.textContent = message;
+    passkeyMessage.hidden = false;
+}
+
+function hidePasskeyMessage() {
+    if (!passkeyMessage) {
+        return;
+    }
+    passkeyMessage.hidden = true;
 }

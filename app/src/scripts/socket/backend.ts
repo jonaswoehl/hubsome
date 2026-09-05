@@ -8,11 +8,55 @@ import type {
 import database from "@src/scripts/database/index.js";
 import file from "@src/scripts/file/index.js";
 import core from "@src/scripts/core/index.js";
+import hook from "@src/scripts/hook/index.js";
 
 export default function (
     socket: SocketClient,
     sessionData: SocketClient["session"]
 ) {
+    function getUserUuid(): ResourceUUID {
+        const userUuid = sessionData.data?.user?.uuid;
+        if (!userUuid) {
+            throw "no signed in user found for this socket session";
+        }
+        return userUuid;
+    }
+
+    // enrollment/management of passkeys for the signed in backend user
+    socket.on("passkey/registration-options", async (data, callback) => {
+        try {
+            callback({
+                status: "success",
+                data: await hook["passkey/registration/options"](getUserUuid())
+            });
+        } catch (error) {
+            callback({
+                status: "error",
+                error
+            });
+        }
+    });
+
+    socket.on("passkey/registration-verify", async (data: { challenge: string, credential: any, name?: string | null }, callback) => {
+        try {
+            const { challenge, credential, name } = data;
+            callback({
+                status: "success",
+                data: await hook["passkey/registration/verify"](
+                    getUserUuid(),
+                    challenge,
+                    credential,
+                    name
+                )
+            });
+        } catch (error) {
+            callback({
+                status: "error",
+                error
+            });
+        }
+    });
+
     socket.on("editor/get-cards", (callback) => {
         const cards: EditorCard[] = [
             {

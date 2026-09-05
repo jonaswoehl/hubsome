@@ -17,6 +17,7 @@
 <form id="setting-backend-update-theme" class="content-slider" {{on "submit" "setting/backend/update-theme" target="select" name="update-theme"}}>
     <nav>
         <div {{#with "look"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Erscheinungsbild</div>
+        <div {{#with "security"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Sicherheit</div>
     </nav>
     <div>
         <div>
@@ -33,6 +34,41 @@
                         <option value="{{this}}" {{#has this "===" @root.session.user.config.theme.background}}selected{{/has}}>{{this}}</option>
                     {{/foreach}}
                 </select>
+            </section>
+        </div>
+        <div>
+            <section class="tile" id="passkey">
+                <p>
+                    Melde dich alternativ zum Login-Link mit einem Passkey an.
+                </p>
+                <div id="passkey-message" class="system-message" data-type="error" hidden></div>
+                <div id="passkey-list">
+                    {{#unless @root.passkey}}
+                        <p class="meta">Noch kein Passkey hinterlegt.</p>
+                    {{/unless}}
+                    {{#foreach @root.passkey}}
+                        <div class="passkey-item">
+                            <div>
+                                <div class="name">{{#if name}}{{name}}{{else}}Passkey{{/if}}</div>
+                                <div class="meta">
+                                    Erstellt am {{format "date" "dd.mm.yyyy hh:mm" created_at}}
+                                    {{#if last_used_at}} &middot; Zuletzt genutzt am {{format "date" "dd.mm.yyyy hh:mm" last_used_at}}{{/if}}
+                                </div>
+                            </div>
+                            <button type="button" class="icon-toggle icon-bin" {{on "click" "passkey/delete" option-uuid=uuid}}>
+                                {{{svg "icons/bin.svg"}}}
+                            </button>
+                        </div>
+                    {{/foreach}}
+                </div>
+                <div id="passkey-add">
+                    <label for="passkey-name">Bezeichnung (optional)</label>
+                    <input type="text" name="passkey-name" placeholder="z. B. MacBook Touch ID">
+                    <button type="button" class="icon-toggle" data-action="passkey-register">
+                        {{{svg "icons/check.svg" class="icon icon-check"}}}
+                        <span>Passkey hinzufügen</span>
+                    </button>
+                </div>
             </section>
         </div>
     </div>
@@ -52,6 +88,29 @@
 
             & a {
                 margin-left: 0.5rem;
+            }
+        }
+    }
+
+    #passkey {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    #passkey-list {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 2rem;
+
+        & > .passkey-item {
+            display: grid;
+            grid-template-columns: subgrid;
+            grid-column: 1 / -1;
+            align-items: center;
+
+            & .name {
+                font-weight: 600;
             }
         }
     }

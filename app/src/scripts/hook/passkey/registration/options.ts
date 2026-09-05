@@ -1,0 +1,50 @@
+import type { PublicKeyCredentialCreationOptionsJSON } from "@simplewebauthn/server";
+import type { ResourceUUID } from "@src/types/index.js";
+
+import { generateRegistrationOptions } from "@simplewebauthn/server";
+
+import database from "@src/scripts/database/index.js";
+import session from "@src/scripts/session/index.js";
+import shared from "@src/scripts/shared/index.js";
+
+import { passkeyChallengeWindow } from "../../session/signin/webauthn/options.js";
+
+/**
+ * generates the WebAuthn registration options (challenge) so an already authenticated
+ * backend user can enroll an additional passkey
+ */
+export default async function (
+    userUuid: ResourceUUID
+): Promise<PublicKeyCredentialCreationOptionsJSON> {
+    const userData = await database.user.data.get(userUuid);
+    if (!userData) {
+        throw new shared.status.Status(404, "user not found");
+    }
+    const passkeyList = await database.passkey.data.getByResource(
+        "user",
+        userUuid
+    );
+    const { rpID, rpName } = session.webauthn.getRelyingParty();
+    const options = await generateRegistrationOptions({
+        rpID,
+        rpName,
+        userID: Buffer.from(userUuid),
+        userName: userData.email,
+        userDisplayName: `${userData.first_name} ${userData.last_name}`,
+        excludeCredentials: passkeyList.map(database.passkey.shared.toDescriptor),
+        // require a resident/discoverable credential so the signin can happen without
+        // asking for the email address first (the browser/OS shows a passkey picker)
+        authenticatorSelection: {
+            residentKey: "required",
+            userVerification: "preferred"
+        }
+    });
+    await database.token.data.create({
+        resource: "user",
+        resource_uuid: userUuid,
+        type: "webauthn_registration",
+        token: options.challenge,
+        expires_at: shared.token.getExpiryDate(new Date(), passkeyChallengeWindow)
+    });
+    return options;
+}
