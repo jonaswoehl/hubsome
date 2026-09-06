@@ -3,10 +3,16 @@ import {
     encodeAuthenticationCredential
 } from "./webauthn.js";
 
+const passkeySignin = document.querySelector<HTMLElement>("#passkey-signin");
 const buttonWebauthn = document.querySelector<HTMLButtonElement>("#signin-webauthn");
 const messageWebauthn = document.querySelector<HTMLElement>("#signin-webauthn-message");
 
-if (buttonWebauthn && messageWebauthn) {
+// hide the passkey signin entirely on browsers without WebAuthn support (there is no
+// API to check whether a matching passkey actually exists, only whether the browser
+// could show its picker at all)
+if (!window.PublicKeyCredential) {
+    passkeySignin?.remove();
+} else if (buttonWebauthn && messageWebauthn) {
     buttonWebauthn.addEventListener("click", async () => {
         hideMessage();
         buttonWebauthn.disabled = true;
