@@ -1,7 +1,8 @@
-import express from "express";
+import express, { type NextFunction } from "express";
 const router = express.Router();
 
 import session from "@src/scripts/session/index.js";
+import type { BrowserEnvironment, HTTPRequest, HTTPResponse } from "@types";
 
 /**
  * POST request
@@ -10,7 +11,7 @@ import session from "@src/scripts/session/index.js";
  * usage in html forms:
  * <form action="/signout" method="post"></form>
  */
-router.get("/", async function (req, res) {
+router.get("/:target?", async (req: HTTPRequest<{ target?: BrowserEnvironment }>, res: HTTPResponse, next: NextFunction) => {
     // destroy the session of the member
     await session.registry.deregister(req);
     // redirect to the landing page for logging in again

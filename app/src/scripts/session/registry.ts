@@ -143,7 +143,7 @@ async function registerSignin(
 /**
  * removes a session from the session registry and destroys the session object
  */
-export async function deregister(req: HTTPRequest): Promise<void> {
+export async function deregister(req: HTTPRequest< { target?: BrowserEnvironment } >): Promise<void> {
     return new Promise(function (resolve, reject) {
         if (!req.session.signin) {
             throw "no signed in resource in session";
@@ -153,7 +153,14 @@ export async function deregister(req: HTTPRequest): Promise<void> {
         }
         // determine the target from the session itself
         const signedInTargets = (["backend", "frontend"] as BrowserEnvironment[]).filter(item => Boolean(req.session.issuer?.[item]));
+        const { target: targetRequested } = req.params;
+        if (targetRequested && !signedInTargets.some(item => item === targetRequested)) {
+            throw `no signed in session for target ${targetRequested} found`
+        }
         const target: BrowserEnvironment = (() => {
+            if (targetRequested) {
+                return targetRequested
+            }
             const [ signedInTarget ] = signedInTargets;
             if (signedInTargets.length === 1 && signedInTarget) {
                 return signedInTarget
