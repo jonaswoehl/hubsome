@@ -82,7 +82,15 @@ export default function (
 ): string | number {
     try {
         let result;
-        if (arguments.length === 3) {
+        // a direct 3-argument call like format("file_size", "mb", value) has a plain
+        // value (or nothing) in the third slot and must not be shifted
+        const thirdArgument = arguments[2];
+        const isHandlebarsShorthandCall =
+            arguments.length === 3 &&
+            Boolean(thirdArgument) &&
+            typeof thirdArgument === "object" &&
+            "hash" in thirdArgument;
+        if (isHandlebarsShorthandCall) {
             value = arguments[1];
             options = arguments[2];
         }
