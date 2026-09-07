@@ -119,7 +119,9 @@ router.use(async (req: HTTPRequest, res: HTTPResponse, next) => {
         );
         // no context is cached yet, build the cache
         if (!contextCached || contextCached._clear) {
-            await route.context.getFrontendPublic(res.locals);
+            await route.context.getFrontendPublic(res.locals, {
+                locale: res.locals.connection.request.locale
+            });
             await route.context.getShared(res.locals, "frontend", {
                 locale: res.locals.connection.request.locale
             });
