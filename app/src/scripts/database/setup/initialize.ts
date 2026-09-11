@@ -242,6 +242,72 @@ export default async function (
             }
             await deleteColumn(resource ?? table, item.name, customConnection);
         }
+
+        const uniqueConstraints = await getUniqueConstraints(
+            resource ?? table,
+            customConnection
+        );
+        const validUniqueColumns = new Set<string>();
+        for (const constraint of uniqueConstraints) {
+            const columnName = constraint.columns[0];
+            const columnDefinition = columnName
+                ? columns[columnName]
+                : undefined;
+            const shouldExist =
+                constraint.columns.length === 1 &&
+                !!columnDefinition?.unique &&
+                !columnDefinition?.auto_increment;
+            if (shouldExist && columnName) {
+                validUniqueColumns.add(columnName);
+                continue;
+            }
+            if (simulate) {
+                const message = `would delete constraint ${constraint.name} from table ${resource ?? table}`;
+                if (throwOnError) {
+                    throw message;
+                }
+                console.log(message);
+                continue;
+            }
+            await deleteConstraint(
+                resource ?? table,
+                constraint.name,
+                customConnection
+            );
+        }
+        for (const name in columns) {
+            const columnDefinition = columns[name];
+            if (!columnDefinition?.unique || columnDefinition.auto_increment) {
+                continue;
+            }
+            if (validUniqueColumns.has(name)) {
+                continue;
+            }
+            if (simulate) {
+                const message = `would create unique constraint on column ${name} in table ${resource ?? table}`;
+                if (throwOnError) {
+                    throw message;
+                }
+                console.log(message);
+                continue;
+            }
+            try {
+                await createUniqueConstraint(
+                    resource ?? table,
+                    name,
+                    customConnection
+                );
+            } catch (err: any) {
+                if (err?.code !== "23505") {
+                    throw err;
+                }
+                const message = `could not create unique constraint on column ${name} in table ${resource ?? table}: duplicate values exist (${err.detail ?? "no detail"})`;
+                if (throwOnError) {
+                    throw message;
+                }
+                console.log(message);
+            }
+        }
         if (
             inserts &&
             defaultInsertCheck &&
@@ -389,7 +455,7 @@ export async function createTable(
     customConnection?: Client
 ): Promise<void> {
     const primaryKey: string[] = [];
-    const uniqueKey: string[] = [];
+    const uniqueColumns: string[] = [];
     const lines: string[] = [];
     const onUpdateColumns: string[] = [];
 
@@ -423,7 +489,7 @@ export async function createTable(
         let string = `"${item}" ${colType}`;
 
         if (columns[item].unique && !columns[item].auto_increment) {
-            uniqueKey.push(item);
+            uniqueColumns.push(item);
         }
         if (columns[item].default !== undefined && columns[item].default !== null) {
             if (columns[item].default === "CURRENT_TIMESTAMP") {
@@ -454,8 +520,8 @@ export async function createTable(
     if (primaryKey.length > 0) {
         lines.push(`PRIMARY KEY (${primaryKey.map(k => `"${k}"`).join(", ")})`);
     }
-    if (uniqueKey.length > 0) {
-        lines.push(`UNIQUE (${uniqueKey.map(k => `"${k}"`).join(", ")})`);
+    for (const item of uniqueColumns) {
+        lines.push(`UNIQUE ("${item}")`);
     }
     const queryCompiled = `CREATE TABLE "${tableName}" (\n` + lines.join(`,\n`) + "\n)";
     await ((customConnection ?? connection)).query(queryCompiled);
@@ -591,6 +657,57 @@ async function deleteDefaultInsert(
     customConnection?: Client
 ): Promise<void> {
     await ((customConnection ?? connection)).query(format("DELETE FROM %I WHERE %I = $1", tableName, columnIdentifier), [valueIdentifier]);
+}
+
+async function getUniqueConstraints(
+    tableName: string,
+    customConnection?: Client
+): Promise<{ name: string; columns: string[] }[]> {
+    const result = await ((customConnection ?? connection)).query<{
+        constraint_name: string;
+        column_name: string;
+    }>(
+        `SELECT tc.constraint_name, kcu.column_name
+         FROM information_schema.table_constraints tc
+         JOIN information_schema.key_column_usage kcu
+           ON tc.constraint_name = kcu.constraint_name
+           AND tc.table_schema = kcu.table_schema
+         WHERE tc.table_schema = 'public'
+           AND tc.table_name = $1
+           AND tc.constraint_type = 'UNIQUE'
+         ORDER BY kcu.ordinal_position`,
+        [tableName]
+    );
+    const constraints = new Map<string, string[]>();
+    for (const row of result.rows) {
+        const columns = constraints.get(row.constraint_name) ?? [];
+        columns.push(row.column_name);
+        constraints.set(row.constraint_name, columns);
+    }
+    return Array.from(constraints.entries()).map(([name, columns]) => ({
+        name,
+        columns
+    }));
+}
+
+async function createUniqueConstraint(
+    tableName: string,
+    columnName: string,
+    customConnection?: Client
+): Promise<void> {
+    await ((customConnection ?? connection)).query(
+        `ALTER TABLE "${tableName}" ADD UNIQUE ("${columnName}")`
+    );
+}
+
+async function deleteConstraint(
+    tableName: string,
+    constraintName: string,
+    customConnection?: Client
+): Promise<void> {
+    await ((customConnection ?? connection)).query(
+        `ALTER TABLE "${tableName}" DROP CONSTRAINT "${constraintName}"`
+    );
 }
 
 async function columnExists(

@@ -105,17 +105,13 @@ const schema: DatabaseTableDefinition = {
         new Insert("dashboard", "Dashboard", "site"),
         //
         new Insert("content", "Inhalte", "group"),
+        new Insert("page", "Seiten", "site"),
+        new Insert("post", "Beiträge", "site"),
         //
         new Insert("profile", "Profile", "group"),
         new Insert("user", "Benutzer", "site"),
         new Insert("member", "Mitglieder", "site"),
         new Insert("business", "Unternehmen", "site"),
-        //
-        new Insert("content", "Seiten", "group"),
-        new Insert("page", "Seiten", "site"),
-        new Insert("post", "Beiträge", "site"),
-        //
-        new Insert("communication", "Kommunikation", "group"),
         //
         new Insert("sales", "Verkauf", "group"),
         new Insert("article", "Artikel", "site"),

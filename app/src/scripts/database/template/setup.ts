@@ -56,13 +56,11 @@ const schema: DatabaseTableDefinition = {
         },
         type: {
             type: "VARCHAR(50)",
-            required: true,
-            unique: true
+            required: true
         },
         kind: {
             type: "VARCHAR(50)",
-            required: true,
-            unique: true
+            required: true
         },
         code: {
             type: "VARCHAR(255)",
