@@ -51,7 +51,9 @@ export default async function (
     return await processInitialize(pageData, options);
 
     async function processInitialize(
-        pageData: PageInsert,
+        pageData: PageInsert & {
+            tag?: string[] | null;
+        },
         options?: PageInitializeOptions
     ): Promise<void> {
         const { uuid, slug } = pageData;
@@ -102,8 +104,17 @@ export default async function (
                 ...pageCurrent,
                 ...pageData
             });
-            // reverse extended resources so they only contain a uuid array
+            // reverse extended resources so they only contain a uuid array,
+            // preferring the value newly provided in pageData over the
+            // (already-extended) current value of pageCurrent/pageUpdated
             for (const item of database.page.shared.extendableResources) {
+                const providedValue = (pageData as Record<string, any>)[
+                    item.code
+                ];
+                if (providedValue !== undefined) {
+                    (pageUpdated as Page)[item.code] = providedValue;
+                    continue;
+                }
                 (pageUpdated as Page)[item.code] =
                     (pageUpdated as Page)[item.code]?.map(function (
                         item: ResourceBase
