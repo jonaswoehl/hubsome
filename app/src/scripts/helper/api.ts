@@ -1,6 +1,7 @@
 import type { HelperOptions } from "@types";
 
 import Handlebars from "handlebars";
+import path from "path";
 
 import { addSessionCallback } from "@src/scripts/socket/connection.js";
 import { getDataFromHash, getAsyncTag } from "@src/scripts/helper/shared.js";
@@ -20,7 +21,7 @@ export default function (
         (async function () {
             try {
                 const t0 = performance.now();
-                const hookRoute = `api/route/${route}`;
+                const hookRoute = path.join("api/route", route);
                 let result;
                 if (hookRoute in hook) {
                     // @ts-ignore
@@ -32,7 +33,7 @@ export default function (
                     result = await hook["api/route/registered"](
                         null,
                         options.data.root.session.id,
-                        `/${route}`,
+                        path.join("", route),
                         getDataFromHash(options.hash, "query"),
                         options.hash.method,
                         false
