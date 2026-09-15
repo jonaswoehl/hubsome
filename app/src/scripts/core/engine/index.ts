@@ -64,6 +64,28 @@ class Engine {
             data: undefined,
             ...(configuration ?? {})
         };
+
+        // Handlebars' built-in "inline" decorator only makes a local
+        // ({{#*inline}}) partial available for the synchronous render pass:
+        // it temporarily overlays it on `container.partials` and reverts
+        // once the surrounding template body has finished executing. Any
+        // deferred re-render of a block (e.g. the `{{#api}}` helper calling
+        // `options.fn` again once its async data has arrived) runs after
+        // that revert and would no longer find the partial. Overriding the
+        // decorator to write directly onto `container.partials` instead
+        // makes the registration stick for the lifetime of the render, so
+        // it also survives later async re-renders of the same template.
+        this.handlebars.registerDecorator(
+            "inline",
+            (fn: TemplateDelegate, _props: unknown, container: { partials: Record<string, TemplateDelegate> }, options: { args: string[]; fn: TemplateDelegate }) => {
+                const name = options.args[0];
+                if (name) {
+                    container.partials = container.partials || {};
+                    container.partials[name] = options.fn;
+                }
+                return fn;
+            }
+        );
     }
 
     private regexExtension = /.hbs$/gm;
