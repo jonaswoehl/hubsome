@@ -16,6 +16,7 @@ import connection from "@src/scripts/database/setup/connection.js";
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import { getColumns } from "@src/scripts/database/setup/initialize.js";
+import type { UpdateData } from "@src/scripts/database/resource_has_resource/all.js";
 
 /**
  * @todo move allowing fields for resource to resource definitions in each individual database/resource/setup file
@@ -190,22 +191,34 @@ export async function updateResourceField(
     }
 }
 
+/**
+ * a `multi_select` field's incoming value is either a plain array of target resource uuids, or an array of `{ uuid, data }`
+ * objects, where `data` is persisted per-link in `resource_has_resource` and later re-exposed as `field_data` when the field is extended
+ */
+export type MultiSelectFieldValueItem =
+    | ResourceUUID
+    | {
+        uuid: ResourceUUID;
+        data?: Record<string, any> | null;
+    };
+
 export async function setResourceHasResourceField(
     resource: ResourceIdentifier,
     resourceUuid: ResourceUUID,
-    fieldValue: any,
+    fieldValue: MultiSelectFieldValueItem[] | null | undefined,
     fieldData: Field | FieldRaw
 ): Promise<void> {
     if (!fieldData.source_resource) {
         throw `missing source_resource on field with uuid ${fieldData.uuid}`;
     }
-    const dataArray = [];
+    const dataArray: UpdateData[] = [];
     if (fieldValue) {
-        for (const uuid of fieldValue) {
+        for (const item of fieldValue) {
+            const isReference = typeof item === "object" && item !== null;
             dataArray.push({
-                target_resource_uuid: uuid,
+                target_resource_uuid: isReference ? item.uuid : item,
                 target_resource: fieldData.source_resource,
-                config: {}
+                config: isReference ? (item.data ?? null) : null
             });
         }
     }
@@ -442,22 +455,23 @@ export async function extendFieldData(
                     await database.resource_has_resource.all.getBySourceResourceAndCode(
                         fieldItem.resource,
                         resourceData.uuid,
-                        fieldItem.code
+                        fieldItem.code,
+                        true
                     );
                 if (!linkedResources) {
                     continue;
                 }
-                for (const uuid of linkedResources) {
+                for (const linkedResource of linkedResources) {
                     try {
                         if (!fieldItem.source_resource) {
                             throw `linked uuid found but no source_resource defined for field ${fieldItem.code}`;
                         }
                         const data = await database.shared.data.get(
-                            uuid,
+                            linkedResource.target_resource_uuid,
                             fieldItem.source_resource
                         );
                         if (!data) {
-                            throw `can not find ${fieldItem.source_resource} with uuid ${uuid}`;
+                            throw `can not find ${fieldItem.source_resource} with uuid ${linkedResource.target_resource_uuid}`;
                         }
                         await extendLinkedResourceData(
                             resourceAll,
@@ -465,6 +479,13 @@ export async function extendFieldData(
                             data,
                             depth
                         );
+                        if (
+                            linkedResource.config &&
+                            Object.keys(linkedResource.config).length > 0
+                        ) {
+                            (data as Record<string, any>).field_data =
+                                linkedResource.config;
+                        }
                         extendedData.push(data);
                     } catch (error) {
                         continue;

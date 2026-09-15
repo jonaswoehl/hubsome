@@ -131,7 +131,7 @@ export interface RecipientData {
     email: string | string[];
 }
 
-export interface ResourceBase {
+export interface ResourceBase<T = void> {
     id: number;
     uuid: ResourceUUID;
     active?: boolean;
@@ -141,6 +141,7 @@ export interface ResourceBase {
     updated_at: Date | null;
     _resource: ResourceIdentifier;
     field?: Field[] | null;
+    field_data?: T | Record<string,any>;
     policy?: Policy[] | null;
 }
 
@@ -2529,10 +2530,11 @@ export interface SharedTemplateRaw extends QueryResultRow {
     updated_by: ResourceUUID | null;
 }
 
-export interface SharedTemplate extends SharedTemplateRaw {
+export interface SharedTemplate<T = void> extends SharedTemplateRaw {
     _resource: ResourceTemplate;
     _resource_alias?: string | undefined;
     field?: Field[] | null;
+    field_data?: T | Record<string,any>;
     [key: string]: any;
 }
 
