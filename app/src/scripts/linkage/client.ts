@@ -1,7 +1,11 @@
 import type {
+    API,
     APIResponse,
+    CoreStatusConnection,
     LinkageServer,
+    ResourceBase,
     ResourceIdentifier,
+    ResourceUUID,
     Setting
 } from "@src/types/index.js";
 import core from "@src/scripts/core/index.js";
@@ -22,6 +26,9 @@ export async function initialize(
     for (const item of setting.core.linkage.server) {
         try {
             const resourceAvailable = await getResourceAvailable(item);
+            if (!resourceAvailable) {
+                throw `no resources available for linkage at ${item.domain}`
+            }
             if (
                 resourceToInitialize &&
                 !resourceAvailable.includes(resourceToInitialize)
@@ -60,7 +67,7 @@ export async function initialize(
                         getFetchOptions(item, "server", "get", null, cookie)
                     );
                     const { data: resourceAvailable } =
-                        (await responseList.json()) as APIResponse;
+                        (await responseList.json()) as APIResponse<ResourceUUID[]>;
                     if (!resourceAvailable) {
                         continue;
                     }
@@ -68,11 +75,8 @@ export async function initialize(
                     for (const uuid of resourceAvailable) {
                         try {
                             iteration++;
-                            const fetchQuery = {
-                                uuid
-                            };
                             const responseResourceData = await fetch(
-                                `${item.domain}/api/${resource}/get?${new URLSearchParams(fetchQuery)}`,
+                                `${item.domain}/api/${resource}/${uuid}`,
                                 getFetchOptions(
                                     item,
                                     "server",
@@ -82,10 +86,11 @@ export async function initialize(
                                 )
                             );
                             const { data: resourceData } =
-                                (await responseResourceData.json()) as APIResponse;
+                                (await responseResourceData.json()) as APIResponse<ResourceBase>;
                             if (!resourceData) {
                                 continue;
                             }
+                            // @ts-ignore
                             resourceData._source = {
                                 type: "linkage",
                                 domain: item.domain,
@@ -107,12 +112,12 @@ export async function initialize(
 
 async function getResourceAvailable(
     serverItem: LinkageServer
-): Promise<ResourceIdentifier[]> {
+): Promise<ResourceIdentifier[] | null> {
     const response = await fetch(
-        `${serverItem.domain}/api/status`,
+        `${serverItem.domain}/api/status/access`,
         getFetchOptions(serverItem, "server", "get", null, cookie)
     );
     cookie = response.headers.getSetCookie().at(0) ?? null;
-    const { data } = (await response.json()) as APIResponse;
-    return data.resource;
+    const { data } = (await response.json()) as APIResponse<CoreStatusConnection>;
+    return data.resource
 }
