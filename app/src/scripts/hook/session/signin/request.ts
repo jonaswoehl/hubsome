@@ -45,7 +45,6 @@ export default async function (
     if (!recipientData) {
         throw new shared.status.Status(404);
     }
-    console.log(recipientData)
     if (!recipientData.active) {
         throw new shared.status.Status(403, "resource is inactive");
     }
