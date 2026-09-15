@@ -142,7 +142,7 @@ function getSiteFooter(siteData: Site | null, sessionId: SessionId) {
     }
     if (injectScript) {
         script.push(
-            `<script type="text/javascript" data-core-type="inject">${injectScript}</script>`
+            `<script type="module" data-core-type="inject">${injectScript}</script>`
         );
     }
     return script.join("\r\n");
