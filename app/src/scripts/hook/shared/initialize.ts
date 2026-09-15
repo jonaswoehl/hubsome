@@ -55,7 +55,7 @@ export default async function<T extends Record<string,any>> (
         await database.shared.data.create(
             {
                 ...sharedData,
-                created_by: sharedData.updated_by
+                created_by: sharedData.updated_by ? sharedData.updated_by : sharedData.created_by
             },
             resourceCode
         );
