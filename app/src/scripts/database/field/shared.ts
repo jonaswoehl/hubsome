@@ -6,9 +6,8 @@ import type {
     FieldUpdate,
     Resource,
     ResourceIdentifier,
-    ResourceTable,
-    ResourceUUID,
-    SharedTemplate
+    ResourceRaw,
+    ResourceUUID
 } from "@types";
 
 import format from "pg-format";
@@ -389,15 +388,49 @@ export function extend(fieldItem: FieldRaw): Field {
 }
 
 /**
+ * a linked resource can itself have select/multi_select fields  
+ * this bounds how many hops of linked resources get resolved, to avoid unbounded/circular recursion
+ */
+const fieldDataExtendDepthMax = 4;
+
+/**
+ * marks and extends a resource data object that was resolved through a `select`/`multi_select` field  
+ * handling both statically defined resources (own `database.<code>.shared.extend`) and dynamically registered ones (only known via `database.resource`), then resolves its own nested fields
+ */
+async function extendLinkedResourceData(
+    resourceAll: ResourceRaw[] | null,
+    sourceResource: ResourceIdentifier,
+    data: Record<string, any>,
+    depth: number
+): Promise<void> {
+    const sourceResourceDefinition =
+        resourceAll?.find(function (item) {
+            return item.code === sourceResource;
+        }) ?? null;
+    if (sourceResourceDefinition) {
+        markField(sourceResource, data);
+        data._resource = sourceResourceDefinition.template;
+        data._resource_alias = sourceResourceDefinition.code;
+    } else {
+        const databaseModule = (database as Record<string, any>)[sourceResource];
+        if (databaseModule?.shared?.extend) {
+            await databaseModule.shared.extend(data as never);
+        }
+    }
+    await extendFieldData(data, depth + 1);
+}
+
+/**
  * extend resource fields that link to other resources (e.g. select, multi select) with the according resource data
  */
 export async function extendFieldData(
-    resourceData: Record<string, any>
+    resourceData: Record<string, any>,
+    depth = 0
 ): Promise<object> {
-    const resourceAll = await database.resource.all.get();
-    if (!resourceData.field) {
+    if (!resourceData.field || depth >= fieldDataExtendDepthMax) {
         return resourceData;
     }
+    const resourceAll = await database.resource.all.get();
     for (const fieldItem of resourceData.field) {
         if (!fieldItem.source_resource) {
             continue;
@@ -426,19 +459,12 @@ export async function extendFieldData(
                         if (!data) {
                             throw `can not find ${fieldItem.source_resource} with uuid ${uuid}`;
                         }
-                        const sourceResource =
-                            resourceAll?.find(function (item) {
-                                return item.code === fieldItem.source_resource;
-                            }) ?? null;
-                        if (sourceResource) {
-                            markField(fieldItem.code, data);
-                            data._resource = sourceResource.template;
-                            data._resource_alias = sourceResource.code;
-                        } else {
-                            await database[
-                                fieldItem.source_resource as ResourceTable
-                            ].shared.extend(data as never);
-                        }
+                        await extendLinkedResourceData(
+                            resourceAll,
+                            fieldItem.source_resource,
+                            data,
+                            depth
+                        );
                         extendedData.push(data);
                     } catch (error) {
                         continue;
@@ -448,20 +474,23 @@ export async function extendFieldData(
                 break;
             case "select":
                 try {
-                    resourceData[fieldItem.code] =
-                        await database.shared.data.get(
-                            resourceData[fieldItem.code],
-                            fieldItem.source_resource
-                        );
-                    if (
-                        !database[fieldItem.source_resource as ResourceTable]
-                            .shared.extend
-                    ) {
+                    if (!resourceData[fieldItem.code]) {
                         break;
                     }
-                    await database[
-                        fieldItem.source_resource as ResourceTable
-                    ].shared.extend(resourceData[fieldItem.code]);
+                    const data = await database.shared.data.get(
+                        resourceData[fieldItem.code],
+                        fieldItem.source_resource
+                    );
+                    if (!data) {
+                        break;
+                    }
+                    await extendLinkedResourceData(
+                        resourceAll,
+                        fieldItem.source_resource,
+                        data,
+                        depth
+                    );
+                    resourceData[fieldItem.code] = data;
                 } catch (error) {}
                 break;
         }
