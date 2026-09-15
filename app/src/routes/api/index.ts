@@ -87,12 +87,30 @@ router.use(
             if (!endpoint) {
                 throw "no endpoint provided";
             }
+            // Sec-Fetch-Site is set by the browser itself and can't be
+            // spoofed by page JS, unlike Origin/Referer - "same-origin"
+            // means this request was made by a fetch() from a page this
+            // instance served, not by an arbitrary external caller.
+            res.locals.trusted_frontend =
+                req.headers["sec-fetch-site"] === "same-origin";
+            const customEndpointMatch = matchApiCustomEndpoint(
+                req.method.toLowerCase() as HTTPMethod,
+                req.path
+            );
             res.locals.restricted = (function () {
-                const match = matchApiCustomEndpoint(
-                    req.method.toLowerCase() as HTTPMethod,
-                    req.path
-                );
-                return match ? match.definition.restricted : true;
+                if (!customEndpointMatch) {
+                    return true;
+                }
+                // internal endpoints trust same-origin frontend fetch()
+                // calls the same way they already trust the {{#api}}
+                // helper - no bearer required from either
+                if (
+                    customEndpointMatch.definition.internal &&
+                    res.locals.trusted_frontend
+                ) {
+                    return false;
+                }
+                return customEndpointMatch.definition.restricted;
             })();
             if (res.locals.restricted) {
                 if (!req.headers.authorization) {

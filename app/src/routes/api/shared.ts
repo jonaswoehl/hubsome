@@ -228,7 +228,8 @@ export async function registerExtensionData(
             req.path,
             options,
             req.method.toLowerCase() as HTTPMethod,
-            true
+            true,
+            res.locals.trusted_frontend ?? false
         );
         return sendResponse(req, res, result);
     } catch (error) {

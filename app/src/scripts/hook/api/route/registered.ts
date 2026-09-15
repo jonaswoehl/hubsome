@@ -24,7 +24,9 @@ export default async function (
     options?: Record<string, any> | null,
     httpMethod?: HTTPMethod,
     /** wether the route was called via an http request or internally via hook or helper */
-    externalCall?: boolean
+    externalCall?: boolean,
+    /** wether an external http call came from a same-origin frontend fetch() (trusted, like the helper) rather than an arbitrary external caller */
+    trustedFrontend?: boolean
 ): Promise<Record<string, any> | null> {
     if (!httpMethod) {
         httpMethod = "get";
@@ -92,7 +94,20 @@ export default async function (
         return null;
     }
     const { definition, param } = customEndpoint;
-    if (definition.internal && externalCall) {
+    // "internal" endpoints may only be reached from a trusted source: the
+    // {{#api}} helper (externalCall === false), a same-origin frontend
+    // fetch() (trustedFrontend), or - if restricted - a request that
+    // already passed bearer authentication upstream (res.locals.restricted
+    // gates that before this hook ever runs, so reaching here for a
+    // restricted endpoint means it was either trustedFrontend or bearer-
+    // authenticated). Only an unrestricted, untrusted external call has no
+    // authentication to fall back on, so that's the one case left to block.
+    if (
+        definition.internal &&
+        externalCall &&
+        !trustedFrontend &&
+        !definition.restricted
+    ) {
         throw new Status(403);
     }
     if (apiData) {

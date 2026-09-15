@@ -3008,6 +3008,8 @@ interface ResLocals extends SessionCache {
     execution_start?: number;
     /** indicates, that the requested route of an API request is restricted */
     restricted?: boolean;
+    /** true if the request's Sec-Fetch-Site header is "same-origin" - i.e. it came from a fetch() on a page this instance served, not an arbitrary external caller */
+    trusted_frontend?: boolean;
     connection: SessionConnection;
     status?: any;
     _extension?: {
@@ -3785,9 +3787,10 @@ export type WorkbookTextFormat = "markdown" | "html" | "plain";
 export type FileUnit = "mb" | "kb" | "gb" | "auto";
 export type TimeUnit = "ms" | "s" | "min" | "h";
 
-export interface APIResponse {
+export interface APIResponse<T = void> {
     status: "success" | "error";
-    data: any;
+    time: string;
+    data: T;
 }
 
 export interface SearchOptions {
