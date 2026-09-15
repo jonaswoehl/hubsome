@@ -22,6 +22,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             source_option: null,
             localize: getValueFromTarget("localize", target, "boolean"),
             unique: getValueFromTarget("unique", target, "boolean"),
+            required: getValueFromTarget("required", target, "boolean"),
             description: getValueFromTarget("description", target, "string"),
             updated_by
         };

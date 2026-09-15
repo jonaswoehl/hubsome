@@ -8,11 +8,11 @@ export default async function<T extends SharedTemplateInsert, K extends SharedTe
     sharedData: T | SharedTemplateInsert,
     resourceCode: ResourceIdentifier
 ): Promise<K | SharedTemplate> {
-    const uuid = await database.shared.data.create(sharedData, resourceCode);
     const fieldsExtracted = await hook["field/extract"](
         resourceCode,
         sharedData
     );
+    const uuid = await database.shared.data.create(sharedData, resourceCode);
     try {
         for (const { code, value } of fieldsExtracted ?? []) {
             const fieldData = await database.field.data.getByCode(

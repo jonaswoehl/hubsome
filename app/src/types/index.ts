@@ -340,7 +340,7 @@ export interface ContextShared {
         /** registers a custom api endpoint */
         register: (
             endpoint: string,
-            action: string,
+            action: HTTPMethod,
             callback: Function,
             options: {
                 restricted: boolean;
@@ -1869,6 +1869,7 @@ export interface FieldRaw extends QueryResultRow {
     localize: boolean;
     api_exclude: boolean;
     unique: boolean;
+    required: boolean;
     created_at: Date;
     created_by: ResourceUUID;
     updated_at: Date | null;
@@ -1892,6 +1893,7 @@ export interface FieldInsert {
     suffix?: Field["suffix"];
     unique?: Field["unique"];
     localize?: Field["localize"];
+    required?: Field["required"];
     created_by: Field["created_by"];
 }
 
@@ -1908,6 +1910,7 @@ export interface FieldUpdate {
     suffix?: Field["suffix"];
     localize?: Field["localize"];
     unique?: Field["unique"];
+    required?: Field["required"];
     updated_by: Field["updated_by"];
 }
 

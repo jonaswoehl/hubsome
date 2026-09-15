@@ -14,8 +14,8 @@ export default async function (
     resourceCode?: ResourceIdentifier
 ): Promise<MemberTemplate> {
     const resource = resourceCode ?? "member";
-    const uuid = await database.member.data.create(memberData, resourceCode);
     const fieldsExtracted = await hook["field/extract"](resource, memberData);
+    const uuid = await database.member.data.create(memberData, resourceCode);
     for (const { code, value } of fieldsExtracted ?? []) {
         const fieldData = await database.field.data.getByCode(code, resourceCode ?? "member");
         if (!fieldData) {
