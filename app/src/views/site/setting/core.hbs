@@ -371,7 +371,7 @@
         <p>
             Lorem ipsum dolor sit amet consectetur adipisicing elit. Aspernatur maiores ex voluptates perferendis eaque delectus aliquid rerum quaerat illo, deserunt est reprehenderit omnis autem architecto quod enim eligendi earum iusto.
         </p>
-        <form class="tile" {{on "submit" "setting/core/update-image" target="input, select"}}>
+        <form class="tile" {{on "submit" "setting/core/update-image" target=".image-size:not(.placeholder) :is(input, select)[name]"}}>
             {{> setting-form-header}}
             <details>
                 <summary>

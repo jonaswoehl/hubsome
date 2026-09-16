@@ -89,7 +89,7 @@ import settingBackendUpdateTheme from "./setting/backend/update_theme.js";
 import settingCoreRefreshLinkage from "./setting/core/refresh-linkage.js";
 import settingCoreUpdateAccess from "./setting/core/update-access.js";
 import settingCoreUpdateBrand from "./setting/core/update_brand.js";
-import settingCoreUpdateImage from "./setting/core/update_image.js";
+import settingCoreUpdateImage from "./setting/core/update-image.js";
 import settingCoreUpdateLanguage from "./setting/core/update_language.js";
 import settingCoreUpdateLink from "./setting/core/update_link.js";
 import settingCoreUpdateLinkage from "./setting/core/update_linkage.js";

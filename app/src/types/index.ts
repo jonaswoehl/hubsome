@@ -3419,6 +3419,7 @@ export interface SettingCoreBrand {
 
 export interface SettingCoreImage {
     size: {
+        /** also used as suffix for the generated media files (e. g. `avatar_{name}.webp`) */
         name: string;
         /** either a width or a height need to be defined */
         width: number | null;
@@ -3598,6 +3599,7 @@ export interface Setting {
     core: {
         access: SettingCoreAccess;
         article: SettingCoreArticle;
+        image: SettingCoreImage;
         language: SettingCoreLanguage;
         link: SettingCoreLink;
         linkage: SettingCoreLinkage;

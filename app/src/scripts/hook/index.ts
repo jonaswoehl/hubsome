@@ -150,6 +150,7 @@ import sessionSigninWebauthnOptions from "./session/signin/webauthn/options.js";
 import sessionSigninWebauthnVerify from "./session/signin/webauthn/verify.js";
 import settingCoreUpdateAccess from "./setting/core/update-access.js";
 import settingCoreUpdateBrand from "./setting/core/update-brand.js";
+import settingCoreUpdateImage from "./setting/core/update-image.js";
 import settingCoreUpdateLanguage from "./setting/core/update-language.js";
 import settingCoreUpdateLink from "./setting/core/update-link.js";
 import settingCoreUpdateLinkage from "./setting/core/update-linkage.js";
@@ -339,6 +340,7 @@ export default {
     "session/signin/webauthn/verify": sessionSigninWebauthnVerify,
     "setting/core/update-access": settingCoreUpdateAccess,
     "setting/core/update-brand": settingCoreUpdateBrand,
+    "setting/core/update-image": settingCoreUpdateImage,
     "setting/core/update-language": settingCoreUpdateLanguage,
     "setting/core/update-link": settingCoreUpdateLink,
     "setting/core/update-linkage": settingCoreUpdateLinkage,
