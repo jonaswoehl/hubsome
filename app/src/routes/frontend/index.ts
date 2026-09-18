@@ -15,6 +15,7 @@ import core from "@src/scripts/core/index.js";
 import shared from "@src/scripts/shared/index.js";
 import hook from "@src/scripts/hook/index.js";
 import session from "@src/scripts/session/index.js";
+import { clearSessionListener } from "@src/scripts/socket/connection.js";
 import siteRoute from "@src/routes/frontend/site.js";
 import shareRoute from "@src/routes/frontend/share.js";
 import sitemapRoute from "@src/routes/frontend/sitemap.js";
@@ -153,6 +154,13 @@ router.use(async (req: HTTPRequest, res: HTTPResponse, next) => {
             error: new shared.status.Status(503)
         });
     }
+});
+
+// a new page visit invalidates all listener uuids registered for the previous page,
+// since they were bound to dom elements that no longer exist after navigation/refresh
+router.use((req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
+    clearSessionListener(req.sessionID, "frontend");
+    next();
 });
 
 router.use("/:locale?/e/:extension_uuid", async (req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {

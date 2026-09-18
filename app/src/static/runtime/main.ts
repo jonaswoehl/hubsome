@@ -1,6 +1,6 @@
 import type { UUID } from "crypto";
 import type { SocketClient } from "./socket.js";
-import type { ListenerEvent, ListenerTarget } from "@types";
+import type { ListenerEvent, ListenerTarget, ListenerClientData } from "@types";
 // @ts-ignore
 const socket: SocketClient = window.socket;
 
@@ -192,12 +192,14 @@ function initializeAsync(parentElement?: HTMLElement | DocumentFragment) {
 /** evaluates to true if not site html was yet replaced by listeners */
 let isInitialSiteLoad: boolean = true;
 
+const listenerMap: Map<string,ListenerClientData> = new Map();
+
 /**
  * 
  */
 function initializeListener(parentElement?: HTMLElement | DocumentFragment) {
     const target = parentElement ?? document;
-    const listenerElements: NodeListOf<HTMLElement> = target.querySelectorAll(":scope[data-listener-event], [data-listener-event]");
+    const listenerElements: NodeListOf<HTMLElement> = target.querySelectorAll(":scope[data-listener-uuid], [data-listener-uuid]");
     const listeners = Array.from(listenerElements);
     if (target instanceof HTMLElement && target.dataset?.listenerEvent) {
         listeners.push(target)
@@ -206,62 +208,97 @@ function initializeListener(parentElement?: HTMLElement | DocumentFragment) {
         return
     }
     // assign listener to client uuid
-    const listenerUuid = listeners.map((item) => {
-        return item.dataset.listenerUuid
-    })
-    socket.emit("register-listener", listenerUuid.length > 0 ? listenerUuid : null);
-    for (const listener of listeners) {
-        try {
-            const timeout: number[] = [];
-            const interval: number[] = [];
-            const { listenerUuid, listenerEvent, listenerTimeout, listenerInterval, listenerTarget, listenerTargetScope, listenerName, listenerFor, listenerOf, listenerType } = listener.dataset as unknown as ListenerDataset;
-            if (listenerOf) {
-                continue
-            }
-            if (listenerFor) {
-                const listenerTarget: HTMLElement | null = document.querySelector(`[data-listener-name="${listenerFor}"]`);
-                if (!listenerTarget) {
-                    throw "no listener target found"
+    const listenerUuid = listeners.map((item) => item.dataset.listenerUuid);
+    socket.emit("register-listener", listenerUuid.length > 0 ? listenerUuid : null, (listenerClientData: ListenerClientData[]) => {
+        listenerClientData.forEach((item) => listenerMap.set(item.uuid, item))
+        for (const listener of listeners) {
+            try {
+                const timeout: number[] = [];
+                const interval: number[] = [];
+                const listenerUuid = listener.getAttribute("data-listener-uuid");
+                if (!listenerUuid) throw "unable to get listener uuid";
+                const listenerData = listenerMap.get(listenerUuid);
+                if (!listenerData) throw `unable to get listener with uuid ${listenerUuid} from listener map`
+                if (listenerData.of) {
+                    continue
                 }
-                const listenerTargetEvent = listenerTarget.dataset.listenerEvent as ListenerEvent;
+                if (listenerData.for) {
+                    const listenerTargetData = Array.from(listenerMap.values()).find((item) => item.name === listenerData.for);
+                    if (!listenerTargetData) throw `unable to find listener with name ${listenerData.for} in listener map`;
+                    const listenerTarget: HTMLElement | null = document.querySelector(`[data-listener-uuid="${listenerTargetData.uuid}"]`);
+                    if (!listenerTarget) throw "no listener target found"
 
-                if (!listenerTargetEvent) {
-                    throw "no listener target event found"
-                }
-
-                const executeForListener = (event: Event) => {
-                    event.preventDefault();
-
-                    const executeDispatch = () => {
-                        const eventObject = new Event(listenerTargetEvent, { cancelable: true });
-                        listenerTarget.dispatchEvent(Object.assign(eventObject, {
-                            listener: {
-                                trigger: listenerUuid,
-                                target: listener.dataset.listenerTarget ? Array.from((listenerTargetScope === "document" ? document : listener).querySelectorAll(listener.dataset.listenerTarget)).map((item) => {
-                                    return new TargetData(item as HTMLElement)
-                                }) : null
-                            }
-                        }));
+                    if (!listenerTargetData.event) {
+                        throw "no listener target event found"
                     }
 
-                    if (listenerTimeout) {
-                        // clear all current timeouts
-                        for (const item of timeout) {
-                            window.clearTimeout(item)
+                    const executeForListener = (event: Event) => {
+                        event.preventDefault();
+
+                        const executeDispatch = () => {
+                            const eventObject = new Event(listenerTargetData.event, { cancelable: true });
+                            listenerTarget.dispatchEvent(Object.assign(eventObject, {
+                                listener: {
+                                    trigger: listenerUuid,
+                                    target: listener.dataset.listenerTarget ? Array.from((listenerData.target_scope === "document" ? document : listener).querySelectorAll(listener.dataset.listenerTarget)).map((item) => {
+                                        return new TargetData(item as HTMLElement)
+                                    }) : null
+                                }
+                            }));
                         }
-                        // create a timeout and store the id for reference in the timout array
-                        // avoids one socket request per key stroke
-                        const timeoutID = window.setTimeout(executeDispatch, parseInt(listenerTimeout));
-                        timeout.push(timeoutID);
-                    } else {
-                        executeDispatch();
+
+                        if (listenerData.timeout) {
+                            // clear all current timeouts
+                            for (const item of timeout) {
+                                window.clearTimeout(item)
+                            }
+                            // create a timeout and store the id for reference in the timout array
+                            // avoids one socket request per key stroke
+                            const timeoutID = window.setTimeout(executeDispatch, listenerData.timeout);
+                            timeout.push(timeoutID);
+                        } else {
+                            executeDispatch();
+                        }
+                    }
+
+                    switch (listenerData.event) {
+                        case "init":
+                            executeForListener(getListenerForOptions(listener));
+                            break;
+                        case "siteload":
+                            if (!isInitialSiteLoad) {
+                                continue;
+                            }
+                            executeListener(getListenerForOptions(listener));
+                            continue;
+                        case "drop":
+                            listenerTarget.addEventListener("dragover", function (event) {
+                                event.preventDefault()
+                            })
+                            break;
+                        case "mutation":
+                            break;
+                    }
+                    listener.removeEventListener(listenerData.event, executeForListener);
+                    listener.addEventListener(listenerData.event, executeForListener);
+
+                    continue
+                }
+
+                function getListenerForOptions(target: HTMLElement): Event {
+                    // @ts-ignore
+                    return {
+                        preventDefault: () => {
+                            return true
+                        },
+                        target
                     }
                 }
 
-                switch (listenerEvent) {
+                switch (listenerData.event) {
                     case "init":
-                        executeForListener(getListenerForOptions(listener));
-                        break;
+                        executeListener(getListenerForOptions(listener));
+                        continue;
                     case "siteload":
                         if (!isInitialSiteLoad) {
                             continue;
@@ -269,202 +306,172 @@ function initializeListener(parentElement?: HTMLElement | DocumentFragment) {
                         executeListener(getListenerForOptions(listener));
                         continue;
                     case "drop":
-                        listenerTarget.addEventListener("dragover", function (event) {
+                        listener.addEventListener("dragover", function (event) {
                             event.preventDefault()
                         })
                         break;
                     case "mutation":
+                        const observer = new MutationObserver(function (mutationList, observer) {
+                            executeListener(getListenerForOptions(listener))
+                        });
+                        observer.observe(listener, {
+                            attributes: false,
+                            childList: true,
+                            subtree: true
+                        })
                         break;
                 }
-                listener.removeEventListener(listenerEvent, executeForListener);
-                listener.addEventListener(listenerEvent, executeForListener);
+                listener.removeEventListener(listenerData.event, executeListener);
+                listener.addEventListener(listenerData.event, executeListener);
 
-                continue
-            }
-
-            function getListenerForOptions(target: HTMLElement): Event {
-                // @ts-ignore
-                return {
-                    preventDefault: () => {
-                        return true
-                    },
-                    target
-                }
-            }
-
-            switch (listenerEvent) {
-                case "init":
-                    executeListener(getListenerForOptions(listener));
-                    continue;
-                case "siteload":
-                    if (!isInitialSiteLoad) {
-                        continue;
-                    }
-                    executeListener(getListenerForOptions(listener));
-                    continue;
-                case "drop":
-                    listener.addEventListener("dragover", function (event) {
-                        event.preventDefault()
-                    })
-                    break;
-                case "mutation":
-                    const observer = new MutationObserver(function (mutationList, observer) {
-                        executeListener(getListenerForOptions(listener))
-                    });
-                    observer.observe(listener, {
-                        attributes: false,
-                        childList: true,
-                        subtree: true
-                    })
-                    break;
-            }
-            listener.removeEventListener(listenerEvent, executeListener);
-            listener.addEventListener(listenerEvent, executeListener);
-
-            function executeListener(event: EventSynthetic | Event | ListenerForEventExtended) {
-                event.preventDefault();
-                if (listenerTimeout) {
-                    // clear all current timeouts
-                    for (const item of timeout) {
-                        window.clearTimeout(item)
-                    }
-                    // create a timeout and store the id for reference in the timout array
-                    const timeoutID = window.setTimeout(executeSocket, parseInt(listenerTimeout));
-                    timeout.push(timeoutID);
-                } else if (listenerInterval) {
-                    // clear all current intervals
-                    for (const item of interval) {
-                        window.clearInterval(item)
-                    }
-                    executeSocket();
-                    // create an interval and store the id for reference in the interval array
-                    const intervalId = window.setInterval(executeSocket, parseInt(listenerInterval));
-                    interval.push(intervalId);
-                } else {
-                    executeSocket();
-                }
-
-                async function executeSocket() {
-                    const eventTarget = event.target as HTMLElement;
-                    if (!eventTarget) {
-                        throw ""
-                    }
-                    // necessary in case a child element of the listener target triggers the event
-                    const target = (eventTarget.dataset.listenerUuid ? event.target : eventTarget.closest("[data-listener-uuid]")) as HTMLElement;
-                    if (!target) {
-                        throw "can not find target"
-                    }
-                    const targetDefault = new TargetData(target);
-                    let targetCustom: TargetData | TargetData[];
-                    if (listenerTarget) {
-                        targetCustom = [];
-                        for (const item of Array.from((listenerTargetScope === "document" ? document : target).querySelectorAll(listenerTarget)) as HTMLInputElement[]) {
-                            const data = new TargetData(item);
-                            switch (item.type) {
-                                case "file":
-                                    if (item.dataset.listenerType === "transfer") {
-                                        continue
-                                    }
-                                    try {
-                                        const file = item.files?.[0];
-                                        if (!file) {
-                                            throw "no file found"
-                                        }
-                                        // @ts-ignore
-                                        data.value = {
-                                            buffer: await readFile(item),
-                                            name: file.name,
-                                            size: file.size,
-                                            type: file.type
-                                        }
-                                    } catch (error) { };
-                                    break;
-                            }
-                            targetCustom.push(data)
+                function executeListener(event: EventSynthetic | Event | ListenerForEventExtended) {
+                    event.preventDefault();
+                    if (!listenerData) throw "no listener data"
+                    if (listenerData.timeout) {
+                        // clear all current timeouts
+                        for (const item of timeout) {
+                            window.clearTimeout(item)
                         }
-                    }
-                    const { listenerType } = target.dataset;
-                    emitSocket();
-                    switch (listenerType) {
-                        case "transfer":
-                            transferTarget(target, listenerName);
-                            return;
-                    }
-
-                    function emitSocket(trigger?: UUID) {
-                        function isListenerForEventExtended(event: any): event is ListenerForEventExtended {
-                            return event && typeof event === "object" && "listener" in event;
+                        // create a timeout and store the id for reference in the timout array
+                        const timeoutID = window.setTimeout(executeSocket, listenerData.timeout);
+                        timeout.push(timeoutID);
+                    } else if (listenerData.interval) {
+                        // clear all current intervals
+                        for (const item of interval) {
+                            window.clearInterval(item)
                         }
-
-                        if (isListenerForEventExtended(event)) {
-                            socket.emit("listener", {
-                                uuid: listenerUuid,
-                                target: event.listener.target ?? (targetCustom ?? targetDefault),
-                                self: `[data-listener-uuid="${listenerUuid}"]`,
-                                trigger: trigger ?? event.listener.trigger
-                            });
-                        } else {
-                            // fallback for regular events not triggered via a "for" relation
-                            socket.emit("listener", {
-                                uuid: listenerUuid,
-                                target: targetCustom ?? targetDefault,
-                                self: `[data-listener-uuid="${listenerUuid}"]`,
-                                trigger: trigger ?? null
-                            });
-                        }
+                        executeSocket();
+                        // create an interval and store the id for reference in the interval array
+                        const intervalId = window.setInterval(executeSocket, listenerData.interval);
+                        interval.push(intervalId);
+                    } else {
+                        executeSocket();
                     }
 
-                    const targetListenerName = target.dataset.listenerName;
-                    if (targetListenerName) {
-                        const listenerOf: NodeListOf<HTMLElement> = document.querySelectorAll(`[data-listener-of="${targetListenerName}"][data-listener-event="${target.dataset.listenerEvent}"]`);
-                        for (const item of Array.from(listenerOf)) {
-                            const { listenerUuid, listenerType, listenerName } = item.dataset as unknown as ListenerDataset;
-                            switch (listenerType) {
-                                case "transfer":
-                                    if (!listenerName) {
-                                        throw "unable to find listener name"
-                                    }
-                                    transferTarget(item as HTMLInputElement, listenerName);
-                                    break;
-                                default:
-                                    emitSocket(listenerUuid);
-                                    break;
-                            }
-                        }
-                    }
-
-                    /**
-                     * 
-                     */
-                    async function transferTarget(item: HTMLElement | HTMLInputElement, receiveName: string) {
-                        function isFileInput(element: any): element is HTMLInputElement {
-                            if (!(element.tagName === "INPUT" && element.type === "file")) {
-                                return false
-                            }
-                            return true
-                        }
-                        if (!isFileInput(item)) {
-                            throw "element is no file input"
-                        }
-                        const file = item.files?.[0];
-                        if (!file) {
+                    async function executeSocket() {
+                        if (!listenerData) throw "no listener data"
+                        const eventTarget = event.target as HTMLElement;
+                        if (!eventTarget) {
                             throw ""
                         }
-                        const { name, type, size } = file;
-                        const transferOptions = {
-                            name,
-                            size,
-                            type
-                        };
-                        const buffer = await readFile(item);
-                        setTimeout(() => {
-                            socket.transfer(receiveName, buffer, transferOptions)
-                        }, 500);
+                        // necessary in case a child element of the listener target triggers the event
+                        const target = (eventTarget.dataset.listenerUuid ? event.target : eventTarget.closest("[data-listener-uuid]")) as HTMLElement;
+                        if (!target) {
+                            throw "can not find target"
+                        }
+                        const targetDefault = new TargetData(target);
+                        let targetCustom: TargetData | TargetData[];
+                        if (listenerData.target) {
+                            targetCustom = [];
+                            for (const item of Array.from((listenerData.target_scope === "document" ? document : target).querySelectorAll(listenerData.target)) as HTMLInputElement[]) {
+                                const data = new TargetData(item);
+                                switch (item.type) {
+                                    case "file":
+                                        if (item.dataset.listenerType === "transfer") {
+                                            continue
+                                        }
+                                        try {
+                                            const file = item.files?.[0];
+                                            if (!file) {
+                                                throw "no file found"
+                                            }
+                                            // @ts-ignore
+                                            data.value = {
+                                                buffer: await readFile(item),
+                                                name: file.name,
+                                                size: file.size,
+                                                type: file.type
+                                            }
+                                        } catch (error) { };
+                                        break;
+                                }
+                                targetCustom.push(data)
+                            }
+                        }
+                        const { listenerType } = target.dataset;
+                        emitSocket();
+                        switch (listenerType) {
+                            case "transfer":
+                                if (!listenerData.name) throw "no listener name"
+                                transferTarget(target, listenerData.name);
+                                return;
+                        }
+
+                        function emitSocket(trigger?: UUID) {
+                            function isListenerForEventExtended(event: any): event is ListenerForEventExtended {
+                                return event && typeof event === "object" && "listener" in event;
+                            }
+
+                            if (isListenerForEventExtended(event)) {
+                                socket.emit("listener", {
+                                    uuid: listenerUuid,
+                                    target: event.listener.target ?? (targetCustom ?? targetDefault),
+                                    self: `[data-listener-uuid="${listenerUuid}"]`,
+                                    trigger: trigger ?? event.listener.trigger
+                                });
+                            } else {
+                                // fallback for regular events not triggered via a "for" relation
+                                socket.emit("listener", {
+                                    uuid: listenerUuid,
+                                    target: targetCustom ?? targetDefault,
+                                    self: `[data-listener-uuid="${listenerUuid}"]`,
+                                    trigger: trigger ?? null
+                                });
+                            }
+                        }
+
+                        const targetListenerName = target.dataset.listenerName;
+                        if (targetListenerName) {
+                            const listenerOf: NodeListOf<HTMLElement> = document.querySelectorAll(`[data-listener-of="${targetListenerName}"][data-listener-event="${target.dataset.listenerEvent}"]`);
+                            for (const item of Array.from(listenerOf)) {
+                                const { listenerUuid, listenerType, listenerName } = item.dataset as unknown as ListenerDataset;
+                                switch (listenerType) {
+                                    case "transfer":
+                                        if (!listenerName) {
+                                            throw "unable to find listener name"
+                                        }
+                                        transferTarget(item as HTMLInputElement, listenerName);
+                                        break;
+                                    default:
+                                        emitSocket(listenerUuid);
+                                        break;
+                                }
+                            }
+                        }
+
+                        /**
+                         * 
+                         */
+                        async function transferTarget(item: HTMLElement | HTMLInputElement, receiveName: string) {
+                            function isFileInput(element: any): element is HTMLInputElement {
+                                if (!(element.tagName === "INPUT" && element.type === "file")) {
+                                    return false
+                                }
+                                return true
+                            }
+                            if (!isFileInput(item)) {
+                                throw "element is no file input"
+                            }
+                            const file = item.files?.[0];
+                            if (!file) {
+                                throw ""
+                            }
+                            const { name, type, size } = file;
+                            const transferOptions = {
+                                name,
+                                size,
+                                type
+                            };
+                            const buffer = await readFile(item);
+                            setTimeout(() => {
+                                socket.transfer(receiveName, buffer, transferOptions)
+                            }, 500);
+                        }
                     }
                 }
-            }
-        } catch (error) { }
-    }
+            } catch (error) { }
+        }
+    });
 }
 
 /**

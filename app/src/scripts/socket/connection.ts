@@ -7,12 +7,12 @@ import type {
     Environment,
     ListenerBackendMap,
     ListenerData,
-    ListenerDataset,
-    ListenerEvent,
     Session,
     SessionId,
     SocketClient,
-    UUID
+    UUID,
+    ListenerServerData,
+    ListenerClientData
 } from "@src/types/index.js";
 import type { Application } from "express";
 import type { Server } from "https";
@@ -44,14 +44,14 @@ export const socketSession: Map<
 const socketListener: Map<
     SessionId,
     {
-        [x in Environment]: Map<UUID, ListenerDataset>;
+        [x in Environment]: Map<UUID, ListenerServerData>;
     }
 > = new Map();
 
 /**
  * stores all active listeners and their data grouped by clients
  */
-const clientListener: Map<ClientUUID, Map<UUID, ListenerDataset>> = new Map();
+const clientListener: Map<ClientUUID, Map<UUID, ListenerServerData>> = new Map();
 
 const clientAsync = new Map();
 
@@ -160,7 +160,7 @@ export default function (server: Server, app?: Application) {
                 }
             }
         );
-        socket.on("register-listener", (listenerArray: UUID[]) => {
+        socket.on("register-listener", (listenerArray: UUID[], callback) => {
             const {
                 handshake: { client_uuid },
                 session: { session_id }
@@ -182,6 +182,22 @@ export default function (server: Server, app?: Application) {
                 clientListenerMap.set(uuid, sessionListener.get(uuid));
             }
             clientListener.set(client_uuid, clientListenerMap);
+            const listenerClientDataList: ListenerClientData[] = Array.from(sessionListener.values()).map((item) => {
+                return {
+                    uuid: item.uuid,
+                    name: item.name,
+                    event: item.event,
+                    for: item.for,
+                    interval: item.interval,
+                    of: item.of,
+                    once: item.once,
+                    target: item.target,
+                    target_scope: item.target_scope,
+                    timeout: item.timeout,
+                    type: item.type
+                }
+            })
+            callback(listenerClientDataList)
         });
 
         socket.on("register-async", (asyncArray: UUID[]) => {
@@ -374,11 +390,7 @@ export function addSessionCallback(
 export function addSessionListener(
     sessionId: SessionId,
     target: Environment,
-    listenerUuid: UUID,
-    listenerName: string | null,
-    listenerEvent: ListenerEvent,
-    listenerData: any,
-    listenerOptions: Record<string, any> | null
+    listenerServerData: ListenerServerData
 ) {
     if (!socketListener.has(sessionId)) {
         socketListener.set(sessionId, {
@@ -387,12 +399,7 @@ export function addSessionListener(
             api: new Map()
         });
     }
-    socketListener.get(sessionId)?.[target].set(listenerUuid, {
-        name: listenerName,
-        event: listenerEvent,
-        data: listenerData,
-        options: listenerOptions
-    });
+    socketListener.get(sessionId)?.[target].set(listenerServerData.uuid, listenerServerData);
 }
 
 export function clearSessionListener(

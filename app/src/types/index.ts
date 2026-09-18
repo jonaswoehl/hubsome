@@ -171,6 +171,25 @@ export interface ListenerData {
     trigger: UUID;
 }
 
+
+export interface ListenerClientData {
+    uuid: string;
+    name: string | null;
+    event: ListenerEvent;
+    target: string | null;
+    target_scope: string | null;
+    timeout: number | null;
+    once: boolean | null;
+    interval: number | null;
+    for: string | null;
+    of: string | null;
+    type: string | null;
+}
+
+export interface ListenerServerData extends ListenerClientData {
+    data: any;
+}
+
 export interface ListenerDataset {
     name: string | null;
     event: ListenerEvent;

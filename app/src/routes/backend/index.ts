@@ -8,6 +8,7 @@ import { ContextRequestInformationConnectionInit } from "@src/scripts/route/cont
 import database from "@src/scripts/database/index.js";
 import route from "@src/scripts/route/index.js";
 import session from "@src/scripts/session/index.js";
+import { clearSessionListener } from "@src/scripts/socket/connection.js";
 
 import apiRoute from "./api.js";
 import articleRoute from "./article.js";
@@ -109,6 +110,13 @@ router.use(function (req: HTTPRequest, res: HTTPResponse, next) {
     if (res.locals._tmp) {
         delete res.locals._tmp;
     }
+    next();
+});
+
+// a new page visit invalidates all listener uuids registered for the previous page,
+// since they were bound to dom elements that no longer exist after navigation/refresh
+router.use(function (req: HTTPRequest, res: HTTPResponse, next: NextFunction) {
+    clearSessionListener(req.sessionID, "backend");
     next();
 });
 

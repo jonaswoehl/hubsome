@@ -1,4 +1,4 @@
-import type { HelperOptions, ListenerEvent } from "@types";
+import type { HelperOptions, ListenerEvent, ListenerServerData } from "@types";
 
 import Handlebars, { type SafeString } from "handlebars";
 
@@ -54,43 +54,26 @@ export default function (
             throw "invalid event";
         }
         const uuid = create();
-        const listenerOptions = {
-            timeout:
-                options.hash.timeout && typeof options.hash.timeout === "number"
-                    ? options.hash.timeout
-                    : false,
-            once: options.hash.once ?? false
-        };
+        const listenerClientData: ListenerServerData = {
+            uuid,
+            name: listener,
+            event,
+            target: options.hash.target ?? null,
+            target_scope: options.hash.target_scope ?? null,
+            timeout: options.hash.timeout ?? null,
+            interval: options.hash.interval ?? null,
+            for: options.hash.for ?? null,
+            of: options.hash.of ?? null,
+            type: options.hash.type ?? null,
+            once: options.hash.once ?? null,
+            data: getDataFromHash(options.hash, "option")
+        }
         addSessionListener(
             options.data.root.session.id,
             options.data.engine.identifier,
-            uuid,
-            listener,
-            event,
-            getDataFromHash(options.hash, "option"),
-            listenerOptions
+            listenerClientData
         );
-        const listenerDataset = [];
-        listenerDataset.push(`data-listener-uuid="${uuid}"`);
-        listenerDataset.push(`data-listener-event="${event}"`);
-        for (const property of [
-            "target",
-            "target_scope",
-            "timeout",
-            "interval",
-            "name",
-            "for",
-            "of",
-            "type"
-        ]) {
-            if (!options.hash[property]) {
-                continue;
-            }
-            listenerDataset.push(
-                `data-listener-${property.replaceAll("_", "-")}="${options.hash[property]}"`
-            );
-        }
-        return new Handlebars.SafeString(listenerDataset.join(" "));
+        return new Handlebars.SafeString(`data-listener-uuid="${uuid}"`)
     } catch (error) {
         return "";
     }
