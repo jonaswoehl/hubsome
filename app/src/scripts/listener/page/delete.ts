@@ -25,6 +25,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             "#overlay-status-success",
             `Seite ${slug} erfolgreich gelöscht.`
         );
+        await client.refresh();
     } catch (error) {
         client.execute("toggleLoadingOverlay", false);
         client.execute(

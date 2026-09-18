@@ -30,7 +30,7 @@ export async function getByPathRegex(
     pathRegex: string
 ): Promise<FileRaw[] | null> {
     const result = await connection.query<FileRaw>(
-        "SELECT * FROM file WHERE path REGEXP $1 ORDER BY type ASC, path ASC, name ASC",
+        "SELECT * FROM file WHERE path ~ $1 ORDER BY type ASC, path ASC, name ASC",
         [pathRegex]
     );
     return result.rows.length > 0 ? result.rows : null;
