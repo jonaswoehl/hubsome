@@ -30,11 +30,13 @@ import { matchApiCustomEndpoint } from "@src/scripts/theme/active.js";
 
 import { registerIssuer, register } from "@src/scripts/session/registry.js";
 import type {
+    ClientUUID,
     HTTPMethod,
     HTTPRequest,
     HTTPResponse,
     SessionIssuerResourceAPI
 } from "@src/types/index.js";
+import { sessionClient } from "@src/scripts/socket/connection.js";
 const session = {
     registry: {
         register,
@@ -87,12 +89,17 @@ router.use(
             if (!endpoint) {
                 throw "no endpoint provided";
             }
-            // Sec-Fetch-Site is set by the browser itself and can't be
-            // spoofed by page JS, unlike Origin/Referer - "same-origin"
-            // means this request was made by a fetch() from a page this
-            // instance served, not by an arbitrary external caller.
-            res.locals.trusted_frontend =
-                req.headers["sec-fetch-site"] === "same-origin";
+            // Sec-Fetch-Site is set by the browser itself and can't be manipulated by the caller
+            // since theoretically it can be set by third party tools like postman, additionally the client uuid is validated against the session id
+            res.locals.trusted_frontend = (() => {
+                const isSameOrigin = req.headers["sec-fetch-site"] === "same-origin";
+                if (!isSameOrigin) return false
+                const clientUuid = req.headers["x-hubsome-client-uuid"] as ClientUUID | undefined;
+                if (!clientUuid) return false
+                const clientUuidValidForSession = sessionClient.get(req.session.id)?.has(clientUuid);
+                if (!clientUuidValidForSession) return false
+                return true
+            })();
             const customEndpointMatch = matchApiCustomEndpoint(
                 req.method.toLowerCase() as HTTPMethod,
                 req.path

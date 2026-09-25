@@ -1,8 +1,49 @@
 import type { UUID } from "crypto";
 import type { SocketClient } from "./socket.js";
-import type { ListenerEvent, ListenerTarget, ListenerClientData } from "@types";
+import type { APIResponse, ListenerEvent, ListenerTarget, ListenerClientData, HTTPMethod, ClientUUID } from "@types";
 // @ts-ignore
 const socket: SocketClient = window.socket;
+
+/**
+ * resolves once the socket handshake has completed and a client uuid is assigned.  
+ * `socket.on("connection", ...)` fires immediately if the handshake already completed by the time this runs, and otherwise waits for it
+ */
+const clientReady: Promise<ClientUUID> = new Promise(resolve => {
+    socket.on("connection", () => resolve(socket.config.client_uuid!));
+});
+
+window.hubsome = {
+    fetchApi: async <T = void>(route: string, method: HTTPMethod, options?: Record<string,any>): Promise<APIResponse<T>> => {
+        const clientUuid = await clientReady;
+        const url = new URL(`${window.location.origin}/api/${route.startsWith("/") ? route.slice(1) : route}`);
+        if (options && method === "get") {
+            for (const key in options) {
+                url.searchParams.set(key, options[key])
+            }
+        }
+        const requestOptions: {
+            method: string;
+            headers: Record<string,any>;
+            body?: string;
+        } = {
+            method: method.toUpperCase(),
+            headers: {
+                "Content-Type": "application/json",
+                "x-hubsome-client-uuid": clientUuid
+            }
+        }
+        switch (method) {
+            case "patch":
+            case "post":
+            case "put":
+                requestOptions.body = JSON.stringify(options);
+                break;
+        }
+        const response = await fetch(url.toString(), requestOptions);
+        const data = await response.json();
+        return data
+    }
+}
 
 interface ListenerDataset {
     listenerUuid: UUID;
@@ -61,6 +102,12 @@ class TargetData implements ListenerTarget {
             }
         }
     }
+}
+
+interface SocketResponse<T = void> {
+    status: "success" | "error";
+    uuid: UUID;
+    data: T;
 }
 
 socket.on("@hubsome/client/refresh", (response) => {

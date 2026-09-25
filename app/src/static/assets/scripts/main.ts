@@ -7,7 +7,6 @@ import {
 
 declare global {
     interface Window {
-        socket: SocketClient;
         displayStatusOverlay: (overlay: HTMLElement | string, message?: string, visible?: boolean) => void;
         toggleLoadingOverlay: (visible: boolean) => void;
         toggleOverlay: (overlay: HTMLElement | string, visible?: boolean, skipCloseOverlays?: boolean) => void;
