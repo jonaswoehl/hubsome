@@ -12,12 +12,18 @@ import * as apiShared from "@src/routes/api/shared.js";
 import type {
     API,
     APIConfigPermission,
+    Field,
     HTTPRequest,
     HTTPResponse,
     Page,
     PageUpdate,
     Post,
-    PostUpdate
+    PostUpdate,
+    Resource,
+    ResourceIdentifier,
+    SharedTemplate,
+    SharedTemplateRaw,
+    SharedTemplateUpdate
 } from "@src/types/index.js";
 
 router.use(express.json());
@@ -49,7 +55,7 @@ router.use(async (
  */
 function assertResourcePermission(
     apiData: API,
-    resource: "page" | "post",
+    resource: ResourceIdentifier,
     action: keyof APIConfigPermission
 ): void {
     const resourceConfig = apiData.config.resource?.[resource];
@@ -238,7 +244,335 @@ const editorContentSchema = z.array(
 );
 
 /**
- *  
+ * builds a zod schema for a single custom field of a custom resource, based on its `type`.
+ * in "create" mode a `required` field is mandatory, in "update" mode every field is optional
+ * since only the provided fields are changed
+ */
+function buildFieldInputSchema(
+    field: Field,
+    mode: "create" | "update"
+): z.ZodTypeAny {
+    let schema: z.ZodTypeAny;
+    switch (field.type) {
+        case "decimal":
+        case "decimal_precise":
+            schema = z.number();
+            break;
+        case "integer":
+            schema = z.number().int();
+            break;
+        case "boolean":
+            schema = z.boolean();
+            break;
+        case "multi_select":
+            // either a plain array of target resource uuids, or `{ uuid, data }` objects carrying per-link config
+            schema = z.array(
+                z.union([
+                    z.string(),
+                    z.object({
+                        uuid: z.string(),
+                        data: z.record(z.string(), z.any()).nullable().optional()
+                    })
+                ])
+            );
+            break;
+        case "select":
+            schema =
+                field.source_option && field.source_option.length > 0
+                    ? z.enum(field.source_option as [string, ...string[]])
+                    : z.string();
+            break;
+        default:
+            // text, html, variable, select_custom, media, file, date, color
+            schema = z.string();
+            break;
+    }
+    const descriptionParts = [
+        field.description,
+        field.source_resource
+            ? `references resource "${field.source_resource}" by uuid`
+            : null
+    ].filter((item): item is string => Boolean(item));
+    if (descriptionParts.length > 0) {
+        schema = schema.describe(descriptionParts.join(" - "));
+    }
+    return mode === "create" && field.required
+        ? schema
+        : schema.nullable().optional();
+}
+
+/**
+ * the base, non-custom-field input props shared by every custom resource, mirroring `SharedTemplateInsert`/`SharedTemplateUpdate`
+ */
+function buildSharedBaseInputSchema() {
+    return {
+        slug: z.string().nullable().optional(),
+        page_uuid: z.string().nullable().optional(),
+        sitemap_exclude: z.boolean().optional(),
+        active: z.boolean().optional()
+    };
+}
+
+/**
+ * merges overrides onto a custom resource's current data, the same way `mergePageUpdate`/`mergePostUpdate` do for the built-ins -
+ * `hook["shared/update"]` does not merge with the current row itself, so omitted properties would otherwise be wiped
+ */
+function mergeSharedUpdate(
+    current: SharedTemplateRaw & Record<string, any>,
+    overrides: Record<string, any>,
+    fields: Field[],
+    updatedBy: string
+): SharedTemplateUpdate {
+    const merged: Record<string, any> = {
+        uuid: current.uuid,
+        slug: overrides.slug ?? current.slug,
+        page_uuid: overrides.page_uuid ?? current.page_uuid,
+        sitemap_exclude: overrides.sitemap_exclude ?? current.sitemap_exclude,
+        active: overrides.active ?? current.active,
+        updated_by: updatedBy
+    };
+    for (const field of fields) {
+        if (field.code in overrides) {
+            merged[field.code] = overrides[field.code];
+            continue;
+        }
+        // `multi_select` values live in `resource_has_resource`, not a plain column - leaving the
+        // key out entirely (instead of forwarding a reconstructed value) keeps existing links untouched
+        if (field.type !== "multi_select") {
+            merged[field.code] = current[field.code];
+        }
+    }
+    return merged as SharedTemplateUpdate;
+}
+
+/**
+ * registers list/get/create/update/delete tools for every custom resource (built through the admin UI's
+ * resource/field builder) that this API token is configured for - built-in resources with dedicated
+ * business logic (currently page and post) are registered separately in `registerTools`
+ */
+function registerCustomResourceTools(server: McpServer, apiData: API): void {
+    const resourceAll = core.cache.core.get<Resource>("resource") ?? [];
+    for (const resourceDefinition of resourceAll) {
+        const resourceCode: ResourceIdentifier = resourceDefinition.code;
+        // only expose resources this api token actually has a permission configuration for
+        if (!(resourceCode in apiData.config.resource)) {
+            continue;
+        }
+        const toolResourceName = resourceCode.replace(/[^a-zA-Z0-9_-]/g, "_");
+        const fields = (resourceDefinition.field ?? []).filter(
+            (item) => !item.api_exclude
+        );
+        const fieldInputShapeCreate = Object.fromEntries(
+            fields.map((field) => [
+                field.code,
+                buildFieldInputSchema(field, "create")
+            ])
+        );
+        const fieldInputShapeUpdate = Object.fromEntries(
+            fields.map((field) => [
+                field.code,
+                buildFieldInputSchema(field, "update")
+            ])
+        );
+
+        server.registerTool(
+            `list_${toolResourceName}`,
+            {
+                title: `List ${resourceDefinition.name}`,
+                description: `Lists all "${resourceDefinition.name}" (${resourceCode}) entries.`,
+                inputSchema: {}
+            },
+            async () => {
+                assertResourcePermission(apiData, resourceCode, "read");
+                const available =
+                    (await hook["api/route/resource/list"](
+                        apiData,
+                        apiData.uuid,
+                        resourceCode
+                    )) ?? [];
+                const availableSet = new Set(available);
+                const all =
+                    core.cache.core.get<SharedTemplateRaw>(
+                        resourceCode,
+                        null,
+                        true
+                    ) ?? [];
+                const items = all.filter((item) =>
+                    availableSet.has(item.uuid)
+                );
+                for (const item of items) {
+                    apiShared.filterInternalProperty(
+                        apiData,
+                        item as unknown as SharedTemplate
+                    );
+                }
+                return {
+                    content: [
+                        { type: "text", text: JSON.stringify(items, null, 2) }
+                    ]
+                };
+            }
+        );
+
+        server.registerTool(
+            `get_${toolResourceName}`,
+            {
+                title: `Get ${resourceDefinition.name}`,
+                description: `Gets the full data of a single "${resourceDefinition.name}" (${resourceCode}) entry by uuid or slug.`,
+                inputSchema: {
+                    uuid: z.string().optional(),
+                    slug: z.string().optional()
+                }
+            },
+            async ({ uuid, slug }) => {
+                assertResourcePermission(apiData, resourceCode, "read");
+                if (!uuid && !slug) {
+                    throw "either uuid or slug must be provided";
+                }
+                const item = uuid
+                    ? core.cache.core.getResourceByKey<SharedTemplateRaw>(
+                          resourceCode,
+                          "uuid",
+                          uuid,
+                          true
+                      )
+                    : core.cache.core.getResourceByKey<SharedTemplateRaw>(
+                          resourceCode,
+                          "slug",
+                          slug,
+                          true
+                      );
+                const available =
+                    (await hook["api/route/resource/list"](
+                        apiData,
+                        apiData.uuid,
+                        resourceCode
+                    )) ?? [];
+                if (!available.includes(item.uuid)) {
+                    throw `access to resource with uuid ${item.uuid} denied`;
+                }
+                apiShared.filterInternalProperty(
+                    apiData,
+                    item as unknown as SharedTemplate
+                );
+                return {
+                    content: [
+                        { type: "text", text: JSON.stringify(item, null, 2) }
+                    ]
+                };
+            }
+        );
+
+        server.registerTool(
+            `create_${toolResourceName}`,
+            {
+                title: `Create ${resourceDefinition.name}`,
+                description: `Creates a new "${resourceDefinition.name}" (${resourceCode}) entry.`,
+                inputSchema: {
+                    ...buildSharedBaseInputSchema(),
+                    ...fieldInputShapeCreate
+                }
+            },
+            async (input) => {
+                assertResourcePermission(apiData, resourceCode, "create");
+                const created = await hook["shared/create"](
+                    shared.object.stripUndefined({
+                        ...input,
+                        created_by: apiData.uuid
+                    }),
+                    resourceCode
+                );
+                apiShared.filterInternalProperty(
+                    apiData,
+                    created as unknown as SharedTemplate
+                );
+                return {
+                    content: [
+                        {
+                            type: "text",
+                            text: JSON.stringify(created, null, 2)
+                        }
+                    ]
+                };
+            }
+        );
+
+        server.registerTool(
+            `update_${toolResourceName}`,
+            {
+                title: `Update ${resourceDefinition.name}`,
+                description: `Updates an existing "${resourceDefinition.name}" (${resourceCode}) entry. Only the provided fields are changed, everything else is left as is.`,
+                inputSchema: {
+                    uuid: z.string(),
+                    ...buildSharedBaseInputSchema(),
+                    ...fieldInputShapeUpdate
+                }
+            },
+            async ({ uuid, ...overrides }) => {
+                assertResourcePermission(apiData, resourceCode, "update");
+                const current = core.cache.core.getResourceByKey<
+                    SharedTemplateRaw & Record<string, any>
+                >(resourceCode, "uuid", uuid);
+                const updated = await hook["shared/update"](
+                    mergeSharedUpdate(
+                        current,
+                        shared.object.stripUndefined(overrides),
+                        fields,
+                        apiData.uuid
+                    ),
+                    resourceCode
+                );
+                apiShared.filterInternalProperty(
+                    apiData,
+                    updated as unknown as SharedTemplate
+                );
+                return {
+                    content: [
+                        {
+                            type: "text",
+                            text: JSON.stringify(updated, null, 2)
+                        }
+                    ]
+                };
+            }
+        );
+
+        server.registerTool(
+            `delete_${toolResourceName}`,
+            {
+                title: `Delete ${resourceDefinition.name}`,
+                description: `Permanently deletes a "${resourceDefinition.name}" (${resourceCode}) entry.`,
+                inputSchema: {
+                    uuid: z.string()
+                }
+            },
+            async ({ uuid }) => {
+                assertResourcePermission(apiData, resourceCode, "delete");
+                const available =
+                    (await hook["api/route/resource/list"](
+                        apiData,
+                        apiData.uuid,
+                        resourceCode
+                    )) ?? [];
+                if (!available.includes(uuid)) {
+                    throw `access to resource with uuid ${uuid} denied`;
+                }
+                await hook["shared/delete"](uuid, resourceCode);
+                return {
+                    content: [
+                        {
+                            type: "text",
+                            text: `${resourceCode} ${uuid} deleted`
+                        }
+                    ]
+                };
+            }
+        );
+    }
+}
+
+/**
+ *
  */
 function registerTools(server: McpServer, apiData: API): void {
     server.registerTool(
@@ -557,6 +891,8 @@ function registerTools(server: McpServer, apiData: API): void {
             };
         }
     );
+
+    registerCustomResourceTools(server, apiData);
 }
 
 async function handleMcpRequest(
