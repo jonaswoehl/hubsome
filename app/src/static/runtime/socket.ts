@@ -55,7 +55,7 @@ export class SocketClient {
     constructor(namespace: string, options?: Record<string, any>) {
 
         this.config = {
-            url: `wss://${window.location.host}`,
+            url: `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}`,
             connected: false,
             initialized: false,
             handshake_complete: false,
@@ -67,15 +67,54 @@ export class SocketClient {
             this.registerEmit(1, null, null, true, true)
         });
 
+        // close the socket ourselves before the browser suspends the document, e.g. when navigating away and the page is kept in the back-forward cache
+        // a socket that is already closed is skipped by the suspension, which is what otherwise logs "WebSocket is closed due to suspension"
+        window.addEventListener("pagehide", () => {
+            if (!this.webSocket) {
+                return
+            }
+            this.disconnect();
+            // a connection attempt that was still in flight is gone as well
+            // resetting the flag here instead of relying on the "close" event, which may no longer be delivered once the document is suspended
+            this.connecting = false;
+        });
+
+        // the browser can also force-close an open websocket when the tab/renderer gets suspended (backgrounded, device sleep)
+        // reconnect proactively once the page becomes visible/active again, instead of waiting for the next outgoing emit() to notice
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") {
+                this.ensureConnected();
+            }
+        });
+        window.addEventListener("pageshow", () => {
+            this.ensureConnected();
+        });
+
         this.connect();
     }
 
     public emit = async (route: string, ...data: any) => {
-        if (this.config.initialized && !this.config.connected) {
-            await this.reconnect()
-        }
+        await this.ensureConnected();
         this.registerEmit(4, route, data, false, false);
     };
+
+    /**
+     * ensures an active websocket connection to the server
+     */
+    private ensureConnected = async () => {
+        if (!this.config.initialized || this.connecting) {
+            return
+        }
+        // the socket can already be dead without the "close" event having fired, e.g. when the browser tore it down while suspending the page
+        // so the actual readyState decides as well, not just the connected flag
+        const socketState = this.webSocket?.readyState;
+        if (this.config.connected && (socketState === WebSocket.CONNECTING || socketState === WebSocket.OPEN)) {
+            return
+        }
+        try {
+            await this.connect()
+        } catch (error) { }
+    }
 
     public on = (route: string, callback: (...data: any) => void) => {
         this.registerOn(null, route, callback);
@@ -89,7 +128,7 @@ export class SocketClient {
         this.onAnyQueue.set(crypto.randomUUID(), callback);
     }
 
-    public transfer = (route: string, buffer: ArrayBuffer, options: TransferPacket["options"], callback?: () => void) => {
+    public transfer = (route: string, buffer: ArrayBuffer, options: TransferPacket["options"], callback?: TransferPacket["callback"]) => {
         this.registerTransfer(null, route, buffer, options, callback);
     }
 
@@ -218,35 +257,63 @@ export class SocketClient {
 
     private heartbeatIntervalId: NodeJS.Timeout | null = null;
 
-    private reconnect = async () => {
-        await this.connect();
-        return true
-    }
+    /** guards against opening multiple sockets when several reconnect triggers fire at once */
+    private connecting: boolean = false;
 
     private webSocket: WebSocket | undefined = undefined;
-
+    
+    /**
+     * connects the client to the server
+     */
     private connect = () => new Promise<void>((resolve, reject) => {
         try {
-            this.webSocket = new WebSocket(this.config.url);
-            this.webSocket.addEventListener("open", () => {
+            this.connecting = true;
+            const webSocket = new WebSocket(this.config.url);
+            this.webSocket = webSocket;
+            /**
+             * a socket that has already been replaced by a newer connection must not touch the shared state anymore, 
+             * otherwise a late event of the old socket (e.g. a "close" delivered after the page woke up again) would tear down the connection that replaced it
+             */
+            const isCurrent = () => this.webSocket === webSocket;
+
+            webSocket.addEventListener("open", () => {
                 resolve();
+                if (!isCurrent()) {
+                    // orphaned connection, do not leave it open on the server
+                    return webSocket.close()
+                }
+                this.connecting = false;
                 this.config.initialized = true;
                 this.config.connected = true;
                 this.registerEmit(3, null, {
                     namespace: this.config.namespace
                 }, true, true);
+                // clear a possibly still running interval of a previous
+                // connection, so reconnects do not stack up heartbeats
+                if (this.heartbeatIntervalId) {
+                    clearInterval(this.heartbeatIntervalId);
+                }
                 this.heartbeatIntervalId = setInterval(this.sendHeartbeat, 50000)
             });
 
-            this.webSocket.addEventListener("error", function () {
+            webSocket.addEventListener("error", () => {
+                if (isCurrent()) {
+                    this.connecting = false;
+                }
                 reject()
             })
 
-            this.webSocket.addEventListener("close", function () {
+            webSocket.addEventListener("close", () => {
+                if (isCurrent()) {
+                    this.connecting = false;
+                }
                 reject()
             })
 
-            this.webSocket.addEventListener("message", (event) => {
+            webSocket.addEventListener("message", (event) => {
+                if (!isCurrent()) {
+                    return
+                }
                 const {
                     type: packetType,
                     route: packetRoute,
@@ -313,10 +380,15 @@ export class SocketClient {
                 } catch (error) { }
             });
 
-            this.webSocket.addEventListener("close", (event) => {
+            webSocket.addEventListener("close", (event) => {
+                if (!isCurrent()) {
+                    return
+                }
                 this.disconnect()
             });
-        } catch (error) { }
+        } catch (error) {
+            this.connecting = false;
+        }
 
     });
 
@@ -324,6 +396,10 @@ export class SocketClient {
         this.config.connected = false;
         this.config.handshake_complete = false;
         this.config.client_uuid = null;
+        if (this.heartbeatIntervalId) {
+            clearInterval(this.heartbeatIntervalId);
+            this.heartbeatIntervalId = null;
+        }
         this.socket.close();
     }
 
@@ -556,7 +632,7 @@ export class SocketClient {
         })
     }
 
-    private registerTransfer = (uuid: UUID | null, route: string, buffer: ArrayBuffer, options: TransferPacket["options"], callback?: () => void) => {
+    private registerTransfer = (uuid: UUID | null, route: string, buffer: ArrayBuffer, options: TransferPacket["options"], callback?: TransferPacket["callback"]) => {
         if (!this.transferQueue.has(route)) {
             this.transferQueue.set(route, new Map())
         };

@@ -8,15 +8,9 @@ import path from "path";
 import * as config from "@src/config.js";
 
 export async function create(app: Application) {
-    const serverHttp = http.createServer(function (req, res) {
-        if (!req.headers.host || req.url) {
-            return;
-        }
-        res.writeHead(301, {
-            Location: `https://${req.headers.host + req.url}`
-        });
-        res.end();
-    });
+    // serve the app directly over http, no redirect to https, so the
+    // instance is reachable via both http and https
+    const serverHttp = http.createServer(app);
     const serverHttps = https.createServer(
         {
             key: await fs.readFile(
@@ -61,5 +55,5 @@ export async function create(app: Application) {
         });
     });
     await Promise.all([runHttpServer, runHttpsServer]);
-    return serverHttps;
+    return { http: serverHttp, https: serverHttps };
 }

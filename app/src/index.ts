@@ -9,7 +9,10 @@ await core.boot.execute();
 core.schedule.executeDefault();
 
 const app = express();
-const server = await core.server.https.create(app);
+const { 
+    http: serverHttp, 
+    https: serverHttps 
+} = await core.server.https.create(app);
 
 // session needs to be defined before the routes so it is available for them
 import session from "./scripts/session/setup/index.js";
@@ -17,7 +20,7 @@ session(app);
 
 // sockets need to be defined before the routes so they are available for them
 import socket from "./scripts/socket/connection.js";
-socket(server);
+socket(serverHttp, serverHttps);
 
 // routing is configured in the routes directory
 import routes from "./routes/index.js";

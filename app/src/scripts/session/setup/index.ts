@@ -29,8 +29,8 @@ export default function (app: Application) {
             saveUninitialized: true,
             cookie: {
                 maxAge: setting.core.security.session.general.window,
-                sameSite: "none",
-                secure: true
+                sameSite: "lax",
+                secure: "auto"
             }
         })
     );

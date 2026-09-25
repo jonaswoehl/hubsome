@@ -1,3 +1,4 @@
+import type { Server as ServerHTTP } from "http";
 import type { Server as ServerHTTPS } from "https";
 
 import { WebSocketServer, type WebSocket } from "ws";
@@ -28,10 +29,22 @@ export class Server implements SocketServer {
     on: SocketServer["on"];
     of: SocketServer["of"];
     use: SocketServer["use"];
-    constructor(server: ServerHTTPS, app?: Application) {
+    constructor(servers: (ServerHTTP | ServerHTTPS)[], app?: Application) {
+        // for local testing, websocket connections are accepted on both the http and https server;  
+        // both feed the same WebSocketServer instance so client/session state is not split across two servers
         const webSocketServer = new WebSocketServer({
-            server: server
+            noServer: true
         });
+        for (const server of servers) {
+            server.on("upgrade", (request, socket, head) => {
+                webSocketServer.handleUpgrade(
+                    request,
+                    socket,
+                    head,
+                    (webSocket) => webSocketServer.emit("connection", webSocket, request)
+                );
+            });
+        }
 
         const clientRegistry: Map<ClientUUID, ClientRegistryDataset> =
             new Map();

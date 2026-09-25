@@ -15,7 +15,8 @@ import type {
     ListenerClientData
 } from "@src/types/index.js";
 import type { Application } from "express";
-import type { Server } from "https";
+import type { Server as ServerHTTPS } from "https";
+import type { Server as ServerHTTP } from "http";
 
 export const socketExtension: Map<
     SessionId,
@@ -71,8 +72,15 @@ const clientCallbackQueue: Map<
  */
 export const sessionClient: Map<SessionId, Set<ClientUUID>> = new Map();
 
-export default function (server: Server, app?: Application) {
-    const socket = new core.server.websocket.Server(server, app);
+export default function (
+    serverHttp: ServerHTTP,
+    serverHttps: ServerHTTPS,
+    app?: Application
+) {
+    const socket = new core.server.websocket.Server(
+        [serverHttp, serverHttps],
+        app
+    );
 
     socket.on("connection", async (socket) => {
         socket.session = await getSessionDataFromSocket(socket);

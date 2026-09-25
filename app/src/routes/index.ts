@@ -2,6 +2,7 @@ import type { Application } from "express";
 import type { HTTPRequest, HTTPResponse, Page, Post, ResourceBase, Setting } from "@types";
 
 import express from "express";
+import cors from "cors";
 import path from "path";
 
 import * as config from "@src/config.js";
@@ -21,12 +22,37 @@ import errorRoute from "@src/routes/functional/error.js";
 const mediaDirectory = `/${config.app.media.directory}`;
 
 /**
+ * allows cross-origin requests only between the http and https of this instance
+ * (e.g. loading `https://<host>:<httpsPort>/@hubsome/socket.js` as a module script,
+ * or a font referenced via `@font-face`, from a page served via `http://<host>:<httpPort>`)  
+ * any other origin is rejected, so CORS stays closed for everything else.
+ */
+function sameInstanceCorsOptions(
+    req: express.Request,
+    callback: (error: Error | null, options?: cors.CorsOptions) => void
+) {
+    const { origin } = req.headers;
+    let originAllowed = false;
+    if (origin) {
+        try {
+            const originUrl = new URL(origin);
+            const originPort = originUrl.port || (originUrl.protocol === "https:" ? "443" : "80");
+            originAllowed = originUrl.hostname === req.hostname && [config.app.port.http, config.app.port.https].map(String).includes(originPort);
+        } catch {
+            originAllowed = false;
+        }
+    }
+    callback(null, { origin: originAllowed });
+}
+
+/**
  * sets the backend engine based on the route defined in the database settings
  */
 export function initializeBackendEngine(app: Application) {
     const setting: Setting = core.cache.core.get("setting");
     app.use(
         `/${setting.core.link.backend.namespace}/${config.app.asset.directory}`,
+        cors(sameInstanceCorsOptions),
         express.static(
             path.join(
                 config.app.root,
@@ -50,6 +76,7 @@ export default function (app: Application) {
     app.set("view engine", ".hbs");
     app.use(
         "/assets",
+        cors(sameInstanceCorsOptions),
         express.static(
             path.join(
                 config.app.theme.path_absolute,
@@ -75,6 +102,7 @@ export default function (app: Application) {
     // static routes
     app.use(
         `/${config.app.runtime.alias}`,
+        cors(sameInstanceCorsOptions),
         express.static(
             path.join(
                 config.app.root,
