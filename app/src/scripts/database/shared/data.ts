@@ -155,8 +155,14 @@ export async function update(
     resourceData: SharedTemplateUpdate,
     resourceCode: ResourceIdentifier
 ): Promise<void> {
-    const { uuid, slug, page_uuid, sitemap_exclude, active, updated_by } =
-        resourceData;
+    const { 
+        uuid, 
+        slug, 
+        page_uuid, 
+        sitemap_exclude = false, 
+        active = true, 
+        updated_by 
+    } = resourceData;
     await connection.query(
         format("UPDATE %I SET updated_by = $1, slug = $2, page_uuid = $3, sitemap_exclude = $4, active = $5 WHERE uuid = $6", resourceCode),
         [
