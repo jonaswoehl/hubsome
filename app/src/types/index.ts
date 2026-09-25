@@ -430,7 +430,9 @@ export interface ContextListener {
         reload: () => void;
         /** redirects the client to another site inside the app */
         redirect: (
-            slug: Slug
+            slug: Slug,
+            param?: string[] | null,
+            query?: Record<string,string>
         ) => void;
         /** triggers a file download for the client */
         download: (
@@ -457,7 +459,7 @@ export interface ContextListener {
             key: string,
             value: string | number | boolean | null
         ) => void;
-        /** lears all paramters set on the client side */
+        /** clears all paramters set on the client side */
         clearParams: () => void;
 
         /** deletes one parameter on the client side */
