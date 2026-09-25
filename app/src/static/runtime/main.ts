@@ -203,6 +203,20 @@ socket.on("@hubsome/client/download", (response) => {
     }
 })
 
+socket.on("@hubsome/client/add-class", (response: SocketResponse<{ query_selector: string, class: string }>) => {
+    const { query_selector: querySelector, class: className } = response.data;
+    for (const item of document.querySelectorAll<HTMLElement>(querySelector)) {
+        item.classList.add(className)
+    }
+})
+
+socket.on("@hubsome/client/remove-class", (response: SocketResponse<{ query_selector: string, class: string }>) => {
+    const { query_selector: querySelector, class: className } = response.data;
+    for (const item of document.querySelectorAll<HTMLElement>(querySelector)) {
+        item.classList.remove(className)
+    }
+})
+
 socket.on("connection", () => {
     initializeListener();
     initializeAsync();
