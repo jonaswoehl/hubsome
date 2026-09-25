@@ -194,7 +194,7 @@ export async function get(
                 return true;
             },
             //
-            redirect: function (slug) {
+            redirect: function (slug, param, query) {
                 const setting = core.cache.core.get("setting");
                 const cacheSession = core.cache.session.get(
                     sessionId,
@@ -214,8 +214,11 @@ export async function get(
                     clientUuid,
                     shared.uuid.create(),
                     {
-                        url: `${setting.core.link.root.url}${siteData.url}`,
-                        query: cacheSession.connection.request.query
+                        url: `${setting.core.link.root.url}${siteData.url}${param && param.length > 0 ? "/" + param.join("/") : ""}`,
+                        query: {
+                            ...cacheSession.connection.request.query,
+                            ...(query ?? {})
+                        }
                     },
                     "@hubsome/client/redirect"
                 );
