@@ -1,5 +1,5 @@
 {{#get @root.template (concat "uuid:" connection.request.query.uuid)}}
-    <form {{on "submit" "template/update" option-uuid=uuid target=":is(input, select)[name]"}}>
+    <form {{on "submit" "template/update" option-uuid=uuid target=":is(input, select)[name]:not([name=data-card])"}}>
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav>
@@ -10,22 +10,7 @@
             <div>
                 <div>
                     <section class="tile">
-                        <div class="site-editor">
-                            <details open>
-                                <summary>HTML</summary>
-                                {{> input/editor-code name="html" language="html"}}
-                            </details>
-                            {{#has kind "!==" "email"}}
-                                <details {{#has @root.connection.request.query.editor-css-open "===" "true"}}open{{/has}}>
-                                    <summary>JS</summary>
-                                    {{> input/editor-code name="js" language="js"}}
-                                </details>
-                            {{/has}}
-                            <details {{#has @root.connection.request.query.editor-css-open "===" "true"}}open{{/has}}>
-                                <summary>CSS</summary>
-                                {{> input/editor-code name="css" language="css"}}
-                            </details>
-                        </div>
+                        {{> input/editor identifier="template" name="content"}}
                     </section>
                 </div>
                 <div>

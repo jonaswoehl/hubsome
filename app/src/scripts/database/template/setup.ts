@@ -9,20 +9,16 @@ class Insert implements TemplateInsert {
     kind: Template["kind"];
     code: Template["code"];
     name: Template["name"];
-    html: Template["html"];
-    css: Template["css"];
-    js: Template["js"];
+    content: Template["content"];
     default: Template["default"];
     created_by: Template["created_by"];
     constructor(templateData: Omit<TemplateInsert, "created_by">) {
-        const {
-            type,
-            kind,
-            code,
-            name,
-            html = null,
-            css = null,
-            js = null
+        const { 
+            type, 
+            kind, 
+            code, 
+            name, 
+            content = [] 
         } = templateData;
         if (!name) {
             throw "missing name";
@@ -32,9 +28,7 @@ class Insert implements TemplateInsert {
         this.kind = kind;
         this.code = code;
         this.name = name;
-        this.html = html;
-        this.css = css;
-        this.js = js;
+        this.content = content;
         this.default = true;
         this.created_by = "setup";
     }
@@ -72,18 +66,10 @@ const schema: DatabaseTableDefinition = {
             required: true,
             unique: true
         },
-        html: {
-            type: "TEXT",
+        content: {
+            type: "JSONB",
             default: null,
             localize: true
-        },
-        css: {
-            type: "TEXT",
-            default: null
-        },
-        js: {
-            type: "TEXT",
-            default: null
         },
         inline_css: {
             type: "BOOLEAN",

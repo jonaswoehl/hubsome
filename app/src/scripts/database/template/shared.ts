@@ -1,4 +1,4 @@
-import type { ExtendableResource, Template, TemplateRaw } from "@types";
+import type { EditorContent, ExtendableResource, Template, TemplateRaw } from "@types";
 
 import fs from "fs/promises";
 import path from "path";
@@ -20,6 +20,12 @@ export const extendableResources: ExtendableResource[] = [
 
 export async function extend(templateItem: TemplateRaw): Promise<Template> {
     await sharedExtend(templateItem, "template", extendableResources);
+    const { html, css, js } = await shared.convert.compileEditorContent(
+        templateItem.content
+    );
+    templateItem.html = html;
+    templateItem.css = css;
+    templateItem.js = js;
     try {
         if (!templateItem.js) {
             throw "no js found";
@@ -50,9 +56,7 @@ export async function getDefault(
     kind: Template["kind"];
     code: Template["code"];
     name: Template["name"];
-    html: Template["html"];
-    css: Template["css"];
-    js: Template["js"];
+    content: Template["content"];
     parent: null;
     inline_css: Template["inline_css"];
     default: Template["default"];
@@ -110,14 +114,17 @@ export async function getDefault(
         default:
             throw `${code} is no default template identifier`;
     }
+    const content: EditorContent[] = [
+        { type: "html", data: html },
+        ...(css ? [{ type: "css" as const, data: css }] : []),
+        ...(js ? [{ type: "js" as const, data: js }] : [])
+    ];
     return {
         type,
         kind,
         code,
         name,
-        html,
-        css,
-        js,
+        content,
         parent: null,
         inline_css: false,
         default: true

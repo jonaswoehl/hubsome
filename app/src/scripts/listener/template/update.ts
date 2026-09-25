@@ -19,15 +19,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             kind: getValueFromTarget("kind", target, "string"),
             name: getValueFromTarget("name", target, "string"),
             code: getValueFromTarget("code", target, "string"),
-            html: getValueFromTarget("html", target, "string"),
-            css: getValueFromTarget("css", target, "string"),
-            js: (() => {
-                try {
-                    return getValueFromTarget("js", target, "string")
-                } catch(error) {
-                    return null
-                }
-            })(),
+            content: JSON.parse(getValueFromTarget("content", target, "string")),
             inline_css: getValueFromTarget("inline_css", target, "boolean"),
             updated_by
         };

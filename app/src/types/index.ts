@@ -2963,9 +2963,7 @@ export interface TemplateRaw extends QueryResultRow {
     | "order_cancelled"
     | string;
     name: string;
-    html: string | null;
-    css: string | null;
-    js: string | null;
+    content: EditorContent[];
     parent: Template[] | null;
     inline_css: boolean;
     default: boolean;
@@ -2976,6 +2974,9 @@ export interface TemplateRaw extends QueryResultRow {
 }
 
 export interface Template extends TemplateRaw {
+    html: string | null;
+    css: string | null;
+    js: string | null;
     css_minified: string | null;
     js_minified: string | null;
     _resource: "template";
@@ -2987,9 +2988,7 @@ export interface TemplateInsert {
     kind: Template["kind"];
     code: Template["code"];
     name?: Template["name"];
-    html?: Template["html"];
-    css?: Template["css"];
-    js?: Template["js"];
+    content?: Template["content"];
     inline_css?: Template["inline_css"];
     default?: Template["default"];
     created_by: Template["created_by"];
@@ -3001,9 +3000,7 @@ export interface TemplateUpdate {
     kind: Template["kind"];
     code: Template["code"];
     name?: Template["name"];
-    html?: Template["html"];
-    css?: Template["css"];
-    js?: Template["js"];
+    content?: Template["content"];
     inline_css?: Template["inline_css"];
     default?: Template["default"];
     updated_by: Template["updated_by"];
