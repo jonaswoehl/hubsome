@@ -9,6 +9,8 @@ const router = express.Router();
 import path from "path";
 import bodyParser from "body-parser";
 
+import * as config from "@src/config.js";
+
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import hook from "@src/scripts/hook/index.js";
@@ -28,7 +30,7 @@ function getViewPath(code: number): { directory: string; name: string } {
         throw "can not get active theme";
     }
     return {
-        directory: `../../content/themes/${themeActive.file.name}/views`,
+        directory: path.join(config.app.theme.path_absolute, themeActive.file.name, "views"),
         name: `${theme.active.getStatusRenderingView(code)}.hbs`
     };
 }

@@ -11,6 +11,8 @@ const router = express.Router();
 import path from "path";
 import bodyParser from "body-parser";
 
+import * as config from "@src/config.js";
+
 import database from "@src/scripts/database/index.js";
 import shared from "@src/scripts/shared/index.js";
 import core from "@src/scripts/core/index.js";
@@ -20,29 +22,28 @@ import hook from "@src/scripts/hook/index.js";
 import { Status } from "@src/scripts/shared/status.js";
 
 /**
- * POST request
- * dynamic handling of sign in requests for frontend and backend.
- * usage in html forms:
- * member: <form action="/signin" method="post"></form>.
- * user: <form action="/signin/user" method="post"></form>
+ * Usage: 
+ * frontend: `<form action="/signin" method="post"></form>`
+ * backend: `<form action="/signin/backend" method="post"></form>`
  */
 router.post(
-    "/",
+    "/:target?",
     bodyParser.urlencoded({ extended: true }),
-    async function (req: HTTPRequest<{}, {}, { email: string }, { target: Exclude<Environment, "api">, redirect?: string }>, res: HTTPResponse, next: NextFunction) {
+    async (
+        req: HTTPRequest<{ target?: Exclude<Environment, "api"> }, {}, { email: string }, { redirect?: string }>, 
+        res: HTTPResponse, 
+        next: NextFunction
+    ) => {
         const themeActive = core.cache.theme.get("data");
         if (!themeActive) {
             throw "can not get active theme";
         }
-        const target: "frontend" | "backend" = req.query.target ?? "frontend";
+        const target: "frontend" | "backend" = req.params.target ?? "frontend";
         const viewDirectory =
             target === "backend"
-                ? "views"
-                : `../../content/themes/${themeActive.file.name}/views`;
-        let viewName = "status.hbs";
-        if (target === "frontend") {
-            viewName = `${theme.active.getStatusRenderingView(200)}.hbs`;
-        }
+                ? config.app.view.path_absolute
+                : path.join(config.app.theme.path_absolute, themeActive.file.name, "views");
+        const viewName = target === "frontend" ? theme.active.getStatusRenderingView(200) : "status";
         try {
             const { issuer, resource } = await hook["session/signin/request"](
                 req.sessionID,
@@ -61,14 +62,14 @@ router.post(
             // choose the right rendering engine depending on the source of the signin request
             const cache = core.cache.session.get(req.sessionID, target, true);
             const html = await core.engine[target].renderViewFromFile(
-                path.join(viewDirectory, viewName),
+                path.join(viewDirectory, `${viewName}.hbs`),
                 { ...cache, ...context }
             );
             return res.status(200).send(html);
         } catch (error) {
             console.log(error)
             const html = await core.engine[target].renderViewFromFile(
-                path.join(viewDirectory, viewName),
+                path.join(viewDirectory, `${viewName}.hbs`),
                 {
                     status: error,
                     error
@@ -79,18 +80,16 @@ router.post(
     }
 );
 
-/*
-
-*/
 /**
- * GET request
- * when the user or member got the signin link with the token
- * a sign in request should always be called with a token
- * Usage:
- * member: https://[domain]/signin/[token]
- * user: https://[domain]/signin/[token]
+ * signin via magic link
+ * usage:
+ * https://[domain]/signin?token=token
  */
-router.get("/", async function (req: HTTPRequest<{}, {}, {}, { token: string }>, res) {
+router.get("/", async (
+    req: HTTPRequest<{}, {}, {}, { token: string }>, 
+    res: HTTPResponse, 
+    next: NextFunction
+) => {
     try {
         if (!req.query.token) {
             throw "no token provided"
@@ -139,7 +138,11 @@ router.get("/", async function (req: HTTPRequest<{}, {}, {}, { token: string }>,
 router.post(
     "/webauthn/options",
     bodyParser.json(),
-    async (req: HTTPRequest<{}, {}, {}>, res: HTTPResponse) => {
+    async (
+        req: HTTPRequest<{}, {}, {}>, 
+        res: HTTPResponse, 
+        next: NextFunction
+    ) => {
         try {
             const options = await hook["session/signin/webauthn/options"]();
             return res.status(200).json(options);
@@ -164,7 +167,8 @@ router.post(
     bodyParser.json(),
     async (
         req: HTTPRequest<{}, {}, { challenge: string; credential: any }>,
-        res: HTTPResponse
+        res: HTTPResponse,
+        next: NextFunction
     ) => {
         try {
             const setting = core.cache.core.get<Setting>("setting");
