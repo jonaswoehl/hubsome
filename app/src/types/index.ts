@@ -145,6 +145,17 @@ export interface ResourceBase<T = void> {
     policy?: Policy[] | null;
 }
 
+/**
+ * the server-managed bookkeeping fields every `ResourceBase` carries
+ * never settable through a client-facing update/insert payload
+ */
+export type ResourceBookkeepingKey = "id" | "created_by" | "created_at" | "updated_at" | "_resource" | "field" | "field_data" | "policy";
+
+/**
+ * `T` minus the server-managed bookkeeping fields
+ */
+export type WritableResource<T extends ResourceBase<any>> = Omit<T, ResourceBookkeepingKey>;
+
 interface ListenerTargetValueFile {
     buffer: ArrayBuffer;
     name: string;
@@ -2575,6 +2586,7 @@ export interface SharedTemplateInsert {
     sitemap_exclude?: SharedTemplate["sitemap_exclude"];
     active?: SharedTemplate["active"];
     created_by: SharedTemplate["created_by"];
+    [x: string]: any;
 }
 
 export interface SharedTemplateUpdate {
