@@ -11,7 +11,11 @@ import type { BrowserEnvironment, HTTPRequest, HTTPResponse } from "@types";
  * usage in html forms:
  * <form action="/signout" method="post"></form>
  */
-router.get("/:target?", async (req: HTTPRequest<{ target?: BrowserEnvironment }>, res: HTTPResponse, next: NextFunction) => {
+router.get("/:target?", async (
+    req: HTTPRequest<{ target?: BrowserEnvironment }>, 
+    res: HTTPResponse, 
+    next: NextFunction
+) => {
     // destroy the session of the member
     await session.registry.deregister(req);
     // redirect to the landing page for logging in again
