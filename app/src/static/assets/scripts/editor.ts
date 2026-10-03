@@ -4,6 +4,28 @@ const { socket } = window;
 
 const indentSpaces = 4;
 
+const highlightPlaceholder = {
+    amp: "\u0011",
+    lt: "\u0012",
+    gt: "\u0013"
+} as const;
+
+/** replaces the characters that would be read as markup, before any rule has had a look */
+function escapeForHighlighting(value: string): string {
+    return value
+        .replace(/&/g, highlightPlaceholder.amp)
+        .replace(/</g, highlightPlaceholder.lt)
+        .replace(/>/g, highlightPlaceholder.gt);
+}
+
+/** turns them into real entities again, after every rule has run */
+function restoreHighlightingEntities(html: string): string {
+    return html
+        .replace(new RegExp(highlightPlaceholder.amp, "g"), "&amp;")
+        .replace(new RegExp(highlightPlaceholder.lt, "g"), "&lt;")
+        .replace(new RegExp(highlightPlaceholder.gt, "g"), "&gt;");
+}
+
 const scriptURL = new URL(import.meta.url);
 const editorIdentifier = scriptURL.searchParams.get("identifier");
 const editorName = scriptURL.searchParams.get("name");
@@ -863,11 +885,10 @@ function enableCSSSyntaxHighlighting(editorCardElement: HTMLDivElement) {
     content.addEventListener("input", () => {
         const rawText = content.value;
 
-        // escape html entities
-        let css = rawText
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;');
+        // held as placeholders rather than as entities until the rules below have run - see
+        // `escapeForHighlighting`. a nested `&` would otherwise be torn apart by the element
+        // selector rule further down
+        let css = escapeForHighlighting(rawText);
 
         // comments (/* */)
         css = css.replace(/(\/\*[\s\S]*?\*\/)/g, "<span class='hl-comment'>$1</span>");
@@ -895,7 +916,7 @@ function enableCSSSyntaxHighlighting(editorCardElement: HTMLDivElement) {
             return coloredSelector + brace;
         });
 
-        preview.innerHTML = css;
+        preview.innerHTML = restoreHighlightingEntities(css);
     });
 }
 
