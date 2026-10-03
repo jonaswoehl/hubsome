@@ -15,6 +15,7 @@ import frontendRoute from "@src/routes/frontend/index.js";
 import apiRoute from "@src/routes/api/index.js";
 import mcpRoute from "@src/routes/mcp/index.js";
 import signinRoute from "@src/routes/functional/signin.js";
+import signupRoute from "@src/routes/functional/signup.js";
 import signoutRoute from "@src/routes/functional/signout.js";
 import downloadRoute from "@src/routes/functional/download.js";
 import errorRoute from "@src/routes/functional/error.js";
@@ -190,6 +191,7 @@ export default function (app: Application) {
     });
 
     app.use("/signin", signinRoute);
+    app.use("/signup", signupRoute);
     app.use("/signout", signoutRoute);
     app.use("/download", downloadRoute);
     app.use("/error", errorRoute);

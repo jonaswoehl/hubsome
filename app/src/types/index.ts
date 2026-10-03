@@ -81,7 +81,7 @@ export type Environment = "frontend" | "backend" | "api";
 export type BrowserEnvironment = Exclude<Environment, "api">
 export type HTTPMethod = "get" | "post" | "put" | "patch" | "delete";
 export type ListenerEvent = (typeof eventValid)[number];
-export type TokenType = "signin" | "preview" | "access" | "webauthn_signin" | "webauthn_registration";
+export type TokenType = "signin" | "signup" | "password_reset" | "preview" | "access" | "webauthn_signin" | "webauthn_registration";
 export type PasskeyDeviceType = "singleDevice" | "multiDevice";
 export type ComponentType = "content" | "profile" | "sales";
 export type MediaFormatValid = "webp" | "png" | "jpg";
@@ -1250,7 +1250,8 @@ export interface MemberRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     business_uuid: ResourceUUID | null;
-    gender_uuid: ResourceUUID;
+    /** nullable in the schema - nothing forces a gender on a member, a signup never asks for one */
+    gender_uuid: ResourceUUID | null;
     first_name: string;
     last_name: string;
     email: string;
@@ -2755,7 +2756,7 @@ export interface EventRaw extends QueryResultRow {
     uuid: UUID;
     resource: ResourceIdentifier;
     resource_uuid: ResourceUUID;
-    event: "create" | "signin" | "update" | "delete";
+    event: "create" | "signin" | "signup" | "update" | "delete";
     created_at: Date;
 }
 
@@ -3382,23 +3383,59 @@ export type SettingRaw =
     | SettingRawCoreTerminology
     | SettingRawThemeView;
 
-export interface SettingCoreAccess {
-    frontend: {
-        member: {
-            active: boolean;
-            filter: string | null;
-        };
+/**
+ * what a self service registration is allowed to do:
+ * - `disabled` - no signup at all, the request route answers 403
+ * - `approval` - the account is created but stays inactive until a user ticks "Aktiv" on it
+ * - `direct` - the account is active the moment the mailed link is redeemed
+ */
+export type SettingCoreAccessSignupMode = "disabled" | "approval" | "direct";
+
+/**
+ * how the domain list of a signup is read:
+ * - `include` - only addresses on one of the listed domains may register, an empty list lets nobody
+ *   in. this is the default, because a list that is read the other way round would silently open the
+ *   signup to everybody the moment it is emptied
+ * - `exclude` - every address may register except the ones on a listed domain, an empty list lets
+ *   everybody in
+ */
+export type SettingCoreAccessSignupDomainMode = "include" | "exclude";
+
+/**
+ * one entry of the domain list. the description is for whoever reads the setting later - a bare list
+ * of domains says nothing about why any of them is on it
+ */
+export interface SettingCoreAccessSignupDomainDataset {
+    value: string;
+    description?: string | null;
+}
+
+export interface SettingCoreAccessSignup {
+    mode: SettingCoreAccessSignupMode;
+    domain: {
+        mode: SettingCoreAccessSignupDomainMode;
+        /**
+         * whether a listed domain also covers everything below it - `example.com` then also matches
+         * `mail.example.com`. off by default: under `include` it would widen the gate to subdomains
+         * nobody listed, and under `exclude` it is usually what is actually meant
+         */
+        subdomain: boolean;
+        list: SettingCoreAccessSignupDomainDataset[] | null;
     };
-    backend: {
-        user: {
-            active: boolean;
-            filter: string | null;
-        };
-    };
-    private: {
-        active: boolean;
-        password: SettingCoreAccessPrivatePasswordDataset[] | null;
-    };
+    /**
+     * rejects a plus tag in the local part (`name+anything@domain`).
+     *
+     * every major mail host delivers those to the same mailbox, so one address yields unlimited
+     * distinct looking registrations - which is exactly what a signup gate is there to prevent
+     */
+    block_subaddressing: boolean;
+    /**
+     * rejects shared role mailboxes (`info@`, `admin@`, `noreply@` and the like).
+     *
+     * they belong to a function rather than to a person, so an account on one can not be tied to
+     * anybody and is usually read by several people at once
+     */
+    block_role_address: boolean;
 }
 
 export interface SettingCoreAccess {
@@ -3406,6 +3443,7 @@ export interface SettingCoreAccess {
         member: {
             active: boolean;
             filter: string | null;
+            signup: SettingCoreAccessSignup;
         };
     };
     backend: {

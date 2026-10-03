@@ -148,6 +148,9 @@ import sessionSigninValidate from "./session/signin/validate.js";
 import sessionSigninVerify from "./session/signin/verify.js";
 import sessionSigninWebauthnOptions from "./session/signin/webauthn/options.js";
 import sessionSigninWebauthnVerify from "./session/signin/webauthn/verify.js";
+import sessionSignupExecute from "./session/signup/execute.js";
+import sessionSignupRequest from "./session/signup/request.js";
+import sessionSignupVerify from "./session/signup/verify.js";
 import settingCoreUpdateAccess from "./setting/core/update-access.js";
 import settingCoreUpdateBrand from "./setting/core/update-brand.js";
 import settingCoreUpdateImage from "./setting/core/update-image.js";
@@ -338,6 +341,9 @@ export default {
     "session/signin/verify": sessionSigninVerify,
     "session/signin/webauthn/options": sessionSigninWebauthnOptions,
     "session/signin/webauthn/verify": sessionSigninWebauthnVerify,
+    "session/signup/execute": sessionSignupExecute,
+    "session/signup/request": sessionSignupRequest,
+    "session/signup/verify": sessionSignupVerify,
     "setting/core/update-access": settingCoreUpdateAccess,
     "setting/core/update-brand": settingCoreUpdateBrand,
     "setting/core/update-image": settingCoreUpdateImage,

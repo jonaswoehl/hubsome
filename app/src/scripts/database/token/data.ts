@@ -2,7 +2,8 @@ import type {
     ResourceIdentifier,
     ResourceUUID,
     TokenInsert,
-    TokenRaw
+    TokenRaw,
+    TokenType
 } from "@types";
 
 import connection from "@src/scripts/database/setup/connection.js";
@@ -32,6 +33,49 @@ export async function getByToken(token: string): Promise<TokenRaw | null> {
         [token]
     );
     return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
+}
+
+/**
+ * get a token that is still valid for the given type
+ */
+export async function getValid(
+    token: string,
+    type: TokenType
+): Promise<TokenRaw | null> {
+    const result = await connection.query<TokenRaw>(
+        "SELECT * FROM token WHERE token = $1 AND type = $2 AND (expires_at IS NULL OR expires_at > NOW())",
+        [token, type]
+    );
+    return result.rows.at(0) ?? null;
+}
+
+/**
+ * drops every token of a type for one resource
+ */
+export async function destroyByResource(
+    resource: ResourceIdentifier,
+    resourceUuid: ResourceUUID,
+    type: TokenType
+): Promise<void> {
+    await connection.query(
+        "DELETE FROM token WHERE resource = $1 AND resource_uuid = $2 AND type = $3",
+        [resource, resourceUuid, type]
+    );
+}
+
+/**
+ * drops every token of a type whose config carries a given value
+ */
+export async function destroyByConfigValue(
+    resource: ResourceIdentifier,
+    type: TokenType,
+    key: string,
+    value: string
+): Promise<void> {
+    await connection.query(
+        "DELETE FROM token WHERE resource = $1 AND type = $2 AND config->>$3 = $4",
+        [resource, type, key, value]
+    );
 }
 
 export async function create(tokenData: TokenInsert): Promise<ResourceUUID> {

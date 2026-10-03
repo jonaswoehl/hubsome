@@ -11,7 +11,19 @@ export class Init implements SettingCoreAccess {
         ((this.frontend = {
             member: {
                 active: true,
-                filter: null
+                filter: null,
+                // off by default: an instance that never asked for self registration must not get it handed to it by an update
+                signup: {
+                    mode: "disabled",
+                    domain: {
+                        // `exclude` with an empty list, so switching the signup on does not also bring a domain gate nobody configured
+                        mode: "exclude",
+                        subdomain: false,
+                        list: null
+                    },
+                    block_subaddressing: false,
+                    block_role_address: false
+                }
             }
         }),
             (this.backend = {

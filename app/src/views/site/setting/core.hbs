@@ -200,6 +200,64 @@
                         <input type="checkbox" name="backend_user" {{#if backend.user.active}}checked{{/if}}>
                     </section>
                     <section>
+                        <h2>Registrierung</h2>
+                        <label for="frontend_member_signup_mode">{{terminology type="resource" term="member"}}</label>
+                        <select name="frontend_member_signup_mode">
+                            <option value="disabled" {{#has frontend.member.signup.mode "===" "disabled"}}selected{{/has}}>Deaktiviert</option>
+                            <option value="approval" {{#has frontend.member.signup.mode "===" "approval"}}selected{{/has}}>Mit manueller Freigabe</option>
+                            <option value="direct" {{#has frontend.member.signup.mode "===" "direct"}}selected{{/has}}>Sofort aktiv</option>
+                        </select>
+                    </section>
+                    <section>
+                        <h2>Zugelassene E-Mail-Adressen</h2>
+                        <p>Schränken Sie ein, von welchen Adressen aus registriert werden darf. Die Regeln greifen beim Anfordern des Links und noch einmal beim Einlösen, damit eine nachträgliche Verschärfung auch bereits verschickte Links erfasst.</p>
+                        <label for="frontend_member_signup_domain_mode">Domain-Liste behandeln als</label>
+                        <select name="frontend_member_signup_domain_mode">
+                            <option value="exclude" {{#has frontend.member.signup.domain.mode "===" "exclude"}}selected{{/has}}>Diese Domains ausschließen</option>
+                            <option value="include" {{#has frontend.member.signup.domain.mode "===" "include"}}selected{{/has}}>Nur diese Domains zulassen</option>
+                        </select>
+                        <p>Bei „Nur diese Domains zulassen" sperrt eine leere Liste jede Registrierung. Bei „Diese Domains ausschließen" lässt eine leere Liste jede zu.</p>
+                        <label for="frontend_member_signup_domain_subdomain">Subdomains einschließen</label>
+                        <input type="checkbox" name="frontend_member_signup_domain_subdomain" {{#if frontend.member.signup.domain.subdomain}}checked{{/if}}>
+                        <p>Ein Eintrag <code>example.com</code> erfasst dann auch <code>mail.example.com</code>.</p>
+                        <div class="signup-domain-list">
+                            {{#foreach frontend.member.signup.domain.list}}
+                                <div class="signup-domain">
+                                    <div>
+                                        <label for="signup_domain_value">Domain</label>
+                                        <input type="text" name="signup_domain_value" value="{{value}}">
+                                    </div>
+                                    <div>
+                                        <label for="signup_domain_description">Beschreibung</label>
+                                        <input type="text" name="signup_domain_description" value="{{description}}">
+                                    </div>
+                                    <div class="button" data-action="delete">
+                                        Löschen
+                                    </div>
+                                </div>
+                            {{/foreach}}
+                            <div class="signup-domain placeholder">
+                                <div>
+                                    <label for="signup_domain_value">Domain</label>
+                                    <input type="text" name="signup_domain_value" placeholder="example.com">
+                                </div>
+                                <div>
+                                    <label for="signup_domain_description">Beschreibung</label>
+                                    <input type="text" name="signup_domain_description" placeholder="Beschreibung">
+                                </div>
+                                <div class="button" data-action="add">
+                                    Hinzufügen
+                                </div>
+                            </div>
+                        </div>
+                        <label for="frontend_member_signup_block_subaddressing">Adressen mit +-Tag sperren</label>
+                        <input type="checkbox" name="frontend_member_signup_block_subaddressing" {{#if frontend.member.signup.block_subaddressing}}checked{{/if}}>
+                        <p><code>name+beliebig@example.com</code> landet bei allen gängigen Anbietern im selben Postfach - eine Adresse ergibt sonst beliebig viele Registrierungen.</p>
+                        <label for="frontend_member_signup_block_role_address">Funktionsadressen sperren</label>
+                        <input type="checkbox" name="frontend_member_signup_block_role_address" {{#if frontend.member.signup.block_role_address}}checked{{/if}}>
+                        <p>Sperrt gemeinsam genutzte Postfächer wie <code>info@</code>, <code>admin@</code> oder <code>noreply@</code>.</p>
+                    </section>
+                    <section>
                         <h2>Privater Zugriff</h2>
                         <label for="private_active">Aktiviert</label>
                         <input type="checkbox" name="private_active" {{#if private.active}}checked{{/if}}>

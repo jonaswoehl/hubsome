@@ -22,9 +22,9 @@ export default async function (
     resource: ResourceIdentifier;
     token: Token;
 }> {
-    const tokenData = await database.token.data.getByToken(token);
+    const tokenData = await database.token.data.getValid(token, "signin");
     if (!tokenData) {
-        // no token was found, so the request is invalid
+        // no valid token was found, so the request is invalid
         throw new shared.status.Status(403, "invalid token");
     }
     const tokenExtended = database.token.shared.extend(tokenData);

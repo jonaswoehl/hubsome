@@ -1,6 +1,6 @@
 import type { Setting, Slug } from "@types";
 
-const functional = ["download", "signin", "signout"];
+const functional = ["download", "password-reset", "signin", "signout", "signup"];
 const frontend = ["index", "share"];
 const statics = ["assets", "media"];
 const routes = ["api", "mcp", "@hubsome"];

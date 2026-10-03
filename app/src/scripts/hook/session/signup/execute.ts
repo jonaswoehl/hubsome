@@ -1,0 +1,89 @@
+import type {
+    MemberInsert,
+    MemberTemplate,
+    ResourceIdentifier,
+    ResourceUUID
+} from "@src/types/index.js";
+
+import database from "@src/scripts/database/index.js";
+import hook from "@src/scripts/hook/index.js";
+import session from "@src/scripts/session/index.js";
+import shared from "@src/scripts/shared/index.js";
+import type { SignupTokenConfig } from "@src/scripts/session/signup.js";
+
+/**
+ * redeems a signup token and creates the account
+ */
+export default async function (
+    token: string,
+    data?: {
+        password?: string | null | undefined;
+        first_name?: string | null | undefined;
+        last_name?: string | null | undefined;
+        gender_uuid?: ResourceUUID | null | undefined;
+    }
+): Promise<{
+    issuer: MemberTemplate;
+    resource: ResourceIdentifier;
+    /** false when the account was created pending approval */
+    active: boolean;
+    config: SignupTokenConfig;
+}> {
+    const { resource, config, token: tokenData } = await hook["session/signup/verify"](token);
+
+    // re-checked against the live table rather than against the request
+    // another signup or a user creating the account by hand can have taken the address while the link was in the mailbox
+    for (const resourceValid of session.signup.getResourceValid()) {
+        if (await database.member.data.getUuid(config.email, resourceValid)) {
+            throw new shared.status.Status(
+                403,
+                "an account for this address already exists"
+            );
+        }
+    }
+
+    const active = session.signup.getMode() === "direct";
+    const password = data?.password ?? null;
+    if (password !== null && (typeof password !== "string" || password.length === 0)) {
+        throw new shared.status.Status(400, "no password given");
+    }
+
+    const firstName = data?.first_name || config.first_name || null;
+    const lastName = data?.last_name || config.last_name || null;
+    if (!firstName || !lastName) {
+        throw new shared.status.Status(400, "no name given");
+    }
+
+    const genderUuid = data?.gender_uuid
+        ? session.signup.resolveGender(data.gender_uuid)
+        : session.signup.resolveGenderStored(config.gender_uuid);
+
+    const memberData: MemberInsert = {
+        uuid: tokenData.resource_uuid,
+        email: config.email,
+        gender_uuid: genderUuid,
+        first_name: firstName,
+        last_name: lastName,
+        password,
+        active,
+        created_by: "signup"
+    };
+    const issuer = await hook["member/create"](
+        memberData,
+        resource === "member" ? undefined : resource
+    );
+
+    await database.token.data.destroyByConfigValue(
+        resource,
+        "signup",
+        "email",
+        config.email
+    );
+    await database.event.data.create({
+        resource,
+        resource_uuid: issuer.uuid,
+        event: "signup"
+    });
+
+    return { issuer, resource, active, config };
+}
