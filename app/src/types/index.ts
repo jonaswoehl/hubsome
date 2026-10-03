@@ -1291,7 +1291,7 @@ export interface Member extends MemberRaw {
     business?: Business | null;
     event?: Event[] | null;
     field?: Field[] | null;
-    gender: Gender;
+    gender: Gender | null;
     _resource: "member";
 }
 
@@ -1306,7 +1306,7 @@ export interface MemberTemplate extends Member {
 export interface MemberInsert {
     uuid?: MemberRaw["uuid"];
     business_uuid?: MemberRaw["business_uuid"];
-    gender_uuid: MemberRaw["gender_uuid"];
+    gender_uuid?: MemberRaw["gender_uuid"];
     first_name: MemberRaw["first_name"];
     last_name: MemberRaw["last_name"];
     email: MemberRaw["email"];
@@ -1342,7 +1342,6 @@ export interface MemberUpdate {
     first_name: Member["first_name"];
     last_name: Member["last_name"];
     email: Member["email"];
-    password?: Member["password"];
     slug?: Member["slug"];
     page_uuid?: Member["page_uuid"];
     sitemap_exclude?: Member["sitemap_exclude"];
@@ -1359,7 +1358,6 @@ export interface MemberTemplateUpdate {
     first_name?: Member["first_name"];
     last_name?: Member["last_name"];
     email: Member["email"];
-    password?: Member["password"];
     slug?: Member["slug"];
     page_uuid?: Member["page_uuid"];
     sitemap_exclude?: Member["sitemap_exclude"];
