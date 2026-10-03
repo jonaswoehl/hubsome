@@ -104,6 +104,9 @@ export async function update(
         param_allow = false,
         updated_by
     } = pageData;
+    if (slug === "signin" && restricted === true) {
+        throw "signin page must not be restricted"
+    }
     await connection.query(
         format("UPDATE %I SET slug = $1, title = $2, description = $3, content = $4, meta_title = $5, meta_description = $6, restricted = $7, published = $8, search_exclude = $9, sitemap_exclude = $10, param_allow = $11, updated_by = $12 WHERE uuid = $13", resourceCode ?? "page"),
         [
