@@ -424,7 +424,11 @@ export interface ContextListener {
     client: {
         /** updates a html segment either by query selector or the root element defined in the theme config.json */
         refresh: (
-            querySelector?: string | null
+            querySelector?: string | null,
+            options?: {
+                /** wraps this refresh in a view transition, so the theme can animate the layout shift it causes via ::view-transition-* rules */
+                view_transition?: boolean;
+            }
         ) => Promise<void>;
         /** triggers a page reload on the client side */
         reload: () => void;

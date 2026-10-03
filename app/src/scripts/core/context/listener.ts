@@ -45,7 +45,7 @@ export async function get(
     const context: ContextListener = {
         client: {
             // method for rerendering the dom
-            refresh: async function (querySelector) {
+            refresh: async function (querySelector, options) {
                 const cacheSession = core.cache.session.get(
                     sessionId,
                     target,
@@ -73,6 +73,7 @@ export async function get(
                     js: string | null;
                     url: string | null;
                     query_selector: string;
+                    view_transition: boolean;
                 } = {
                     html: null,
                     css: null,
@@ -82,7 +83,8 @@ export async function get(
                         querySelector ??
                         core.cache.theme.get("data")?.config.setting?.client
                             ?.root_query_selector ??
-                        "body"
+                        "body",
+                    view_transition: options?.view_transition ?? false
                 };
                 switch (target) {
                     case "frontend":

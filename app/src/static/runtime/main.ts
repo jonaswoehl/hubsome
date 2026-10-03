@@ -116,9 +116,10 @@ socket.on("@hubsome/client/refresh", (response) => {
         css,
         js,
         url,
-        query_selector
+        query_selector,
+        view_transition
     } = response.data;
-    updateSiteFragment(html, css, js, url, query_selector);
+    updateSiteFragment(html, css, js, url, query_selector, view_transition);
 });
 
 socket.on("@hubsome/client/redirect", (response) => {
