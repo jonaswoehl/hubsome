@@ -184,7 +184,7 @@
                 </section>
             </details>
         </form>
-        <form id="access" class="tile" {{on "submit" "setting/core/update-access" target="#access :is(input[type=checkbox], .private-password:not(.placeholder) :is(input, select))[name]"}}>
+        <form id="access" class="tile" {{on "submit" "setting/core/update-access" target="#access :is(input[type=checkbox], select, .private-password:not(.placeholder) :is(input, select), .signup-domain:not(.placeholder) input)[name]"}}>
             {{> setting-form-header}}
             <details>
                 <summary>
