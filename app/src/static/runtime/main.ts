@@ -562,19 +562,67 @@ function readFile(item: HTMLInputElement) {
 }
 
 /**
- * 
+ * brings the head of the document in line with the head of a rendered fragment
  */
-function updateSiteFragment(html: string, css: string, js: string, url: string, selector: string) {
+async function updateHead(headUpdated: HTMLHeadElement): Promise<void> {
+    const nodeCurrent = Array.from(document.head.children);
+    const nodeKept = new Set<Element>();
+    const stylesheetLoading: Promise<void>[] = [];
+    let nodePrevious: Element | null = null;
+    for (const item of Array.from(headUpdated.children)) {
+        const match = nodeCurrent.find(node => !nodeKept.has(node) && node.isEqualNode(item));
+        if (match) {
+            nodeKept.add(match);
+            nodePrevious = match;
+            continue;
+        }
+        if (item instanceof HTMLLinkElement && item.rel === "stylesheet") {
+            stylesheetLoading.push(new Promise(resolve => {
+                // a stylesheet that fails to load must not hold back the update
+                item.addEventListener("load", () => resolve(), { once: true });
+                item.addEventListener("error", () => resolve(), { once: true });
+            }));
+        }
+        if (nodePrevious) {
+            nodePrevious.after(item);
+        } else {
+            document.head.prepend(item);
+        }
+        nodePrevious = item;
+    }
+    await Promise.all(stylesheetLoading);
+    for (const node of nodeCurrent) {
+        if (!nodeKept.has(node)) {
+            node.remove();
+        }
+    }
+}
+
+/**
+ *
+ */
+function updateSiteFragment(html: string, css: string, js: string, url: string, selector: string, viewTransition?: boolean) {
     const parser = new DOMParser();
     const documentUpdated = parser.parseFromString(html, "text/html");
-    document.head.replaceWith(documentUpdated.head);
-    const regex = /\,\s/gm;
-    if (regex.test(selector)) {
-        for (const target of selector.split(regex)) {
-            replace(target)
+    if (!viewTransition || typeof document.startViewTransition !== "function") {
+        void update();
+        return;
+    }
+    document.startViewTransition(update);
+
+    /**
+     * applies the rendered fragment to the current document
+     */
+    async function update() {
+        await updateHead(documentUpdated.head);
+        const regex = /\,\s/gm;
+        if (regex.test(selector)) {
+            for (const target of selector.split(regex)) {
+                replace(target)
+            }
+        } else {
+            replace(selector)
         }
-    } else {
-        replace(selector)
     }
 
     /**
