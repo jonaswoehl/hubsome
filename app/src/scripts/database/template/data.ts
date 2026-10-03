@@ -18,6 +18,16 @@ export async function get(
     return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
+export async function getByCode(
+    templateCode: TemplateRaw["code"]
+): Promise<TemplateRaw | null> {
+    const result = await connection.query<TemplateRaw>(
+        "SELECT * FROM template WHERE code = $1",
+        [templateCode]
+    );
+    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
+}
+
 export async function create(
     templateData: TemplateInsert
 ): Promise<ResourceUUID> {

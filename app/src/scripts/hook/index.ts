@@ -178,6 +178,7 @@ import taxRateCreate from "./tax_rate/create.js";
 import taxRateDelete from "./tax_rate/delete.js";
 import taxRateUpdate from "./tax_rate/update.js";
 import templateCreate from "./template/create.js";
+import templateInitialize from "./template/initialize.js";
 import templateDelete from "./template/delete.js";
 import templateUpdate from "./template/update.js";
 import templateValidate from "./template/validate.js";
@@ -372,6 +373,7 @@ export default {
     "tax_rate/delete": taxRateDelete,
     "tax_rate/update": taxRateUpdate,
     "template/create": templateCreate,
+    "template/initialize": templateInitialize,
     "template/delete": templateDelete,
     "template/update": templateUpdate,
     "template/validate": templateValidate,

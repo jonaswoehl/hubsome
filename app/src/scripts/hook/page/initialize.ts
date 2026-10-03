@@ -16,7 +16,7 @@ type PageInitializeOptions = {
         /** file path to the js content, utf-8 encoded */
         js?: string | undefined;
         /** if true, changes to the file are automatically synced to the database */
-        watch: boolean;
+        watch?: boolean | undefined;
     };
 };
 
