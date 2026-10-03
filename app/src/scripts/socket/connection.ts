@@ -229,7 +229,7 @@ export default function (
                     continue;
                 }
                 const { route, data } = sessionCallback.get(uuid) ?? {};
-                if (!route || !data) {
+                if (!route || data === undefined || data === null) {
                     throw "can not find route or data";
                 }
                 addClientCallback(client_uuid, uuid, data, route);
