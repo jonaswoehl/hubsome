@@ -215,13 +215,13 @@ export async function registerExtensionData(
         // if (!res.locals.session.api) {
         //     throw "no api found in session";
         // }
-        const options =
-            req.method === "POST"
-                ? {
-                    ...req.body,
-                    ...req.query
-                }
-                : req.query;
+        // every method that may carry a payload gets its body merged in
+        const options = ["POST", "PUT", "PATCH", "DELETE"].includes(req.method)
+            ? {
+                ...req.body,
+                ...req.query
+            }
+            : req.query;
         const result = await hook["api/route/registered"](
             res.locals.session.api ?? null,
             res.locals.session.api?.uuid ?? null,
