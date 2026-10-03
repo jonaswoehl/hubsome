@@ -233,10 +233,14 @@ router.get("/*", async function (req: HTTPRequest, res: HTTPResponse) {
             const validPreviewAccess = isValidPreviewAccess(siteData, req);
             if (!validPreviewAccess) {
                 // check the necessary permissions and re-route if necessary
-                processPermission(siteData);
+                if (processPermission(siteData)) {
+                    return;
+                }
             }
             // check if the page belongs to a collection and re-route if necessary
-            processCollection(siteData);
+            if (processCollection(siteData)) {
+                return;
+            }
             // render the page to the client
             const sessionCache = core.cache.session.get(
                 res.locals.session.id,
@@ -278,6 +282,7 @@ router.get("/*", async function (req: HTTPRequest, res: HTTPResponse) {
                 siteDataForIssuer.uuid;
             res.locals.connection.request.resource_slug =
                 siteDataForIssuer.slug;
+            res.locals.connection.request.resource_alias = resourceAlias;
             res.locals.connection.request.site = siteDataForIssuer;
             const isPrivate = accessIsPrivate(req, res);
             if (!validPreviewAccess && isPrivate) {
@@ -289,9 +294,10 @@ router.get("/*", async function (req: HTTPRequest, res: HTTPResponse) {
         }
 
         /**
-         * checks with a given page or post dataset, if within the scope of the current request the requester has permission to access the site
+         * checks with a given page or post dataset, if within the scope of the current request the requester has permission to access the site;
+         * returns true, if the request was already answered with a redirect to the signin page
          */
-        function processPermission(siteData: Site) {
+        function processPermission(siteData: Site): boolean {
             if (!siteData.published) {
                 throw new Status(404, null, "site not published");
             }
@@ -308,11 +314,11 @@ router.get("/*", async function (req: HTTPRequest, res: HTTPResponse) {
                 throw new Status(403);
             }
             if (!siteData.restricted) {
-                return true;
+                return false;
             }
             // check if the member is already signed in by checking the session store
             if (req.session.signin?.frontend) {
-                return true;
+                return false;
             }
             // check if a signin page is registered in the database
             if (!siteMap.has("signin")) {
@@ -322,22 +328,27 @@ router.get("/*", async function (req: HTTPRequest, res: HTTPResponse) {
                     "signin site not found in internal sitemap"
                 );
             }
-            // redirecting to dedicated signin page
-            if (req.originalUrl !== `/${localeAssigned}/signin`) {
-                let redirectString = `/${localeAssigned}/signin`;
-                if (req.originalUrl !== `/${localeAssigned}`) {
-                    redirectString += `?redirect=${encodeURIComponent(
-                        req.originalUrl
-                    )}`;
-                }
-                return res.redirect(redirectString);
+            // the signin site itself always needs to be renderable, even if it is flagged as restricted,
+            // otherwise the redirect below would point to the requested site itself and cause a redirect loop
+            if (slug === "signin") {
+                return false;
             }
+            // redirecting to dedicated signin page
+            let redirectString = `/${localeAssigned}/signin`;
+            if (req.originalUrl !== `/${localeAssigned}`) {
+                redirectString += `?redirect=${encodeURIComponent(
+                    req.originalUrl
+                )}`;
+            }
+            res.redirect(redirectString);
+            return true;
         }
 
         /**
-         * shared function for redirecting to the appropriate collection, if applicable
+         * shared function for redirecting to the appropriate collection, if applicable;
+         * returns true, if the request was already answered with a redirect
          */
-        function processCollection(siteData: Site) {
+        function processCollection(siteData: Site): boolean {
             // evaluate wether there are any collections to process
             // to prevent infinite loops, make sure that a collection redirect is only done
             if (routeItem && routeItem.length <= 1) {
@@ -358,9 +369,11 @@ router.get("/*", async function (req: HTTPRequest, res: HTTPResponse) {
                         url = url.replace(/(\&|\?)$/gm, "");
                     }
                     // if a collection was detected, redirect to the proper url
-                    return res.redirect(url);
+                    res.redirect(url);
+                    return true;
                 }
             }
+            return false;
         }
     } catch (error) {
         const isPrivate = accessIsPrivate(req, res);

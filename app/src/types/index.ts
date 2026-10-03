@@ -3080,6 +3080,8 @@ export type SessionConnection = {
         resource: Site["_resource"] | null;
         resource_uuid: Site["uuid"] | null;
         resource_slug: Site["slug"] | null;
+        /** the resource the request was addressed to, if the site was requested via a resource alias */
+        resource_alias: SharedTemplate | null;
         locale: string | null;
         initial: boolean;
         site: Site | null;

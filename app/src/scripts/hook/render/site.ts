@@ -7,7 +7,9 @@ import type {
 } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
+import route from "@src/scripts/route/index.js";
 import session from "@src/scripts/session/index.js";
+import { getRenderingSiteLayout } from "@src/scripts/theme/active.js";
 
 /**
  * renders a site if it is available for the provided session id
@@ -56,14 +58,29 @@ export default async function (
     if (!context || typeof context !== "object") {
         context = {};
     }
+    const resourceAliasRequested = sessionCache.connection?.request?.resource_alias ?? null;
+    const resourceAlias =
+        resourceAliasRequested?.page_uuid === site.uuid
+            ? resourceAliasRequested
+            : null;
     const contextRender = Object.assign(context, {
         themePath: themeActive.file.path_absolute,
-        context: resource
+        context: resource,
+        inject: {
+            header: route.inject.getSiteHeader(site, resourceAlias),
+            footer:
+                context.inject?.footer ??
+                route.inject.getSiteFooter(site, sessionId)
+        }
     });
     const html = await core.engine.frontend.renderString(
         site.html ?? "",
         contextRender,
-        options
+        {
+            ...options,
+            // if no layout was requested explicitly, resolve it from the site data just like the http route does
+            layout: options.layout ?? getRenderingSiteLayout(site)
+        }
     );
     return {
         html,

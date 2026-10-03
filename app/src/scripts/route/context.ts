@@ -343,6 +343,7 @@ export class ContextRequestInformationConnectionInit
             resource: null,
             resource_uuid: null,
             resource_slug: null,
+            resource_alias: null,
             locale: null,
             initial: true,
             param: null,

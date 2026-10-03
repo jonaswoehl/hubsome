@@ -103,11 +103,13 @@ export async function get(
                                 resource_slug,
                                 cacheSessionTmp,
                                 {
+                                    // without an explicit layout the render
+                                    // hook resolves it from the site data
                                     layout: cacheSessionTmp._layout
                                         ? cacheSessionTmp._layout === "private"
                                             ? "default"
                                             : cacheSessionTmp._layout
-                                        : true,
+                                        : undefined,
                                     data: {
                                         origin: "listener",
                                         context:
@@ -130,11 +132,13 @@ export async function get(
                                 "status",
                                 cacheSessionTmp,
                                 {
+                                    // without an explicit layout the render
+                                    // hook resolves it from the site data
                                     layout: cacheSessionTmp._layout
                                         ? cacheSessionTmp._layout === "private"
                                             ? "default"
                                             : cacheSessionTmp._layout
-                                        : true,
+                                        : undefined,
                                     data: {
                                         origin: "listener",
                                         context:
