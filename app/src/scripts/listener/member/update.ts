@@ -5,6 +5,25 @@ type ListenerOptions = {
     resource_alias?: ResourceIdentifier;
 }
 
+/**
+ * the inputs of the form this listener reads by name. everything else the form submits is treated as
+ * a custom field of the resource, so the two credential controls have to be named here as well -
+ * they are handled separately below and are no fields
+ */
+const inputHandled = [
+    "first_name",
+    "last_name",
+    "email",
+    "business_uuid",
+    "gender_uuid",
+    "slug",
+    "page_uuid",
+    "sitemap_exclude",
+    "active",
+    "password",
+    "password_remove"
+];
+
 export default async function (target: ListenerTarget[], options: ListenerOptions, utility: Context) {
     const { client, session, hook, getValueFromTarget } = utility;
     try {
@@ -16,7 +35,6 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             first_name: getValueFromTarget("first_name", target, "string"),
             last_name: getValueFromTarget("last_name", target, "string"),
             email: getValueFromTarget("email", target, "string"),
-            password: getValueFromTarget("password", target, "string"),
             business_uuid: getValueFromTarget("business_uuid", target, "string"),
             gender_uuid: getValueFromTarget("gender_uuid", target, "string"),
             slug: getValueFromTarget("slug", target, "string"),
@@ -29,7 +47,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             if (!item.attributes.name) {
                 continue
             }
-            if (item.attributes.name in memberData) {
+            if (inputHandled.includes(item.attributes.name)) {
                 continue
             }
             if (!memberData.field) {
@@ -41,6 +59,20 @@ export default async function (target: ListenerTarget[], options: ListenerOption
             })
         }
         await hook["member/update"](memberData, resource_alias);
+
+        const passwordRemove = findValue(target, "password_remove") === true;
+        const passwordNew = (() => {
+            const value = findValue(target, "password");
+            return typeof value === "string" && value.length > 0 ? value : null;
+        })();
+        if (passwordRemove || passwordNew) {
+            await hook["shared/update-password"](
+                resource_alias ?? "member",
+                uuid,
+                passwordRemove ? null : passwordNew
+            );
+        }
+
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",
@@ -56,4 +88,12 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         );
         throw error;
     }
+}
+
+/**
+ * the value of an input that may not be part of the form at all - unlike `getValueFromTarget`, which
+ * throws for one it can not find. the remove checkbox is only rendered when there is a password
+ */
+function findValue(target: ListenerTarget[], name: string): ListenerTarget["value"] | undefined {
+    return target.find(item => item.attributes.name === name)?.value;
 }

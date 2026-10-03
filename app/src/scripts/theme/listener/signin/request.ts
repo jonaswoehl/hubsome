@@ -41,7 +41,7 @@ export default async function (
                 if (typeof password !== "string") {
                     throw `typeof password must be string but is ${typeof password}`
                 }
-                const issuerData = hook["session/signin/validate"](
+                const issuerData = await hook["session/signin/validate"](
                     email,
                     password
                 );

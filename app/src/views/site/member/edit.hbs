@@ -42,7 +42,11 @@
                     <div>
                         <section class="tile">
                             <label for="password">Passwort</label>
-                            <input type="password" name="password" placeholder="Passwort für Login via Passwort">
+                            <input type="password" name="password" autocomplete="new-password" placeholder="{{#if has_password}}Neues Passwort setzen{{else}}Passwort für Login via Passwort{{/if}}">
+                            {{#if has_password}}
+                                <label for="password_remove">Passwort-Login entfernen</label>
+                                <input type="checkbox" name="password_remove">
+                            {{/if}}
                         </section>
                         <section class="tile">
                             <label for="active">Aktiv</label>

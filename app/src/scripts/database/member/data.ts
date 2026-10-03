@@ -75,13 +75,29 @@ export async function get(
 }
 
 export async function getUuid(
-    memberEmail: Member["email"]
+    memberEmail: Member["email"],
+    resourceCode?: ResourceIdentifier
 ): Promise<ResourceUUID | null> {
     const result = await connection.query<(MemberRaw | MemberRawTemplate)>(
-        "SELECT uuid FROM member WHERE email = $1",
+        format("SELECT uuid FROM %I WHERE email = $1", resourceCode ?? "member"),
         [memberEmail]
     );
     return result.rows.length > 0 ? (result.rows.at(0)?.uuid ?? null) : null;
+}
+
+/**
+ * reads the stored credential of a member directly from the database  
+ * the credential is only ever needed to verify a signin and is masked within the render context
+ */
+export async function getCredential(
+    memberEmail: Member["email"],
+    resourceCode?: ResourceIdentifier
+): Promise<{ uuid: ResourceUUID; password: string | null } | null> {
+    const result = await connection.query<{ uuid: ResourceUUID; password: string | null }>(
+        format("SELECT uuid, password FROM %I WHERE email = $1 LIMIT 1", resourceCode ?? "member"),
+        [memberEmail]
+    );
+    return result.rows.at(0) ?? null;
 }
 
 export async function remove(
@@ -102,7 +118,6 @@ export async function update(
         first_name = null,
         last_name = null,
         email,
-        password = null,
         slug = null,
         page_uuid = null,
         sitemap_exclude = false,
@@ -119,13 +134,12 @@ export async function update(
         throw "missing updated_by";
     }
     await connection.query(
-        format("UPDATE %I SET gender_uuid = $1, first_name = $2, last_name = $3, email = $4, password = $5, business_uuid = $6, slug = $7, page_uuid = $8, sitemap_exclude = $9, active = $10, updated_by = $11 WHERE uuid = $12", resourceCode ?? "member"),
+        format("UPDATE %I SET gender_uuid = $1, first_name = $2, last_name = $3, email = $4, business_uuid = $5, slug = $6, page_uuid = $7, sitemap_exclude = $8, active = $9, updated_by = $10 WHERE uuid = $11", resourceCode ?? "member"),
         [
             gender_uuid,
             first_name,
             last_name,
             email,
-            password ? shared.password.encrypt(password) : password,
             business_uuid,
             slug,
             page_uuid,

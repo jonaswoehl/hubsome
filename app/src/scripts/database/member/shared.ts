@@ -1,7 +1,6 @@
 import type { Business, Member, MemberTemplate } from "@types";
 
 import database from "@src/scripts/database/index.js";
-import { decrypt } from "@src/scripts/shared/password.js";
 
 type ExtendOptions = {
     business?: Business;
@@ -11,9 +10,9 @@ export async function extend(
     memberItem: Member | MemberTemplate,
     options?: ExtendOptions
 ): Promise<Member | MemberTemplate> {
-    if (memberItem.password) {
-        memberItem.password = decrypt(memberItem.password);
-    }
+    memberItem.has_password = typeof memberItem.password === "string" && memberItem.password.length > 0;
+    // hide the password from the render context
+    memberItem.password = null;
     if (options?.business) {
         memberItem.business = { ...options.business };
     } else {
@@ -45,8 +44,9 @@ export async function extend(
         return extended;
     })();
     memberItem.gender = await (async () => {
+        // the column is nullable and nothing forces a gender on a member
         if (!memberItem.gender_uuid) {
-            throw `no gender assigend to member`;
+            return null;
         }
         const gender = await database.gender.data.get(memberItem.gender_uuid);
         if (!gender) {

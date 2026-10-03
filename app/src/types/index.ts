@@ -1269,6 +1269,10 @@ export interface MemberRaw extends QueryResultRow {
 }
 
 export interface Member extends MemberRaw {
+    /**
+     * whether a password login is set up for this member
+     */
+    has_password: boolean;
     business?: Business | null;
     event?: Event[] | null;
     field?: Field[] | null;
