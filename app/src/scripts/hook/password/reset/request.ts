@@ -1,0 +1,82 @@
+import type {
+    Environment,
+    MemberTemplate,
+    SessionId,
+    SessionIssuer,
+    Setting
+} from "@src/types/index.js";
+
+import core from "@src/scripts/core/index.js";
+import database from "@src/scripts/database/index.js";
+import email from "@src/scripts/email/index.js";
+import shared from "@src/scripts/shared/index.js";
+
+/**
+ * starts a self service password reset by mailing a one time link
+ */
+export default async function (
+    sessionId: SessionId,
+    targetNamespace: Environment,
+    emailAddress: string,
+    options?: {
+        /** overrides the page the mailed link points at, defaults to `/password-reset` */
+        path?: string | null;
+        /** how long the link stays valid, in minutes - defaults to the signin token window */
+        expiry_minutes?: number;
+    }
+): Promise<{ sent: boolean }> {
+    const target = targetNamespace === "backend" ? "backend" : "frontend";
+    const resource: SessionIssuer = target === "backend" ? "user" : "member";
+
+    try {
+        if (
+            target === "frontend" &&
+            resource === "member" &&
+            !core.cache.core.get<Setting>("setting").core.access.frontend[resource]
+                .active
+        ) {
+            throw new shared.status.Status(403);
+        }
+
+        const uuid = await database[resource].data.getUuid(emailAddress);
+        if (!uuid) {
+            throw "no account for this address";
+        }
+        const recipientData = core.cache.core
+            .get<MemberTemplate>(resource)
+            ?.find(item => item.uuid === uuid) ?? null;
+        if (!recipientData?.active) {
+            throw "account is unknown or inactive";
+        }
+
+        // a new request invalidates the links handed out before it, so a reset mail that was forwarded or left lying around stops working as soon as another one is asked for
+        await database.token.data.destroyByResource(resource, uuid, "password_reset");
+
+        const setting = core.cache.core.get<Setting>("setting");
+        const token = shared.token.create(setting.core.security.token.length);
+        await database.token.data.create({
+            resource,
+            resource_uuid: uuid,
+            type: "password_reset",
+            config: options?.path ? { path: options.path } : null,
+            token,
+            expires_at: shared.token.getExpiryDate(new Date(), options?.expiry_minutes)
+        });
+        const tokenData = await database.token.data.getByToken(token);
+        if (!tokenData) {
+            throw `can not find token ${token}`;
+        }
+
+        await email.password_reset(
+            recipientData,
+            database.token.shared.extend(tokenData),
+            resource,
+            sessionId,
+            options?.path
+        );
+        return { sent: true };
+    } catch (error) {
+        console.log(error);
+        return { sent: false };
+    }
+}

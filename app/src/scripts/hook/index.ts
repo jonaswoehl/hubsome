@@ -99,6 +99,9 @@ import pageDelete from "./page/delete.js";
 import pageUpdate from "./page/update.js";
 import pageInitialize from "./page/initialize.js";
 import passkeyDelete from "./passkey/delete.js";
+import passwordResetExecute from "./password/reset/execute.js";
+import passwordResetRequest from "./password/reset/request.js";
+import passwordResetVerify from "./password/reset/verify.js";
 import passkeyRegistrationOptions from "./passkey/registration/options.js";
 import passkeyRegistrationVerify from "./passkey/registration/verify.js";
 import paymentCreate from "./payment/create.js";
@@ -319,6 +322,9 @@ export default {
     "render/site": renderSite,
     "render/barcode": renderBarcode,
     "render/qr-code": renderQrCode,
+    "password/reset/execute": passwordResetExecute,
+    "password/reset/request": passwordResetRequest,
+    "password/reset/verify": passwordResetVerify,
     "resource/create": resourceCreate,
     "resource/delete": resourceDelete,
     "resource/initialize": resourceInitialize,

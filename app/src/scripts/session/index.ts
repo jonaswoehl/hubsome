@@ -1,4 +1,5 @@
 import * as signinUrl from "./signinUrl.js";
+import * as resetUrl from "./resetUrl.js";
 import * as signup from "./signup.js";
 import * as signupUrl from "./signupUrl.js";
 import * as registry from "./registry.js";
