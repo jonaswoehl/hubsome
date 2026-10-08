@@ -37,7 +37,7 @@ export default async function (
     }
     const sessionCacheSource: Site[] =
         issuer?.resource && issuer?.resource !== "guest"
-            ? sessionCache.session[issuer.resource]?.[resource as SessionIssuer]
+            ? sessionCache.session[session.memberTemplate.getSessionSlot(issuer.resource)]?.[resource as SessionIssuer]
             : sessionCache[resource as SessionIssuer];
     if (!sessionCacheSource) {
         throw "no pages available";

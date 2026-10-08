@@ -114,7 +114,10 @@ export async function get(
                     }
                     switch (target) {
                         case "frontend": {
-                            const issuerData = await database[issuer.resource as SessionIssuerFrontend].data.get(issuer.uuid);
+                            const issuerData = issuer.resource === "guest"
+                                ? await database.guest.data.get(issuer.uuid)
+                                // a member or a custom resource built on the member template
+                                : await database.member.data.get(issuer.uuid, issuer.resource);
                             if (!issuerData) {
                                 throw `unable to find ${issuer.resource} with uuid ${issuer.uuid}`
                             }
@@ -145,8 +148,9 @@ export async function get(
                                 case "guest":
                                     await hook["guest/set-data"](issuer.uuid, config);
                                     break;
-                                case "member":
-                                    await database.member.data.setData(issuer.uuid, config);
+                                default:
+                                    // a member or a custom resource built on the member template
+                                    await database.member.data.setData(issuer.uuid, config, issuer.resource);
                                     break;
                             }
                             break;
@@ -198,7 +202,7 @@ export async function get(
                     }
                     const sessionCacheResource =
                         cacheSession.session[
-                        issuer.resource as
+                        session.memberTemplate.getSessionSlot(issuer.resource) as
                         | SessionIssuerFrontend
                         | SessionIssuerBackend
                         ];
@@ -227,7 +231,12 @@ export async function get(
                             sessionCacheIssuer.config = configUpdated;
                             break;
                         case "frontend":
-                            await database[issuer.resource as SessionIssuerFrontend].data.setData(issuer.uuid, null);
+                            if (issuer.resource === "guest") {
+                                await database.guest.data.setData(issuer.uuid, null);
+                            } else {
+                                // a member or a custom resource built on the member template
+                                await database.member.data.setData(issuer.uuid, null, issuer.resource);
+                            }
                             sessionCacheResource.data = null;
                             (sessionCacheIssuer as SessionIssuerResourceFrontend).data = null;
                             break;

@@ -9,6 +9,7 @@ import type {
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import shared from "@src/scripts/shared/index.js";
+import { getSessionSlot } from "@src/scripts/session/member-template.js";
 
 export default async function (
     sessionId: SessionId,
@@ -33,7 +34,7 @@ export default async function (
     const cache: Record<ResourceIdentifier, any> = options?.core
         ? cacheSession
         : (cacheSession.session[
-              sessionData.data.issuer.frontend.resource as keyof SessionData
+              getSessionSlot(sessionData.data.issuer.frontend.resource) as keyof SessionData
           ] ?? {});
     const result: Record<ResourceIdentifier, Set<Record<string, any>>> = {};
     if (!shared.regex.validSearchCharacter.test(query)) {

@@ -161,9 +161,13 @@ export async function verifyEmail(email: Member["email"]): Promise<void> {
     }
 }
 
-export async function setData(memberUuid: ResourceUUID, data: MemberRaw["data"]): Promise<void> {
+export async function setData(
+    memberUuid: ResourceUUID,
+    data: MemberRaw["data"],
+    resourceCode?: ResourceIdentifier
+): Promise<void> {
     await connection.query(
-        "UPDATE member SET data = $1 WHERE uuid = $2", 
+        format("UPDATE %I SET data = $1 WHERE uuid = $2", resourceCode ?? "member"),
         [
             JSON.stringify(data),
             memberUuid

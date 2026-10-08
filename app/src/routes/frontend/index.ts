@@ -128,9 +128,14 @@ router.use(async (req: HTTPRequest, res: HTTPResponse, next) => {
             });
             // only make the following data available when the member is signed in
             if (req.session.signin && req.session.member) {
+                // a member or a custom resource built on the member template
+                const issuerResource = req.session.issuer?.frontend?.resource;
                 await route.context.getMember(
                     req.session.member.uuid,
-                    res.locals
+                    res.locals,
+                    issuerResource && session.memberTemplate.isMemberTemplate(issuerResource)
+                        ? issuerResource
+                        : "member"
                 );
             }
             // write the compiled context to the cache identified by the session id

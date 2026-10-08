@@ -1,7 +1,8 @@
 import type {
     Context,
     ListenerTarget,
-    SessionCache
+    SessionCache,
+    SessionIssuer
 } from "@src/types/index.js";
 
 export default async function (
@@ -48,7 +49,7 @@ export default async function (
                 await hook["session/signin/execute"](
                     session.id,
                     issuerData.uuid,
-                    issuerData._resource
+                    (issuerData._resource_alias ?? issuerData._resource) as SessionIssuer
                 );
                 client.redirect("index");
                 break;

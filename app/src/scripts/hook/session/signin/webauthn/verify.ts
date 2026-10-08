@@ -1,5 +1,11 @@
 import type { AuthenticationResponseJSON } from "@simplewebauthn/server";
-import type { ResourceBase, ResourceIdentifier, SessionId } from "@src/types/index.js";
+import type {
+    BrowserEnvironment,
+    MemberTemplate,
+    ResourceIdentifier,
+    SessionId,
+    User
+} from "@src/types/index.js";
 
 import { verifyAuthenticationResponse } from "@simplewebauthn/server";
 
@@ -16,20 +22,26 @@ export default async function (
     challenge: string,
     credential: AuthenticationResponseJSON
 ): Promise<{
-    issuer: ResourceBase;
+    issuer: MemberTemplate | User;
     resource: ResourceIdentifier;
+    target: BrowserEnvironment;
 }> {
-    const tokenData = await database.token.data.getByToken(challenge);
-    if (!tokenData || tokenData.type !== "webauthn_signin") {
+    const tokenData = await database.token.data.getValid(challenge, "webauthn_signin");
+    if (!tokenData) {
         throw new shared.status.Status(403, "invalid or expired challenge");
     }
+    // the target was fixed when the challenge was requested, see hook `session/signin/webauthn/options`
+    const target: BrowserEnvironment = tokenData.resource === "user" ? "backend" : "frontend";
     const passkeyData = await database.passkey.data.getByCredentialId(credential.id);
-    if (!passkeyData || passkeyData.resource !== "user") {
+    if (
+        !passkeyData ||
+        !session.webauthn.getResourceValid(target).includes(passkeyData.resource)
+    ) {
         throw new shared.status.Status(403, "passkey not found");
     }
-    const { resource_uuid: uuid } = passkeyData;
-    const userData = await database.user.data.get(uuid);
-    if (!userData?.active) {
+    const { resource, resource_uuid: uuid } = passkeyData;
+    const issuer = session.webauthn.getHolder(resource, uuid);
+    if (!issuer.active) {
         throw new shared.status.Status(403, "resource is inactive");
     }
     const { rpID, origin } = session.webauthn.getRelyingParty();
@@ -44,7 +56,7 @@ export default async function (
             counter: passkeyData.counter
         }
     });
-    await database.token.data.destroy("user", challenge);
+    await database.token.data.destroy(tokenData.resource, challenge);
     if (!verification.verified) {
         throw new shared.status.Status(403, "passkey verification failed");
     }
@@ -53,18 +65,15 @@ export default async function (
         verification.authenticationInfo.newCounter
     );
     await database.event.data.create({
-        resource: "user",
+        resource,
         resource_uuid: uuid,
         event: "signin"
     });
     core.cache.session.clearBySession(sessionId);
-    session.registry.register(sessionId, "user", uuid);
-    const issuer = core.cache.core.get<ResourceBase>("user")?.find(item => item.uuid === uuid);
-    if (!issuer) {
-        throw `can not find user with uuid ${uuid}`;
-    }
+    session.registry.register(sessionId, resource, uuid);
     return {
         issuer,
-        resource: "user"
+        resource,
+        target
     };
 }

@@ -1,5 +1,5 @@
 import type { RegistrationResponseJSON } from "@simplewebauthn/server";
-import type { PasskeyRaw, ResourceUUID } from "@src/types/index.js";
+import type { PasskeyRaw, ResourceIdentifier, ResourceUUID } from "@src/types/index.js";
 
 import { verifyRegistrationResponse } from "@simplewebauthn/server";
 
@@ -8,20 +8,24 @@ import session from "@src/scripts/session/index.js";
 import shared from "@src/scripts/shared/index.js";
 
 /**
- * verifies the WebAuthn attestation response and stores the resulting passkey for an already authenticated backend user
+ * verifies the WebAuthn attestation response and stores the resulting passkey for an already
+ * authenticated user, member or of a custom resource built on the member template
  */
 export default async function (
-    userUuid: ResourceUUID,
+    resource: ResourceIdentifier,
+    resourceUuid: ResourceUUID,
     challenge: string,
     credential: RegistrationResponseJSON,
     name?: string | null
 ): Promise<PasskeyRaw> {
-    const tokenData = await database.token.data.getByToken(challenge);
-    if (!tokenData || tokenData.type !== "webauthn_registration") {
+    // throws for anything that can not hold a passkey
+    session.webauthn.getHolder(resource, resourceUuid);
+    const tokenData = await database.token.data.getValid(challenge, "webauthn_registration");
+    if (!tokenData) {
         throw new shared.status.Status(403, "invalid or expired challenge");
     }
-    if (tokenData.resource !== "user" || tokenData.resource_uuid !== userUuid) {
-        throw new shared.status.Status(403, "provided passkey challenge does not match provided user")
+    if (tokenData.resource !== resource || tokenData.resource_uuid !== resourceUuid) {
+        throw new shared.status.Status(403, `provided passkey challenge does not match provided ${resource}`);
     }
     const { rpID, origin } = session.webauthn.getRelyingParty();
     const verification = await verifyRegistrationResponse({
@@ -30,14 +34,14 @@ export default async function (
         expectedOrigin: origin,
         expectedRPID: rpID
     });
-    await database.token.data.destroy("user", challenge);
+    await database.token.data.destroy(resource, challenge);
     if (!verification.verified || !verification.registrationInfo) {
         throw new shared.status.Status(403, "passkey verification failed");
     }
     const { registrationInfo } = verification;
     const passkeyUuid = await database.passkey.data.create({
-        resource: "user",
-        resource_uuid: userUuid,
+        resource,
+        resource_uuid: resourceUuid,
         credential_id: registrationInfo.credential.id,
         public_key: Buffer.from(registrationInfo.credential.publicKey).toString(
             "base64url"

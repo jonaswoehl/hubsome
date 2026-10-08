@@ -1,6 +1,5 @@
 import type {
     Gender,
-    Resource,
     ResourceIdentifier,
     ResourceUUID,
     SettingCoreAccessSignup,
@@ -10,6 +9,8 @@ import type {
 
 import core from "@src/scripts/core/index.js";
 import shared from "@src/scripts/shared/index.js";
+
+import { getResourceAll } from "./member-template.js";
 
 /** what the token config of a pending signup carries */
 export interface SignupTokenConfig {
@@ -38,11 +39,7 @@ export function getMode(): SettingCoreAccessSignupMode {
  * built on the member template - the same set `session/signin/validate` signs people in from
  */
 export function getResourceValid(): ResourceIdentifier[] {
-    const resources =
-        core.cache.core.get<Resource>("resource")?.filter(function (item) {
-            return item.template === "member";
-        }) ?? [];
-    return ["member", ...resources.map(item => item.code)];
+    return getResourceAll();
 }
 
 /**

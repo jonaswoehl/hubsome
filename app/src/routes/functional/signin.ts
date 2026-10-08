@@ -3,6 +3,7 @@ import type {
     HTTPRequest,
     HTTPResponse,
     Environment,
+    BrowserEnvironment,
     SessionIssuer
 } from "@types";
 
@@ -133,64 +134,92 @@ router.get("/", async (
 });
 
 /**
- * generates the WebAuthn authentication options (challenge) for the signin via passkey,
+ * the response for a failed passkey request, the client shows the message to the issuer
+ */
+function sendWebauthnError(res: HTTPResponse, error: unknown) {
+    const status =
+        error instanceof Status
+            ? error
+            : new shared.status.Status(
+                  403,
+                  typeof error === "string" ? error : "invalid request"
+              );
+    return res.status(status.code).json({ message: status.message });
+}
+
+/**
+ * only redirects within this instance, so the signin can not be abused to send someone elsewhere
+ */
+function getRedirectLocal(redirect: unknown): string | null {
+    if (typeof redirect !== "string" || !redirect.startsWith("/") || redirect.startsWith("//")) {
+        return null;
+    }
+    return redirect;
+}
+
+/**
+ * generates the WebAuthn authentication options (challenge) for the signin via passkey
+ * usage:
+ * frontend: `fetch("/signin/webauthn/options", { method: "POST" })`
+ * backend: `fetch("/signin/webauthn/options/backend", { method: "POST" })`
  */
 router.post(
-    "/webauthn/options",
+    "/webauthn/options/:target?",
     bodyParser.json(),
     async (
-        req: HTTPRequest<{}, {}, {}>, 
+        req: HTTPRequest<{ target?: BrowserEnvironment }, {}, {}>, 
         res: HTTPResponse, 
         next: NextFunction
     ) => {
         try {
-            const options = await hook["session/signin/webauthn/options"]();
+            const target = req.params.target ?? "frontend";
+            if (target !== "frontend" && target !== "backend") {
+                throw new shared.status.Status(400, `invalid target ${target}`);
+            }
+            const options = await hook["session/signin/webauthn/options"](target);
             return res.status(200).json(options);
         } catch (error) {
-            const status =
-                error instanceof Status
-                    ? error
-                    : new shared.status.Status(
-                          403,
-                          typeof error === "string" ? error : "invalid request"
-                      );
-            return res.status(status.code).json({ message: status.message });
+            return sendWebauthnError(res, error);
         }
     }
 );
 
 /**
- * verifies the WebAuthn assertion for the signin via passkey and registers the session,
+ * verifies the WebAuthn assertion for the signin via passkey and registers the session  
+ * the target is taken from the challenge, see `/webauthn/options/:target?`
  */
 router.post(
     "/webauthn/verify",
     bodyParser.json(),
     async (
-        req: HTTPRequest<{}, {}, { challenge: string; credential: any }>,
+        req: HTTPRequest<{}, {}, { challenge: string; credential: any; redirect?: string }>,
         res: HTTPResponse,
         next: NextFunction
     ) => {
         try {
             const setting = core.cache.core.get<Setting>("setting");
-            const { issuer, resource } = await hook["session/signin/webauthn/verify"](req.sessionID, req.body.challenge, req.body.credential);
+            const { issuer, resource, target } = await hook["session/signin/webauthn/verify"](req.sessionID, req.body.challenge, req.body.credential);
+            if (target === "frontend" && "guest" in req.session) {
+                const guestData = await database.guest.data.getBySessionId(req.sessionID);
+                if (!guestData) {
+                    throw `can not find guest for session id ${req.sessionID}`
+                }
+                await hook["guest/delete"](guestData.uuid);
+                delete req.session.guest;
+            }
             await session.registry.registerIssuer(
                 req.session,
                 resource as SessionIssuer,
                 issuer.uuid,
-                "backend"
+                target
             );
             return res.status(200).json({
-                redirect: `/${setting.core.link.backend.namespace}`
+                redirect: target === "backend"
+                    ? `/${setting.core.link.backend.namespace}`
+                    : getRedirectLocal(req.body.redirect) ?? "/"
             });
         } catch (error) {
-            const status =
-                error instanceof Status
-                    ? error
-                    : new shared.status.Status(
-                          403,
-                          typeof error === "string" ? error : "invalid request"
-                      );
-            return res.status(status.code).json({ message: status.message });
+            return sendWebauthnError(res, error);
         }
     }
 );

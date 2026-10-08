@@ -11,7 +11,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
     client.execute("toggleLoadingOverlay", true);
     try {
         const issuer = session.getIssuer();
-        await hook["passkey/delete"](issuer.uuid, uuid);
+        await hook["passkey/delete"](issuer.resource, issuer.uuid, uuid);
         client.execute("toggleLoadingOverlay", false);
         client.execute(
             "displayStatusOverlay",

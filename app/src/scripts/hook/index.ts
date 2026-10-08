@@ -99,6 +99,7 @@ import pageDelete from "./page/delete.js";
 import pageUpdate from "./page/update.js";
 import pageInitialize from "./page/initialize.js";
 import passkeyDelete from "./passkey/delete.js";
+import passkeyGetByResource from "./passkey/get-by-resource.js";
 import passwordResetExecute from "./password/reset/execute.js";
 import passwordResetRequest from "./password/reset/request.js";
 import passwordResetVerify from "./password/reset/verify.js";
@@ -294,6 +295,7 @@ export default {
     "order/create-from-cart": orderCreateFromCart,
     "order/update": orderUpdate,
     "passkey/delete": passkeyDelete,
+    "passkey/get-by-resource": passkeyGetByResource,
     "passkey/registration/options": passkeyRegistrationOptions,
     "passkey/registration/verify": passkeyRegistrationVerify,
     "page/create": pageCreate,

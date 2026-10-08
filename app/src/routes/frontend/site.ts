@@ -28,6 +28,7 @@ import shared from "@src/scripts/shared/index.js";
 import theme from "@src/scripts/theme/index.js";
 import { getRenderingSiteLayout } from "@src/scripts/theme/active.js";
 import hook from "@src/scripts/hook/index.js";
+import { getSessionSlot } from "@src/scripts/session/member-template.js";
 import { getResourceUrl } from "@src/scripts/route/site.js";
 import { getDefault } from "@src/scripts/locale/shared.js";
 
@@ -255,8 +256,7 @@ router.get("/*", async function (req: HTTPRequest, res: HTTPResponse) {
             let siteDataForIssuer = (
                 sessionCache?.session.signin?.frontend && !validPreviewAccess
                     ? sessionCache.session[
-                          sessionCache.session.issuer.frontend
-                              .resource as SessionIssuer
+                          getSessionSlot(sessionCache.session.issuer.frontend.resource)
                       ]
                     : sessionCache
             )?.[siteData._resource].find(function (item: Site) {

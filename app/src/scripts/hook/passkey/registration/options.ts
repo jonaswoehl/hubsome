@@ -1,5 +1,5 @@
 import type { PublicKeyCredentialCreationOptionsJSON } from "@simplewebauthn/server";
-import type { ResourceUUID } from "@src/types/index.js";
+import type { ResourceIdentifier, ResourceUUID } from "@src/types/index.js";
 
 import { generateRegistrationOptions } from "@simplewebauthn/server";
 
@@ -11,26 +11,27 @@ import { passkeyChallengeWindow } from "../../session/signin/webauthn/options.js
 
 /**
  * generates the WebAuthn registration options (challenge) so an already authenticated
- * backend user can enroll an additional passkey
+ * user, member or of a custom resource built on the member template can enroll an additional passkey
  */
 export default async function (
-    userUuid: ResourceUUID
+    resource: ResourceIdentifier,
+    resourceUuid: ResourceUUID
 ): Promise<PublicKeyCredentialCreationOptionsJSON> {
-    const userData = await database.user.data.get(userUuid);
-    if (!userData) {
-        throw new shared.status.Status(404, "user not found");
-    }
+    const holderData = session.webauthn.getHolder(resource, resourceUuid);
     const passkeyList = await database.passkey.data.getByResource(
-        "user",
-        userUuid
+        resource,
+        resourceUuid
     );
     const { rpID, rpName } = session.webauthn.getRelyingParty();
+    const displayName = [holderData.first_name, holderData.last_name]
+        .filter(Boolean)
+        .join(" ");
     const options = await generateRegistrationOptions({
         rpID,
         rpName,
-        userID: Buffer.from(userUuid),
-        userName: userData.email,
-        userDisplayName: `${userData.first_name} ${userData.last_name}`,
+        userID: Buffer.from(resourceUuid),
+        userName: holderData.email,
+        userDisplayName: displayName || holderData.email,
         excludeCredentials: passkeyList.map(database.passkey.shared.toDescriptor),
         // require a resident/discoverable credential so the signin can happen without
         // asking for the email address first (the browser/OS shows a passkey picker)
@@ -40,8 +41,8 @@ export default async function (
         }
     });
     await database.token.data.create({
-        resource: "user",
-        resource_uuid: userUuid,
+        resource,
+        resource_uuid: resourceUuid,
         type: "webauthn_registration",
         token: options.challenge,
         expires_at: shared.token.getExpiryDate(new Date(), passkeyChallengeWindow)

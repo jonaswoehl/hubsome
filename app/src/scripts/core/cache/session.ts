@@ -22,6 +22,7 @@ import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import * as config from "@src/config.js";
 import { getSessionIdsByResource } from "@src/scripts/session/registry.js";
+import { isMemberTemplate } from "@src/scripts/session/member-template.js";
 
 import {
     getApi,
@@ -142,25 +143,30 @@ export async function rebuild(
                         case "user":
                             buildForUser(context);
                             break;
-                        case "member":
-                            if (!sessionCache.session.member) {
-                                throw "can not find member in session cache";
-                            }
-                            await buildForMember(
-                                sessionCache.session.member.uuid,
-                                context,
-                                options
-                            );
-                            break;
                         case "guest":
                             await buildForGuest(context, options);
                             break;
                         case "api":
                             await buildForApi(context);
                             break;
-                        default:
-                            console.log(sessionCache.session)
-                            throw `invalid session issuer ${sessionCache.session.issuer?.[target]?.resource}`;
+                        default: {
+                            const resource = sessionCache.session.issuer?.[target]?.resource;
+                            // the `member` table and every custom resource built on the member template
+                            if (!resource || !isMemberTemplate(resource)) {
+                                console.log(sessionCache.session)
+                                throw `invalid session issuer ${resource}`;
+                            }
+                            if (!sessionCache.session.member) {
+                                throw "can not find member in session cache";
+                            }
+                            await buildForMember(
+                                sessionCache.session.member.uuid,
+                                context,
+                                options,
+                                resource
+                            );
+                            break;
+                        }
                     }
                     set(sessionId, context, target);
                 } catch (error) {
@@ -192,11 +198,13 @@ async function buildForGuest(context: SessionCache, options: RebuildOptions) {
 export async function buildForMember(
     memberUuid: ResourceUUID,
     context: SessionCache,
-    options: RebuildOptions
+    options: RebuildOptions,
+    /** a custom resource built on the member template, defaults to the `member` table */
+    resource: ResourceIdentifier = "member"
 ) {
     await getFrontendPublic(context, options);
     await getShared(context, "frontend", options);
-    await getMember(memberUuid, context);
+    await getMember(memberUuid, context, resource);
     return context;
 }
 

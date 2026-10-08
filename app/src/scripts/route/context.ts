@@ -15,6 +15,7 @@ import type {
     Navigation,
     Page,
     Post,
+    ResourceIdentifier,
     ResourceUUID,
     SessionCache,
     SessionConnection,
@@ -33,13 +34,16 @@ import type {
 
 export async function getMember(
     memberUuid: ResourceUUID,
-    context: SessionCache
+    context: SessionCache,
+    /** a custom resource built on the member template, defaults to the `member` table  
+     * its dataset is stored under `session.member` all the same, see session/member-template.ts#getSessionSlot */
+    resource: ResourceIdentifier = "member"
 ): Promise<SessionCache> {
     // ----------
     // member
     // ----------
     context.session.member = core.cache.core
-        .get<Member>("member")
+        .get<Member>(resource)
         ?.find(function (item) {
             return item.uuid === memberUuid;
         });
@@ -84,7 +88,7 @@ export async function getMember(
     context.session.member.cart =
         core.cache.core.get<Cart>("cart")?.filter(function (cartItem) {
             return (
-                cartItem.resource === "member" &&
+                cartItem.resource === resource &&
                 cartItem.resource_uuid === context.session.member?.uuid
             );
         }) ?? null;

@@ -17,7 +17,7 @@ if (!window.PublicKeyCredential) {
         hideMessage();
         buttonWebauthn.disabled = true;
         try {
-            const optionsResponse = await fetch("/signin/webauthn/options", {
+            const optionsResponse = await fetch("/signin/webauthn/options/backend", {
                 method: "POST",
                 headers: { "content-type": "application/json" },
                 body: JSON.stringify({})

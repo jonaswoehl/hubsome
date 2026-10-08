@@ -1,8 +1,8 @@
 import type {
     Environment,
     MemberTemplate,
+    ResourceIdentifier,
     SessionId,
-    SessionIssuer,
     Setting
 } from "@src/types/index.js";
 
@@ -10,6 +10,7 @@ import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import email from "@src/scripts/email/index.js";
 import shared from "@src/scripts/shared/index.js";
+import session from "@src/scripts/session/index.js";
 
 /**
  * starts a self service password reset by mailing a one time link
@@ -26,26 +27,33 @@ export default async function (
     }
 ): Promise<{ sent: boolean }> {
     const target = targetNamespace === "backend" ? "backend" : "frontend";
-    const resource: SessionIssuer = target === "backend" ? "user" : "member";
 
     try {
         if (
             target === "frontend" &&
-            resource === "member" &&
-            !core.cache.core.get<Setting>("setting").core.access.frontend[resource]
+            !core.cache.core.get<Setting>("setting").core.access.frontend.member
                 .active
         ) {
             throw new shared.status.Status(403);
         }
 
-        const uuid = await database[resource].data.getUuid(emailAddress);
-        if (!uuid) {
+        // for the frontend a member or a member of a custom resource built on the member template
+        const recipient: { resource: ResourceIdentifier; data: MemberTemplate } | null =
+            target === "backend"
+                ? await (async function () {
+                    const uuid = await database.user.data.getUuid(emailAddress);
+                    const data = core.cache.core
+                        .get<MemberTemplate>("user")
+                        ?.find(item => item.uuid === uuid);
+                    return uuid && data ? { resource: "user", data } : null;
+                })()
+                : await session.memberTemplate.findByEmail(emailAddress);
+        if (!recipient) {
             throw "no account for this address";
         }
-        const recipientData = core.cache.core
-            .get<MemberTemplate>(resource)
-            ?.find(item => item.uuid === uuid) ?? null;
-        if (!recipientData?.active) {
+        const { resource, data: recipientData } = recipient;
+        const { uuid } = recipientData;
+        if (!recipientData.active) {
             throw "account is unknown or inactive";
         }
 

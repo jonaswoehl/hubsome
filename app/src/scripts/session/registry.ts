@@ -14,6 +14,8 @@ import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 
+import { getSessionSlot, isMemberTemplate } from "./member-template.js";
+
 const resourceRegistry: Map<SessionId, ResourceRegistryDataset> = new Map();
 
 type ResourceRegistryDataset = {
@@ -23,6 +25,7 @@ type ResourceRegistryDataset = {
 };
 
 type ResourceRegistryTargetDataset = {
+    /** for a custom resource built on the member template this is its own code, not `member` */
     resource: SessionIssuer;
     uuid: ResourceUUID;
 };
@@ -61,6 +64,14 @@ export function register(
                 uuid: resourceUuid
             };
             break;
+        default:
+            if (isMemberTemplate(resource)) {
+                dataset.frontend = {
+                    resource: resource as SessionIssuer,
+                    uuid: resourceUuid
+                };
+            }
+            break;
     }
     resourceRegistry.set(sessionId, dataset);
     return dataset;
@@ -96,7 +107,7 @@ export async function registerIssuer(
         resource: resource,
         uuid: resourceUuid
     };
-    sessionObject[resource] = {
+    sessionObject[getSessionSlot(resource)] = {
         uuid: resourceUuid
     };
     if (!["api", "guest"].includes(resource)) {
@@ -121,7 +132,11 @@ async function registerSignin(
             target = "api";
             break;
         default:
-            throw `invalid resource ${resource} provided`;
+            if (!isMemberTemplate(resource)) {
+                throw `invalid resource ${resource} provided`;
+            }
+            target = "frontend";
+            break;
     }
     if (!sessionObject.signin) {
         sessionObject.signin = {};
