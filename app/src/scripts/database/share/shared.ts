@@ -24,5 +24,6 @@ export async function extend(shareItem: ShareRaw): Promise<Share> {
             shareItem.file = fileData;
             break;
     }
+    shareItem._resource = "share";
     return shareItem as Share;
 }

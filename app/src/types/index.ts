@@ -81,7 +81,7 @@ export type Environment = "frontend" | "backend" | "api";
 export type BrowserEnvironment = Exclude<Environment, "api">
 export type HTTPMethod = "get" | "post" | "put" | "patch" | "delete";
 export type ListenerEvent = (typeof eventValid)[number];
-export type TokenType = "signin" | "signup" | "password_reset" | "preview" | "access" | "webauthn_signin" | "webauthn_registration";
+export type TokenType = "signin" | "signup" | "password_reset" | "preview" | "access" | "webauthn_signin" | "webauthn_registration" | "share";
 export type PasskeyDeviceType = "singleDevice" | "multiDevice";
 export type ComponentType = "content" | "profile" | "sales";
 export type MediaFormatValid = "webp" | "png" | "jpg";
@@ -2744,7 +2744,8 @@ export interface ShareRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
     name: string;
-    resource: "file";
+    /** `file` shares a directory tree, any other resource is rendered by the theme - see scripts/route/share.ts */
+    resource: ResourceIdentifier;
     resource_uuid: ResourceUUID;
     message: string;
     token_uuid: ResourceUUID;
@@ -2752,11 +2753,19 @@ export interface ShareRaw extends QueryResultRow {
     created_by: ResourceUUID;
     updated_at: Date | null;
     updated_by: string | null;
-    expires_at: string | Date;
+    expires_at: string | Date | null;
 }
 
 export interface Share extends ShareRaw {
     _resource: "share";
+}
+
+/** a share as the share hooks hand it out - with the token that opens it and the public link */
+export interface ShareLink extends ShareRaw {
+    _resource: "share";
+    /** the secret part of the link */
+    token: string;
+    url: string;
 }
 
 export interface ShareInsert {
@@ -2767,6 +2776,7 @@ export interface ShareInsert {
     message?: Share["message"];
     token_uuid: Share["token_uuid"];
     created_by: Share["created_by"];
+    expires_at?: Date | null;
 }
 
 export interface EventRaw extends QueryResultRow {
@@ -3195,10 +3205,31 @@ export interface SessionDataRaw {
     locale: string;
 }
 
-// Globales Express-Namespace für TypeScript erweitern
+/**
+ * a share link resolved by the functional share route (routes/functional/share.ts) and rendered further
+ * down by the frontend pipeline - either what the link opens, or the status it was refused with
+ */
+export type ShareRequest =
+    | {
+        share: ShareLink;
+        /** the shared record from the core cache - null for a `file` share */
+        data: ResourceBase | null;
+        /** the shared directory tree, only for a `file` share */
+        file_tree: FileRecurred | null;
+        /** the directory of a `file` share the request asked for */
+        path: string | null;
+        error?: undefined;
+    }
+    | {
+        /** a `Status` (scripts/shared/status.ts) - described by its shape, as themes include this file too */
+        error: { code: number; message: string; type: string | undefined };
+    };
+
 declare module "express-serve-static-core" {
     interface Request {
         session: ExpressSession & SessionDataRaw;
+        /** set by the functional share route for a request carrying a share token */
+        share?: ShareRequest;
     }
 }
 

@@ -164,6 +164,11 @@ import settingCoreUpdateSeo from "./setting/core/update-seo.js";
 import settingCoreUpdateSocial from "./setting/core/update-social.js";
 import settingThemeUpdateViewMapping from "./setting/theme/update-view-mapping.js";
 import setupComplete from "./setup/complete.js";
+import shareCreate from "./share/create.js";
+import shareDelete from "./share/delete.js";
+import shareDeleteByResource from "./share/delete-by-resource.js";
+import shareGetByResource from "./share/get-by-resource.js";
+import shareResolve from "./share/resolve.js";
 import sharedCreate from "./shared/create.js";
 import sharedDelete from "./shared/delete.js";
 import sharedUpdate from "./shared/update.js";
@@ -361,6 +366,11 @@ export default {
     "setting/core/update-social": settingCoreUpdateSocial,
     "setting/theme/update-view-mapping": settingThemeUpdateViewMapping,
     "setup/complete": setupComplete,
+    "share/create": shareCreate,
+    "share/delete": shareDelete,
+    "share/delete-by-resource": shareDeleteByResource,
+    "share/get-by-resource": shareGetByResource,
+    "share/resolve": shareResolve,
     "shared/create": sharedCreate,
     "shared/delete": sharedDelete,
     "shared/update": sharedUpdate,

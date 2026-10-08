@@ -11,11 +11,12 @@ export async function create(shareData: ShareInsert): Promise<ResourceUUID> {
         resource_uuid,
         message = null,
         token_uuid,
-        created_by
+        created_by,
+        expires_at = null
     } = shareData;
     await connection.query(
-        "INSERT INTO share (uuid, name, resource, resource_uuid, message, token_uuid, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7)",
-        [uuid, name, resource, resource_uuid, message, token_uuid, created_by]
+        "INSERT INTO share (uuid, name, resource, resource_uuid, message, token_uuid, created_by, expires_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+        [uuid, name, resource, resource_uuid, message, token_uuid, created_by, expires_at]
     );
     return uuid;
 }

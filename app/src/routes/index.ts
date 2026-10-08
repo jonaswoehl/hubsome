@@ -15,6 +15,8 @@ import frontendRoute from "@src/routes/frontend/index.js";
 import apiRoute from "@src/routes/api/index.js";
 import mcpRoute from "@src/routes/mcp/index.js";
 import signinRoute from "@src/routes/functional/signin.js";
+import passkeyRoute from "@src/routes/functional/passkey.js";
+import shareRoute from "@src/routes/functional/share.js";
 import signupRoute from "@src/routes/functional/signup.js";
 import passwordResetRoute from "@src/routes/functional/password-reset.js";
 import signoutRoute from "@src/routes/functional/signout.js";
@@ -192,6 +194,11 @@ export default function (app: Application) {
     });
 
     app.use("/signin", signinRoute);
+    app.use("/passkey", passkeyRoute);
+    // both with and without a language prefix: a link `/share?token=…` is redirected by the locale
+    // detection of the frontend to `/<locale>/share?token=…` (it takes the first path segment for the
+    // language), and it is that second request that gets rendered - see routes/functional/share.ts
+    app.use(["/share", "/:locale([a-z]{2})/share"], shareRoute);
     app.use("/signup", signupRoute);
     app.use("/password-reset", passwordResetRoute);
     app.use("/signout", signoutRoute);

@@ -17,7 +17,7 @@ import hook from "@src/scripts/hook/index.js";
 import session from "@src/scripts/session/index.js";
 import { clearSessionListener } from "@src/scripts/socket/connection.js";
 import siteRoute from "@src/routes/frontend/site.js";
-import shareRoute from "@src/routes/frontend/share.js";
+import { renderShare } from "@src/scripts/route/share.js";
 import sitemapRoute from "@src/routes/frontend/sitemap.js";
 import robotsRoute from "@src/routes/frontend/robots.js";
 
@@ -196,7 +196,9 @@ router.use("/:locale?/e/:extension_uuid", async (req: HTTPRequest, res: HTTPResp
 });
 
 // handling of functional routes
-router.use("/*/share", shareRoute);
+// a share link resolved by the functional share route (routes/functional/share.ts) is rendered here,
+// once the session and the context of the page are set up - anything else passes on to the site route
+router.use(renderShare);
 router.use("/", siteRoute);
 
 export default router;
