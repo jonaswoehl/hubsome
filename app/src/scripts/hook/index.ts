@@ -171,6 +171,7 @@ import shareDelete from "./share/delete.js";
 import shareDeleteByResource from "./share/delete-by-resource.js";
 import shareGetByResource from "./share/get-by-resource.js";
 import shareResolve from "./share/resolve.js";
+import shareUpdate from "./share/update.js";
 import sharedCreate from "./shared/create.js";
 import sharedDelete from "./shared/delete.js";
 import sharedUpdate from "./shared/update.js";
@@ -375,6 +376,7 @@ export default {
     "share/delete-by-resource": shareDeleteByResource,
     "share/get-by-resource": shareGetByResource,
     "share/resolve": shareResolve,
+    "share/update": shareUpdate,
     "shared/create": sharedCreate,
     "shared/delete": sharedDelete,
     "shared/update": sharedUpdate,

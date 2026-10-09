@@ -2762,7 +2762,7 @@ export interface ShareRaw extends QueryResultRow {
     /** `file` shares a directory tree, any other resource is rendered by the theme - see scripts/route/share.ts */
     resource: ResourceIdentifier;
     resource_uuid: ResourceUUID;
-    message: string;
+    message: string | null;
     token_uuid: ResourceUUID;
     created_at: Date;
     created_by: ResourceUUID;

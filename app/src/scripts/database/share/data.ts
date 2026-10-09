@@ -1,4 +1,4 @@
-import type { ResourceUUID, ShareInsert, ShareRaw } from "@types";
+import type { ResourceUUID, Share, ShareInsert, ShareRaw } from "@types";
 
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
@@ -27,6 +27,19 @@ export async function get(shareUuid: ResourceUUID): Promise<ShareRaw | null> {
         [shareUuid]
     );
     return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
+}
+
+/**
+ * changes the name and the message of a share - what it opens and its token stay as they are
+ */
+export async function update(
+    shareUuid: ResourceUUID,
+    shareData: Pick<Share, "name" | "message" | "updated_by">
+): Promise<void> {
+    await connection.query(
+        "UPDATE share SET name = $1, message = $2, updated_by = $3, updated_at = CURRENT_TIMESTAMP WHERE uuid = $4",
+        [shareData.name, shareData.message, shareData.updated_by, shareUuid]
+    );
 }
 
 export async function remove(shareUuid: ResourceUUID): Promise<void> {
