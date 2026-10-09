@@ -211,7 +211,11 @@ export async function get(
                     throw `can not find session cache for session with id ${sessionId}`;
                 }
                 cacheSession.connection.request.initial = false;
-                const siteData = core.cache.core.getResourceByKey<Page>(
+                // the page in the language of the session, whose url carries that language's prefix
+                const localeSession = cacheSession.connection.request.locale;
+                const siteData = (localeSession
+                    ? core.cache.core.get<Page>("page", localeSession)?.find(item => item.slug === slug)
+                    : null) ?? core.cache.core.getResourceByKey<Page>(
                     "page",
                     "slug",
                     slug

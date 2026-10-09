@@ -6,6 +6,7 @@ import type {
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
+import locale from "@src/scripts/locale/index.js";
 import shared from "@src/scripts/shared/index.js";
 import hook from "@src/scripts/hook/index.js";
 
@@ -76,6 +77,8 @@ export default async function<T extends Record<string,any>> (
         );
     }
     await core.cache.core.initializeResource("resource");
+    // the fields flagged `localize` go into the dictionary, so they can be translated
+    await locale.dictionary.syncResourceItem(resourceCode, dataUpdated.uuid);
     // await core.cache.core[dataCurrent ? "updateResource" : "addResource"]("shared", dataUpdated.uuid, {
     //     resource_alias: resourceCode
     // });

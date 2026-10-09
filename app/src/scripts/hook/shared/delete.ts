@@ -2,6 +2,7 @@ import type { ResourceIdentifier, ResourceUUID } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
+import locale from "@src/scripts/locale/index.js";
 import hook from "@src/scripts/hook/index.js";
 
 export default async function (
@@ -17,5 +18,6 @@ export default async function (
     for (const resource of ["file", "resource"]) {
         await core.cache.core.initializeResource(resource);
     }
+    await locale.dictionary.removeResourceItem(resourceCode, uuid);
     await core.cache.session.rebuild();
 }

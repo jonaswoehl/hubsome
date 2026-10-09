@@ -80,6 +80,7 @@ import guestSetData from "./guest/set-data.js";
 import importResourceCreate from "./import/resource/create.js";
 import importResourceValidate from "./import/resource/validate.js";
 import linkageRefresh from "./linkage/refresh.js";
+import localeInitialize from "./locale/initialize.js";
 import localeUpdate from "./locale/update.js";
 import orderCancel from "./order/cancel.js";
 import orderCreate from "./order/create.js";
@@ -280,6 +281,7 @@ export default {
     "import/resource/create": importResourceCreate,
     "import/resource/validate": importResourceValidate,
     "linkage/refresh": linkageRefresh,
+    "locale/initialize": localeInitialize,
     "locale/update": localeUpdate,
     "mailbox/create": mailboxCreate,
     "mailbox/update": mailboxUpdate,

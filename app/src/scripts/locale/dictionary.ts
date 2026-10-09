@@ -2,6 +2,7 @@ import type {
     Article,
     Field,
     Locale,
+    Resource,
     ResourceIdentifier,
     ResourceUUID,
     Site,
@@ -37,7 +38,10 @@ export async function index(
                     await indexSite(resource, item);
                     break;
                 default:
-                    // console.log(`invalid resource ${resource}; valid resources are article, page, post and template`)
+                    // a custom resource - indexed by its fields flagged `localize`
+                    if (isCustomResource(resource)) {
+                        await indexResource(resource, item);
+                    }
                     continue;
             }
         }
@@ -61,9 +65,12 @@ async function localizeFields(
             for (const term of extractTermsFromString(
                 resourceData[field.code]
             )) {
+                // matched by term and field - the same term in two fields has a row for each, as
+                // records are localized field by field
                 const exists = localeExistingMap
                     ? [...localeExistingMap.values()].find(function (item) {
-                          return item[localeDefault as keyof Locale] === term;
+                          return item.resource_property === field.code
+                              && item[localeDefault as keyof Locale] === term;
                       })
                     : false;
                 if (exists) {
@@ -80,6 +87,106 @@ async function localizeFields(
             }
         }
     }
+}
+
+/**
+ * wether a resource is a custom resource rather than a core one
+ */
+export function isCustomResource(resource: ResourceIdentifier): boolean {
+    return core.cache.core.get<Resource>("resource")?.some(item => item.code === resource) ?? false;
+}
+
+/**
+ * indexes the fields flagged `localize` of one record of a custom resource: every term becomes a
+ * `locale` row in the column of the default locale, bound to the record and to the field it was
+ * found in, and rows whose term is gone are removed.
+ */
+export async function indexResource(
+    resource: ResourceIdentifier,
+    item: Record<string, any>
+): Promise<void> {
+    const fields = locale.shared.getLocalizeFields(null, resource);
+    if (!fields || !item?.uuid) {
+        return;
+    }
+    const localeExistingMap = (await getLocaleExistingMap(resource, item.uuid)) ?? new Set<Locale>();
+    const localeDefault = locale.shared.getDefault();
+    for (const field of fields) {
+        const value = item[field.code];
+        if (typeof value !== "string" || value === "") {
+            continue;
+        }
+        for (const term of extractTermsFromString(value)) {
+            const exists = [...localeExistingMap.values()].find(function (localeItem) {
+                return localeItem.resource_property === field.code
+                    && localeItem[localeDefault as keyof Locale] === term;
+            });
+            if (exists) {
+                localeExistingMap.delete(exists);
+                continue;
+            }
+            await database.locale.data.create({
+                resource,
+                resource_uuid: item.uuid,
+                resource_property: field.code,
+                locale: localeDefault,
+                term
+            });
+        }
+    }
+    await cleanUp(localeExistingMap);
+}
+
+/**
+ * rebuilds the localized cache of a resource and of every resource linking to it
+ */
+async function cacheResourceLocaleWithDependents(resource: ResourceIdentifier): Promise<void> {
+    const dependents = new Set<ResourceIdentifier>([resource]);
+    for (const field of core.cache.core.get<Field>("field") ?? []) {
+        if (field.source_resource === resource && field.resource) {
+            dependents.add(field.resource);
+        }
+    }
+    for (const item of dependents) {
+        await core.cache.core.cacheResourceLocale(item);
+    }
+}
+
+/**
+ * keeps the dictionary and the localized cache of a custom resource in step with one of its records
+ */
+export async function syncResourceItem(
+    resource: ResourceIdentifier,
+    uuid: ResourceUUID
+): Promise<void> {
+    if (!locale.shared.getLocalizeFields(null, resource)) {
+        return;
+    }
+    const item = core.cache.core.get<Record<string, any>>(resource)?.find(entry => entry.uuid === uuid);
+    if (item) {
+        await indexResource(resource, item);
+    }
+    await core.cache.core.initializeResource("locale");
+    await cacheResourceLocaleWithDependents(resource);
+}
+
+/**
+ * removes every `locale` row of a deleted record, together with its translations, and drops the
+ * record from the localized cache of its resource
+ */
+export async function removeResourceItem(
+    resource: ResourceIdentifier,
+    uuid: ResourceUUID
+): Promise<void> {
+    if (!locale.shared.getLocalizeFields(null, resource)) {
+        return;
+    }
+    const localeExistingMap = await getLocaleExistingMap(resource, uuid);
+    if (localeExistingMap) {
+        await cleanUp(localeExistingMap);
+        await core.cache.core.initializeResource("locale");
+    }
+    await cacheResourceLocaleWithDependents(resource);
 }
 
 function extractTermsFromString(string: string): string[] {
@@ -125,7 +232,7 @@ export async function indexSite(
                 );
             if (existingLocale) {
                 const exists = localeExistingMap
-                    ? [...localeExistingMap.values()].find((item) => item[localeDefault as keyof Locale] === term)
+                    ? [...localeExistingMap.values()].find((item) => item.resource_property === property && item[localeDefault as keyof Locale] === term)
                     : false;
                 if (exists && localeExistingMap) {
                     localeExistingMap.delete(exists);
@@ -174,7 +281,7 @@ export async function indexArticle(articleData: Article): Promise<void> {
                 if (existingLocale) {
                     const exists = localeExistingMap
                         ? [...localeExistingMap.values()].find(function (item) {
-                              return item[localeDefault] === term;
+                              return item.resource_property === property && item[localeDefault] === term;
                           })
                         : false;
                     if (exists && localeExistingMap) {

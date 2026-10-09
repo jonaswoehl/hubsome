@@ -6,6 +6,7 @@ import type {
 
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
+import locale from "@src/scripts/locale/index.js";
 import hook from "@src/scripts/hook/index.js";
 
 export default async function (
@@ -34,6 +35,8 @@ export default async function (
         );
     }
     await core.cache.core.initializeResource("resource");
+    // the fields flagged `localize` go into the dictionary, so they can be translated
+    await locale.dictionary.syncResourceItem(resourceCode, uuid);
     await core.cache.session.rebuild();
     return core.cache.core.getResourceByKey(resourceCode, "uuid", uuid);
 }

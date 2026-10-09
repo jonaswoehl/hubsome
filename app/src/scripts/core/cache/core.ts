@@ -160,13 +160,32 @@ export async function cacheResourceLocale(
             cacheLocalized[localeItem] = new Map();
         }
         cacheLocalized[localeItem].delete(resource);
+        const localeDefault = locale.request.getDefault();
         for (const item of resourceData) {
             try {
                 locale.localize.resource(item, resource, localeItem);
             } catch (error) { }
+            // if the resource has an own url, set it to the the locale currently being processed
+            const record = item as { url?: unknown };
+            if (localeItem !== localeDefault && typeof record.url === "string") {
+                record.url = localizeUrl(record.url, localeDefault, localeItem);
+            }
         }
         cacheLocalized[localeItem].set(resource, resourceData);
     }
+}
+
+/**
+ * swaps the locale prefix of a site url - `/de/rezepte` becomes `/en/rezepte`, `/de` becomes `/en`
+ */
+function localizeUrl(url: string, localeFrom: string, localeTo: string): string {
+    if (url === `/${localeFrom}`) {
+        return `/${localeTo}`;
+    }
+    if (url.startsWith(`/${localeFrom}/`)) {
+        return `/${localeTo}/${url.slice(localeFrom.length + 2)}`;
+    }
+    return url;
 }
 
 type AddResourceOptions = {

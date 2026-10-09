@@ -1,5 +1,5 @@
 import type {
-    CoreResource,
+    Field,
     Locale,
     ResourceIdentifier,
     ResourceTemplate
@@ -16,7 +16,9 @@ export function resource(
     resourceData: Record<string, any>,
     resource: ResourceIdentifier | ResourceTemplate,
     /** language to which the resource should be localized */
-    targetLocale: string
+    targetLocale: string,
+    /** how deep linked records are localized already - see `localizeLinked` */
+    depth = 0
 ): Record<string, any> {
     try {
         if (!resourceData || !resource) {
@@ -68,9 +70,49 @@ export function resource(
             targetLocale,
             localeResource
         );
+        localizeLinked(resourceLocalized, resource, targetLocale, depth);
         return resourceLocalized;
     } catch (error) {
         throw error;
+    }
+}
+
+/** records embedded deeper than this are left as they are */
+const linkedDepthMax = 2;
+
+/**
+ * localizes the records a record embeds through its `select` and `multi_select` fields
+ */
+function localizeLinked(
+    resourceData: Record<string, any>,
+    resourceCode: ResourceIdentifier,
+    targetLocale: string,
+    depth: number
+): void {
+    if (depth >= linkedDepthMax) {
+        return;
+    }
+    const fieldLinked = core.cache.core.get<Field>("field")?.filter(function (item) {
+        return item.resource === resourceCode
+            && Boolean(item.source_resource)
+            && (item.type === "select" || item.type === "multi_select");
+    }) ?? [];
+    const localizable = locale.shared.getLocalizableResources();
+    for (const field of fieldLinked) {
+        if (!field.source_resource || !localizable.includes(field.source_resource)) {
+            continue;
+        }
+        const value = resourceData[field.code];
+        const linked = Array.isArray(value) ? value : [value];
+        for (const item of linked) {
+            // a link whose record was deleted stays the bare uuid
+            if (!item || typeof item !== "object" || !item.uuid) {
+                continue;
+            }
+            try {
+                resource(item, field.source_resource, targetLocale, depth + 1);
+            } catch (error) { }
+        }
     }
 }
 
@@ -101,11 +143,19 @@ function localize(
             propertyToProcess.push(item);
         }
     }
+    // a record is localized field by field: every row is bound to the field its term was found in, so
+    // a term can not reach into another field
     for (const property of propertyToProcess) {
         if (!resourceData[property] || resourceData[property] === "") {
             continue;
         }
+        if (typeof resourceData[property] !== "string") {
+            continue;
+        }
         for (const localeItem of localeResource) {
+            if (localeItem.resource_property && localeItem.resource_property !== property) {
+                continue;
+            }
             resourceData[property] = resourceData[property].replaceAll(
                 localeItem[localeDefault as keyof Locale],
                 localeItem[targetLocale as keyof Locale] ??

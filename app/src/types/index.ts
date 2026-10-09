@@ -2067,6 +2067,21 @@ export type LocaleUpdateData = {
     value: string;
 };
 
+/**
+ * the translations of one term of a record. the term is the text in
+ * the default locale exactly as it stands in the field (for a plain text field: the whole value)
+ */
+export type LocaleInitializeData = {
+    /** null (or left out) for a term of the user interface, the kind the `localize` helper looks up */
+    resource?: ResourceIdentifier | null;
+    resource_uuid?: ResourceUUID | null;
+    /** the field the term was found in */
+    resource_property?: string | null;
+    term: string;
+    /** the term per locale, e.g. `{ en: "Breakfast" }` - the default locale is the term itself */
+    translation: Record<string, string | null>;
+};
+
 export interface LocaleUpdate { }
 
 export interface NavigationRaw extends QueryResultRow {

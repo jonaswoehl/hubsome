@@ -54,6 +54,20 @@ export async function getByResourceAndLocale(
     return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
+/**
+ * gets a localized term that is not created by a resource itself, e. g. via the {{localize}} helper
+ */
+export async function getTerm(
+    locale: string,
+    term: string
+): Promise<LocaleRaw | null> {
+    const result = await connection.query<LocaleRaw>(
+        format("SELECT * FROM locale WHERE resource IS NULL AND %I = $1 ORDER BY id ASC LIMIT 1", locale),
+        [term]
+    );
+    return result.rows.at(0) ?? null;
+}
+
 export async function updateLanguageAvailable(): Promise<void> {
     // get all languages that should be localized
     const languageAvailable =
@@ -63,12 +77,12 @@ export async function updateLanguageAvailable(): Promise<void> {
     }
     // get the currently localized languages
     const collumCurrent = await getColumns("locale");
+    // the languages that have no column yet - the callback used to return nothing and the condition
+    // was inverted on top of that, so a language enabled in the settings never got its column
     const missingLocaleLanguage = languageAvailable.filter((item) => {
-        return collumCurrent.find((collumCurrentItem) => {
-            collumCurrentItem.name === item.locale;
-        })
-            ? true
-            : false;
+        return !collumCurrent.some((collumCurrentItem) => {
+            return collumCurrentItem.name === item.locale;
+        });
     });
     for (const locale of missingLocaleLanguage) {
         await addLocaleColumn(locale.locale);
