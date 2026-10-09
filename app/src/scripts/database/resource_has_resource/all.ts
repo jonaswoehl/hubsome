@@ -46,7 +46,7 @@ export async function getBySourceResourceAndCode(
     fullDataset?: boolean
 ): Promise<ResourceUUID[] | ResourceHasResourceRaw[] | null> {
     const result = await connection.query<ResourceHasResourceRaw>(
-        "SELECT * FROM resource_has_resource WHERE source_resource = $1 AND source_resource_uuid = $2 AND code = $3",
+        "SELECT * FROM resource_has_resource WHERE source_resource = $1 AND source_resource_uuid = $2 AND code = $3 ORDER BY id ASC",
         [sourceResource, sourceResourceUuid, code]
     );
     if (result.rows.length === 0) {
