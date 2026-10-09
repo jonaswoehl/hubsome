@@ -220,11 +220,8 @@ export default function (
                 return;
             }
             const sessionCallback = socketExtension.get(session_id);
-            if (!sessionCallback) {
-                return;
-            }
             for (const uuid of asyncArray) {
-                if (!sessionCallback.has(uuid)) {
+                if (!sessionCallback?.has(uuid)) {
                     clientAsync.set(uuid, client_uuid);
                     continue;
                 }
