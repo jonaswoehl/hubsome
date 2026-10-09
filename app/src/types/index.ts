@@ -208,8 +208,8 @@ export interface ListenerDataset {
     options: Record<string, any> | null;
 }
 
-export interface HelperOptions extends HandlebarsHelperOptions {
-    hash: Record<string, any>;
+export interface HelperOptions<T extends Record<string, any> = Record<string, any>> extends HandlebarsHelperOptions {
+    hash: T;
     fn: TemplateDelegate;
     inverse: TemplateDelegate;
     // data: {

@@ -14,7 +14,20 @@ export default function (
         | "limit"
         | "raw",
     string: string,
-    options: HelperOptions
+    options: HelperOptions<{
+        limit?: number;
+        suffix?: string;
+        start?: number;
+        end?: number;
+        selector?: string;
+        replacement?: string;
+        substring?: string;
+        from?: number;
+        to?: number;
+        length?: number;
+        type?: string;
+        safe_string?: boolean;
+    }>
 ): string | string[] | SafeString {
     if (!method) {
         throw "no method provided";
@@ -39,6 +52,9 @@ export default function (
         case "replace":
             if ("replacement" in options.hash === false) {
                 throw 'missing "replacement" hash';
+            }
+            if (!options.hash.selector) {
+                throw 'missing "selector" hash';
             }
             result = string.replace(
                 new RegExp(options.hash.selector, "gm"),
@@ -73,12 +89,18 @@ export default function (
             result = string.toLowerCase();
             break;
         case "limit":
+                if (!options.hash.length) {
+                    throw 'missing "length" hash';
+                }
             if (string.length <= options.hash.length) {
                 result = string;
                 break;
             }
             switch (options.hash.type) {
                 case "word":
+                    if (!options.hash.length) {
+                        throw 'missing "length" hash';
+                    }
                     for (const item of string.split(" ")) {
                         if (
                             result.length + item.length + 1 <=
