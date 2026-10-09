@@ -27,7 +27,7 @@ export default function (
         try {
             callback({
                 status: "success",
-                data: await hook["passkey/registration/options"](getUserUuid())
+                data: await hook["passkey/registration/options"]("user", getUserUuid())
             });
         } catch (error) {
             callback({
@@ -43,6 +43,7 @@ export default function (
             callback({
                 status: "success",
                 data: await hook["passkey/registration/verify"](
+                    "user",
                     getUserUuid(),
                     challenge,
                     credential,
