@@ -642,8 +642,5 @@ function updateSiteFragment(html: string, css: string, js: string, url: string, 
             initializeAsync(replacement);
             index++;
         }
-        // document.querySelector('script[data-core-type="inject"]').innerHTML = js;
-        eval(js)
-        // document.querySelector('style[data-core-type="inject"]').innerHTML = css;
     }
 }
