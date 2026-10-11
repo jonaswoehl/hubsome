@@ -16,6 +16,10 @@ const cacheLocale = new Map();
  * whenever one differs from the dictionary (or the term is not in it yet) it is written there - a
  * translation changed in the template reaches the database on the next render
  * {{localize "Rezept speichern" default="Save recipe"}} - a translation for the requested locale only
+ * {{localize "{count} Rezepte" locale-en="{count} recipes" value-count=total}} - values for the
+ * `{name}` style placeholders of the term and its translations, one `value-<name>` per placeholder.
+ * they are filled in after the translation, so the dictionary keeps the placeholders - a placeholder
+ * without a value stays as it is
  *
  * a term that has no translation for the locale yet is answered with the term itself, so a page never
  * shows a gap where a text belongs. a term that is not in the dictionary at all is registered there,
@@ -43,15 +47,25 @@ export default function (
             translation[localeTarget] = options.hash.default;
         }
         synchronize(term, translation);
-        if (localeTarget === localeDefault) {
-            return term;
-        }
-        return translation[localeTarget]
-            || cacheLocale.get(term)?.[localeTarget]
-            || term;
+        const text = localeTarget === localeDefault
+            ? term
+            : translation[localeTarget] || cacheLocale.get(term)?.[localeTarget] || term;
+        return fill(text, getDataFromHash(options?.hash ?? {}, "value"));
     } catch (error) {
         return term;
     }
+}
+
+/**
+ * sets the values into the `{name}` style placeholders of a text
+ */
+function fill(text: string, value: Record<string, unknown> | null): string {
+    if (!value) {
+        return text;
+    }
+    return text.replace(/\{(\w+)\}/g, (match, key: string) => {
+        return key in value && value[key] !== undefined && value[key] !== null ? String(value[key]) : match;
+    });
 }
 
 /**
