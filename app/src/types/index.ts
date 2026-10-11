@@ -454,7 +454,10 @@ export interface ContextListener {
             buffer: Buffer,
             fileName: string
         ) => void;
-        /** executes any function on the client side */
+        /**
+         * executes any function on the client side - `method` is its path in the window object, nested
+         * ones separated by dots: `execute("my.nested.method", 1)` calls `window.my.nested.method(1)`
+         */
         execute: (
             method: string,
             ...parameters: any[]

@@ -192,9 +192,19 @@ socket.on("@hubsome/client/execute", (response) => {
         return
     }
     try {
-        // @ts-ignore
-        window[response.data.method](...response.data.data);
-    } catch (error) { }
+        // the method is a path into the window object - "my.nested.method" calls window.my.nested.method,
+        // with the object that holds it as `this`
+        const path = String(response.data.method).split(".");
+        const name = path.pop() as string;
+        const owner = path.reduce<any>((object, key) => object?.[key], window);
+        if (typeof owner?.[name] !== "function") {
+            console.warn(`client.execute: ${response.data.method} is not a function`);
+            return
+        }
+        owner[name](...response.data.data);
+    } catch (error) {
+        console.error(error);
+    }
 });
 
 socket.on("@hubsome/client/download", (response) => {
