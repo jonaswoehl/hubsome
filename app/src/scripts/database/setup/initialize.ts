@@ -536,15 +536,18 @@ async function createDefaultInsert(
     insertObject: Record<string, any>,
     customConnection?: Client
 ): Promise<void> {
-        // 1. Spaltennamen extrahieren
+    // extract column names
     const keys = Object.keys(insertObject);
     
-    // 2. Die Werte als Array in der gleichen Reihenfolge extrahieren
-    const values = Object.values(insertObject);
+    // extract insert values in same order
+    // arrays and objects as stringified JSON, as %L formats nested arrays as closure-list und every object inside as jsonb: `[{…}]` becomes `({…}::jsonb)`
+    const values = Object.values(insertObject).map(value =>
+        value !== null && typeof value === "object" && !(value instanceof Date)
+            ? JSON.stringify(value)
+            : value
+    );
 
-    // 3. Das SQL-Statement mit pg-format bauen
-    // %I formatiert die Tabelle und die Spaltenliste sicher
-    // %L formatiert die Werte-Liste sicher
+    // build the sql statement
     const sql = format(
         "INSERT INTO %I (%I) VALUES (%L)", 
         table, 
