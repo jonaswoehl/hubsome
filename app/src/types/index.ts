@@ -152,9 +152,25 @@ export interface ResourceBase<T = void> {
 export type ResourceBookkeepingKey = "id" | "created_by" | "created_at" | "updated_at" | "_resource" | "field" | "field_data" | "policy";
 
 /**
- * `T` minus the server-managed bookkeeping fields
+ * the columns every `SharedTemplate` carries, but a write may leave out - the server keeps or defaults them
+ * (see `SharedTemplateInsert` / `SharedTemplateUpdate`)
  */
-export type WritableResource<T extends ResourceBase<any>> = Omit<T, ResourceBookkeepingKey>;
+export type ResourceOptionalKey = "active" | "slug" | "page_uuid" | "sitemap_exclude" | "_resource_alias";
+
+/**
+ * `T` without its index signatures. `Omit` on a type that has one - like `SharedTemplate` via `[key: string]: any` -
+ * would otherwise drop every named property, since `keyof T` collapses to `string | number`
+ */
+export type KnownProperties<T> = {
+    [P in keyof T as string extends P ? never : number extends P ? never : symbol extends P ? never : P]: T[P]
+};
+
+/**
+ * `T` minus the server-managed bookkeeping fields, with the columns a write may leave out made optional
+ */
+export type WritableResource<T extends ResourceBase<any>> =
+    Omit<KnownProperties<T>, ResourceBookkeepingKey | ResourceOptionalKey> &
+    Partial<Pick<KnownProperties<T>, Extract<keyof KnownProperties<T>, ResourceOptionalKey>>>;
 
 interface ListenerTargetValueFile {
     buffer: ArrayBuffer;
