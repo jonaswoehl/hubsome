@@ -52,8 +52,8 @@ export class Server implements SocketServer {
         const onQueue: Map<string, Map<UUID, OnQueueDataset>> = new Map();
         /** holds all on-uuids that are assigned to a namespace */
         const namespaceRegistry: Map<string, Set<UUID>> = new Map();
-        const receiveQueue = new Map();
-        const onceRegistry = new Map();
+        const receiveQueue: Map<string, Map<any, ReceiveQueueDataset>> = new Map();
+        const onceRegistry: Map<UUID, boolean> = new Map();
         const emitQueue: Map<UUID, EmitQueueDataset> = new Map();
         const useQueue: Map<UUID, Function> = new Map();
         const roomRegistry = new Map();
@@ -470,13 +470,21 @@ export class Server implements SocketServer {
                                         "no_receive_listener"
                                     );
                                 }
-                                const receiveRouteQueue =
-                                    receiveQueue.get(packetRoute);
+                                const receiveRouteQueue = receiveQueue.get(packetRoute);
+                                if (!receiveRouteQueue) throw "receive route queue could not be found"
+                                // a transfer only belongs to the receive listeners of the client that sends it
+                                const receiveEntriesClient = Array.from(receiveRouteQueue.entries()).filter(([, receiveDataset]) => receiveDataset.client_uuid === clientUuid);
+                                if (receiveEntriesClient.length === 0) {
+                                    throw new SocketStatus(
+                                        6,
+                                        "no_receive_listener"
+                                    );
+                                }
                                 for (const [
                                     receiveUuid,
                                     receiveDataset
-                                ] of receiveRouteQueue.entries()) {
-                                    switch (packet.progress) {
+                                ] of receiveEntriesClient) {
+                                    switch (packetProgress) {
                                         case 0:
                                             receiveDataset.status =
                                                 "in_progress";
@@ -485,7 +493,7 @@ export class Server implements SocketServer {
                                             receiveDataset.status = "done";
                                             break;
                                     }
-                                    receiveDataset.progress = packet.progress;
+                                    receiveDataset.progress = packetProgress;
                                     const [
                                         packetDataBuffer,
                                         packetDataOptions
@@ -506,7 +514,7 @@ export class Server implements SocketServer {
                                     );
                                     let result = null;
                                     if (receiveDataset.status === "done") {
-                                        switch (receiveDataset.options?.ouput) {
+                                        switch (receiveDataset.options?.output) {
                                             case "stream":
                                                 result = receiveDataset.buffer;
                                                 break;
@@ -516,16 +524,20 @@ export class Server implements SocketServer {
                                                 for await (const chunk of receiveDataset.buffer) {
                                                     bufferChunks.push(chunk);
                                                 }
-                                                result =
-                                                    Buffer.concat(bufferChunks);
+                                                result = Buffer.concat(bufferChunks);
                                                 break;
                                         }
                                     }
+                                    const meta = {
+                                        status: receiveDataset.status,
+                                        progress: receiveDataset.progress
+                                    };
+                                    if (receiveDataset.status === "done") {
+                                        // the listener stays registered, so the next transfer of the client starts with an empty buffer
+                                        receiveDataset.reset();
+                                    }
                                     receiveDataset.callback(
-                                        {
-                                            status: receiveDataset.status,
-                                            progress: receiveDataset.progress
-                                        },
+                                        meta,
                                         result,
                                         packetDataOptions ?? null
                                     );
@@ -562,6 +574,16 @@ export class Server implements SocketServer {
                             true
                         );
                     }
+                }
+            });
+
+            // the explicit disconnection packet is sent on "beforeunload", which is not reliably fired (e.g. by iOS Safari) and
+            // can not be sent at all by a socket the browser already tore down - so a closed socket is cleaned up as well
+            webSocket.on("close", async () => {
+                try {
+                    await executeDisconnection();
+                } catch (error) {
+                    console.log(error);
                 }
             });
 
@@ -858,9 +880,9 @@ export class Server implements SocketServer {
         class ReceiveQueueDataset {
             client_uuid: ClientUUID;
             callback: Function;
-            buffer: Readable;
-            status: "pending";
-            progress: number;
+            buffer!: Readable;
+            status!: "pending" | "in_progress" | "done";
+            progress!: number;
             options: SocketClientReceiveOptions | null;
             constructor(
                 clientUuid: ClientUUID,
@@ -869,12 +891,15 @@ export class Server implements SocketServer {
             ) {
                 this.client_uuid = clientUuid;
                 this.callback = callback;
+                this.options = options ?? null;
+                this.reset();
+            }
+            /** prepares the dataset for the next transfer */
+            reset() {
                 this.buffer = new Readable();
+                this.buffer._read = function (size) { };
                 this.status = "pending";
                 this.progress = 0;
-                this.options = options ?? null;
-
-                this.buffer._read = function (size) { };
             }
         }
 
@@ -1117,6 +1142,7 @@ export class Server implements SocketServer {
                 receiveQueue.set(route, new Map());
             }
             const routeReceiveQueue = receiveQueue.get(route);
+            if (!routeReceiveQueue) throw "route receive queue could not be found"
             for (const {
                 callback: callbackOriginal,
                 client_uuid: clientUuidOriginal

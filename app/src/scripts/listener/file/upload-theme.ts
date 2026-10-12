@@ -17,8 +17,7 @@ export default async function (target: ListenerTarget, options: Record<string,an
                 client.execute("toggleOverlay", "#overlay-file-create", false);
                 client.execute("toggleLoadingOverlay", false);
                 client.execute("toggleProgressOverlay", false);
-            },
-            { output: "stream" }
+            }
         );
     } catch (error) {
         client.execute("toggleOverlay", "#overlay-file-create", false);

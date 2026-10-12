@@ -129,6 +129,7 @@ export class SocketClient {
     }
 
     public transfer = (route: string, buffer: ArrayBuffer, options: TransferPacket["options"], callback?: TransferPacket["callback"]) => {
+        this.ensureConnected();
         this.registerTransfer(null, route, buffer, options, callback);
     }
 
@@ -345,6 +346,7 @@ export class SocketClient {
                             try {
                                 this.executeOn("connection", null)
                             } catch (error) { }
+                            this.resumeTransfers();
                             return
                         // callback
                         case 5:
@@ -362,8 +364,12 @@ export class SocketClient {
                             if (packetProgress === undefined || packetRoute === undefined) {
                                 throw ""
                             }
-                            if (packetProgress < 100) {
-                                for (const transferUuid of this.transferQueue.get(packetRoute)?.keys() ?? []) {
+                            for (const [transferUuid, transferDataset] of this.transferQueue.get(packetRoute)?.entries() ?? []) {
+                                if (transferDataset.progress >= 100) {
+                                    this.transferQueue.get(packetRoute)?.delete(transferUuid);
+                                    continue
+                                }
+                                if (packetProgress < 100) {
                                     this.executeTransfer(packetRoute, transferUuid);
                                 }
                             }
@@ -632,6 +638,30 @@ export class SocketClient {
         })
     }
 
+    /**
+     * restarts all unfinished transfers after a (re)connection. a transfer that was started while the socket was not
+     * connected - e.g. after iOS Safari suspended the page for the file picker - would otherwise never be sent, and one
+     * interrupted by a reconnect can not be continued, since the receive listener of the new connection starts empty.
+     * delayed by 1000 ms, so the `init` listeners re-registered on "connection" are bound on the server before the first chunk arrives
+     */
+    private resumeTransfers = () => {
+        setTimeout(() => {
+            if (!this.config.handshake_complete) {
+                return
+            }
+            for (const [route, routeTransferQueue] of this.transferQueue.entries()) {
+                for (const [transferUuid, transferDataset] of routeTransferQueue.entries()) {
+                    if (transferDataset.progress >= 100) {
+                        routeTransferQueue.delete(transferUuid);
+                        continue
+                    }
+                    transferDataset.progress = 0;
+                    this.executeTransfer(route, transferUuid, 1);
+                }
+            }
+        }, 1000);
+    }
+
     private registerTransfer = (uuid: UUID | null, route: string, buffer: ArrayBuffer, options: TransferPacket["options"], callback?: TransferPacket["callback"]) => {
         if (!this.transferQueue.has(route)) {
             this.transferQueue.set(route, new Map())
@@ -651,16 +681,12 @@ export class SocketClient {
             uuid = crypto.randomUUID();
         }
         const chunkSize = buffer.byteLength / 100;
-        const fileByteArray = [];
         const array = new Uint8Array(buffer)
-        for (const a of array) {
-            fileByteArray.push(a)
-        }
         const tmpArray: number[][] = [];
         let iteration = 0;
         let index = 0;
         while (iteration < 100) {
-            const chunk = fileByteArray.slice(index, index + chunkSize);
+            const chunk = Array.from(array.subarray(index, index + chunkSize));
             tmpArray.push(chunk)
             index = chunkSize * (iteration + 1)
             iteration++;

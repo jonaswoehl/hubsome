@@ -49,8 +49,7 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                     extension: nameComponent.at(-1)
                 });
                 refreshClient();
-            },
-            { output: "stream" }
+            }
         );
         await hook["file/shared/update"](fileData);
         if (!isTransfer) {
