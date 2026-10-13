@@ -95,7 +95,7 @@ export class SocketClient {
 
     public emit = async (route: string, ...data: any) => {
         await this.ensureConnected();
-        this.registerEmit(4, route, data, false, false);
+        this.registerEmit(4, route, data, true, false);
     };
 
     /**
@@ -269,6 +269,12 @@ export class SocketClient {
     private connect = () => new Promise<void>((resolve, reject) => {
         try {
             this.connecting = true;
+            // the handshake belongs to the previous socket, queued emits have to wait for the handshake of the new one
+            this.config.handshake_complete = false;
+            const previousWebSocket = this.webSocket;
+            if (previousWebSocket && (previousWebSocket.readyState === WebSocket.CONNECTING || previousWebSocket.readyState === WebSocket.OPEN)) {
+                previousWebSocket.close();
+            }
             const webSocket = new WebSocket(this.config.url);
             this.webSocket = webSocket;
             /**
@@ -410,7 +416,7 @@ export class SocketClient {
     }
 
     private sendHeartbeat = () => {
-        this.registerEmit(2, null, null)
+        this.registerEmit(2, null, null, true, false)
     }
 
     private executeOn = (route: string, data: any) => {
@@ -482,6 +488,14 @@ export class SocketClient {
         if (!emitForce && this.config.handshake_complete === false) {
             return
         };
+        if (this.webSocket?.readyState !== WebSocket.OPEN) {
+            // handshake, disconnection and heartbeat packets only make sense for the current connection, so they are not kept for the next one
+            // events stay queued and are sent once the next handshake completes
+            if (emitForce || packetType === 2) {
+                this.revokeEmit(emitUuid)
+            }
+            return
+        }
         const packetEncoded = this.encodePacket(packetType, emitPacket);
         this.socket.send(packetEncoded);
         if (emitOnce) {
@@ -551,8 +565,9 @@ export class SocketClient {
     }
 
     private registerOn = (uuid: UUID | null, route: string, callback: () => void) => {
+        // the handshake already completed, so the callback is called right away, but it is still registered for reconnects
         if (route === "connection" && this.config.handshake_complete) {
-            return callback()
+            callback()
         }
         if (this.onQueue.has(route) === false) {
             this.onQueue.set(route, new Map())
