@@ -3990,3 +3990,18 @@ export type EditorCard = {
 }
 
 export type MermaidCDNURL = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js";
+
+export type SocketResponse<T = void> = {
+    status: "success" | "error";
+    uuid: UUID;
+    data: T;
+}
+
+export type SocketResponseClientRefresh = SocketResponse<{
+    html: string;
+    css: string | null;
+    js: string | null;
+    url: string;
+    query_selector: string;
+    view_transition?: boolean;
+}>

@@ -5,7 +5,8 @@ import type {
     ListenerTarget,
     Page,
     SessionCache,
-    SessionId
+    SessionId,
+    SocketResponseClientRefresh
 } from "@types";
 
 import {
@@ -67,18 +68,7 @@ export async function get(
                 // clear all listener reference to prevent unnecessary memory usage, since the uuids are invalid after re-rendering
                 // clearSessionListener(this);
                 const uuid = shared.uuid.create();
-                const data: {
-                    html: string | null;
-                    css: string | null;
-                    js: string | null;
-                    url: string | null;
-                    query_selector: string;
-                    view_transition: boolean;
-                } = {
-                    html: null,
-                    css: null,
-                    js: null,
-                    url: null,
+                const data: Partial<SocketResponseClientRefresh["data"]> = {
                     query_selector:
                         querySelector ??
                         core.cache.theme.get("data")?.config.setting?.client
