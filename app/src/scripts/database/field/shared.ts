@@ -11,6 +11,7 @@ import type {
 } from "@types";
 
 import format from "pg-format";
+import { AsyncLocalStorage } from "node:async_hooks";
 
 import connection from "@src/scripts/database/setup/connection.js";
 import database from "@src/scripts/database/index.js";
@@ -407,6 +408,13 @@ export function extend(fieldItem: FieldRaw): Field {
 const fieldDataExtendDepthMax = 4;
 
 /**
+ * the depth a linked resource with an own `database.<code>.shared.extend` is resolved at - that extend
+ * calls `extendFieldData` without a depth of its own, which would restart the count at 0 and let a
+ * cycle of select fields (e.g. member -> recipe_collection -> owner member -> ...) recurse forever
+ */
+const fieldDataExtendDepth = new AsyncLocalStorage<number>();
+
+/**
  * marks and extends a resource data object that was resolved through a `select`/`multi_select` field  
  * handling both statically defined resources (own `database.<code>.shared.extend`) and dynamically registered ones (only known via `database.resource`), then resolves its own nested fields
  */
@@ -427,7 +435,9 @@ async function extendLinkedResourceData(
     } else {
         const databaseModule = (database as Record<string, any>)[sourceResource];
         if (databaseModule?.shared?.extend) {
-            await databaseModule.shared.extend(data as never);
+            // the extend resolves the fields of the resource itself, one level further down
+            await fieldDataExtendDepth.run(depth + 1, () => databaseModule.shared.extend(data as never));
+            return;
         }
     }
     await extendFieldData(data, depth + 1);
@@ -438,7 +448,7 @@ async function extendLinkedResourceData(
  */
 export async function extendFieldData(
     resourceData: Record<string, any>,
-    depth = 0
+    depth = fieldDataExtendDepth.getStore() ?? 0
 ): Promise<object> {
     if (!resourceData.field || depth >= fieldDataExtendDepthMax) {
         return resourceData;
