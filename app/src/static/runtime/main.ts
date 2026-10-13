@@ -1,6 +1,7 @@
 import type { UUID } from "crypto";
 import type { SocketClient } from "./socket.js";
-import type { APIResponse, ListenerEvent, ListenerTarget, ListenerClientData, HTTPMethod, ClientUUID } from "@types";
+import type { APIResponse, ListenerEvent, ListenerTarget, ListenerClientData, HTTPMethod, ClientUUID, SocketResponse, SocketResponseClientRefresh } from "@types";
+import type { HubsomeEventMap } from "./global.js";
 // @ts-ignore
 const socket: SocketClient = window.socket;
 
@@ -12,7 +13,31 @@ const clientReady: Promise<ClientUUID> = new Promise(resolve => {
     socket.on("connection", () => resolve(socket.config.client_uuid!));
 });
 
+/**
+ * dispatches the client events exposed via `window.hubsome.on`
+ */
+const hubsomeEvents = new EventTarget();
+
+/**
+ * dispatches a hubsome event 
+ */
+function dispatchHubsomeEvent<K extends keyof HubsomeEventMap>(event: K, detail: HubsomeEventMap[K]) {
+    hubsomeEvents.dispatchEvent(new CustomEvent(event, { detail }));
+}
+
 window.hubsome = {
+    on: (event, callback) => {
+        const listener = (eventObject: Event) => callback((eventObject as CustomEvent).detail);
+        hubsomeEvents.addEventListener(event, listener);
+        // when registering a callback, the connection might have been already established, so the callback can be called immediately
+        switch (event) {
+            case "connection":
+                if (!socket.config.handshake_complete) break;
+                callback({ client_uuid: socket.config.client_uuid! } as HubsomeEventMap[typeof event]);
+                break;
+        }
+        return () => hubsomeEvents.removeEventListener(event, listener);
+    },
     fetchApi: async <T = void>(route: string, method: HTTPMethod, options?: Record<string,any>): Promise<APIResponse<T>> => {
         const clientUuid = await clientReady;
         const url = new URL(`${window.location.origin}/api/${route.startsWith("/") ? route.slice(1) : route}`);
@@ -104,13 +129,9 @@ class TargetData implements ListenerTarget {
     }
 }
 
-interface SocketResponse<T = void> {
-    status: "success" | "error";
-    uuid: UUID;
-    data: T;
-}
 
-socket.on("@hubsome/client/refresh", (response) => {
+
+socket.on("@hubsome/client/refresh", async (response: SocketResponseClientRefresh) => {
     const {
         html,
         css,
@@ -119,7 +140,11 @@ socket.on("@hubsome/client/refresh", (response) => {
         query_selector,
         view_transition
     } = response.data;
-    updateSiteFragment(html, css, js, url, query_selector, view_transition);
+    await updateSiteFragment(html, css, js, url, query_selector, view_transition);
+    dispatchHubsomeEvent("refresh", { 
+        url, 
+        query_selector 
+    });
 });
 
 socket.on("@hubsome/client/redirect", (response) => {
@@ -184,7 +209,13 @@ socket.on("@hubsome/client/render-async", (response) => {
     const htmlRange = document.createRange().createContextualFragment(response.data);
     initializeListener(htmlRange);
     initializeAsync(htmlRange);
+    // captured before inserting, the fragment is empty afterwards
+    const elements = Array.from(htmlRange.children);
     target.replaceWith(htmlRange);
+    dispatchHubsomeEvent("render-async", { 
+        uuid: response.uuid, 
+        elements 
+    });
 });
 
 socket.on("@hubsome/client/execute", (response) => {
@@ -231,6 +262,9 @@ socket.on("@hubsome/client/remove-class", (response: SocketResponse<{ query_sele
 socket.on("connection", () => {
     initializeListener();
     initializeAsync();
+    dispatchHubsomeEvent("connection", { 
+        client_uuid: socket.config.client_uuid! 
+    });
 })
 
 /**
@@ -269,6 +303,30 @@ const listenerMap: Map<string,ListenerClientData> = new Map();
 /**
  * 
  */
+/**
+ * DOM handlers bound by `initializeListener`, per element and event.
+ * the handler functions are recreated on every call (e.g. on each socket reconnect), so the previous one has to be kept to be removable,
+ * otherwise every reconnect would add another handler and a single click would emit multiple times
+ */
+const boundListenerHandlers: WeakMap<HTMLElement, Map<string, EventListener>> = new WeakMap();
+const boundMutationObservers: WeakMap<HTMLElement, MutationObserver> = new WeakMap();
+
+function bindListenerHandler(element: HTMLElement, event: string, handler: EventListener) {
+    const handlers = boundListenerHandlers.get(element) ?? new Map<string, EventListener>();
+    const previousHandler = handlers.get(event);
+    if (previousHandler) {
+        element.removeEventListener(event, previousHandler);
+    }
+    element.addEventListener(event, handler);
+    handlers.set(event, handler);
+    boundListenerHandlers.set(element, handlers);
+}
+
+/** shared reference, so adding it repeatedly is deduplicated by the browser */
+function preventDragoverDefault(event: Event) {
+    event.preventDefault()
+}
+
 function initializeListener(parentElement?: HTMLElement | DocumentFragment) {
     const target = parentElement ?? document;
     const listenerElements: NodeListOf<HTMLElement> = target.querySelectorAll(":scope[data-listener-uuid], [data-listener-uuid]");
@@ -344,15 +402,12 @@ function initializeListener(parentElement?: HTMLElement | DocumentFragment) {
                             executeListener(getListenerForOptions(listener));
                             continue;
                         case "drop":
-                            listenerTarget.addEventListener("dragover", function (event) {
-                                event.preventDefault()
-                            })
+                            listenerTarget.addEventListener("dragover", preventDragoverDefault)
                             break;
                         case "mutation":
                             break;
                     }
-                    listener.removeEventListener(listenerData.event, executeForListener);
-                    listener.addEventListener(listenerData.event, executeForListener);
+                    bindListenerHandler(listener, listenerData.event, executeForListener);
 
                     continue
                 }
@@ -378,11 +433,10 @@ function initializeListener(parentElement?: HTMLElement | DocumentFragment) {
                         executeListener(getListenerForOptions(listener));
                         continue;
                     case "drop":
-                        listener.addEventListener("dragover", function (event) {
-                            event.preventDefault()
-                        })
+                        listener.addEventListener("dragover", preventDragoverDefault)
                         break;
                     case "mutation":
+                        boundMutationObservers.get(listener)?.disconnect();
                         const observer = new MutationObserver(function (mutationList, observer) {
                             executeListener(getListenerForOptions(listener))
                         });
@@ -391,10 +445,10 @@ function initializeListener(parentElement?: HTMLElement | DocumentFragment) {
                             childList: true,
                             subtree: true
                         })
+                        boundMutationObservers.set(listener, observer);
                         break;
                 }
-                listener.removeEventListener(listenerData.event, executeListener);
-                listener.addEventListener(listenerData.event, executeListener);
+                bindListenerHandler(listener, listenerData.event, executeListener as EventListener);
 
                 function executeListener(event: EventSynthetic | Event | ListenerForEventExtended) {
                     event.preventDefault();
@@ -611,14 +665,14 @@ async function updateHead(headUpdated: HTMLHeadElement): Promise<void> {
 /**
  *
  */
-function updateSiteFragment(html: string, css: string, js: string, url: string, selector: string, viewTransition?: boolean) {
+function updateSiteFragment(html: string, css: string | null, js: string | null, url: string, selector: string, viewTransition?: boolean): Promise<void> {
     const parser = new DOMParser();
     const documentUpdated = parser.parseFromString(html, "text/html");
     if (!viewTransition || typeof document.startViewTransition !== "function") {
-        void update();
-        return;
+        return update();
     }
-    document.startViewTransition(update);
+    // resolves once the DOM is updated, without waiting for the transition animation
+    return document.startViewTransition(update).updateCallbackDone;
 
     /**
      * applies the rendered fragment to the current document

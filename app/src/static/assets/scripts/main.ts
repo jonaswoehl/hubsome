@@ -570,8 +570,6 @@ for (const item of placeholder) {
     });
 }
 
-socket.on("@hubsome/client/refresh", () => console.log("REFRESHED"));
-
 const navMainToggle = document.querySelector<HTMLButtonElement>("#nav-main-toggle");
 if (!navMainToggle) {
     throw "nav main toggle not found"
