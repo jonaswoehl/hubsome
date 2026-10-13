@@ -1,7 +1,6 @@
-import type { API, Backup, ResourceUUID, SessionId, SharedTemplate } from "@src/types/index.js";
+import type { API, Backup, ResourceUUID, SessionId } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
-import { filterInternalProperty } from "@src/routes/api/shared.js";
 import hook from "@src/scripts/hook/index.js";
 
 export default async function (
@@ -29,10 +28,9 @@ export default async function (
         uuid,
         true
     );
-    if (apiData) {
-        // backup is a system resource, not a page-linked shared resource, but the
-        // filter only strips generic internal keys so it applies safely here too
-        filterInternalProperty(apiData, backupData as unknown as SharedTemplate);
-    }
-    return backupData;
+    // backup is a system resource, not a page-linked shared resource, but the
+    // filter only strips generic internal keys so it applies safely here too
+    return apiData
+        ? hook["shared/filter-internal-property"](backupData, apiData)
+        : backupData;
 }

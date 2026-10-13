@@ -174,6 +174,7 @@ import shareResolve from "./share/resolve.js";
 import shareUpdate from "./share/update.js";
 import sharedCreate from "./shared/create.js";
 import sharedDelete from "./shared/delete.js";
+import sharedFilterInternalProperty from "./shared/filter-internal-property.js";
 import sharedUpdate from "./shared/update.js";
 import sharedInitialize from "./shared/initialize.js";
 import sharedUpdatePassword from "./shared/update-password.js";
@@ -379,6 +380,7 @@ export default {
     "share/update": shareUpdate,
     "shared/create": sharedCreate,
     "shared/delete": sharedDelete,
+    "shared/filter-internal-property": sharedFilterInternalProperty,
     "shared/update": sharedUpdate,
     "shared/update-password": sharedUpdatePassword,
     "shared/initialize": sharedInitialize,

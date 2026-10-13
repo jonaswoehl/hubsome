@@ -2,10 +2,7 @@ import type { API, Article, SessionId } from "@types";
 
 import core from "@src/scripts/core/index.js";
 import locale from "@src/scripts/locale/index.js";
-import {
-    filterInternalProperty,
-    extendExtensionData
-} from "@src/routes/api/shared.js";
+import { extendExtensionData } from "@src/routes/api/shared.js";
 import hook from "@src/scripts/hook/index.js";
 
 export default async function (
@@ -61,8 +58,7 @@ export default async function (
         } catch (error) {}
     }
     await extendExtensionData(articleData, "article", query, sessionId);
-    if (apiData) {
-        filterInternalProperty(apiData, articleData);
-    }
-    return articleData;
+    return apiData
+        ? hook["shared/filter-internal-property"](articleData, apiData)
+        : articleData;
 }

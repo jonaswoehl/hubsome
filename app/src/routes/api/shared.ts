@@ -9,7 +9,6 @@ import type {
     ResourceTable,
     HTTPMethod,
     ResourceBase,
-    SharedTemplate,
     Token
 } from "@types";
 
@@ -72,63 +71,6 @@ export function getExecutionTime(referenceTimestamp?: number): string {
         // throw "no reference timestamp provided";
     }
     return `${(performance.now() - referenceTimestamp).toFixed(2)} ms`;
-}
-
-export function filterInternalProperty(
-    apiData: API,
-    resourceData: SharedTemplate
-) {
-    if (!resourceData) {
-        return;
-    }
-    // properties that are not part of the database structure but are created from core scripts
-    const internalProperty = [
-        "id",
-        "_resource",
-        "field",
-        "updated_by",
-        "created_by"
-    ];
-    for (const property of internalProperty) {
-        if (property in resourceData === false) {
-            continue;
-        }
-        delete resourceData[property];
-    }
-    if (!apiData.config.property.exclude) {
-        return;
-    }
-    filterKeys(resourceData);
-
-    /**
-     *
-     */
-    function filterKeys(item: any) {
-        if (typeof item !== "object") {
-            return;
-        }
-        for (const property in item) {
-            if (
-                apiData.config.property.exclude?.some(
-                    function (internalPropertyItem) {
-                        return (
-                            internalPropertyItem == property ||
-                            internalProperty.some(function (item) {
-                                return item == property;
-                            })
-                        );
-                    }
-                )
-            ) {
-                delete item[property];
-            } else {
-                if (typeof item[property] !== "object") {
-                    continue;
-                }
-                filterInternalProperty(apiData, item[property]);
-            }
-        }
-    }
 }
 
 export async function extendExtensionData(

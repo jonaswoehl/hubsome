@@ -1,7 +1,6 @@
-import type { API, ResourceIdentifier, ResourceUUID, SessionId, SharedTemplate, SharedTemplateRaw } from "@src/types/index.js";
+import type { API, ResourceIdentifier, ResourceUUID, SessionId, SharedTemplateRaw } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
-import { filterInternalProperty } from "@src/routes/api/shared.js";
 import hook from "@src/scripts/hook/index.js";
 
 export default async function (
@@ -27,8 +26,7 @@ export default async function (
         uuid,
         true
     );
-    if (apiData) {
-        filterInternalProperty(apiData, data as unknown as SharedTemplate);
-    }
-    return data;
+    return apiData
+        ? hook["shared/filter-internal-property"](data, apiData)
+        : data;
 }
