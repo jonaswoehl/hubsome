@@ -204,6 +204,7 @@ socket.on("@hubsome/client/set-param", (response) => {
 socket.on("@hubsome/client/render-async", (response) => {
     const target = document.querySelector(`[data-async-uuid="${response.uuid}"]`);
     if (!target) {
+        resolveRefreshDeferred(response.uuid, response.data);
         return
     }
     const htmlRange = document.createRange().createContextualFragment(response.data);
@@ -695,16 +696,102 @@ function updateSiteFragment(html: string, css: string | null, js: string | null,
     function replace(selector: string) {
         isInitialSiteLoad = false;
         const replacements: HTMLElement[] = Array.from(documentUpdated.querySelectorAll(selector));
+        const items = Array.from(document.querySelectorAll(selector));
         let index = 0;
-        for (const item of Array.from(document.querySelectorAll(selector))) {
+        for (const item of items) {
             const replacement = replacements.at(index);
             if (!replacement) {
-                throw `can not find replacement at index ${index}`
+                break;
             }
             item.replaceWith(replacement);
             initializeListener(replacement);
             initializeAsync(replacement);
             index++;
+        }
+        if (index === items.length) {
+            return;
+        }
+        // the rest is rendered inside an async block (e.g. `{{#api}}`), which the refreshed html only
+        // holds as a placeholder - it is replaced once the content of the placeholders arrives
+        const asyncUuid = Array.from(documentUpdated.querySelectorAll<HTMLElement>("[data-async-uuid]"))
+            .map(item => item.dataset.asyncUuid)
+            .filter((item): item is string => Boolean(item));
+        if (asyncUuid.length === 0) {
+            throw `can not find replacement at index ${index}`
+        }
+        deferRefresh({
+            selector,
+            url,
+            items: items.slice(index),
+            asyncUuid: new Set(asyncUuid)
+        });
+    }
+}
+
+/**
+ * a refresh whose target is rendered inside an async block - see `updateSiteFragment`
+ */
+type RefreshDeferred = {
+    selector: string;
+    url: string;
+    /** the elements still waiting for their replacement, in document order */
+    items: Element[];
+    /** the async blocks the replacements may be rendered in */
+    asyncUuid: Set<string>;
+};
+
+const refreshDeferred: Set<RefreshDeferred> = new Set();
+
+/**
+ * waits for the content of the async blocks of a refresh - the server only sends it once the
+ * client registered the placeholders
+ */
+function deferRefresh(refresh: RefreshDeferred) {
+    refreshDeferred.add(refresh);
+    socket.emit("register-async", Array.from(refresh.asyncUuid));
+}
+
+/**
+ * replaces the elements of a deferred refresh with their counterparts in the content of an async
+ * block - `uuid` is the async block that arrived, `html` its content
+ */
+function resolveRefreshDeferred(uuid: string, html: string) {
+    for (const refresh of refreshDeferred) {
+        if (!refresh.asyncUuid.delete(uuid)) {
+            continue;
+        }
+        const fragment = document.createRange().createContextualFragment(html);
+        const replacements = Array.from(fragment.querySelectorAll(refresh.selector));
+        let replaced = false;
+        while (refresh.items.length > 0 && replacements.length > 0) {
+            const item = refresh.items.shift()!;
+            const replacement = replacements.shift()!;
+            item.replaceWith(replacement);
+            initializeListener(replacement as HTMLElement);
+            initializeAsync(replacement as HTMLElement);
+            replaced = true;
+        }
+        // async blocks nested in this one may hold the rest
+        const asyncNested = Array.from(fragment.querySelectorAll<HTMLElement>("[data-async-uuid]"))
+            .map(item => item.dataset.asyncUuid)
+            .filter((item): item is string => Boolean(item));
+        if (refresh.items.length > 0 && asyncNested.length > 0) {
+            for (const item of asyncNested) {
+                refresh.asyncUuid.add(item);
+            }
+            socket.emit("register-async", asyncNested);
+        }
+        if (refresh.items.length === 0 || refresh.asyncUuid.size === 0) {
+            refreshDeferred.delete(refresh);
+            if (refresh.items.length > 0) {
+                console.error(`can not find replacement for ${refresh.selector}`);
+            }
+        }
+        if (replaced) {
+            dispatchHubsomeEvent("refresh", {
+                url: refresh.url,
+                query_selector: refresh.selector
+            });
         }
     }
 }
