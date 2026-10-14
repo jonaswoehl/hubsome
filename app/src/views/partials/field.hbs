@@ -40,7 +40,7 @@
             {{#has type "===" "media"}}
                 <div class="media-upload">
                     <div class="file-dropzone" {{on "init" "field/file/initialize" option-kind="media" option-field=this option-resource=../../this}}>
-                        <input type="file" class="hidden" {{on "input" type="transfer" name="field_media"}}>
+                        <input type="file" class="hidden" {{on "input" type="transfer" alias="field_media"}}>
                     </div>
                     <div class="icons">
                         <div class="icon-toggle" onclick="showFileInput(this)">{{{svg "icons/upload.svg" class="icon-upload"}}}</div>
@@ -54,7 +54,7 @@
             {{#has type "===" "file"}}
                 <div class="media-upload">
                     <div class="file-dropzone" {{on "init" "field/file/initialize" option-kind="file" option-field=this option-resource=../../this}}>
-                        <input type="file" class="hidden" {{on "input" type="transfer" name="field_file"}}>
+                        <input type="file" class="hidden" {{on "input" type="transfer" alias="field_file"}}>
                     </div>
                     <div class="icons">
                         <div class="icon-toggle" onclick="showFileInput(this)">{{{svg "icons/upload.svg" class="icon-upload"}}}</div>

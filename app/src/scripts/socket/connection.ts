@@ -194,6 +194,7 @@ export default function (
                 return {
                     uuid: item.uuid,
                     name: item.name,
+                    alias: item.alias,
                     event: item.event,
                     for: item.for,
                     interval: item.interval,

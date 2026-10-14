@@ -45,9 +45,9 @@
         <input type="text" name="name" placeholder="Bezeichnung">
         <button type="submit">Erstellen</button>
     </form>
-    <form id="overlay-file-create" class="overlay-static hidden" {{on "submit" (concat "file/upload-" kind) target="input" name="upload-file" option-resource=(instanceOf this) option-uuid=uuid option-type="custom" option-path=(concat root @root.connection.request.query.path)}}>
+    <form id="overlay-file-create" class="overlay-static hidden" {{on "submit" (concat "file/upload-" kind) target="input" alias="upload-file" option-resource=(instanceOf this) option-uuid=uuid option-type="custom" option-path=(concat root @root.connection.request.query.path)}}>
         <div class="file-dropzone">
-            <input type="file" class="hidden" {{on "submit" of="upload-file" type="transfer" name=kind}}>
+            <input type="file" class="hidden" {{on "submit" of="upload-file" type="transfer" alias=kind}}>
         </div>
         <label for="name">Alternativer Dateiname</label>
         <input type="text" name="name" placeholder="Dateiname">
@@ -57,12 +57,12 @@
         <input type="hidden" name="created_by" value="{{@root.session.user.uuid}}">
         <button type="submit">Hochladen</button>
     </form>
-    <form id="overlay-file-update" class="overlay-static hidden" {{#if @root.file_update}}{{on "submit" "file/update" name="update-file" target="input" option-file=@root.file_update}}{{/if}}>
+    <form id="overlay-file-update" class="overlay-static hidden" {{#if @root.file_update}}{{on "submit" "file/update" alias="update-file" target="input" option-file=@root.file_update}}{{/if}}>
         {{#with @root.file_update}}
             <button type="button" {{on "click" "file/delete" option-uuid=uuid}}>Löschen</button>
             {{#has type "===" "file"}}
                 <div class="file-dropzone">
-                    <input type="file" class="hidden" {{on "submit" of="update-file" type="transfer" name="file"}}>
+                    <input type="file" class="hidden" {{on "submit" of="update-file" type="transfer" alias="file"}}>
                 </div>
             {{/has}}
             <label for="name">Name</label>

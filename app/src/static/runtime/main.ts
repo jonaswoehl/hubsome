@@ -70,19 +70,6 @@ window.hubsome = {
     }
 }
 
-interface ListenerDataset {
-    listenerUuid: UUID;
-    listenerEvent: ListenerEvent;
-    listenerTimeout: string;
-    listenerInterval: string;
-    listenerTarget: string;
-    listenerTargetScope: string;
-    listenerName: string;
-    listenerFor: string;
-    listenerOf: string;
-    listenerType: string;
-}
-
 interface ListenerForEventExtended extends Event {
     listener: {
         trigger: UUID;
@@ -328,11 +315,21 @@ function preventDragoverDefault(event: Event) {
     event.preventDefault()
 }
 
+/**
+ * finds the listener elements in the document whose listener data matches the predicate
+ */
+function queryListenerElements(predicate: (listenerData: ListenerClientData) => boolean): HTMLElement[] {
+    return Array.from(document.querySelectorAll<HTMLElement>("[data-listener-uuid]")).filter((item) => {
+        const listenerData = item.dataset.listenerUuid ? listenerMap.get(item.dataset.listenerUuid) : undefined;
+        return listenerData ? predicate(listenerData) : false;
+    });
+}
+
 function initializeListener(parentElement?: HTMLElement | DocumentFragment) {
     const target = parentElement ?? document;
-    const listenerElements: NodeListOf<HTMLElement> = target.querySelectorAll(":scope[data-listener-uuid], [data-listener-uuid]");
+    const listenerElements: NodeListOf<HTMLElement> = target.querySelectorAll("[data-listener-uuid]");
     const listeners = Array.from(listenerElements);
-    if (target instanceof HTMLElement && target.dataset?.listenerEvent) {
+    if (target instanceof HTMLElement && target.dataset?.listenerUuid) {
         listeners.push(target)
     }
     if (listeners.length === 0) {
@@ -354,10 +351,10 @@ function initializeListener(parentElement?: HTMLElement | DocumentFragment) {
                     continue
                 }
                 if (listenerData.for) {
-                    const listenerTargetData = Array.from(listenerMap.values()).find((item) => item.name === listenerData.for);
+                    const [ listenerTarget ] = queryListenerElements((item) => item.alias === listenerData.for);
+                    if (!listenerTarget) throw `unable to find listener with name ${listenerData.for} in document`;
+                    const listenerTargetData = listenerMap.get(listenerTarget.dataset.listenerUuid!);
                     if (!listenerTargetData) throw `unable to find listener with name ${listenerData.for} in listener map`;
-                    const listenerTarget: HTMLElement | null = document.querySelector(`[data-listener-uuid="${listenerTargetData.uuid}"]`);
-                    if (!listenerTarget) throw "no listener target found"
 
                     if (!listenerTargetData.event) {
                         throw "no listener target event found"
@@ -371,7 +368,7 @@ function initializeListener(parentElement?: HTMLElement | DocumentFragment) {
                             listenerTarget.dispatchEvent(Object.assign(eventObject, {
                                 listener: {
                                     trigger: listenerUuid,
-                                    target: listener.dataset.listenerTarget ? Array.from((listenerData.target_scope === "document" ? document : listener).querySelectorAll(listener.dataset.listenerTarget)).map((item) => {
+                                    target: listenerData.target ? Array.from((listenerData.target_scope === "document" ? document : listener).querySelectorAll(listenerData.target)).map((item) => {
                                         return new TargetData(item as HTMLElement)
                                     }) : null
                                 }
@@ -494,7 +491,7 @@ function initializeListener(parentElement?: HTMLElement | DocumentFragment) {
                                 const data = new TargetData(item);
                                 switch (item.type) {
                                     case "file":
-                                        if (item.dataset.listenerType === "transfer") {
+                                        if (item.dataset.listenerUuid && listenerMap.get(item.dataset.listenerUuid)?.type === "transfer") {
                                             continue
                                         }
                                         try {
@@ -515,12 +512,11 @@ function initializeListener(parentElement?: HTMLElement | DocumentFragment) {
                                 targetCustom.push(data)
                             }
                         }
-                        const { listenerType } = target.dataset;
                         emitSocket();
-                        switch (listenerType) {
+                        switch (listenerData.type) {
                             case "transfer":
-                                if (!listenerData.name) throw "no listener name"
-                                transferTarget(target, listenerData.name);
+                                if (!listenerData.alias) throw "no listener name for the transfer"
+                                transferTarget(target, listenerData.alias);
                                 return;
                         }
 
@@ -547,20 +543,21 @@ function initializeListener(parentElement?: HTMLElement | DocumentFragment) {
                             }
                         }
 
-                        const targetListenerName = target.dataset.listenerName;
-                        if (targetListenerName) {
-                            const listenerOf: NodeListOf<HTMLElement> = document.querySelectorAll(`[data-listener-of="${targetListenerName}"][data-listener-event="${target.dataset.listenerEvent}"]`);
-                            for (const item of Array.from(listenerOf)) {
-                                const { listenerUuid, listenerType, listenerName } = item.dataset as unknown as ListenerDataset;
-                                switch (listenerType) {
+                        // listeners declared with `of`, which are executed along with this listener
+                        const listenerName = listenerData.alias;
+                        if (listenerName) {
+                            const listenerOf = queryListenerElements((item) => item.of === listenerName && item.event === listenerData.event);
+                            for (const item of listenerOf) {
+                                const listenerOfData = listenerMap.get(item.dataset.listenerUuid!)!;
+                                switch (listenerOfData.type) {
                                     case "transfer":
-                                        if (!listenerName) {
+                                        if (!listenerOfData.alias) {
                                             throw "unable to find listener name"
                                         }
-                                        transferTarget(item as HTMLInputElement, listenerName);
+                                        transferTarget(item as HTMLInputElement, listenerOfData.alias);
                                         break;
                                     default:
-                                        emitSocket(listenerUuid);
+                                        emitSocket(listenerOfData.uuid as UUID);
                                         break;
                                 }
                             }

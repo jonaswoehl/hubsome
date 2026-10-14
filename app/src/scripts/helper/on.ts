@@ -57,6 +57,7 @@ export default function (
         const listenerClientData: ListenerServerData = {
             uuid,
             name: listener,
+            alias: options.hash.alias ?? null,
             event,
             target: options.hash.target ?? null,
             target_scope: options.hash.target_scope ?? null,

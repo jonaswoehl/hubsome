@@ -148,9 +148,9 @@
             <section id="theme-upload" class="tile">
                 <h1>Themes verwalten</h1>
                 <h2>Upload</h2>
-                <form {{on "submit" "file/upload-theme" name="upload-theme"}}>
+                <form {{on "submit" "file/upload-theme" alias="upload-theme"}}>
                     <div class="file-dropzone">
-                        <input type="file" class="hidden" {{on "submit" of="upload-theme" type="transfer" name="theme"}}>
+                        <input type="file" class="hidden" {{on "submit" of="upload-theme" type="transfer" alias="theme"}}>
                     </div>
                     <button type="submit">Hochladen</button>
                 </form>

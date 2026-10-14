@@ -472,7 +472,7 @@
 {{/if}}
 
 {{#insert "overlay"}}
-    <form id="overlay-{{resource_string}}-create" class="overlay-static hidden" {{on "submit" (concat resource_string "/create") target=":is(input, select)[name]" name=(concat resource_string "-create") option-resource_alias=resource_alias}}>
+    <form id="overlay-{{resource_string}}-create" class="overlay-static hidden" {{on "submit" (concat resource_string "/create") target=":is(input, select)[name]" alias=(concat resource_string "-create") option-resource_alias=resource_alias}}>
         <h2>{{terminology type="resource" term=resource_string alias=resource_alias}} erstellen</h2>
         {{> overlay/resource-add}}
         <button type="submit" {{on "click" for=(concat resource_string "-create")}} class="icon-toggle">
@@ -480,9 +480,9 @@
             <span>{{terminology type="resource" term=resource_string alias=resource_alias}} erstellen</span>
         </button>
     </form>
-    <form id="overlay-{{resource_string}}-import" class="overlay-static overlay-import {{#unless resource_import_validate}}hidden{{/unless}}" {{on "submit" "shared/import" name="shared-import" option-action="create" option-resource=resource_string option-import_uuid=resource_import_validate.uuid}}>
+    <form id="overlay-{{resource_string}}-import" class="overlay-static overlay-import {{#unless resource_import_validate}}hidden{{/unless}}" {{on "submit" "shared/import" alias="shared-import" option-action="create" option-resource=resource_string option-import_uuid=resource_import_validate.uuid}}>
         <div class="file-dropzone" {{on "init" "shared/import" option-resource=resource_string}}>
-            <input type="file" class="hidden" {{on "input" type="transfer" name=(concat "import/" resource_string)}}>
+            <input type="file" class="hidden" {{on "input" type="transfer" alias=(concat "import/" resource_string)}}>
         </div>
         {{#with resource_import_validate}}
             <table>
@@ -502,7 +502,7 @@
             <button type="submit">{{terminology type="resource" term=resource_string}} importieren</button>
         {{/with}}
     </form>
-    <form id="overlay-{{resource_string}}-export" class="overlay-static overlay-export hidden" {{on "submit" "shared/export" target=":is(input, select)[name]" name="shared-export" option-resource=resource_string option-resource_alias=resource_alias}}>
+    <form id="overlay-{{resource_string}}-export" class="overlay-static overlay-export hidden" {{on "submit" "shared/export" target=":is(input, select)[name]" alias="shared-export" option-resource=resource_string option-resource_alias=resource_alias}}>
         <section>
             <p>
                 Es sind <span id="export-amount">0</span> Element(e) zum Export ausgewählt.

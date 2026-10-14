@@ -13,7 +13,7 @@
         <span>Änderungen speichern</span>
     </button>
     {{#insert "overlay"}}
-        <form id="overlay-{{instanceOf this}}-delete" class="overlay-static overlay-confirm hidden" {{on "submit" (concat (instanceOf this) "/delete") option-uuid=uuid option-resource_alias=(instanceOf this type="prefer_alias") target="input" name=(concat (instanceOf this) "-delete")}}>
+        <form id="overlay-{{instanceOf this}}-delete" class="overlay-static overlay-confirm hidden" {{on "submit" (concat (instanceOf this) "/delete") option-uuid=uuid option-resource_alias=(instanceOf this type="prefer_alias") target="input" alias=(concat (instanceOf this) "-delete")}}>
             <h2>Möchten Sie {{terminology type="resource" term=(instanceOf this) alias=resource_alias}} wirklich löschen?</h2>
             <p>Das Löschen kann im Anschluss nicht mehr rückgänig gemacht werden.</p>
             {{#has (instanceOf this) "regex" "api|article|business|cookie|country|field|global|navigation|policy|resource|role|script|tag|tax_rate|template|unit"}}
@@ -46,9 +46,9 @@
         {{{avatar first_initial=first_name last_initial=last_name size="m" resource_group=_resource resource_uuid=uuid update=true}}}
     {{/has}}
     {{#insert "overlay"}}
-        <form id="overlay-avatar-upload" class="overlay overlay-static hidden" {{on "submit" "file/upload-media" target="input" name="upload-file" option-resource=(instanceOf this) option-resource_alias=(instanceOf this type="alias") option-uuid=uuid option-type="avatar"}}>
+        <form id="overlay-avatar-upload" class="overlay overlay-static hidden" {{on "submit" "file/upload-media" target="input" alias="upload-file" option-resource=(instanceOf this) option-resource_alias=(instanceOf this type="alias") option-uuid=uuid option-type="avatar"}}>
             <div class="file-dropzone">
-                <input type="file" class="hidden" {{on "submit" of="upload-file" type="transfer" name="media"}}>
+                <input type="file" class="hidden" {{on "submit" of="upload-file" type="transfer" alias="media"}}>
                 {{#media type="avatar" format="png"}}
                     <button {{on "click" "file/delete" option-uuid=uuid}}>Löschen</button>
                     <img src="{{url}}">

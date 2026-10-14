@@ -202,6 +202,8 @@ export interface ListenerData {
 export interface ListenerClientData {
     uuid: string;
     name: string | null;
+    /** the `alias` option of the template, referenced by `for` and `of` of other listeners and used as receive route for transfers */
+    alias: string | null;
     event: ListenerEvent;
     target: string | null;
     target_scope: string | null;

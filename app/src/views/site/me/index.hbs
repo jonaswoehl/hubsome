@@ -14,7 +14,7 @@
         </div>
     </section>
 {{/with}}
-<form id="setting-backend-update-theme" class="content-slider" {{on "submit" "setting/backend/update-theme" target="select" name="update-theme"}}>
+<form id="setting-backend-update-theme" class="content-slider" {{on "submit" "setting/backend/update-theme" target="select" alias="update-theme"}}>
     <nav>
         <div {{#with "look"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Erscheinungsbild</div>
         <div {{#with "security"}}{{on "click" "shared/set" option-key="tab" option-value=this option-query="true" option-refresh=false}} {{#has @root.connection.request.query.tab "===" this}}class="active"{{/has}}{{/with}}>Sicherheit</div>

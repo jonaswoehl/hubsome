@@ -10,7 +10,7 @@
 {{#insert "overlay"}}
     <div id="overlay-backup-restore" class="overlay overlay-static">
         <div class="file-dropzone" {{on "init" "backup/initialize"}}>
-            <input type="file" class="hidden" {{on "input" type="transfer" name="backup_restore_initialize"}}>
+            <input type="file" class="hidden" {{on "input" type="transfer" alias="backup_restore_initialize"}}>
         </div>
 
         {{#with backup_validation}}

@@ -29,7 +29,7 @@
                     <section class="tile">
                         <div class="file-dropzone">
                             <img src="{{media type="cover" size="m"}}" alt="">
-                            <input type="file" {{on "input" "file/upload-media" type="transfer" name="media" option-resource=(instanceOf this) option-uuid=uuid option-type="cover"}}>
+                            <input type="file" {{on "input" "file/upload-media" type="transfer" alias="media" option-resource=(instanceOf this) option-uuid=uuid option-type="cover"}}>
                         </div>
                     </section>
                     <section>

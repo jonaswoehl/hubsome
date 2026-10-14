@@ -178,7 +178,7 @@
             <div></div>
             <div></div>
         </button>
-        <form id="search-main" {{on "submit" "shared/search" target="input" name="search-main"}}>
+        <form id="search-main" {{on "submit" "shared/search" target="input" alias="search-main"}}>
             <div id="search-main-input">
                 <input type="search" name="query" placeholder="Suchbegriff eingeben" {{on "input" for="search-main" timeout=500}}>
                 {{{svg "icons/search.svg" class="icon icon-toggle icon-search"}}}
