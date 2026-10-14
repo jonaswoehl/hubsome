@@ -4,6 +4,8 @@ import type { API, APIConfigProperty, ResourceIdentifier } from "@src/types/inde
 const internalProperty = new Set([
     "id",
     "_resource",
+    "_resource_alias",
+    "has_password",
     "field",
     "updated_by",
     "created_by"
