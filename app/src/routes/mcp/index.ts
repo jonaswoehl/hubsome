@@ -70,9 +70,9 @@ function assertResourcePermission(
  * serializes resource data for a tool response, stripped of internal and excluded
  * properties (recursively, including extended resources) to keep the payload small
  */
-function stringifyFiltered(apiData: API, data: unknown): string {
+function stringifyFiltered(apiData: API, resource: ResourceIdentifier, data: unknown): string {
     return JSON.stringify(
-        hook["utility/filter-internal-property"](data, apiData),
+        hook["utility/filter-internal-property"](data, apiData, { resource }),
         null,
         2
     );
@@ -415,7 +415,7 @@ function registerCustomResourceTools(server: McpServer, apiData: API): void {
                     content: [
                         {
                             type: "text",
-                            text: stringifyFiltered(apiData, items)
+                            text: stringifyFiltered(apiData, resourceCode, items)
                         }
                     ]
                 };
@@ -463,7 +463,7 @@ function registerCustomResourceTools(server: McpServer, apiData: API): void {
                     content: [
                         {
                             type: "text",
-                            text: stringifyFiltered(apiData, item)
+                            text: stringifyFiltered(apiData, resourceCode, item)
                         }
                     ]
                 };
@@ -493,7 +493,7 @@ function registerCustomResourceTools(server: McpServer, apiData: API): void {
                     content: [
                         {
                             type: "text",
-                            text: stringifyFiltered(apiData, created)
+                            text: stringifyFiltered(apiData, resourceCode, created)
                         }
                     ]
                 };
@@ -529,7 +529,7 @@ function registerCustomResourceTools(server: McpServer, apiData: API): void {
                     content: [
                         {
                             type: "text",
-                            text: stringifyFiltered(apiData, updated)
+                            text: stringifyFiltered(apiData, resourceCode, updated)
                         }
                     ]
                 };
@@ -597,7 +597,7 @@ function registerTools(server: McpServer, apiData: API): void {
                 content: [
                     {
                         type: "text",
-                        text: stringifyFiltered(apiData, filtered.map(summarizePage))
+                        text: stringifyFiltered(apiData, "page", filtered.map(summarizePage))
                     }
                 ]
             };
@@ -622,7 +622,7 @@ function registerTools(server: McpServer, apiData: API): void {
                 content: [
                     {
                         type: "text",
-                        text: stringifyFiltered(apiData, detailPage(page))
+                        text: stringifyFiltered(apiData, "page", detailPage(page))
                     }
                 ]
             };
@@ -657,7 +657,7 @@ function registerTools(server: McpServer, apiData: API): void {
                 content: [
                     {
                         type: "text",
-                        text: stringifyFiltered(apiData, detailPage(page))
+                        text: stringifyFiltered(apiData, "page", detailPage(page))
                     }
                 ]
             };
@@ -700,7 +700,7 @@ function registerTools(server: McpServer, apiData: API): void {
                 content: [
                     {
                         type: "text",
-                        text: stringifyFiltered(apiData, detailPage(page))
+                        text: stringifyFiltered(apiData, "page", detailPage(page))
                     }
                 ]
             };
@@ -755,7 +755,7 @@ function registerTools(server: McpServer, apiData: API): void {
                 content: [
                     {
                         type: "text",
-                        text: stringifyFiltered(apiData, posts.map(summarizePost))
+                        text: stringifyFiltered(apiData, "post", posts.map(summarizePost))
                     }
                 ]
             };
@@ -780,7 +780,7 @@ function registerTools(server: McpServer, apiData: API): void {
                 content: [
                     {
                         type: "text",
-                        text: stringifyFiltered(apiData, detailPost(post))
+                        text: stringifyFiltered(apiData, "post", detailPost(post))
                     }
                 ]
             };
@@ -817,7 +817,7 @@ function registerTools(server: McpServer, apiData: API): void {
                 content: [
                     {
                         type: "text",
-                        text: stringifyFiltered(apiData, detailPost(post))
+                        text: stringifyFiltered(apiData, "post", detailPost(post))
                     }
                 ]
             };
@@ -862,7 +862,7 @@ function registerTools(server: McpServer, apiData: API): void {
                 content: [
                     {
                         type: "text",
-                        text: stringifyFiltered(apiData, detailPost(post))
+                        text: stringifyFiltered(apiData, "post", detailPost(post))
                     }
                 ]
             };

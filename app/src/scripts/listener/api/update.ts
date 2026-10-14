@@ -30,7 +30,8 @@ export default async function (target: ListenerTarget[], options: ListenerOption
                     }
                 },
                 property: {
-                    exclude: []
+                    mode: "exclude",
+                    key: []
                 },
                 resource: structuredClone(configTemplate.resource)
             },
@@ -77,6 +78,61 @@ export default async function (target: ListenerTarget[], options: ListenerOption
         for (const item of target) {
             if (!item.attributes.name) {
                 continue
+            }
+            // whether the keys below are the only ones returned or the ones removed from every api response
+            if (item.attributes.name === "property_mode") {
+                if (item.value !== "include" && item.value !== "exclude") {
+                    continue
+                }
+                apiData.config.property.mode = item.value;
+                continue;
+            }
+            // comma separated property keys, see `property_mode`
+            if (item.attributes.name === "property_key") {
+                if (typeof item.value !== "string") {
+                    continue
+                }
+                const key = item.value
+                    .split(",")
+                    .map((property) => property.trim())
+                    .filter((property) => property !== "");
+                apiData.config.property.key = Array.from(new Set(key));
+                continue;
+            }
+            // property settings per resource, custom endpoint and custom resource, replacing the global ones if a mode is selected
+            if (
+                item.attributes.name.startsWith("property_mode_") ||
+                item.attributes.name.startsWith("property_key_")
+            ) {
+                const isMode = item.attributes.name.startsWith("property_mode_");
+                const propertyResource = item.attributes.name.replace(
+                    isMode ? "property_mode_" : "property_key_",
+                    ""
+                );
+                const resourceConfig = apiData.config.resource[propertyResource];
+                if (!resourceConfig) {
+                    continue
+                }
+                resourceConfig.property ??= {
+                    mode: null,
+                    key: null
+                };
+                if (typeof item.value !== "string") {
+                    continue
+                }
+                if (isMode) {
+                    resourceConfig.property.mode =
+                        item.value === "include" || item.value === "exclude"
+                            ? item.value
+                            : null;
+                    continue
+                }
+                const key = item.value
+                    .split(",")
+                    .map((property) => property.trim())
+                    .filter((property) => property !== "");
+                resourceConfig.property.key = Array.from(new Set(key));
+                continue;
             }
             if (activeRegex.test(item.attributes.name)) {
                 const activeResource = item.attributes.name.replace(

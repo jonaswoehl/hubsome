@@ -20,13 +20,18 @@ export class InitConfig {
             }
         };
         this.property = {
-            exclude: null
+            mode: "exclude",
+            key: null
         };
         this.resource = {
             article: {
                 active: true,
                 filter: {
                     query: null
+                },
+                property: {
+                    mode: null,
+                    key: null
                 },
                 permission: {
                     create: true,
@@ -40,6 +45,10 @@ export class InitConfig {
                 filter: {
                     query: null
                 },
+                property: {
+                    mode: null,
+                    key: null
+                },
                 permission: {
                     create: true,
                     read: true,
@@ -51,6 +60,10 @@ export class InitConfig {
                 active: true,
                 filter: {
                     query: null
+                },
+                property: {
+                    mode: null,
+                    key: null
                 },
                 permission: {
                     create: true,
@@ -64,6 +77,10 @@ export class InitConfig {
                 filter: {
                     query: null
                 },
+                property: {
+                    mode: null,
+                    key: null
+                },
                 permission: {
                     create: true,
                     read: true,
@@ -75,6 +92,10 @@ export class InitConfig {
                 active: true,
                 filter: {
                     query: null
+                },
+                property: {
+                    mode: null,
+                    key: null
                 },
                 permission: {
                     create: true,
@@ -103,6 +124,10 @@ export function mergeResourceDefault(
             active: true,
             filter: {
                 query: null
+            },
+            property: {
+                mode: null,
+                key: null
             },
             permission: {
                 create: true,
@@ -184,10 +209,18 @@ export async function update(apiData: APIUpdate): Promise<void> {
         updated_by
     } = apiData;
     if (
-        Array.isArray(config.property.exclude) &&
-        config.property.exclude.length === 0
+        Array.isArray(config.property.key) &&
+        config.property.key.length === 0
     ) {
-        config.property.exclude = null;
+        config.property.key = null;
+    }
+    for (const resourceConfig of Object.values(config.resource)) {
+        if (
+            Array.isArray(resourceConfig.property?.key) &&
+            resourceConfig.property.key.length === 0
+        ) {
+            resourceConfig.property.key = null;
+        }
     }
     await connection.query(
         "UPDATE api SET name = $1, description = $2, rate_limit = $3, resource = $4, resource_uuid = $5, config = $6, active = $7, updated_by = $8 WHERE uuid = $9",

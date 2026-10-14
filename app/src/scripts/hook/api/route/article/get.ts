@@ -59,6 +59,6 @@ export default async function (
     }
     await extendExtensionData(articleData, "article", query, sessionId);
     return apiData
-        ? hook["utility/filter-internal-property"](articleData, apiData)
+        ? hook["utility/filter-internal-property"](articleData, apiData, { resource: "article" })
         : articleData;
 }

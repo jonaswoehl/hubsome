@@ -1,6 +1,7 @@
 import type { API, Extension, HTTPMethod, SessionId } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
+import hook from "@src/scripts/hook/index.js";
 import { processData } from "./process-result.js";
 
 import { Status } from "@src/scripts/shared/status.js";
@@ -110,8 +111,8 @@ export default async function (
     ) {
         throw new Status(403);
     }
+    const resourceKey = getApiCustomEndpointResourceKey(definition);
     if (apiData) {
-        const resourceKey = getApiCustomEndpointResourceKey(definition);
         const action = getApiCustomEndpointAction(httpMethod);
         if (!apiData.config.resource[resourceKey]?.permission[action]) {
             throw `permission for action '${action}' on resource '${resourceKey}' not found`;
@@ -141,7 +142,15 @@ export default async function (
         contextSession,
         contextExtension
     );
-    const dataProcessed = processData(responseData, optionsWithParam);
+    let dataProcessed = processData(responseData, optionsWithParam);
+    // requests authenticated with an api key only receive the properties allowed by its settings
+    // the internal properties are kept, since the extension decides on the shape of its response
+    if (apiData) {
+        dataProcessed = hook["utility/filter-internal-property"](dataProcessed, apiData, {
+            resource: resourceKey,
+            internal: false
+        });
+    }
     if (definition.id) {
         return { [definition.id]: dataProcessed };
     }

@@ -63,6 +63,7 @@
                                 <th>Bearbeiten</th>
                                 <th>Löschen</th>
                                 <th>Filter Query</th>
+                                <th>Felder</th>
                                 <th>Ressourcen</th>
                             </tr>
                             {{> resource-row resource="article"}}
@@ -70,6 +71,16 @@
                             {{> resource-row resource="order"}}
                             {{> resource-row resource="page"}}
                             {{> resource-row resource="post"}}
+                            {{#*inline "property-cell"}}
+                                <td>
+                                    <select name="{{concat "property_mode_" resource}}">
+                                        <option value="" {{#unless property.mode}}selected{{/unless}}>Global</option>
+                                        <option value="exclude" {{#has property.mode "===" "exclude"}}selected{{/has}}>Ausschließen</option>
+                                        <option value="include" {{#has property.mode "===" "include"}}selected{{/has}}>Nur ausgeben</option>
+                                    </select>
+                                    <input type="text" name="{{concat "property_key_" resource}}" value="{{#if property.key}}{{array "join" property.key separator=", "}}{{/if}}" placeholder="z. B. email, phone">
+                                </td>
+                            {{/inline}}
                             {{#*inline "resource-row"}}
                                 <tr>
                                     <td>{{terminology type="resource" term=resource}}</td>
@@ -80,6 +91,7 @@
                                         <td><input type="checkbox" name="{{concat "resource_permission_update_" ../resource}}" {{#if permission.update}}checked{{/if}}></td>
                                         <td><input type="checkbox" name="{{concat "resource_permission_delete_" ../resource}}" {{#if permission.delete}}checked{{/if}}></td>
                                         <td><input type="text" name="{{concat "filter_query_" ../resource}}" value="{{filter.query}}"></td>
+                                        {{> property-cell resource=../resource property=property}}
                                     {{/with}}
                                     <td>{{> input/multi-select name=(concat "resource_" resource) option=(lookup @root resource) result=(lookup this resource)}}</td>
                                 </tr>
@@ -97,6 +109,7 @@
                                 <th>Bearbeiten</th>
                                 <th>Löschen</th>
                                 <th>Filter Query</th>
+                                <th>Felder</th>
                             </tr>
                             {{#foreach @root.api_custom_endpoint_resource}}
                                 {{> resource-row-custom resource=this config=../config}}
@@ -111,12 +124,14 @@
                                         <td><input type="checkbox" name="{{concat "resource_permission_update_" ../resource}}" {{#if permission.update}}checked{{/if}}></td>
                                         <td><input type="checkbox" name="{{concat "resource_permission_delete_" ../resource}}" {{#if permission.delete}}checked{{/if}}></td>
                                         <td><input type="text" name="{{concat "filter_query_" ../resource}}" value="{{filter.query}}"></td>
+                                        {{> property-cell resource=../resource property=property}}
                                     {{else}}
                                         <td><input type="checkbox" name="{{concat "resource_permission_create_" resource}}"></td>
                                         <td><input type="checkbox" name="{{concat "resource_permission_read_" resource}}"></td>
                                         <td><input type="checkbox" name="{{concat "resource_permission_update_" resource}}"></td>
                                         <td><input type="checkbox" name="{{concat "resource_permission_delete_" resource}}"></td>
                                         <td><input type="text" name="{{concat "filter_query_" resource}}"></td>
+                                        {{> property-cell resource=resource}}
                                     {{/with}}
                                 </tr>
                             {{/inline}}
@@ -133,6 +148,7 @@
                                 <th>Bearbeiten</th>
                                 <th>Löschen</th>
                                 <th>Filter Query</th>
+                                <th>Felder</th>
                                 <th>Ressourcen</th>
                             </tr>
                             {{#foreach @root.api_resource_code_all}}
@@ -148,17 +164,29 @@
                                         <td><input type="checkbox" name="{{concat "resource_permission_update_" ../resource}}" {{#if permission.update}}checked{{/if}}></td>
                                         <td><input type="checkbox" name="{{concat "resource_permission_delete_" ../resource}}" {{#if permission.delete}}checked{{/if}}></td>
                                         <td><input type="text" name="{{concat "filter_query_" ../resource}}" value="{{filter.query}}"></td>
+                                        {{> property-cell resource=../resource property=property}}
                                     {{else}}
                                         <td><input type="checkbox" name="{{concat "resource_permission_create_" resource}}"></td>
                                         <td><input type="checkbox" name="{{concat "resource_permission_read_" resource}}"></td>
                                         <td><input type="checkbox" name="{{concat "resource_permission_update_" resource}}"></td>
                                         <td><input type="checkbox" name="{{concat "resource_permission_delete_" resource}}"></td>
                                         <td><input type="text" name="{{concat "filter_query_" resource}}"></td>
+                                        {{> property-cell resource=resource}}
                                     {{/with}}
                                     <td>{{> input/multi-select name=(concat "resource_" resource) option=(lookup @root resource) result=(lookup api resource)}}</td>
                                 </tr>
                             {{/inline}}
                         </table>
+                    </section>
+                    <section class="tile">
+                        <h2>Felder</h2>
+                        <label for="property_mode">Modus</label>
+                        <select name="property_mode">
+                            <option value="exclude" {{#has config.property.mode "!==" "include"}}selected{{/has}}>Nur diese Felder ausschließen</option>
+                            <option value="include" {{#has config.property.mode "===" "include"}}selected{{/has}}>Nur diese Felder ausgeben</option>
+                        </select>
+                        <label for="property_key">Felder</label>
+                        <input type="text" name="property_key" value="{{#if config.property.key}}{{array "join" config.property.key separator=", "}}{{/if}}" placeholder="z. B. email, phone">
                     </section>
                 </div>
                 {{!-- Kategorisierung --}}

@@ -27,6 +27,6 @@ export default async function (
         true
     );
     return apiData
-        ? hook["utility/filter-internal-property"](data, apiData)
+        ? hook["utility/filter-internal-property"](data, apiData, { resource: resourceCode })
         : data;
 }

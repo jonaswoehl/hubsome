@@ -1505,11 +1505,32 @@ export interface APIConfigPermission {
     delete: boolean;
 }
 
+/**
+ * controls which properties of a resource are part of an api response
+ * - `exclude`: the listed keys are removed on every level, including nested resources
+ * - `include`: only the listed keys of the returned resources are kept, the values of these keys are returned as a whole
+ */
+export interface APIConfigProperty {
+    mode: "include" | "exclude";
+    key: string[] | null;
+}
+
+/**
+ * property settings of a single resource or custom endpoint
+ * - without a mode the global setting in `config.property` applies
+ * - with a mode it replaces the global setting for this resource
+ */
+export interface APIConfigResourceProperty {
+    mode: APIConfigProperty["mode"] | null;
+    key: APIConfigProperty["key"];
+}
+
 export interface APIConfigResource {
     active: boolean;
     filter: {
         query: string | null;
     };
+    property: APIConfigResourceProperty;
     permission: APIConfigPermission;
 }
 
@@ -1535,9 +1556,7 @@ export interface API extends APIRaw {
         access: {
             permission: APIConfigPermission;
         };
-        property: {
-            exclude?: string[] | null;
-        };
+        property: APIConfigProperty;
         resource: Record<ResourceIdentifier, APIConfigResource>;
     };
     _resource: "api";

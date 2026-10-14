@@ -1,4 +1,4 @@
-import type { API } from "@src/types/index.js";
+import type { API, APIConfigProperty, ResourceIdentifier } from "@src/types/index.js";
 
 // properties that are not part of the database structure but are created from core scripts
 const internalProperty = new Set([
@@ -11,21 +11,39 @@ const internalProperty = new Set([
 
 /**
  * returns a copy of the given resource data without internal properties and
- * without the properties excluded via `apiData.config.property.exclude`
+ * filtered by the property settings of the api key - the settings of the given resource
+ * (`apiData.config.resource[resource].property`) if it has a mode, otherwise the global
+ * ones (`apiData.config.property`)
  * - works recursively, so extended resources (e.g. tags, collections, authors or
  *   extension data) nested in objects or arrays are filtered as well
  * - internal properties are removed from the root and every nested resource
- *   (object carrying a `uuid`), excluded properties are removed on every level
+ *   (object carrying a `uuid`)
+ * - mode `exclude`: the listed keys are removed on every level
+ * - mode `include`: only the listed keys of the returned resources are kept - the passed
+ *   object or, if an array is passed, each of its items - their values are kept as a whole
  * - the passed data is not modified, so cache references can be passed safely
  * - `apiData` is optional, without it only the internal properties are removed
  */
 export default function <T>(
     resourceData: T,
-    apiData?: API | null
+    apiData?: API | null,
+    options?: {
+        /** the resource or custom endpoint key, whose property settings apply */
+        resource?: ResourceIdentifier | null;
+        /** wether the internal properties are removed, defaults to `true` */
+        internal?: boolean;
+    }
 ): T {
-    const exclude = new Set(apiData?.config.property.exclude ?? []);
+    const { mode, key } = getPropertyConfig() ?? {};
+    const removeInternal = options?.internal ?? true;
+    const exclude = new Set(mode === "exclude" ? (key ?? []) : []);
+    const include = mode === "include" && key && key.length > 0 ? new Set(key) : null;
     const seen = new WeakSet<object>();
-    return filter(resourceData, true) as T;
+    return (
+        Array.isArray(resourceData)
+            ? resourceData.map(item => filter(item, true))
+            : filter(resourceData, true)
+    ) as T;
 
     function filter(item: unknown, isRoot = false): unknown {
         if (Array.isArray(item)) {
@@ -38,15 +56,34 @@ export default function <T>(
         const isResource = isRoot || typeof item.uuid === "string";
         const result: Record<string, unknown> = {};
         for (const [property, value] of Object.entries(item)) {
+            if (isRoot && include && !include.has(property)) {
+                continue;
+            }
             if (exclude.has(property)) {
                 continue;
             }
-            if (isResource && internalProperty.has(property)) {
+            if (removeInternal && isResource && internalProperty.has(property)) {
                 continue;
             }
             result[property] = filter(value);
         }
         return result;
+    }
+
+    function getPropertyConfig(): Partial<APIConfigProperty> | null {
+        if (!apiData) {
+            return null;
+        }
+        const resourceProperty = options?.resource
+            ? apiData.config.resource[options.resource]?.property
+            : null;
+        if (resourceProperty?.mode) {
+            return {
+                mode: resourceProperty.mode,
+                key: resourceProperty.key
+            };
+        }
+        return apiData.config.property ?? null;
     }
 
     function isPlainObject(item: unknown): item is Record<string, unknown> {

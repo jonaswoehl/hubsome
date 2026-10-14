@@ -31,6 +31,6 @@ export default async function (
     // backup is a system resource, not a page-linked shared resource, but the
     // filter only strips generic internal keys so it applies safely here too
     return apiData
-        ? hook["utility/filter-internal-property"](backupData, apiData)
+        ? hook["utility/filter-internal-property"](backupData, apiData, { resource: "backup" })
         : backupData;
 }
