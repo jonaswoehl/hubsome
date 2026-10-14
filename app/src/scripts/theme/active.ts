@@ -3,6 +3,7 @@ import type {
     Extension,
     ExtensionImport,
     HTTPMethod,
+    HttpRouteCallback,
     ListenerFrontend,
     ResourceUUID,
     Setting,
@@ -412,6 +413,72 @@ export async function initializeExtensionToDatabase(
             console.log(error);
         }
     }
+}
+
+type HttpRouteDefinition = {
+    /** the path prefix, without a trailing slash, e.g. "/caldav" */
+    prefix: string;
+    callback: HttpRouteCallback;
+    extension_uuid: ResourceUUID;
+};
+
+/** the raw http routes extensions registered at runtime - see `http.register` of the shared context */
+const httpRouteRegistered: HttpRouteDefinition[] = [];
+
+/**
+ * registers a raw http route for the given extension
+ */
+export function registerHttpRoute(
+    extensionCode: string,
+    prefix: string,
+    callback: HttpRouteCallback
+): void {
+    const extensionItem = core.cache.core.getResourceByKey<Extension>(
+        "extension",
+        "code",
+        extensionCode
+    );
+    const prefixNormalized = `/${prefix.replace(/^\/+|\/+$/g, "")}`;
+    if (prefixNormalized === "/") {
+        throw "a http route needs a prefix, it can not take over every request";
+    }
+    if (httpRouteRegistered.some(item => item.prefix === prefixNormalized)) {
+        throw `the http route ${prefixNormalized} is already registered`;
+    }
+    httpRouteRegistered.push({
+        prefix: prefixNormalized,
+        callback,
+        extension_uuid: extensionItem.uuid
+    });
+}
+
+/**
+ * clears all registered raw http routes
+ */
+export function clearHttpRouteRegistered(): void {
+    httpRouteRegistered.length = 0;
+}
+
+/**
+ * the raw http route a request path falls under - the longest matching prefix wins
+ */
+export function matchHttpRoute(path: string): { definition: HttpRouteDefinition; path: string } | null {
+    let match: HttpRouteDefinition | null = null;
+    for (const item of httpRouteRegistered) {
+        if (path !== item.prefix && !path.startsWith(`${item.prefix}/`)) {
+            continue;
+        }
+        if (!match || item.prefix.length > match.prefix.length) {
+            match = item;
+        }
+    }
+    if (!match) {
+        return null;
+    }
+    return {
+        definition: match,
+        path: path.slice(match.prefix.length) || "/"
+    };
 }
 
 type ApiCustomEndpointDefinition = {

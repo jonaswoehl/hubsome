@@ -378,6 +378,36 @@ export interface CoreConfig {
     ssh2: SSH2Config;
 }
 
+/**
+ * a request handed to a route an extension registered with `http.register` - unlike an api endpoint
+ * it is passed on as it arrived: any method, the headers and the raw body
+ */
+export interface HttpRouteRequest {
+    /** the http method in upper case, e.g. "PROPFIND" */
+    method: string;
+    /** the path below the prefix the route was registered with - always starting with "/" */
+    path: string;
+    /** the whole path of the request, prefix included */
+    path_full: string;
+    query: Record<string, string>;
+    /** the headers with lower case names, repeated ones joined by ", " */
+    headers: Record<string, string>;
+    /** the body as text, an empty string for a request without one */
+    body: string;
+    /** where the request was sent to, e.g. "https://example.com" - to build absolute links */
+    origin: string;
+}
+
+export interface HttpRouteResponse {
+    status: number;
+    headers?: Record<string, string>;
+    body?: string | Buffer | null;
+}
+
+export type HttpRouteCallback = (
+    request: HttpRouteRequest
+) => HttpRouteResponse | Promise<HttpRouteResponse>;
+
 export interface ContextShared {
     api: {
         /** executes a previously registered api endpoint */
@@ -395,6 +425,17 @@ export interface ContextShared {
                 restricted: boolean;
                 internal: boolean;
             }
+        ) => void;
+    };
+    http: {
+        /**
+         * answers every request below a path prefix (e.g. "/caldav") with a callback of the extension,
+         * whatever its method. it runs ahead of the session and of every other route, so the request
+         * neither gets a session nor a cookie - the callback authenticates on its own, if at all
+         */
+        register: (
+            prefix: string,
+            callback: HttpRouteCallback
         ) => void;
     };
     /** allows listening for internal cache events */

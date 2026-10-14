@@ -14,6 +14,11 @@ const {
     https: serverHttps 
 } = await core.server.https.create(app);
 
+// the raw http routes of the extensions come first: their requests are answered without a session,
+// so a client polling one of them (e.g. a calendar app) does not leave a session behind every time
+import httpRoute from "./routes/functional/http.js";
+httpRoute(app);
+
 // session needs to be defined before the routes so it is available for them
 import session from "./scripts/session/setup/index.js";
 session(app);

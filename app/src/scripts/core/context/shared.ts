@@ -17,7 +17,7 @@ import database from "@src/scripts/database/index.js";
 import hook from "@src/scripts/hook/index.js";
 import session from "@src/scripts/session/index.js";
 import core from "@src/scripts/core/index.js";
-import { registerApiCustomEndpoint } from "@src/scripts/theme/active.js";
+import { registerApiCustomEndpoint, registerHttpRoute } from "@src/scripts/theme/active.js";
 
 import { emitter } from "../cache/session.js";
 
@@ -73,6 +73,14 @@ export async function get(
                     callback,
                     options
                 );
+            }
+        },
+        http: {
+            register: (prefix, callback) => {
+                if (!extensionCode) {
+                    throw "registering a http route requires an extension code, but none was provided to context.shared.get()";
+                }
+                registerHttpRoute(extensionCode, prefix, callback);
             }
         },
         cache: {

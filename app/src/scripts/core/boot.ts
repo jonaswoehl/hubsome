@@ -124,6 +124,7 @@ async function buildCache(): Promise<void> {
     logPerformance("linkage", "initialized");
     const extensionAll = await theme.active.getExtension();
     theme.active.clearApiCustomEndpointRegistered();
+    theme.active.clearHttpRouteRegistered();
     for (const key in extensionAll) {
         if (!extensionAll[key]?.init) {
             continue
