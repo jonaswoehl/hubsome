@@ -1,0 +1,31 @@
+# Automatisches Semantic Versioning mit semantic-release
+# Bei jedem Push auf main werden die Commits seit dem letzten Tag analysiert:
+#   fix: / perf:              -> Patch (0.x.y)
+#   feat:                     -> Minor (0.x.0)
+#   breaking:                 -> Major, d. h. der Sprung auf 1.0.0 - erst bei der öffentlichen Veröffentlichung verwenden
+#   feat!: / fix!: / BREAKING CHANGE: zählen wie ihr Typ (Minor bzw. Patch), andere Typen mit ! (z. B. refactor!:) dagegen als Major
+# Andere Typen (chore, docs, style, refactor, test, ci, ...) erzeugen kein Release.
+#
+# Benötigt die CI/CD-Variable GITLAB_TOKEN (Project Access Token, Rolle Maintainer,
+# Scopes: api, write_repository), masked + protected.
+
+stages:
+  - release
+
+release:
+  stage: release
+  image: node:24
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
+  variables:
+    GIT_DEPTH: 0
+  before_script:
+    - >
+      npm install -g --no-fund --no-audit
+      semantic-release@25
+      @semantic-release/gitlab@13
+      @semantic-release/changelog@7
+      @semantic-release/git@11
+      conventional-changelog-conventionalcommits@9
+  script:
+    - semantic-release
