@@ -1,3 +1,9 @@
+## [0.2.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.1.1...v0.2.0) (2026-10-14)
+
+### Features
+
+* global and resource-based filtering of object keys in api answers ([8e7d23c](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/8e7d23c5b1e6fbb948c5d4564c30106b5c5b4bfa))
+
 ## [0.1.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.1.0...v0.1.1) (2026-10-14)
 
 ### Bug Fixes
