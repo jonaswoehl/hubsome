@@ -20,7 +20,31 @@ try {
         { name: "organizationalUnitName", value: "hubsome" }], {
         keySize: 2048,
         days: 365,
-        algorithm: "sha256"
+        algorithm: "sha256",
+        extensions: [
+            { name: "basicConstraints", cA: false },
+            {
+                name: "keyUsage",
+                keyCertSign: false,
+                digitalSignature: true,
+                keyEncipherment: true,
+                dataEncipherment: true
+            },
+            {
+                name: "extKeyUsage",
+                serverAuth: true
+            },
+            {
+                // without this, TLS clients (e.g. Node's https module) reject the certificate with
+                // ERR_TLS_CERT_ALTNAME_INVALID, since the library's own default SAN doesn't cover "localhost"
+                name: "subjectAltName",
+                altNames: [
+                    { type: 2, value: "localhost" }, // DNS
+                    { type: 7, ip: "127.0.0.1" }, // IP
+                    { type: 7, ip: "::1" } // IP (IPv6)
+                ]
+            }
+        ]
     });
 
     if (!pems || !pems.private || !pems.cert) {
