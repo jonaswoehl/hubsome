@@ -157,6 +157,20 @@
                                 <div data-action="delete">
                                     Löschen
                                 </div>
+                                {{!-- the token of a new client, shown once right after it was created
+                                    (`revealToken` in static/assets/scripts/main.ts) - it is kept
+                                    encrypted for the requests to the client and never shown again --}}
+                                {{#if token_uuid}}
+                                    <div class="linkage-token hidden" data-linkage-token="{{token_uuid}}">
+                                        <label>API-Schlüssel für {{domain}} - wird nur dieses eine Mal angezeigt. Bei der angebundenen Instanz als API-Schlüssel dieses Servers eintragen.</label>
+                                        <div class="input-action-container">
+                                            <input type="text" value="" readonly class="font-secondary">
+                                            <div class="action">
+                                                <div data-clipboard-value="" class="icon-toggle">{{{svg "icons/copy.svg"}}}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {{/if}}
                             </div>
                         {{/foreach}}
                         <div class="linkage placeholder">
@@ -559,6 +573,10 @@
         .linkage-list .linkage {
             display: grid;
             grid-template-columns: subgrid;
+            grid-column: 1 / -1;
+        }
+
+        .linkage-list .linkage-token {
             grid-column: 1 / -1;
         }
 

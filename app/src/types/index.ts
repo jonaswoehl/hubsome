@@ -81,7 +81,13 @@ export type Environment = "frontend" | "backend" | "api";
 export type BrowserEnvironment = Exclude<Environment, "api">
 export type HTTPMethod = "get" | "post" | "put" | "patch" | "delete";
 export type ListenerEvent = (typeof eventValid)[number];
-export type TokenType = "signin" | "signup" | "password_reset" | "preview" | "access" | "webauthn_signin" | "webauthn_registration" | "share";
+export type TokenType = "signin" | "signup" | "password_reset" | "preview" | "access" | "webauthn_signin" | "webauthn_registration" | "share" | "generic";
+
+/**
+ * the token types stored as their hash - each one is created by a hook of its own, which hands the
+ * token out in plain text that one time (`token/access/create`, `token/generic/create`)
+ */
+export type TokenTypeHashed = "access" | "generic";
 export type PasskeyDeviceType = "singleDevice" | "multiDevice";
 export type ComponentType = "content" | "profile" | "sales";
 export type MediaFormatValid = "webp" | "png" | "jpg";
@@ -1270,7 +1276,14 @@ export interface TokenRaw extends QueryResultRow {
     resource: ResourceIdentifier;
     resource_uuid: ResourceUUID;
     type: TokenType;
+    /** the token itself - or its sha-256 for the types in `tokenTypeHashed` (scripts/database/token/data.ts) */
     token: string;
+    /** a recognizable part of a hashed token (e.g. "a1b2…f9e0") - null for a token stored in plain text */
+    hint: string | null;
+    /** what a token is called by whoever created it, e.g. the client using it */
+    name: string | null;
+    /** what a `generic` token is for - null for every other type */
+    scope: string | null;
     config: Record<string, any> | null;
     created_at: Date;
     expires_at: string;
@@ -1280,15 +1293,20 @@ export interface Token extends TokenRaw {
     _resource: "token";
 }
 
-export interface TokenInsert {
+interface TokenInsertBase {
     uuid?: Token["uuid"];
     resource: Token["resource"];
     resource_uuid: Token["resource_uuid"];
-    type: Token["type"];
     token: Token["token"];
+    name?: Token["name"];
     config?: Token["config"];
     expires_at?: Date;
 }
+
+/** only a `generic` token carries a scope - and it always has to */
+export type TokenInsert =
+    | (TokenInsertBase & { type: "generic"; scope: string })
+    | (TokenInsertBase & { type: Exclude<TokenType, "generic">; scope?: never });
 
 export interface PasskeyRaw extends QueryResultRow {
     id: ID;
@@ -1578,7 +1596,6 @@ export interface APIConfigResource {
 export interface APIRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
-    token_uuid: ResourceUUID;
     resource: ResourceIdentifier | null;
     resource_uuid: ResourceUUID | null;
     name: string;
@@ -1610,12 +1627,18 @@ export interface API extends APIRaw {
     post: Post[];
     role: Role[];
     user: User[];
-    token: Token;
+    /** the access tokens of the api, newest first - see `APIToken` */
+    token: APIToken[];
 }
+
+/**
+ * an access token of an api as it is handed around - without the token, which is only stored as
+ * its hash and shown once, when it is created (`token/access/create`). the `hint` tells them apart
+ */
+export type APIToken = Omit<Token, "token">;
 
 export interface APIInsert {
     uuid?: API["uuid"];
-    token_uuid: API["token_uuid"];
     name?: API["name"];
     description?: API["description"];
     rate_limit?: API["rate_limit"];
@@ -3654,11 +3677,26 @@ export interface SettingCoreLink {
 export interface LinkageClientRaw {
     domain: string;
     api_uuid: ResourceUUID;
+    /**
+     * the access token of the api this instance notifies the client with - its own, so it can be
+     * revoked on its own. it is sent along, so unlike the hashed token in the token table it is kept
+     * here, encrypted like any other credential this instance uses itself
+     */
+    token_uuid: ResourceUUID | null;
+    /** the token itself, encrypted - see `token_uuid` */
+    token: string | null;
     active: boolean;
 }
 
 export interface LinkageClient extends LinkageClientRaw {
     api: API;
+}
+
+/** a token `setting/core/update-linkage` created for a client - the one time it is in plain text */
+export interface LinkageClientTokenCreated {
+    domain: string;
+    token_uuid: ResourceUUID;
+    token: string;
 }
 
 export interface LinkageServer {

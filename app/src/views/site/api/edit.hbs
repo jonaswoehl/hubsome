@@ -1,5 +1,5 @@
 {{#get @root.api (concat "uuid:" @root.connection.request.query.uuid)}}
-    <form {{on "submit" "api/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query])"}}>
+    <form {{on "submit" "api/update" option-uuid=uuid target=":is(input, textarea, select)[name]:not([name=query], [name=token_name])"}}>
         {{> resource-edit-header}}
         <div class="content-slider">
             <nav>
@@ -24,13 +24,38 @@
                         <label for="active">Aktiv</label>
                         <input type="checkbox" name="active" {{#if active}}checked{{/if}}>
                     </section>
-                    <section class="tile">
-                        <label for="token">Token</label>
+                    {{!-- a token is stored as its hash, so it is shown once, right after it was created
+                        (`revealToken` in static/assets/scripts/main.ts) - the hint tells them apart
+                        afterwards. a lost token is revoked and replaced, not shown again --}}
+                    <section id="api-token" class="tile">
+                        <h2>Tokens</h2>
+                        {{#if token}}
+                            {{#foreach token}}
+                                <label>{{#if name}}{{name}}{{else}}Token{{/if}}</label>
+                                <div class="input-action-container">
+                                    <input type="text" value="{{hint}} · erstellt {{format "date" "dd.mm.yyyy" created_at}}" disabled class="token">
+                                    <div class="action">
+                                        <div class="icon-toggle" title="Widerrufen" {{on "click" "api/token-delete" option-uuid=../uuid option-token=uuid}}>{{{svg "icons/bin.svg"}}}</div>
+                                    </div>
+                                </div>
+                            {{/foreach}}
+                        {{else}}
+                            <p>Noch kein Token - ohne Token ist die API nicht erreichbar.</p>
+                        {{/if}}
+                        <div id="api-token-created" class="hidden">
+                            <label>Neuer Token - wird nur dieses eine Mal angezeigt</label>
+                            <div class="input-action-container">
+                                <input type="text" value="" readonly class="token">
+                                <div class="action">
+                                    <div data-clipboard-value="" class="icon-toggle">{{{svg "icons/copy.svg"}}}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <label for="token_name">Name des neuen Tokens</label>
                         <div class="input-action-container">
-                            <input type="text" name="token" value="{{token.token}}" disabled class="token">
+                            <input type="text" name="token_name" placeholder="z. B. der Client, der ihn nutzt">
                             <div class="action">
-                                <div data-clipboard-value="{{token.token}}" class="icon-toggle">{{{svg "icons/copy.svg"}}}</div>
-                                <div class="icon-toggle" {{on "click" "api/refresh-token" option-uuid=uuid}}>{{{svg "icons/bin.svg"}}}</div>
+                                <div class="button" {{on "click" "api/token-create" option-uuid=uuid target="input[name=token_name]" target_scope="document"}}>Token erstellen</div>
                             </div>
                         </div>
                     </section>

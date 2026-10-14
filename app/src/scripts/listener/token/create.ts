@@ -1,5 +1,7 @@
 import type { Context, ListenerTarget, ResourceIdentifier, ResourceUUID, Token } from "@src/types/index.js";
 
+import database from "@src/scripts/database/index.js";
+
 type ListenerOptions = {
     resource: ResourceIdentifier;
     resource_uuid: ResourceUUID;
@@ -10,6 +12,11 @@ export default async function (target: ListenerTarget, options: ListenerOptions,
     const { client, hook } = utility;
     try {
         const { resource, resource_uuid, type } = options;
+        // a hashed type is created by a hook of its own, which hands the token out in plain text -
+        // an access token in the view of its api, a generic one by the extension it belongs to
+        if (database.token.data.isHashedType(type)) {
+            throw `a token of type ${type} can not be created here`;
+        }
         const tokenCreated = await hook["token/create"]({
             resource,
             resource_uuid,

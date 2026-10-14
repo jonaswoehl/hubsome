@@ -14,11 +14,6 @@ const schema: DatabaseTableDefinition = {
             required: true,
             unique: true
         },
-        token_uuid: {
-            type: "VARCHAR(36)",
-            required: true,
-            unique: true
-        },
         resource: {
             type: "VARCHAR(50)",
             default: null

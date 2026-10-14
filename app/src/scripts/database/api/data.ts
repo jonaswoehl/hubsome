@@ -163,7 +163,6 @@ export async function get(apiUuid: ResourceUUID): Promise<APIRaw | null> {
 export async function create(apiData: APIInsert): Promise<ResourceUUID> {
     const {
         uuid = shared.uuid.create(),
-        token_uuid,
         name,
         description = null,
         rate_limit = null,
@@ -179,10 +178,9 @@ export async function create(apiData: APIInsert): Promise<ResourceUUID> {
     }
     const config = apiData.config ?? new InitConfig();
     await connection.query(
-        "INSERT INTO api (uuid, token_uuid, name, description, rate_limit, resource, resource_uuid, config, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
+        "INSERT INTO api (uuid, name, description, rate_limit, resource, resource_uuid, config, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
         [
             uuid,
-            token_uuid,
             name,
             description,
             rate_limit,
@@ -235,14 +233,6 @@ export async function update(apiData: APIUpdate): Promise<void> {
             updated_by,
             uuid
         ]
-    );
-}
-
-export async function updateToken(apiData: API): Promise<void> {
-    const { uuid, token_uuid, updated_by } = apiData;
-    await connection.query(
-        "UPDATE api SET token_uuid = $1, updated_by = $2 WHERE uuid = $3",
-        [token_uuid, updated_by, uuid]
     );
 }
 

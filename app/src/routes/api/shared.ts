@@ -8,12 +8,10 @@ import type {
     Extension,
     ResourceTable,
     HTTPMethod,
-    ResourceBase,
-    Token
+    ResourceBase
 } from "@types";
 
 import core from "@src/scripts/core/index.js";
-import database from "@src/scripts/database/index.js";
 import * as extension from "@src/scripts/extension/index.js";
 import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
@@ -41,16 +39,11 @@ export async function authenticateBearerToken(
             "token not found in authorization header"
         );
     }
-    try {
-        await database.token.data.verify(token);
-    } catch (error) {
-        throw new shared.status.Status(403, error as string);
+    // looked up by its hash - an access token is not stored in plain text
+    const tokenData = hook["token/access/verify"](token);
+    if (!tokenData) {
+        throw new shared.status.Status(403, "token not found for resource");
     }
-    const tokenData = core.cache.core.getResourceByKey<Token>(
-        "token",
-        "token",
-        token
-    );
     const apiData = core.cache.core.getResourceByKey<API>(
         "api",
         "uuid",

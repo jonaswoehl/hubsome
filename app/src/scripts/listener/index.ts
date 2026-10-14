@@ -1,7 +1,8 @@
 import apiCreate from "./api/create.js";
 import apiDelete from "./api/delete.js";
 import apiUpdate from "./api/update.js";
-import apiRefreshToken from "./api/refresh-token.js";
+import apiTokenCreate from "./api/token-create.js";
+import apiTokenDelete from "./api/token-delete.js";
 import apiSetSelectResource from "./api/set-select-resource.js";
 import articleCreate from "./article/create.js";
 import articleDelete from "./article/delete.js";
@@ -142,7 +143,8 @@ export default {
     "api/create": apiCreate,
     "api/delete": apiDelete,
     "api/update": apiUpdate,
-    "api/refresh-token": apiRefreshToken,
+    "api/token-create": apiTokenCreate,
+    "api/token-delete": apiTokenDelete,
     "api/set-select-resource": apiSetSelectResource,
     "article/create": articleCreate,
     "article/delete": articleDelete,

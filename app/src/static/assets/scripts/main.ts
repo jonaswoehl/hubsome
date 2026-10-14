@@ -10,6 +10,7 @@ declare global {
         displayStatusOverlay: (overlay: HTMLElement | string, message?: string, visible?: boolean) => void;
         toggleLoadingOverlay: (visible: boolean) => void;
         toggleOverlay: (overlay: HTMLElement | string, visible?: boolean, skipCloseOverlays?: boolean) => void;
+        revealToken: (container: HTMLElement | string, token: string) => void;
     }
 }
 
@@ -769,3 +770,35 @@ function hidePasskeyMessage() {
     }
     passkeyMessage.hidden = true;
 }
+/**
+ * shows a token the one time it is available in plain text - a token stored as its hash can not be
+ * shown again later. the container holds a read only input and a `data-clipboard-value` element,
+ * which is bound here, as it was rendered after the clipboard listeners above
+ */
+window.revealToken = (container, token) => {
+    const element = typeof container === "string"
+        ? document.querySelector<HTMLElement>(container)
+        : container;
+    if (!element) {
+        throw `unable to find token container ${container}`;
+    }
+    const input = element.querySelector<HTMLInputElement>("input");
+    const copy = element.querySelector<HTMLElement>("[data-clipboard-value]");
+    if (input) {
+        input.value = token;
+    }
+    if (copy) {
+        copy.setAttribute("data-clipboard-value", token);
+        copy.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(token);
+                if (overlayClipboard && clipboardValue) {
+                    clipboardValue.textContent = token;
+                    window.displayStatusOverlay(overlayClipboard);
+                }
+            } catch (error) { }
+        });
+    }
+    element.classList.remove("hidden");
+    input?.select();
+};

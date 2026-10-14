@@ -1,7 +1,6 @@
 import apiCreate from "./api/create.js";
 import apiDelete from "./api/delete.js";
 import apiUpdate from "./api/update.js";
-import apiRefreshToken from "./api/refresh-token.js";
 import apiRouteArticleGet from "./api/route/article/get.js";
 import apiRouteArticleList from "./api/route/article/list.js";
 import apiRouteBackupGet from "./api/route/backup/get.js";
@@ -182,6 +181,12 @@ import tagDelete from "./tag/delete.js";
 import tagUpdate from "./tag/update.js";
 import tokenCreate from "./token/create.js";
 import tokenDelete from "./token/delete.js";
+import tokenAccessCreate from "./token/access/create.js";
+import tokenAccessGetByResource from "./token/access/get-by-resource.js";
+import tokenAccessVerify from "./token/access/verify.js";
+import tokenGenericCreate from "./token/generic/create.js";
+import tokenGenericGetByResource from "./token/generic/get-by-resource.js";
+import tokenGenericVerify from "./token/generic/verify.js";
 import taxRateCreate from "./tax_rate/create.js";
 import taxRateDelete from "./tax_rate/delete.js";
 import taxRateUpdate from "./tax_rate/update.js";
@@ -203,7 +208,6 @@ export default {
     "api/create": apiCreate,
     "api/delete": apiDelete,
     "api/update": apiUpdate,
-    "api/refresh-token": apiRefreshToken,
     "api/route/article/get": apiRouteArticleGet,
     "api/route/article/list": apiRouteArticleList,
     "api/route/backup/get": apiRouteBackupGet,
@@ -396,6 +400,12 @@ export default {
     "template/validate": templateValidate,
     "token/create": tokenCreate,
     "token/delete": tokenDelete,
+    "token/access/create": tokenAccessCreate,
+    "token/access/get-by-resource": tokenAccessGetByResource,
+    "token/access/verify": tokenAccessVerify,
+    "token/generic/create": tokenGenericCreate,
+    "token/generic/get-by-resource": tokenGenericGetByResource,
+    "token/generic/verify": tokenGenericVerify,
     "unit/create": unitCreate,
     "unit/delete": unitDelete,
     "unit/update": unitUpdate,

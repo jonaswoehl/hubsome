@@ -7,7 +7,6 @@ export default async function (target: ListenerTarget[], options: Record<string,
         const { uuid: created_by } = session.getIssuer();
         const apiData: APIInsert = {
             name: getValueFromTarget("name", target, "string"),
-            token_uuid: "",
             created_by
         };
         await hook["api/create"](apiData);

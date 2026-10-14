@@ -63,9 +63,11 @@ export function getExtendableResources(): ExtendableResource[] {
 
 export async function extend(apiItem: APIRaw): Promise<API> {
     await database.shared.data.extend(apiItem, "api", getExtendableResources());
-    if (apiItem.token_uuid) {
-        apiItem.token = await database.token.data.get(apiItem.token_uuid);
-    }
+    apiItem.token = (await database.token.data.getByResource("api", apiItem.uuid, "access"))
+        .map(function (item) {
+            const { token: _hash, ...rest } = database.token.shared.extend(item);
+            return rest;
+        });
     apiItem._resource = "api";
     return apiItem as API;
 }

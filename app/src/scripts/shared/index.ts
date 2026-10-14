@@ -1,4 +1,5 @@
 import * as convert from "@src/scripts/shared/convert.js";
+import * as credential from "@src/scripts/shared/credential.js";
 import * as date from "@src/scripts/shared/date.js";
 import debug from "@src/scripts/shared/debug.js";
 import * as field from "@src/scripts/shared/field.js";
@@ -15,6 +16,7 @@ import * as uuid from "@src/scripts/shared/uuid.js";
 
 export default {
     convert,
+    credential,
     date,
     debug,
     field,

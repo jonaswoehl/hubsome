@@ -62,8 +62,13 @@ export default async function (target: ListenerTarget[], options: Record<string,
                 linkageData[target] = null;
             }
         }
-        await hook["setting/core/update-linkage"](linkageData, updatedby);
+        const { token_created } = await hook["setting/core/update-linkage"](linkageData, updatedby);
         await client.refresh();
+        // after the refresh, which renders the rows the tokens are shown in - this is the only time
+        // they are available in plain text
+        for (const item of token_created) {
+            client.execute("revealToken", `[data-linkage-token="${item.token_uuid}"]`, item.token);
+        }
     } catch (error) {
         throw error;
     }

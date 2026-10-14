@@ -4,6 +4,23 @@ import type {
     LinkageServer
 } from "@src/types/index.js";
 
+import { decrypt } from "@src/scripts/shared/password.js";
+
+/**
+ * the token a request to the other instance is authenticated with - for a client it is the token of
+ * its own, stored encrypted at the client entry, as the api tokens themselves are only kept hashed
+ */
+function getToken(serverItem: LinkageServer | LinkageClient, type: "client" | "server"): string {
+    if (type === "server") {
+        return (serverItem as LinkageServer).token;
+    }
+    const { token, domain } = serverItem as LinkageClient;
+    if (!token) {
+        throw `the linkage client ${domain} has no token - save the linkage settings once to create one`;
+    }
+    return decrypt(token);
+}
+
 type LinkageFetchOptions = {
     method: HTTPMethod;
     headers: {
@@ -38,7 +55,7 @@ export function getFetchOptions(
     const options: LinkageFetchOptions = {
         method,
         headers: {
-            Authorization: `Bearer ${type === "server" ? (serverItem as LinkageServer).token : (serverItem as LinkageClient).api.token.token}`,
+            Authorization: `Bearer ${getToken(serverItem, type)}`,
             Cookie: cookie ?? "",
             ["Content-Type"]: ""
         }

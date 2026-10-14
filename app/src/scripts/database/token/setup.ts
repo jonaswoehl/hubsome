@@ -31,6 +31,18 @@ const schema: DatabaseTableDefinition = {
             required: true,
             unique: true
         },
+        hint: {
+            type: "VARCHAR(20)",
+            default: null
+        },
+        name: {
+            type: "VARCHAR(100)",
+            default: null
+        },
+        scope: {
+            type: "VARCHAR(50)",
+            default: null
+        },
         config: {
             type: "JSONB",
             default: null

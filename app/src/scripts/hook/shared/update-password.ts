@@ -20,7 +20,7 @@ export default async function (
         resource,
         resourceUuid,
         "password",
-        password === null ? null : shared.password.encrypt(password)
+        password === null ? null : await shared.credential.hash(password)
     );
     await core.cache.core.initializeResource(resource);
     const sessionIds = session.registry.getSessionIdsByResource(resourceUuid);

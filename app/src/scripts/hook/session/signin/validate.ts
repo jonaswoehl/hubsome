@@ -2,7 +2,7 @@ import type { MemberTemplate, Resource } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
-import { decrypt } from "@src/scripts/shared/password.js";
+import { verify, hash } from "@src/scripts/shared/credential.js";
 
 /**
  * requests the signin via email and password
@@ -28,8 +28,18 @@ export default async function (email: string, password: string): Promise<MemberT
             if (!credential?.password) {
                 continue;
             }
-            if (password !== decrypt(credential.password)) {
+            const result = await verify(password, credential.password);
+            if (!result.valid) {
                 continue;
+            }
+            if (result.rehash) {
+                // hashed with lower parameters than a new hash gets - replaced now, as this is the
+                // only moment the plain password is at hand
+                try {
+                    await database.shared.data.updateProperty(resource, credential.uuid, "password", await hash(password));
+                } catch (error) {
+                    console.error(`rehashing the password of ${resource} ${credential.uuid} failed`, error);
+                }
             }
             const issuerData = core.cache.core.getResourceByKey<MemberTemplate>(
                 resource,

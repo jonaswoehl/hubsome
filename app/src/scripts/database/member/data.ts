@@ -51,7 +51,7 @@ export async function create(
             first_name,
             last_name,
             email,
-            password ? shared.password.encrypt(password) : password,
+            password ? await shared.credential.hash(password) : password,
             slug,
             page_uuid,
             sitemap_exclude,
