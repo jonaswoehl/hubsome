@@ -2,6 +2,7 @@ import database from "../database/index.js";
 import socketFrontendRoute from "./frontend.js";
 import socketBackendRoute from "./backend.js";
 import core from "../core/index.js";
+import { getIssuer, register } from "../session/registry.js";
 import type {
     ClientUUID,
     Environment,
@@ -85,6 +86,7 @@ export default function (
     socket.on("connection", async (socket) => {
         socket.session = await getSessionDataFromSocket(socket);
         const target = socket.namespace === "/backend" ? "backend" : "frontend";
+        restoreIssuer(socket.session, target);
         registerSessionSocket(socket, target);
         registerClient(socket);
         socket.on(
@@ -278,6 +280,26 @@ export function getSessionIdFromSocket(socket: SocketClient): SessionId {
 /**
  * gets the raw session data from the database linked to a sockets session
  */
+/**
+ * puts the issuer of a stored session back into the session registry, which only lives in memory -
+ * after a restart a page that stayed open reconnects its socket without a request that would do so,
+ * and every listener asking for the issuer would fail until the page is reloaded
+ */
+function restoreIssuer(sessionData: Pick<Session, "session_id"> & { data?: Session["data"] | undefined }, target: "frontend" | "backend"): void {
+    if (getIssuer(sessionData.session_id, target)) {
+        return;
+    }
+    const issuer = sessionData.data?.issuer?.[target];
+    if (!issuer || issuer.resource === "setup" || !issuer.uuid) {
+        return;
+    }
+    // the backend only counts a signed in user, as the backend route does when it registers one
+    if (target === "backend" && !sessionData.data?.signin?.backend) {
+        return;
+    }
+    register(sessionData.session_id, issuer.resource, issuer.uuid);
+}
+
 async function getSessionDataFromSocket(
     socket: SocketClient
 ): Promise<Session> {
