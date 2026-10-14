@@ -9,7 +9,6 @@ import shared from "@src/scripts/shared/index.js";
 import * as config from "@src/config.js";
 import { initialize as initializeLocaleCache } from "../helper/localize.js";
 import hook from "@src/scripts/hook/index.js";
-import type { Extension } from "@src/types/index.js";
 
 export let maintenanceMode = false;
 
