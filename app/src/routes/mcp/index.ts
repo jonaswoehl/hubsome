@@ -72,7 +72,7 @@ function assertResourcePermission(
  */
 function stringifyFiltered(apiData: API, data: unknown): string {
     return JSON.stringify(
-        hook["shared/filter-internal-property"](data, apiData),
+        hook["utility/filter-internal-property"](data, apiData),
         null,
         2
     );

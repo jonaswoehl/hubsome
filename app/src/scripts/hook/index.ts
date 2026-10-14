@@ -174,7 +174,6 @@ import shareResolve from "./share/resolve.js";
 import shareUpdate from "./share/update.js";
 import sharedCreate from "./shared/create.js";
 import sharedDelete from "./shared/delete.js";
-import sharedFilterInternalProperty from "./shared/filter-internal-property.js";
 import sharedUpdate from "./shared/update.js";
 import sharedInitialize from "./shared/initialize.js";
 import sharedUpdatePassword from "./shared/update-password.js";
@@ -198,6 +197,7 @@ import themeSetActive from "./theme/set-active.js";
 import userCreate from "./user/create.js";
 import userDelete from "./user/delete.js";
 import userUpdate from "./user/update.js";
+import utilityFilterInternalProperty from "./utility/filter-internal-property.js";
 
 export default {
     "api/create": apiCreate,
@@ -380,7 +380,6 @@ export default {
     "share/update": shareUpdate,
     "shared/create": sharedCreate,
     "shared/delete": sharedDelete,
-    "shared/filter-internal-property": sharedFilterInternalProperty,
     "shared/update": sharedUpdate,
     "shared/update-password": sharedUpdatePassword,
     "shared/initialize": sharedInitialize,
@@ -403,5 +402,6 @@ export default {
     "theme/set-active": themeSetActive,
     "user/create": userCreate,
     "user/delete": userDelete,
-    "user/update": userUpdate
+    "user/update": userUpdate,
+    "utility/filter-internal-property": utilityFilterInternalProperty
 };
