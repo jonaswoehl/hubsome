@@ -1,3 +1,15 @@
+## [0.4.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.3.0...v0.4.0) (2026-10-15)
+
+### Features
+
+* provide session information following client-side api fetch ([07e3600](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/07e36001c8aa44cd3c41ad6ef2b5a6eb98af32ee))
+
+### Bug Fixes
+
+* added more internal properties ([63f8278](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/63f82787f7689738138610171c863128698a6cf5))
+* catch cases where a file version was already deleted through its parent ([fc0e44e](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/fc0e44e4ce9a01eeabb44dc0951b013f6f481945))
+* sql query syntax for member deletion ([245d002](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/245d0021030dd538b1802ce0bae53b6fabecd0e3))
+
 ## [0.3.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.2.0...v0.3.0) (2026-10-14)
 
 ### Features
