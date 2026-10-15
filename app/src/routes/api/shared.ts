@@ -157,14 +157,15 @@ export async function registerExtensionData(
                 ...req.query
             }
             : req.query;
+        const trustedFrontend = res.locals.trusted_frontend ?? false;
         const result = await hook["api/route/registered"](
             res.locals.session.api ?? null,
-            res.locals.session.api?.uuid ?? null,
+            trustedFrontend ? req.sessionID : res.locals.session.api?.uuid ?? null,
             req.path,
             options,
             req.method.toLowerCase() as HTTPMethod,
             true,
-            res.locals.trusted_frontend ?? false
+            trustedFrontend
         );
         return sendResponse(req, res, result);
     } catch (error) {

@@ -128,7 +128,7 @@ export default async function (
         sessionId
     );
     const contextSession = sessionId
-        ? core.cache.session.get(sessionId, externalCall ? "api" : "frontend")
+        ? core.cache.session.get(sessionId, externalCall && !trustedFrontend ? "api" : "frontend")
         : null;
     // named path segments (e.g. ":uuid") are merged in alongside the query/body options
     const optionsWithParam = { ...options, ...param };
