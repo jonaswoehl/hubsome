@@ -104,7 +104,7 @@ export async function remove(
     memberUuid: ResourceUUID,
     resourceCode?: ResourceIdentifier
 ): Promise<void> {
-    await connection.query(format("DELETE FROM %1 WHERE uuid = $1", resourceCode ?? "member"), [memberUuid]);
+    await connection.query(format("DELETE FROM %I WHERE uuid = $1", resourceCode ?? "member"), [memberUuid]);
 }
 
 export async function update(
