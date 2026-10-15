@@ -3,12 +3,14 @@ import type { API, APIConfigProperty, ResourceIdentifier } from "@src/types/inde
 // properties that are not part of the database structure but are created from core scripts
 const internalProperty = new Set([
     "id",
-    "_resource",
-    "_resource_alias",
+    "sitemap_exlucde",
+    "page_uuid",
     "has_password",
     "field",
     "updated_by",
-    "created_by"
+    "created_by",
+    "_resource",
+    "_resource_alias"
 ]);
 
 /**
