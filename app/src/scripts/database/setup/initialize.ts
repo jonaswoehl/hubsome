@@ -1,17 +1,15 @@
 import type { Client } from "pg";
 
 import type {
-    CoreResource,
     DatabaseColumnDefinition,
     DatabasePoolConnectionOptions,
     DatabaseCoreTableDefinition,
     DatabaseCoreTableDefinitionList,
     DatabaseFormat,
+    DatabaseIndexDefinition,
     DatabaseResource,
-    DatabaseTableDefinition,
     DatabaseTableDefinitionList,
     FieldRaw,
-    Resource,
     ResourceIdentifier,
     ResourceRaw,
     ResourceTemplate
@@ -169,6 +167,7 @@ export default async function (
                 return;
             }
             await createTable(resource ?? table, columns, customConnection);
+            await createIndexes(resource ?? table, tableSetupInformation.index ?? [], false, throwOnError, customConnection);
             if (inserts) {
                 for (const insert of inserts) {
                     await createDefaultInsert(
@@ -308,6 +307,13 @@ export default async function (
                 console.log(message);
             }
         }
+        await createIndexes(
+            resource ?? table,
+            tableSetupInformation.index ?? [],
+            simulate,
+            throwOnError,
+            customConnection
+        );
         if (
             inserts &&
             defaultInsertCheck &&
@@ -376,6 +382,38 @@ async function getCustomFields(
               return item.code;
           })
         : null;
+}
+
+/**
+ * creates the indexes of a table definition that do not exist yet
+ */
+async function createIndexes(
+    tableName: string,
+    indexes: DatabaseIndexDefinition[],
+    simulate: boolean,
+    throwOnError: boolean,
+    customConnection?: Client
+): Promise<void> {
+    for (const { name, column } of indexes) {
+        const result = await (customConnection ?? connection).query(
+            "SELECT 1 FROM pg_indexes WHERE schemaname = current_schema() AND indexname = $1",
+            [name]
+        );
+        if (result.rows.length > 0) {
+            continue;
+        }
+        if (simulate) {
+            const message = `would create index ${name} on table ${tableName}`;
+            if (throwOnError) {
+                throw message;
+            }
+            console.log(message);
+            continue;
+        }
+        await (customConnection ?? connection).query(
+            format("CREATE INDEX IF NOT EXISTS %I ON %I (%I)", name, tableName, column)
+        );
+    }
 }
 
 export async function tableExists(

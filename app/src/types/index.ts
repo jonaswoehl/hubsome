@@ -3499,12 +3499,20 @@ export interface DatabaseTableDefinition<
     K = Record<string, any>
 > {
     column: Record<string, DatabaseColumnDefinition>;
+    /** indexes beyond the unique constraints, created if missing - an index is never dropped again */
+    index?: DatabaseIndexDefinition[];
     insert?: Record<string, any>[];
     check?: string[];
     defaultInsertCheck?: (
         records: (T extends void ? Record<string, any> : T)[] | null
     ) => Promise<[K[] | null, T[] | null]> | [K[] | null, T[] | null];
     deleteColumnCheck?: (value: string) => Promise<boolean> | boolean;
+}
+
+export interface DatabaseIndexDefinition {
+    /** unique across the database, e.g. `event_resource` */
+    name: string;
+    column: string[];
 }
 
 export interface DatabaseTableDefinitionList<T = Record<string, any>> {
