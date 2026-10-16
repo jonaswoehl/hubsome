@@ -13,12 +13,12 @@ export default async function (mailboxData: MailboxUpdate): Promise<Mailbox> {
     }
     await database.mailbox.data.update(mailboxData);
     await core.cache.core.updateResource("mailbox", uuid);
-    if (mailboxData.default && mailboxDefault) {
+    if (mailboxData.default && mailboxDefault && mailboxDefault.uuid !== uuid) {
         await database.mailbox.data.update({
             ...mailboxDefault,
-            ...mailboxData,
-            default: false
-        });
+            default: false,
+            updated_by: mailboxData.updated_by
+        } as MailboxUpdate);
         await core.cache.core.updateResource("mailbox", mailboxDefault.uuid);
     }
     await core.cache.session.rebuild();
