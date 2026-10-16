@@ -3,63 +3,80 @@ import {
     encodeAuthenticationCredential
 } from "./webauthn.js";
 
-const passkeySignin = document.querySelector<HTMLElement>("#passkey-signin");
-const buttonWebauthn = document.querySelector<HTMLButtonElement>("#signin-webauthn");
-const messageWebauthn = document.querySelector<HTMLElement>("#signin-webauthn-message");
+/**
+ * the passkey signin of the backend. the page may be rendered once more after it loaded, which replaces
+ * its elements - so they are looked up when needed and the click is delegated on `document`, rather
+ * than bound to the button that was there when this script ran
+ */
 
 // hide the passkey signin entirely on browsers without WebAuthn support (there is no
 // API to check whether a matching passkey actually exists, only whether the browser
 // could show its picker at all)
-if (!window.PublicKeyCredential) {
-    passkeySignin?.remove();
-} else if (buttonWebauthn && messageWebauthn) {
-    buttonWebauthn.addEventListener("click", async () => {
-        hideMessage();
-        buttonWebauthn.disabled = true;
-        try {
-            const optionsResponse = await fetch("/signin/webauthn/options/backend", {
-                method: "POST",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify({})
-            });
-            const options = await optionsResponse.json();
-            if (!optionsResponse.ok) {
-                throw options.message ?? "Passkey-Anmeldung fehlgeschlagen.";
-            }
-            const credential = await navigator.credentials.get(
-                decodeRequestOptions(options)
-            );
-            if (!credential) {
-                throw "Kein Passkey ausgewählt.";
-            }
-            const verifyResponse = await fetch("/signin/webauthn/verify", {
-                method: "POST",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify({
-                    challenge: options.challenge,
-                    credential: encodeAuthenticationCredential(
-                        credential as PublicKeyCredential
-                    )
-                })
-            });
-            const result = await verifyResponse.json();
-            if (!verifyResponse.ok) {
-                throw result.message ?? "Passkey-Anmeldung fehlgeschlagen.";
-            }
-            window.location.href = result.redirect;
-        } catch (error) {
-            showMessage(
-                typeof error === "string"
-                    ? error
-                    : "Passkey-Anmeldung fehlgeschlagen."
-            );
-        } finally {
-            buttonWebauthn.disabled = false;
-        }
-    });
+function initializePasskeySignin() {
+    if (!window.PublicKeyCredential) {
+        document.querySelector<HTMLElement>("#passkey-signin")?.remove();
+    }
 }
 
+async function signinWithPasskey(buttonWebauthn: HTMLButtonElement) {
+    hideMessage();
+    buttonWebauthn.disabled = true;
+    try {
+        const optionsResponse = await fetch("/signin/webauthn/options/backend", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({})
+        });
+        const options = await optionsResponse.json();
+        if (!optionsResponse.ok) {
+            throw options.message ?? "Passkey-Anmeldung fehlgeschlagen.";
+        }
+        const credential = await navigator.credentials.get(
+            decodeRequestOptions(options)
+        );
+        if (!credential) {
+            throw "Kein Passkey ausgewählt.";
+        }
+        const verifyResponse = await fetch("/signin/webauthn/verify", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+                challenge: options.challenge,
+                credential: encodeAuthenticationCredential(
+                    credential as PublicKeyCredential
+                )
+            })
+        });
+        const result = await verifyResponse.json();
+        if (!verifyResponse.ok) {
+            throw result.message ?? "Passkey-Anmeldung fehlgeschlagen.";
+        }
+        window.location.href = result.redirect;
+    } catch (error) {
+        showMessage(
+            typeof error === "string"
+                ? error
+                : "Passkey-Anmeldung fehlgeschlagen."
+        );
+    } finally {
+        buttonWebauthn.disabled = false;
+    }
+}
+
+document.addEventListener("click", function (event) {
+    const button = event.target instanceof Element
+        ? event.target.closest<HTMLButtonElement>("#signin-webauthn")
+        : null;
+    if (button && window.PublicKeyCredential) {
+        signinWithPasskey(button);
+    }
+});
+
+window.hubsome?.on("refresh", initializePasskeySignin);
+initializePasskeySignin();
+
 function showMessage(message: string) {
+    const messageWebauthn = document.querySelector<HTMLElement>("#signin-webauthn-message");
     if (!messageWebauthn) {
         return;
     }
@@ -68,6 +85,7 @@ function showMessage(message: string) {
 }
 
 function hideMessage() {
+    const messageWebauthn = document.querySelector<HTMLElement>("#signin-webauthn-message");
     if (!messageWebauthn) {
         return;
     }

@@ -34,22 +34,43 @@ export async function getByResource(
 }
 
 /**
- * 
+ * the passkey with a credential id held by one of the given resources - a passkey may be held by
+ * several accounts
+ * @returns the one created first, if several of them qualify
  */
 export async function getByCredentialId(
-    credentialId: string
+    credentialId: string,
+    resource: ResourceIdentifier[]
 ): Promise<PasskeyRaw | null> {
     const result = await connection.query<PasskeyRaw>(
-        "SELECT * FROM passkey WHERE credential_id = $1",
-        [credentialId]
+        "SELECT * FROM passkey WHERE credential_id = $1 AND resource = ANY($2) ORDER BY created_at ASC LIMIT 1",
+        [credentialId, resource]
     );
-    return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
+    return result.rows.at(0) ?? null;
+}
+
+/**
+ * whether a holder already has a passkey with this credential id
+ */
+export async function existsForResource(
+    credentialId: string,
+    resource: ResourceIdentifier,
+    resourceUuid: ResourceUUID
+): Promise<boolean> {
+    const result = await connection.query(
+        "SELECT 1 FROM passkey WHERE credential_id = $1 AND resource = $2 AND resource_uuid = $3",
+        [credentialId, resource, resourceUuid]
+    );
+    return result.rows.length > 0;
 }
 
 /**
  * 
  */
 export async function create(passkeyData: PasskeyInsert): Promise<ResourceUUID> {
+    if (await existsForResource(passkeyData.credential_id, passkeyData.resource, passkeyData.resource_uuid)) {
+        throw `the passkey is already held by ${passkeyData.resource} ${passkeyData.resource_uuid}`;
+    }
     const {
         uuid = shared.uuid.create(),
         resource,
@@ -83,7 +104,7 @@ export async function create(passkeyData: PasskeyInsert): Promise<ResourceUUID> 
 }
 
 /**
- * 
+ * the counter belongs to the passkey itself, so it is updated for every holder of it
  */
 export async function updateCounter(
     credentialId: string,

@@ -24,8 +24,7 @@ const schema: DatabaseTableDefinition = {
         },
         credential_id: {
             type: "TEXT",
-            required: true,
-            unique: true
+            required: true
         },
         public_key: {
             type: "TEXT",
@@ -62,6 +61,12 @@ const schema: DatabaseTableDefinition = {
             default: null
         }
     },
+    index: [
+        {
+            name: "passkey_credential_id",
+            column: ["credential_id"]
+        }
+    ],
     check: ["JSON_VALID(transports)"]
 };
 

@@ -32,11 +32,12 @@ export default async function (
     }
     // the target was fixed when the challenge was requested, see hook `session/signin/webauthn/options`
     const target: BrowserEnvironment = tokenData.resource === "user" ? "backend" : "frontend";
-    const passkeyData = await database.passkey.data.getByCredentialId(credential.id);
-    if (
-        !passkeyData ||
-        !session.webauthn.getResourceValid(target).includes(passkeyData.resource)
-    ) {
+    // a passkey may be held by several accounts of one person, the target says which one signs in
+    const passkeyData = await database.passkey.data.getByCredentialId(
+        credential.id,
+        session.webauthn.getResourceValid(target)
+    );
+    if (!passkeyData) {
         throw new shared.status.Status(403, "passkey not found");
     }
     const { resource, resource_uuid: uuid } = passkeyData;
