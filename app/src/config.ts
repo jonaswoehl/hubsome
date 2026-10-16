@@ -125,6 +125,12 @@ export const database: DatabaseConfig = {
     format: {
         character_set: "utf8mb4",
         collation: "utf8mb4_unicode_ci"
+    },
+    event: {
+        retention_days: (() => {
+            const days = parseInt(process.env.EVENT_RETENTION_DAYS ?? "", 10);
+            return Number.isInteger(days) && days >= 0 ? days : 30;
+        })()
     }
 };
 

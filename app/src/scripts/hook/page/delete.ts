@@ -14,7 +14,7 @@ export default async function (uuid: ResourceUUID, resourceCode?: ResourceIdenti
     }
     await database.page.data.remove(uuid);
     await database.resource_has_resource.all.removeResource("page", uuid);
-    await hook["file/media/delete-for-resource"]("page", uuid);
+    await hook["file/media/delete-for-resource"]("page", uuid, null, { event: false });
     for (const resource of ["page", "file"]) {
         await core.cache.core.initializeResource(resource);
     }

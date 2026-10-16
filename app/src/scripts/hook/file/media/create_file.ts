@@ -1,4 +1,4 @@
-import type { File, FileMedia, ResourceUUID } from "@src/types/index.js";
+import type { EventOption, File, FileMedia, ResourceUUID } from "@src/types/index.js";
 import type { FormatEnum } from "sharp";
 import type { Stats } from "fs";
 
@@ -12,6 +12,8 @@ import shared from "@src/scripts/shared/index.js";
 import { rebuildAliasMap } from "@src/routes/frontend/site.js";
 import * as config from "@src/config.js";
 
+import { recordEvent } from "../../event/shared.js";
+
 const mediaTypeValid = ["avatar", "cover", "custom", "favicon", "banner"];
 
 export default async function (
@@ -21,6 +23,8 @@ export default async function (
         skip_type_check?: boolean;
         rebuild_cache?: boolean;
         source?: string;
+        /** recorded as `media/create` of the resource the media belongs to */
+        event?: EventOption;
     }
 ): Promise<void> {
     let {
@@ -335,5 +339,17 @@ export default async function (
         await core.cache.session.rebuild();
         core.cache.media.initializeCache();
         rebuildAliasMap();
+    }
+
+    // the media of a field is part of the dataset it belongs to, whose update is recorded instead -
+    // and the files of the file browser and the core media (favicon, banner) belong to no resource
+    if (resource && uuid && resource !== "file" && options?.source !== "field") {
+        await recordEvent({
+            resource,
+            resource_uuid: uuid,
+            event: "media/create",
+            created_by: created_by ?? null,
+            data: { type }
+        }, options?.event);
     }
 }

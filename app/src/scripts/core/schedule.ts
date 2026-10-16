@@ -5,6 +5,7 @@ import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 import { socketSession } from "../socket/connection.js";
 import type { Environment } from "@src/types/index.js";
+import * as config from "@src/config.js";
 
 /**
  * checks every minute for expired tokens and deletes them from the database
@@ -83,11 +84,31 @@ const sessionExpiryCheck = new CronJob("* * * * *", async function () {
 });
 
 /**
+ * deletes the events older than `config.database.event.retention_days` once a day, at night - the
+ * history of a resource reaches back that far. a retention of 0 keeps every event
+ */
+const eventRetentionCheck = new CronJob("0 3 * * *", async () => {
+    const days = config.database.event.retention_days;
+    if (days <= 0) {
+        return;
+    }
+    try {
+        const deleted = await database.event.all.removeOlderThan(days);
+        if (deleted > 0) {
+            console.log(`[scripts/core/schedule] deleted ${deleted} event(s) older than ${days} day(s)`);
+        }
+    } catch (error) {
+        console.error("[scripts/core/schedule] unable to delete old events", error);
+    }
+});
+
+/**
  * default jobs that are registered on app startup
  */
 function executeDefault() {
     tokenExpiryCheck.start();
     sessionExpiryCheck.start();
+    eventRetentionCheck.start();
 }
 
 export { executeDefault };

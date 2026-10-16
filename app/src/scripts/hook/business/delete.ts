@@ -7,7 +7,7 @@ import type { Business } from "@src/types/index.js";
 export default async function (uuid: Business["uuid"]): Promise<void> {
     await database.business.data.remove(uuid);
     await database.resource_has_resource.all.removeResource("business", uuid);
-    await hook["file/media/delete-for-resource"]("business", uuid);
+    await hook["file/media/delete-for-resource"]("business", uuid, null, { event: false });
     for (const resource of ["business", "file"]) {
         await core.cache.core.initializeResource(resource);
     }

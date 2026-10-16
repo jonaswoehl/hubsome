@@ -4,6 +4,30 @@ import type { GroupByValid } from "@src/scripts/shared/date.js";
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 
+/**
+ * the latest events across all resources, the newest first
+ */
+export async function getLatest(limit: number): Promise<EventRaw[]> {
+    const result = await connection.query<EventRaw>(
+        "SELECT * FROM event ORDER BY created_at DESC, id DESC LIMIT $1",
+        [limit]
+    );
+    return result.rows;
+}
+
+/**
+ * deletes every event older than the given number of days
+ * @returns how many were deleted
+ */
+export async function removeOlderThan(days: number): Promise<number> {
+    // created_at holds the time in UTC, see database/setup/connection.ts
+    const result = await connection.query(
+        "DELETE FROM event WHERE created_at < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - make_interval(days => $1)",
+        [days]
+    );
+    return result.rowCount ?? 0;
+}
+
 export async function get(): Promise<EventRaw[] | null> {
     const result = await connection.query<EventRaw>("SELECT * FROM event");
     return result.rows.length > 0 ? result.rows : null;

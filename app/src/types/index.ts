@@ -358,6 +358,10 @@ export interface DatabaseConfig {
         password: string;
     };
     format: DatabaseFormat;
+    event: {
+        /** how many days an event is kept (`EVENT_RETENTION_DAYS`, default 30) - 0 keeps every one */
+        retention_days: number;
+    };
 }
 
 export interface FileConfig {
@@ -2905,13 +2909,43 @@ export interface ShareInsert {
     expires_at?: Date | null;
 }
 
+/**
+ * the events hubsome records on its own when the matching hook is called - see `hook/event/shared.ts`
+ */
+export type EventTypeCore =
+    | "create"
+    | "update"
+    | "delete"
+    | "signin"
+    | "signup"
+    | "share/create"
+    | "share/update"
+    | "share/delete"
+    | "media/create"
+    | "media/delete"
+    | "token/create"
+    | "token/delete";
+
+/**
+ * who an event type belongs to: `core` for the ones of hubsome (`EventTypeCore`), otherwise the code
+ * of the extension that recorded it. the type of an event is only unique together with its source,
+ * so two extensions may both record a `lock` without getting into each others way
+ */
+export type EventSource = "core" | (string & {});
+
 export interface EventRaw extends QueryResultRow {
     id: ID;
     uuid: UUID;
+    /** the resource the event happened to */
     resource: ResourceIdentifier;
     resource_uuid: ResourceUUID;
-    event: "create" | "signin" | "signup" | "update" | "delete";
+    event: EventTypeCore | (string & {});
+    source: EventSource;
+    /** metadata of the event, e.g. the fields an `update` changed - extensions may add their own */
+    data: Record<string, any> | null;
     created_at: Date;
+    /** whoever triggered the event, null if unknown (e.g. a system task) */
+    created_by: ResourceUUID | null;
 }
 
 export interface Event extends EventRaw {
@@ -2923,6 +2957,65 @@ export interface EventInsert {
     resource: Event["resource"];
     resource_uuid: Event["resource_uuid"];
     event: Event["event"];
+    /** defaults to `core` */
+    source?: Event["source"];
+    data?: Event["data"];
+    created_by?: Event["created_by"];
+}
+
+export interface EventUpdate {
+    event?: Event["event"];
+    /** replaces the data of the event as a whole */
+    data?: Event["data"];
+}
+
+export interface EventFilter {
+    source?: Event["source"];
+    event?: Event["event"] | Event["event"][];
+    /** the newest ones first, at most this many */
+    limit?: number;
+}
+
+/**
+ * handed to the hooks that record an event on their own (`shared/*`, `share/*`, `file/media/*`)
+ *
+ * - `false` records nothing, e.g. for a write that is part of another one already recorded
+ * - an object adjusts the event hubsome records: `data` is merged into the one of hubsome, `event`
+ *   replaces its type - which then belongs to the extension named in `source`
+ */
+export type EventOption =
+    | false
+    | {
+          /** who triggered the event - defaults to `created_by` / `updated_by` of the dataset, if there is one */
+          created_by?: ResourceUUID | null;
+          /** replaces the type of the event hubsome would record - requires `source` */
+          event?: string;
+          /** the extension the replaced type belongs to */
+          source?: string;
+          /** merged into the data hubsome records - an `update` without any changed field is only recorded with it */
+          data?: Record<string, any>;
+      };
+
+/** the options of a hook that records an event */
+export interface EventHookOptions {
+    event?: EventOption;
+}
+
+/**
+ * what an `update` changed, per property: the value before and after, normalized (a linked resource
+ * by its uuid, a date as iso string). a sensitive value (e.g. a password) is replaced by `"[redacted]"`,
+ * a very long one by `{ truncated: true, length }`. `from` is null as well if the state before is unknown
+ */
+export type EventChange = Record<string, { from: unknown; to: unknown }>;
+
+/**
+ * the context the hooks of one listener or api request run within - see `event/run`
+ */
+export interface EventContext {
+    /** who the recorded events act for, unless a hook names somebody else */
+    created_by?: ResourceUUID | null;
+    /** records no event at all */
+    disabled?: boolean;
 }
 
 export interface GuestRaw extends QueryResultRow {

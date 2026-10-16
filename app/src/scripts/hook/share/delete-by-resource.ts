@@ -1,4 +1,4 @@
-import type { ResourceIdentifier, ResourceUUID } from "@src/types/index.js";
+import type { EventHookOptions, ResourceIdentifier, ResourceUUID } from "@src/types/index.js";
 
 import database from "@src/scripts/database/index.js";
 import hook from "@src/scripts/hook/index.js";
@@ -8,9 +8,11 @@ import hook from "@src/scripts/hook/index.js";
  */
 export default async function (
     resource: ResourceIdentifier,
-    resourceUuid: ResourceUUID
+    resourceUuid: ResourceUUID,
+    /** handed to `share/delete` for every link */
+    options?: EventHookOptions
 ): Promise<void> {
     for (const item of await database.share.all.getByResource(resource, resourceUuid)) {
-        await hook["share/delete"](item.uuid);
+        await hook["share/delete"](item.uuid, options);
     }
 }

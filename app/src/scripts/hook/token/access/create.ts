@@ -5,6 +5,7 @@ import database from "@src/scripts/database/index.js";
 import shared from "@src/scripts/shared/index.js";
 
 import { refreshAccessTokenCache, toAccessToken } from "./shared.js";
+import { recordEvent } from "../../event/shared.js";
 
 /**
  * creates an access token for an api. the returned `token` is the only time the
@@ -31,6 +32,18 @@ export default async function (tokenData: {
         ...(tokenData.expires_at ? { expires_at: tokenData.expires_at } : {})
     });
     await refreshAccessTokenCache();
+    // recorded on the api the token opens
+    await recordEvent({
+        resource: "api",
+        resource_uuid: tokenData.api_uuid,
+        event: "token/create",
+        data: {
+            token_uuid: uuid,
+            type: "access",
+            name: tokenData.name ?? null,
+            expires_at: tokenData.expires_at ?? null
+        }
+    });
     const created = core.cache.core.getResourceByKey<Token>("token", "uuid", uuid);
     return { token, data: toAccessToken(created) };
 }

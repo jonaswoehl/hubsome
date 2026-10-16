@@ -12,7 +12,7 @@ export default async function (uuid: ResourceUUID): Promise<void> {
     await database.post.data.remove(uuid);
     await database.resource_has_resource.all.removeResource("post", uuid);
     await core.cache.core.initializeResource("post");
-    await hook["file/media/delete-for-resource"]("post", uuid);
+    await hook["file/media/delete-for-resource"]("post", uuid, null, { event: false });
     await core.cache.core.initializeResource("file");
     await core.cache.session.rebuild();
 }

@@ -6,7 +6,7 @@ import hook from "@src/scripts/hook/index.js";
 
 export default async function (uuid: ResourceUUID): Promise<void> {
     await database.promotion.data.remove(uuid);
-    await hook["file/media/delete-for-resource"]("promotion", uuid);
+    await hook["file/media/delete-for-resource"]("promotion", uuid, null, { event: false });
     for (const resource of ["file", "promotion"]) {
         await core.cache.core.initializeResource(resource);
     }

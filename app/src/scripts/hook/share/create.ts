@@ -1,10 +1,11 @@
-import type { ResourceIdentifier, ResourceUUID, Setting, ShareLink } from "@src/types/index.js";
+import type { EventHookOptions, ResourceIdentifier, ResourceUUID, Setting, ShareLink } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import shared from "@src/scripts/shared/index.js";
 
 import { toShareLink } from "./shared.js";
+import { recordEvent } from "../event/shared.js";
 
 /**
  * creates a public link to a resource that can be opened without being signed in
@@ -16,7 +17,7 @@ export default async function (shareData: {
     name?: string | null;
     message?: string | null;
     expires_at?: Date | null;
-}): Promise<ShareLink> {
+}, options?: EventHookOptions): Promise<ShareLink> {
     const setting = core.cache.core.get<Setting>("setting");
     const shareUuid = shared.uuid.create();
     const expiresAt = shareData.expires_at ?? null;
@@ -48,5 +49,17 @@ export default async function (shareData: {
     if (!link) {
         throw `unable to create link for share with uuid ${shareUuid}`
     }
+    // recorded on what was shared, as that is whose history it is part of
+    await recordEvent({
+        resource: shareData.resource,
+        resource_uuid: shareData.resource_uuid,
+        event: "share/create",
+        created_by: shareData.created_by,
+        data: {
+            share_uuid: shareUuid,
+            name: shareCreated.name,
+            expires_at: expiresAt
+        }
+    }, options?.event);
     return link;
 }

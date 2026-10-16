@@ -136,7 +136,7 @@ router.use("/setup", setupRoute);
 // dashboard
 router.get("/", async function (req: HTTPRequest, res) {
     res.render("site/index", {
-        event: await database.event.all.get(),
+        event: await database.event.all.getLatest(20),
         session_active: await database.session.all.get()
     });
 });

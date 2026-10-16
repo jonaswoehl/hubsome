@@ -1,10 +1,11 @@
-import type { ResourceIdentifier, ResourceUUID, Setting, Token } from "@src/types/index.js";
+import type { EventHookOptions, ResourceIdentifier, ResourceUUID, Setting, Token } from "@src/types/index.js";
 
 import core from "@src/scripts/core/index.js";
 import database from "@src/scripts/database/index.js";
 import shared from "@src/scripts/shared/index.js";
 
 import { type GenericToken, toGenericToken } from "./shared.js";
+import { recordEvent } from "../../event/shared.js";
 
 /** a token handed in by the caller has to be at least this long to be worth anything as a secret */
 const tokenLengthMin = 16;
@@ -28,7 +29,7 @@ export default async function (tokenData: {
      * to be random enough on its own
      */
     token?: string;
-}): Promise<{ token: string; data: GenericToken }> {
+}, options?: EventHookOptions): Promise<{ token: string; data: GenericToken }> {
     if (!tokenData.scope) {
         throw "a generic token needs a scope";
     }
@@ -49,6 +50,19 @@ export default async function (tokenData: {
         ...(tokenData.expires_at ? { expires_at: tokenData.expires_at } : {})
     });
     await core.cache.core.initializeResource("token");
+    // recorded on what the token belongs to
+    await recordEvent({
+        resource: tokenData.resource,
+        resource_uuid: tokenData.resource_uuid,
+        event: "token/create",
+        data: {
+            token_uuid: uuid,
+            type: "generic",
+            scope: tokenData.scope,
+            name: tokenData.name ?? null,
+            expires_at: tokenData.expires_at ?? null
+        }
+    }, options?.event);
     const created = core.cache.core.getResourceByKey<Token>("token", "uuid", uuid);
     return { token, data: toGenericToken(created) };
 }

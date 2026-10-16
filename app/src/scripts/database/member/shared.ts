@@ -30,11 +30,12 @@ export async function extend(
         })();
     }
     memberItem.event = await (async () => {
-        const events = await database.event.data.getByResource(
+        const events = await database.event.data.list(
             "member",
-            memberItem.uuid
+            memberItem.uuid,
+            { limit: 20 }
         );
-        if (!events) {
+        if (events.length === 0) {
             return null;
         }
         const extended = [];

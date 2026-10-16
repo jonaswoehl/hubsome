@@ -33,6 +33,7 @@ export default async function (
     await database.event.data.create({
         resource: issuerResource,
         resource_uuid: issuerData.uuid,
+        created_by: issuerData.uuid,
         event: "signin"
     });
     session.registry.register(sessionId, issuerResource, issuerUuid);

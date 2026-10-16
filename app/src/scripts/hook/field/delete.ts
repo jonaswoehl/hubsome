@@ -19,7 +19,8 @@ export default async function (fieldUuid: ResourceUUID): Promise<void> {
                 await hook["file/media/delete-for-resource"](
                     resource,
                     resourceUuid,
-                    code
+                    code,
+                    { event: false }
                 );
             }
             break;

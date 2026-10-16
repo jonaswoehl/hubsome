@@ -82,6 +82,7 @@ export default async function (
     await database.event.data.create({
         resource,
         resource_uuid: issuer.uuid,
+        created_by: issuer.uuid,
         event: "signup"
     });
 

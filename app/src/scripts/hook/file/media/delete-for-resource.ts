@@ -1,4 +1,5 @@
 import type {
+    EventOption,
     MediaType,
     ResourceIdentifier,
     ResourceUUID
@@ -9,12 +10,22 @@ import database from "@src/scripts/database/index.js";
 import hook from "@src/scripts/hook/index.js";
 import file from "@src/scripts/file/index.js";
 
+import { recordEvent } from "../../event/shared.js";
+
 export default async function (
     resource: ResourceIdentifier,
     resourceUuid: ResourceUUID,
     mediaIdentifier?: MediaType | null,
-    options?: Record<string, any>
+    options?: {
+        /**
+         * recorded as `media/delete` of the resource - pass false when the media goes along with the
+         * resource itself, as the delete of the resource is what is recorded then
+         */
+        event?: EventOption;
+        cache_rebuild?: boolean;
+    }
 ) {
+    const { event: eventOption, ...optionsDelete } = options ?? {};
     const filesResource = await hook["file/media/get-for-resource"](
         resource,
         resourceUuid,
@@ -29,7 +40,7 @@ export default async function (
         if (!(await database.file.data.get(fileUuid))) {
             continue;
         }
-        await hook["file/shared/delete"](fileUuid, options);
+        await hook["file/shared/delete"](fileUuid, options ? optionsDelete : undefined);
     }
     const pathRelative = file.utility.createMediaPathRelative(
         resource,
@@ -40,4 +51,12 @@ export default async function (
     await fs.rm(pathAbsolute, {
         recursive: true
     });
+    if (resource !== "file") {
+        await recordEvent({
+            resource,
+            resource_uuid: resourceUuid,
+            event: "media/delete",
+            data: { type: mediaIdentifier ?? null }
+        }, eventOption);
+    }
 }

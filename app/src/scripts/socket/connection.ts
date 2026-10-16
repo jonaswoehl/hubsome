@@ -4,6 +4,7 @@ import socketBackendRoute from "./backend.js";
 import core from "../core/index.js";
 import shared from "../shared/index.js";
 import { getIssuer, register } from "../session/registry.js";
+import { runWithEventContext } from "@src/scripts/hook/event/context.js";
 import type {
     ClientUUID,
     Environment,
@@ -129,43 +130,47 @@ export default function (
                         target
                     );
 
-                    switch (target) {
-                        case "frontend": {
-                            const listeners = core.cache.theme.get("listener");
-                            if (!listeners || !listeners[name]) {
-                                throw `listener ${name} for ${target} not found in theme`;
-                            }
-                            const listenerContext = core.cache.session.get(
-                                socket.session.session_id,
-                                target
-                            );
-                            if (!listenerContext) {
-                                throw `can not get cache for session ${socket.session.session_id}`;
-                            }
-                            listeners[name].bind(self)(
-                                clientTarget,
-                                listenerOptions,
-                                listenerContext,
-                                { ...sharedUtility, ...listenerUtility }
-                            );
-                            break;
-                        }
-                        case "backend": {
-                            const listeners =
-                                core.cache.core.get<ListenerBackendMap>(
-                                    "listener"
+                    // every event the hooks of the listener record is attributed to the signed in issuer
+                    const issuer = getIssuer(socket.session.session_id, target);
+                    runWithEventContext({ created_by: issuer?.uuid ?? null }, () => {
+                        switch (target) {
+                            case "frontend": {
+                                const listeners = core.cache.theme.get("listener");
+                                if (!listeners || !listeners[name]) {
+                                    throw `listener ${name} for ${target} not found in theme`;
+                                }
+                                const listenerContext = core.cache.session.get(
+                                    socket.session.session_id,
+                                    target
                                 );
-                            if (!listeners || !listeners[name]) {
-                                throw `listener ${name} for ${target} not found in theme`;
+                                if (!listenerContext) {
+                                    throw `can not get cache for session ${socket.session.session_id}`;
+                                }
+                                listeners[name].bind(self)(
+                                    clientTarget,
+                                    listenerOptions,
+                                    listenerContext,
+                                    { ...sharedUtility, ...listenerUtility }
+                                );
+                                break;
                             }
-                            listeners[name].bind(self)(
-                                clientTarget,
-                                listenerOptions,
-                                { ...sharedUtility, ...listenerUtility }
-                            );
-                            break;
+                            case "backend": {
+                                const listeners =
+                                    core.cache.core.get<ListenerBackendMap>(
+                                        "listener"
+                                    );
+                                if (!listeners || !listeners[name]) {
+                                    throw `listener ${name} for ${target} not found in theme`;
+                                }
+                                listeners[name].bind(self)(
+                                    clientTarget,
+                                    listenerOptions,
+                                    { ...sharedUtility, ...listenerUtility }
+                                );
+                                break;
+                            }
                         }
-                    }
+                    });
                 } catch (error) {
                     // console.log(error);
                 }

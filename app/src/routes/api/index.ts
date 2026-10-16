@@ -27,6 +27,7 @@ import routeLinkage from "./linkage.js";
 import routeMedia from "./media.js";
 
 import { matchApiCustomEndpoint } from "@src/scripts/theme/active.js";
+import { runWithEventContext } from "@src/scripts/hook/event/context.js";
 
 import { registerIssuer, register } from "@src/scripts/session/registry.js";
 import type {
@@ -34,6 +35,8 @@ import type {
     HTTPMethod,
     HTTPRequest,
     HTTPResponse,
+    ResourceUUID,
+    Setting,
     SessionIssuerResourceAPI
 } from "@src/types/index.js";
 import { sessionClient } from "@src/scripts/socket/connection.js";
@@ -190,6 +193,33 @@ router.use(function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): v
 
 router.use("/linkage", routeLinkage);
 
+/**
+ * who a request of the instance's own pages acts for: the user signed in to the backend if it comes from
+ * a backend page, otherwise the member signed in to the frontend. a session may be signed in to both,
+ * so the page the request comes from decides
+ */
+function getSessionActor(req: HTTPRequest): ResourceUUID | null {
+    const { issuer, signin } = req.session;
+    const setting = core.cache.core.get<Setting>("setting");
+    const fromBackend = (() => {
+        try {
+            return req.headers.referer
+                ? new URL(req.headers.referer).pathname.startsWith(`/${setting.core.link.backend.namespace}`)
+                : false;
+        } catch {
+            return false;
+        }
+    })();
+    if (fromBackend) {
+        return signin?.backend && issuer?.backend?.uuid && issuer.backend.resource !== "setup"
+            ? issuer.backend.uuid
+            : null;
+    }
+    return signin?.frontend && issuer?.frontend?.uuid && issuer.frontend.resource !== "guest"
+        ? issuer.frontend.uuid
+        : null;
+}
+
 // from here on only api issuers and caching are actived
 router.use(async function (
     req: HTTPRequest,
@@ -197,7 +227,12 @@ router.use(async function (
     next
 ): Promise<void> {
     if (!res.locals.restricted) {
-        next();
+        // a request of the instance's own pages (`fetchApi`, `{{#api}}`) acts for whoever is signed in
+        // with the session - an untrusted public request acts for nobody
+        const createdBy = res.locals.trusted_frontend
+            ? getSessionActor(req)
+            : null;
+        runWithEventContext({ created_by: createdBy }, () => next());
         return;
     }
     if (!res.locals.session.api) {
@@ -221,7 +256,8 @@ router.use(async function (
             api: req.session.issuer.api as unknown as SessionIssuerResourceAPI
         }
     }
-    next();
+    // the events the hooks of this request record are attributed to the api key
+    runWithEventContext({ created_by: res.locals.session.api.uuid }, () => next());
 });
 
 // public endpoints
