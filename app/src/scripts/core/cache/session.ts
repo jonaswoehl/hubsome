@@ -118,6 +118,7 @@ export async function rebuild(
                         const connection = sessionCache.connection;
                         const session = (options.session_data_updated ??
                             sessionCache.session) as SessionData;
+                        session.id = sessionId;
                         const setting = core.cache.core.get("setting");
                         if (options?.locale) {
                             connection.request.locale = options.locale;
@@ -138,7 +139,8 @@ export async function rebuild(
                             _layout: sessionCache._layout
                         };
                     })();
-                    switch (sessionCache.session.issuer?.[target]?.resource) {
+                    const sessionSource = context.session;
+                    switch (sessionSource.issuer?.[target]?.resource) {
                         case "setup":
                         case "user":
                             buildForUser(context);
@@ -150,17 +152,16 @@ export async function rebuild(
                             await buildForApi(context);
                             break;
                         default: {
-                            const resource = sessionCache.session.issuer?.[target]?.resource;
+                            const resource = sessionSource.issuer?.[target]?.resource;
                             // the `member` table and every custom resource built on the member template
                             if (!resource || !isMemberTemplate(resource)) {
-                                console.log(sessionCache.session)
                                 throw `invalid session issuer ${resource}`;
                             }
-                            if (!sessionCache.session.member) {
+                            if (!sessionSource.member) {
                                 throw "can not find member in session cache";
                             }
                             await buildForMember(
-                                sessionCache.session.member.uuid,
+                                sessionSource.member.uuid,
                                 context,
                                 options,
                                 resource
