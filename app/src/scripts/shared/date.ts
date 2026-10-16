@@ -1,3 +1,5 @@
+import * as config from "@src/config.js";
+
 export type GroupByValid = "day";
 
 export function group<T extends Record<string, any>>(
@@ -146,7 +148,51 @@ type FormatOptions = {
     month?: number;
     output?: "word";
     locale?: string;
+    /** the iana time zone the date is shown in (e.g. `Europe/Berlin`), defaults to `config.app.timezone` */
+    timezone?: string | null;
 };
+
+/**
+ * the time zone if it is a valid iana time zone, null otherwise
+ */
+export function validateTimezone(timezone: unknown): string | null {
+    if (typeof timezone !== "string" || timezone.length === 0 || timezone.length > 64) {
+        return null;
+    }
+    try {
+        return new Intl.DateTimeFormat("en-US", { timeZone: timezone }).resolvedOptions().timeZone;
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * the calendar and clock values of a date as they read in a time zone
+ */
+function getDateParts(date: Date, timezone: string) {
+    const parts = Object.fromEntries(
+        new Intl.DateTimeFormat("en-US", {
+            timeZone: timezone,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hourCycle: "h23"
+        })
+            .formatToParts(date)
+            .map(item => [item.type, item.value])
+    );
+    return {
+        year: parseInt(parts.year ?? "0"),
+        month: parts.month ?? "00",
+        day: parts.day ?? "00",
+        hour: parts.hour ?? "00",
+        minute: parts.minute ?? "00",
+        second: parts.second ?? "00"
+    };
+}
 
 export type DateFormat =
     | "dd"
@@ -229,18 +275,19 @@ export function format(
         default:
             throw `invalid input format ${typeof value}`;
     }
-    // extract the individual information
-    const year = date.getFullYear();
-    let month = ("0" + (date.getMonth() + 1)).slice(-2);
-    const day = ("0" + date.getDate()).slice(-2);
-    const hour = ("0" + date.getHours()).slice(-2);
-    const minute = ("0" + date.getMinutes()).slice(-2);
-    const second = ("0" + date.getSeconds()).slice(-2);
+    if (isNaN(date.getTime())) {
+        throw `invalid date ${value}`;
+    }
+    // extract the individual information as it reads in the time zone it is shown in
+    const timezone = validateTimezone(options?.timezone) ?? config.app.timezone;
+    const { year, day, hour, minute, second, month: monthNumeric } = getDateParts(date, timezone);
+    let month = monthNumeric;
 
     switch (options?.output) {
         case "word":
             month = date.toLocaleString("default", {
-                month: "short"
+                month: "short",
+                timeZone: timezone
             });
             break;
     }
@@ -288,7 +335,8 @@ export function format(
         case "day_name":
             const localeString = options?.locale ?? "de-DE";
             result = date.toLocaleDateString(localeString, {
-                weekday: "long"
+                weekday: "long",
+                timeZone: timezone
             });
             break;
         case "original":

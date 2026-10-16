@@ -2,6 +2,7 @@ import database from "../database/index.js";
 import socketFrontendRoute from "./frontend.js";
 import socketBackendRoute from "./backend.js";
 import core from "../core/index.js";
+import shared from "../shared/index.js";
 import { getIssuer, register } from "../session/registry.js";
 import type {
     ClientUUID,
@@ -170,6 +171,13 @@ export default function (
                 }
             }
         );
+        socket.on("session-timezone", async (timezone: unknown) => {
+            try {
+                await setSessionTimezone(socket, target, timezone);
+            } catch(error) {
+                console.error("unable to store the time zone of the session", error)
+            }
+        });
         socket.on("register-listener", (listenerArray: UUID[], callback) => {
             const {
                 handshake: { client_uuid },
@@ -275,6 +283,50 @@ export function getSessionIdFromSocket(socket: SocketClient): SessionId {
         throw "no cookie found in socket request headers";
     }
     return socket.handshake.headers.cookie.replace(regex, "");
+}
+
+/**
+ * stores the time zone the browser reported in the session  
+ * if the timezone does not match the one the site was rendered in, a rerender is triggered
+ */
+async function setSessionTimezone(
+    socket: SocketClient,
+    target: "frontend" | "backend",
+    timezone: unknown
+): Promise<void> {
+    const timezoneValid = shared.date.validateTimezone(timezone);
+    const sessionId = socket.session.session_id;
+    if (!timezoneValid) {
+        return;
+    }
+    // the session was read from the database when the socket connected, which is once per page - as
+    // the time zone rarely changes, that copy usually settles it without another query
+    if (socket.session.data?.timezone === timezoneValid) {
+        return;
+    }
+    // read again before writing, as the copy of the socket may miss what changed since it connected
+    const sessionStored = await database.session.data.getBySessionId(sessionId);
+    if (!sessionStored?.data || sessionStored.data.timezone === timezoneValid) {
+        return;
+    }
+    await database.session.data.updateData(sessionId, {
+        ...sessionStored.data,
+        timezone: timezoneValid
+    });
+    if (socket.session.data) {
+        socket.session.data.timezone = timezoneValid;
+    }
+    const sessionCached = core.cache.session.get(sessionId, target, false);
+    if (!sessionCached) {
+        return;
+    }
+    sessionCached.session.timezone = timezoneValid;
+    const listenerUtility = await core.context.listener.get(
+        sessionId,
+        socket.handshake.client_uuid,
+        target
+    );
+    await listenerUtility.client.refresh();
 }
 
 /**

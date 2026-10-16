@@ -25,12 +25,21 @@ function initializePool() {
         database: config.database.connection.name,
         port: config.database.connection.port,
         user: config.database.connection.user,
-        password: config.database.connection.password
+        password: config.database.connection.password,
+        // CURRENT_TIMESTAMP in UTC
+        options: "-c timezone=UTC"
     });
     return pool
 }
 
 export default initializePool();
+
+// the TIMESTAMP columns carry no time zone, and the database fills them with its clock (CURRENT_TIMESTAMP) in UTC
+// the session time zone of every connection is set to it. they are read and written as UTC
+pg.defaults.parseInputDatesAsUTC = true;
+pg.types.setTypeParser(pg.types.builtins.TIMESTAMP, function (val) {
+    return val === null ? null : new Date(`${val.replace(" ", "T")}Z`);
+});
 
 // Parse decimals/numerics to JS numbers instead of strings
 pg.types.setTypeParser(1700, function (val) {
@@ -64,7 +73,7 @@ export async function connect(): Promise<PoolClient> {
  * creates a single database client connection
  */
 export async function createConnection(connectionOptions: DatabaseClientConnectionOptions): Promise<Client> {
-    const connection = new pg.Client(connectionOptions);
+    const connection = new pg.Client({ options: "-c timezone=UTC", ...connectionOptions });
     return await connection.connect();
 }
 

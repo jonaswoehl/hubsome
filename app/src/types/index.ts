@@ -284,6 +284,8 @@ export interface AppConfig {
     };
     url: string;
     name: string;
+    /** the iana time zone dates are shown in when the browser did not report one (`APP_TIMEZONE`) */
+    timezone: string;
     version: string;
     root: string;
     log_level: "quiet" | "debug";
@@ -3260,6 +3262,8 @@ export type SessionCache = {
 export interface SessionData {
     id: SessionId;
     locale: string;
+    /** see `SessionDataRaw["timezone"]` */
+    timezone?: string;
     cookie_consent: {
         submit?: boolean;
         consent?: Cookie["uuid"][] | null;
@@ -3322,6 +3326,8 @@ export interface SessionDataRaw {
         uuid: string;
     };
     locale: string;
+    /** the iana time zone the browser reported over the socket, which dates are shown in - see `setSessionTimezone` in socket/connection.ts */
+    timezone?: string;
 }
 
 /**

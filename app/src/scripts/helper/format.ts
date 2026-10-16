@@ -177,10 +177,16 @@ export default function (
                 if (!format) {
                     throw "no date format provided";
                 }
+                // shown in the time zone of the visitor unless one is given: `timezone="Europe/Berlin"`
                 result = date.format(
                     new Date(value),
                     format as DateFormat,
-                    options?.hash
+                    {
+                        ...options?.hash,
+                        timezone: options?.hash?.timezone
+                            ?? options?.data?.root?.session?.timezone
+                            ?? null
+                    }
                 );
                 break;
             case "time":

@@ -36,6 +36,8 @@ export const app: AppConfig = {
     version: packageJson.default.version,
     root: __dirname,
     log_level: process.env.LOG_LEVEL as AppConfig["log_level"] || "quiet",
+    // the time zone dates are shown in until the browser reported its own
+    timezone: process.env.APP_TIMEZONE || Intl.DateTimeFormat().resolvedOptions().timeZone,
     asset: {
         path: "static",
         directory: "assets",
@@ -65,7 +67,9 @@ export const app: AppConfig = {
     theme: {
         path: "../../content",
         directory: "themes",
-        path_absolute: ""
+        path_absolute: "",
+        // the theme (its directory in content/themes) a new instance runs its setup with
+        initial: process.env.APP_THEME || null
     },
     backup: {
         path: "../../content",

@@ -14,6 +14,18 @@ const clientReady: Promise<ClientUUID> = new Promise(resolve => {
 });
 
 /**
+ * reports the time zone of the browser, which the server shows dates in - on every connection, as
+ * the server only renders the page again if it differs from the one of the session
+ */
+socket.on("connection", () => {
+    try {
+        socket.emit("session-timezone", Intl.DateTimeFormat().resolvedOptions().timeZone);
+    } catch {
+        // without it, dates are shown in the time zone the server is configured with
+    }
+});
+
+/**
  * dispatches the client events exposed via `window.hubsome.on`
  */
 const hubsomeEvents = new EventTarget();
