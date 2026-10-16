@@ -52,7 +52,7 @@ export default async function (
                         item.uuid,
                         null,
                         {
-                            rebuild_cache: false
+                            cache_rebuild: false
                         }
                     );
                     break;
@@ -65,7 +65,7 @@ export default async function (
                         item.uuid,
                         null,
                         {
-                            rebuild_cache: false
+                            cache_rebuild: false
                         }
                     );
                     const children = await database.file.all.getChildren(
@@ -80,7 +80,7 @@ export default async function (
                                 child.uuid,
                                 null,
                                 {
-                                    rebuild_cache: false
+                                    cache_rebuild: false
                                 }
                             );
                         }
