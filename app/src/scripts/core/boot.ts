@@ -45,6 +45,12 @@ export async function execute(): Promise<void> {
     setMaintenanceMode(true);
     setMaintenanceStatus();
 
+    // before the theme is read, as this may change which one is active
+    try {
+        await theme.initialize.activateInitialTheme();
+    } catch (error) {
+        console.log("[scripts/core/boot] unable to activate the theme of APP_THEME", error);
+    }
     await theme.active.initializeConfig();
     await theme.active.initializeExtensionConfig();
     await theme.active.initializeExtensionToDatabase();

@@ -319,6 +319,8 @@ export interface AppConfig {
         path: string;
         path_absolute: string;
         directory: string;
+        /** the theme a new instance runs its setup with (`APP_THEME`), see scripts/theme/initialize.ts */
+        initial: string | null;
     };
     backup: {
         path: string;
