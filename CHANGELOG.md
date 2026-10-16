@@ -1,3 +1,22 @@
+## [0.5.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.4.0...v0.5.0) (2026-10-16)
+
+### Features
+
+* allow usage of one passkey by multiple resources (e. g. member in frontend and user in backend) ([db18e70](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/db18e70b85b47354880dd0b0451f6989f61e3f32))
+* ask for confirmation before executing database:recreate ([237261b](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/237261bc092e905c027d5c26c077d8a3bd698a6c))
+* improved theme initialization and added ability to set a default theme via an env variable ([5b32153](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/5b32153becc5722cef7332c2a3127f785e05a432))
+* pass email verify method to shared context ([2308c6d](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/2308c6d65635abfbc7820b375f5121eb28aa408b))
+* properly create database indexes ([f3b3cde](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/f3b3cdeb6bdf80674986ce34cdd7e5eff7436c33))
+* refactor of resource history in event table ([f62a95c](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/f62a95cd5c72a602e37f127653cae287bc0cac29))
+
+### Bug Fixes
+
+* dates formatted by the date helper are now rendered in the sessions timezone ([3223bc5](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/3223bc5804507cfa6c1659c1d6f1d0ec9bc20a4d))
+* make sure a default mailbox does not lose its default status when being updated ([3933558](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/39335583f942f6c8b8274d65ec1f4c5c47605ef7))
+* misspelled properties for cache rebuild control ([38ddabc](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/38ddabc128db23e924c7f06e28311d3f574080e0))
+* properly pass session information when rebuilding cache ([a6144c5](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/a6144c5e5d99c0382193413bb0d9b47c4e815ce1))
+* session guest resolving ([e00193c](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/e00193c2cba9412b5c8dbc4554881c37398155e2))
+
 ## [0.4.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.3.0...v0.4.0) (2026-10-15)
 
 ### Features
