@@ -91,7 +91,8 @@ export async function get(
             initialize: database.setup.initialize
         },
         email: {
-            send: email.send
+            send: email.send,
+            verify: email.connection.verify
         },
         engine: engine[target],
         locale: {

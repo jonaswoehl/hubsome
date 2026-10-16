@@ -463,7 +463,10 @@ export interface ContextShared {
             emailData: EmailData,
             recipientData: RecipientData,
             mailboxData?: Mailbox
-        ) => Promise<void>
+        ) => Promise<void>;
+        verify: (
+            mailboxData: MailboxConnectionInformation
+        ) => Promise<void>;
     };
     engine: Engine;
     locale: {
