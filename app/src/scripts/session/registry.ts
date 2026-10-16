@@ -145,11 +145,18 @@ async function registerSignin(
         sessionObject.signin[target] = true;
     }
     if (target === "frontend" && "guest" in sessionObject) {
-        const guestData = await database.guest.data.getBySessionId(sessionObject.id);
-        if (!guestData) {
-            throw `can not find guest for session id ${sessionObject.id}`
+        // looked up by the uuid the session keeps - the session data read from the store carries no
+        // `id` of its own, only the express session object does (e.g. `session/signin/execute` passes the former)
+        const guestUuid = sessionObject.guest?.uuid;
+        const guestData = guestUuid
+            ? await database.guest.data.get(guestUuid)
+            : sessionObject.id
+                ? await database.guest.data.getBySessionId(sessionObject.id)
+                : null;
+        // a guest that is gone already leaves nothing to clean up, which is no reason to fail the signin
+        if (guestData) {
+            await hook["guest/delete"](guestData.uuid);
         }
-        await hook["guest/delete"](guestData.uuid);
         delete sessionObject.guest;
     }
     return sessionObject;
