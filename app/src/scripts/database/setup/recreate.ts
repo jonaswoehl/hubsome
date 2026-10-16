@@ -1,6 +1,7 @@
-import connection, {
+import readline from "readline/promises";
+
+import {
     connectionOptions,
-    connect,
     createConnection
 } from "@src/scripts/database/setup/connection.js";
 import initialize from "@src/scripts/database/setup/initialize.js";
@@ -38,6 +39,44 @@ async function removeDatabase(name: string): Promise<void> {
     });
     await conn.query(`DROP DATABASE IF EXISTS "${name.replace(/"/g, '""')}"`);
     await conn.end();
+}
+
+/**
+ * asks before anything is deleted
+ */
+async function confirmDeletion(name: string): Promise<boolean> {
+    if (!process.stdin.isTTY) {
+        console.log(`not deleting database '${name}': confirmation requires an interactive terminal`);
+        return false;
+    }
+    const prompt = readline.createInterface({ input: process.stdin, output: process.stdout });
+    try {
+        while (true) {
+            const answer = (
+                await prompt.question(`all data of database '${name}' on ${connectionOptions.host}:${connectionOptions.port} will be deleted. continue? (y/n) `)
+            ).trim().toLowerCase();
+            switch (answer) {
+                case "y":
+                    return true;
+                case "n":
+                    return false;
+            }
+        }
+    } catch (error) {
+        // ctrl+c or ctrl+d instead of an answer
+        if ((error as { code?: string })?.code === "ABORT_ERR") {
+            console.log();
+            return false;
+        }
+        throw error;
+    } finally {
+        prompt.close();
+    }
+}
+
+if (!(await confirmDeletion(config.database.connection.name))) {
+    console.log("cancelled - nothing was deleted");
+    process.exit(0);
 }
 
 console.log(`deleting database '${config.database.connection.name}'`);
