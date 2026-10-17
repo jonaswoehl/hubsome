@@ -1,1 +1,13 @@
+**/.git
+.claude
+.vscode
+.env
+.env.*
 node_modules
+app/dist
+*.tsbuildinfo
+docker-compose*.yml
+compose*.yml
+# content belongs into the volume - only the default theme is part of the image
+content
+!content/themes/default-theme

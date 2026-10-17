@@ -1,0 +1,62 @@
+# hubsome with its own postgres database
+#
+#   docker compose up -d --build
+#
+# then open https://localhost:3000 (self-signed certificate) and run the setup.
+# the variables below can be set in the shell or in a .env file next to this file
+
+name: hubsome
+
+services:
+  hubsome:
+    build: .
+    image: hubsome:latest
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # the address the instance is reached at, e.g. https://cms.example.com behind a reverse proxy
+      APP_URL: ${APP_URL:-https://localhost}
+      APP_NAME: ${APP_NAME:-hubsome}
+      # the theme the setup runs with - the default theme is part of the image
+      APP_THEME: default-theme
+      # the time zone dates are shown in until the browser reported its own
+      APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Berlin}
+      LOG_LEVEL: ${LOG_LEVEL:-quiet}
+      EVENT_RETENTION_DAYS: ${EVENT_RETENTION_DAYS:-30}
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_NAME: ${DATABASE_NAME:-hubsome}
+      DATABASE_USER: ${DATABASE_USER:-hubsome}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-hubsome}
+    ports:
+      # https (self-signed certificate) and plain http, e.g. for a reverse proxy
+      - "${APP_PORT_HTTPS:-3000}:3000"
+      - "${APP_PORT_HTTP:-3001}:3001"
+    volumes:
+      # themes, media, files, backups and the certificate
+      - content:/app/content
+    # chromium (pdf generation) needs more shared memory than the default 64 MB
+    shm_size: 256mb
+
+  postgres:
+    image: postgres:18.1-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DATABASE_NAME:-hubsome}
+      POSTGRES_USER: ${DATABASE_USER:-hubsome}
+      # only reachable within the compose network - still set your own before the first start
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-hubsome}
+    volumes:
+      # postgres 18 keeps its data in a version directory below /var/lib/postgresql
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  content:
+  postgres:
