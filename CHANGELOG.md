@@ -1,3 +1,16 @@
+## [0.6.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.5.0...v0.6.0) (2026-10-17)
+
+### Features
+
+* docker compose setup ([7f614d0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/7f614d09c6c444fe971a02aaa8644637c6b25a4e))
+* new generic cli script to prepare database for app start ([8f4501b](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/8f4501bda62c23ffd06a82a2fe801a4ac3da707c))
+
+### Bug Fixes
+
+* more robust theme directory name handling ([a6c92a6](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/a6c92a6c13594b0968330b269b0d5b875942488c))
+* signin and signout route calls without response ([f69a9b0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/f69a9b0c933b542d38585f95f875072c84961d58))
+* view transition error handling ([3b28dcb](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/3b28dcb905a2a8053fe5de5bf86b20030260aba6))
+
 ## [0.5.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.4.0...v0.5.0) (2026-10-16)
 
 ### Features
