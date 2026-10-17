@@ -80,6 +80,13 @@ export function getConfig(buffer: Buffer): ThemeConfig {
 }
 
 /**
+ * the directory a theme is stored in within content/themes - derived from the name in its config.json,
+ */
+export function getDirectoryName(themeConfig: ThemeConfig): string {
+    return themeConfig.information.name.toLowerCase().replace(/\s/gm, "-");
+}
+
+/**
  * sanitizes a theme buffer with e.g. hidden directories inside; necessary e.g. for archives created on mac os
  */
 export function sanitize(buffer: Buffer): Promise<Buffer> {

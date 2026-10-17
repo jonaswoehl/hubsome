@@ -7,6 +7,21 @@ import AdmZip from "adm-zip";
 import * as config from "@src/config.js";
 import database from "@src/scripts/database/index.js";
 import hook from "@src/scripts/hook/index.js";
+import { getDirectoryName } from "./update.js";
+
+/**
+ * the directory name a theme of content/themes is registered under - the one derived from its config.json,
+ */
+async function getRegisteredName(directoryName: string): Promise<string> {
+    try {
+        const themeConfig = JSON.parse(
+            await fs.readFile(path.join(config.app.theme.path_absolute, directoryName, "config.json"), "utf8")
+        );
+        return getDirectoryName(themeConfig);
+    } catch (error) {
+        return directoryName;
+    }
+}
 
 /**
  * registers every theme of the content/themes directory that is not registered yet
@@ -25,7 +40,10 @@ export async function registerThemes(options?: { log?: boolean }): Promise<Theme
         if (!(await fs.stat(themePath)).isDirectory()) {
             continue;
         }
-        if (themesCurrent.some(item => item.file?.name === directoryName)) {
+        // registering extracts a theme into the directory named after its config.json (e.g. "My Theme" into
+        // my-theme), while the default theme is inserted with the database under its own directory name
+        const registeredName = await getRegisteredName(directoryName);
+        if (themesCurrent.some(item => item.file?.name === directoryName || item.file?.name === registeredName)) {
             log(`theme '${directoryName}' already initialized`);
             continue;
         }
@@ -54,7 +72,9 @@ export async function activateInitialTheme(): Promise<void> {
         return;
     }
     const themes = await registerThemes();
-    const theme = themes.find(item => item.file?.name === themeName);
+    // APP_THEME names the directory in content/themes, the theme may be registered under another one
+    const registeredName = await getRegisteredName(themeName);
+    const theme = themes.find(item => item.file?.name === registeredName || item.file?.name === themeName);
     if (!theme) {
         console.log(`[scripts/theme/initialize] theme '${themeName}' of APP_THEME not found in ${config.app.theme.path_absolute}`);
         return;
