@@ -90,12 +90,15 @@ export default function (app: Application) {
     );
 
     // handles app specific request, e.g. chrome dev tools
-    app.use("*/.well-known/appspecific/*", function (req, res, next) {
+    app.use("{/*prefix}/.well-known/appspecific", function (req, res, next) {
         res.status(200).json({});
     });
 
     app.set("views", path.join(config.app.root, "views"));
     app.set("trust proxy", 1);
+    // nested query parameters (e.g. `filter[name]=x`) are parsed into objects - express 4 did so by
+    // default, express 5 only parses flat ones unless told otherwise
+    app.set("query parser", "extended");
     app.use(function (req: HTTPRequest, res: HTTPResponse, next) {
         // create a shallow copy of the session object to prevent overloading the session store with the extended information
         // @ts-ignore
@@ -198,7 +201,14 @@ export default function (app: Application) {
     // both with and without a language prefix: a link `/share?token=…` is redirected by the locale
     // detection of the frontend to `/<locale>/share?token=…` (it takes the first path segment for the
     // language), and it is that second request that gets rendered - see routes/functional/share.ts
-    app.use(["/share", "/:locale([a-z]{2})/share"], shareRoute);
+    app.use("/share", shareRoute);
+    // express 5 takes no pattern for a parameter, so the language prefix is checked here
+    app.use("/:locale/share", function (req, res, next) {
+        if (!/^[a-z]{2}$/.test(req.params.locale ?? "")) {
+            return next();
+        }
+        return shareRoute(req, res, next);
+    });
     app.use("/signup", signupRoute);
     app.use("/password-reset", passwordResetRoute);
     app.use("/signout", signoutRoute);

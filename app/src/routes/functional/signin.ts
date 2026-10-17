@@ -28,7 +28,7 @@ import { Status } from "@src/scripts/shared/status.js";
  * backend: `<form action="/signin/backend" method="post"></form>`
  */
 router.post(
-    "/:target?",
+    "{/:target}",
     bodyParser.urlencoded({ extended: true }),
     async (
         req: HTTPRequest<{ target?: Exclude<Environment, "api"> }, {}, { email: string }, { redirect?: string }>, 
@@ -164,7 +164,7 @@ function getRedirectLocal(redirect: unknown): string | null {
  * backend: `fetch("/signin/webauthn/options/backend", { method: "POST" })`
  */
 router.post(
-    "/webauthn/options/:target?",
+    "/webauthn/options{/:target}",
     bodyParser.json(),
     async (
         req: HTTPRequest<{ target?: BrowserEnvironment }, {}, {}>, 

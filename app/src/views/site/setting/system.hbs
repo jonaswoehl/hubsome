@@ -213,13 +213,15 @@
                                         <td>hubsome Version</td>
                                         <td>{{public}}</td>
                                     </tr>
-                                    <tr>
-                                        <td>letzte Source-Code-Änderung</td>
-                                        <td>
-                                            <span>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</span>
-                                            <span class="git-info"><span class="patch">{{hash.short}}</span><span class="meta">"{{subject}}"</span></span>
-                                        </td>
-                                    </tr>
+                                    {{#if hash}}
+                                        <tr>
+                                            <td>letzte Source-Code-Änderung</td>
+                                            <td>
+                                                <span>{{format "date" "dd.mm.yyyy hh:mm" created_at}}</span>
+                                                <span class="git-info"><span class="patch">{{hash.short}}</span><span class="meta">"{{subject}}"</span></span>
+                                            </td>
+                                        </tr>
+                                    {{/if}}
                                 {{/with}}
                                 <tr>
                                     <td>Online seit</td>

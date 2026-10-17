@@ -9,7 +9,7 @@ import type {
 
 import os from "os";
 import process from "process";
-import gitlog, { type GitlogOptions } from "gitlog";
+import gitlog from "gitlog";
 import fs from "fs/promises";
 
 import format from "@src/scripts/helper/format.js";
@@ -25,13 +25,23 @@ export default async function (): Promise<CoreStatusSystem> {
     const { requestsPerMinute } = await import("@src/routes/frontend/index.js");
 
     async function getVersion(): Promise<CoreStatusSystemInstanceVersion> {
-        const [log] = await gitlog({
-            repo: config.app.root,
-            number: 1,
-            fields: ["hash", "abbrevHash", "authorDate", "subject", "tag"]
-        });
+        let log;
+        try {
+            [log] = await gitlog({
+                repo: config.app.root,
+                number: 1,
+                fields: ["hash", "abbrevHash", "authorDate", "subject", "tag"]
+            });
+        } catch (error) {
+            // no git repository (or no git) where the app runs, e.g. in the docker image
+        }
         if (!log) {
-            throw "can not get git log";
+            return {
+                public: config.app.version,
+                hash: null,
+                subject: null,
+                created_at: null
+            };
         }
         return {
             public: config.app.version,

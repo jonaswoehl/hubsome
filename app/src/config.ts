@@ -9,7 +9,10 @@ import type {
 
 // load the environment variables from the .env file in the root directory
 import * as dotenv from "dotenv";
-dotenv.config();
+// quiet: since dotenv 17 every load logs where the variables came from, along with a tip
+dotenv.config({ 
+    quiet: true 
+});
 import path from "path";
 import * as url from "url";
 const __dirname = url.fileURLToPath(new URL(".", import.meta.url));

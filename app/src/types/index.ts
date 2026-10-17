@@ -4005,12 +4005,13 @@ export interface DatabaseTableSizeDatasetExtension {
 
 export interface CoreStatusSystemInstanceVersion {
     public: string;
+    /** the latest commit - null where the source code is no git repository, e.g. in the docker image */
     hash: {
         full: string;
         short: string;
-    };
-    subject: string;
-    created_at: Date;
+    } | null;
+    subject: string | null;
+    created_at: Date | null;
 }
 
 export interface CoreStatusSystemRequestDataset {

@@ -11,15 +11,17 @@ const keyPath = path.join(outputDir, "key.pem");
 const certPath = path.join(outputDir, "cert.pem");
 
 try {
-    const pems = selfsigned.generate([
+    const notAfterDate = new Date();
+    notAfterDate.setFullYear(notAfterDate.getFullYear() + 1);
+    const pems = await selfsigned.generate([
         { name: "commonName", value: "localhost" },
         { name: "countryName", value: "DE" },
-        { name: "stateOrProvinceName", value: "Saxony" },
+        { shortName: "ST", value: "Saxony" },
         { name: "localityName", value: "Dresden" },
         { name: "organizationName", value: "hubsome" },
-        { name: "organizationalUnitName", value: "hubsome" }], {
+        { shortName: "OU", value: "hubsome" }], {
         keySize: 2048,
-        days: 365,
+        notAfterDate,
         algorithm: "sha256",
         extensions: [
             { name: "basicConstraints", cA: false },

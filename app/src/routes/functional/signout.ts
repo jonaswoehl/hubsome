@@ -11,7 +11,7 @@ import type { BrowserEnvironment, HTTPRequest, HTTPResponse } from "@types";
  * usage in html forms:
  * <form action="/signout" method="post"></form>
  */
-router.get("/:target?", async (
+router.get("{/:target}", async (
     req: HTTPRequest<{ target?: BrowserEnvironment }>, 
     res: HTTPResponse, 
     next: NextFunction

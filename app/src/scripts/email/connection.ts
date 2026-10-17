@@ -1,6 +1,6 @@
 import type { MailboxConnectionInformation } from "@types";
 
-import nodemailer, { type Transporter } from "nodemailer";
+import nodemailer, { type Transporter, type TransportOptions } from "nodemailer";
 
 export function fromMailbox(mailboxData: MailboxConnectionInformation): Transporter {
     return nodemailer.createTransport({
@@ -14,7 +14,7 @@ export function fromMailbox(mailboxData: MailboxConnectionInformation): Transpor
             user: mailboxData.user,
             pass: mailboxData.password
         }
-    } as nodemailer.TransportOptions);
+    } as TransportOptions);
 }
 
 export function verify(mailboxData: MailboxConnectionInformation): Promise<void> {

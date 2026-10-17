@@ -34,8 +34,7 @@ export function markdownToHtml(markdown: string): string {
         return "";
     }
     return marked.parse(markdown, {
-        mangle: false,
-        headerIds: false
+        async: false
     });
 }
 

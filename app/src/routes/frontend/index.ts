@@ -47,7 +47,7 @@ router.use("/sitemap.xml", sitemapRoute);
 router.use("/robots.txt", robotsRoute);
 
 // initialize the connection object that will hold request information
-router.use("/*", (req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
+router.use("/{*path}", (req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
         // initialize the connection object for further access
         res.locals.connection = new route.context.ContextRequestInformationConnectionInit(req);
         next();
@@ -93,7 +93,7 @@ router.use((req: HTTPRequest, res: HTTPResponse, next) => {
 });
 
 // detect the appropriate locale and redirect, if necessary
-router.use("/*", async (req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
+router.use("/{*path}", async (req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
         // initialize the connection object for further access
         const returnedLocale = locale.request.getCurrent(req, res);
         if (typeof returnedLocale !== "string") {
@@ -168,7 +168,7 @@ router.use((req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
     next();
 });
 
-router.use("/:locale?/e/:extension_uuid", async (req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
+router.use("{/:locale}/e/:extension_uuid", async (req: HTTPRequest, res: HTTPResponse, next: NextFunction) => {
     try {
         const cacheExtension = core.cache.core.get<Extension>("extension");
         if (cacheExtension === null) {

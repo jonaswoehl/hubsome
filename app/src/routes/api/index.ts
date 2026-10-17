@@ -181,12 +181,25 @@ router.use(
 
 router.use(function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): void {
     const regexList = /LIST\((.*)\)/;
-    for (const key in req.query) {
-        const list = req.query[key]?.toString().match(regexList)?.at(1);
+    // express 5 parses the query again on every read of `req.query`, so a converted list is kept on a
+    // copy that replaces it for the rest of the request
+    const query: Record<string, any> = { ...req.query };
+    let converted = false;
+    for (const key in query) {
+        const list = query[key]?.toString().match(regexList)?.at(1);
         if (!list) {
             continue;
         }
-        req.query[key] = list.split(",");
+        query[key] = list.split(",");
+        converted = true;
+    }
+    if (converted) {
+        Object.defineProperty(req, "query", {
+            value: query,
+            writable: true,
+            configurable: true,
+            enumerable: true
+        });
     }
     next();
 });
@@ -294,7 +307,7 @@ router.get(
 
 router.use(
     // matches both the resource collection root (e.g. /backup) and any nested path (e.g. /backup/:uuid)
-    ["/:resource", "/:resource/*"],
+    ["/:resource", "/:resource/{*path}"],
     async function (
         req: HTTPRequest<{ resource: string }>,
         res: HTTPResponse,
@@ -330,7 +343,7 @@ router.use(
 
 const limit = rateLimit({
     windowMs: config.api.rate_limit.default_window,
-    max: function (req: Request, res: Response): number {
+    limit: function (req: Request, res: Response): number {
         return (
             res.locals.session.api?.rate_limit ??
             config.api.rate_limit.default_requests_per_window
@@ -339,10 +352,13 @@ const limit = rateLimit({
     message: function (req: HTTPRequest, res: HTTPResponse): string {
         return `you have reached your quota limit of ${res.locals.session.api?.rate_limit ?? config.api.rate_limit.default_requests_per_window} request per 60 seconds`;
     },
-    handler: function (req, res, next, options): HTTPResponse {
+    handler: async function (req, res, next, options): Promise<HTTPResponse> {
+        const message = typeof options.message === "function"
+            ? await options.message(req, res)
+            : options.message;
         return res
             .status(options.statusCode)
-            .send(options.message) as HTTPResponse;
+            .send(message) as HTTPResponse;
     },
     skip: function (req, res) {
         if (!req.ip) {
@@ -353,7 +369,7 @@ const limit = rateLimit({
 });
 
 // initialize the connection object that will hold request information
-router.use("/*", function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): void {
+router.use("/{*path}", function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): void {
     // initialize the connection object for further access
     res.locals.connection =
         new route.context.ContextRequestInformationConnectionInit();
@@ -401,7 +417,7 @@ router.use(async function (req: HTTPRequest, res: HTTPResponse, next: NextFuncti
 
 router.use(limit);
 
-router.use(["/:resource", "/:resource/*"], async function(req: HTTPRequest<{}, {}, {}, { locale?: string }>, res, next) {
+router.use(["/:resource", "/:resource/{*path}"], async function(req: HTTPRequest<{}, {}, {}, { locale?: string }>, res, next) {
     try {
         if (req.query.locale && !locale.request.isLocaleSupported(req.query.locale)) {
             throw "locale is not supported"

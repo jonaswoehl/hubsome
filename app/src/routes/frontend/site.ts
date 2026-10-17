@@ -164,12 +164,12 @@ function getPrivateRenderingOptions(): PrivateRenderingOptions {
     };
 }
 
-router.get("/*", async function (req: HTTPRequest, res: HTTPResponse) {
+router.get("/{*path}", async function (req: HTTPRequest, res: HTTPResponse) {
     const localeAssigned = res.locals.connection.request.locale;
     if (!localeAssigned) {
         throw "no locale assigned";
     }
-    const routeItem = shared.slug.getRouteItem(req.params["0"] ?? "", localeAssigned);
+    const routeItem = shared.slug.getRouteItem(shared.path.getWildcardPath(req), localeAssigned);
     let { slug, param, valid } = shared.slug.extractFromRouteItem(routeItem);
     switch (slug) {
         case "index":

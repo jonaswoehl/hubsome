@@ -8,6 +8,7 @@ import { ContextRequestInformationConnectionInit } from "@src/scripts/route/cont
 import database from "@src/scripts/database/index.js";
 import route from "@src/scripts/route/index.js";
 import session from "@src/scripts/session/index.js";
+import shared from "@src/scripts/shared/index.js";
 import { clearSessionListener } from "@src/scripts/socket/connection.js";
 
 import apiRoute from "./api.js";
@@ -47,7 +48,7 @@ import unitRoute from "./unit.js";
 import userRoute from "./user.js";
 
 router.use(
-    "/*",
+    "/{*path}",
     function (req: HTTPRequest, res: HTTPResponse, next: NextFunction): void {
         // initialize the connection object for further access
         res.locals.connection = new ContextRequestInformationConnectionInit(
@@ -121,10 +122,10 @@ router.use(function (req: HTTPRequest, res: HTTPResponse, next: NextFunction) {
 });
 
 router.use(
-    "/*",
+    "/{*path}",
     function (req: HTTPRequest, res: HTTPResponse, next: NextFunction) {
         const setting = core.cache.core.get<Setting>("setting");
-        if (setting.core.status.setup.complete || req.params[0] === "setup") {
+        if (setting.core.status.setup.complete || shared.path.getWildcardPath(req) === "setup") {
             return next();
         }
         return res.redirect(`/${setting.core.link.backend.namespace}/setup`);
@@ -177,7 +178,7 @@ router.use("/user", userRoute);
 router.use("/setting", settingRoute);
 
 router.use(
-    "/:resource/:action?",
+    "/:resource{/:action}",
     function (req: HTTPRequest, res: HTTPResponse, next: NextFunction) {
         const resourceAvailable: Resource[] = core.cache.core.get("resource");
         const resourceRequest = resourceAvailable?.find(function (item) {

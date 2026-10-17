@@ -1,7 +1,25 @@
 import type { FormatEnum } from "sharp";
+import type { MediaFormatValid } from "@src/types/index.js";
 
 import sharp from "sharp";
 import { pdfToPng } from "pdf-to-png-converter";
+
+/** a file type as hubsome names it - `jpg` included, which sharp knows as `jpeg` only */
+type ImageFileType = keyof FormatEnum | MediaFormatValid;
+
+/**
+ * the format sharp is asked for - sharp 0.35 dropped `jpg` from its type, while hubsome stores and
+ * names jpeg files with that extension
+ */
+function toSharpFormat(fileType: ImageFileType): keyof FormatEnum {
+    return fileType === "jpg" ? "jpeg" : fileType;
+}
+
+/**
+ * the options every image is read with: a damaged or truncated image is processed as far as possible
+ * rather than rejected (`failOnError: false` before sharp 0.35)
+ */
+const sharpInputOptions = { failOn: "none" } as const;
 
 export async function createFavicon(
     buffer: Buffer,
@@ -15,14 +33,14 @@ export async function createFavicon(
 
 export async function convert(
     buffer: Buffer,
-    sourceFileType: keyof FormatEnum,
-    targetFileType: keyof FormatEnum
+    sourceFileType: ImageFileType,
+    targetFileType: ImageFileType
 ): Promise<Buffer> {
     try {
         switch (sourceFileType) {
             default:
-                return await sharp(buffer, { failOnError: false })
-                    .toFormat(targetFileType)
+                return await sharp(buffer, sharpInputOptions)
+                    .toFormat(toSharpFormat(targetFileType))
                     .toBuffer();
         }
     } catch (error) {
@@ -32,8 +50,8 @@ export async function convert(
 
 export async function resize(
     buffer: Buffer,
-    sourceFileType: keyof FormatEnum,
-    targetFileType: keyof FormatEnum,
+    sourceFileType: ImageFileType,
+    targetFileType: ImageFileType,
     targetWidth: number
 ): Promise<Buffer> {
     try {
@@ -41,7 +59,7 @@ export async function resize(
         switch (sourceFileType) {
             case "svg":
                 let padding = 40;
-                image = sharp(buffer, { failOnError: false })
+                image = sharp(buffer, sharpInputOptions)
                     .resize(targetWidth - padding * 2)
                     .extend({
                         top: padding,
@@ -63,17 +81,15 @@ export async function resize(
                 if (!pngBuffer?.[0]) {
                     throw "can not find png buffer";
                 }
-                image = sharp(pngBuffer[0].content, {
-                    failOnError: false
-                }).resize(targetWidth);
+                image = sharp(pngBuffer[0].content, sharpInputOptions).resize(targetWidth);
                 break;
             default:
-                image = sharp(buffer, { failOnError: false }).resize(
+                image = sharp(buffer, sharpInputOptions).resize(
                     targetWidth
                 );
                 break;
         }
-        return await image.toFormat(targetFileType).toBuffer();
+        return await image.toFormat(toSharpFormat(targetFileType)).toBuffer();
     } catch (error) {
         throw error;
     }

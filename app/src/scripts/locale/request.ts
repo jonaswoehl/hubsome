@@ -7,6 +7,7 @@ import type {
 } from "@types";
 
 import core from "@src/scripts/core/index.js";
+import { getWildcardPath } from "@src/scripts/shared/path.js";
 
 /**
  * gets an array containing all languages set by the user as available for the app in the backend
@@ -90,9 +91,9 @@ export function isLocaleSupported(
 export function getCurrent(req: HTTPRequest, res: HTTPResponse): string | void {
     try {
         // get the requested path with possibly containing locale, collection and slug
-        const params = req.params?.["0"] ?? "";
+        const params = getWildcardPath(req);
         // const route = req.originalUrl.replace(/\/$/gm, "");
-        const route = req.params["0"]?.replace(/\/$/gm, "") ?? "";
+        const route = params.replace(/\/$/gm, "");
         const paramsComponents = route.split("/").filter(function (
             item: string
         ) {
@@ -182,13 +183,20 @@ function getAcceptLanguageHeader(
     const regexSplit = /(?<=[0-9]),/g;
     for (const item of acceptLanguageHeader.split(regexSplit)) {
         const [localeDefinition, qualityDefinition] = item.split(";");
-        if (!localeDefinition) {
-            throw `can not determine locale definition from ${localeDefinition}`;
+        // a malformed entry is skipped rather than thrown: the header is up to the client, and a throw
+        // here left the request without an answer
+        if (!localeDefinition?.trim()) {
+            continue;
         }
-        if (!qualityDefinition) {
-            throw `can not determine quality definition from ${qualityDefinition}`;
+        const localeComponents = localeDefinition.split(",").map(function (component) {
+            return component.trim();
+        }).filter(function (component) {
+            // `*` stands for any language - nothing to pick a locale by
+            return component && component !== "*";
+        });
+        if (localeComponents.length === 0) {
+            continue;
         }
-        const localeComponents = localeDefinition.split(",");
         let language = null;
         let locale = null;
         if (localeComponents.length === 2) {
@@ -208,10 +216,14 @@ function getAcceptLanguageHeader(
             continue;
         }
 
+        // an entry without a quality has the quality 1 (RFC 9110)
+        const quality = qualityDefinition
+            ? parseFloat(qualityDefinition.trim().replace("q=", ""))
+            : 1;
         const acceptLanguageDefinition: AcceptLanguageHeaderDefinition = {
             language,
             locale,
-            quality: parseFloat(qualityDefinition.replace("q=", ""))
+            quality: Number.isFinite(quality) ? quality : 1
         };
         acceptLanguageHeaderItems.push(acceptLanguageDefinition);
     }
