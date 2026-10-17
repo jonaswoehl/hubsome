@@ -17,7 +17,11 @@ router.get("{/:target}", async (
     next: NextFunction
 ) => {
     // destroy the session of the member
-    await session.registry.deregister(req);
+    try {
+        await session.registry.deregister(req);
+    } catch (error) {
+        console.log(error);
+    }
     // redirect to the landing page for logging in again
     res.redirect("/");
 });

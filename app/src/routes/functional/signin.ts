@@ -124,12 +124,12 @@ router.get("/", async (
         }
     } catch (error) {
         console.trace(error)
-        if (error instanceof Status) {
-            console.log(theme.active.getStatusRenderingView(error.code))
-            return res.render(theme.active.getStatusRenderingView(error.code), {
-                status: error
-            });
-        }
+        const status = error instanceof Status
+            ? error
+            : new shared.status.Status(403, typeof error === "string" ? error : null);
+        return res.status(status.code).render(theme.active.getStatusRenderingView(status.code), {
+            status
+        });
     }
 });
 
