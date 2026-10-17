@@ -681,8 +681,13 @@ function updateSiteFragment(html: string, css: string | null, js: string | null,
     if (!viewTransition || typeof document.startViewTransition !== "function") {
         return update();
     }
+    const transition = document.startViewTransition(update);
+    // a transition the browser aborts - e.g. as the page is left or another one starts - rejects
+    // these, while the update itself still runs. without a handler, they surface as unhandled errors
+    transition.ready.catch(() => {});
+    transition.finished.catch(() => {});
     // resolves once the DOM is updated, without waiting for the transition animation
-    return document.startViewTransition(update).updateCallbackDone;
+    return transition.updateCallbackDone;
 
     /**
      * applies the rendered fragment to the current document
