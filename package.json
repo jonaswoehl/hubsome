@@ -16,6 +16,7 @@
     },
     "scripts": {
         "database:recreate": "node ./app/dist/scripts/database/setup/recreate.js",
+        "database:prepare": "node ./app/dist/scripts/database/setup/prepare.js",
         "database:sanitize": "node ./app/dist/scripts/database/setup/sanitize.js",
         "database:check": "node ./app/dist/scripts/database/setup/check.js",
         "locale:import": "node ./app/dist/scripts/database/setup/locale-import.js",
