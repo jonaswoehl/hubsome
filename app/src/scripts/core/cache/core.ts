@@ -203,11 +203,13 @@ export async function addResource(
     options?: AddResourceOptions
 ): Promise<void> {
     try {
-        let resourcesInCache = cache.get(resource);
+        // a custom resource built on a template (e.g. one on the member template) is cached under its own code
+        const resourceCached = options?.resource_alias ?? resource;
+        let resourcesInCache = cache.get(resourceCached);
         if (!resourcesInCache) {
-            console.log(`no ${resource} found in core cache`);
-            cache.set(resource, []);
-            resourcesInCache = cache.get(resource);
+            console.log(`no ${resourceCached} found in core cache`);
+            cache.set(resourceCached, []);
+            resourcesInCache = cache.get(resourceCached);
         }
         // const resourceData = await database.shared.data.get(resourceUuid, options?.resource_alias ?? resource);
         const resourceData = await database[resource as ResourceTable].data.get(
