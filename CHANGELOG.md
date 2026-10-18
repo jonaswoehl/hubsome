@@ -1,3 +1,17 @@
+## [0.7.1](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.7.0...v0.7.1) (2026-10-18)
+
+### Bug Fixes
+
+* add missing database indexes ([695a32c](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/695a32c189f40e2043261d246146e6bc37a07cf7))
+* tag slug validation for external tags ([ef9ba4b](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/ef9ba4b970f6d55ca6b02af60f8045a9802ba999))
+
+### Performance
+
+* rebuild only the affected custom resource on field and resource changes ([580b38c](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/580b38c0093252e1b781c3541ac24a8f28f51073))
+* resolve linked field data in batches ([c0f429b](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/c0f429b0eb95f2dba28575ed17717a76c287295c))
+* update the core cache per custom resource item instead of rebuilding all ([0aaf817](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/0aaf81720b53d38274a5cba3e53890a3dc2aab67))
+* write field values in a single query within a transaction ([15c79bc](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/commit/15c79bcec0095039c4fc6bda97b6a1bfccd1e492))
+
 ## [0.7.0](https://gitlab.jonaswoehl.de/jonaswoehl/hubsome/compare/v0.6.0...v0.7.0) (2026-10-18)
 
 ### Features
