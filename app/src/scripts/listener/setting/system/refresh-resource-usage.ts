@@ -1,5 +1,7 @@
 import type { Context, CoreStatusSystem, ListenerTarget } from "@src/types/index.js";
 
+import hook from "@src/scripts/hook/index.js";
+
 const history: (
     CoreStatusSystem & {
         requested_at: Date
@@ -11,7 +13,7 @@ type ListenerOptions = {
 }
 
 export default async function (target: ListenerTarget, options: ListenerOptions, utility: Context) {
-    const { hook, client, setTempValue } = utility;
+    const { client, setTempValue } = utility;
     const { length } = options;
     const result = await hook["api/route/status/system"]();
     if (history.length > length) {

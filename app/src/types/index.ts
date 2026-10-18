@@ -11,7 +11,7 @@ import type { ParamsDictionary, Query } from "express-serve-static-core";
 import type { Stats } from "fs";
 import type { IncomingMessage } from "http";
 import type { Engine } from "@src/scripts/core/engine/index.js";
-import hook from "@src/scripts/hook/index.js";
+import type { HookPublic } from "@src/scripts/hook/index.js";
 import { eventValid } from "@src/scripts/helper/on.js";
 
 export type ResourceTable =
@@ -477,7 +477,7 @@ export interface ContextShared {
         localize: Function;
         isSupported: Function;
     };
-    hook: typeof hook;
+    hook: HookPublic;
     session: {
         id: SessionId;
         /** get the resource and resource uuid of the session issuer of the target defined when constructing the context */

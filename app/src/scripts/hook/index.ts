@@ -215,7 +215,7 @@ import { settingEvent, withEvent } from "./event/wrap.js";
 /** the member hooks serve the custom resources built on the member template as well */
 const memberResource = (args: any[]): string => args[1] ?? "member";
 
-export default {
+const hook = {
     "api/create": withEvent("create", { resource: "api" }, apiCreate),
     "api/delete": withEvent("delete", { resource: "api" }, apiDelete),
     "api/update": withEvent("update", { resource: "api" }, apiUpdate),
@@ -434,3 +434,52 @@ export default {
     "user/update": withEvent("update", { resource: "user" }, userUpdate),
     "utility/filter-internal-property": utilityFilterInternalProperty
 };
+
+export default hook;
+
+/**
+ * the hooks only the core calls - left out of the hooks listeners and extensions are handed
+ */
+export const hookInternal = [
+    "api/route/article/get",
+    "api/route/article/list",
+    "api/route/backup/get",
+    "api/route/backup/list",
+    "api/route/backup/create",
+    "api/route/backup/delete",
+    "api/route/order/create",
+    "api/route/resource/get",
+    "api/route/resource/list",
+    "api/route/resource/create",
+    "api/route/resource/delete",
+    "api/route/status/connection",
+    "api/route/status/system",
+    "api/route/process-result",
+    "api/route/registered",
+    "event/run",
+    "field/extract",
+    "field/validate-property",
+    "guest/create",
+    "guest/delete",
+    "guest/update",
+    "guest/set-data",
+    "linkage/refresh",
+    "render/site",
+    "session/private/validate",
+    "session/signin/validate",
+    "session/signin/verify",
+    "session/signin/webauthn/options",
+    "session/signin/webauthn/verify",
+    "session/signup/verify"
+] as const satisfies readonly (keyof typeof hook)[];
+
+/** the hooks listeners and extensions are handed - every hook but the internal ones */
+export type HookPublic = Omit<typeof hook, (typeof hookInternal)[number]>;
+
+/**
+ * the hooks listeners and extensions are handed: a frozen copy without the internal ones, so that
+ * neither can call them nor replace a hook of the core by assigning to it
+ */
+export const hookPublic: HookPublic = Object.freeze(Object.fromEntries(
+    Object.entries(hook).filter(([key]) => !(hookInternal as readonly string[]).includes(key))
+)) as HookPublic;

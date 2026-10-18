@@ -4,13 +4,15 @@ import type {
     SessionCache
 } from "@src/types/index.js";
 
+import hook from "@src/scripts/hook/index.js";
+
 export default async function (
     target: ListenerTarget[],
     options: Record<string, any>,
     context: SessionCache,
     utility: Context
 ) {
-    const { client, hook, session } = utility;
+    const { client, session } = utility;
     const { value: password } =
         target.find(function (item) {
             return item.attributes.name === "password";

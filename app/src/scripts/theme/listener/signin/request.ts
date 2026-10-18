@@ -5,13 +5,15 @@ import type {
     SessionIssuer
 } from "@src/types/index.js";
 
+import hook from "@src/scripts/hook/index.js";
+
 export default async function (
     target: ListenerTarget[],
     options: Record<string, any>,
     context: SessionCache,
     utility: Context
 ) {
-    const { hook, session, setTempValue, client } = utility;
+    const { session, setTempValue, client } = utility;
     try {
         setTempValue("signin_loading", true);
         await client.refresh();

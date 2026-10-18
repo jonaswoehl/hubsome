@@ -14,7 +14,7 @@ import locale from "@src/scripts/locale/index.js";
 import email from "@src/scripts/email/index.js";
 import * as config from "@src/config.js";
 import database from "@src/scripts/database/index.js";
-import hook from "@src/scripts/hook/index.js";
+import hook, { hookPublic } from "@src/scripts/hook/index.js";
 import session from "@src/scripts/session/index.js";
 import core from "@src/scripts/core/index.js";
 import { registerApiCustomEndpoint, registerHttpRoute } from "@src/scripts/theme/active.js";
@@ -99,7 +99,7 @@ export async function get(
             localize: locale.localize.resource,
             isSupported: locale.request.isLocaleSupported
         },
-        hook,
+        hook: hookPublic,
         session: sessionId
             ? {
                 id: sessionId,
