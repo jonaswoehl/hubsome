@@ -55,7 +55,11 @@ export async function extend(
         }
         return database.gender.shared.extend(gender);
     })();
-    database.field.shared.markField("member", memberItem);
+    // a custom resource built on the member template has fields of its own
+    database.field.shared.markField(
+        (memberItem as { _resource_alias?: string })._resource_alias ?? "member",
+        memberItem
+    );
     await database.field.shared.extendFieldData(memberItem);
     memberItem._resource = "member";
     return memberItem;

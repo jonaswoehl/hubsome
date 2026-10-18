@@ -21,7 +21,7 @@ export async function getBySourceResource(
     sourceResourceUuid: ResourceUUID
 ): Promise<ResourceHasResourceRaw[] | null> {
     const result = await connection.query<ResourceHasResourceRaw>(
-        "SELECT * FROM resource_has_resource WHERE source_resource = $1 AND source_resource_uuid = $2",
+        "SELECT * FROM resource_has_resource WHERE source_resource = $1 AND source_resource_uuid = $2 ORDER BY id ASC",
         [sourceResource, sourceResourceUuid]
     );
     return result.rows.length > 0 ? result.rows : null;

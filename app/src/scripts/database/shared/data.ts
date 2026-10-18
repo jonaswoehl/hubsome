@@ -56,6 +56,27 @@ export async function get(
     return result.rows.length > 0 ? (result.rows.at(0) ?? null) : null;
 }
 
+/**
+ * gets several items of a resource at once, mapped by their uuid
+ */
+export async function getMany(
+    resourceUuids: ResourceUUID[],
+    resourceCode: ResourceIdentifier
+): Promise<Map<ResourceUUID, SharedTemplateRaw>> {
+    const result = new Map<ResourceUUID, SharedTemplateRaw>();
+    if (resourceUuids.length === 0) {
+        return result;
+    }
+    const rows = await connection.query<SharedTemplateRaw>(
+        format("SELECT * FROM %I WHERE uuid = ANY($1)", resourceCode),
+        [resourceUuids]
+    );
+    for (const row of rows.rows) {
+        result.set(row.uuid, row);
+    }
+    return result;
+}
+
 export async function getBySlug(
     slug: Slug,
     resourceCode: ResourceIdentifier

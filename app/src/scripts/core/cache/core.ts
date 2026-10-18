@@ -405,13 +405,19 @@ async function extendCustomResourceItem(
     resourceDefinition: Resource,
     resourceItem: Record<string, any>
 ): Promise<Record<string, any>> {
+    // the extend of the template marks and resolves the fields of the custom resource itself, by its alias
+    resourceItem._resource_alias = resourceDefinition.code;
+    let fieldsExtended = false;
     try {
         await database[
             resourceDefinition.template as ResourceTable
         ].shared.extend(resourceItem as never);
+        fieldsExtended = true;
     } catch (error) { }
-    database.field.shared.markField(resourceDefinition.code, resourceItem);
-    await database.field.shared.extendFieldData(resourceItem);
+    if (!fieldsExtended) {
+        database.field.shared.markField(resourceDefinition.code, resourceItem);
+        await database.field.shared.extendFieldData(resourceItem);
+    }
     try {
         resourceItem.url = getResourceUrl({
             slug: resourceItem.slug,
@@ -720,10 +726,15 @@ export async function initializeResource<T>(
         }
         case "resource": {
             resourceData = await database.resource.all.get();
+            for (const item of resourceData ?? []) {
+                database.resource.shared.extend(item);
+            }
+            // the items resolve linked custom resources by these definitions
+            cache.set("resource", resourceData);
             if (resourceData) {
                 for (const item of resourceData) {
                     cache.delete(item.code);
-                    const definition = database.resource.shared.extend(item);
+                    const definition = item as Resource;
                     const resources = await database[item.template].all.get(
                         item.code
                     );

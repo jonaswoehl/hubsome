@@ -5,6 +5,7 @@ import type {
     FieldType,
     FieldUpdate,
     Resource,
+    ResourceHasResourceRaw,
     ResourceIdentifier,
     ResourceRaw,
     ResourceUUID
@@ -444,6 +445,33 @@ async function extendLinkedResourceData(
 }
 
 /**
+ * the links of every `multi_select` field of a resource item, read at once and grouped by the code of their field
+ */
+async function getLinksByCode(
+    resourceData: Record<string, any>
+): Promise<Map<string, ResourceHasResourceRaw[]>> {
+    const linksByCode = new Map<string, ResourceHasResourceRaw[]>();
+    const resources = new Set<ResourceIdentifier>();
+    for (const fieldItem of resourceData.field as Field[]) {
+        if (fieldItem.type === "multi_select" && fieldItem.source_resource) {
+            resources.add(fieldItem.resource);
+        }
+    }
+    for (const resource of resources) {
+        const links = await database.resource_has_resource.all.getBySourceResource(
+            resource,
+            resourceData.uuid
+        );
+        for (const link of links ?? []) {
+            const linksOfCode = linksByCode.get(link.code) ?? [];
+            linksOfCode.push(link);
+            linksByCode.set(link.code, linksOfCode);
+        }
+    }
+    return linksByCode;
+}
+
+/**
  * extend resource fields that link to other resources (e.g. select, multi select) with the according resource data
  */
 export async function extendFieldData(
@@ -453,7 +481,11 @@ export async function extendFieldData(
     if (!resourceData.field || depth >= fieldDataExtendDepthMax) {
         return resourceData;
     }
-    const resourceAll = await database.resource.all.get();
+    // the core cache holds the custom resource definitions - except while the app boots, before they are cached
+    const resourceAll: ResourceRaw[] | null = core.cache.core.cache.has("resource")
+        ? core.cache.core.get<ResourceRaw>("resource")
+        : await database.resource.all.get();
+    const linksByCode = await getLinksByCode(resourceData);
     for (const fieldItem of resourceData.field) {
         if (!fieldItem.source_resource) {
             continue;
@@ -461,28 +493,29 @@ export async function extendFieldData(
         switch (fieldItem.type) {
             case "multi_select":
                 const extendedData = [];
-                const linkedResources =
-                    await database.resource_has_resource.all.getBySourceResourceAndCode(
-                        fieldItem.resource,
-                        resourceData.uuid,
-                        fieldItem.code,
-                        true
-                    );
+                const linkedResources = linksByCode.get(fieldItem.code);
                 if (!linkedResources) {
                     continue;
                 }
+                const linkedData = await database.shared.data.getMany(
+                    linkedResources.map(item => item.target_resource_uuid),
+                    fieldItem.source_resource
+                );
+                // an item linked more than once gets a copy of its own per link, as each carries its own `field_data`
+                const linkedTwice = new Set<ResourceUUID>();
+                const linkedOnce = new Set<ResourceUUID>();
+                for (const { target_resource_uuid: uuid } of linkedResources) {
+                    (linkedOnce.has(uuid) ? linkedTwice : linkedOnce).add(uuid);
+                }
                 for (const linkedResource of linkedResources) {
                     try {
-                        if (!fieldItem.source_resource) {
-                            throw `linked uuid found but no source_resource defined for field ${fieldItem.code}`;
-                        }
-                        const data = await database.shared.data.get(
-                            linkedResource.target_resource_uuid,
-                            fieldItem.source_resource
-                        );
-                        if (!data) {
+                        const row = linkedData.get(linkedResource.target_resource_uuid);
+                        if (!row) {
                             throw `can not find ${fieldItem.source_resource} with uuid ${linkedResource.target_resource_uuid}`;
                         }
+                        const data: Record<string, any> = linkedTwice.has(linkedResource.target_resource_uuid)
+                            ? structuredClone(row)
+                            : row;
                         await extendLinkedResourceData(
                             resourceAll,
                             fieldItem.source_resource,

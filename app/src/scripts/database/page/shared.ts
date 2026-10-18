@@ -51,7 +51,11 @@ export async function extend(
     } catch (error) {
         pageItem.css_minified = null;
     }
-    markField("page", pageItem);
+    // a custom resource built on the page template has fields of its own
+    markField(
+        (pageItem as { _resource_alias?: string })._resource_alias ?? "page",
+        pageItem
+    );
     await extendFieldData(pageItem);
     pageItem.url = route.site.getUrl(pageItem as Page);
     pageItem._resource = "page";
