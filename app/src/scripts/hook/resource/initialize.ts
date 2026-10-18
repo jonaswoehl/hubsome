@@ -6,6 +6,7 @@ import {
     getColumns,
     tableExists
 } from "@src/scripts/database/setup/initialize.js";
+import * as issuer from "@src/scripts/database/setup/issuer.js";
 import core from "@src/scripts/core/index.js";
 import hook from "@src/scripts/hook/index.js";
 import shared from "@src/scripts/shared/index.js";
@@ -65,7 +66,9 @@ export default async function (
         if (updated) {
             await database.resource.data.update({
                 ...resourceDataCurrent,
-                ...resourceData
+                ...resourceData,
+                // whoever initializes it now - not the one who changed the stored record last
+                updated_by: resourceData.created_by
             });
             await core.cache.core.initializeResource("resource");
             await core.cache.session.rebuild();
@@ -77,6 +80,8 @@ export default async function (
         );
     }
     await createTable(resourceData.code, schema);
+    // the template names who created and changed a record - see database/setup/issuer.ts
+    await issuer.ensureTable(resourceData.code, ["created_by", "updated_by"].filter(name => name in schema));
     const uuid = shared.uuid.create();
     resourceData.uuid = uuid;
     await database.resource.data.create({

@@ -2,6 +2,7 @@ import type { ResourceUUID, SettingCoreAccess, SettingRaw } from "@types";
 
 import connection from "@src/scripts/database/setup/connection.js";
 import { decrypt, encrypt } from "@src/scripts/shared/password.js";
+import { resolve } from "@src/scripts/shared/issuer.js";
 
 export class Init implements SettingCoreAccess {
     frontend: SettingCoreAccess["frontend"];
@@ -59,8 +60,9 @@ export async function get(): Promise<SettingCoreAccess> {
 
 export async function update(
     data: SettingCoreAccess,
-    userUuid: ResourceUUID
+    userUuid?: ResourceUUID | null
 ): Promise<void> {
+    userUuid = resolve(userUuid, "updated_by");
     if (data.private.password && Array.isArray(data.private.password)) {
         for (const item of data.private.password) {
             item.value = encrypt(item.value);

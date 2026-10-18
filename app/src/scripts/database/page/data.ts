@@ -15,6 +15,7 @@ import format from "pg-format";
 
 import connection from "@src/scripts/database/setup/connection.js";
 import { create as createUuid } from "@src/scripts/shared/uuid.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function create(
     pageData: PageInsert | PageTemplateInsert,
@@ -33,8 +34,8 @@ export async function create(
         search_exclude = false,
         sitemap_exclude = false,
         param_allow = false,
-        created_by
     } = pageData;
+    const created_by = getCreatedBy(pageData);
     for (const key of ["slug", "created_by"]) {
         if (
             pageData[key as keyof (PageInsert | PageTemplateInsert)] ===
@@ -102,8 +103,8 @@ export async function update(
         search_exclude = false,
         sitemap_exclude = false,
         param_allow = false,
-        updated_by
     } = pageData;
+    const updated_by = getUpdatedBy(pageData);
     if (slug === "signin" && restricted === true) {
         throw "signin page must not be restricted"
     }

@@ -7,10 +7,11 @@ import type {
 import database from "@src/scripts/database/index.js";
 import core from "@src/scripts/core/index.js";
 import file from "@src/scripts/file/index.js";
+import { resolve } from "@src/scripts/shared/issuer.js";
 
 export default async function (
     sizeData: SettingCoreImage["size"],
-    updatedBy: ResourceUUID
+    updatedBy?: ResourceUUID | null
 ): Promise<SettingCoreImage["size"]> {
     if (sizeData.length === 0) {
         throw "at least one media size must be defined";
@@ -33,7 +34,7 @@ export default async function (
     await core.cache.core.initializeResource("setting");
     await core.cache.session.rebuild();
 
-    await file.media.migrateSize(sizeData, updatedBy);
+    await file.media.migrateSize(sizeData, resolve(updatedBy, "updated_by"));
     await core.cache.core.initializeResource("file");
     core.cache.media.initializeCache();
 

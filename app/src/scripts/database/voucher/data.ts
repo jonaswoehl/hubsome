@@ -3,6 +3,7 @@ import type { ResourceUUID, VoucherInsert, VoucherRaw } from "@types";
 import shared from "@src/scripts/shared/index.js";
 
 import connection from "@src/scripts/database/setup/connection.js";
+import { getCreatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function get(
     voucherUuid: ResourceUUID
@@ -27,8 +28,8 @@ export async function create(
         config = null,
         start_at = null,
         end_at = null,
-        created_by
     } = voucherData;
+    const created_by = getCreatedBy(voucherData);
     await connection.query(
         "INSERT INTO voucher (uuid, code, type, value, description, active, config, start_at, end_at, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
         [

@@ -1,5 +1,4 @@
 import type {
-    Promotion,
     PromotionInsert,
     PromotionRaw,
     PromotionUpdate,
@@ -8,6 +7,7 @@ import type {
 
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function get(
     promotionUuid: ResourceUUID
@@ -29,8 +29,8 @@ export async function update(promotionData: PromotionUpdate): Promise<void> {
         end_at = null,
         published_at = null,
         active = false,
-        updated_by
     } = promotionData;
+    const updated_by = getUpdatedBy(promotionData);
     for (const key of ["uuid", "title"]) {
         if (promotionData[key as keyof PromotionUpdate] === undefined) {
             throw `missing ${key}`;
@@ -64,8 +64,8 @@ export async function create(
         end_at = null,
         published_at = null,
         active = false,
-        created_by
     } = promotionData;
+    const created_by = getCreatedBy(promotionData);
     for (const key of ["title", "created_by"]) {
         if (promotionData[key as keyof PromotionInsert] === undefined) {
             throw `missing key ${key}`;

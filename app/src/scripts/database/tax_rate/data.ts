@@ -7,6 +7,7 @@ import type {
 
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function get(
     taxRateUuid: ResourceUUID
@@ -21,7 +22,8 @@ export async function get(
 export async function create(
     taxRateData: TaxRateInsert
 ): Promise<ResourceUUID> {
-    const { uuid = shared.uuid.create(), name, rate, created_by } = taxRateData;
+    const { uuid = shared.uuid.create(), name, rate } = taxRateData;
+    const created_by = getCreatedBy(taxRateData);
     await connection.query(
         "INSERT INTO tax_rate (uuid, name, rate, created_by) VALUES ($1, $2, $3, $4)",
         [uuid, name, rate, created_by]
@@ -30,7 +32,8 @@ export async function create(
 }
 
 export async function update(taxRateData: TaxRateUpdate): Promise<void> {
-    const { uuid, name, rate, updated_by } = taxRateData;
+    const { uuid, name, rate } = taxRateData;
+    const updated_by = getUpdatedBy(taxRateData);
     await connection.query(
         "UPDATE tax_rate SET name = $1, rate = $2, updated_by = $3 WHERE uuid = $4",
         [name, rate, updated_by, uuid]

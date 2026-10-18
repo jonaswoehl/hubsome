@@ -3,7 +3,6 @@ import type {
     MemberInsert,
     MemberRaw,
     MemberRawTemplate,
-    MemberTemplate,
     MemberTemplateInsert,
     MemberTemplateUpdate,
     MemberUpdate,
@@ -16,6 +15,7 @@ import format from "pg-format";
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 import { Init as ConfigInit } from "@src/scripts/database/member/config.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function create(
     memberData: MemberInsert | MemberTemplateInsert,
@@ -34,8 +34,8 @@ export async function create(
         sitemap_exclude = false,
         config = new ConfigInit(),
         active = false,
-        created_by
     } = memberData;
+    const created_by = getCreatedBy(memberData);
     if (!email) {
         throw "missing email";
     }
@@ -122,8 +122,8 @@ export async function update(
         page_uuid = null,
         sitemap_exclude = false,
         active = false,
-        updated_by
     } = memberData;
+    const updated_by = getUpdatedBy(memberData);
     if (!uuid) {
         throw "missing uuid";
     }

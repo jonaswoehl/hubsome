@@ -12,6 +12,7 @@ import type {
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 import * as tokenData from "@src/scripts/database/token/data.js";
+import { resolve } from "@src/scripts/shared/issuer.js";
 
 export class Init implements SettingCoreLinkage {
     server: SettingCoreLinkage["server"];
@@ -69,8 +70,9 @@ export async function get(): Promise<SettingCoreLinkageRaw> {
 
 export async function update(
     data: SettingCoreLinkageRaw,
-    userUuid: ResourceUUID
+    userUuid?: ResourceUUID | null
 ): Promise<void> {
+    userUuid = resolve(userUuid, "updated_by");
     await connection.query(
         "UPDATE setting SET data = $1, updated_by = $2 WHERE kind = $3 AND type = $4",
         [data, userUuid, "core", "linkage"]
@@ -79,8 +81,9 @@ export async function update(
 
 export async function updateServer(
     data: LinkageServer[] | null,
-    userUuid: ResourceUUID
+    userUuid?: ResourceUUID | null
 ): Promise<void> {
+    userUuid = resolve(userUuid, "updated_by");
     const dataCurrent = await get();
     dataCurrent.server =
         data?.map(function (item) {

@@ -102,7 +102,9 @@ export default async function (
             }
             await database.page.data.update({
                 ...pageCurrent,
-                ...pageData
+                ...pageData,
+                // whoever initializes it now - not the one who changed the stored record last
+                updated_by: (pageData as { updated_by?: string }).updated_by ?? pageData.created_by
             });
             // reverse extended resources so they only contain a uuid array,
             // preferring the value newly provided in pageData over the

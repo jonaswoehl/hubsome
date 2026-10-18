@@ -12,6 +12,7 @@ import {
     InvoiceConfigInit,
     PayPalConfigInit
 } from "@src/scripts/database/payment_method/shared.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function create(
     paymentMethodData: PaymentMethodInsert
@@ -23,8 +24,8 @@ export async function create(
         description = null,
         business_uuid = null,
         active = false,
-        created_by
     } = paymentMethodData;
+    const created_by = getCreatedBy(paymentMethodData);
     let config: PaymentMethod["config"];
     switch (paymentMethodData.type) {
         case "paypal":
@@ -72,8 +73,8 @@ export async function update(
         description = null,
         business_uuid = null,
         active = false,
-        updated_by
     } = paymentMethodData;
+    const updated_by = getUpdatedBy(paymentMethodData);
     let config: PaymentMethod["config"];
     if (!paymentMethodData.config) {
         switch (paymentMethodData.type) {

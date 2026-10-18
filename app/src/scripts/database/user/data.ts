@@ -9,6 +9,7 @@ import type {
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 import { Init as ConfigInit } from "@src/scripts/database/user/config.js";
+import { getCreatedBy, getUpdatedBy, isIssuerColumn } from "@src/scripts/shared/issuer.js";
 
 export async function create(userData: UserInsert): Promise<ResourceUUID> {
     const {
@@ -21,13 +22,8 @@ export async function create(userData: UserInsert): Promise<ResourceUUID> {
         role_uuid,
         active = false,
         config = new ConfigInit(),
-        created_by
     } = userData;
-    for (const key in userData) {
-        if (userData[key as keyof UserInsert] === undefined) {
-            throw `missing ${key}`;
-        }
-    }
+    const created_by = getCreatedBy(userData);
     await connection.query(
         'INSERT INTO "user" (uuid, gender_uuid, first_name, last_name, email, business_uuid, role_uuid, active, config, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)',
         [
@@ -78,13 +74,8 @@ export async function update(userData: UserUpdate): Promise<void> {
         business_uuid = null,
         role_uuid = null,
         active = false,
-        updated_by
     } = userData;
-    for (const key in userData) {
-        if (userData[key as keyof UserUpdate] === undefined) {
-            throw `missing ${key}`;
-        }
-    }
+    const updated_by = getUpdatedBy(userData);
     await connection.query(
         'UPDATE "user" SET gender_uuid = $1, first_name = $2, last_name = $3, email = $4, business_uuid = $5, role_uuid = $6, active = $7, updated_by = $8 WHERE uuid = $9',
         [

@@ -10,7 +10,7 @@ import theme from "@src/scripts/theme/index.js";
 
 export default async function (
     buffer: Buffer,
-    createdBy: ResourceUUID
+    createdBy?: ResourceUUID | null
 ): Promise<Theme> {
     const bufferSanitized = await theme.update.sanitize(buffer);
     theme.update.validate(bufferSanitized);

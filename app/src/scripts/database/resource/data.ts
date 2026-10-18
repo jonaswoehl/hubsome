@@ -9,6 +9,7 @@ import type {
 import connection from "@src/scripts/database/setup/connection.js";
 import { create as createUuid } from "@src/scripts/shared/uuid.js";
 import { typeValid } from "@src/scripts/database/component/shared.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function get(
     resourceUuid: ResourceUUID
@@ -40,8 +41,8 @@ export async function update(resourceData: ResourceUpdate): Promise<void> {
         identifier = null,
         backend_component_hidden = false,
         backend_component_type = null,
-        updated_by
     } = resourceData;
+    const updated_by = getUpdatedBy(resourceData);
     if (backend_component_type && !typeValid.includes(backend_component_type)) {
         throw `invalid backend component type, valid types are ${typeValid.join(", ")}`;
     }
@@ -73,8 +74,8 @@ export async function create(
         identifier = null,
         backend_component_hidden = false,
         backend_component_type = null,
-        created_by
     } = resourceData;
+    const created_by = getCreatedBy(resourceData);
     if (backend_component_type && !typeValid.includes(backend_component_type)) {
         throw `invalid backend component type, valid types are ${typeValid.join(", ")}`;
     }

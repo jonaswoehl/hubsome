@@ -5,10 +5,8 @@ import type {
     SharedTemplateInsert,
     SharedTemplateRaw,
     ResourceHasResourceRaw,
-    CoreResource,
     SharedTemplateUpdate,
     ResourceTable,
-    ResourceBase,
     ExtendIssuer
 } from "@types";
 
@@ -19,6 +17,7 @@ import database from "@src/scripts/database/index.js";
 import { getResourceByKey } from "@src/scripts/core/cache/core.js";
 import { getColumns } from "@src/scripts/database/setup/initialize.js";
 import shared from "@src/scripts/shared/index.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function create(
     resourceData: SharedTemplateInsert,
@@ -30,8 +29,8 @@ export async function create(
         page_uuid = null,
         sitemap_exclude = false,
         active = false,
-        created_by
     } = resourceData;
+    const created_by = getCreatedBy(resourceData);
     await connection.query(
         format("INSERT INTO %I (uuid, slug, page_uuid, sitemap_exclude, active, created_by) VALUES ($1, $2, $3, $4, $5, $6)", resourceCode),
         [
@@ -160,9 +159,9 @@ export async function update(
         slug, 
         page_uuid, 
         sitemap_exclude = false, 
-        active = true, 
-        updated_by 
+        active = true 
     } = resourceData;
+    const updated_by = getUpdatedBy(resourceData);
     await connection.query(
         format("UPDATE %I SET updated_by = $1, slug = $2, page_uuid = $3, sitemap_exclude = $4, active = $5 WHERE uuid = $6", resourceCode),
         [

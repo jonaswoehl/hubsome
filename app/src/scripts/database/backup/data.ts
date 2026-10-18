@@ -2,6 +2,7 @@ import type { BackupInsert, BackupRaw, ResourceUUID } from "@types";
 
 import connection from "@src/scripts/database/setup/connection.js";
 import { create as createUuid } from "@src/scripts/shared/uuid.js";
+import { getCreatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function create(backupData: BackupInsert): Promise<ResourceUUID> {
     const {
@@ -9,8 +10,8 @@ export async function create(backupData: BackupInsert): Promise<ResourceUUID> {
         file_uuid,
         name,
         resource,
-        created_by
     } = backupData;
+    const created_by = getCreatedBy(backupData);
     await connection.query(
         "INSERT INTO backup (uuid, file_uuid, name, resource, created_by) VALUES ($1, $2, $3, $4, $5)",
         [uuid, file_uuid, name, resource, created_by]

@@ -1,7 +1,6 @@
 import type {
     ResourceUUID,
     Slug,
-    Tag,
     TagInsert,
     TagRaw,
     TagUpdate
@@ -9,6 +8,7 @@ import type {
 
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
+import { getCreatedBy, getUpdatedBy, isIssuerColumn } from "@src/scripts/shared/issuer.js";
 
 export async function create(tagData: TagInsert): Promise<ResourceUUID> {
     const {
@@ -18,22 +18,11 @@ export async function create(tagData: TagInsert): Promise<ResourceUUID> {
         description = null,
         internal = false,
         active = false,
-        created_by
     } = tagData;
-    for (const key in tagData) {
-        switch (key) {
-            case "slug":
-                if (tagData.internal === true) {
-                    continue;
-                }
-                break;
-            default:
-                if (tagData[key as keyof TagInsert] === undefined) {
-                    throw `missing ${key}`;
-                }
-                break;
-        }
+    if (tagData.internal && !tagData.slug) {
+        throw "internal tags need to have a slug"
     }
+    const created_by = getCreatedBy(tagData);
     await connection.query(
         "INSERT INTO tag (uuid, name, slug, description, internal, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7)",
         [uuid, name, slug, description, internal, active, created_by]
@@ -65,8 +54,8 @@ export async function update(tagData: TagUpdate): Promise<void> {
         description = null,
         internal = false,
         active = false,
-        updated_by
     } = tagData;
+    const updated_by = getUpdatedBy(tagData);
     await connection.query(
         "UPDATE tag SET name = $1, slug = $2, description = $3, internal = $4, active = $5, updated_by = $6 WHERE uuid = $7",
         [name, slug, description, internal, active, updated_by, uuid]

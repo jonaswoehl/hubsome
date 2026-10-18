@@ -1,23 +1,18 @@
 import type {
     ResourceUUID,
-    Role,
     RoleInsert,
     RoleRaw,
     RoleUpdate,
-    User,
     UserRaw
 } from "@types";
 
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function create(roleData: RoleInsert): Promise<ResourceUUID> {
-    const { uuid = shared.uuid.create(), code, name, created_by } = roleData;
-    for (const key in roleData) {
-        if (roleData[key as keyof RoleInsert] === undefined) {
-            throw `missing ${key}`;
-        }
-    }
+    const { uuid = shared.uuid.create(), code, name } = roleData;
+    const created_by = getCreatedBy(roleData);
     await connection.query(
         "INSERT INTO role (uuid, code, name, created_by) VALUES ($1, $2, $3, $4)",
         [uuid, code, name, created_by]
@@ -54,12 +49,8 @@ export async function getUserCount(
 }
 
 export async function update(roleData: RoleUpdate): Promise<void> {
-    const { uuid, code, name, updated_by } = roleData;
-    for (const key in roleData) {
-        if (roleData[key as keyof RoleUpdate] === undefined) {
-            throw `missing ${key}`;
-        }
-    }
+    const { uuid, code, name } = roleData;
+    const updated_by = getUpdatedBy(roleData);
     await connection.query(
         "UPDATE role SET code = $1, name = $2, updated_by = $3 WHERE uuid = $4",
         [code, name, updated_by, uuid]

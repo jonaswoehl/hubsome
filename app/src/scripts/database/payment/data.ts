@@ -7,6 +7,7 @@ import type {
 
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function create(
     paymentData: PaymentInsert
@@ -16,8 +17,8 @@ export async function create(
         payment_method_uuid,
         amount,
         config = null,
-        created_by
     } = paymentData;
+    const created_by = getCreatedBy(paymentData);
     await connection.query(
         "INSERT INTO payment (uuid, payment_method_uuid, amount, config, created_by) VALUES ($1, $2, $3, $4, $5)",
         [
@@ -47,8 +48,8 @@ export async function update(paymentData: PaymentUpdate): Promise<void> {
         payment_method_uuid,
         amount,
         config = null,
-        updated_by
     } = paymentData;
+    const updated_by = getUpdatedBy(paymentData);
     await connection.query(
         "UPDATE payment SET payment_method_uuid = $1, amount = $2, config = $3, updated_by = $4 WHERE uuid = $5",
         [

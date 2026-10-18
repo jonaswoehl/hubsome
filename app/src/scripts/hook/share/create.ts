@@ -13,7 +13,7 @@ import { recordEvent } from "../event/shared.js";
 export default async function (shareData: {
     resource: ResourceIdentifier;
     resource_uuid: ResourceUUID;
-    created_by: ResourceUUID;
+    created_by?: ResourceUUID | null;
     name?: string | null;
     message?: string | null;
     expires_at?: Date | null;
@@ -54,7 +54,8 @@ export default async function (shareData: {
         resource: shareData.resource,
         resource_uuid: shareData.resource_uuid,
         event: "share/create",
-        created_by: shareData.created_by,
+        // otherwise the one of the event context
+        ...(shareData.created_by ? { created_by: shareData.created_by } : {}),
         data: {
             share_uuid: shareUuid,
             name: shareCreated.name,

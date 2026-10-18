@@ -7,6 +7,7 @@ import type {
 
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function create(
     businessData: BusinessInsert
@@ -26,8 +27,8 @@ export async function create(
         reference_number = null,
         active = false,
         email_update = false,
-        created_by
     } = businessData;
+    const created_by = getCreatedBy(businessData);
     if (!name) {
         throw "missing name";
     }
@@ -98,8 +99,8 @@ export async function update(businessData: BusinessUpdate): Promise<void> {
         website = null,
         active = false,
         email_update = false,
-        updated_by
     } = businessData;
+    const updated_by = getUpdatedBy(businessData);
     if (!uuid) {
         throw "missing uuid";
     }

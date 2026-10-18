@@ -1,6 +1,7 @@
 import type { ResourceUUID, SettingCoreSecurity, SettingRaw } from "@types";
 
 import connection from "@src/scripts/database/setup/connection.js";
+import { resolve } from "@src/scripts/shared/issuer.js";
 
 export class Init implements SettingCoreSecurity {
     session: SettingCoreSecurity["session"];
@@ -43,8 +44,9 @@ export async function get(): Promise<SettingCoreSecurity | null> {
 
 export async function update(
     data: SettingCoreSecurity,
-    userUuid: ResourceUUID
+    userUuid?: ResourceUUID | null
 ): Promise<void> {
+    userUuid = resolve(userUuid, "updated_by");
     await connection.query(
         "UPDATE setting SET data = $1, updated_by = $2 WHERE kind = $3 AND type = $4",
         [data, userUuid, "core", "security"]

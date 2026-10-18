@@ -9,7 +9,7 @@ import core from "@src/scripts/core/index.js";
 
 export default async function (
     seoData: SettingCoreSEO,
-    updatedBy: ResourceUUID
+    updatedBy?: ResourceUUID | null
 ): Promise<SettingCoreSEO> {
     await database.setting.core.seo.update(seoData, updatedBy);
     await core.cache.core.initializeResource("setting");

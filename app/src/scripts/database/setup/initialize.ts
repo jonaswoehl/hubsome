@@ -23,6 +23,7 @@ import connection, {
 } from "@src/scripts/database/setup/connection.js";
 import * as config from "@src/config.js";
 import database from "@src/scripts/database/index.js";
+import * as issuer from "@src/scripts/database/setup/issuer.js";
 
 export default async function (
     tables: DatabaseCoreTableDefinitionList,
@@ -140,6 +141,11 @@ export default async function (
         }
     }
 
+    // every table with issuer columns - also those of custom resources and extensions
+    if (!simulate) {
+        await issuer.ensure(customConnection);
+    }
+
     async function checkTable(
         table: ResourceTemplate,
         resource?: string
@@ -150,7 +156,8 @@ export default async function (
         if (!tableSetupInformation) {
             throw "unable to get table setup information";
         }
-        const columns = structuredClone(tableSetupInformation.column);
+        // with the issuer resource columns, which the column sync below would delete otherwise
+        const columns = issuer.withColumns(structuredClone(tableSetupInformation.column));
         const {
             insert: inserts,
             defaultInsertCheck,

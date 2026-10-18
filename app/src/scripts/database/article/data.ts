@@ -9,6 +9,7 @@ import format from "pg-format";
 
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function create(
     articleData: ArticleInsert
@@ -30,8 +31,8 @@ export async function create(
         currency_uuid = null,
         unit_uuid = null,
         tax_rate_uuid = null,
-        created_by
     } = articleData;
+    const created_by = getCreatedBy(articleData);
     if (!created_by) {
         throw "missing created_by";
     }
@@ -100,8 +101,8 @@ export async function update(articleData: ArticleUpdate): Promise<void> {
         unit_uuid = null,
         tax_rate_uuid = null,
         vendor_uuid = null,
-        updated_by
     } = articleData;
+    const updated_by = getUpdatedBy(articleData);
     if (!uuid) {
         throw "missing uuid";
     }

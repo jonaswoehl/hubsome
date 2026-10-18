@@ -8,6 +8,7 @@ import type {
 
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function create(fileData: FileInsert): Promise<ResourceUUID> {
     const {
@@ -23,8 +24,8 @@ export async function create(fileData: FileInsert): Promise<ResourceUUID> {
         config = null,
         active = true,
         created_at = new Date(),
-        created_by
     } = fileData;
+    const created_by = getCreatedBy(fileData);
     if (!name) {
         throw "missing name";
     }
@@ -159,8 +160,8 @@ export async function replace(fileData: FileUpdate): Promise<void> {
         size,
         config = null,
         active,
-        updated_by
     } = fileData;
+    const updated_by = getUpdatedBy(fileData);
     const result = await connection.query(
         "UPDATE file SET name = $1, display_name = $2, description = $3, size = $4, config = $5, active = $6, updated_by = $7 WHERE uuid = $8",
         [
@@ -192,8 +193,8 @@ export async function update(fileData: FileUpdate): Promise<void> {
         size = null,
         config = null,
         active = true,
-        updated_by
     } = fileData;
+    const updated_by = getUpdatedBy(fileData);
     const fileDataBefore = await get(uuid);
     if (!fileDataBefore) {
         throw "original file not found";

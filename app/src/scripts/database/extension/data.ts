@@ -7,6 +7,7 @@ import type {
 
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
+import { getCreatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function create(
     extensionData: ExtensionInsert
@@ -19,8 +20,8 @@ export async function create(
         config,
         data = null,
         active,
-        created_by
     } = extensionData;
+    const created_by = getCreatedBy(extensionData);
     await connection.query(
         "INSERT INTO extension (uuid, code, name, version, config, data, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
         [uuid, code, name, version, JSON.stringify(config), data, active, created_by]

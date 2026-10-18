@@ -56,7 +56,9 @@ export default async function<T extends Record<string,any>> (
         await database.shared.data.update(
             {
                 ...dataCurrent,
-                ...sharedData
+                ...sharedData,
+                // whoever initializes it now - not the one who changed the stored record last
+                updated_by: sharedData.updated_by ?? (sharedData as { created_by?: string }).created_by
             } as SharedTemplateUpdate,
             resourceCode
         );

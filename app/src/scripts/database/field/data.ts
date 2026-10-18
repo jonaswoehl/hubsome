@@ -10,6 +10,7 @@ import type {
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 import { getResourceValid } from "@src/scripts/database/field/shared.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function get(fieldUuid: ResourceUUID): Promise<FieldRaw | null> {
     const result = await connection.query<FieldRaw>(
@@ -53,8 +54,8 @@ export async function create(fieldData: FieldInsert): Promise<ResourceUUID> {
         localize = false,
         unique = false,
         required = false,
-        created_by
     } = fieldData;
+    const created_by = getCreatedBy(fieldData);
     const resourceValid = getResourceValid();
     if (!resourceValid.includes(resource)) {
         throw `invalid resource ${resource}`;
@@ -99,17 +100,12 @@ export async function update(
         localize = false,
         unique = false,
         required = false,
-        updated_by
     } = fieldData;
+    const updated_by = getUpdatedBy(fieldData);
     if (!skipResourceValidation) {
         const resourceValid = getResourceValid();
         if (!resourceValid.includes(resource)) {
             throw `invalid resource ${resource}`;
-        }
-    }
-    for (const key in fieldData) {
-        if (fieldData[key as keyof FieldUpdate] === undefined) {
-            throw `missing ${key}`;
         }
     }
     await connection.query(

@@ -9,6 +9,7 @@ import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
 
 import { typeValid } from "@src/scripts/database/cookie/shared.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function get(cookieUuid: ResourceUUID): Promise<CookieRaw | null> {
     const result = await connection.query<CookieRaw>(
@@ -28,8 +29,8 @@ export async function create(cookieData: CookieInsert): Promise<ResourceUUID> {
         business_uuid = null,
         necessary = false,
         active = false,
-        created_by
     } = cookieData;
+    const created_by = getCreatedBy(cookieData);
     if (
         !typeValid.some(function (item) {
             return item.id === type;
@@ -64,8 +65,8 @@ export async function update(cookieData: CookieUpdate): Promise<void> {
         business_uuid = null,
         necessary = false,
         active = false,
-        updated_by
     } = cookieData;
+    const updated_by = getUpdatedBy(cookieData);
     if (
         !typeValid.some(function (item) {
             return item.id === type;

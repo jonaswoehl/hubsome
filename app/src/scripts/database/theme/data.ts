@@ -1,9 +1,8 @@
 import type { ResourceUUID, Theme, ThemeInsert, ThemeRaw } from "@types";
 
-import format from "pg-format";
-
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
+import { getCreatedBy, resolve } from "@src/scripts/shared/issuer.js";
 
 export async function create(themeData: ThemeInsert): Promise<ResourceUUID> {
     const {
@@ -16,8 +15,8 @@ export async function create(themeData: ThemeInsert): Promise<ResourceUUID> {
         license,
         config,
         active,
-        created_by
     } = themeData;
+    const created_by = getCreatedBy(themeData);
     await connection.query(
         "INSERT INTO theme (uuid, file_uuid, name, version, description, author, license, config, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
         [
@@ -73,8 +72,9 @@ export async function getConfig(
 export async function updateConfig(
     themeUuid: ResourceUUID,
     config: Theme["config"],
-    userUuid: ResourceUUID
+    userUuid?: ResourceUUID | null
 ): Promise<void> {
+    userUuid = resolve(userUuid, "updated_by");
     await connection.query(
         "UPDATE theme SET config = $1, updated_by = $2 WHERE uuid = $3",
         [JSON.stringify(config), userUuid, themeUuid]

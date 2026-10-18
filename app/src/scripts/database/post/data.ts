@@ -11,6 +11,7 @@ import format from "pg-format";
 
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function create(postData: PostInsert): Promise<ResourceUUID> {
     const {
@@ -28,8 +29,8 @@ export async function create(postData: PostInsert): Promise<ResourceUUID> {
         sitemap_exclude = false,
         param_allow = false,
         published_at = null,
-        created_by
     } = postData;
+    const created_by = getCreatedBy(postData);
     await connection.query(
         "INSERT INTO post (uuid, slug, title, content, meta_title, meta_description, excerpt, published, featured, restricted, search_exclude, sitemap_exclude, param_allow, published_at, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)",
         [
@@ -85,8 +86,8 @@ export async function update(postData: PostUpdate): Promise<void> {
         sitemap_exclude = false,
         param_allow = false,
         published_at,
-        updated_by
     } = postData;
+    const updated_by = getUpdatedBy(postData);
     await connection.query(
         "UPDATE post SET slug = $1, title = $2, content = $3, meta_title = $4, meta_description = $5, excerpt = $6, published = $7, restricted = $8, featured = $9, search_exclude = $10, sitemap_exclude = $11, param_allow = $12, published_at = $13, updated_by = $14 WHERE uuid = $15",
         [

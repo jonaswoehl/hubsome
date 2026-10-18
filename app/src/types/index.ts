@@ -808,7 +808,7 @@ export interface ArticleInsert {
     currency_uuid?: Article["currency_uuid"];
     unit_uuid?: Article["unit_uuid"];
     tax_rate_uuid?: Article["tax_rate_uuid"];
-    created_by: Article["created_by"];
+    created_by?: Article["created_by"] | null | undefined;
 }
 
 export interface ArticleUpdate {
@@ -830,7 +830,7 @@ export interface ArticleUpdate {
     tax_rate_uuid?: Article["tax_rate_uuid"];
     tag?: ResourceUUID[] | null;
     child?: ResourceUUID[] | null;
-    updated_by: Article["created_by"];
+    updated_by?: Article["created_by"] | null | undefined;
 }
 
 export interface BusinessRaw extends QueryResultRow {
@@ -880,7 +880,7 @@ export interface BusinessInsert {
     reference_number?: Business["reference_number"];
     active?: Business["active"];
     email_update?: Business["email_update"];
-    created_by: Business["created_by"];
+    created_by?: Business["created_by"] | null | undefined;
 }
 
 export interface BusinessUpdate {
@@ -899,7 +899,7 @@ export interface BusinessUpdate {
     reference_number?: Business["reference_number"];
     active?: Business["active"];
     email_update?: Business["email_update"];
-    updated_by: Business["created_by"];
+    updated_by?: Business["created_by"] | null | undefined;
     tag?: ResourceUUID[] | null;
     field?: ResourceFieldUpdate[] | null;
 }
@@ -953,7 +953,7 @@ export interface FileInsert {
     config?: File["config"];
     active?: FileRaw["active"];
     created_at?: FileRaw["created_at"];
-    created_by: FileRaw["created_by"];
+    created_by?: FileRaw["created_by"] | null | undefined;
 }
 
 export interface FileUpdate {
@@ -964,7 +964,7 @@ export interface FileUpdate {
     size?: File["size"];
     config?: File["config"];
     active?: File["active"];
-    updated_by: File["updated_by"];
+    updated_by?: File["updated_by"] | null | undefined;
     tag?: ResourceUUID[] | null;
     policy?: ResourceUUID[] | null;
 }
@@ -1030,7 +1030,7 @@ export interface CollectionInsert {
     slug: Collection["slug"];
     type: Collection["type"];
     active?: Collection["active"];
-    created_by: Collection["created_by"];
+    created_by?: Collection["created_by"] | null | undefined;
 }
 
 export interface CollectionUpdate {
@@ -1038,7 +1038,7 @@ export interface CollectionUpdate {
     slug: Collection["slug"];
     type: Collection["type"];
     active?: Collection["active"];
-    updated_by: Collection["updated_by"];
+    updated_by?: Collection["updated_by"] | null | undefined;
     policy?: ResourceUUID[];
 }
 
@@ -1099,7 +1099,7 @@ export interface PageInsert {
     search_exclude?: Page["search_exclude"];
     sitemap_exclude?: Page["sitemap_exclude"];
     param_allow?: Page["param_allow"];
-    created_by: Page["created_by"];
+    created_by?: Page["created_by"] | null | undefined;
 }
 
 export interface PageTemplateInsert {
@@ -1115,7 +1115,7 @@ export interface PageTemplateInsert {
     search_exclude?: Page["search_exclude"];
     sitemap_exclude?: Page["sitemap_exclude"];
     param_allow?: Page["param_allow"];
-    created_by: Page["created_by"];
+    created_by?: Page["created_by"] | null | undefined;
 }
 
 export interface PageUpdate {
@@ -1131,7 +1131,7 @@ export interface PageUpdate {
     search_exclude?: Page["search_exclude"];
     sitemap_exclude?: Page["sitemap_exclude"];
     param_allow?: Page["param_allow"];
-    updated_by: Page["updated_by"];
+    updated_by?: Page["updated_by"] | null | undefined;
     tag?: ResourceUUID[] | null;
     policy?: ResourceUUID[] | null;
     collection?: ResourceUUID[] | null;
@@ -1192,7 +1192,7 @@ export interface PostInsert {
     sitemap_exclude?: Post["sitemap_exclude"];
     param_allow?: Post["param_allow"];
     published_at?: Post["published_at"];
-    created_by: Post["created_by"];
+    created_by?: Post["created_by"] | null | undefined;
 }
 
 export interface PostUpdate {
@@ -1210,7 +1210,7 @@ export interface PostUpdate {
     sitemap_exclude?: Post["sitemap_exclude"];
     param_allow?: Post["param_allow"];
     published_at?: Post["published_at"];
-    updated_by: Post["updated_by"];
+    updated_by?: Post["updated_by"] | null | undefined;
     tag?: ResourceUUID[] | null;
     policy?: ResourceUUID[] | null;
     author?: ResourceUUID[] | null;
@@ -1260,7 +1260,7 @@ export interface MailboxInsert {
     port?: Mailbox["port"];
     default?: Mailbox["default"];
     active?: Mailbox["active"];
-    created_by: Mailbox["created_by"];
+    created_by?: Mailbox["created_by"] | null | undefined;
 }
 
 export interface MailboxUpdate {
@@ -1276,7 +1276,7 @@ export interface MailboxUpdate {
     port: Mailbox["port"];
     default?: Mailbox["default"];
     active?: Mailbox["active"];
-    updated_by: Mailbox["created_by"];
+    updated_by?: Mailbox["created_by"] | null | undefined;
 }
 
 export type MailboxConnectionInformation = Pick<Mailbox, "server" | "secure" | "port" | "user" | "password">;
@@ -1407,7 +1407,7 @@ export interface MemberInsert {
     sitemap_exclude?: MemberRaw["sitemap_exclude"];
     config?: Member["config"];
     active?: MemberRaw["active"];
-    created_by: MemberRaw["created_by"];
+    created_by?: MemberRaw["created_by"] | null | undefined;
 }
 
 export interface MemberTemplateInsert {
@@ -1423,7 +1423,7 @@ export interface MemberTemplateInsert {
     sitemap_exclude?: Member["sitemap_exclude"];
     config?: Member["config"];
     active?: Member["active"];
-    created_by: Member["created_by"];
+    created_by?: Member["created_by"] | null | undefined;
 }
 
 export interface MemberUpdate {
@@ -1438,7 +1438,7 @@ export interface MemberUpdate {
     sitemap_exclude?: Member["sitemap_exclude"];
     config?: Member["config"];
     active?: Member["active"];
-    updated_by: Member["updated_by"];
+    updated_by?: Member["updated_by"] | null | undefined;
     field?: ResourceFieldUpdate[] | null;
 }
 
@@ -1454,7 +1454,7 @@ export interface MemberTemplateUpdate {
     sitemap_exclude?: Member["sitemap_exclude"];
     config?: Member["config"];
     active?: Member["active"];
-    updated_by: Member["updated_by"];
+    updated_by?: Member["updated_by"] | null | undefined;
 }
 
 export type MemberConfig = {
@@ -1487,7 +1487,7 @@ export interface MembershipInsert {
     name: Membership["name"];
     description_external?: Membership["description_external"];
     description_internal?: Membership["description_internal"];
-    created_by: Membership["created_by"];
+    created_by?: Membership["created_by"] | null | undefined;
 }
 
 export interface MembershipUpdate {
@@ -1495,7 +1495,7 @@ export interface MembershipUpdate {
     name: Membership["name"];
     description_external?: Membership["description_external"];
     description_internal?: Membership["description_internal"];
-    updated_by: Membership["updated_by"];
+    updated_by?: Membership["updated_by"] | null | undefined;
 }
 
 export interface UserRaw extends QueryResultRow {
@@ -1532,7 +1532,7 @@ export interface UserInsert {
     role_uuid: User["role_uuid"];
     active?: User["active"];
     config?: User["config"];
-    created_by: User["created_by"];
+    created_by?: User["created_by"] | null | undefined;
 }
 
 export interface UserUpdate {
@@ -1545,7 +1545,7 @@ export interface UserUpdate {
     role_uuid: User["role_uuid"];
     active?: User["active"];
     config?: User["config"];
-    updated_by: User["updated_by"];
+    updated_by?: User["updated_by"] | null | undefined;
 }
 
 export interface UserConfig {
@@ -1657,7 +1657,7 @@ export interface APIInsert {
     resource_uuid?: API["resource_uuid"];
     active?: API["active"];
     config?: API["config"];
-    created_by: API["created_by"];
+    created_by?: API["created_by"] | null | undefined;
 }
 
 export interface APIUpdate {
@@ -1669,7 +1669,7 @@ export interface APIUpdate {
     resource_uuid?: API["resource_uuid"];
     active?: API["active"];
     config: API["config"];
-    updated_by: API["updated_by"];
+    updated_by?: API["updated_by"] | null | undefined;
     article?: UUID[] | null;
     business?: UUID[] | null;
     cart?: UUID[] | null;
@@ -1833,7 +1833,7 @@ export interface BackupInsert {
     file_uuid: Backup["file_uuid"];
     name: Backup["name"];
     resource?: Backup["resource"];
-    created_by: Backup["created_by"];
+    created_by?: Backup["created_by"] | null | undefined;
 }
 
 export interface BackupDataset {
@@ -1931,7 +1931,7 @@ export interface CookieInsert {
     business_uuid?: Cookie["business_uuid"];
     necessary?: Cookie["necessary"];
     active?: Cookie["active"];
-    created_by: Cookie["created_by"];
+    created_by?: Cookie["created_by"] | null | undefined;
 }
 
 export interface CookieUpdate {
@@ -1943,7 +1943,7 @@ export interface CookieUpdate {
     business_uuid?: Cookie["business_uuid"];
     necessary?: Cookie["necessary"];
     active?: Cookie["active"];
-    updated_by: Cookie["created_by"];
+    updated_by?: Cookie["created_by"] | null | undefined;
 }
 
 export interface CountryRaw extends QueryResultRow {
@@ -2049,7 +2049,7 @@ export interface FieldInsert {
     unique?: Field["unique"];
     localize?: Field["localize"];
     required?: Field["required"];
-    created_by: Field["created_by"];
+    created_by?: Field["created_by"] | null | undefined;
 }
 
 export interface FieldUpdate {
@@ -2066,7 +2066,7 @@ export interface FieldUpdate {
     localize?: Field["localize"];
     unique?: Field["unique"];
     required?: Field["required"];
-    updated_by: Field["updated_by"];
+    updated_by?: Field["updated_by"] | null | undefined;
 }
 
 export interface ResourceFieldUpdate {
@@ -2109,7 +2109,7 @@ export interface ThemeInsert {
     license: Theme["license"];
     config: Theme["config"];
     active: Theme["active"];
-    created_by: Theme["created_by"];
+    created_by?: Theme["created_by"] | null | undefined;
 }
 
 export interface GlobalRaw extends QueryResultRow {
@@ -2139,7 +2139,7 @@ export interface GlobalInsert {
     description?: Global["description"];
     localize?: Global["localize"];
     encrypt?: Global["encrypt"];
-    created_by: Global["created_by"];
+    created_by?: Global["created_by"] | null | undefined;
 }
 
 export interface GlobalUpdate {
@@ -2150,7 +2150,7 @@ export interface GlobalUpdate {
     description?: Global["description"];
     localize?: Global["localize"];
     encrypt?: Global["encrypt"];
-    updated_by: Global["updated_by"];
+    updated_by?: Global["updated_by"] | null | undefined;
 }
 
 export interface LocaleRaw extends QueryResultRow {
@@ -2209,7 +2209,7 @@ export interface NavigationRaw extends QueryResultRow {
     created_at: Date;
     created_by: ResourceUUID;
     updated_at: Date | null;
-    updated_by: string | null;
+    updated_by?: string | null | null | undefined;
 }
 
 export interface Navigation extends NavigationRaw {
@@ -2223,7 +2223,7 @@ export interface NavigationInsert {
     code: Navigation["code"];
     name: Navigation["name"];
     title?: Navigation["title"];
-    created_by: Navigation["created_by"];
+    created_by?: Navigation["created_by"] | null | undefined;
 }
 
 export interface NavigationUpdate {
@@ -2232,7 +2232,7 @@ export interface NavigationUpdate {
     code: Navigation["code"];
     name: Navigation["name"];
     title?: Navigation["title"];
-    updated_by: Navigation["updated_by"];
+    updated_by?: Navigation["updated_by"] | null | undefined;
     section?: SectionNavigationUpdate[] | null;
 }
 
@@ -2258,7 +2258,7 @@ export interface SectionInsert {
     title?: Section["title"];
     subdivided?: Section["subdivided"];
     position?: Section["position"];
-    created_by: Section["created_by"];
+    created_by?: Section["created_by"] | null | undefined;
 }
 
 export interface SectionUpdate {
@@ -2266,7 +2266,7 @@ export interface SectionUpdate {
     title?: Section["title"];
     subdivided?: Section["subdivided"];
     position?: Section["position"];
-    updated_by: Section["updated_by"];
+    updated_by?: Section["updated_by"] | null | undefined;
 }
 
 export interface SectionNavigationUpdate {
@@ -2275,7 +2275,7 @@ export interface SectionNavigationUpdate {
     subdivided?: Section["subdivided"];
     position?: Section["position"];
     created_by?: Section["created_by"];
-    updated_by?: Section["updated_by"];
+    updated_by?: Section["updated_by"] | null | undefined;
     item?: {
         uuid: ResourceUUID;
         resource: "page" | "post";
@@ -2305,7 +2305,7 @@ export interface PaymentInsert {
     payment_method_uuid: PaymentRaw["payment_method_uuid"];
     amount: PaymentRaw["amount"];
     config?: Payment["config"];
-    created_by: PaymentRaw["created_by"];
+    created_by?: PaymentRaw["created_by"] | null | undefined;
 }
 
 export interface PaymentUpdate {
@@ -2313,7 +2313,7 @@ export interface PaymentUpdate {
     payment_method_uuid: Payment["payment_metod_uuid"];
     amount: Payment["amount"];
     config?: Payment["config"];
-    updated_by: Payment["updated_by"];
+    updated_by?: Payment["updated_by"] | null | undefined;
 }
 
 export interface PaypalPaymentConfig {
@@ -2376,7 +2376,7 @@ export interface PaymentMethodInsertShared {
     description?: PaymentMethod["description"];
     business_uuid?: PaymentMethod["business_uuid"];
     active?: PaymentMethod["active"];
-    created_by: PaymentMethod["created_by"];
+    created_by?: PaymentMethod["created_by"] | null | undefined;
 }
 
 export interface PaymentMethodInvoiceInsert extends PaymentMethodInsertShared {
@@ -2400,7 +2400,7 @@ export interface PaymentMethodUpdateShared {
     description?: PaymentMethod["description"];
     business_uuid?: PaymentMethod["business_uuid"];
     active?: PaymentMethod["active"];
-    updated_by: PaymentMethod["updated_by"];
+    updated_by?: PaymentMethod["updated_by"] | null | undefined;
 }
 
 export interface PaymentMethodInvoiceUpdate extends PaymentMethodUpdateShared {
@@ -2464,7 +2464,7 @@ export interface PolicyInsert {
     code: Policy["code"];
     name: Policy["name"];
     active?: Policy["active"];
-    created_by: Policy["created_by"];
+    created_by?: Policy["created_by"] | null | undefined;
 }
 
 export interface PolicyUpdate {
@@ -2472,7 +2472,7 @@ export interface PolicyUpdate {
     code: Policy["code"];
     name: Policy["name"];
     active?: Policy["active"];
-    updated_by: Policy["updated_by"];
+    updated_by?: Policy["updated_by"] | null | undefined;
     item?: {
         resource: PolicyResource;
         resource_uuid: ResourceUUID[];
@@ -2511,7 +2511,7 @@ export interface PromotionInsert {
     end_at?: Promotion["end_at"];
     published_at?: Promotion["published_at"];
     active?: Promotion["active"];
-    created_by: Promotion["created_by"];
+    created_by?: Promotion["created_by"] | null | undefined;
 }
 
 export interface PromotionUpdate {
@@ -2523,7 +2523,7 @@ export interface PromotionUpdate {
     end_at?: Promotion["end_at"];
     published_at?: Promotion["published_at"];
     active?: Promotion["active"];
-    updated_by: Promotion["updated_by"];
+    updated_by?: Promotion["updated_by"] | null | undefined;
     field?: ResourceFieldUpdate[] | null;
     article?: ResourceUUID[] | null;
     tag?: ResourceUUID[] | null;
@@ -2559,7 +2559,7 @@ export interface ResourceInsert {
     identifier?: Resource["identifier"];
     backend_component_hidden?: Resource["backend_component_hidden"];
     backend_component_type?: Resource["backend_component_type"];
-    created_by: Resource["created_by"];
+    created_by?: Resource["created_by"] | null | undefined;
     field?: FieldInsert[] | null;
 }
 
@@ -2572,7 +2572,7 @@ export interface ResourceUpdate {
     identifier?: Resource["identifier"];
     backend_component_hidden?: Resource["backend_component_hidden"];
     backend_component_type?: Resource["backend_component_type"];
-    updated_by: Resource["updated_by"];
+    updated_by?: Resource["updated_by"] | null | undefined;
 }
 
 export interface RoleRaw extends QueryResultRow {
@@ -2598,14 +2598,14 @@ export interface RoleInsert {
     uuid?: Role["uuid"];
     code: Role["code"];
     name: Role["name"];
-    created_by: Role["created_by"];
+    created_by?: Role["created_by"] | null | undefined;
 }
 
 export interface RoleUpdate {
     uuid: Role["uuid"];
     code: Role["code"];
     name: Role["name"];
-    updated_by: Role["updated_by"];
+    updated_by?: Role["updated_by"] | null | undefined;
     component?: ResourceUUID[] | null;
 }
 
@@ -2632,7 +2632,7 @@ export interface ComponentInsert {
     name: Component["name"];
     kind: Component["kind"];
     type: Component["type"];
-    created_by: Component["created_by"];
+    created_by?: Component["created_by"] | null | undefined;
 }
 
 export interface ScriptRaw extends QueryResultRow {
@@ -2668,7 +2668,7 @@ export interface ScriptInsert {
     async?: Script["async"];
     js?: Script["js"];
     active?: Script["active"];
-    created_by: Script["created_by"];
+    created_by?: Script["created_by"] | null | undefined;
 }
 
 export interface ScriptUpdate {
@@ -2681,7 +2681,7 @@ export interface ScriptUpdate {
     async?: Script["async"];
     js?: Script["js"];
     active?: Script["active"];
-    updated_by: Script["updated_by"];
+    updated_by?: Script["updated_by"] | null | undefined;
     page?: ResourceUUID[] | null;
     cookie?: ResourceUUID[] | null;
 }
@@ -2713,7 +2713,7 @@ export interface SharedTemplateInsert {
     page_uuid?: SharedTemplate["page_uuid"];
     sitemap_exclude?: SharedTemplate["sitemap_exclude"];
     active?: SharedTemplate["active"];
-    created_by: SharedTemplate["created_by"];
+    created_by?: SharedTemplate["created_by"] | null | undefined;
     [x: string]: any;
 }
 
@@ -2723,7 +2723,7 @@ export interface SharedTemplateUpdate {
     page_uuid?: SharedTemplate["page_uuid"];
     sitemap_exclude?: SharedTemplate["sitemap_exclude"];
     active?: SharedTemplate["active"];
-    updated_by: ResourceUUID;
+    updated_by?: ResourceUUID | null | undefined;
     [x: string]: any;
 }
 
@@ -2752,7 +2752,7 @@ export interface TagInsert {
     description?: Tag["description"];
     internal?: Tag["internal"];
     active?: Tag["active"];
-    created_by: Tag["created_by"];
+    created_by?: Tag["created_by"] | null | undefined;
 }
 
 export interface TagUpdate {
@@ -2762,7 +2762,7 @@ export interface TagUpdate {
     description?: Tag["description"];
     internal?: Tag["internal"];
     active?: Tag["active"];
-    updated_by: Tag["updated_by"];
+    updated_by?: Tag["updated_by"] | null | undefined;
 }
 
 export interface TaxRateRaw extends QueryResultRow {
@@ -2784,14 +2784,14 @@ export interface TaxRateInsert {
     uuid?: TaxRate["uuid"];
     name: TaxRate["name"];
     rate: TaxRate["rate"];
-    created_by: TaxRate["created_by"];
+    created_by?: TaxRate["created_by"] | null | undefined;
 }
 
 export interface TaxRateUpdate {
     uuid: TaxRate["uuid"];
     name: TaxRate["name"];
     rate: TaxRate["rate"];
-    updated_by: TaxRate["updated_by"];
+    updated_by?: TaxRate["updated_by"] | null | undefined;
 }
 
 export interface UnitRaw extends QueryResultRow {
@@ -2815,7 +2815,7 @@ export interface UnitInsert {
     name: Unit["name"];
     type: Unit["type"];
     symbol: Unit["symbol"];
-    created_by: Unit["created_by"];
+    created_by?: Unit["created_by"] | null | undefined;
 }
 
 export interface UnitUpdate {
@@ -2823,7 +2823,7 @@ export interface UnitUpdate {
     name: Unit["name"];
     type: Unit["type"];
     symbol: Unit["symbol"];
-    updated_by: Unit["updated_by"];
+    updated_by?: Unit["updated_by"] | null | undefined;
 }
 
 export interface CurrencyRaw extends QueryResultRow {
@@ -2844,7 +2844,7 @@ export interface CurrencyInsert {
     name: Currency["name"];
     iso_code: Currency["iso_code"];
     symbol: Currency["symbol"];
-    created_by: ResourceUUID;
+    created_by?: ResourceUUID | null | undefined;
 }
 
 export interface GenderRaw extends QueryResultRow {
@@ -2867,7 +2867,7 @@ export interface GenderInsert {
     salutation_formal: Gender["salutation_formal"];
     salutation_informal: Gender["salutation_informal"];
     code: Gender["code"];
-    created_by: ResourceIdentifier;
+    created_by?: ResourceIdentifier | null | undefined;
 }
 
 export interface ShareRaw extends QueryResultRow {
@@ -2905,7 +2905,7 @@ export interface ShareInsert {
     resource_uuid: Share["resource_uuid"];
     message?: Share["message"];
     token_uuid: Share["token_uuid"];
-    created_by: Share["created_by"];
+    created_by?: Share["created_by"] | null | undefined;
     expires_at?: Date | null;
 }
 
@@ -2946,6 +2946,8 @@ export interface EventRaw extends QueryResultRow {
     created_at: Date;
     /** whoever triggered the event, null if unknown (e.g. a system task) */
     created_by: ResourceUUID | null;
+    /** the kind of resource `created_by` belongs to - see IssuerResource */
+    created_by_resource?: IssuerResource | null;
 }
 
 export interface Event extends EventRaw {
@@ -3007,6 +3009,28 @@ export interface EventHookOptions {
  * a very long one by `{ truncated: true, length }`. `from` is null as well if the state before is unknown
  */
 export type EventChange = Record<string, { from: unknown; to: unknown }>;
+
+/**
+ * what kind of resource created or changed a record (or triggered an event) - stored next to its
+ * identifier in the column `created_by_resource` / `updated_by_resource`, see scripts/shared/issuer.ts
+ * - user: a user of the backend
+ * - member: a member of the frontend
+ * - the code of a custom resource built on the member template (e.g. "customer"), whose records sign in
+ *   to the frontend like members do - the table the identifier is found in
+ * - extension: an extension, named by its code or uuid
+ * - api: an api access
+ * - system: hubsome itself, named by a fixed identifier (e.g. "setup")
+ */
+export type IssuerResource = "user" | "member" | "extension" | "api" | "system" | (string & {});
+
+/**
+ * who created or changed a record - `resource` is null where it could not be determined
+ * (e.g. an issuer that was deleted before the column existed)
+ */
+export interface Issuer {
+    resource: IssuerResource | null;
+    uuid: string;
+}
 
 /**
  * the context the hooks of one listener or api request run within - see `event/run`
@@ -3145,7 +3169,7 @@ export interface VoucherInsert {
     config?: Voucher["config"];
     start_at?: Voucher["start_at"];
     end_at?: Voucher["end_at"];
-    created_by: ResourceIdentifier;
+    created_by?: ResourceIdentifier | null | undefined;
 }
 
 export interface VoucherUpdate { }
@@ -3196,7 +3220,7 @@ export interface ExtensionInsert {
     config: Extension["config"];
     data?: Extension["data"];
     active: Extension["active"];
-    created_by: Extension["created_by"];
+    created_by?: Extension["created_by"] | null | undefined;
 }
 
 export interface TemplateRaw extends QueryResultRow {
@@ -3241,7 +3265,7 @@ export interface TemplateInsert {
     content?: Template["content"];
     inline_css?: Template["inline_css"];
     default?: Template["default"];
-    created_by: Template["created_by"];
+    created_by?: Template["created_by"] | null | undefined;
 }
 
 export interface TemplateUpdate {
@@ -3253,7 +3277,7 @@ export interface TemplateUpdate {
     content?: Template["content"];
     inline_css?: Template["inline_css"];
     default?: Template["default"];
-    updated_by: Template["updated_by"];
+    updated_by?: Template["updated_by"] | null | undefined;
 }
 
 export type HTTPRequest<

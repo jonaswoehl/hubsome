@@ -1,15 +1,14 @@
 import type {
-    Collection,
     CollectionInsert,
     CollectionRaw,
     CollectionUpdate,
-    ResourceIdentifier,
     ResourceUUID,
     Slug
 } from "@types";
 
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function create(
     collectionData: CollectionInsert
@@ -19,8 +18,8 @@ export async function create(
         slug,
         type,
         active = true,
-        created_by
     } = collectionData;
+    const created_by = getCreatedBy(collectionData);
     await connection.query(
         'INSERT INTO collection (uuid, slug, type, active, "default", created_by) VALUES ($1, $2, $3, $4, $5, $6)',
         [uuid, slug, type, active, false, created_by]
@@ -47,7 +46,8 @@ export async function getBySlug(slug: Slug): Promise<CollectionRaw | null> {
 }
 
 export async function update(collectionData: CollectionUpdate) {
-    const { uuid, slug, type, active = true, updated_by } = collectionData;
+    const { uuid, slug, type, active = true } = collectionData;
+    const updated_by = getUpdatedBy(collectionData);
     await connection.query(
         "UPDATE collection SET slug = $1, type = $2, active = $3, updated_by = $4 WHERE uuid = $5",
         [slug, type, active, updated_by, uuid]

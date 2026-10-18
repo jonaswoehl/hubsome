@@ -9,6 +9,7 @@ import shared from "@src/scripts/shared/index.js";
 import * as config from "@src/config.js";
 import { initialize as initializeLocaleCache } from "../helper/localize.js";
 import hook from "@src/scripts/hook/index.js";
+import * as issuer from "@src/scripts/database/setup/issuer.js";
 
 export let maintenanceMode = false;
 
@@ -44,6 +45,13 @@ export async function execute(): Promise<void> {
     referenceTime = performance.now();
     setMaintenanceMode(true);
     setMaintenanceStatus();
+
+    try {
+        await issuer.ensure();
+    } catch (error) {
+        console.log("[scripts/core/boot] unable to set up the issuer resource columns", error);
+    }
+    logPerformance("issuer", "initialized");
 
     // before the theme is read, as this may change which one is active
     try {

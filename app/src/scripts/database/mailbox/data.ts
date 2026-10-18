@@ -8,6 +8,7 @@ import type {
 
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function get(uuid: ResourceUUID): Promise<MailboxRaw | null> {
     const result = await connection.query<MailboxRaw>(
@@ -33,8 +34,8 @@ export async function create(
         port = 465,
         default: isDefault = false,
         active = false,
-        created_by
     } = mailboxData;
+    const created_by = getCreatedBy(mailboxData);
     await connection.query(
         'INSERT INTO mailbox (uuid, title, description, name, email, server, "user", password, secure, port, "default", active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)',
         [
@@ -70,8 +71,8 @@ export async function update(mailboxData: MailboxUpdate): Promise<void> {
         port = 465,
         default: isDefault,
         active = false,
-        updated_by
     } = mailboxData;
+    const updated_by = getUpdatedBy(mailboxData);
     await connection.query(
         'UPDATE mailbox SET title = $1, description = $2, name = $3, email = $4, server = $5, "user" = $6, password = $7, secure = $8, port = $9, "default" = $10, active = $11, updated_by = $12 WHERE uuid = $13',
         [

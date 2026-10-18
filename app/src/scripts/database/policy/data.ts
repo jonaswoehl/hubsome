@@ -7,6 +7,7 @@ import type {
 
 import connection from "@src/scripts/database/setup/connection.js";
 import { create as createUuid } from "@src/scripts/shared/uuid.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function create(policyData: PolicyInsert): Promise<ResourceUUID> {
     const {
@@ -14,8 +15,8 @@ export async function create(policyData: PolicyInsert): Promise<ResourceUUID> {
         code,
         name,
         active = false,
-        created_by
     } = policyData;
+    const created_by = getCreatedBy(policyData);
     for (const key of ["name", "created_by"]) {
         if (policyData[key as keyof PolicyInsert] === undefined) {
             throw `missing ${key}`;
@@ -41,7 +42,8 @@ export async function remove(policyUuid: ResourceUUID): Promise<void> {
 }
 
 export async function update(policyData: PolicyUpdate): Promise<void> {
-    const { uuid, code, name, active = false, updated_by } = policyData;
+    const { uuid, code, name, active = false } = policyData;
+    const updated_by = getUpdatedBy(policyData);
     for (const key of ["uuid", "code", "name", "updated_by"]) {
         if (policyData[key as keyof PolicyUpdate] === undefined) {
             throw `missing ${key}`;

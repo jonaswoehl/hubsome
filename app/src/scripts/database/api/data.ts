@@ -5,6 +5,7 @@ import shared from "@src/scripts/shared/index.js";
 import core from "@src/scripts/core/index.js";
 
 import { getApiCustomEndpointResourceKeyAll } from "@src/scripts/theme/active.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export class InitConfig {
     access: API["config"]["access"];
@@ -169,13 +170,8 @@ export async function create(apiData: APIInsert): Promise<ResourceUUID> {
         resource = null,
         resource_uuid = null,
         active = false,
-        created_by
     } = apiData;
-    for (const key in apiData) {
-        if (apiData[key as keyof APIInsert] === undefined) {
-            throw `missing ${key}`;
-        }
-    }
+    const created_by = getCreatedBy(apiData);
     const config = apiData.config ?? new InitConfig();
     await connection.query(
         "INSERT INTO api (uuid, name, description, rate_limit, resource, resource_uuid, config, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
@@ -204,8 +200,8 @@ export async function update(apiData: APIUpdate): Promise<void> {
         resource_uuid = null,
         config,
         active = false,
-        updated_by
     } = apiData;
+    const updated_by = getUpdatedBy(apiData);
     if (
         Array.isArray(config.property.key) &&
         config.property.key.length === 0

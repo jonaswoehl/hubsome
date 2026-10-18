@@ -3,6 +3,7 @@ import type { ComponentInsert, ComponentRaw, ResourceUUID } from "@types";
 import shared from "@src/scripts/shared/index.js";
 
 import connection from "@src/scripts/database/setup/connection.js";
+import { getCreatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function create(
     componentData: ComponentInsert
@@ -13,8 +14,8 @@ export async function create(
         name,
         kind,
         type,
-        created_by
     } = componentData;
+    const created_by = getCreatedBy(componentData);
     await connection.query(
         "INSERT INTO component (uuid, code, name, kind, type, created_by) VALUES ($1, $2, $3, $4, $5, $6)",
         [uuid, code, name, kind, type, created_by]

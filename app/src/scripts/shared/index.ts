@@ -4,6 +4,7 @@ import * as date from "@src/scripts/shared/date.js";
 import debug from "@src/scripts/shared/debug.js";
 import * as field from "@src/scripts/shared/field.js";
 import * as identifier from "@src/scripts/shared/identifier.js";
+import * as issuer from "@src/scripts/shared/issuer.js";
 import * as minify from "@src/scripts/shared/minify.js";
 import * as object from "@src/scripts/shared/object.js";
 import * as password from "@src/scripts/shared/password.js";
@@ -21,6 +22,7 @@ export default {
     debug,
     field,
     identifier,
+    issuer,
     minify,
     object,
     path,

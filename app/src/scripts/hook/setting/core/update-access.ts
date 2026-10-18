@@ -9,7 +9,7 @@ import core from "@src/scripts/core/index.js";
 
 export default async function (
     accessData: SettingCoreAccess,
-    updatedBy: ResourceUUID
+    updatedBy?: ResourceUUID | null
 ) {
     await database.setting.core.access.update(accessData, updatedBy);
     await core.cache.core.initializeResource("setting");

@@ -7,6 +7,7 @@ import type {
 
 import connection from "@src/scripts/database/setup/connection.js";
 import shared from "@src/scripts/shared/index.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function get(
     templateUuid: ResourceUUID
@@ -40,8 +41,8 @@ export async function create(
         content = null,
         inline_css = false,
         default: isDefault = false,
-        created_by
     } = templateData;
+    const created_by = getCreatedBy(templateData);
     await connection.query(
         'INSERT INTO template (uuid, type, kind, code, name, content, inline_css, "default", created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
         [
@@ -68,8 +69,8 @@ export async function update(templateData: TemplateUpdate): Promise<void> {
         name,
         content,
         inline_css,
-        updated_by
     } = templateData;
+    const updated_by = getUpdatedBy(templateData);
     await connection.query(
         "UPDATE template SET type = $1, kind = $2, code = $3, name = $4, content = $5, inline_css = $6, updated_by = $7 WHERE uuid = $8",
         [type, kind, code, name, JSON.stringify(content), inline_css, updated_by, uuid]

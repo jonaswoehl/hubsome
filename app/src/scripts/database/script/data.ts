@@ -8,6 +8,7 @@ import type {
 import connection from "@src/scripts/database/setup/connection.js";
 
 import shared from "@src/scripts/shared/index.js";
+import { getCreatedBy, getUpdatedBy } from "@src/scripts/shared/issuer.js";
 
 export async function get(scriptUuid: ResourceUUID): Promise<ScriptRaw | null> {
     const result = await connection.query<ScriptRaw>(
@@ -28,8 +29,8 @@ export async function create(scriptData: ScriptInsert): Promise<ResourceUUID> {
         async = false,
         js = null,
         active = false,
-        created_by
     } = scriptData;
+    const created_by = getCreatedBy(scriptData);
     await connection.query(
         "INSERT INTO script (uuid, name, code, description, source, defer, async, js, active, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
         [
@@ -59,8 +60,8 @@ export async function update(scriptData: ScriptUpdate): Promise<void> {
         async = false,
         js = null,
         active = false,
-        updated_by
     } = scriptData;
+    const updated_by = getUpdatedBy(scriptData);
     await connection.query(
         "UPDATE script SET name = $1, code = $2, description = $3, source = $4, defer = $5, async = $6, js = $7, active = $8, updated_by = $9 WHERE uuid = $10",
         [
