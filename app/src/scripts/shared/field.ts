@@ -14,4 +14,10 @@ export function validate(name: string): void {
     if (fieldDefault.includes(name)) {
         throw "identifier is reserved";
     }
+    if (name.startsWith("_")) {
+        throw "only internal fields may start with _"
+    }
+    if (/\s/gm.test(name)) {
+        throw "field may not include whitespaces"
+    }
 }
