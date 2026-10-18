@@ -17,6 +17,7 @@ import filter from "./filter.js";
 import get from "./get.js";
 import has from "./has.js";
 import insert from "./insert.js";
+import issuer from "./issuer.js";
 import instanceOf from "./instance_of.js";
 import link from "./link.js";
 import localize from "./localize.js";
@@ -58,6 +59,7 @@ export {
     has,
     insert,
     instanceOf,
+    issuer,
     localize,
     link,
     lookupArray,

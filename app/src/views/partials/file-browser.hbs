@@ -28,7 +28,7 @@
             <div class="item" data-uuid="{{uuid}}" {{#has type "===" "directory"}}{{on "click" "file/navigate-browser" option-file=this option-browser_id=../id option-root=../root}}{{/has}}>
                 <div>{{name}}{{#has type "===" "file"}}.{{this.extension}}{{/has}}{{#if version}}<span class="patch">Versionen</span>{{/if}}</div>
                 <div>{{#has type "===" "file"}}{{format "date" "dd.mm.yyyy hh:mm" updated_at}}{{/has}}</div>
-                <div>{{#filter @root.user (concat "uuid:" created_by)}}{{first_name}} {{last_name}}{{/filter}}</div>
+                <div>{{issuer created_by created_by_resource}}</div>
                 <div>{{format "file_size" "mb" size}}</div>
             </div>
             <div class="icon-toggle" {{on "click" "file/render-information" option-file=this option-browser-id=../id option-root=../root}}>{{{svg "icons/sidebar.svg" class="icon-sidebar"}}}</div>

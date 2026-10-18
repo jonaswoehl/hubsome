@@ -81,10 +81,10 @@
         </div>
         <div class="history meta">
             <div>Erstellt:</div>
-            <div>{{format "date" "dd.mm.yyyy hh:mm" created_at}} von {{#get @root.user (concat "uuid:" created_by)}}<strong>{{first_name}} {{last_name}}</strong>{{/get}}</div>
+            <div>{{format "date" "dd.mm.yyyy hh:mm" created_at}} von <strong>{{issuer created_by created_by_resource}}</strong></div>
             {{#if updated_by}}
                 <div>Zuletzt bearbeitet:</div>
-                <div>{{format "date" "dd.mm.yyyy hh:mm" updated_at}} von {{#get @root.user (concat "uuid:" updated_by)}}<strong>{{first_name}} {{last_name}}</strong>{{/get}}</div>
+                <div>{{format "date" "dd.mm.yyyy hh:mm" updated_at}} von <strong>{{issuer updated_by updated_by_resource}}</strong></div>
             {{else}}
                 <div></div>
                 <div></div>

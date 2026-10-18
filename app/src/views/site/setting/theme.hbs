@@ -171,7 +171,7 @@
                             <td>{{version}}</td>
                             <td>{{license}}</td>
                             <td>{{description}}</td>
-                            <td>{{#get @root.user (concat "uuid:" created_by)}}{{first_name}} {{last_name}}{{else}}Setup{{/get}} am {{format "date" "dd.mm.yyyy" created_at}}</td>
+                            <td>{{issuer created_by created_by_resource}} am {{format "date" "dd.mm.yyyy" created_at}}</td>
                             <td>
                                 <button {{#if active}}disabled{{/if}} {{on "click" "setting/theme/set-active" option-uuid=uuid}}>Aktivieren</button>
                             </td>

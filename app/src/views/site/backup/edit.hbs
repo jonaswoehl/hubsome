@@ -17,7 +17,7 @@
                             <table>
                                 <tr>
                                     <td>Erstellt von</td>
-                                    <td>{{#get @root.user (concat "uuid:" created_by)}}{{first_name}} {{last_name}}{{/get}}</td>
+                                    <td>{{issuer created_by created_by_resource}}</td>
                                 </tr>
                                 <tr>
                                     <td>Erstellt am</td>
