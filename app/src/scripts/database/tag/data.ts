@@ -19,7 +19,7 @@ export async function create(tagData: TagInsert): Promise<ResourceUUID> {
         internal = false,
         active = false,
     } = tagData;
-    if (tagData.internal && !tagData.slug) {
+    if (!tagData.internal && !tagData.slug) {
         throw "internal tags need to have a slug"
     }
     const created_by = getCreatedBy(tagData);
